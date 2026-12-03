@@ -1,0 +1,375 @@
+{
+  "languages": [
+    {
+      "path": "src/main/java/com/example/application/Application.java",
+      "language": "Java"
+    },
+    {
+      "path": "pom.xml",
+      "language": "XML"
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "language": "Java Properties"
+    },
+    {
+      "path": "src/main/resources/data.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "src/main/frontend/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "src/main/resources/META-INF/resources/offline.html",
+      "language": "HTML"
+    },
+    {
+      "path": "src/main/resources/META-INF/resources/styles.css",
+      "language": "CSS"
+    },
+    {
+      "path": ".github/workflows/validation.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "mvnw",
+      "language": "Shell"
+    },
+    {
+      "path": "mvnw.cmd",
+      "language": "Batchfile"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "src/main/frontend/views/README",
+      "why": "documentation"
+    },
+    {
+      "path": "src/main/frontend/index.html",
+      "why": "generated"
+    },
+    {
+      "path": "mvnw",
+      "why": "vendored"
+    },
+    {
+      "path": "mvnw.cmd",
+      "why": "vendored"
+    },
+    {
+      "path": ".mvn/wrapper/MavenWrapperDownloader.java",
+      "why": "vendored"
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.jar",
+      "why": "binary"
+    },
+    {
+      "path": "src/main/resources/META-INF/resources/icons/icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/main/resources/META-INF/resources/images/offline.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "com.example.application:flowcrmtutorial",
+      "kind": "maven-module",
+      "root": ".",
+      "manifest": "pom.xml",
+      "source_roots": [
+        "src/main/java",
+        "src/main/resources",
+        "src/main/frontend",
+        "src/test/java",
+        "src/test/resources"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main/java/com/example/application/Application.java",
+          "src/main/frontend/index.html"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": "pom.xml#properties.java.version"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/validation.yml#env.JAVA_VERSION"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": "Dockerfile#FROM"
+    },
+    {
+      "tool": "maven",
+      "version": "3.8.1",
+      "declared_in": ".mvn/wrapper/maven-wrapper.properties#distributionUrl"
+    },
+    {
+      "tool": "maven",
+      "version": "3.8.7",
+      "declared_in": ".github/workflows/validation.yml#env.MAVEN_VERSION"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/validation.yml#env.NODE_VERSION"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "declared": "4.1.3",
+      "resolved": null,
+      "scope": "parent",
+      "declared_in": "pom.xml#parent"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin-bom",
+      "declared": "25.3.7",
+      "resolved": null,
+      "scope": "bom",
+      "declared_in": "pom.xml#properties.vaadin.version"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin-dev",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin-spring-boot-starter",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.parttio:line-awesome",
+      "declared": "1.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.h2database:h2",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-starter-validation",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-devtools",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-starter-security",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.boot:spring-boot-starter-test",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin-testbench-junit6",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:browserless-test-junit6",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:browserless-test-spring",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "org.springframework.security:spring-security-test",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "com.example.application:flowcrmtutorial",
+      "name": "com.vaadin:vaadin-maven-plugin",
+      "declared": "25.3.7",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pom.xml#properties.vaadin.version"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Vaadin Flow",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L83"
+    },
+    {
+      "name": "Spring Boot",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L19"
+    },
+    {
+      "name": "Spring Security",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L122"
+    },
+    {
+      "name": "Spring Data JPA",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L108"
+    },
+    {
+      "name": "Hibernate",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "src/main/java/com/example/application/data/Company.java#L7"
+    },
+    {
+      "name": "JUnit Jupiter",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "src/test/java/com/example/application/views/list/ContactFormTest.java#L12"
+    },
+    {
+      "name": "Vaadin TestBench",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L131"
+    },
+    {
+      "name": "Vaadin Browserless Test",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "pom.xml#L136"
+    },
+    {
+      "name": "Selenium",
+      "unit": "com.example.application:flowcrmtutorial",
+      "evidence": "src/test/java/com/example/application/it/elements/LoginViewElement.java#L7"
+    }
+  ],
+  "services": [
+    {
+      "name": "H2",
+      "kind": "database",
+      "evidence": "pom.xml#L102"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "pom.xml omits explicit versions on 13 of 14 direct dependencies: versions are managed indirectly by org.springframework.boot:spring-boot-starter-parent (4.1.3) and com.vaadin:vaadin-bom (${vaadin.version} = 25.3.7).",
+    "com.vaadin:vaadin-bom and com.vaadin:vaadin-maven-plugin reference the Maven property placeholder ${vaadin.version} declared in pom.xml#properties.vaadin.version.",
+    "Toolchain versions disagree across files: Java 21 in pom.xml and .github/workflows/validation.yml vs Java 17 JRE (eclipse-temurin:17-jre) in Dockerfile; Maven 3.8.1 in .mvn/wrapper/maven-wrapper.properties vs Maven 3.8.7 in CI.",
+    "A single Maven module (com.example.application:flowcrmtutorial) serves both the Vaadin Flow server-driven browser UI (with PWA offline page and Vaadin Charts) and the Spring Boot backend, security layer, and JPA/H2 data layer.",
+    "vaadin-maven-plugin:build-frontend generates Vite frontend code (vite.generated.ts, src/main/frontend/generated/, node_modules/) at build/dev time; src/main/frontend/index.html is also auto-generated by Vaadin.",
+    "Maven <profile id=\"it\"> alters the build lifecycle by binding spring-boot-maven-plugin start/stop around maven-failsafe-plugin for E2E tests (**/it/**/*Test.java), while Surefire excludes **/it/**.",
+    "spring-boot-maven-plugin configures JDWP remote debugging on port 5895 directly inside pom.xml:169 and sets <defaultGoal>spring-boot:run</defaultGoal> at pom.xml:152.",
+    "mvnw, mvnw.cmd, and .mvn/wrapper/* are vendored Apache Maven Wrapper artifacts (mvnw is shebang-only Shell without an extension)."
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "build-variants",
+    "version-disagree",
+    "version-in-wrapper",
+    "version-in-image",
+    "no-lockfile",
+    "version-from-bom",
+    "version-indirect",
+    "build-only-dependency",
+    "shebang-only",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "build-generates-code",
+    "framework-through-plugin",
+    "test-only-framework"
+  ]
+}

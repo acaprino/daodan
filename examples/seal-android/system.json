@@ -1,0 +1,3191 @@
+{
+  "case": "seal-android",
+  "root": "seal-android",
+  "scope": "sistema",
+  "commit": "5a4f5fb920e668424b4ffffa321d36f269c2e019",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Seal",
+      "type": "altro",
+      "members": [
+        "app",
+        "color",
+        "buildSrc",
+        "build.gradle.kts",
+        "settings.gradle.kts",
+        "gradle.properties",
+        "gradle",
+        "gradlew",
+        "gradlew.bat",
+        ".github/workflows"
+      ],
+      "what": "Open-source Android video and audio downloader built with Jetpack Compose and Material 3 around embedded yt-dlp, FFmpeg, and aria2c.",
+      "proof": [
+        {
+          "at": "settings.gradle.kts:19",
+          "has": "rootProject.name = \"Seal\""
+        },
+        {
+          "at": "app/build.gradle.kts:47",
+          "has": "applicationId = \"com.junkfood.seal\""
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/MainActivity.kt:24",
+        "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:41"
+      ],
+      "what": "Android device user downloading media, running custom yt-dlp commands, managing download history, cookies, templates, and app settings.",
+      "proof": [
+        {
+          "at": "app/src/main/AndroidManifest.xml:88",
+          "has": "android.intent.action.MAIN"
+        }
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/android.yml:4",
+        ".github/workflows/android_ci.yml:4"
+      ],
+      "what": "Developer or contributor opening pull requests and triggering manual signed release APK builds.",
+      "proof": [
+        {
+          "at": ".github/workflows/android.yml:4",
+          "has": "workflow_dispatch:"
+        }
+      ]
+    },
+    {
+      "name": "Android phone",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "app/build.gradle.kts:29",
+        "app/src/main/AndroidManifest.xml:31"
+      ],
+      "what": "Android device (API 24-35) running the Seal APK, delivering share/view intents, notifications, clipboard, package installer, and Storage Access Framework dialogs.",
+      "proof": [
+        {
+          "at": "app/build.gradle.kts:48",
+          "has": "minSdk = 24"
+        },
+        {
+          "at": "app/build.gradle.kts:49",
+          "has": "targetSdk = 35"
+        }
+      ]
+    },
+    {
+      "name": "Android application",
+      "type": "applicazione",
+      "inside": "Seal",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app"
+      ],
+      "what": "Main Jetpack Compose Android application hosting UI screens, download queues, embedded yt-dlp/FFmpeg/aria2c execution, foreground service, and local storage access.",
+      "proof": [
+        {
+          "at": "app/build.gradle.kts:8",
+          "has": "alias(libs.plugins.android.application)"
+        },
+        {
+          "at": "app/src/main/AndroidManifest.xml:32",
+          "has": "android:name=\".App\""
+        }
+      ]
+    },
+    {
+      "name": "Monet color library",
+      "type": "funzionalità",
+      "inside": "Seal",
+      "members": [
+        "color"
+      ],
+      "what": "Android library module implementing Material You HCT color math and dynamic Monet tonal palettes for SealTheme.",
+      "proof": [
+        {
+          "at": "color/build.gradle.kts:19",
+          "has": "namespace = \"com.junkfood.seal.color\""
+        },
+        {
+          "at": "app/build.gradle.kts:162",
+          "has": "implementation(project(\":color\"))"
+        }
+      ]
+    },
+    {
+      "name": "Local Room database",
+      "type": "database",
+      "inside": "Seal",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt",
+        "app/src/main/java/com/junkfood/seal/database/VideoInfoDao.kt",
+        "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt",
+        "app/schemas"
+      ],
+      "what": "Room SQLite database (app_database, schema version 5) persisting download history, custom command templates, cookie profiles, and option shortcuts.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt:19",
+          "has": "version = 5"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:18",
+          "has": "DATABASE_NAME = \"app_database\""
+        }
+      ]
+    },
+    {
+      "name": "Downloaded video record",
+      "type": "entità",
+      "inside": "Local Room database",
+      "on": [
+        "Local Room database"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/database/objects/DownloadedVideoInfo.kt",
+        "store:app_database/DownloadedVideoInfo"
+      ],
+      "what": "Metadata record of a downloaded video or audio file including title, author, source URL, thumbnail URL, file path, and yt-dlp extractor.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/objects/DownloadedVideoInfo.kt:11",
+          "has": "data class DownloadedVideoInfo"
+        }
+      ]
+    },
+    {
+      "name": "Command template",
+      "type": "entità",
+      "inside": "Local Room database",
+      "on": [
+        "Local Room database"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/database/objects/CommandTemplate.kt",
+        "store:app_database/CommandTemplate"
+      ],
+      "what": "Named yt-dlp CLI argument template saved by the user for custom command execution.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/objects/CommandTemplate.kt:9",
+          "has": "data class CommandTemplate"
+        }
+      ]
+    },
+    {
+      "name": "Cookie profile",
+      "type": "entità",
+      "inside": "Local Room database",
+      "on": [
+        "Local Room database"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/database/objects/CookieProfile.kt",
+        "store:app_database/CookieProfile"
+      ],
+      "what": "Website URL and cookie profile entry used to open the embedded WebView and collect authentication cookies for yt-dlp.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/objects/CookieProfile.kt:9",
+          "has": "data class CookieProfile"
+        }
+      ]
+    },
+    {
+      "name": "Option shortcut",
+      "type": "entità",
+      "inside": "Local Room database",
+      "on": [
+        "Local Room database"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/database/objects/OptionShortcut.kt",
+        "store:app_database/OptionShortcut"
+      ],
+      "what": "Reusable yt-dlp command-line flag chip inserted quickly while editing a command template.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/objects/OptionShortcut.kt:9",
+          "has": "data class OptionShortcut"
+        }
+      ]
+    },
+    {
+      "name": "Preferences and task backup store",
+      "type": "database",
+      "inside": "Seal",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt"
+      ],
+      "what": "Tencent MMKV key-value store persisting download settings, theme choices, update channels, saved links, and serialized pending download queue backups.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/App.kt:60",
+          "has": "MMKV.initialize(this)"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:185",
+          "has": "const val TASK_LIST = \"task_list\""
+        }
+      ]
+    },
+    {
+      "name": "App preference",
+      "type": "entità",
+      "inside": "Preferences and task backup store",
+      "on": [
+        "Preferences and task backup store"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt",
+        "store:mmkv/preferences"
+      ],
+      "what": "User configuration keys stored in MMKV covering download format, directories, network/proxy, subtitles, SponsorBlock, theme, and update channels.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:55",
+          "has": "const val VIDEO_DIRECTORY = \"download_dir\""
+        }
+      ]
+    },
+    {
+      "name": "Task queue backup",
+      "type": "entità",
+      "inside": "Preferences and task backup store",
+      "on": [
+        "Preferences and task backup store"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/download/Task.kt",
+        "store:mmkv/task_list"
+      ],
+      "what": "JSON-serialized map of non-completed DownloaderV2 tasks persisted under MMKV key task_list for restoration on app restart.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:441",
+          "has": "fun encodeTaskListBackup"
+        }
+      ]
+    },
+    {
+      "name": "Build and release toolchain",
+      "type": "funzionalità",
+      "inside": "Seal",
+      "members": [
+        "buildSrc",
+        "build.gradle.kts",
+        "settings.gradle.kts",
+        "gradle.properties",
+        "gradle",
+        "gradlew",
+        "gradlew.bat",
+        ".github/workflows"
+      ],
+      "what": "Gradle multi-project build configuration, version computation in buildSrc, version catalog, and GitHub Actions CI/release/sponsor workflows.",
+      "proof": [
+        {
+          "at": "buildSrc/src/main/kotlin/Version.kt:59",
+          "has": "val currentVersion: Version"
+        },
+        {
+          "at": ".github/workflows/android_ci.yml:29",
+          "has": "./gradlew buildGenericRelease"
+        }
+      ]
+    },
+    {
+      "name": "Application bootstrap",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/App.kt",
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/res/values",
+        "app/src/main/res/drawable",
+        "app/src/main/res/mipmap-anydpi-v26"
+      ],
+      "what": "Application subclass initializing MMKV, Koin dependency injection, embedded YoutubeDL/FFmpeg/Aria2c libraries, notification channels, cookies file sync, and crash handler.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/App.kt:57",
+          "has": "class App : Application()"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/App.kt:91",
+          "has": "YoutubeDL.init(this@App)"
+        }
+      ]
+    },
+    {
+      "name": "Main navigation shell",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/MainActivity.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/NavigationDrawer.kt",
+        "app/src/main/java/com/junkfood/seal/ui/common",
+        "app/src/main/java/com/junkfood/seal/ui/component",
+        "app/src/main/java/com/junkfood/seal/ui/theme",
+        "app/src/main/java/com/junkfood/seal/ui/svg"
+      ],
+      "what": "Main launcher activity, adaptive navigation drawer/rail, Jetpack Compose NavHost, Material 3 theme wrapper, and shared UI components.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/MainActivity.kt:24",
+          "has": "class MainActivity : AppCompatActivity()"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:141",
+          "has": "NavHost("
+        }
+      ]
+    },
+    {
+      "name": "Downloads queue screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/VideoCardV2.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/ActionSheet.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/TopBarNestedScrollConnection.kt"
+      ],
+      "what": "Home screen listing active, canceled, failed, and finished download tasks with status filters, progress cards, retry/cancel controls, and file open/share actions.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:197",
+          "has": "fun DownloadPageV2("
+        }
+      ]
+    },
+    {
+      "name": "Download configuration sheet",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/InputUrlDialog.kt"
+      ],
+      "what": "Modal bottom sheet for entering or pasting URLs, choosing video/audio/playlist/command mode, adjusting quick presets, and dispatching fetch or download actions.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt:190",
+          "has": "fun DownloadDialog("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:22",
+          "has": "class DownloadDialogViewModel"
+        }
+      ]
+    },
+    {
+      "name": "Format selection screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt"
+      ],
+      "what": "Full-screen sheet displaying extracted yt-dlp streams for picking exact video/audio format IDs, subtitles, time-range clips, chapter splitting, and custom titles.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt:167",
+          "has": "TaskFactory.createWithConfigurations("
+        }
+      ]
+    },
+    {
+      "name": "Playlist selection screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt"
+      ],
+      "what": "Full-screen sheet for selecting individual entries from a fetched playlist and batch-enqueuing them with chosen audio or video preferences.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt:85",
+          "has": "fun PlaylistSelectionPage("
+        }
+      ]
+    },
+    {
+      "name": "Quick download overlay",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt"
+      ],
+      "what": "Transparent dialog-themed activity invoked from Android SEND/VIEW share intents to configure and start a download without opening the main app task.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:41",
+          "has": "class QuickDownloadActivity : ComponentActivity()"
+        },
+        {
+          "at": "app/src/main/AndroidManifest.xml:48",
+          "has": "android:name=\".QuickDownloadActivity\""
+        }
+      ]
+    },
+    {
+      "name": "Download history screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/videolist"
+      ],
+      "what": "Searchable and filterable media download history screen supporting file playback, sharing, deletion, and JSON or URL-list backup import/export.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:137",
+          "has": "fun VideoListPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt:27",
+          "has": "class VideoListViewModel"
+        }
+      ]
+    },
+    {
+      "name": "Custom command tasks screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/command"
+      ],
+      "what": "Screen listing custom yt-dlp command runs and their real-time stdout/stderr log detail view with copy, cancel, and restart controls.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskListPage.kt:87",
+          "has": "fun TaskListPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskLogPage.kt:56",
+          "has": "fun TaskLogPage("
+        }
+      ]
+    },
+    {
+      "name": "Settings hub screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/SettingsPage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/BasePreferencePage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/WelcomeDialog.kt"
+      ],
+      "what": "Top-level settings menu linking to all preference categories and prompting to disable Android battery optimization.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/SettingsPage.kt:64",
+          "has": "fun SettingsPage("
+        }
+      ]
+    },
+    {
+      "name": "General and format settings",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/general",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/format"
+      ],
+      "what": "Settings screens configuring general download behavior, yt-dlp auto-update interval/channel, SponsorBlock, audio/video codecs, resolution, and subtitle options.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:200",
+          "has": "GeneralDownloadPreferences("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:205",
+          "has": "DownloadFormatPreferences("
+        }
+      ]
+    },
+    {
+      "name": "Download directory settings",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/directory"
+      ],
+      "what": "Settings screen selecting video, audio, custom command, and SD card SAF output directories, filename output templates, archive mode, and temporary file cleanup.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt:203",
+          "has": "App.updateDownloadDir(uri, editingDirectory)"
+        }
+      ]
+    },
+    {
+      "name": "Network and cookies settings",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkPreferences.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/NetworkSettingDialogs.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt"
+      ],
+      "what": "Settings screens managing rate limits, concurrent fragments, aria2c, proxy URL, IPv4 forcing, cookie profiles, and Netscape cookie file export.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt:106",
+          "has": "fun CookieProfilePage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt:13",
+          "has": "class CookiesViewModel"
+        }
+      ]
+    },
+    {
+      "name": "Cookie sign-in WebView",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt"
+      ],
+      "what": "Embedded Android WebView allowing the user to sign in to third-party media sites so session cookies are captured into Android's WebView cookie store.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:80",
+          "has": "fun WebViewPage("
+        }
+      ]
+    },
+    {
+      "name": "Command templates settings",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/command"
+      ],
+      "what": "Screens for creating, editing, deleting, selecting, and importing/exporting custom yt-dlp command templates and option shortcuts.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt:94",
+          "has": "fun TemplateListPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateEditPage.kt:72",
+          "has": "fun TemplateEditPage("
+        }
+      ]
+    },
+    {
+      "name": "Appearance and interaction settings",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/interaction",
+        "app/src/main/java/com/junkfood/seal/util/LanguageSettings.kt"
+      ],
+      "what": "Settings screens customizing Monet seed colors, palette styles, dynamic color, dark/high-contrast theme, app display locale, and download dialog interaction defaults.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt:95",
+          "has": "fun AppearancePreferences("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/LanguageSettings.kt:114",
+          "has": "fun setLanguage("
+        }
+      ]
+    },
+    {
+      "name": "Troubleshooting screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting"
+      ],
+      "what": "Diagnostic settings screen providing manual yt-dlp update trigger, issue tracker links, cookies shortcut, and restrict-filenames toggle.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:52",
+          "has": "fun TroubleShootingPage("
+        }
+      ]
+    },
+    {
+      "name": "About and updates screens",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/CreditsPage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/UpdateDialog.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt",
+        "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt"
+      ],
+      "what": "About, Credits, Auto-update channel settings, update dialog, and startup auto-update composables for Seal APK and yt-dlp binary updates.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:69",
+          "has": "fun AboutPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt:29",
+          "has": "fun AppUpdater()"
+        }
+      ]
+    },
+    {
+      "name": "Sponsors screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt",
+        "app/src/main/java/com/junkfood/seal/util/SponsorData.kt",
+        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt"
+      ],
+      "what": "Sponsors screen fetching maintainer sponsorship tiers from GitHub GraphQL API and linking users to GitHub Sponsors.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt:95",
+          "has": "fun SponsorsPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:41",
+          "has": "fun getSponsors()"
+        }
+      ]
+    },
+    {
+      "name": "Crash report screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt"
+      ],
+      "what": "Dedicated activity displaying unhandled exception stack traces with version/device report and copy-and-exit action.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt:33",
+          "has": "class CrashReportActivity : ComponentActivity()"
+        }
+      ]
+    },
+    {
+      "name": "Legacy download screen",
+      "type": "schermata",
+      "inside": "Android application",
+      "on": [
+        "Android phone"
+      ],
+      "members": [
+        "app/src/main/java/com/junkfood/seal/ui/page/download"
+      ],
+      "what": "Legacy v1 download screen and HomePageViewModel retained in the repository while AppEntry routes Route.HOME to DownloadPageV2.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/download/DownloadPage.kt:129",
+          "has": "fun DownloadPage("
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/App.kt:69",
+          "has": "viewModel { HomePageViewModel() }"
+        }
+      ]
+    },
+    {
+      "name": "Download queue engine",
+      "type": "coda",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/download"
+      ],
+      "what": "In-memory concurrent task scheduler (MAX_CONCURRENCY=3) managing fetch, download, custom command, cancellation, restart, MMKV queue persistence, and foreground service lifecycle.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:96",
+          "has": "class DownloaderV2Impl"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:43",
+          "has": "MAX_CONCURRENCY = 3"
+        }
+      ]
+    },
+    {
+      "name": "Legacy downloader and command runner",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/Downloader.kt"
+      ],
+      "what": "Singleton state holder tracking background custom command tasks, live stdout/stderr output, cancellation, and yt-dlp update state.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/Downloader.kt:39",
+          "has": "object Downloader"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/Downloader.kt:158",
+          "has": "val mutableTaskList ="
+        }
+      ]
+    },
+    {
+      "name": "yt-dlp execution engine",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt",
+        "app/src/main/java/com/junkfood/seal/util/VideoInfo.kt",
+        "app/src/main/java/com/junkfood/seal/util/DateTimeUtil.kt",
+        "app/src/main/java/com/junkfood/seal/util/TextUtil.kt"
+      ],
+      "what": "Core wrapper around embedded youtubedl-android (yt-dlp, FFmpeg, aria2c) building CLI options, fetching media/playlist JSON, running downloads/custom commands, and exporting WebView cookies.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:47",
+          "has": "object DownloadUtil"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:800",
+          "has": "YoutubeDL.getInstance()"
+        }
+      ]
+    },
+    {
+      "name": "Foreground download service",
+      "type": "servizio o API",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/DownloadService.kt"
+      ],
+      "what": "Bound Android foreground service (specialUse) displaying a persistent notification while downloads or custom commands are active.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/DownloadService.kt:16",
+          "has": "class DownloadService : Service()"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/DownloadService.kt:24",
+          "has": "startForeground(SERVICE_NOTIFICATION_ID, notification)"
+        }
+      ]
+    },
+    {
+      "name": "Notification controller and action receiver",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/NotificationUtil.kt",
+        "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt"
+      ],
+      "what": "Notification channel and progress/completion/error manager paired with a BroadcastReceiver handling Cancel and Copy Error Report notification actions.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/NotificationUtil.kt:30",
+          "has": "object NotificationUtil"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt:16",
+          "has": "class NotificationActionReceiver : BroadcastReceiver()"
+        }
+      ]
+    },
+    {
+      "name": "Backup and file manager",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt",
+        "app/src/main/java/com/junkfood/seal/database/backup",
+        "app/src/main/res/xml/provider_paths.xml"
+      ],
+      "what": "File system and backup utility handling MediaScanner indexing, FileProvider open/share intents, SAF SD card moves, JSON/URL history and template serialization, and temp file cleanup.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:25",
+          "has": "object FileUtil"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt:14",
+          "has": "object BackupUtil"
+        }
+      ]
+    },
+    {
+      "name": "App and yt-dlp updater",
+      "type": "funzionalità",
+      "inside": "Android application",
+      "members": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt"
+      ],
+      "what": "Self-updater checking GitHub Releases for new Seal APKs, streaming ABI-matched APK downloads, launching Android PackageInstaller, and updating the embedded yt-dlp binary.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:32",
+          "has": "object UpdateUtil"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:64",
+          "has": "YoutubeDL.getInstance()"
+        }
+      ]
+    },
+    {
+      "name": "Downloaded media folder",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:197",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:201"
+      ],
+      "what": "On-device public Downloads/Seal (and Audio, custom command, or hidden .Seal private) directories where downloaded media, subtitles, and thumbnails are written.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:198",
+          "has": "Environment.DIRECTORY_DOWNLOADS), \"Seal\""
+        }
+      ]
+    },
+    {
+      "name": "SD card SAF storage",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:130",
+        "app/src/main/java/com/junkfood/seal/App.kt:188"
+      ],
+      "what": "User-authorized external SD card document tree accessed through Android Storage Access Framework (DocumentsContract) after temporary download.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:147",
+          "has": "DocumentsContract.createDocument("
+        }
+      ]
+    },
+    {
+      "name": "Cache and config files",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:178",
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:184"
+      ],
+      "what": "App cache and temporary storage holding generated cookies.txt, yt-dlp config*.txt files, and staging temp folders.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:182",
+          "has": "File(getConfigDirectory(), \"cookies.txt\")"
+        }
+      ]
+    },
+    {
+      "name": "Download archive file",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:193",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:704"
+      ],
+      "what": "App-internal filesDir/archive.txt file recording previously downloaded extractor and video IDs for yt-dlp --download-archive deduplication.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:193",
+          "has": "filesDir.createEmptyFile(\"archive.txt\")"
+        }
+      ]
+    },
+    {
+      "name": "WebView cookie store",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:380",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:85"
+      ],
+      "what": "Android Chromium WebView SQLite cookie database (app_webview/Default/Cookies) read in read-only mode to generate Netscape cookies.txt.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:381",
+          "has": "app_webview/Default/Cookies"
+        }
+      ]
+    },
+    {
+      "name": "Downloaded update APK",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Android phone"
+      ],
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:105"
+      ],
+      "what": "App external files directory apk/latest.apk staging self-downloaded Seal release APKs for installation and cleanup.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:105",
+          "has": "File(getExternalFilesDir(\"apk\"), \"latest.apk\")"
+        }
+      ]
+    },
+    {
+      "name": "Media hosting platforms",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "video and audio hosting websites supported by yt-dlp",
+      "mode": "HTTPS metadata extraction, media stream downloads via yt-dlp/aria2c, and WebView login",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:135",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:88"
+      ],
+      "what": "Third-party video, audio, and playlist platforms (such as YouTube and other yt-dlp extractors) queried for metadata, media streams, subtitles, and session cookies.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:172",
+          "has": "youtube:skip=translated_subs"
+        }
+      ]
+    },
+    {
+      "name": "SponsorBlock API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "crowd-sourced video sponsor segment timestamps",
+      "mode": "HTTPS queries executed by yt-dlp when --sponsorblock-remove is enabled",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:752",
+        "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:806"
+      ],
+      "what": "External SponsorBlock service queried by yt-dlp to identify and strip sponsor or non-music segments during video download.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:752",
+          "has": "addOption(\"--sponsorblock-remove\", sponsorBlockCategory)"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "app release distribution, yt-dlp binary updates, sponsors data, and issue tracker",
+      "mode": "HTTPS REST Releases API, GraphQL Sponsors API, and browser links",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:49",
+        "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:31"
+      ],
+      "what": "GitHub APIs and web pages supplying Seal APK releases, yt-dlp release updates, maintainer sponsor tiers, and issue tracking.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:49",
+          "has": "https://api.github.com/repos/${OWNER}/${REPO}/releases"
+        },
+        {
+          "at": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:31",
+          "has": "https://api.github.com/graphql"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration, APK release signing, sponsors sync, and issue triage",
+      "mode": "GitHub Actions YAML workflows triggered by PRs, manual dispatch, schedules, and issues",
+      "evidence": [
+        ".github/workflows/android_ci.yml:1",
+        ".github/workflows/android.yml:1",
+        ".github/workflows/sponsor.yml:1"
+      ],
+      "what": "GitHub Actions automation running PR Gradle builds, manual signed release APK builds, monthly sponsors README updates, and issue handlers.",
+      "proof": [
+        {
+          "at": ".github/workflows/android_ci.yml:1",
+          "has": "name: Android CI"
+        },
+        {
+          "at": ".github/workflows/android.yml:1",
+          "has": "name: Build Release APK"
+        }
+      ]
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "telegram",
+      "family": "piattaforma di integrazione",
+      "role": "community announcements channel",
+      "mode": "external URI opened in browser or Telegram app",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:62"
+      ],
+      "what": "Official Seal Telegram channel linked from the About screen.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:62",
+          "has": "https://t.me/seal_app"
+        }
+      ]
+    },
+    {
+      "name": "Matrix",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "matrix",
+      "family": "piattaforma di integrazione",
+      "role": "community discussion space",
+      "mode": "external URI opened in browser or Matrix client",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:63"
+      ],
+      "what": "Official Seal Matrix space linked from the About screen.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:63",
+          "has": "https://matrix.to/#/#seal-space:matrix.org"
+        }
+      ]
+    },
+    {
+      "name": "Weblate",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "community translation platform",
+      "mode": "external URI opened in browser from Languages screen",
+      "evidence": [
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:59",
+        "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt:174"
+      ],
+      "what": "Hosted Weblate project linked from the Display Language screen for community translation contributions.",
+      "proof": [
+        {
+          "at": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:59",
+          "has": "https://hosted.weblate.org/engage/seal/"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "WebView cookie capture and export",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "User",
+        "Network and cookies settings",
+        "Cookie profile",
+        "Cookie sign-in WebView",
+        "Media hosting platforms",
+        "WebView cookie store",
+        "yt-dlp execution engine",
+        "Cache and config files"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Network and cookies settings",
+          "data": "cookie profile creation and website URL",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt:106",
+          "has": "fun CookieProfilePage("
+        },
+        {
+          "from": "Network and cookies settings",
+          "to": "Cookie profile",
+          "data": "new or updated cookie profile record",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt:63",
+          "has": "DatabaseUtil.insertCookieProfile(profile)"
+        },
+        {
+          "from": "Cookie profile",
+          "to": "Network and cookies settings",
+          "data": "saved cookie profiles list",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookiesViewModel.kt:23",
+          "has": "DatabaseUtil.getCookiesFlow()"
+        },
+        {
+          "from": "Network and cookies settings",
+          "to": "Cookie sign-in WebView",
+          "data": "navigation to target website sign-in page",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:251",
+          "has": "onNavigateTo(Route.COOKIE_GENERATOR_WEBVIEW)"
+        },
+        {
+          "from": "Cookie sign-in WebView",
+          "to": "Media hosting platforms",
+          "data": "interactive sign-in HTTP requests in embedded WebView",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/WebViewPage.kt:88",
+          "has": "rememberWebViewState(websiteUrl)"
+        },
+        {
+          "from": "Cookie sign-in WebView",
+          "to": "WebView cookie store",
+          "data": "flushed third-party session cookies",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:259",
+          "has": "CookieManager.getInstance().flush()"
+        },
+        {
+          "from": "WebView cookie store",
+          "to": "yt-dlp execution engine",
+          "data": "SQLite cookie rows queried read-only",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:380",
+          "has": "SQLiteDatabase.openDatabase("
+        },
+        {
+          "from": "Network and cookies settings",
+          "to": "yt-dlp execution engine",
+          "data": "request to extract cookies from WebView SQLite store",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt:137",
+          "has": "DownloadUtil.getCookieListFromDatabase()"
+        },
+        {
+          "from": "Network and cookies settings",
+          "to": "Cache and config files",
+          "data": "Netscape-formatted cookies.txt file",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/network/CookieProfilesPage.kt:139",
+          "has": "FileUtil.writeContentToFile(it.toCookiesFileContent(), context.getCookiesFile())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Network and cookies settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add cookie profile and open embedded WebView on Route.COOKIE_PROFILE"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cookie profile",
+          "kind": "state change",
+          "what": "CookieProfile row persisted in Room database"
+        },
+        {
+          "node": "Cache and config files",
+          "kind": "state change",
+          "what": "Netscape cookies.txt written to cacheDir for yt-dlp --cookies"
+        }
+      ]
+    },
+    {
+      "name": "Quick preset media download",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Downloads queue screen",
+        "Download configuration sheet",
+        "App preference",
+        "Download queue engine",
+        "Foreground download service",
+        "yt-dlp execution engine",
+        "Download archive file",
+        "Media hosting platforms",
+        "Downloaded media folder",
+        "Backup and file manager",
+        "Downloaded video record",
+        "Notification controller and action receiver"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Downloads queue screen",
+          "data": "tap on floating action button to start a download",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:214",
+          "has": "dialogViewModel.postAction(Action.ShowSheet())"
+        },
+        {
+          "from": "Downloads queue screen",
+          "to": "Download configuration sheet",
+          "data": "open modal sheet for URL input and preset configuration",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:214",
+          "has": "Action.ShowSheet()"
+        },
+        {
+          "from": "App preference",
+          "to": "Download configuration sheet",
+          "data": "saved default format, directory, subtitle, and network preferences",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:299",
+          "has": "fun createFromPreferences()"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "Download queue engine",
+          "data": "enqueued download tasks with URL list and preferences",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:181",
+          "has": "urlList.forEach { downloader.enqueue(Task(url = it, preferences = preferences)) }"
+        },
+        {
+          "from": "Download queue engine",
+          "to": "Foreground download service",
+          "data": "bind foreground service while active tasks > 0",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:107",
+          "has": "if (it > 0) App.startService() else App.stopService()"
+        },
+        {
+          "from": "Download queue engine",
+          "to": "yt-dlp execution engine",
+          "data": "metadata fetch and video/audio download invocation",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:289",
+          "has": "DownloadUtil.downloadVideo("
+        },
+        {
+          "from": "Download archive file",
+          "to": "yt-dlp execution engine",
+          "data": "previously downloaded extractor and video IDs",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:705",
+          "has": "val archiveFileContent = archiveFile.readText()"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Media hosting platforms",
+          "data": "yt-dlp metadata and media stream HTTP requests",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:800",
+          "has": "YoutubeDL.getInstance()"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Downloaded media folder",
+          "data": "downloaded media, subtitles, and thumbnails",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:766",
+          "has": "addOption(\"-P\", pathBuilder.toString())"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Backup and file manager",
+          "data": "media scanner request for newly downloaded files",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:857",
+          "has": "FileUtil.scanFileToMediaLibraryPostDownload("
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Downloaded video record",
+          "data": "downloaded video metadata and local path",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:633",
+          "has": "DatabaseUtil.insertInfo(videoInfo.toDownloadedVideoInfo(videoPath = it))"
+        },
+        {
+          "from": "Download queue engine",
+          "to": "Notification controller and action receiver",
+          "data": "download progress and completion notification updates",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:320",
+          "has": "NotificationUtil.finishNotification("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Downloads queue screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Download FAB and DownloadWithPreset action in DownloadDialog"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Downloaded media folder",
+          "kind": "state change",
+          "what": "Media file written to Downloads/Seal and indexed in Android media library"
+        },
+        {
+          "node": "Downloaded video record",
+          "kind": "state change",
+          "what": "DownloadedVideoInfo entry inserted unless private mode is active"
+        },
+        {
+          "node": "Notification controller and action receiver",
+          "kind": "external message",
+          "what": "Completion notification posted with open-file PendingIntent"
+        }
+      ]
+    },
+    {
+      "name": "Custom format and clip download",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Download configuration sheet",
+        "yt-dlp execution engine",
+        "Media hosting platforms",
+        "Format selection screen",
+        "Download queue engine",
+        "Downloaded media folder"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download configuration sheet",
+          "data": "URL and request to inspect available formats",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt:658",
+          "has": "Action.FetchFormats("
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "yt-dlp execution engine",
+          "data": "single-JSON video metadata fetch request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:154",
+          "has": "DownloadUtil.fetchVideoInfoFromUrl("
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Media hosting platforms",
+          "data": "yt-dlp --dump-single-json metadata query",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:135",
+          "has": "YoutubeDL.getInstance().execute(request, taskKey, null)"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "Format selection screen",
+          "data": "fetched VideoInfo streams, subtitles, and chapters",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:162",
+          "has": "SelectionState.FormatSelection(info = info)"
+        },
+        {
+          "from": "User",
+          "to": "Format selection screen",
+          "data": "selected format IDs, subtitle tracks, clip sections, chapter split, and title override",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt:167",
+          "has": "TaskFactory.createWithConfigurations("
+        },
+        {
+          "from": "Format selection screen",
+          "to": "Download queue engine",
+          "data": "configured ReadyWithInfo TaskWithState",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/FormatPage.kt:166",
+          "has": "downloader.enqueue("
+        },
+        {
+          "from": "Download queue engine",
+          "to": "yt-dlp execution engine",
+          "data": "download call with explicit -f format IDs, --download-sections, and --split-chapters",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:289",
+          "has": "DownloadUtil.downloadVideo("
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Downloaded media folder",
+          "data": "clipped, chapter-split, or custom-formatted media files",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:771",
+          "has": "\"--download-sections\","
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download configuration sheet",
+          "kind": "controllo dell'interfaccia",
+          "what": "FetchFormats action when format selection is enabled"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Downloaded media folder",
+          "kind": "state change",
+          "what": "Selected stream formats, subtitles, or clips saved on device"
+        }
+      ]
+    },
+    {
+      "name": "Playlist selection and batch download",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Download configuration sheet",
+        "yt-dlp execution engine",
+        "Media hosting platforms",
+        "Playlist selection screen",
+        "Download queue engine"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download configuration sheet",
+          "data": "playlist URL and FetchPlaylist action",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt:655",
+          "has": "onActionPost(Action.FetchPlaylist(url = url, preferences = preferences))"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "yt-dlp execution engine",
+          "data": "flat-playlist metadata query",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:120",
+          "has": "DownloadUtil.getPlaylistOrVideoInfo("
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Media hosting platforms",
+          "data": "yt-dlp --flat-playlist --dump-single-json request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:120",
+          "has": "execute(request, playlistURL)"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "Playlist selection screen",
+          "data": "decoded PlaylistResult entry list",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:129",
+          "has": "SelectionState.PlaylistSelection(result = info)"
+        },
+        {
+          "from": "User",
+          "to": "Playlist selection screen",
+          "data": "selected playlist entry indices and audio/video mode",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt:271",
+          "has": "TaskFactory.createWithPlaylistResult("
+        },
+        {
+          "from": "Playlist selection screen",
+          "to": "Download queue engine",
+          "data": "batch of indexed Playlist TaskWithState items",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/PlaylistSelectionPage.kt:155",
+          "has": ".forEach(downloader::enqueue)"
+        },
+        {
+          "from": "Download queue engine",
+          "to": "yt-dlp execution engine",
+          "data": "per-index video info fetch and download scheduling",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:254",
+          "has": "DownloadUtil.fetchVideoInfoFromUrl("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download configuration sheet",
+          "kind": "controllo dell'interfaccia",
+          "what": "Playlist mode selection and FetchPlaylist submit"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Download queue engine",
+          "kind": "state change",
+          "what": "Selected playlist items queued for concurrent download"
+        }
+      ]
+    },
+    {
+      "name": "External share-intent quick download",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "User",
+        "Android phone",
+        "Quick download overlay",
+        "Main navigation shell",
+        "Foreground download service",
+        "Download configuration sheet",
+        "Download queue engine"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Android phone",
+          "data": "share URL or open media link from another app",
+          "kind": "attiva",
+          "cite": "app/src/main/AndroidManifest.xml:55",
+          "has": "android.intent.action.SEND"
+        },
+        {
+          "from": "Android phone",
+          "to": "Quick download overlay",
+          "data": "ACTION_SEND text/plain or ACTION_VIEW media URL intent",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:68",
+          "has": "intent.getSharedURL()?.let { sharedUrlCached = it }"
+        },
+        {
+          "from": "Android phone",
+          "to": "Main navigation shell",
+          "data": "ACTION_SEND or ACTION_VIEW intent delivered to MainActivity.onNewIntent",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/MainActivity.kt:54",
+          "has": "val url = intent.getSharedURL()"
+        },
+        {
+          "from": "Quick download overlay",
+          "to": "Foreground download service",
+          "data": "early foreground service bind to keep overlay session alive",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:74",
+          "has": "App.startService()"
+        },
+        {
+          "from": "Quick download overlay",
+          "to": "Download configuration sheet",
+          "data": "ShowSheet action pre-populated with extracted URL",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt:96",
+          "has": "viewModel.postAction(Action.ShowSheet(listOf(sharedUrlCached)))"
+        },
+        {
+          "from": "Main navigation shell",
+          "to": "Download configuration sheet",
+          "data": "ShowSheet action with shared URL on MainActivity",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/MainActivity.kt:56",
+          "has": "dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(listOf(url)))"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "Download queue engine",
+          "data": "enqueued task from shared URL",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:181",
+          "has": "downloader.enqueue(Task(url = it, preferences = preferences))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Quick download overlay",
+          "kind": "evento del sistema operativo",
+          "what": "Android ACTION_SEND (text/plain) or ACTION_VIEW (http/https video/audio) intent"
+        },
+        {
+          "node": "Main navigation shell",
+          "kind": "evento del sistema operativo",
+          "what": "Android ACTION_SEND or ACTION_VIEW intent routed to MainActivity"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Download queue engine",
+          "kind": "state change",
+          "what": "Shared URL configured and enqueued without leaving source app"
+        }
+      ]
+    },
+    {
+      "name": "Custom yt-dlp command execution and log inspection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Command template",
+        "Download configuration sheet",
+        "Download queue engine",
+        "Custom command tasks screen",
+        "Legacy downloader and command runner",
+        "yt-dlp execution engine",
+        "Cache and config files",
+        "Media hosting platforms"
+      ],
+      "arrows": [
+        {
+          "from": "Command template",
+          "to": "Download configuration sheet",
+          "data": "saved custom yt-dlp argument templates",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:40",
+          "has": "fun getTemplateFlow() = dao.getTemplateFlow()"
+        },
+        {
+          "from": "User",
+          "to": "Download configuration sheet",
+          "data": "URL and chosen command template",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogV2.kt:674",
+          "has": "Action.RunCommand(url = url, template = template, preferences = preferences)"
+        },
+        {
+          "from": "Download configuration sheet",
+          "to": "Download queue engine",
+          "data": "enqueued CustomCommand task",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/configure/DownloadDialogViewModel.kt:196",
+          "has": "downloader.enqueue(task)"
+        },
+        {
+          "from": "Download queue engine",
+          "to": "yt-dlp execution engine",
+          "data": "custom command execution request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:405",
+          "has": "DownloadUtil.executeCustomCommandTask(url, id, template, preferences)"
+        },
+        {
+          "from": "User",
+          "to": "Custom command tasks screen",
+          "data": "inspect log, cancel, or restart custom command task",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskLogPage.kt:121",
+          "has": "label = stringResource(id = R.string.restart),"
+        },
+        {
+          "from": "Legacy downloader and command runner",
+          "to": "Custom command tasks screen",
+          "data": "live custom command task status and stdout/stderr output",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskLogPage.kt:59",
+          "has": "Downloader.mutableTaskList.values.find"
+        },
+        {
+          "from": "Custom command tasks screen",
+          "to": "Legacy downloader and command runner",
+          "data": "restart or cancel command task",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/command/TaskLogPage.kt:123",
+          "has": "onRestart()"
+        },
+        {
+          "from": "Legacy downloader and command runner",
+          "to": "yt-dlp execution engine",
+          "data": "background custom command execution",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/Downloader.kt:118",
+          "has": "DownloadUtil.executeCommandInBackground(url, template)"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Cache and config files",
+          "data": "template CLI arguments written to config.txt for --config-locations",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:901",
+          "has": "FileUtil.writeContentToFile(template.template, context.getConfigFile())"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Media hosting platforms",
+          "data": "custom yt-dlp command execution against target URLs",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:911",
+          "has": "YoutubeDL.getInstance()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download configuration sheet",
+          "kind": "controllo dell'interfaccia",
+          "what": "Command tab RunCommand action"
+        },
+        {
+          "node": "Custom command tasks screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "TaskListPage and TaskLogPage restart/inspect controls"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cache and config files",
+          "kind": "state change",
+          "what": "Temporary yt-dlp config file written from CommandTemplate"
+        },
+        {
+          "node": "Media hosting platforms",
+          "kind": "external message",
+          "what": "Custom yt-dlp command executed against specified URLs"
+        }
+      ]
+    },
+    {
+      "name": "Download history browsing, playback, and deletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Download history screen",
+        "Downloads queue screen",
+        "Downloaded video record",
+        "Backup and file manager",
+        "Downloaded media folder",
+        "Android phone"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download history screen",
+          "data": "search query, type/extractor filter, or item deletion selection",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:539",
+          "has": "viewModel.deleteDownloadHistory(listOf(currentVideoInfo), deleteFile = deleteFile)"
+        },
+        {
+          "from": "Downloaded video record",
+          "to": "Download history screen",
+          "data": "reactive Flow of DownloadedVideoInfo history entries",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt:34",
+          "has": "DatabaseUtil.getDownloadHistoryFlow()"
+        },
+        {
+          "from": "Download history screen",
+          "to": "Downloaded video record",
+          "data": "delete selected history entries from Room",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:63",
+          "has": "dao.deleteInfoList(infoList)"
+        },
+        {
+          "from": "Download history screen",
+          "to": "Backup and file manager",
+          "data": "optional local media file deletion request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:64",
+          "has": "if (deleteFile) FileUtil.deleteFile(info.videoPath)"
+        },
+        {
+          "from": "Backup and file manager",
+          "to": "Downloaded media folder",
+          "data": "file or DocumentFile deletion on storage",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:103",
+          "has": "if (!File(path).delete()) DocumentFile.fromSingleUri"
+        },
+        {
+          "from": "User",
+          "to": "Downloads queue screen",
+          "data": "open or share completed download file",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:235",
+          "has": "FileUtil.openFile(path = it)"
+        },
+        {
+          "from": "Downloads queue screen",
+          "to": "Backup and file manager",
+          "data": "FileProvider URI and ACTION_VIEW or ACTION_SEND intent request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/downloadv2/DownloadPageV2.kt:246",
+          "has": "FileUtil.createIntentForSharingFile(action.filePath)"
+        },
+        {
+          "from": "Backup and file manager",
+          "to": "Android phone",
+          "data": "startActivity chooser or media player intent with read URI grant",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:37",
+          "has": "createIntentForOpeningFile(this)?.run { context.startActivity(this) }"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download history screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Search, filter, open, or delete items on Route.DOWNLOADS"
+        },
+        {
+          "node": "Downloads queue screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "OpenFile or ShareFile action on a finished download card"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Downloaded video record",
+          "kind": "state change",
+          "what": "Removed history items deleted from SQLite"
+        },
+        {
+          "node": "Downloaded media folder",
+          "kind": "state change",
+          "what": "Media file deleted from disk when deleteFile is checked"
+        },
+        {
+          "node": "Android phone",
+          "kind": "external message",
+          "what": "External Android media player or share sheet launched"
+        }
+      ]
+    },
+    {
+      "name": "Download history backup export and import",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "User",
+        "Download history screen",
+        "Downloaded video record",
+        "Backup and file manager",
+        "Android phone"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download history screen",
+          "data": "choose JSON or URL-list export or import from file/clipboard",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:607",
+          "has": "ExportDialog(onDismissRequest ="
+        },
+        {
+          "from": "Downloaded video record",
+          "to": "Download history screen",
+          "data": "selected or filtered download history records",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt:34",
+          "has": "DatabaseUtil.getDownloadHistoryFlow()"
+        },
+        {
+          "from": "Download history screen",
+          "to": "Backup and file manager",
+          "data": "serialize Backup JSON or URL list, or decode imported JSON",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:661",
+          "has": "BackupUtil.BackupType.DownloadHistory -> reversed().toJsonString()"
+        },
+        {
+          "from": "Download history screen",
+          "to": "Android phone",
+          "data": "exported backup written via SAF CreateDocument or clipboard",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:592",
+          "has": "it.write(backupString.toByteArray())"
+        },
+        {
+          "from": "Android phone",
+          "to": "Download history screen",
+          "data": "imported backup text read via GetContent URI or clipboard",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListPage.kt:629",
+          "has": "viewModel.importBackupFromUri(context, uri)"
+        },
+        {
+          "from": "Download history screen",
+          "to": "Downloaded video record",
+          "data": "deduplicated imported DownloadedVideoInfo records",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/videolist/VideoListViewModel.kt:118",
+          "has": "DatabaseUtil.importBackup("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download history screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "ExportDialog and ImportDialog actions on Route.DOWNLOADS"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Android phone",
+          "kind": "state change",
+          "what": "Backup JSON or URL list saved to user-chosen file or clipboard"
+        },
+        {
+          "node": "Downloaded video record",
+          "kind": "state change",
+          "what": "Non-duplicate history entries inserted into Room"
+        }
+      ]
+    },
+    {
+      "name": "Command template and shortcut management and backup",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "User",
+        "Command templates settings",
+        "Command template",
+        "Option shortcut",
+        "Backup and file manager"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Command templates settings",
+          "data": "create, edit, delete, or import/export command templates and shortcuts",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateEditPage.kt:108",
+          "has": "if (id == 0) DatabaseUtil.insertTemplate(this)"
+        },
+        {
+          "from": "Command template",
+          "to": "Command templates settings",
+          "data": "saved CommandTemplate list",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:40",
+          "has": "fun getTemplateFlow() = dao.getTemplateFlow()"
+        },
+        {
+          "from": "Option shortcut",
+          "to": "Command templates settings",
+          "data": "saved OptionShortcut chips",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:44",
+          "has": "fun getShortcuts() = dao.getOptionShortcuts()"
+        },
+        {
+          "from": "Command templates settings",
+          "to": "Command template",
+          "data": "inserted, updated, or deleted template rows",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DatabaseUtil.kt:72",
+          "has": "dao.insertTemplate(commandTemplate)"
+        },
+        {
+          "from": "Command templates settings",
+          "to": "Backup and file manager",
+          "data": "JSON export or clipboard import of templates and shortcuts",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt:182",
+          "has": "AnnotatedString(BackupUtil.exportTemplatesToJson())"
+        },
+        {
+          "from": "Command template",
+          "to": "Backup and file manager",
+          "data": "saved CommandTemplate rows read for JSON export",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/database/backup/BackupUtil.kt:22",
+          "has": "templates = DatabaseUtil.getTemplateList(),"
+        },
+        {
+          "from": "Command templates settings",
+          "to": "Option shortcut",
+          "data": "imported option shortcuts batch via DatabaseUtil.importTemplatesFromJson",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/command/TemplateListPage.kt:197",
+          "has": "DatabaseUtil.importTemplatesFromJson(it)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Command templates settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "TemplateListPage and TemplateEditPage CRUD and import/export menu"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Command template",
+          "kind": "state change",
+          "what": "CommandTemplate rows created, updated, deleted, or imported"
+        },
+        {
+          "node": "Option shortcut",
+          "kind": "state change",
+          "what": "OptionShortcut rows imported or updated"
+        }
+      ]
+    },
+    {
+      "name": "Pending task queue backup and restoration",
+      "area": "dati dell'utente",
+      "types": [
+        "tecnico",
+        "dati"
+      ],
+      "nodes": [
+        "Download queue engine",
+        "Task queue backup"
+      ],
+      "arrows": [
+        {
+          "from": "Download queue engine",
+          "to": "Task queue backup",
+          "data": "JSON-serialized non-completed Task-to-State map",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:119",
+          "has": "PreferenceUtil.encodeTaskListBackup(it)"
+        },
+        {
+          "from": "Task queue backup",
+          "to": "Download queue engine",
+          "data": "restored pending/canceled tasks on engine initialization",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:126",
+          "has": "PreferenceUtil.decodeTaskListBackup()"
+        },
+        {
+          "from": "Task queue backup",
+          "to": "Download queue engine",
+          "data": "pending task map mirrored between MMKV task_list key and in-memory SnapshotStateMap",
+          "kind": "stessa informazione",
+          "cite": "app/src/main/java/com/junkfood/seal/util/PreferenceUtil.kt:441",
+          "has": "fun encodeTaskListBackup(map: Map<Task, Task.State>)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download queue engine",
+          "kind": "avvio di un processo",
+          "what": "DownloaderV2Impl init restores task_list and observes snapshotFlow changes"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Task queue backup",
+          "kind": "state change",
+          "what": "Active and failed tasks persisted in MMKV across app restarts"
+        }
+      ]
+    },
+    {
+      "name": "SponsorBlock segment removal",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "App preference",
+        "yt-dlp execution engine",
+        "SponsorBlock API",
+        "Downloaded media folder"
+      ],
+      "arrows": [
+        {
+          "from": "App preference",
+          "to": "yt-dlp execution engine",
+          "data": "SponsorBlock toggle and selected segment categories",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:317",
+          "has": "sponsorBlock = SPONSORBLOCK.getBoolean()"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "SponsorBlock API",
+          "data": "video ID segment lookup via yt-dlp --sponsorblock-remove",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:752",
+          "has": "addOption(\"--sponsorblock-remove\", sponsorBlockCategory)"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Downloaded media folder",
+          "data": "video post-processed with sponsor segments removed (or fallback if API unreachable)",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:810",
+          "has": "onFinishDownloading("
+        }
+      ],
+      "entries": [
+        {
+          "node": "yt-dlp execution engine",
+          "kind": "cambio di un dato",
+          "what": "downloadVideo invoked with sponsorBlock enabled in DownloadPreferences"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Downloaded media folder",
+          "kind": "state change",
+          "what": "Saved video has SponsorBlock segments cut by FFmpeg"
+        }
+      ]
+    },
+    {
+      "name": "SD card Storage Access Framework export",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "User",
+        "Download directory settings",
+        "App preference",
+        "yt-dlp execution engine",
+        "Cache and config files",
+        "Backup and file manager",
+        "SD card SAF storage"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download directory settings",
+          "data": "SD card tree URI chosen via Android document picker",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt:203",
+          "has": "App.updateDownloadDir(uri, editingDirectory)"
+        },
+        {
+          "from": "Download directory settings",
+          "to": "App preference",
+          "data": "persisted SAF tree URI string under sd_card_uri",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:194",
+          "has": "PreferenceUtil.encodeString(SDCARD_URI, uri.toString())"
+        },
+        {
+          "from": "App preference",
+          "to": "yt-dlp execution engine",
+          "data": "SD card enabled flag and tree URI",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:336",
+          "has": "sdcard = SDCARD_DOWNLOAD.getBoolean()"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Cache and config files",
+          "data": "media staged in external temporary folder before SAF transfer",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:764",
+          "has": "addOption(\"-P\", context.getSdcardTempDir(videoInfo.id).absolutePath)"
+        },
+        {
+          "from": "yt-dlp execution engine",
+          "to": "Backup and file manager",
+          "data": "moveFilesToSdcard transfer call",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt:843",
+          "has": "moveFilesToSdcard("
+        },
+        {
+          "from": "Cache and config files",
+          "to": "Backup and file manager",
+          "data": "staged file input stream read for copying",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:154",
+          "has": "val inputStream = it.inputStream()"
+        },
+        {
+          "from": "Backup and file manager",
+          "to": "SD card SAF storage",
+          "data": "DocumentsContract document creation and byte stream copy",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:147",
+          "has": "DocumentsContract.createDocument("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download directory settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "SD card directory picker with persistable URI permission"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SD card SAF storage",
+          "kind": "state change",
+          "what": "Downloaded media written to SD card via ContentResolver and temp dir deleted"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Sponsors directory fetch and contribution link",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "About and updates screens",
+        "Sponsors screen",
+        "GitHub",
+        "Android phone"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "About and updates screens",
+          "data": "tap on Sponsor menu item",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:145",
+          "has": "onNavigateToDonatePage()"
+        },
+        {
+          "from": "About and updates screens",
+          "to": "Sponsors screen",
+          "data": "navigation to Route.DONATE",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:218",
+          "has": "animatedComposable(Route.DONATE) { SponsorsPage(onNavigateBack) }"
+        },
+        {
+          "from": "Sponsors screen",
+          "to": "GitHub",
+          "data": "GraphQL sponsorshipsAsMaintainer query with bearer token",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt:124",
+          "has": "SponsorUtil.getSponsors()"
+        },
+        {
+          "from": "GitHub",
+          "to": "Sponsors screen",
+          "data": "JSON list of sponsor accounts, social links, and monthly dollar tiers",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/util/SponsorUtil.kt:46",
+          "has": ".decodeFromString<SponsorData>("
+        },
+        {
+          "from": "Sponsors screen",
+          "to": "Android phone",
+          "data": "external browser URI for GitHub Sponsors checkout page",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/SponsorPage.kt:260",
+          "has": "uriHandler.openUri(\"https://github.com/sponsors/JunkFood02\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "About and updates screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sponsor item in AboutPage opening SponsorsPage"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sponsors screen",
+          "kind": "shown value",
+          "what": "Categorized Supporters, Backers, and Sponsors grid displayed"
+        },
+        {
+          "node": "Android phone",
+          "kind": "external message",
+          "what": "System browser opened to GitHub Sponsors page"
+        }
+      ]
+    },
+    {
+      "name": "Community and translation portal links",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "About and updates screens",
+        "Appearance and interaction settings",
+        "Telegram",
+        "Matrix",
+        "Weblate"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "About and updates screens",
+          "data": "tap on Telegram channel or Matrix space preference item",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:154",
+          "has": "openUrl(telegramChannelUrl)"
+        },
+        {
+          "from": "About and updates screens",
+          "to": "Telegram",
+          "data": "external URI launch to https://t.me/seal_app",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:62",
+          "has": "https://t.me/seal_app"
+        },
+        {
+          "from": "About and updates screens",
+          "to": "Matrix",
+          "data": "external URI launch to https://matrix.to/#/#seal-space:matrix.org",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:163",
+          "has": "openUrl(matrixSpaceUrl)"
+        },
+        {
+          "from": "User",
+          "to": "Appearance and interaction settings",
+          "data": "tap on Translate link in LanguagesPage",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/LanguagesPage.kt:174",
+          "has": "uriHandler.openUri(weblate)"
+        },
+        {
+          "from": "Appearance and interaction settings",
+          "to": "Weblate",
+          "data": "external URI launch to hosted Weblate translation project",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/AboutPage.kt:59",
+          "has": "https://hosted.weblate.org/engage/seal/"
+        }
+      ],
+      "entries": [
+        {
+          "node": "About and updates screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Telegram and Matrix rows in AboutPage"
+        },
+        {
+          "node": "Appearance and interaction settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Translation contribution link in LanguagesPage"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Telegram",
+          "kind": "external message",
+          "what": "Seal Telegram channel opened"
+        },
+        {
+          "node": "Matrix",
+          "kind": "external message",
+          "what": "Seal Matrix space opened"
+        },
+        {
+          "node": "Weblate",
+          "kind": "external message",
+          "what": "Hosted Weblate project opened"
+        }
+      ]
+    },
+    {
+      "name": "Download progress notifications and broadcast actions",
+      "area": "comunicazioni",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Download queue engine",
+        "Notification controller and action receiver",
+        "Android phone",
+        "Legacy downloader and command runner"
+      ],
+      "arrows": [
+        {
+          "from": "Download queue engine",
+          "to": "Notification controller and action receiver",
+          "data": "download percentage, status text, and taskId for notification update",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/download/DownloaderV2.kt:299",
+          "has": "NotificationUtil.notifyProgress("
+        },
+        {
+          "from": "Notification controller and action receiver",
+          "to": "Android phone",
+          "data": "NotificationCompat notification posted with Cancel or Copy Error PendingIntent",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/NotificationUtil.kt:104",
+          "has": "notificationManager.notify(notificationId, build())"
+        },
+        {
+          "from": "User",
+          "to": "Android phone",
+          "data": "tap on Cancel or Copy Error Report action button in notification shade",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/util/NotificationUtil.kt:102",
+          "has": "addAction(R.drawable.outline_cancel_24, context.getString(R.string.cancel), it)"
+        },
+        {
+          "from": "Android phone",
+          "to": "Notification controller and action receiver",
+          "data": "broadcast intent carrying ACTION_CANCEL_TASK or ACTION_ERROR_REPORT",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt:33",
+          "has": "override fun onReceive(context: Context?, intent: Intent?)"
+        },
+        {
+          "from": "Notification controller and action receiver",
+          "to": "Download queue engine",
+          "data": "cancel active taskId and destroy yt-dlp subprocess",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt:54",
+          "has": "val res = downloader.cancel(taskId)"
+        },
+        {
+          "from": "Notification controller and action receiver",
+          "to": "Legacy downloader and command runner",
+          "data": "fallback custom-command task cancellation",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt:60",
+          "has": "Downloader.onProcessCanceled(taskId)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download queue engine",
+          "kind": "cambio di un dato",
+          "what": "Progress callback emitting progressPercentage during download"
+        },
+        {
+          "node": "Notification controller and action receiver",
+          "kind": "evento del sistema operativo",
+          "what": "BroadcastReceiver.onReceive from Android notification action"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Android phone",
+          "kind": "external message",
+          "what": "Ongoing progress or error notification displayed or dismissed"
+        },
+        {
+          "node": "Download queue engine",
+          "kind": "state change",
+          "what": "Running yt-dlp process destroyed and task marked Canceled"
+        },
+        {
+          "node": "Legacy downloader and command runner",
+          "kind": "state change",
+          "what": "Legacy custom command task marked Canceled"
+        }
+      ]
+    },
+    {
+      "name": "Application startup initialization and outdated APK cleanup",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
+      "nodes": [
+        "Android phone",
+        "Application bootstrap",
+        "Preferences and task backup store",
+        "yt-dlp execution engine",
+        "WebView cookie store",
+        "Cache and config files",
+        "App and yt-dlp updater",
+        "Downloaded update APK",
+        "Notification controller and action receiver"
+      ],
+      "arrows": [
+        {
+          "from": "Android phone",
+          "to": "Application bootstrap",
+          "data": "Android Application.onCreate lifecycle start",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:58",
+          "has": "override fun onCreate()"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "Preferences and task backup store",
+          "data": "MMKV native storage initialization",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:60",
+          "has": "MMKV.initialize(this)"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "yt-dlp execution engine",
+          "data": "background initialization of YoutubeDL, FFmpeg, and Aria2c",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:91",
+          "has": "YoutubeDL.init(this@App)"
+        },
+        {
+          "from": "WebView cookie store",
+          "to": "yt-dlp execution engine",
+          "data": "existing WebView SQLite cookies exported on startup",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:94",
+          "has": "DownloadUtil.getCookiesContentFromDatabase()"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "Cache and config files",
+          "data": "synchronized cookies.txt file written to cacheDir",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:95",
+          "has": "FileUtil.writeContentToFile(it, getCookiesFile())"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "App and yt-dlp updater",
+          "data": "outdated cached APK cleanup check",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:97",
+          "has": "UpdateUtil.deleteOutdatedApk()"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "Downloaded update APK",
+          "data": "delete latest.apk if version <= installed version",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:137",
+          "has": "apkFile.delete()"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "Notification controller and action receiver",
+          "data": "create download and foreground service notification channels (API 26+)",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:109",
+          "has": "NotificationUtil.createNotificationChannel()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Application bootstrap",
+          "kind": "avvio di un processo",
+          "what": "Android launches App.onCreate"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Preferences and task backup store",
+          "kind": "state change",
+          "what": "MMKV initialized and default download directories resolved"
+        },
+        {
+          "node": "Cache and config files",
+          "kind": "state change",
+          "what": "cookies.txt refreshed from WebView store"
+        },
+        {
+          "node": "Downloaded update APK",
+          "kind": "state change",
+          "what": "Obsolete latest.apk removed"
+        },
+        {
+          "node": "Notification controller and action receiver",
+          "kind": "state change",
+          "what": "Notification channels registered with Android"
+        }
+      ]
+    },
+    {
+      "name": "Seal APK update check and installation",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Main navigation shell",
+        "About and updates screens",
+        "App and yt-dlp updater",
+        "GitHub",
+        "Downloaded update APK",
+        "Android phone"
+      ],
+      "arrows": [
+        {
+          "from": "Main navigation shell",
+          "to": "About and updates screens",
+          "data": "startup auto-update check via AppUpdater composable",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:181",
+          "has": "AppUpdater()"
+        },
+        {
+          "from": "User",
+          "to": "About and updates screens",
+          "data": "manual check-for-updates tap or update confirmation",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt:146",
+          "has": "UpdateUtil.checkForUpdate()?.let"
+        },
+        {
+          "from": "About and updates screens",
+          "to": "App and yt-dlp updater",
+          "data": "release version check and ABI-matched APK download request",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt:89",
+          "has": "UpdateUtil.downloadApk(release = release)"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "GitHub",
+          "data": "OkHttp GET /repos/JunkFood02/Seal/releases and APK asset download",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:78",
+          "has": "client.newCall(requestForReleases).execute()"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "Downloaded update APK",
+          "data": "streamed release APK written to external apk/latest.apk",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:174",
+          "has": "responseBody.downloadFileWithProgress(context.getLatestApk())"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "Android phone",
+          "data": "ACTION_VIEW package-archive intent with FileProvider URI",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:119",
+          "has": "startActivity(intent)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Main navigation shell",
+          "kind": "avvio di un processo",
+          "what": "AppUpdater LaunchedEffect on non-F-Droid builds when auto-update is enabled"
+        },
+        {
+          "node": "About and updates screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Check for updates button on UpdatePage"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Downloaded update APK",
+          "kind": "state change",
+          "what": "ABI-matched APK downloaded to apk/latest.apk"
+        },
+        {
+          "node": "Android phone",
+          "kind": "external message",
+          "what": "Android package installer opened for APK upgrade"
+        }
+      ]
+    },
+    {
+      "name": "Embedded yt-dlp binary update",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Main navigation shell",
+        "About and updates screens",
+        "Troubleshooting screen",
+        "App and yt-dlp updater",
+        "GitHub",
+        "App preference"
+      ],
+      "arrows": [
+        {
+          "from": "Main navigation shell",
+          "to": "About and updates screens",
+          "data": "periodic auto-update check via YtdlpUpdater composable",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/AppEntry.kt:182",
+          "has": "YtdlpUpdater()"
+        },
+        {
+          "from": "About and updates screens",
+          "to": "App and yt-dlp updater",
+          "data": "background yt-dlp update call when interval elapsed",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/YtdlpUpdater.kt:44",
+          "has": "withContext(Dispatchers.IO) { UpdateUtil.updateYtDlp() }"
+        },
+        {
+          "from": "User",
+          "to": "Troubleshooting screen",
+          "data": "manual tap on Update yt-dlp",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:127",
+          "has": "UpdateUtil.updateYtDlp()"
+        },
+        {
+          "from": "Troubleshooting screen",
+          "to": "App and yt-dlp updater",
+          "data": "manual yt-dlp update invocation",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/troubleshooting/TroubleshootingPage.kt:127",
+          "has": "UpdateUtil.updateYtDlp()"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "GitHub",
+          "data": "youtubedl-android stable or nightly release fetch",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:65",
+          "has": ".updateYoutubeDL(appContext = context, updateChannel = channel)"
+        },
+        {
+          "from": "App and yt-dlp updater",
+          "to": "App preference",
+          "data": "updated yt-dlp version string and last-update timestamp",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt:69",
+          "has": "PreferenceUtil.encodeString(YT_DLP_VERSION, it)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Main navigation shell",
+          "kind": "avvio di un processo",
+          "what": "YtdlpUpdater LaunchedEffect when update interval has elapsed"
+        },
+        {
+          "node": "Troubleshooting screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Update yt-dlp item in TroubleshootingPage"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App preference",
+          "kind": "state change",
+          "what": "YT_DLP_VERSION and YT_DLP_UPDATE_TIME updated in MMKV"
+        }
+      ]
+    },
+    {
+      "name": "Temporary files and cache cleanup",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Download directory settings",
+        "Backup and file manager",
+        "Cache and config files"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Download directory settings",
+          "data": "confirm clear temporary files dialog",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt:383",
+          "has": "onClick = { showClearTempDialog = true }"
+        },
+        {
+          "from": "Download directory settings",
+          "to": "Backup and file manager",
+          "data": "clearTempFiles calls for config, external temp, SD card temp, and internal temp directories",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/directory/DownloadDirectoryPreferences.kt:408",
+          "has": "FileUtil.clearTempFiles(context.getConfigDirectory())"
+        },
+        {
+          "from": "Backup and file manager",
+          "to": "Cache and config files",
+          "data": "recursive deletion of non-hidden temporary files",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/util/FileUtil.kt:172",
+          "has": "if (it.delete()) count++"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Download directory settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clear temporary files confirmation button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cache and config files",
+          "kind": "state change",
+          "what": "Temporary files removed and deleted file count shown in snackbar"
+        }
+      ]
+    },
+    {
+      "name": "Uncaught crash capture and reporting",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Android phone",
+        "Application bootstrap",
+        "Crash report screen"
+      ],
+      "arrows": [
+        {
+          "from": "Android phone",
+          "to": "Application bootstrap",
+          "data": "uncaught JVM exception or native init failure",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:111",
+          "has": "Thread.setDefaultUncaughtExceptionHandler { _, e -> startCrashReportActivity(e) }"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "Crash report screen",
+          "data": "version report and stack trace passed in error_report intent extra",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/App.kt:117",
+          "has": "Intent(this, CrashReportActivity::class.java)"
+        },
+        {
+          "from": "User",
+          "to": "Crash report screen",
+          "data": "tap Copy and Exit button",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt:46",
+          "has": "CrashReportPage(errorMessage = errorMessage)"
+        },
+        {
+          "from": "Crash report screen",
+          "to": "Android phone",
+          "data": "stack trace copied to system clipboard before finishAffinity",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt:47",
+          "has": "clipboardManager.setText(AnnotatedString(errorMessage))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Application bootstrap",
+          "kind": "evento del sistema operativo",
+          "what": "Default uncaught exception handler or init catch block"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Crash report screen",
+          "kind": "shown value",
+          "what": "Formatted version report and stack trace displayed"
+        },
+        {
+          "node": "Android phone",
+          "kind": "state change",
+          "what": "Crash report copied to clipboard and app tasks closed"
+        }
+      ]
+    },
+    {
+      "name": "Dynamic Material You Monet theming",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Appearance and interaction settings",
+        "Monet color library",
+        "App preference",
+        "Main navigation shell"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Appearance and interaction settings",
+          "data": "selection of seed color, palette style, dynamic color, or dark theme",
+          "kind": "attiva",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt:202",
+          "has": "onClick = { PreferenceUtil.switchDynamicColor() }"
+        },
+        {
+          "from": "Appearance and interaction settings",
+          "to": "Monet color library",
+          "data": "HCT tonal palette preview computation",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt:88",
+          "has": "Hct.from(it, 40.0, 40.0)"
+        },
+        {
+          "from": "Appearance and interaction settings",
+          "to": "App preference",
+          "data": "persisted seed color ARGB, palette style index, and dark mode setting",
+          "kind": "scrive",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/page/settings/appearance/AppearancePreferences.kt:249",
+          "has": "PreferenceUtil.modifyThemeSeedColor(color.toArgb(), index)"
+        },
+        {
+          "from": "App preference",
+          "to": "Main navigation shell",
+          "data": "reactive dark theme, high-contrast, and seed color settings",
+          "kind": "legge",
+          "cite": "app/src/main/java/com/junkfood/seal/MainActivity.kt:42",
+          "has": "darkTheme = LocalDarkTheme.current.isDarkTheme()"
+        },
+        {
+          "from": "Main navigation shell",
+          "to": "Monet color library",
+          "data": "dynamicColorScheme generation for Material 3 theme",
+          "kind": "chiama",
+          "cite": "app/src/main/java/com/junkfood/seal/ui/theme/Theme.kt:61",
+          "has": "dynamicColorScheme(!darkTheme)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Appearance and interaction settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Color swatch, dynamic color switch, and dark theme controls"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App preference",
+          "kind": "state change",
+          "what": "Theme seed color, palette style, and dark mode saved in MMKV"
+        },
+        {
+          "node": "Main navigation shell",
+          "kind": "shown value",
+          "what": "App UI recomposed with generated Material 3 color scheme"
+        }
+      ]
+    },
+    {
+      "name": "Pull-request CI build and manual signed release APK workflow",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Build and release toolchain",
+        "Android application",
+        "Monet color library",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Maintainer",
+          "to": "Github Actions",
+          "data": "pull request to main or manual workflow_dispatch trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/android_ci.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and release toolchain",
+          "data": "./gradlew buildGenericRelease (PR CI) or gradle assembleRelease (manual release)",
+          "kind": "chiama",
+          "cite": ".github/workflows/android_ci.yml:29",
+          "has": "./gradlew buildGenericRelease"
+        },
+        {
+          "from": "Build and release toolchain",
+          "to": "Android application",
+          "data": "compile :app APK variants with currentVersion from buildSrc",
+          "kind": "chiama",
+          "cite": "app/build.gradle.kts:25",
+          "has": "val baseVersionName = currentVersion.name"
+        },
+        {
+          "from": "Build and release toolchain",
+          "to": "Monet color library",
+          "data": "compile :color Android library dependency",
+          "kind": "chiama",
+          "cite": "app/build.gradle.kts:162",
+          "has": "implementation(project(\":color\"))"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "signed release APK artifact upload",
+          "kind": "scrive",
+          "cite": ".github/workflows/android.yml:39",
+          "has": "uses: actions/upload-artifact@v4"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "PR targeting main (android_ci.yml) or manual workflow_dispatch (android.yml)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "CI build status reported and signed-apks artifact uploaded"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": true
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": true
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "build.gradle.kts",
+      "kind": "gradle-project"
+    },
+    {
+      "path": "app",
+      "manifest": "app/build.gradle.kts",
+      "kind": "gradle-project"
+    },
+    {
+      "path": "color",
+      "manifest": "color/build.gradle.kts",
+      "kind": "gradle-project"
+    },
+    {
+      "path": "buildSrc",
+      "manifest": "buildSrc/build.gradle.kts",
+      "kind": "gradle-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, store metadata, and IDE folders (README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE, translations/, fastlane/, .idea/, .github/ISSUE_TEMPLATE/, .github/FUNDING.yml) are not runtime node members",
+      "why": "Documentation, translated READMEs, F-Droid/Play fastlane store listings and screenshots, and Android Studio IDE settings do not execute at runtime."
+    },
+    {
+      "what": "Embedded Python/yt-dlp, FFmpeg, and aria2c native binaries inside youtubedl-android are external prebuilt Maven dependencies",
+      "why": "Seal delegates actual media extraction, transcoding, and multi-connection HTTP downloads to io.github.junkfood02.youtubedl-android artifacts whose internals live outside this repository."
+    },
+    {
+      "what": "app/src/main/java/com/junkfood/seal/ui/page/download/ (Legacy download screen) is unreferenced by AppEntry.kt",
+      "why": "AppEntry.kt binds Route.HOME exclusively to DownloadPageV2, leaving DownloadPage.kt unreachable at runtime even though HomePageViewModel remains registered in App.kt Koin module."
+    }
+  ]
+}

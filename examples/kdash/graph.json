@@ -1,0 +1,183 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "kdash",
+  "modules": [
+    {
+      "name": "kdash",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": ["rust"],
+      "toolchains": [
+        {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml:47"},
+        {"tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml:47"},
+        {"tool": "rust", "version": "clux/muslrust:stable", "declared_in": "Dockerfile:5"}
+      ],
+      "technologies": ["cargo", "clap", "crossterm", "k8s-openapi", "kube", "kubectl-view-allocations", "notify", "ratatui", "rust", "serde", "syntect", "tokio"],
+      "start": {"command": "cargo run", "declared_in": "Makefile:26", "source": "project"},
+      "test": {"command": "cargo test", "declared_in": "Makefile:9", "runner": "cargo test", "source": "project"}
+    },
+    {
+      "name": null,
+      "root": "deployment",
+      "tool": null,
+      "manifest": null,
+      "lockfile": null,
+      "languages": ["python", "shell"],
+      "toolchains": [],
+      "technologies": ["python", "unittest"],
+      "test": {"command": "python3 deployment/aur/packager_test.py", "declared_in": ".github/workflows/ci.yml:144", "runner": "unittest", "source": "ci"}
+    },
+    {
+      "name": null,
+      "root": "scripts",
+      "tool": null,
+      "manifest": null,
+      "lockfile": null,
+      "languages": ["shell", "powershell", "python"],
+      "toolchains": [],
+      "technologies": ["bats", "pexpect", "powershell", "pyte", "python", "shellcheck"],
+      "test": {"command": "bats scripts/install.test.bats", "declared_in": ".github/workflows/ci.yml:142", "runner": "bats", "source": "ci"}
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {"registry": "kubernetes", "type": "servizio o API", "declared_in": ["src/network/mod.rs:403", "src/app/metrics.rs:50"], "used_by": ["src/network/mod.rs::get_client", "src/network/mod.rs::handle_network_event", "src/network/stream.rs::stream_container_logs", "src/app/metrics.rs::get_resource"]},
+    {"name": "kubectl", "type": "servizio o API", "declared_in": ["src/cmd/mod.rs:136", "src/cmd/shell.rs:157", "src/cmd/edit.rs:118", "src/cmd/port_forward.rs:69", "src/network/mod.rs:208", "Dockerfile:40"], "used_by": ["src/cmd/mod.rs::get_cli_info", "src/cmd/mod.rs::get_describe", "src/cmd/shell.rs::run_shell_exec", "src/cmd/edit.rs::run_edit", "src/network/stream.rs::start_port_forward", "src/network/mod.rs::run_kubectl_cluster_info"]},
+    {"name": "docker, docker-compose, podman, containerd, helm, kind", "type": "servizio o API", "declared_in": ["src/cmd/mod.rs:72"], "used_by": ["src/cmd/mod.rs::get_cli_info"]},
+    {"registry": "github", "type": "servizio o API", "declared_in": ["scripts/install.sh:54", "scripts/install.sh:55", "scripts/install.ps1:39", ".github/workflows/cd.yml:155"], "used_by": ["scripts/install.sh::resolve_version", "scripts/install.sh::download"]},
+    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml:6", ".github/workflows/cd.yml:1"], "used_by": [".github/workflows/ci.yml", ".github/workflows/cd.yml", ".github/workflows/cicd-test.yml"]},
+    {"registry": "coveralls", "type": "servizio o API", "declared_in": [".github/workflows/ci.yml:88"], "used_by": [".github/workflows/ci.yml:88"]},
+    {"registry": "dependabot", "type": "servizio o API", "declared_in": [".github/dependabot.yml:8"], "used_by": [".github/dependabot.yml"]},
+    {"registry": "crates-io", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:339"], "used_by": [".github/workflows/cd.yml:339"]},
+    {"registry": "docker-hub", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:335", "Makefile:2"], "used_by": [".github/workflows/cd.yml:333", "Makefile:42"]},
+    {"name": "Homebrew tap repository", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:175"], "used_by": [".github/workflows/cd.yml:224"]},
+    {"name": "Chocolatey package repository", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:239"], "used_by": [".github/workflows/cd.yml:275"]},
+    {"name": "Scoop bucket repository", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:239"], "used_by": [".github/workflows/cd.yml:294"]},
+    {"name": "Arch User Repository", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:407", ".github/workflows/cd.yml:579"], "used_by": [".github/workflows/cd.yml:407", ".github/workflows/publish-aur-manual.yml:174"]},
+    {"name": "Project website repository", "type": "servizio o API", "declared_in": [".github/workflows/cd.yml:641"], "used_by": [".github/workflows/cd.yml:641"]},
+    {"name": "Kubernetes release downloads", "type": "servizio o API", "declared_in": ["Dockerfile:40"], "used_by": ["Dockerfile:40"]}
+  ],
+  "entry_points": {
+    "main": [
+      {"module": "kdash", "binary": "kdash", "symbol": "src/main.rs::main", "at": "src/main.rs:89", "kind": "tui"},
+      {"module": "scripts", "binary": "install.sh", "symbol": "scripts/install.sh", "at": "scripts/install.sh:1", "kind": "cli"},
+      {"module": "scripts", "binary": "install.ps1", "symbol": "scripts/install.ps1", "at": "scripts/install.ps1:29", "kind": "cli"},
+      {"module": "scripts", "binary": "harness.py", "symbol": "scripts/uat/harness.py::main", "at": "scripts/uat/harness.py:263", "kind": "cli"},
+      {"module": "deployment", "binary": "packager.py", "symbol": "deployment/aur/packager.py::main", "at": "deployment/aur/packager.py:156", "kind": "cli"},
+      {"module": "deployment", "binary": "packager.py", "symbol": "deployment/homebrew/packager.py", "at": "deployment/homebrew/packager.py:5", "kind": "cli"},
+      {"module": "deployment", "binary": "packager.py", "symbol": "deployment/chocolatey/packager.py", "at": "deployment/chocolatey/packager.py:5", "kind": "cli"},
+      {"module": "deployment", "binary": "packager.py", "symbol": "deployment/scoop/packager.py", "at": "deployment/scoop/packager.py:5", "kind": "cli"}
+    ],
+    "tui_screen": [
+      {"module": "kdash", "name": "Dashboard frame", "at": "src/ui/mod.rs:35", "rendered_by": "src/main.rs:325"},
+      {"module": "kdash", "name": "Overview screen", "at": "src/ui/overview.rs:32", "rendered_by": "src/ui/mod.rs:79"},
+      {"module": "kdash", "name": "Resource list views", "at": "src/ui/resource_tabs.rs:50", "rendered_by": "src/ui/overview.rs:36"},
+      {"module": "kdash", "name": "Describe and YAML view", "at": "src/ui/utils.rs:767", "rendered_by": "src/app/pods.rs:217"},
+      {"module": "kdash", "name": "Container logs view", "at": "src/app/pods.rs:462", "rendered_by": "src/ui/resource_tabs.rs:483"},
+      {"module": "kdash", "name": "Contexts screen", "at": "src/app/contexts.rs:79", "rendered_by": "src/ui/mod.rs:60"},
+      {"module": "kdash", "name": "Utilization screen", "at": "src/app/metrics.rs:102", "rendered_by": "src/ui/mod.rs:63"},
+      {"module": "kdash", "name": "Troubleshoot screen", "at": "src/app/troubleshoot/render.rs:28", "rendered_by": "src/ui/mod.rs:68"},
+      {"module": "kdash", "name": "Help screen", "at": "src/ui/help.rs:21", "rendered_by": "src/ui/mod.rs:57"},
+      {"module": "kdash", "name": "Dialogs and overlays", "at": "src/ui/mod.rs:102", "rendered_by": "src/ui/mod.rs:94"}
+    ],
+    "event": [
+      {"module": "kdash", "name": "Key event dispatcher", "at": "src/main.rs:280"},
+      {"module": "kdash", "name": "Mouse event dispatcher", "at": "src/main.rs:285"},
+      {"module": "kdash", "name": "Tick and poll schedule", "at": "src/main.rs:289"},
+      {"module": "kdash", "name": "Kubeconfig change", "at": "src/main.rs:294"},
+      {"module": "kdash", "name": "Kubeconfig file watcher", "at": "src/event/events.rs:137"},
+      {"module": "kdash", "name": "Network IoEvent handler", "at": "src/network/mod.rs:452"},
+      {"module": "kdash", "name": "Stream IoStreamEvent handler", "at": "src/network/stream.rs:80"},
+      {"module": "kdash", "name": "kubectl IoCmdEvent handler", "at": "src/cmd/mod.rs:101"}
+    ],
+    "test": [
+      {"module": "kdash", "at": "src/app/mod.rs:1720", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/network/mod.rs:1128", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/network/stream.rs:935", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/cmd/mod.rs:432", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/config.rs:171", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/handlers/mod.rs:1769", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/ui/mod.rs:496", "runner": "cargo test", "kind": "ui"},
+      {"module": "kdash", "at": "src/event/events.rs:235", "runner": "cargo test", "kind": "unit"},
+      {"module": "kdash", "at": "src/main.rs:702", "runner": "cargo test", "kind": "unit"},
+      {"module": "scripts", "at": "scripts/install.test.bats:147", "runner": "bats", "kind": "unit"},
+      {"module": "deployment", "at": "deployment/aur/packager_test.py:55", "runner": "unittest", "kind": "unit"},
+      {"module": "scripts", "at": "scripts/uat/harness.py:120", "runner": "harness.py (pexpect, pyte)", "kind": "ui"}
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {"caller": "src/network/mod.rs:403", "to": "kubernetes", "what": "builds the kube-rs client for the selected kubeconfig context", "used_by": ["src/main.rs:207", "src/main.rs:242"]},
+    {"caller": "src/network/mod.rs:638", "to": "kubernetes", "what": "lists namespaced resources of each kind for the tables", "used_by": ["src/app/pods.rs:254"]},
+    {"caller": "src/network/mod.rs:781", "to": "kubernetes", "what": "deletes the selected object", "used_by": ["src/network/mod.rs:553"]},
+    {"caller": "src/network/mod.rs:826", "to": "kubernetes", "what": "merge-patches restart annotation, replicas, unschedulable or suspend", "used_by": ["src/network/mod.rs:562"]},
+    {"caller": "src/network/mod.rs:893", "to": "kubernetes", "what": "creates a one-off Job from a cronjob", "used_by": ["src/network/mod.rs:572"]},
+    {"caller": "src/network/mod.rs:913", "to": "kubernetes", "what": "discovers API groups and resources for the Dynamic menu", "used_by": ["src/network/mod.rs:538"]},
+    {"caller": "src/network/stream.rs:176", "to": "kubernetes", "what": "follows container logs", "used_by": ["src/app/mod.rs:1310"]},
+    {"caller": "src/app/metrics.rs:278", "to": "kubernetes", "what": "reads metrics.k8s.io usage from metrics-server", "used_by": ["src/network/mod.rs:500"]},
+    {"caller": "src/cmd/mod.rs:136", "to": "kubectl", "what": "kubectl version -o json for the overview", "used_by": ["src/app/mod.rs:1622"]},
+    {"caller": "src/cmd/mod.rs:272", "to": "kubectl", "what": "kubectl describe of the selected object", "used_by": ["src/handlers/mod.rs:849"]},
+    {"caller": "src/cmd/shell.rs:99", "to": "kubectl", "what": "interactive kubectl exec into a container", "used_by": ["src/main.rs:476"]},
+    {"caller": "src/cmd/edit.rs:67", "to": "kubectl", "what": "interactive kubectl edit of an object", "used_by": ["src/main.rs:496"]},
+    {"caller": "src/network/stream.rs:690", "to": "kubectl", "what": "background kubectl port-forward", "used_by": ["src/app/mod.rs:1062"]},
+    {"caller": "src/network/mod.rs:208", "to": "kubectl", "what": "kubectl cluster-info to refresh exec or OIDC credentials before retrying", "used_by": ["src/network/mod.rs:179"]},
+    {"caller": "scripts/install.sh:55", "to": "github", "what": "reads the latest release metadata", "used_by": ["scripts/install.sh:221"]},
+    {"caller": "scripts/install.sh:54", "to": "github", "what": "downloads the release archive and its checksum", "used_by": ["scripts/install.sh:206"]},
+    {"caller": ".github/workflows/ci.yml:88", "to": "coveralls", "what": "uploads the grcov lcov report"},
+    {"caller": ".github/workflows/cd.yml:333", "to": "docker-hub", "what": "pushes deepu105/kdash latest and versioned images"},
+    {"caller": ".github/workflows/cd.yml:155", "to": "github", "what": "creates the GitHub release with archives and checksums"},
+    {"caller": "Dockerfile:40", "to": "Kubernetes release downloads", "what": "downloads kubectl into the image"}
+  ],
+  "stores": {
+    "~/.kube/config": {
+      "node_type": "filesystem",
+      "kind": "kubeconfig file from $KUBECONFIG (a path list) or the default ~/.kube/config",
+      "declared_in": ["src/network/mod.rs:302", "src/event/events.rs:129"],
+      "reads": ["src/network/mod.rs::load_local_kubeconfig", "src/network/mod.rs::load_kubeconfig_path", "src/network/mod.rs::get_client", "src/event/events.rs::kubeconfig_watch_paths"],
+      "writes": []
+    },
+    "kdash/config.yaml": {
+      "node_type": "filesystem",
+      "kind": "optional KDash YAML configuration at $KDASH_CONFIG or <config dir>/kdash/config.yaml",
+      "declared_in": ["src/config.rs:91", "src/config.rs:95", "assets/kdash.sample-config.yaml"],
+      "reads": ["src/config.rs::load_config"],
+      "writes": []
+    },
+    "kdash-debug-<timestamp>.log": {
+      "node_type": "filesystem",
+      "kind": "debug log in the current directory, only with --debug",
+      "declared_in": ["src/main.rs:592"],
+      "reads": [],
+      "writes": ["src/main.rs::setup_logging"]
+    },
+    "kdash-errors-<timestamp>.log": {
+      "node_type": "filesystem",
+      "kind": "error history dump in the current directory",
+      "declared_in": ["src/handlers/mod.rs:1715"],
+      "reads": [],
+      "writes": ["src/handlers/mod.rs::dump_error_history"]
+    }
+  },
+  "config": [
+    {"key": "KUBECONFIG", "declared_in": ["src/network/mod.rs:302"], "reads": ["src/network/mod.rs:302", "src/network/mod.rs:390", "src/event/events.rs:119"]},
+    {"key": "KDASH_CONFIG", "declared_in": ["src/config.rs:95"], "reads": ["src/config.rs:95"]},
+    {"key": "HTTPS_PROXY", "declared_in": ["src/network/mod.rs:381"], "reads": ["src/network/mod.rs:381"]},
+    {"key": "NAMESPACE", "declared_in": ["src/network/stream.rs:134"], "reads": ["src/network/stream.rs:134", "src/network/stream.rs:321", "src/network/stream.rs:382"]},
+    {"key": "HOME", "declared_in": ["src/event/events.rs:128"], "reads": ["src/event/events.rs:128"]},
+    {"key": "USERPROFILE", "declared_in": ["src/event/events.rs:128"], "reads": ["src/event/events.rs:128"]},
+    {"key": "KDASH_GOLDEN", "declared_in": ["src/ui/mod.rs:514"], "reads": ["src/ui/mod.rs:514"]},
+    {"key": "KDASH_VERSION", "declared_in": ["scripts/install.sh:59"], "reads": ["scripts/install.sh:59"]},
+    {"key": "KDASH_INSTALL_DIR", "declared_in": ["scripts/install.sh:60"], "reads": ["scripts/install.sh:60", "scripts/install.ps1:31"]},
+    {"key": "BIN_DIR", "declared_in": ["scripts/install.sh:60"], "reads": ["scripts/install.sh:60"]},
+    {"key": "KDASH_QUIET", "declared_in": ["scripts/install.sh:61"], "reads": ["scripts/install.sh:61", "scripts/install.ps1:50"]},
+    {"key": "KDASH_BASE_URL", "declared_in": ["scripts/install.sh:54"], "reads": ["scripts/install.sh:54"]},
+    {"key": "KDASH_LATEST_URL", "declared_in": ["scripts/install.sh:55"], "reads": ["scripts/install.sh:55"]}
+  ],
+  "gaps": [
+    {"class": "no_http_routes", "what": "routes is empty: kdash is a ratatui terminal dashboard that is an HTTP client of the Kubernetes API, with no server"},
+    {"class": "large_action_catalog", "what": "About sixty keybinding handlers in src/handlers/mod.rs (per active block and route) and the action menu of src/app/actions.rs are not enumerated one by one as entry points"},
+    {"class": "dynamic_dispatch", "what": "Custom resource kinds of the Dynamic menu are discovered at runtime from the cluster's API groups (src/network/mod.rs:912) and listed through the dynamic API"}
+  ]
+}

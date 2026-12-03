@@ -1,0 +1,415 @@
+{
+  "languages": [
+    {
+      "path": "flower/app.py",
+      "language": "Python"
+    },
+    {
+      "path": "flower/static/js/flower.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "flower/templates/workers.html",
+      "language": "HTML"
+    },
+    {
+      "path": "flower/static/css/flower.css",
+      "language": "CSS"
+    },
+    {
+      "path": "scss/flower.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "scss/build.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "tests/run-unit-tests.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "examples/celery-monitoring-grafana-dashboard.json",
+      "language": "JSON"
+    },
+    {
+      "path": "README.rst",
+      "language": "reStructuredText"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "docs/Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "examples/pycharm-configurations/Redis.run.xml",
+      "language": "XML"
+    },
+    {
+      "path": "examples/nginx.conf",
+      "language": "Nginx"
+    },
+    {
+      "path": "tox.ini",
+      "language": "INI"
+    },
+    {
+      "path": "setup.cfg",
+      "language": "INI"
+    },
+    {
+      "path": ".pylintrc",
+      "language": "INI"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "docs/api.ipynb",
+      "language": "Jupyter Notebook"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "README.rst",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTORS",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": "flower/static/css/bootstrap.min.css",
+      "why": "generated"
+    },
+    {
+      "path": "flower/static/css/bootstrap.min.css.map",
+      "why": "generated"
+    },
+    {
+      "path": "flower/static/js/bootstrap.bundle.min.js",
+      "why": "generated"
+    },
+    {
+      "path": "flower/static/js/bootstrap.bundle.min.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "flower/static/css/datatables-1.13.4.min.css",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/js/datatables-1.13.4.min.js",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/js/jquery-3.6.4.min.js",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/js/jquery-3.6.4.min.map",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/js/moment-2.29.4.min.js",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/js/moment-timezone-with-data-2.29.4.min.js",
+      "why": "vendored"
+    },
+    {
+      "path": "flower/static/favicon.ico",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "flower",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "setup.py",
+      "source_roots": [
+        "flower",
+        "tests",
+        "examples"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "flower"
+        ],
+        "entry_files": [
+          "flower/__main__.py",
+          "flower/command.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.10",
+      "declared_in": "setup.py#python_requires"
+    },
+    {
+      "tool": "python",
+      "version": "3.10",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.13",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.14",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.15",
+      "declared_in": ".github/workflows/build.yml#strategy.matrix.python-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".readthedocs.yaml#build.tools.python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "flower",
+      "name": "celery",
+      "declared": ">=5.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements/default.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "tornado",
+      "declared": ">=6.5.7,<7.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements/default.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "prometheus_client",
+      "declared": ">=0.8.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements/default.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "humanize",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements/default.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "pytz",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements/default.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "redis",
+      "declared": ">=4.3.6",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements/dev.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "pylint",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements/dev.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "Sphinx",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements/docs.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "sphinxcontrib-fulltoc",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements/docs.txt"
+    },
+    {
+      "unit": "flower",
+      "name": "sphinxcontrib-httpdomain",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements/docs.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Tornado",
+      "unit": "flower",
+      "evidence": "flower/app.py#L36"
+    },
+    {
+      "name": "Celery",
+      "unit": "flower",
+      "evidence": "flower/command.py#L30"
+    },
+    {
+      "name": "Click",
+      "unit": "flower",
+      "evidence": "flower/command.py#L30"
+    },
+    {
+      "name": "Bootstrap",
+      "unit": "flower",
+      "evidence": "scss/flower.scss#L24"
+    },
+    {
+      "name": "jQuery",
+      "unit": "flower",
+      "evidence": "flower/templates/base.html#L31"
+    },
+    {
+      "name": "DataTables",
+      "unit": "flower",
+      "evidence": "flower/templates/base.html#L32"
+    },
+    {
+      "name": "Sphinx",
+      "unit": "flower",
+      "evidence": "docs/conf.py#L34"
+    },
+    {
+      "name": "unittest",
+      "unit": "flower",
+      "evidence": "tests/unit/__main__.py#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "RabbitMQ",
+      "kind": "queue",
+      "evidence": "flower/utils/broker.py#L47"
+    },
+    {
+      "name": "Redis",
+      "kind": "database",
+      "evidence": "docker-compose.yml#L3"
+    },
+    {
+      "name": "Prometheus",
+      "kind": "monitoring",
+      "evidence": "prometheus.yml#L6"
+    },
+    {
+      "name": "Grafana",
+      "kind": "monitoring",
+      "evidence": "docker-compose.yml#L13"
+    },
+    {
+      "name": "Google OAuth",
+      "kind": "auth",
+      "evidence": "flower/views/auth.py#L53"
+    },
+    {
+      "name": "GitHub OAuth",
+      "kind": "auth",
+      "evidence": "flower/views/auth.py#L110"
+    },
+    {
+      "name": "GitLab OAuth",
+      "kind": "auth",
+      "evidence": "flower/views/auth.py#L198"
+    },
+    {
+      "name": "Okta OAuth",
+      "kind": "auth",
+      "evidence": "flower/views/auth.py#L289"
+    },
+    {
+      "name": "Nginx",
+      "kind": "proxy",
+      "evidence": "examples/nginx.conf#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "setup.py reads install_requires and tests_require dynamically via get_requirements('default.txt') and get_requirements('test.txt'); requirements/test.txt is blank while dev/test packages are listed in requirements/dev.txt with -r default.txt and -r test.txt.",
+    "click and kombu are imported directly throughout flower/ without being declared in requirements/default.txt (relying on celery transitive dependencies), and redis is optionally imported at runtime (flower/utils/broker.py:10) while declared only in requirements/dev.txt and Dockerfile (celery[redis]).",
+    "One Python package unit (flower) combines a Tornado Web UI, REST API, Prometheus exporter, Celery CLI plugin (celery.commands entry point), background event receiver thread, and local shelve persistence.",
+    "flower/static/ mixes hand-written project files (flower.js, theme.js, flower.css), SCSS-generated Bootstrap bundles (bootstrap.min.css, bootstrap.bundle.min.js and .map files built by scss/build.sh), and vendored third-party libraries (jquery-3.6.4, datatables-1.13.4, moment-2.29.4).",
+    "No lockfile is committed; CI (.github/workflows/build.yml) and tox.ini install matrix-pinned celery and tornado versions across Python 3.10-3.15 while Dockerfile uses unpinned python:alpine.",
+    "All 32 Tornado options in flower/options.py are dynamically mapped to FLOWER_<NAME> environment variables at runtime in flower/command.py:61-78.",
+    "OAuth2 login providers (Google, GitHub, GitLab, Okta) are instantiated dynamically by dotted class path via --auth_provider (flower/views/auth.py:100)."
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "version-matrix",
+    "version-range",
+    "version-disagree",
+    "no-lockfile",
+    "computed-dependencies",
+    "undeclared-imports",
+    "included-requirement-files",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "service-in-infra",
+    "service-from-config",
+    "framework-from-files",
+    "test-only-framework"
+  ]
+}

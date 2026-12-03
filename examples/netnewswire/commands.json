@@ -1,0 +1,1036 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "netnewswire",
+  "commit": "43964754dcabd6b5eeaae9ea68ab20bd6bb2c8ce",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "Secrets",
+      "targets": ["Secrets", "NetNewsWire", "NetNewsWire-iOS", "Account", "NewsBlur"],
+      "root": ".",
+      "argv": ["PROJECT_DIR=\"$GITHUB_WORKSPACE\"", "./buildscripts/updateSecrets.sh"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "PROJECT_DIR=\"$GITHUB_WORKSPACE\" ./buildscripts/updateSecrets.sh",
+      "also_in": [".github/workflows/ci.yml:85"],
+      "needs": {
+        "env": [
+          {"name": "GITHUB_WORKSPACE", "at": ".github/workflows/ci.yml:40"},
+          {"name": "PROJECT_DIR", "at": ".github/workflows/ci.yml:40"}
+        ],
+        "files": [
+          {"name": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb", "at": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:1"},
+          {"name": "buildscripts/gyb", "at": "buildscripts/updateSecrets.sh:10"}
+        ],
+        "tools": [
+          {"name": "python3", "at": "buildscripts/gyb:1"}
+        ]
+      },
+      "what": "Generates gitignored Modules/Secrets/Sources/Secrets/SecretKey.swift from SecretKey.swift.gyb in CI before compiling macOS or iOS targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Secrets",
+      "targets": ["Secrets", "NetNewsWire", "NetNewsWire-iOS", "Account", "NewsBlur"],
+      "root": ".",
+      "argv": ["./buildscripts/updateSecrets.sh"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13",
+      "has": "${PROJECT_DIR}/buildscripts/updateSecrets.sh",
+      "also_in": ["NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:13"],
+      "needs": {
+        "env": [
+          {"name": "PROJECT_DIR", "at": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"}
+        ],
+        "files": [
+          {"name": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb", "at": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:1"}
+        ],
+        "tools": [
+          {"name": "python3", "at": "buildscripts/gyb:1"}
+        ]
+      },
+      "what": "Xcode scheme BuildAction PreAction that runs GYB to generate SecretKey.swift from SecretKey.swift.gyb before local builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NetNewsWire",
+      "targets": ["NetNewsWire", "NetNewsWire-iOS"],
+      "root": ".",
+      "argv": ["./setup.sh"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "setup.sh:11",
+      "has": "SharedXcodeSettings",
+      "what": "Interactively prompts for Apple Developer Team ID and organization identifier and writes ../SharedXcodeSettings/DeveloperSettings.xcconfig outside the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "NetNewsWire.xcodeproj",
+        "-scheme",
+        "NetNewsWire",
+        "-testPlan",
+        "NetNewsWire-CI",
+        "-xcconfig",
+        ".github/macos-ci-no-signing.xcconfig",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-resultBundlePath",
+        "$result_bundle",
+        "test"
+      ],
+      "shell": true,
+      "runner": "xctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:55",
+      "has": "xcodebuild \\",
+      "configured_in": "NetNewsWire-CI.xctestplan:1",
+      "before": [
+        {"root": ".", "argv": ["PROJECT_DIR=\"$GITHUB_WORKSPACE\"", "./buildscripts/updateSecrets.sh"], "declared_in": ".github/workflows/ci.yml:40"},
+        {"root": ".", "argv": ["sudo", "xcode-select", "-s", "/Applications/Xcode_26.6.app/Contents/Developer"], "declared_in": ".github/workflows/ci.yml:43"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "RUNNER_TEMP", "at": ".github/workflows/ci.yml:50"},
+          {"name": "GITHUB_WORKSPACE", "at": ".github/workflows/ci.yml:40"}
+        ],
+        "tools": [
+          {"name": "xcodebuild", "at": ".github/workflows/ci.yml:55"},
+          {"name": "xcbeautify", "at": ".github/workflows/ci.yml:62"}
+        ]
+      },
+      "what": "Runs the macOS NetNewsWire-CI test plan (NetNewsWireTests minus ScriptingTests plus 11 Swift package test targets) without code signing in CI.",
+      "note": "CI pipes output through xcbeautify and validates zero project warnings with ./buildscripts/fail_on_warnings.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "NetNewsWire-iOSTests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-project",
+        "NetNewsWire.xcodeproj",
+        "-scheme",
+        "NetNewsWire-iOS",
+        "-testPlan",
+        "NetNewsWire-iOS",
+        "-xcconfig",
+        ".github/ios-ci-no-signing.xcconfig",
+        "-destination",
+        "platform=iOS Simulator,name=iPhone 17",
+        "OTHER_SWIFT_FLAGS=$(inherited) -DDEBUG -DSKIP_APP_GROUP_ACCESS",
+        "-resultBundlePath",
+        "$result_bundle",
+        "test"
+      ],
+      "shell": true,
+      "runner": "swift-testing",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:100",
+      "has": "xcodebuild \\",
+      "configured_in": "NetNewsWire-iOS.xctestplan:1",
+      "before": [
+        {"root": ".", "argv": ["PROJECT_DIR=\"$GITHUB_WORKSPACE\"", "./buildscripts/updateSecrets.sh"], "declared_in": ".github/workflows/ci.yml:85"},
+        {"root": ".", "argv": ["sudo", "xcode-select", "-s", "/Applications/Xcode_26.6.app/Contents/Developer"], "declared_in": ".github/workflows/ci.yml:88"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "RUNNER_TEMP", "at": ".github/workflows/ci.yml:95"},
+          {"name": "GITHUB_WORKSPACE", "at": ".github/workflows/ci.yml:85"}
+        ],
+        "tools": [
+          {"name": "xcodebuild", "at": ".github/workflows/ci.yml:100"},
+          {"name": "xcbeautify", "at": ".github/workflows/ci.yml:108"}
+        ]
+      },
+      "what": "Runs the iOS Simulator test plan (NetNewsWire-iOSTests) with App Group access skipped and no code signing in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["./buildscripts/build_and_test.sh"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build_and_test.sh:15",
+      "has": "xcodebuild \\",
+      "also_in": ["buildscripts/quiet_build_and_test.sh:15"],
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build_and_test.sh:15"},
+          {"name": "xcbeautify", "at": "buildscripts/build_and_test.sh:19"}
+        ]
+      },
+      "what": "Clean-builds both the macOS and iOS schemes and then executes the macOS test suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": ["xcodebuild", "-project", "$PROJECT_PATH", "-scheme", "NetNewsWire", "-destination", "platform=macOS,arch=arm64", "clean", "build"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build_and_test.sh:15",
+      "has": "xcodebuild \\",
+      "inside": "buildscripts/build_and_test.sh:15",
+      "also_in": ["buildscripts/quiet_build_and_test.sh:15"],
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build_and_test.sh:15"},
+          {"name": "xcbeautify", "at": "buildscripts/build_and_test.sh:19"}
+        ]
+      },
+      "what": "Clean-builds the macOS NetNewsWire app target (including embedded Safari and Share extensions) for arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NetNewsWire-iOS",
+      "root": ".",
+      "argv": ["xcodebuild", "-project", "$PROJECT_PATH", "-scheme", "NetNewsWire-iOS", "-destination", "platform=iOS Simulator,name=iPhone 17", "clean", "build"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build_and_test.sh:22",
+      "has": "xcodebuild \\",
+      "inside": "buildscripts/build_and_test.sh:22",
+      "also_in": ["buildscripts/quiet_build_and_test.sh:22"],
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build_and_test.sh:22"},
+          {"name": "xcbeautify", "at": "buildscripts/build_and_test.sh:26"}
+        ]
+      },
+      "what": "Clean-builds the iOS NetNewsWire-iOS app target (including Share and Widget extensions) for iOS Simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "NetNewsWireTests",
+      "root": ".",
+      "argv": ["xcodebuild", "-project", "$PROJECT_PATH", "-scheme", "NetNewsWire", "-destination", "platform=macOS,arch=arm64", "test"],
+      "shell": true,
+      "runner": "xctest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build_and_test.sh:31",
+      "has": "xcodebuild \\",
+      "inside": "buildscripts/build_and_test.sh:31",
+      "configured_in": "NetNewsWire.xctestplan:1",
+      "also_in": ["buildscripts/quiet_build_and_test.sh:31"],
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build_and_test.sh:31"},
+          {"name": "xcbeautify", "at": "buildscripts/build_and_test.sh:35"}
+        ]
+      },
+      "what": "Runs the full local macOS NetNewsWire test plan (NetNewsWireTests including ScriptingTests plus 12 Swift package test targets including ImagesTests).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": ["xcodebuild", "-project", "$PROJECT_PATH", "-scheme", "NetNewsWire", "-destination", "platform=macOS", "ARCHS=x86_64 arm64", "ONLY_ACTIVE_ARCH=NO", "build"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build-local-test.sh:14",
+      "has": "xcodebuild \\",
+      "inside": "buildscripts/build-local-test.sh:14",
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build-local-test.sh:14"},
+          {"name": "xcbeautify", "at": "buildscripts/build-local-test.sh:20"}
+        ]
+      },
+      "what": "Builds a universal x86_64 + arm64 Debug macOS app bundle and copies it to ~/Desktop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "NetNewsWire",
+      "root": ".",
+      "argv": ["xcodebuild", "-project", "$PROJECT_PATH", "-scheme", "NetNewsWire", "-configuration", "Release", "-destination", "generic/platform=macOS", "-archivePath", "$ARCHIVE_PATH", "-allowProvisioningUpdates", "archive"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/build-local-test-release-config.sh:23",
+      "has": "xcodebuild \\",
+      "inside": "buildscripts/build-local-test-release-config.sh:23",
+      "needs": {
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/build-local-test-release-config.sh:23"},
+          {"name": "xcbeautify", "at": "buildscripts/build-local-test-release-config.sh:30"}
+        ]
+      },
+      "what": "Archives a Release build of macOS NetNewsWire and exports a Developer ID-signed .app bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["xcodebuild", "-scheme", "$SCHEME", "build", "-destination", "$DESTINATION", "-showBuildTimingSummary", "-allowProvisioningUpdates"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "buildscripts/ci-build.sh:40",
+      "has": "xcodebuild -scheme $SCHEME build",
+      "inside": "buildscripts/ci-build.sh:40",
+      "needs": {
+        "env": [
+          {"name": "ENCRYPTION_SECRET", "at": "buildscripts/ci-build.sh:12"},
+          {"name": "KEY_SECRET", "at": "buildscripts/ci-build.sh:23"},
+          {"name": "SCHEME", "at": "buildscripts/ci-build.sh:40"},
+          {"name": "DESTINATION", "at": "buildscripts/ci-build.sh:40"}
+        ],
+        "tools": [
+          {"name": "xcodebuild", "at": "buildscripts/ci-build.sh:40"}
+        ]
+      },
+      "what": "Legacy signed CI build script that decrypts certificates and provisioning profiles into a temporary keychain before invoking xcodebuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "NetNewsWire",
+      "interface": "macOS app",
+      "surface": "desktop",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "scheme": "NetNewsWire",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB",
+        "configuration": "Debug"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:112",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches and debugs the macOS NetNewsWire.app target under LLDB via the shared NetNewsWire Xcode scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "NetNewsWire-iOS",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "xcode",
+        "scheme": "NetNewsWire-iOS",
+        "debugger": "Xcode.DebuggerFoundation.Debugger.LLDB",
+        "configuration": "Debug"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:69",
+      "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+      "what": "Launches and debugs the iOS NetNewsWire.app target under LLDB via the shared NetNewsWire-iOS Xcode scheme.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Account",
+      "root": "Modules/Account",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/Account/Package.swift:52",
+      "has": "name: \"AccountTests\"",
+      "evidence": "Modules/Account/Tests/AccountTests/AccountCredentialsTest.swift",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"}
+      ],
+      "what": "Runs AccountTests for the local Account Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ActivityLog",
+      "root": "Modules/ActivityLog",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/ActivityLog/Package.swift:25",
+      "has": "name: \"ActivityLogTests\"",
+      "evidence": "Modules/ActivityLog/Tests/ActivityLogTests/ActivityLogTests.swift",
+      "what": "Runs ActivityLogTests for the local ActivityLog Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Articles",
+      "root": "Modules/Articles",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/Articles/Package.swift:27",
+      "has": "name: \"ArticlesTests\"",
+      "evidence": "Modules/Articles/Tests/ArticlesTests/AttachmentTests.swift",
+      "what": "Runs ArticlesTests for the local Articles Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ArticlesDatabase",
+      "root": "Modules/ArticlesDatabase",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/ArticlesDatabase/Package.swift:34",
+      "has": "name: \"ArticlesDatabaseTests\"",
+      "evidence": "Modules/ArticlesDatabase/Tests/ArticlesDatabaseTests/ArticleUpdateTests.swift",
+      "what": "Runs ArticlesDatabaseTests for the local ArticlesDatabase Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "CloudKitSync",
+      "root": "Modules/CloudKitSync",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/CloudKitSync/Package.swift:28",
+      "has": "name: \"CloudKitSyncTests\"",
+      "evidence": "Modules/CloudKitSync/Tests/CloudKitSyncTests/CloudKitSyncTests.swift",
+      "what": "Runs CloudKitSyncTests for the local CloudKitSync Swift package (not included in the Xcode test plans).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ErrorLog",
+      "root": "Modules/ErrorLog",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/ErrorLog/Package.swift:31",
+      "has": "name: \"ErrorLogTests\"",
+      "evidence": "Modules/ErrorLog/Tests/ErrorLogTests/ErrorLogDatabaseTests.swift",
+      "what": "Runs ErrorLogTests for the local ErrorLog Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "FeedFinder",
+      "root": "Modules/FeedFinder",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/FeedFinder/Package.swift:35",
+      "has": "name: \"FeedFinderTests\"",
+      "evidence": "Modules/FeedFinder/Tests/FeedFinderTests/FeedFinderTests.swift",
+      "what": "Runs FeedFinderTests for the local FeedFinder Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Images",
+      "root": "Modules/Images",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/Images/Package.swift:43",
+      "has": "name: \"ImagesTests\"",
+      "evidence": "Modules/Images/Tests/ImagesTests/ArticleThumbnailFinderTests.swift",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"}
+      ],
+      "what": "Runs ImagesTests for the local Images Swift package (in NetNewsWire.xctestplan, omitted from NetNewsWire-CI.xctestplan).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "NewsBlur",
+      "root": "Modules/NewsBlur",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/NewsBlur/Package.swift:30",
+      "has": "name: \"NewsBlurTests\"",
+      "evidence": "Modules/NewsBlur/Tests/NewsBlurTests/NewsBlurStoryTests.swift",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"}
+      ],
+      "what": "Runs NewsBlurTests for the local NewsBlur Swift package (not included in the Xcode test plans).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "RSCore",
+      "root": "Modules/RSCore",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/RSCore/Package.swift:40",
+      "has": "name: \"RSCoreTests\"",
+      "evidence": "Modules/RSCore/Tests/RSCoreTests/CGImageLuminanceTests.swift",
+      "what": "Runs RSCoreTests for the local RSCore Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "RSDatabase",
+      "root": "Modules/RSDatabase",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/RSDatabase/Package.swift:33",
+      "has": "name: \"RSDatabaseTests\"",
+      "evidence": "Modules/RSDatabase/Tests/RSDatabaseTests/DatabaseTests.swift",
+      "what": "Runs RSDatabaseTests for the local RSDatabase Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "RSParser",
+      "root": "Modules/RSParser",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/RSParser/Package.swift:27",
+      "has": "name: \"RSParserTests\"",
+      "evidence": "Modules/RSParser/Tests/RSParserTests/Feeds/FeedParserTypePerformanceTests.swift",
+      "what": "Runs RSParserTests for the local RSParser Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "RSWeb",
+      "root": "Modules/RSWeb",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/RSWeb/Package.swift:31",
+      "has": "name: \"RSWebTests\"",
+      "evidence": "Modules/RSWeb/Tests/RSWebTests/DictionaryTests.swift",
+      "what": "Runs RSWebTests for the local RSWeb Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "SyncDatabase",
+      "root": "Modules/SyncDatabase",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Modules/SyncDatabase/Package.swift:33",
+      "has": "name: \"SyncDatabaseTests\"",
+      "evidence": "Modules/SyncDatabase/Tests/SyncDatabaseTests/SyncStatusTableTests.swift",
+      "what": "Runs SyncDatabaseTests for the local SyncDatabase Swift package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NetNewsWire",
+      "interface": "macOS app",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["open", "$BUILT_PRODUCTS_DIR/NetNewsWire.app"],
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"},
+        {"root": ".", "argv": ["xcodebuild", "-project", "NetNewsWire.xcodeproj", "-scheme", "NetNewsWire", "-destination", "platform=macOS,arch=arm64", "build"], "declared_in": "buildscripts/build_and_test.sh:15"}
+      ],
+      "rests_on": [
+        "Mac/AppDelegate.swift:30",
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:18",
+        "buildscripts/build-local-test.sh:30"
+      ],
+      "why": "No CLI run command is declared; build-local-test.sh resolves BUILT_PRODUCTS_DIR/NetNewsWire.app and macOS launches .app bundles via open.",
+      "what": "Builds and launches the macOS NetNewsWire desktop application bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NetNewsWire-iOS",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": ".",
+      "argv": ["xcrun", "simctl", "launch", "booted", "com.ranchero.NetNewsWire.iOS"],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:13"},
+        {"root": ".", "argv": ["xcodebuild", "-project", "NetNewsWire.xcodeproj", "-scheme", "NetNewsWire-iOS", "-destination", "platform=iOS Simulator,name=iPhone 17", "build"], "declared_in": "buildscripts/build_and_test.sh:22"},
+        {"root": ".", "argv": ["xcrun", "simctl", "install", "booted", "$BUILT_PRODUCTS_DIR/NetNewsWire.app"], "declared_in": null, "rests_on": ["NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:18"]}
+      ],
+      "rests_on": [
+        "iOS/AppDelegate.swift:23",
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:18",
+        "xcconfig/NetNewsWire_iOSapp_target.xcconfig:8"
+      ],
+      "why": "No CLI start command is declared; iOS Simulator launches built .app bundles using xcrun simctl install and launch with the bundle identifier from NetNewsWire_iOSapp_target.xcconfig.",
+      "what": "Builds, installs, and launches the NetNewsWire iOS app inside a booted iOS Simulator.",
+      "note": "Bundle ID varies by ORGANIZATION_IDENTIFIER and Debug/Release suffix (e.g. com.ranchero.NetNewsWire.iOS or local developer org ID from setup.sh).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "macOS app",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["open", "$BUILT_PRODUCTS_DIR/NetNewsWire.app"],
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["./buildscripts/updateSecrets.sh"], "declared_in": "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13"},
+        {"root": ".", "argv": ["xcodebuild", "-project", "NetNewsWire.xcodeproj", "-scheme", "NetNewsWire", "-destination", "platform=macOS,arch=arm64", "build"], "declared_in": "buildscripts/build_and_test.sh:15"}
+      ],
+      "rests_on": [
+        "Mac/AppDelegate.swift:30",
+        "NetNewsWire.xcodeproj/project.pbxproj:808",
+        "NetNewsWire.xcodeproj/project.pbxproj:809"
+      ],
+      "why": "NetNewsWire is a standalone native client without backend containers; building and opening the macOS app bundle starts the desktop app together with its embedded Safari and Share extensions.",
+      "what": "Builds and launches the self-contained macOS NetNewsWire application and its embedded extensions.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MERCURY_CLIENT_ID",
+      "secret": true,
+      "units": ["Secrets", "NetNewsWire", "NetNewsWire-iOS"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Feedbin Mercury article extractor",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "Client ID obfuscated into generated SecretKey.swift by GYB for signing Feedbin Article Extractor requests (defaults to empty string)."
+    },
+    {
+      "name": "MERCURY_CLIENT_SECRET",
+      "secret": true,
+      "units": ["Secrets", "NetNewsWire", "NetNewsWire-iOS"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Feedbin Mercury article extractor",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "HMAC-SHA1 signing secret obfuscated into generated SecretKey.swift for Feedbin Article Extractor requests (defaults to empty string)."
+    },
+    {
+      "name": "FEEDLY_CLIENT_ID",
+      "secret": true,
+      "units": ["Secrets", "Account"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Feedly OAuth sign-in",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "Feedly OAuth 2.0 client ID obfuscated into generated SecretKey.swift by GYB (defaults to empty string)."
+    },
+    {
+      "name": "FEEDLY_CLIENT_SECRET",
+      "secret": true,
+      "units": ["Secrets", "Account"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Feedly OAuth sign-in",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "Feedly OAuth 2.0 client secret obfuscated into generated SecretKey.swift by GYB (defaults to empty string)."
+    },
+    {
+      "name": "INOREADER_APP_ID",
+      "secret": true,
+      "units": ["Secrets", "Account"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Inoreader Reader API sync",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "Inoreader API App ID obfuscated into generated SecretKey.swift by GYB (defaults to empty string)."
+    },
+    {
+      "name": "INOREADER_APP_KEY",
+      "secret": true,
+      "units": ["Secrets", "Account"],
+      "used_for": ["prepares", "builds", "starts"],
+      "read_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "required": false,
+      "feature": "Inoreader Reader API sync",
+      "default_in": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:30",
+      "set_in": [],
+      "what": "Inoreader API App Key obfuscated into generated SecretKey.swift by GYB (defaults to empty string)."
+    },
+    {
+      "name": "FEEDLY_DEV_ACCESS_TOKEN",
+      "secret": true,
+      "units": ["Account"],
+      "used_for": ["starts", "debug"],
+      "read_in": "Modules/Account/Sources/Account/Feedly/FeedlyAccountDelegate.swift:64",
+      "required": false,
+      "feature": "Feedly debug developer token override",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Debug-only Feedly developer access token overriding stored OAuth credentials when testing Feedly sync."
+    },
+    {
+      "name": "XCTestConfigurationFilePath",
+      "secret": false,
+      "units": ["RSCore", "Secrets"],
+      "used_for": ["tests"],
+      "read_in": [
+        "Modules/RSCore/Sources/RSCore/Platform.swift:32",
+        "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "XCTest runtime indicator checked by Platform.isRunningUnitTests and SecretKey to suppress live startup/secret behavior during unit tests."
+    },
+    {
+      "name": "PROJECT_DIR",
+      "secret": false,
+      "units": ["Secrets"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": [
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13",
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:13",
+        "buildscripts/updateSecrets.sh:5"
+      ],
+      "required": false,
+      "default_in": "buildscripts/updateSecrets.sh:5",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/ci.yml:40", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:85", "how": "reference"}
+      ],
+      "what": "Repository root path supplied by Xcode or CI to locate buildscripts/updateSecrets.sh (defaults in updateSecrets.sh to parent of buildscripts)."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": [
+        ".github/workflows/ci.yml:40",
+        ".github/workflows/ci.yml:85"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub Actions checkout directory passed as PROJECT_DIR when running buildscripts/updateSecrets.sh in CI."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/ci.yml:95"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub Actions runner temporary directory storing .xcresult bundles and xcodebuild logs."
+    },
+    {
+      "name": "OS_ACTIVITY_MODE",
+      "secret": false,
+      "units": ["NetNewsWire-iOS", "NetNewsWireTests"],
+      "used_for": ["builds", "tests"],
+      "read_in": [
+        "buildscripts/quiet_build_and_test.sh:22",
+        "buildscripts/quiet_build_and_test.sh:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "buildscripts/quiet_build_and_test.sh:22", "how": "literal"},
+        {"where": "script", "at": "buildscripts/quiet_build_and_test.sh:31", "how": "literal"}
+      ],
+      "what": "Set to disable in quiet_build_and_test.sh to suppress verbose Apple OS activity logging during builds and tests."
+    },
+    {
+      "name": "ENCRYPTION_SECRET",
+      "secret": true,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": "buildscripts/ci-build.sh:12",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Passphrase used by legacy buildscripts/ci-build.sh to decrypt encrypted signing certificates and provisioning profiles."
+    },
+    {
+      "name": "KEY_SECRET",
+      "secret": true,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": "buildscripts/ci-build.sh:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password unlocking the mac-dist.p12 signing key imported into the temporary CI keychain in buildscripts/ci-build.sh."
+    },
+    {
+      "name": "SCHEME",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds"],
+      "read_in": "buildscripts/ci-build.sh:40",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Xcode scheme name passed to xcodebuild by legacy buildscripts/ci-build.sh."
+    },
+    {
+      "name": "DESTINATION",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds"],
+      "read_in": "buildscripts/ci-build.sh:40",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Xcode build destination string passed to xcodebuild by legacy buildscripts/ci-build.sh."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "macOS Preferences and Accounts windows",
+      "unit": "Account",
+      "external": "Feedbin",
+      "method": "basic",
+      "at": "Mac/Preferences/Accounts/AccountsFeedbinWindowController.swift:95",
+      "has": "Account.validateCredentials(type: .feedbin",
+      "checked_at": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:56",
+      "account": {"from": "external", "env": []},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional Feedbin account sign-in using email and password validated against https://api.feedbin.com/v2/authentication.json."
+    },
+    {
+      "interface": "macOS Preferences and Accounts windows",
+      "unit": "Account",
+      "external": "Feedly",
+      "method": "external provider",
+      "at": "Mac/Preferences/Accounts/AccountsPreferencesViewController.swift:194",
+      "has": "OAuthAccountAuthorizationOperation(accountType: .feedly)",
+      "checked_at": "Modules/Account/Sources/Account/Feedly/OAuthAuthorizationClient+Feedly.swift:19",
+      "account": {"from": "external", "env": ["FEEDLY_CLIENT_ID", "FEEDLY_CLIENT_SECRET", "FEEDLY_DEV_ACCESS_TOKEN"]},
+      "needed_for": ["Feedly OAuth sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional Feedly Cloud OAuth 2.0 sign-in via ASWebAuthenticationSession redirecting to netnewswire://auth/feedly."
+    },
+    {
+      "interface": "macOS Preferences and Accounts windows",
+      "unit": "Account",
+      "external": "Miniflux server",
+      "method": "api key",
+      "at": "Mac/Preferences/Accounts/AccountsMinifluxWindowController.swift:143",
+      "has": "Account.validateCredentials(type: .miniflux",
+      "checked_at": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:548",
+      "account": {"from": "external", "env": []},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional Miniflux server sign-in using an API token or HTTP Basic credentials against a user-specified endpoint."
+    },
+    {
+      "interface": "macOS Preferences and Accounts windows",
+      "unit": "Account",
+      "external": "NewsBlur",
+      "method": "form",
+      "at": "Mac/Preferences/Accounts/AccountsNewsBlurWindowController.swift:93",
+      "has": "Account.validateCredentials(type: .newsBlur",
+      "checked_at": "Modules/Account/Sources/Account/NewsBlur/NewsBlurAccountDelegate.swift:533",
+      "account": {"from": "external", "env": []},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional NewsBlur username/password sign-in returning a session cookie from https://www.newsblur.com/."
+    },
+    {
+      "interface": "macOS Preferences and Accounts windows",
+      "unit": "Account",
+      "external": "Reader API services",
+      "method": "form",
+      "at": "Mac/Preferences/Accounts/AccountsReaderAPIWindowController.swift:148",
+      "has": "Account.validateCredentials(type: accountType",
+      "checked_at": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIAccountDelegate.swift:693",
+      "account": {"from": "external", "env": ["INOREADER_APP_ID", "INOREADER_APP_KEY"]},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional Google Reader API sign-in for FreshRSS, Inoreader, BazQux, or The Old Reader."
+    },
+    {
+      "interface": "iOS Settings and Account screens",
+      "unit": "Account",
+      "external": "Feedbin",
+      "method": "form",
+      "at": "iOS/Account/CredentialsAccountView.swift:157",
+      "has": "Account.validateCredentials(type: accountType",
+      "checked_at": "Modules/Account/Sources/Account/Feedbin/FeedbinAccountDelegate.swift:485",
+      "account": {"from": "external", "env": []},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional iOS credential sign-in sheet supporting Feedbin, NewsBlur, FreshRSS, Inoreader, BazQux, and The Old Reader."
+    },
+    {
+      "interface": "iOS Settings and Account screens",
+      "unit": "Account",
+      "external": "Miniflux server",
+      "method": "api key",
+      "at": "iOS/Account/MinifluxAccountView.swift:118",
+      "has": "Account.validateCredentials(type: .miniflux",
+      "checked_at": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:548",
+      "account": {"from": "external", "env": []},
+      "needed_for": ["Feedbin, Miniflux, NewsBlur, or Reader API account sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional iOS Miniflux server sign-in view accepting an API token or HTTP Basic credentials against a user-specified endpoint."
+    },
+    {
+      "interface": "iOS Settings and Account screens",
+      "unit": "Account",
+      "external": "Feedly",
+      "method": "external provider",
+      "at": "iOS/Settings/AddAccountView.swift:163",
+      "has": "OAuthAccountAuthorizationOperation(accountType: accountType)",
+      "checked_at": "Modules/Account/Sources/Account/Feedly/OAuthAuthorizationClient+Feedly.swift:19",
+      "account": {"from": "external", "env": ["FEEDLY_CLIENT_ID", "FEEDLY_CLIENT_SECRET", "FEEDLY_DEV_ACCESS_TOKEN"]},
+      "needed_for": ["Feedly OAuth sign-in", "Third-party RSS service synchronization"],
+      "what": "Optional iOS Feedly OAuth 2.0 sign-in via ASWebAuthenticationSession."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "HTMLMetadata",
+      "what": "Modules/HTMLMetadata declares no testTarget",
+      "why": "Modules/HTMLMetadata/Package.swift contains only a single library target."
+    },
+    {
+      "class": "no_tests",
+      "unit": "RSTree",
+      "what": "Modules/RSTree declares no testTarget",
+      "why": "Modules/RSTree/Package.swift contains only a single library target."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Secrets",
+      "what": "Modules/Secrets declares no testTarget",
+      "why": "Modules/Secrets/Package.swift contains only the Secrets library target."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Subscribe to Feed",
+      "what": "App extension targets (Subscribe to Feed, NetNewsWire Share Extension, NetNewsWire iOS Share Extension, NetNewsWire iOS Widget Extension) have no dedicated test targets",
+      "why": "NetNewsWire.xcodeproj defines only NetNewsWireTests and NetNewsWire-iOSTests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "NetNewsWire",
+      "what": "macOS app has no XCUITest target",
+      "why": "Tests/NetNewsWireTests contains unit, performance, and AppleScript tests, with no UI automation test bundle."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "NetNewsWire-iOS",
+      "what": "iOS app has no XCUITest target",
+      "why": "Tests/NetNewsWire-iOSTests contains only three Swift Testing unit test files."
+    },
+    {
+      "class": "not_started",
+      "unit": "Account",
+      "what": "All 17 local Swift packages under Modules/ and the two XCTest bundles are libraries or test targets and are not started standalone",
+      "why": "They are dynamically or statically linked into the NetNewsWire and NetNewsWire-iOS app bundles."
+    },
+    {
+      "class": "not_started",
+      "unit": "Subscribe to Feed",
+      "what": "The four app extension targets (Safari extension, macOS/iOS Share extensions, iOS Widget extension) cannot be started standalone",
+      "why": "macOS and iOS appex bundles are hosted and launched on demand by Safari, the OS Share Sheet, or WidgetKit."
+    },
+    {
+      "class": "no_debug",
+      "unit": "Account",
+      "what": "Local Swift packages, test bundles, and Safari/Share/Widget extensions declare no standalone debugger launch configuration",
+      "why": "Only NetNewsWire.xcscheme and NetNewsWire-iOS.xcscheme configure LLDB launch actions (NetNewsWire iOS Share Extension.xcscheme has an empty selectedDebuggerIdentifier and spaces in its filename)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "NetNewsWire",
+      "what": "Linting, warning enforcement, build-setting audit, formatting, localization checks, crash symbolication, and deployment scripts are outside the five command kinds",
+      "why": "Includes swiftlint lint --strict (.github/workflows/ci.yml:28), buildscripts/fail_on_warnings.sh, buildscripts/VerifyNoBS.swift, buildscripts/clean_swift_whitespace.sh, scripts/check_localization_comments.py, scripts/symbolicate_crash.sh, scripts/cleanPrefsAndData, and buildscripts/copy_to_intel.sh."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "NetNewsWire",
+      "what": "Literal Apple Developer Team IDs appear in xcconfig/common/NetNewsWire_codesigning_common.xcconfig:8 and NetNewsWire.xcodeproj/project.pbxproj (TargetAttributes DevelopmentTeam entries at lines 886, 891, 896, 901, 912, and 923), and a literal temporary keychain password appears in buildscripts/ci-build.sh:19 and :24",
+      "why": "Hardcoded team identifier and temporary CI keychain password values are committed directly rather than read from environment variables; no values were printed or copied."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Account",
+      "what": "Third-party sync accounts (Apple iCloud CloudKit, Feedbin, Feedly, Miniflux, NewsBlur, FreshRSS, Inoreader, BazQux, The Old Reader) and Feedbin Extract/OAuth developer keys require external accounts",
+      "why": "Local On My Mac / On My iOS accounts work without any login, whereas remote sync services and Mercury extraction require user accounts or provider-issued API secrets."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "NetNewsWire",
+      "what": "Optional xcconfig files ../../SharedXcodeSettings/ProjectSettings.xcconfig and DeveloperSettings.xcconfig live outside the repository",
+      "why": "Included optionally via #include? in xcconfig/NetNewsWire_project.xcconfig:1 and generated locally outside the checkout by setup.sh."
+    }
+  ]
+}

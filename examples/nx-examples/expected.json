@@ -1,0 +1,635 @@
+{
+  "languages": [
+    {"path": "apps/products/src/main.ts", "language": "TypeScript"},
+    {"path": "apps/cart/src/app/app.tsx", "language": "TypeScript"},
+    {"path": "tools/scripts/deploy.ts", "language": "TypeScript"},
+    {"path": "apps/products-api/Program.cs", "language": "C#"},
+    {"path": "jest.preset.js", "language": "JavaScript"},
+    {"path": "eslint.config.mjs", "language": "JavaScript"},
+    {"path": "apps/products/src/index.html", "language": "HTML"},
+    {"path": "libs/products/home-page/src/lib/home-page/home-page.component.html", "language": "HTML"},
+    {"path": "libs/shared/styles/src/lib/global.scss", "language": "SCSS"},
+    {"path": "libs/shared/header/src/lib/header/header.element.scss", "language": "SCSS"},
+    {"path": "package.json", "language": "JSON"},
+    {"path": "nx.json", "language": "JSON"},
+    {"path": ".circleci/config.yml", "language": "YAML"},
+    {"path": ".nx/workflows/agents.yaml", "language": "YAML"},
+    {"path": ".yarnrc.yml", "language": "YAML"},
+    {"path": "mise.toml", "language": "TOML"},
+    {"path": "apps/products-api/ProductsApi.csproj", "language": "XML"},
+    {"path": "README.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CLAUDE.md", "why": "documentation"},
+    {"path": "libs/cart/cart-page/README.md", "why": "documentation"},
+    {"path": "libs/products/home-page/README.md", "why": "documentation"},
+    {"path": "libs/products/product-detail-page/README.md", "why": "documentation"},
+    {"path": "libs/shared/assets/README.md", "why": "documentation"},
+    {"path": "libs/shared/cart/state/README.md", "why": "documentation"},
+    {"path": "libs/shared/e2e-utils/README.md", "why": "documentation"},
+    {"path": "libs/shared/header/README.md", "why": "documentation"},
+    {"path": "libs/shared/jsxify/README.md", "why": "documentation"},
+    {"path": "libs/shared/product/data/README.md", "why": "documentation"},
+    {"path": "libs/shared/product/state/README.md", "why": "documentation"},
+    {"path": "libs/shared/product/types/README.md", "why": "documentation"},
+    {"path": "libs/shared/product/ui/README.md", "why": "documentation"},
+    {"path": "libs/shared/styles/README.md", "why": "documentation"},
+    {"path": "apps/cart/src/favicon.ico", "why": "binary"},
+    {"path": "apps/products/src/favicon.ico", "why": "binary"},
+    {"path": "libs/shared/assets/src/favicon.ico", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/icons/github.png", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/images/a-clash-of-kings.jpg", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/images/a-dance-with-dragons.jpg", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/images/a-feast-for-crows.jpg", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/images/a-game-of-thrones.jpg", "why": "binary"},
+    {"path": "libs/shared/assets/src/assets/images/a-storm-of-swords.jpg", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "nx-example",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": ["tools"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": ["tsconfig.base.json", "tsconfig.json", "tools/tsconfig.tools.json"],
+        "entry_files": ["tools/scripts/deploy.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/products",
+      "kind": "npm-package",
+      "root": "apps/products",
+      "manifest": "apps/products/package.json",
+      "source_roots": ["apps/products/src"],
+      "depends_on": [
+        "@nx-example/products-home-page",
+        "@nx-example/products-product-detail-page",
+        "@nx-example/shared-assets",
+        "@nx-example/shared-header",
+        "@nx-example/shared-styles"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/products/tsconfig.json",
+          "apps/products/tsconfig.app.json",
+          "apps/products/tsconfig.spec.json",
+          "apps/products/tsconfig.editor.json"
+        ],
+        "entry_files": [
+          "apps/products/src/index.html",
+          "apps/products/src/main.ts",
+          "apps/products/src/polyfills.ts"
+        ]
+      }
+    },
+    {
+      "name": "@nx-example/products-e2e",
+      "kind": "npm-package",
+      "root": "apps/products-e2e",
+      "manifest": "apps/products-e2e/package.json",
+      "source_roots": ["apps/products-e2e/src"],
+      "depends_on": [
+        "@nx-example/products",
+        "@nx-example/shared-e2e-utils"
+      ],
+      "config": {
+        "tsconfig": ["apps/products-e2e/tsconfig.json"]
+      }
+    },
+    {
+      "name": "@nx-example/cart",
+      "kind": "npm-package",
+      "root": "apps/cart",
+      "manifest": "apps/cart/package.json",
+      "source_roots": ["apps/cart/src"],
+      "depends_on": [
+        "@nx-example/cart-cart-page",
+        "@nx-example/shared-assets",
+        "@nx-example/shared-header",
+        "@nx-example/shared-styles"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/cart/tsconfig.json",
+          "apps/cart/tsconfig.app.json",
+          "apps/cart/tsconfig.spec.json"
+        ],
+        "entry_files": [
+          "apps/cart/src/index.html",
+          "apps/cart/src/main.tsx"
+        ]
+      }
+    },
+    {
+      "name": "@nx-example/cart-e2e",
+      "kind": "npm-package",
+      "root": "apps/cart-e2e",
+      "manifest": "apps/cart-e2e/package.json",
+      "source_roots": ["apps/cart-e2e/src"],
+      "depends_on": [
+        "@nx-example/cart",
+        "@nx-example/shared-e2e-utils"
+      ],
+      "config": {
+        "tsconfig": ["apps/cart-e2e/tsconfig.json"]
+      }
+    },
+    {
+      "name": "ProductsApi",
+      "kind": "dotnet-project",
+      "root": "apps/products-api",
+      "manifest": "apps/products-api/ProductsApi.csproj",
+      "source_roots": ["apps/products-api"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["apps/products-api/Program.cs"]
+      }
+    },
+    {
+      "name": "@nx-example/cart-cart-page",
+      "kind": "npm-package",
+      "root": "libs/cart/cart-page",
+      "manifest": "libs/cart/cart-page/package.json",
+      "source_roots": ["libs/cart/cart-page/src"],
+      "depends_on": [
+        "@nx-example/shared-cart-state",
+        "@nx-example/shared-product-state",
+        "@nx-example/shared-product-ui"
+      ],
+      "config": {
+        "tsconfig": [
+          "libs/cart/cart-page/tsconfig.json",
+          "libs/cart/cart-page/tsconfig.lib.json",
+          "libs/cart/cart-page/tsconfig.spec.json"
+        ],
+        "entry_files": ["libs/cart/cart-page/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/products-home-page",
+      "kind": "npm-package",
+      "root": "libs/products/home-page",
+      "manifest": "libs/products/home-page/package.json",
+      "source_roots": ["libs/products/home-page/src"],
+      "depends_on": [
+        "@nx-example/shared-product-state",
+        "@nx-example/shared-product-types",
+        "@nx-example/shared-product-ui"
+      ],
+      "config": {
+        "tsconfig": [
+          "libs/products/home-page/tsconfig.json",
+          "libs/products/home-page/tsconfig.lib.json",
+          "libs/products/home-page/tsconfig.spec.json"
+        ],
+        "entry_files": ["libs/products/home-page/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/products-product-detail-page",
+      "kind": "npm-package",
+      "root": "libs/products/product-detail-page",
+      "manifest": "libs/products/product-detail-page/package.json",
+      "source_roots": ["libs/products/product-detail-page/src"],
+      "depends_on": [
+        "@nx-example/shared-product-state",
+        "@nx-example/shared-product-ui"
+      ],
+      "config": {
+        "tsconfig": [
+          "libs/products/product-detail-page/tsconfig.json",
+          "libs/products/product-detail-page/tsconfig.lib.json",
+          "libs/products/product-detail-page/tsconfig.spec.json"
+        ],
+        "entry_files": ["libs/products/product-detail-page/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-assets",
+      "kind": "npm-package",
+      "root": "libs/shared/assets",
+      "manifest": "libs/shared/assets/package.json",
+      "source_roots": ["libs/shared/assets/src"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@nx-example/shared-cart-state",
+      "kind": "npm-package",
+      "root": "libs/shared/cart/state",
+      "manifest": "libs/shared/cart/state/package.json",
+      "source_roots": ["libs/shared/cart/state/src"],
+      "depends_on": [
+        "@nx-example/shared-product-data",
+        "@nx-example/shared-product-state"
+      ],
+      "config": {
+        "tsconfig": [
+          "libs/shared/cart/state/tsconfig.json",
+          "libs/shared/cart/state/tsconfig.lib.json",
+          "libs/shared/cart/state/tsconfig.spec.json"
+        ],
+        "entry_files": [
+          "libs/shared/cart/state/src/index.ts",
+          "libs/shared/cart/state/src/react.ts"
+        ]
+      }
+    },
+    {
+      "name": "@nx-example/shared-e2e-utils",
+      "kind": "npm-package",
+      "root": "libs/shared/e2e-utils",
+      "manifest": "libs/shared/e2e-utils/package.json",
+      "source_roots": ["libs/shared/e2e-utils/src"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "libs/shared/e2e-utils/tsconfig.json",
+          "libs/shared/e2e-utils/tsconfig.lib.json"
+        ],
+        "entry_files": ["libs/shared/e2e-utils/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-header",
+      "kind": "npm-package",
+      "root": "libs/shared/header",
+      "manifest": "libs/shared/header/package.json",
+      "source_roots": ["libs/shared/header/src"],
+      "depends_on": ["@nx-example/shared-jsxify"],
+      "config": {
+        "tsconfig": [
+          "libs/shared/header/tsconfig.json",
+          "libs/shared/header/tsconfig.lib.json",
+          "libs/shared/header/tsconfig.spec.json"
+        ],
+        "entry_files": ["libs/shared/header/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-jsxify",
+      "kind": "npm-package",
+      "root": "libs/shared/jsxify",
+      "manifest": "libs/shared/jsxify/package.json",
+      "source_roots": ["libs/shared/jsxify/src"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "libs/shared/jsxify/tsconfig.json",
+          "libs/shared/jsxify/tsconfig.lib.json"
+        ],
+        "entry_files": ["libs/shared/jsxify/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-product-data",
+      "kind": "npm-package",
+      "root": "libs/shared/product/data",
+      "manifest": "libs/shared/product/data/package.json",
+      "source_roots": ["libs/shared/product/data/src"],
+      "depends_on": ["@nx-example/shared-product-types"],
+      "config": {
+        "tsconfig": [
+          "libs/shared/product/data/tsconfig.json",
+          "libs/shared/product/data/tsconfig.lib.json"
+        ],
+        "entry_files": [
+          "libs/shared/product/data/src/index.ts",
+          "libs/shared/product/data/src/testing.ts"
+        ]
+      }
+    },
+    {
+      "name": "@nx-example/shared-product-state",
+      "kind": "npm-package",
+      "root": "libs/shared/product/state",
+      "manifest": "libs/shared/product/state/package.json",
+      "source_roots": ["libs/shared/product/state/src"],
+      "depends_on": [
+        "@nx-example/shared-product-data",
+        "@nx-example/shared-product-types"
+      ],
+      "config": {
+        "tsconfig": [
+          "libs/shared/product/state/tsconfig.json",
+          "libs/shared/product/state/tsconfig.lib.json",
+          "libs/shared/product/state/tsconfig.spec.json"
+        ],
+        "entry_files": [
+          "libs/shared/product/state/src/index.ts",
+          "libs/shared/product/state/src/react.ts"
+        ]
+      }
+    },
+    {
+      "name": "@nx-example/shared-product-types",
+      "kind": "npm-package",
+      "root": "libs/shared/product/types",
+      "manifest": "libs/shared/product/types/package.json",
+      "source_roots": ["libs/shared/product/types/src"],
+      "depends_on": ["ProductsApi"],
+      "config": {
+        "tsconfig": [
+          "libs/shared/product/types/tsconfig.json",
+          "libs/shared/product/types/tsconfig.lib.json"
+        ],
+        "entry_files": ["libs/shared/product/types/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-product-ui",
+      "kind": "npm-package",
+      "root": "libs/shared/product/ui",
+      "manifest": "libs/shared/product/ui/package.json",
+      "source_roots": ["libs/shared/product/ui/src"],
+      "depends_on": ["@nx-example/shared-jsxify"],
+      "config": {
+        "tsconfig": [
+          "libs/shared/product/ui/tsconfig.json",
+          "libs/shared/product/ui/tsconfig.lib.json",
+          "libs/shared/product/ui/tsconfig.spec.json"
+        ],
+        "entry_files": ["libs/shared/product/ui/src/index.ts"]
+      }
+    },
+    {
+      "name": "@nx-example/shared-styles",
+      "kind": "npm-package",
+      "root": "libs/shared/styles",
+      "manifest": "libs/shared/styles/package.json",
+      "source_roots": ["libs/shared/styles/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["libs/shared/styles/src/index.scss"]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "yarn",
+      "root": ".",
+      "members": [
+        "apps/cart",
+        "apps/cart-e2e",
+        "apps/products",
+        "apps/products-e2e",
+        "libs/cart/cart-page",
+        "libs/products/home-page",
+        "libs/products/product-detail-page",
+        "libs/shared/assets",
+        "libs/shared/cart/state",
+        "libs/shared/e2e-utils",
+        "libs/shared/header",
+        "libs/shared/jsxify",
+        "libs/shared/product/data",
+        "libs/shared/product/state",
+        "libs/shared/product/types",
+        "libs/shared/product/ui",
+        "libs/shared/styles"
+      ]
+    },
+    {
+      "tool": "nx",
+      "root": ".",
+      "members": [
+        "apps/cart",
+        "apps/cart-e2e",
+        "apps/products",
+        "apps/products-api",
+        "apps/products-e2e",
+        "libs/cart/cart-page",
+        "libs/products/home-page",
+        "libs/products/product-detail-page",
+        "libs/shared/assets",
+        "libs/shared/cart/state",
+        "libs/shared/e2e-utils",
+        "libs/shared/header",
+        "libs/shared/jsxify",
+        "libs/shared/product/data",
+        "libs/shared/product/state",
+        "libs/shared/product/types",
+        "libs/shared/product/ui",
+        "libs/shared/styles"
+      ]
+    }
+  ],
+  "toolchains": [
+    {"tool": "node", "version": "26.13.0", "declared_in": ".node-version"},
+    {"tool": "node", "version": "24.14", "declared_in": ".nx/workflows/agents.yaml#image"},
+    {"tool": "yarn", "version": "4.15.0", "declared_in": "package.json#packageManager"},
+    {"tool": "dotnet", "version": "10", "declared_in": "mise.toml#tools.dotnet"},
+    {"tool": "dotnet", "version": "net10.0", "declared_in": "apps/products-api/ProductsApi.csproj#TargetFramework"},
+    {"tool": "corepack", "version": "latest", "declared_in": "mise.toml#tools.npm:corepack"},
+    {"tool": "mise", "version": "v2025.12.2", "declared_in": ".circleci/config.yml#MISE_VERSION"},
+    {"tool": "mise", "version": "v2025.12.2", "declared_in": ".nx/workflows/agents.yaml#mise-version"}
+  ],
+  "dependencies": [
+    {"unit": "nx-example", "name": "@angular/animations", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/common", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/compiler", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/core", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/forms", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/platform-browser", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/platform-browser-dynamic", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/router", "declared": "21.2.0", "resolved": "21.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@emotion/react", "declared": "11.14.0", "resolved": "11.14.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@emotion/styled", "declared": "11.14.1", "resolved": "11.14.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/component-store", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/effects", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/entity", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/operators", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/router-store", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/store", "declared": "21.0.0", "resolved": "21.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/angular", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "document-register-element", "declared": "1.13.1", "resolved": "1.13.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "normalize.css", "declared": "^8.0.1", "resolved": "8.0.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react", "declared": "18.3.1", "resolved": "18.3.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react-dom", "declared": "18.3.1", "resolved": "18.3.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react-is", "declared": "18.3.1", "resolved": "18.3.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react-router-dom", "declared": "6.11.2", "resolved": "6.11.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react-test-renderer", "declared": "18.2.0", "resolved": "18.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "rxjs", "declared": "7.8.0", "resolved": "7.8.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "tslib", "declared": "^2.3.0", "resolved": "2.8.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "webpack-dev-server", "declared": "5.2.4", "resolved": "5.2.4", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "zone.js", "declared": "0.16.0", "resolved": "0.16.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular-devkit/build-angular", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular-devkit/core", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular-devkit/schematics", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/cli", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/compiler-cli", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@angular/language-service", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@eslint/js", "declared": "10.0.1", "resolved": "10.0.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@ngrx/store-devtools", "declared": "21.0.0", "resolved": "21.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/cypress", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/devkit", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/dotnet", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/eslint", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/eslint-plugin", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/jest", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/js", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/react", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/rsbuild", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/web", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/webpack", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@nx/workspace", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@pmmmwh/react-refresh-webpack-plugin", "declared": "^0.5.7", "resolved": "0.5.17", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@rsbuild/core", "declared": "1.1.10", "resolved": "1.1.10", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@rsbuild/plugin-react", "declared": "1.1.0", "resolved": "1.1.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@rsbuild/plugin-sass", "declared": "1.1.2", "resolved": "1.1.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@schematics/angular", "declared": "21.2.0", "resolved": "21.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@svgr/webpack", "declared": "^8.0.1", "resolved": "8.1.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@swc-node/register", "declared": "1.11.1", "resolved": "1.11.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@swc/cli", "declared": "0.8.1", "resolved": "0.8.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@swc/core", "declared": "1.15.8", "resolved": "1.15.8", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@swc/helpers", "declared": "0.5.18", "resolved": "0.5.18", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@swc/jest", "declared": "^0.2.39", "resolved": "0.2.39", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@testing-library/react", "declared": "15.0.6", "resolved": "15.0.6", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@types/jest", "declared": "30.0.0", "resolved": "30.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@types/node", "declared": "^18.16.9", "resolved": "18.19.119", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@types/react", "declared": "18.3.1", "resolved": "18.3.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@types/react-dom", "declared": "18.3.0", "resolved": "18.3.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "@types/react-router-dom", "declared": "5.3.3", "resolved": "5.3.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "angular-eslint", "declared": "21.4.0", "resolved": "21.4.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "css-loader", "declared": "^6.4.0", "resolved": "6.11.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "cypress", "declared": "^16.4.0", "resolved": "16.4.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "dotenv", "declared": "10.0.0", "resolved": "10.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "eslint", "declared": "10.9.1", "resolved": "10.9.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "eslint-config-prettier", "declared": "10.1.2", "resolved": "10.1.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "eslint-plugin-cypress", "declared": "3.6.0", "resolved": "3.6.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "eslint-plugin-import-x", "declared": "^4.17.1", "resolved": "4.18.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "eslint-plugin-react-hooks", "declared": "7.1.1", "resolved": "7.1.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "fuzzy", "declared": "^0.1.3", "resolved": "0.1.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "inquirer", "declared": "^6.2.2", "resolved": "6.5.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "inquirer-autocomplete-prompt", "declared": "^1.0.1", "resolved": "1.4.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "jest", "declared": "30.3.0", "resolved": "30.3.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "jest-environment-jsdom", "declared": "30.2.0", "resolved": "30.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "jest-preset-angular", "declared": "16.0.0", "resolved": "16.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "jest-util", "declared": "30.2.0", "resolved": "30.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "netlify", "declared": "^2.4.8", "resolved": "2.4.8", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "nx", "declared": "24.2.0-beta.1", "resolved": "24.2.0-beta.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "prettier", "declared": "2.6.2", "resolved": "2.6.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "react-refresh", "declared": "^0.10.0", "resolved": "0.10.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "style-loader", "declared": "^3.3.0", "resolved": "3.3.4", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "stylus", "declared": "0.59.0", "resolved": "0.59.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "stylus-loader", "declared": "^7.1.0", "resolved": "7.1.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "ts-jest", "declared": "29.2.4", "resolved": "29.2.4", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "ts-node", "declared": "10.9.1", "resolved": "10.9.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "typescript", "declared": "5.9.2", "resolved": "5.9.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "typescript-eslint", "declared": "8.74.0", "resolved": "8.74.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "url-loader", "declared": "^4.1.1", "resolved": "4.1.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "webpack", "declared": "5.107.2", "resolved": "5.107.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "webpack-cli", "declared": "7.0.3", "resolved": "7.0.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "nx-example", "name": "webpack-merge", "declared": "^5.8.0", "resolved": "5.10.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "@nx-example/shared-product-types", "name": "@hey-api/openapi-ts", "declared": "0.99.0", "resolved": "0.99.0", "scope": "dev", "declared_in": "libs/shared/product/types/package.json"},
+    {"unit": "ProductsApi", "name": "Microsoft.AspNetCore.OpenApi", "declared": "10.0.11", "resolved": null, "scope": "runtime", "declared_in": "apps/products-api/ProductsApi.csproj"},
+    {"unit": "ProductsApi", "name": "Microsoft.Extensions.ApiDescription.Server", "declared": "10.0.11", "resolved": null, "scope": "build", "declared_in": "apps/products-api/ProductsApi.csproj"}
+  ],
+  "frameworks": [
+    {"name": "Nx", "unit": "nx-example", "evidence": "nx.json#L1"},
+    {"name": "Jest", "unit": "nx-example", "evidence": "jest.config.ts#L1"},
+    {"name": "Angular", "unit": "@nx-example/products", "evidence": "apps/products/src/app/app.module.ts#L1"},
+    {"name": "NgRx", "unit": "@nx-example/products", "evidence": "apps/products/src/app/app.module.ts#L5"},
+    {"name": "Jest", "unit": "@nx-example/products", "evidence": "apps/products/jest.config.ts#L8"},
+    {"name": "Cypress", "unit": "@nx-example/products-e2e", "evidence": "apps/products-e2e/cypress.config.ts#L1"},
+    {"name": "React", "unit": "@nx-example/cart", "evidence": "apps/cart/src/main.tsx#L1"},
+    {"name": "React Router", "unit": "@nx-example/cart", "evidence": "apps/cart/src/app/app.tsx#L1"},
+    {"name": "Rsbuild", "unit": "@nx-example/cart", "evidence": "apps/cart/rsbuild.config.ts#L4"},
+    {"name": "Jest", "unit": "@nx-example/cart", "evidence": "apps/cart/jest.config.ts#L1"},
+    {"name": "Cypress", "unit": "@nx-example/cart-e2e", "evidence": "apps/cart-e2e/cypress.config.ts#L1"},
+    {"name": "ASP.NET Core", "unit": "ProductsApi", "evidence": "apps/products-api/ProductsApi.csproj#L1"},
+    {"name": "React", "unit": "@nx-example/cart-cart-page", "evidence": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx#L1"},
+    {"name": "Emotion", "unit": "@nx-example/cart-cart-page", "evidence": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx#L3"},
+    {"name": "Jest", "unit": "@nx-example/cart-cart-page", "evidence": "libs/cart/cart-page/jest.config.ts#L1"},
+    {"name": "Angular", "unit": "@nx-example/products-home-page", "evidence": "libs/products/home-page/src/lib/products-home-page.module.ts#L2"},
+    {"name": "NgRx", "unit": "@nx-example/products-home-page", "evidence": "libs/products/home-page/src/lib/home-page/home-page.component.ts#L3"},
+    {"name": "Jest", "unit": "@nx-example/products-home-page", "evidence": "libs/products/home-page/jest.config.ts#L1"},
+    {"name": "Angular", "unit": "@nx-example/products-product-detail-page", "evidence": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.ts#L2"},
+    {"name": "NgRx", "unit": "@nx-example/products-product-detail-page", "evidence": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts#L4"},
+    {"name": "Jest", "unit": "@nx-example/products-product-detail-page", "evidence": "libs/products/product-detail-page/jest.config.ts#L1"},
+    {"name": "Angular", "unit": "@nx-example/shared-cart-state", "evidence": "libs/shared/cart/state/src/lib/shared-cart-state.module.ts#L2"},
+    {"name": "NgRx", "unit": "@nx-example/shared-cart-state", "evidence": "libs/shared/cart/state/src/lib/shared-cart-state.module.ts#L4"},
+    {"name": "Jest", "unit": "@nx-example/shared-cart-state", "evidence": "libs/shared/cart/state/jest.config.ts#L1"},
+    {"name": "Cypress", "unit": "@nx-example/shared-e2e-utils", "evidence": "libs/shared/e2e-utils/src/lib/shared-e2e-utils.ts#L1"},
+    {"name": "Jest", "unit": "@nx-example/shared-header", "evidence": "libs/shared/header/jest.config.ts#L1"},
+    {"name": "Angular", "unit": "@nx-example/shared-product-state", "evidence": "libs/shared/product/state/src/lib/shared-product-state.module.ts#L2"},
+    {"name": "NgRx", "unit": "@nx-example/shared-product-state", "evidence": "libs/shared/product/state/src/lib/shared-product-state.module.ts#L4"},
+    {"name": "Jest", "unit": "@nx-example/shared-product-state", "evidence": "libs/shared/product/state/jest.config.ts#L1"},
+    {"name": "Jest", "unit": "@nx-example/shared-product-ui", "evidence": "libs/shared/product/ui/jest.config.ts#L1"}
+  ],
+  "services": [
+    {"name": "Netlify", "kind": "hosting", "evidence": "tools/scripts/deploy.ts#L3"},
+    {"name": "NX Cloud", "kind": "ci-cache", "evidence": "nx.json#L119"},
+    {"name": "CircleCI", "kind": "ci", "evidence": ".circleci/config.yml#L1"}
+  ],
+  "connections": [
+    {
+      "kind": "openapi-contract",
+      "key": "apps/products-api/obj/ProductsApi.json",
+      "provided_by": ["ProductsApi"],
+      "used_by": ["@nx-example/shared-product-types"],
+      "evidence": [
+        "apps/products-api/ProductsApi.csproj#L11",
+        "libs/shared/product/types/package.json#L14"
+      ]
+    },
+    {
+      "kind": "http-redirect",
+      "key": "GET /cart -> https://nrwl-nx-examples-cart.netlify.app/cart",
+      "provided_by": ["@nx-example/cart"],
+      "used_by": ["@nx-example/products"],
+      "evidence": [
+        "apps/products/src/_redirects#L1",
+        "apps/cart/src/app/app.tsx#L12"
+      ]
+    },
+    {
+      "kind": "http-redirect",
+      "key": "GET /* -> https://nrwl-nx-examples-products.netlify.app/:splat",
+      "provided_by": ["@nx-example/products"],
+      "used_by": ["@nx-example/cart"],
+      "evidence": [
+        "apps/cart/src/_redirects#L3",
+        "apps/products/src/app/app.module.ts#L15"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Root package.json workspaces globs (apps/*, libs/*, libs/*/*, libs/*/*/*) include apps/products-api on disk, which is a .NET 10 project (ProductsApi.csproj) with no package.json and is orchestrated by Nx via the @nx/dotnet plugin rather than Yarn workspaces.",
+    "Every JS/TS workspace member carries two identifiers: its scoped npm package name (@nx-example/products) in package.json and its shorter Nx project name (products) in project.json (or package.json#nx for libs/shared/product/types, which has no project.json).",
+    "Almost all external JS dependencies are hoisted to the root package.json; app and library package.json manifests declare only workspace:* internal links, except libs/shared/product/types/package.json which declares @hey-api/openapi-ts.",
+    "libs/shared/product/types/src/index.ts re-exports './generated', which does not exist in git until dotnet build apps/products-api/ProductsApi.csproj emits obj/ProductsApi.json and openapi-ts runs.",
+    "ProductsApi has no NuGet lockfile (packages.lock.json), whereas the Yarn Berry 4.15.0 workspace resolves npm packages in yarn.lock.",
+    "Products (Angular) and Cart (React + Rsbuild) are independent micro-frontends sharing Web Components (<nx-example-header>, <nx-example-product-price>) and dual-entrypoint state packages (exports '.' for NgRx/Angular and './react' for React useReducer), linked across origins via Netlify _redirects files.",
+    ".nx/workflows/agents.yaml boots from a Node 24.14 base image (ubuntu22.04-node24.14-v1) before mise installs Node 26.13.0 from .node-version and .NET 10 from mise.toml.",
+    "tools/scripts/deploy.ts imports minimist directly even though minimist is not declared in package.json (resolved only transitively via yarn.lock)."
+  ],
+  "cases": [
+    "workspace-glob",
+    "name-mismatch",
+    "internal-link",
+    "locked-versions",
+    "no-lockfile",
+    "transitive-not-direct",
+    "undeclared-imports",
+    "build-only-dependency",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "install-scripts",
+    "build-generates-code",
+    "missing-file",
+    "version-disagree",
+    "saas-service",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections",
+    "shared-contract"
+  ]
+}

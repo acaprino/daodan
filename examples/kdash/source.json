@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/kdash-rs/kdash",
+  "commit": "975b0f4221e2488638ae614a2ab9b383f33474fc",
+  "licence": "MIT",
+  "why": "Single-crate Rust ratatui terminal dashboard for Kubernetes that talks to the cluster API through kube-rs and shells out to kubectl (describe, exec, edit, port-forward), reads and watches the kubeconfig file, has no HTTP routes, and ships through a release pipeline to crates.io, Docker Hub, Homebrew, Scoop, Chocolatey and the AUR."
+}

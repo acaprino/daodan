@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/aome510/spotify-player",
+ "commit": "8d17edec9bceb568e23aed290202bc64c9f05eb3",
+ "licence": "MIT",
+ "why": "Single-binary Rust Cargo workspace for a terminal Spotify client (ratatui TUI, CLI subcommands over a loopback UDP socket, optional daemon, librespot Connect streaming, OS media controls) whose build changes with Cargo features, plus a lyric_finder crate outside the workspace."
+}

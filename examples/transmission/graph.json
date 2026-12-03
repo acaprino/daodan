@@ -1,0 +1,783 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "transmission",
+  "modules": [
+    {
+      "name": "transmission",
+      "root": "libtransmission",
+      "tool": "cmake",
+      "manifest": "libtransmission/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++", "objective-c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libevent", "libcurl", "openssl", "wolfssl", "mbedtls", "commoncrypto", "libdeflate", "libutp", "dht", "miniupnpc", "libnatpmp", "rapidjson", "fmt", "fast_float", "sigslot", "small", "utfcpp", "wide-integer", "libb64", "libpsl", "gettext"]
+    },
+    {
+      "name": "transmission-app",
+      "root": "libtransmission-app",
+      "tool": "cmake",
+      "manifest": "libtransmission-app/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "fmt"]
+    },
+    {
+      "name": "transmission-daemon",
+      "root": "daemon",
+      "tool": "cmake",
+      "manifest": "daemon/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libevent", "systemd", "fmt"]
+    },
+    {
+      "name": "transmission-cli",
+      "root": "cli",
+      "tool": "cmake",
+      "manifest": "cli/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "fmt"]
+    },
+    {
+      "name": "transmission-create",
+      "root": "utils",
+      "tool": "cmake",
+      "manifest": "utils/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libcurl", "libevent", "fmt"]
+    },
+    {
+      "name": "transmission-edit",
+      "root": "utils",
+      "tool": "cmake",
+      "manifest": "utils/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libcurl", "libevent", "fmt"]
+    },
+    {
+      "name": "transmission-remote",
+      "root": "utils",
+      "tool": "cmake",
+      "manifest": "utils/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libcurl", "libevent", "fmt", "json-rpc"]
+    },
+    {
+      "name": "transmission-show",
+      "root": "utils",
+      "tool": "cmake",
+      "manifest": "utils/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "libcurl", "libevent", "fmt"]
+    },
+    {
+      "name": "transmission-qt-lib",
+      "root": "qt",
+      "tool": "cmake",
+      "manifest": "qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++", "objective-c++", "xml"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt5", "qt6", "dbus", "com", "json-rpc"]
+    },
+    {
+      "name": "transmission-qt",
+      "root": "qt",
+      "tool": "cmake",
+      "manifest": "qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt5", "qt6"]
+    },
+    {
+      "name": "transmission-gtk",
+      "root": "gtk",
+      "tool": "cmake",
+      "manifest": "gtk/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++", "xml"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt" },
+        { "tool": "gettext", "version": "0.19.7", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "gtkmm3", "gtkmm4", "glibmm", "giomm", "appindicator", "gettext", "dbus"]
+    },
+    {
+      "name": "vdkqueue",
+      "root": "macosx/VDKQueue",
+      "tool": "cmake",
+      "manifest": "macosx/VDKQueue/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["objective-c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["objc++", "cmake", "kqueue"]
+    },
+    {
+      "name": "transmission-mac-qlappex",
+      "root": "macosx/QuickLookExtension",
+      "tool": "cmake",
+      "manifest": "macosx/QuickLookExtension/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["objective-c++", "css"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "macos-sdk", "version": "12.0", "declared_in": "macosx/QuickLookExtension/CMakeLists.txt" }
+      ],
+      "technologies": ["objc++", "cmake", "quicklook", "appkit"]
+    },
+    {
+      "name": "transmission-mac",
+      "root": "macosx",
+      "tool": "cmake",
+      "manifest": "macosx/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["objective-c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "macos-sdk", "version": "12.0", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["objc++", "cmake", "appkit", "cocoa", "sparkle", "bonjour", "usernotifications"]
+    },
+    {
+      "name": "MadlerCrcany",
+      "root": "third-party/madler-crcany",
+      "tool": "cmake",
+      "manifest": "third-party/madler-crcany/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c", "version": "11", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["c11", "cmake"]
+    },
+    {
+      "name": "wildmat",
+      "root": "third-party/wildmat",
+      "tool": "cmake",
+      "manifest": "third-party/wildmat/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+        { "tool": "c", "version": "11", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["c11", "cmake"]
+    },
+    {
+      "name": "subprocess-test",
+      "root": "tests/libtransmission",
+      "tool": "cmake",
+      "manifest": "tests/libtransmission/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake"]
+    },
+    {
+      "name": "libtransmission-test",
+      "root": "tests/libtransmission",
+      "tool": "cmake",
+      "manifest": "tests/libtransmission/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++", "objective-c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "googletest", "ctest"]
+    },
+    {
+      "name": "libtransmission-app-test",
+      "root": "tests/libtransmission-app",
+      "tool": "cmake",
+      "manifest": "tests/libtransmission-app/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "googletest", "ctest"]
+    },
+    {
+      "name": "qt-test-filterbar",
+      "root": "tests/qt",
+      "tool": "cmake",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt-test", "ctest"]
+    },
+    {
+      "name": "qt-test-prefs",
+      "root": "tests/qt",
+      "tool": "cmake",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt-test", "ctest"]
+    },
+    {
+      "name": "qt-test-rpcclient",
+      "root": "tests/qt",
+      "tool": "cmake",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt-test", "ctest"]
+    },
+    {
+      "name": "qt-test-session",
+      "root": "tests/qt",
+      "tool": "cmake",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [
+        { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["cpp20", "cmake", "qt-test", "ctest"]
+    },
+    {
+      "name": "transmission-web",
+      "root": "web",
+      "tool": "npm",
+      "manifest": "web/package.json",
+      "lockfile": "web/package-lock.json",
+      "languages": ["javascript", "scss", "html"],
+      "toolchains": [
+        { "tool": "node", "version": "v16.14.0", "declared_in": "web/.nvmrc" },
+        { "tool": "node", "version": "lts/*", "declared_in": ".github/workflows/webapp.yml" },
+        { "tool": "npm", "version": "10.8.2", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["javascript", "esm", "esbuild", "sass", "clusterize.js", "eslint", "stylelint", "prettier", "json-rpc"]
+    },
+    {
+      "name": null,
+      "root": "android",
+      "tool": "gradle",
+      "manifest": "android/build.gradle",
+      "lockfile": null,
+      "languages": ["groovy", "xml"],
+      "toolchains": [
+        { "tool": "gradle", "version": "8.13", "declared_in": ".github/workflows/actions.yml" },
+        { "tool": "java", "version": "1.8", "declared_in": "android/build.gradle" },
+        { "tool": "java", "version": "17", "declared_in": ".github/workflows/actions.yml" },
+        { "tool": "cmake", "version": "3.22.1", "declared_in": "android/build.gradle" },
+        { "tool": "android-sdk", "version": "31", "declared_in": "android/gradle.properties" },
+        { "tool": "android-ndk", "version": "27.3.13750724", "declared_in": "android/gradle.properties" }
+      ],
+      "technologies": ["gradle", "android-gradle-plugin", "android-ndk", "cmake", "vcpkg"]
+    },
+    {
+      "name": "Transmission",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["objective-c++", "c++", "c"],
+      "toolchains": [
+        { "tool": "macos-sdk", "version": "12.0", "declared_in": "CMakeLists.txt" }
+      ],
+      "technologies": ["xcode", "objc++", "appkit", "cocoa", "sparkle", "quicklook"]
+    },
+    {
+      "name": "QuickLookExtension",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["objective-c++", "css"],
+      "toolchains": [
+        { "tool": "macos-sdk", "version": "12.0", "declared_in": "macosx/QuickLookExtension/CMakeLists.txt" }
+      ],
+      "technologies": ["xcode", "objc++", "quicklook"]
+    },
+    {
+      "name": "libtransmission",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["c++", "objective-c++"],
+      "toolchains": [],
+      "technologies": ["xcode", "cpp20", "commoncrypto"]
+    },
+    {
+      "name": "transmissioncli",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["c++"],
+      "toolchains": [],
+      "technologies": ["xcode", "cpp20"]
+    }
+  ],
+  "module_edges": [
+    { "from": "transmission", "to": "MadlerCrcany", "kind": "cmake-link", "declared_in": "libtransmission/CMakeLists.txt:295" },
+    { "from": "transmission", "to": "wildmat", "kind": "cmake-link", "declared_in": "libtransmission/CMakeLists.txt:293" },
+    { "from": "transmission-daemon", "to": "transmission", "kind": "cmake-link", "declared_in": "daemon/CMakeLists.txt:35" },
+    { "from": "transmission-cli", "to": "transmission", "kind": "cmake-link", "declared_in": "cli/CMakeLists.txt:9" },
+    { "from": "transmission-create", "to": "transmission", "kind": "cmake-link", "declared_in": "utils/CMakeLists.txt:10" },
+    { "from": "transmission-edit", "to": "transmission", "kind": "cmake-link", "declared_in": "utils/CMakeLists.txt:10" },
+    { "from": "transmission-remote", "to": "transmission", "kind": "cmake-link", "declared_in": "utils/CMakeLists.txt:10" },
+    { "from": "transmission-show", "to": "transmission", "kind": "cmake-link", "declared_in": "utils/CMakeLists.txt:10" },
+    { "from": "transmission-qt-lib", "to": "transmission", "kind": "cmake-link", "declared_in": "qt/CMakeLists.txt:217" },
+    { "from": "transmission-qt-lib", "to": "transmission-app", "kind": "cmake-link", "declared_in": "qt/CMakeLists.txt:216" },
+    { "from": "transmission-qt", "to": "transmission-qt-lib", "kind": "cmake-link", "declared_in": "qt/CMakeLists.txt:243" },
+    { "from": "transmission-gtk", "to": "transmission", "kind": "cmake-link", "declared_in": "gtk/CMakeLists.txt:185" },
+    { "from": "transmission-gtk", "to": "transmission-app", "kind": "cmake-link", "declared_in": "gtk/CMakeLists.txt:184" },
+    { "from": "transmission-mac-qlappex", "to": "transmission", "kind": "cmake-link", "declared_in": "macosx/QuickLookExtension/CMakeLists.txt:100" },
+    { "from": "transmission-mac", "to": "transmission", "kind": "cmake-link", "declared_in": "macosx/CMakeLists.txt:404" },
+    { "from": "transmission-mac", "to": "vdkqueue", "kind": "cmake-link", "declared_in": "macosx/CMakeLists.txt:406" },
+    { "from": "subprocess-test", "to": "transmission", "kind": "cmake-link", "declared_in": "tests/libtransmission/CMakeLists.txt:124" },
+    { "from": "libtransmission-test", "to": "transmission", "kind": "cmake-link", "declared_in": "tests/libtransmission/CMakeLists.txt:94" },
+    { "from": "libtransmission-test", "to": "subprocess-test", "kind": "cmake-dependency", "declared_in": "tests/libtransmission/CMakeLists.txt:126" },
+    { "from": "libtransmission-app-test", "to": "transmission", "kind": "cmake-link", "declared_in": "tests/libtransmission-app/CMakeLists.txt:18" },
+    { "from": "libtransmission-app-test", "to": "transmission-app", "kind": "cmake-link", "declared_in": "tests/libtransmission-app/CMakeLists.txt:17" },
+    { "from": "qt-test-filterbar", "to": "transmission-qt-lib", "kind": "cmake-link", "declared_in": "tests/qt/CMakeLists.txt:6" },
+    { "from": "qt-test-prefs", "to": "transmission-qt-lib", "kind": "cmake-link", "declared_in": "tests/qt/CMakeLists.txt:6" },
+    { "from": "qt-test-rpcclient", "to": "transmission-qt-lib", "kind": "cmake-link", "declared_in": "tests/qt/CMakeLists.txt:6" },
+    { "from": "qt-test-session", "to": "transmission-qt-lib", "kind": "cmake-link", "declared_in": "tests/qt/CMakeLists.txt:6" },
+    { "from": "android", "to": "transmission", "kind": "external-native-build", "declared_in": "android/build.gradle:43" },
+    { "from": "Transmission", "to": "libtransmission", "kind": "xcode-dependency", "declared_in": "Transmission.xcodeproj/project.pbxproj:2747" },
+    { "from": "Transmission", "to": "QuickLookExtension", "kind": "xcode-dependency", "declared_in": "Transmission.xcodeproj/project.pbxproj:2748" },
+    { "from": "QuickLookExtension", "to": "libtransmission", "kind": "xcode-dependency", "declared_in": "Transmission.xcodeproj/project.pbxproj:2993" },
+    { "from": "transmissioncli", "to": "libtransmission", "kind": "xcode-dependency", "declared_in": "Transmission.xcodeproj/project.pbxproj:2727" },
+    { "from": "transmission-web", "to": "transmission", "kind": "http-rpc", "declared_in": "web/src/remote.js:55" },
+    { "from": "transmission-qt-lib", "to": "transmission", "kind": "http-rpc", "declared_in": "qt/RpcClient.cc:139" },
+    { "from": "transmission-remote", "to": "transmission", "kind": "http-rpc", "declared_in": "utils/remote.cc:2458" }
+  ],
+  "externals": [
+    {
+      "name": "BitTorrent peers",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/peer-mgr.cc:1207", "libtransmission/peer-msgs.cc:1926"],
+      "used_by": ["libtransmission/peer-mgr.cc::tr_peerMgrNew", "libtransmission/peer-msgs.cc", "libtransmission/bep55-holepunch.cc"]
+    },
+    {
+      "name": "BitTorrent trackers",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/announcer-http.cc:260", "libtransmission/announcer-udp.cc:1"],
+      "used_by": ["libtransmission/announcer-http.cc::tr_tracker_http_announce", "libtransmission/announcer-udp.cc", "utils/show.cc::doScrape"]
+    },
+    {
+      "name": "BitTorrent DHT network",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/tr-dht.cc:145"],
+      "used_by": ["libtransmission/tr-dht.cc"]
+    },
+    {
+      "name": "Web seed servers",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/webseed.cc:512"],
+      "used_by": ["libtransmission/webseed.cc::tr_webseed_task"]
+    },
+    {
+      "name": "UPnP and NAT-PMP router",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/port-forwarding-upnp.cc:175", "libtransmission/port-forwarding-natpmp.cc:107"],
+      "used_by": ["libtransmission/port-forwarding-upnp.cc", "libtransmission/port-forwarding-natpmp.cc"]
+    },
+    {
+      "name": "Transmission port check service",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/rpcimpl.cc:1530", "macosx/PortChecker.mm:71"],
+      "used_by": ["libtransmission/rpcimpl.cc::portTest", "macosx/PortChecker.mm"]
+    },
+    {
+      "name": "Blocklist feed servers",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/rpcimpl.cc:1658", "macosx/BlocklistDownloader.mm:183"],
+      "used_by": ["libtransmission/rpcimpl.cc::blocklistUpdate", "macosx/BlocklistDownloader.mm"]
+    },
+    {
+      "name": "Sparkle update server",
+      "type": "servizio o API",
+      "declared_in": ["macosx/Info.plist.in:87"],
+      "used_by": ["macosx/Controller.mm", "macosx/SparkleProxy.mm"]
+    },
+    {
+      "name": "Host desktop notification and IPC services",
+      "type": "servizio o API",
+      "declared_in": ["daemon/daemon.cc:994", "gtk/Notify.cc:39", "qt/DBusInteropHelper.cc:42", "macosx/BonjourController.mm:45"],
+      "used_by": ["daemon/daemon.cc", "gtk/Notify.cc", "qt/DBusInteropHelper.cc", "qt/ComInteropHelper.cc", "macosx/Controller.mm", "macosx/BonjourController.mm"]
+    },
+    {
+      "name": "User completion hook script",
+      "type": "servizio o API",
+      "declared_in": ["libtransmission/torrent.cc:435"],
+      "used_by": ["libtransmission/torrent.cc::callScriptIfEnabled"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/actions.yml:1", ".github/workflows/webapp.yml:1"],
+      "used_by": [".github/workflows/actions.yml", ".github/workflows/webapp.yml", ".github/workflows/codeql.yml"]
+    },
+    {
+      "registry": "appveyor",
+      "type": "servizio o API",
+      "declared_in": ["appveyor.yml:14"],
+      "used_by": ["appveyor.yml"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      { "module": "transmission", "method": "GET", "path": "/transmission/web/*", "literal": "web_base_path", "handler": "libtransmission/rpc-server.cc::handle_web_client", "at": "libtransmission/rpc-server.cc:601" },
+      { "module": "transmission", "method": "POST", "path": "/transmission/rpc", "literal": "TrHttpServerRpcRelativePath", "handler": "libtransmission/rpc-server.cc::handle_rpc", "at": "libtransmission/rpc-server.cc:591" },
+      { "module": "transmission", "method": "OPTIONS", "path": "/transmission/rpc", "literal": "EVHTTP_REQ_OPTIONS", "handler": "libtransmission/rpc-server.cc::handle_request", "at": "libtransmission/rpc-server.cc:564" },
+      { "module": "transmission", "method": "RPC", "path": "free_space", "literal": "TR_KEY_free_space", "handler": "libtransmission/rpcimpl.cc::freeSpace", "at": "libtransmission/rpcimpl.cc:2810" },
+      { "module": "transmission", "method": "RPC", "path": "group_get", "literal": "TR_KEY_group_get", "handler": "libtransmission/rpcimpl.cc::groupGet", "at": "libtransmission/rpcimpl.cc:2811" },
+      { "module": "transmission", "method": "RPC", "path": "group_set", "literal": "TR_KEY_group_set", "handler": "libtransmission/rpcimpl.cc::groupSet", "at": "libtransmission/rpcimpl.cc:2812" },
+      { "module": "transmission", "method": "RPC", "path": "queue_move_bottom", "literal": "TR_KEY_queue_move_bottom", "handler": "libtransmission/rpcimpl.cc::queueMoveBottom", "at": "libtransmission/rpcimpl.cc:2813" },
+      { "module": "transmission", "method": "RPC", "path": "queue_move_down", "literal": "TR_KEY_queue_move_down", "handler": "libtransmission/rpcimpl.cc::queueMoveDown", "at": "libtransmission/rpcimpl.cc:2814" },
+      { "module": "transmission", "method": "RPC", "path": "queue_move_top", "literal": "TR_KEY_queue_move_top", "handler": "libtransmission/rpcimpl.cc::queueMoveTop", "at": "libtransmission/rpcimpl.cc:2815" },
+      { "module": "transmission", "method": "RPC", "path": "queue_move_up", "literal": "TR_KEY_queue_move_up", "handler": "libtransmission/rpcimpl.cc::queueMoveUp", "at": "libtransmission/rpcimpl.cc:2816" },
+      { "module": "transmission", "method": "RPC", "path": "session_close", "literal": "TR_KEY_session_close", "handler": "libtransmission/rpcimpl.cc::sessionClose", "at": "libtransmission/rpcimpl.cc:2817" },
+      { "module": "transmission", "method": "RPC", "path": "session_get", "literal": "TR_KEY_session_get", "handler": "libtransmission/rpcimpl.cc::sessionGet", "at": "libtransmission/rpcimpl.cc:2818" },
+      { "module": "transmission", "method": "RPC", "path": "session_set", "literal": "TR_KEY_session_set", "handler": "libtransmission/rpcimpl.cc::sessionSet", "at": "libtransmission/rpcimpl.cc:2819" },
+      { "module": "transmission", "method": "RPC", "path": "session_stats", "literal": "TR_KEY_session_stats", "handler": "libtransmission/rpcimpl.cc::sessionStats", "at": "libtransmission/rpcimpl.cc:2820" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_get", "literal": "TR_KEY_torrent_get", "handler": "libtransmission/rpcimpl.cc::torrentGet", "at": "libtransmission/rpcimpl.cc:2821" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_reannounce", "literal": "TR_KEY_torrent_reannounce", "handler": "libtransmission/rpcimpl.cc::torrentReannounce", "at": "libtransmission/rpcimpl.cc:2822" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_remove", "literal": "TR_KEY_torrent_remove", "handler": "libtransmission/rpcimpl.cc::torrentRemove", "at": "libtransmission/rpcimpl.cc:2823" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_set", "literal": "TR_KEY_torrent_set", "handler": "libtransmission/rpcimpl.cc::torrentSet", "at": "libtransmission/rpcimpl.cc:2824" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_set_location", "literal": "TR_KEY_torrent_set_location", "handler": "libtransmission/rpcimpl.cc::torrentSetLocation", "at": "libtransmission/rpcimpl.cc:2825" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_start", "literal": "TR_KEY_torrent_start", "handler": "libtransmission/rpcimpl.cc::torrentStart", "at": "libtransmission/rpcimpl.cc:2826" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_start_now", "literal": "TR_KEY_torrent_start_now", "handler": "libtransmission/rpcimpl.cc::torrentStartNow", "at": "libtransmission/rpcimpl.cc:2827" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_stop", "literal": "TR_KEY_torrent_stop", "handler": "libtransmission/rpcimpl.cc::torrentStop", "at": "libtransmission/rpcimpl.cc:2828" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_verify", "literal": "TR_KEY_torrent_verify", "handler": "libtransmission/rpcimpl.cc::torrentVerify", "at": "libtransmission/rpcimpl.cc:2829" },
+      { "module": "transmission", "method": "RPC", "path": "blocklist_update", "literal": "TR_KEY_blocklist_update", "handler": "libtransmission/rpcimpl.cc::blocklistUpdate", "at": "libtransmission/rpcimpl.cc:2835" },
+      { "module": "transmission", "method": "RPC", "path": "port_test", "literal": "TR_KEY_port_test", "handler": "libtransmission/rpcimpl.cc::portTest", "at": "libtransmission/rpcimpl.cc:2836" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_add", "literal": "TR_KEY_torrent_add", "handler": "libtransmission/rpcimpl.cc::torrentAdd", "at": "libtransmission/rpcimpl.cc:2837" },
+      { "module": "transmission", "method": "RPC", "path": "torrent_rename_path", "literal": "TR_KEY_torrent_rename_path", "handler": "libtransmission/rpcimpl.cc::torrentRenamePath", "at": "libtransmission/rpcimpl.cc:2838" }
+    ],
+    "main": [
+      { "module": "transmission-daemon", "symbol": "daemon/daemon.cc::tr_main", "at": "daemon/daemon.cc:1088" },
+      { "module": "transmission-cli", "symbol": "cli/cli.cc::tr_main", "at": "cli/cli.cc:327" },
+      { "module": "transmission-create", "symbol": "utils/create.cc::tr_main", "at": "utils/create.cc:143" },
+      { "module": "transmission-edit", "symbol": "utils/edit.cc::tr_main", "at": "utils/edit.cc:352" },
+      { "module": "transmission-remote", "symbol": "utils/remote.cc::tr_main", "at": "utils/remote.cc:3623" },
+      { "module": "transmission-show", "symbol": "utils/show.cc::tr_main", "at": "utils/show.cc:410" },
+      { "module": "transmission-qt", "symbol": "qt/main.cc::tr_main", "at": "qt/main.cc:162" },
+      { "module": "transmission-gtk", "symbol": "gtk/main.cc::main", "at": "gtk/main.cc:69" },
+      { "module": "transmission-mac", "symbol": "macosx/main.mm::main", "at": "macosx/main.mm:15" }
+    ],
+    "page": [
+      { "module": "transmission-web", "template": "web/public_html/index.html", "route": "/transmission/web/", "at": "web/public_html/index.html:1" }
+    ],
+    "screen": [
+      { "module": "transmission-qt-lib", "name": "Qt MainWindow", "at": "qt/MainWindow.cc:121" },
+      { "module": "transmission-qt-lib", "name": "Qt SessionDialog", "at": "qt/SessionDialog.cc:47" },
+      { "module": "transmission-qt-lib", "name": "Qt PrefsDialog", "at": "qt/PrefsDialog.cc:247" },
+      { "module": "transmission-qt-lib", "name": "Qt MakeDialog", "at": "qt/MakeDialog.cc:237" },
+      { "module": "transmission-gtk", "name": "GTK Application and MainWindow", "at": "gtk/Application.cc:607" },
+      { "module": "transmission-gtk", "name": "GTK OptionsDialog", "at": "gtk/OptionsDialog.cc:175" },
+      { "module": "transmission-gtk", "name": "GTK PrefsDialog", "at": "gtk/PrefsDialog.cc:594" },
+      { "module": "transmission-mac", "name": "macOS Controller MainMenu", "at": "macosx/Controller.mm:515" },
+      { "module": "transmission-mac", "name": "macOS PrefsController", "at": "macosx/PrefsController.mm:470" },
+      { "module": "transmission-mac", "name": "macOS CreatorWindowController", "at": "macosx/CreatorWindowController.mm:96" },
+      { "module": "transmission-mac-qlappex", "name": "macOS QuickLook PreviewProvider", "at": "macosx/QuickLookExtension/PreviewProvider.mm:68" }
+    ],
+    "scheduled": [
+      { "module": "transmission", "name": "tracker upkeep timer", "at": "libtransmission/announcer.cc:129" },
+      { "module": "transmission", "name": "session now timer (1s)", "at": "libtransmission/session.cc:2197" },
+      { "module": "transmission", "name": "session queue timer", "at": "libtransmission/session.cc:2198" },
+      { "module": "transmission", "name": "session periodic resume save timer", "at": "libtransmission/session.cc:2199" },
+      { "module": "transmission", "name": "DHT announce timer (1s)", "at": "libtransmission/tr-dht.cc:165" },
+      { "module": "transmission", "name": "LPD multicast announce timer", "at": "libtransmission/tr-lpd.cc:233" },
+      { "module": "transmission", "name": "peer bandwidth and rechoke timers", "at": "libtransmission/peer-mgr.cc:1111" },
+      { "module": "transmission", "name": "PEX exchange timer", "at": "libtransmission/peer-msgs.cc:992" },
+      { "module": "transmission", "name": "NAT-PMP/UPnP port forwarding timer", "at": "libtransmission/port-forwarding.cc:123" },
+      { "module": "transmission", "name": "webseed idle timer", "at": "libtransmission/webseed.cc:186" },
+      { "module": "transmission", "name": "watchdir generic rescan timer", "at": "libtransmission/watchdir-generic.cc:33" }
+    ],
+    "ipc": [
+      { "module": "transmission-qt-lib", "name": "D-Bus com.transmissionbt.Transmission", "at": "qt/DBusInteropHelper.cc:42" },
+      { "module": "transmission-qt-lib", "name": "Windows COM Transmission.QtClient", "at": "qt/ComInteropHelper.cc:27" },
+      { "module": "transmission-mac-qlappex", "name": "QuickLook QLFilePreviewRequest", "at": "macosx/QuickLookExtension/PreviewProvider.mm:68" }
+    ],
+    "test": [
+      { "module": "libtransmission-test", "name": "GoogleTest LT.* suite", "at": "tests/libtransmission/CMakeLists.txt:101" },
+      { "module": "libtransmission-app-test", "name": "GoogleTest LTA.* suite", "at": "tests/libtransmission-app/CMakeLists.txt:21" },
+      { "module": "qt-test-filterbar", "name": "QtTest QT.filterbar", "at": "tests/qt/CMakeLists.txt:26" },
+      { "module": "qt-test-prefs", "name": "QtTest QT.prefs", "at": "tests/qt/CMakeLists.txt:27" },
+      { "module": "qt-test-rpcclient", "name": "QtTest QT.rpcclient", "at": "tests/qt/CMakeLists.txt:28" },
+      { "module": "qt-test-session", "name": "QtTest QT.session", "at": "tests/qt/CMakeLists.txt:29" },
+      { "module": "transmission-show", "name": "CTest transmission-show golden tests", "at": "tests/utils/CMakeLists.txt:14" }
+    ]
+  },
+  "routes": [
+    { "caller": "web/src/remote.js:55", "module": "transmission", "method": "POST", "path": "/transmission/rpc", "handler": "libtransmission/rpc-server.cc::handle_rpc" },
+    { "caller": "web/src/remote.js:109", "module": "transmission", "method": "RPC", "path": "session_get", "handler": "libtransmission/rpcimpl.cc::sessionGet" },
+    { "caller": "web/src/remote.js:118", "module": "transmission", "method": "RPC", "path": "port_test", "handler": "libtransmission/rpcimpl.cc::portTest" },
+    { "caller": "web/src/remote.js:130", "module": "transmission", "method": "RPC", "path": "torrent_rename_path", "handler": "libtransmission/rpcimpl.cc::torrentRenamePath" },
+    { "caller": "web/src/remote.js:149", "module": "transmission", "method": "RPC", "path": "torrent_set", "handler": "libtransmission/rpcimpl.cc::torrentSet" },
+    { "caller": "web/src/remote.js:160", "module": "transmission", "method": "RPC", "path": "session_stats", "handler": "libtransmission/rpcimpl.cc::sessionStats" },
+    { "caller": "web/src/remote.js:169", "module": "transmission", "method": "RPC", "path": "torrent_get", "handler": "libtransmission/rpcimpl.cc::torrentGet" },
+    { "caller": "web/src/remote.js:190", "module": "transmission", "method": "RPC", "path": "free_space", "handler": "libtransmission/rpcimpl.cc::freeSpace" },
+    { "caller": "web/src/remote.js:207", "module": "transmission", "method": "RPC", "path": "torrent_set", "handler": "libtransmission/rpcimpl.cc::torrentSet" },
+    { "caller": "web/src/remote.js:233", "module": "transmission", "method": "RPC", "path": "torrent_start", "handler": "libtransmission/rpcimpl.cc::torrentStart" },
+    { "caller": "web/src/remote.js:233", "module": "transmission", "method": "RPC", "path": "torrent_start_now", "handler": "libtransmission/rpcimpl.cc::torrentStartNow" },
+    { "caller": "web/src/remote.js:238", "module": "transmission", "method": "RPC", "path": "torrent_stop", "handler": "libtransmission/rpcimpl.cc::torrentStop" },
+    { "caller": "web/src/remote.js:247", "module": "transmission", "method": "RPC", "path": "torrent_set_location", "handler": "libtransmission/rpcimpl.cc::torrentSetLocation" },
+    { "caller": "web/src/remote.js:261", "module": "transmission", "method": "RPC", "path": "torrent_remove", "handler": "libtransmission/rpcimpl.cc::torrentRemove" },
+    { "caller": "web/src/remote.js:279", "module": "transmission", "method": "RPC", "path": "torrent_verify", "handler": "libtransmission/rpcimpl.cc::torrentVerify" },
+    { "caller": "web/src/remote.js:287", "module": "transmission", "method": "RPC", "path": "torrent_reannounce", "handler": "libtransmission/rpcimpl.cc::torrentReannounce" },
+    { "caller": "web/src/remote.js:299", "module": "transmission", "method": "RPC", "path": "torrent_add", "handler": "libtransmission/rpcimpl.cc::torrentAdd" },
+    { "caller": "web/src/open-dialog.js:84", "module": "transmission", "method": "RPC", "path": "torrent_add", "handler": "libtransmission/rpcimpl.cc::torrentAdd" },
+    { "caller": "web/src/remote.js:312", "module": "transmission", "method": "RPC", "path": "session_set", "handler": "libtransmission/rpcimpl.cc::sessionSet" },
+    { "caller": "web/src/remote.js:322", "module": "transmission", "method": "RPC", "path": "blocklist_update", "handler": "libtransmission/rpcimpl.cc::blocklistUpdate" },
+    { "caller": "web/src/remote.js:332", "module": "transmission", "method": "RPC", "path": "queue_move_top", "handler": "libtransmission/rpcimpl.cc::queueMoveTop" },
+    { "caller": "web/src/remote.js:340", "module": "transmission", "method": "RPC", "path": "queue_move_bottom", "handler": "libtransmission/rpcimpl.cc::queueMoveBottom" },
+    { "caller": "web/src/remote.js:348", "module": "transmission", "method": "RPC", "path": "queue_move_up", "handler": "libtransmission/rpcimpl.cc::queueMoveUp" },
+    { "caller": "web/src/remote.js:356", "module": "transmission", "method": "RPC", "path": "queue_move_down", "handler": "libtransmission/rpcimpl.cc::queueMoveDown" },
+    { "caller": "qt/RpcClient.cc:139", "module": "transmission", "method": "POST", "path": "/transmission/rpc", "handler": "libtransmission/rpc-server.cc::handle_rpc" },
+    { "caller": "qt/FreeSpaceLabel.cc:79", "module": "transmission", "method": "RPC", "path": "free_space", "handler": "libtransmission/rpcimpl.cc::freeSpace" },
+    { "caller": "qt/Session.cc:63", "module": "transmission", "method": "RPC", "path": "session_set", "handler": "libtransmission/rpcimpl.cc::sessionSet" },
+    { "caller": "qt/Session.cc:91", "module": "transmission", "method": "RPC", "path": "port_test", "handler": "libtransmission/rpcimpl.cc::portTest" },
+    { "caller": "qt/Session.cc:114", "module": "transmission", "method": "RPC", "path": "torrent_get", "handler": "libtransmission/rpcimpl.cc::torrentGet" },
+    { "caller": "qt/Session.cc:382", "module": "transmission", "method": "RPC", "path": "torrent_set", "handler": "libtransmission/rpcimpl.cc::torrentSet" },
+    { "caller": "qt/Session.cc:452", "module": "transmission", "method": "RPC", "path": "torrent_set_location", "handler": "libtransmission/rpcimpl.cc::torrentSetLocation" },
+    { "caller": "qt/Session.cc:466", "module": "transmission", "method": "RPC", "path": "torrent_rename_path", "handler": "libtransmission/rpcimpl.cc::torrentRenamePath" },
+    { "caller": "qt/Session.cc:714", "module": "transmission", "method": "RPC", "path": "torrent_stop", "handler": "libtransmission/rpcimpl.cc::torrentStop" },
+    { "caller": "qt/Session.cc:719", "module": "transmission", "method": "RPC", "path": "torrent_start", "handler": "libtransmission/rpcimpl.cc::torrentStart" },
+    { "caller": "qt/Session.cc:724", "module": "transmission", "method": "RPC", "path": "torrent_start_now", "handler": "libtransmission/rpcimpl.cc::torrentStartNow" },
+    { "caller": "qt/Session.cc:729", "module": "transmission", "method": "RPC", "path": "queue_move_top", "handler": "libtransmission/rpcimpl.cc::queueMoveTop" },
+    { "caller": "qt/Session.cc:734", "module": "transmission", "method": "RPC", "path": "queue_move_up", "handler": "libtransmission/rpcimpl.cc::queueMoveUp" },
+    { "caller": "qt/Session.cc:739", "module": "transmission", "method": "RPC", "path": "queue_move_down", "handler": "libtransmission/rpcimpl.cc::queueMoveDown" },
+    { "caller": "qt/Session.cc:744", "module": "transmission", "method": "RPC", "path": "queue_move_bottom", "handler": "libtransmission/rpcimpl.cc::queueMoveBottom" },
+    { "caller": "qt/Session.cc:769", "module": "transmission", "method": "RPC", "path": "session_stats", "handler": "libtransmission/rpcimpl.cc::sessionStats" },
+    { "caller": "qt/Session.cc:780", "module": "transmission", "method": "RPC", "path": "session_get", "handler": "libtransmission/rpcimpl.cc::sessionGet" },
+    { "caller": "qt/Session.cc:791", "module": "transmission", "method": "RPC", "path": "blocklist_update", "handler": "libtransmission/rpcimpl.cc::blocklistUpdate" },
+    { "caller": "qt/Session.cc:938", "module": "transmission", "method": "RPC", "path": "torrent_add", "handler": "libtransmission/rpcimpl.cc::torrentAdd" },
+    { "caller": "qt/Session.cc:1034", "module": "transmission", "method": "RPC", "path": "torrent_remove", "handler": "libtransmission/rpcimpl.cc::torrentRemove" },
+    { "caller": "qt/Session.cc:1046", "module": "transmission", "method": "RPC", "path": "torrent_verify", "handler": "libtransmission/rpcimpl.cc::torrentVerify" },
+    { "caller": "qt/Session.cc:1058", "module": "transmission", "method": "RPC", "path": "torrent_reannounce", "handler": "libtransmission/rpcimpl.cc::torrentReannounce" },
+    { "caller": "gtk/Session.cc:1236", "module": "transmission", "method": "RPC", "path": "port_test", "handler": "libtransmission/rpcimpl.cc::portTest" },
+    { "caller": "gtk/Session.cc:1284", "module": "transmission", "method": "RPC", "path": "blocklist_update", "handler": "libtransmission/rpcimpl.cc::blocklistUpdate" },
+    { "caller": "utils/remote.cc:2458", "module": "transmission", "method": "POST", "path": "/transmission/rpc", "handler": "libtransmission/rpc-server.cc::handle_rpc" },
+    { "caller": "utils/remote.cc:2526", "module": "transmission", "method": "RPC", "path": "session_set", "handler": "libtransmission/rpcimpl.cc::sessionSet" },
+    { "caller": "utils/remote.cc:2546", "module": "transmission", "method": "RPC", "path": "torrent_set", "handler": "libtransmission/rpcimpl.cc::torrentSet" },
+    { "caller": "utils/remote.cc:2566", "module": "transmission", "method": "RPC", "path": "torrent_add", "handler": "libtransmission/rpcimpl.cc::torrentAdd" },
+    { "caller": "utils/remote.cc:2740", "module": "transmission", "method": "RPC", "path": "torrent_get", "handler": "libtransmission/rpcimpl.cc::torrentGet" },
+    { "caller": "utils/remote.cc:3300", "module": "transmission", "method": "RPC", "path": "torrent_remove", "handler": "libtransmission/rpcimpl.cc::torrentRemove" },
+    { "caller": "utils/remote.cc:3323", "module": "transmission", "method": "RPC", "path": "torrent_stop", "handler": "libtransmission/rpcimpl.cc::torrentStop" },
+    { "caller": "utils/remote.cc:3323", "module": "transmission", "method": "RPC", "path": "torrent_start", "handler": "libtransmission/rpcimpl.cc::torrentStart" },
+    { "caller": "utils/remote.cc:3340", "module": "transmission", "method": "RPC", "path": "torrent_verify", "handler": "libtransmission/rpcimpl.cc::torrentVerify" },
+    { "caller": "utils/remote.cc:3342", "module": "transmission", "method": "RPC", "path": "torrent_reannounce", "handler": "libtransmission/rpcimpl.cc::torrentReannounce" },
+    { "caller": "utils/remote.cc:3380", "module": "transmission", "method": "RPC", "path": "session_get", "handler": "libtransmission/rpcimpl.cc::sessionGet" },
+    { "caller": "utils/remote.cc:3399", "module": "transmission", "method": "RPC", "path": "session_close", "handler": "libtransmission/rpcimpl.cc::sessionClose" },
+    { "caller": "utils/remote.cc:3409", "module": "transmission", "method": "RPC", "path": "blocklist_update", "handler": "libtransmission/rpcimpl.cc::blocklistUpdate" },
+    { "caller": "utils/remote.cc:3420", "module": "transmission", "method": "RPC", "path": "session_stats", "handler": "libtransmission/rpcimpl.cc::sessionStats" },
+    { "caller": "utils/remote.cc:3431", "module": "transmission", "method": "RPC", "path": "port_test", "handler": "libtransmission/rpcimpl.cc::portTest" },
+    { "caller": "utils/remote.cc:3447", "module": "transmission", "method": "RPC", "path": "torrent_set_location", "handler": "libtransmission/rpcimpl.cc::torrentSetLocation" },
+    { "caller": "utils/remote.cc:3496", "module": "transmission", "method": "RPC", "path": "torrent_rename_path", "handler": "libtransmission/rpcimpl.cc::torrentRenamePath" },
+    { "caller": "utils/remote.cc:3514", "module": "transmission", "method": "RPC", "path": "group_get", "handler": "libtransmission/rpcimpl.cc::groupGet" }
+  ],
+  "external_calls": [
+    { "caller": "libtransmission/peer-mgr.cc:1648", "to": "BitTorrent peers", "what": "Accepts incoming and manages outgoing TCP/uTP BitTorrent peer wire connections" },
+    { "caller": "libtransmission/announcer-http.cc:289", "to": "BitTorrent trackers", "what": "HTTP/HTTPS tracker announce request via libcurl" },
+    { "caller": "libtransmission/announcer-http.cc:562", "to": "BitTorrent trackers", "what": "HTTP/HTTPS tracker scrape request via libcurl" },
+    { "caller": "utils/show.cc:316", "to": "BitTorrent trackers", "what": "Standalone tracker scrape request from transmission-show --scrape" },
+    { "caller": "libtransmission/tr-dht.cc:165", "to": "BitTorrent DHT network", "what": "UDP Kademlia DHT peer discovery and announcements" },
+    { "caller": "libtransmission/webseed.cc:512", "to": "Web seed servers", "what": "HTTP/HTTPS byte-range file piece download from BEP 19 web seed URLs" },
+    { "caller": "libtransmission/port-forwarding-upnp.cc:175", "to": "UPnP and NAT-PMP router", "what": "UPnP IGD AddPortMapping request to local router" },
+    { "caller": "libtransmission/port-forwarding-natpmp.cc:107", "to": "UPnP and NAT-PMP router", "what": "NAT-PMP UDP port mapping request to local gateway" },
+    { "caller": "libtransmission/rpcimpl.cc:1530", "to": "Transmission port check service", "what": "HTTPS GET to portcheck.transmissionbt.com for peer port reachability test" },
+    { "caller": "macosx/PortChecker.mm:71", "to": "Transmission port check service", "what": "macOS native HTTPS port check request to portcheck.transmissionbt.com" },
+    { "caller": "libtransmission/rpcimpl.cc:1658", "to": "Blocklist feed servers", "what": "HTTP/HTTPS fetch of configured blocklist URL" },
+    { "caller": "macosx/BlocklistDownloader.mm:183", "to": "Blocklist feed servers", "what": "macOS native download of configured blocklist URL" },
+    { "caller": "macosx/Info.plist.in:87", "to": "Sparkle update server", "what": "Sparkle Appcast XML polling against update.transmissionbt.com" },
+    { "caller": "daemon/daemon.cc:994", "to": "Host desktop notification and IPC services", "what": "systemd sd_notify READY=1 and status reporting" },
+    { "caller": "gtk/Notify.cc:39", "to": "Host desktop notification and IPC services", "what": "FreeDesktop org.freedesktop.Notifications D-Bus desktop notification" },
+    { "caller": "qt/DBusInteropHelper.cc:42", "to": "Host desktop notification and IPC services", "what": "Qt single-instance D-Bus service registration and call" },
+    { "caller": "qt/ComInteropHelper.cc:27", "to": "Host desktop notification and IPC services", "what": "Qt Windows COM single-instance client dispatch" },
+    { "caller": "macosx/Controller.mm:2709", "to": "Host desktop notification and IPC services", "what": "macOS UNUserNotificationCenter torrent alert delivery" },
+    { "caller": "macosx/BonjourController.mm:45", "to": "Host desktop notification and IPC services", "what": "Bonjour mDNS _http._tcp service advertisement for Web UI" },
+    { "caller": "libtransmission/torrent.cc:435", "to": "User completion hook script", "what": "Async subprocess spawn of configured torrent-added/done/done-seeding script" }
+  ],
+  "stores": {
+    "config_dir/settings.json": {
+      "node_type": "entità",
+      "kind": "JSON file",
+      "declared_in": ["libtransmission/session.cc:516", "libtransmission/session-settings.h:43"],
+      "writes": ["libtransmission/session.cc:559", "daemon/daemon.cc:869"],
+      "reads": ["libtransmission/session.cc:518", "daemon/daemon.cc:394"]
+    },
+    "config_dir/bandwidth-groups.json": {
+      "node_type": "entità",
+      "kind": "JSON file",
+      "declared_in": ["libtransmission/session.cc:75"],
+      "writes": ["libtransmission/session.cc:158"],
+      "reads": ["libtransmission/session.cc:85"]
+    },
+    "config_dir/stats.json": {
+      "node_type": "entità",
+      "kind": "JSON file",
+      "declared_in": ["libtransmission/stats.cc:40"],
+      "writes": ["libtransmission/stats.cc:64"],
+      "reads": ["libtransmission/stats.cc:42"]
+    },
+    "config_dir/dht.dat": {
+      "node_type": "entità",
+      "kind": "Bencoded file",
+      "declared_in": ["libtransmission/tr-dht.cc:145"],
+      "writes": ["libtransmission/tr-dht.cc:475"],
+      "reads": ["libtransmission/tr-dht.cc:490"]
+    },
+    "config_dir/resume": {
+      "node_type": "entità",
+      "kind": "Bencoded files directory",
+      "declared_in": ["libtransmission/session.cc:2184", "libtransmission/resume.cc:640"],
+      "writes": ["libtransmission/resume.cc:998", "libtransmission/session.cc:740"],
+      "reads": ["libtransmission/resume.cc:640"]
+    },
+    "config_dir/torrents": {
+      "node_type": "entità",
+      "kind": "Torrent metadata directory",
+      "declared_in": ["libtransmission/session.cc:2185"],
+      "writes": ["libtransmission/torrent.cc:1000", "libtransmission/torrent.cc:1005"],
+      "reads": ["libtransmission/session.cc:1529"]
+    },
+    "config_dir/blocklists": {
+      "node_type": "entità",
+      "kind": "Binary IP range file directory",
+      "declared_in": ["libtransmission/session.cc:2168", "libtransmission/constants.h:15"],
+      "writes": ["libtransmission/blocklist.cc:495", "libtransmission/blocklist.cc:590"],
+      "reads": ["libtransmission/blocklist.cc:352", "libtransmission/blocklist.cc:546"]
+    },
+    "config_dir/lock": {
+      "node_type": "filesystem",
+      "kind": "Exclusive lockfile",
+      "declared_in": ["libtransmission/config-dir-lock.cc:17"],
+      "writes": ["libtransmission/config-dir-lock.cc:24"],
+      "reads": ["libtransmission/config-dir-lock.cc:30"]
+    },
+    "disk/payload_files": {
+      "node_type": "filesystem",
+      "kind": "Downloaded torrent payload files",
+      "declared_in": ["libtransmission/inout.cc:247"],
+      "writes": ["libtransmission/inout.cc:275", "libtransmission/peer-msgs.cc:1926", "libtransmission/webseed.cc:400", "libtransmission/torrent.cc:1172"],
+      "reads": ["libtransmission/inout.cc:247", "libtransmission/peer-msgs.cc:2230", "libtransmission/verify.cc:33", "utils/create.cc:214"]
+    },
+    "disk/watch_dir": {
+      "node_type": "filesystem",
+      "kind": "Watched directory for .torrent/.magnet auto-add",
+      "declared_in": ["daemon/daemon.cc:922"],
+      "writes": [],
+      "reads": ["libtransmission/watchdir-generic.cc:33", "daemon/daemon.cc:939", "macosx/PrefsController.mm:161"]
+    },
+    "disk/pidfile": {
+      "node_type": "filesystem",
+      "kind": "Daemon PID file",
+      "declared_in": ["daemon/daemon.cc:880"],
+      "writes": ["daemon/daemon.cc:895"],
+      "reads": []
+    },
+    "disk/web_assets": {
+      "node_type": "filesystem",
+      "kind": "Static bundled Web UI files",
+      "declared_in": ["web/esbuild.mjs:14"],
+      "writes": ["web/esbuild.mjs:14"],
+      "reads": ["libtransmission/rpc-server.cc:309"]
+    }
+  },
+  "config": [
+    { "key": "TRANSMISSION_HOME", "declared_in": ["libtransmission/platform.cc:166", "daemon/transmission-daemon.1:145"], "reads": ["libtransmission/platform.cc:166"] },
+    { "key": "TRANSMISSION_WEB_HOME", "declared_in": ["libtransmission/platform.cc:223"], "reads": ["libtransmission/platform.cc:223"] },
+    { "key": "CLUTCH_HOME", "declared_in": ["libtransmission/platform.cc:218"], "reads": ["libtransmission/platform.cc:218"] },
+    { "key": "XDG_CONFIG_HOME", "declared_in": ["libtransmission/platform.cc:107"], "reads": ["libtransmission/platform.cc:107"] },
+    { "key": "XDG_DATA_HOME", "declared_in": ["libtransmission/platform.cc:289"], "reads": ["libtransmission/platform.cc:289"] },
+    { "key": "XDG_DATA_DIRS", "declared_in": ["libtransmission/platform.cc:301"], "reads": ["libtransmission/platform.cc:301"] },
+    { "key": "TR_AUTH", "declared_in": ["utils/remote.cc:274", "utils/remote.cc:2642"], "reads": ["utils/remote.cc:2642"] },
+    { "key": "TR_RPC_VERBOSE", "declared_in": ["qt/RpcClient.h:108", "gtk/Session.cc:1142"], "reads": ["qt/RpcClient.h:108", "gtk/Session.cc:1142"] },
+    { "key": "TR_CURL_VERBOSE", "declared_in": ["libtransmission/web.cc:453", "libtransmission/announcer-http.cc:51"], "reads": ["libtransmission/web.cc:453", "libtransmission/announcer-http.cc:51"] },
+    { "key": "TR_CURL_SSL_NO_VERIFY", "declared_in": ["libtransmission/web.cc:454"], "reads": ["libtransmission/web.cc:454"] },
+    { "key": "TR_CURL_PROXY_SSL_NO_VERIFY", "declared_in": ["libtransmission/web.cc:455"], "reads": ["libtransmission/web.cc:455"] },
+    { "key": "CURL_CA_BUNDLE", "declared_in": ["libtransmission/web.cc:192"], "reads": ["libtransmission/web.cc:192"] },
+    { "key": "TR_SAVE_VERSION_FORMAT", "declared_in": ["libtransmission/api-compat.cc:1131"], "reads": ["libtransmission/api-compat.cc:1131"] },
+    { "key": "DEV", "declared_in": ["web/esbuild.mjs:19", "web/package.json:9"], "reads": ["web/esbuild.mjs:19"] },
+    { "key": "ANDROID_NDK_HOME", "declared_in": ["cmake/VcpkgAndroid.cmake:26"], "reads": ["cmake/VcpkgAndroid.cmake:95"] },
+    { "key": "VCPKG_ROOT", "declared_in": ["cmake/VcpkgAndroid.cmake:39"], "reads": ["cmake/VcpkgAndroid.cmake:96"] },
+    { "key": "TR_SKIP_HOOKS", "declared_in": ["extras/pre-commit:3"], "reads": ["extras/pre-commit:3"] },
+    { "key": "TR_SHOW_MENU_ICONS", "declared_in": ["qt/NativeIcon.cc:520"], "reads": ["qt/NativeIcon.cc:520"] },
+    { "key": "XDG_CURRENT_DESKTOP", "declared_in": ["qt/NativeIcon.cc:521"], "reads": ["qt/NativeIcon.cc:521"] },
+    { "key": "HOME", "declared_in": ["libtransmission/platform.cc:77"], "reads": ["libtransmission/platform.cc:77"] }
+  ],
+  "gaps": [
+    {
+      "what": "64 individual GoogleTest source files under tests/libtransmission/ (63 .cc test files plus utils-apple-test.mm) and 6 transmission-show fixture tests under tests/utils/CMakeLists.txt are summarized at target level in entry_points.test rather than enumerated per test case.",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "Direct C/C++ in-process API calls from transmission-gtk, transmission-mac, transmission-daemon, transmission-cli, and utils/* into libtransmission are captured as cmake-link/xcode-dependency module edges rather than per-function edges.",
+      "class": "in_process_library_calls"
+    },
+    {
+      "what": "5 app/CLI Xcode targets in Transmission.xcodeproj/project.pbxproj that duplicate CMake target names (transmission-daemon, transmission-remote, transmission-create, transmission-edit, transmission-show) plus 10 third-party static library Xcode targets (wildmat, madler-crcany, and 8 Git submodule targets) are omitted from graph.json modules (the 6 project/vendored targets are tracked in expected.json).",
+      "class": "duplicate_build_system_targets"
+    },
+    {
+      "what": "17 Git submodules under third-party/ are external libraries with empty gitlink folders in a non-recursive checkout and are excluded from internal modules.",
+      "class": "submodule_not_materialized"
+    }
+  ]
+}

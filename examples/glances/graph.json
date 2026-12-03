@@ -1,0 +1,550 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "glances",
+  "modules": [
+    {
+      "name": "Glances",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": ["python", "shell", "dockerfile", "makefile", "jinja", "ini", "yaml", "toml", "json", "css"],
+      "toolchains": [
+        {"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml"},
+        {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/test.yml"},
+        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/test.yml"},
+        {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/test.yml"},
+        {"tool": "python", "version": "3.14", "declared_in": ".github/workflows/test.yml"},
+        {"tool": "python", "version": "3.15", "declared_in": ".github/workflows/test.yml"},
+        {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/cyber.yml"},
+        {"tool": "python", "version": "3.14", "declared_in": "docker-files/alpine.Dockerfile"},
+        {"tool": "python", "version": "3.14", "declared_in": "docker-files/ubuntu.Dockerfile"},
+        {"tool": "python", "version": "3.12", "declared_in": ".readthedocs.yaml"}
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "setuptools",
+        "asyncio",
+        "curses",
+        "psutil",
+        "fastapi",
+        "starlette",
+        "uvicorn",
+        "pydantic",
+        "pyjwt",
+        "msgpack",
+        "requests",
+        "jinja2",
+        "chevron",
+        "mcp",
+        "zeroconf",
+        "docker",
+        "podman",
+        "pylxd",
+        "prometheus-client",
+        "influxdb",
+        "influxdb-client",
+        "influxdb3-python",
+        "psycopg",
+        "clickhouse-connect",
+        "elasticsearch",
+        "cassandra-driver",
+        "pycouchdb",
+        "duckdb",
+        "pymongo",
+        "kafka-python",
+        "paho-mqtt",
+        "nats-py",
+        "pika",
+        "graphitesender",
+        "statsd",
+        "potsdb",
+        "bernhard",
+        "pyzmq",
+        "pygal",
+        "openai",
+        "anthropic",
+        "litellm",
+        "pytest",
+        "pytest-asyncio",
+        "playwright",
+        "ruff",
+        "sphinx",
+        "snapcraft"
+      ],
+      "start": {
+        "command": "python -m glances -C conf/glances.conf -s",
+        "declared_in": "Makefile:362",
+        "port": 61208
+      },
+      "test": {
+        "command": "python -m pytest tests/",
+        "declared_in": ".github/workflows/test.yml:67",
+        "runner": "pytest",
+        "source": "ci"
+      }
+    },
+    {
+      "name": null,
+      "root": "glances/outputs/static",
+      "tool": "npm",
+      "manifest": "glances/outputs/static/package.json",
+      "lockfile": "glances/outputs/static/package-lock.json",
+      "languages": ["javascript", "vue", "html", "css", "json"],
+      "toolchains": [
+        {"tool": "node", "version": "24.x", "declared_in": ".github/workflows/webui.yml"}
+      ],
+      "technologies": [
+        "javascript",
+        "nodejs",
+        "npm",
+        "vue",
+        "webpack",
+        "webpack-dev-server",
+        "vue-loader",
+        "terser",
+        "eslint",
+        "prettier"
+      ],
+      "start": {
+        "command": "webpack serve --mode=development",
+        "declared_in": "glances/outputs/static/package.json:36",
+        "port": 61209
+      },
+      "test": {
+        "command": "node --test tests/js/*.mjs",
+        "declared_in": "Makefile:121",
+        "runner": "node:test",
+        "source": "project"
+      }
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "Glances",
+      "to": "glances/outputs/static",
+      "kind": "serves-static-bundle",
+      "declared_in": "glances/webserver.py:102"
+    },
+    {
+      "from": "glances/outputs/static",
+      "to": "Glances",
+      "kind": "http-api-client",
+      "declared_in": "glances/outputs/static/js/api.js:257"
+    },
+    {
+      "from": "glances/outputs/static",
+      "to": "Glances",
+      "kind": "dev-proxy",
+      "declared_in": "glances/outputs/static/webpack.config.js:93"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": ["pyproject.toml:66", "glances/plugins/containers/engines/docker.py:271"],
+      "used_by": ["glances/plugins/containers/engines/docker.py::DockerEngineMonitor"]
+    },
+    {
+      "registry": "podman",
+      "type": "altro",
+      "declared_in": ["pyproject.toml:67", "glances/plugins/containers/engines/podman.py:315"],
+      "used_by": ["glances/plugins/containers/engines/podman.py::PodmanEngineMonitor"]
+    },
+    {
+      "registry": "lxd",
+      "type": "altro",
+      "declared_in": ["pyproject.toml:68", "glances/plugins/containers/engines/lxd.py:220"],
+      "used_by": ["glances/plugins/containers/engines/lxd.py::LxdEngineMonitor"]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": ["pyproject.toml:85", "glances/exports/glances_prometheus/export.py:82"],
+      "used_by": ["glances/exports/glances_prometheus/export.py::Export"]
+    },
+    {
+      "registry": "influxdb",
+      "type": "database",
+      "declared_in": ["pyproject.toml:77", "pyproject.toml:78", "pyproject.toml:79"],
+      "used_by": [
+        "glances/exports/glances_influxdb/export.py::Export",
+        "glances/exports/glances_influxdb2/export.py::Export",
+        "glances/exports/glances_influxdb3/export.py::Export"
+      ]
+    },
+    {
+      "registry": "timescaledb",
+      "type": "database",
+      "declared_in": ["pyproject.toml:86", "glances/exports/glances_timescaledb/export.py:105"],
+      "used_by": ["glances/exports/glances_timescaledb/export.py::Export"]
+    },
+    {
+      "registry": "clickhouse",
+      "type": "database",
+      "declared_in": ["pyproject.toml:73", "glances/exports/glances_clickhouse/export.py:100"],
+      "used_by": ["glances/exports/glances_clickhouse/export.py::Export"]
+    },
+    {
+      "registry": "elasticsearch",
+      "type": "database",
+      "declared_in": ["pyproject.toml:75", "glances/exports/glances_elasticsearch/export.py:63"],
+      "used_by": ["glances/exports/glances_elasticsearch/export.py::Export"]
+    },
+    {
+      "registry": "apache_cassandra",
+      "type": "database",
+      "declared_in": ["glances/exports/glances_cassandra/export.py:111"],
+      "used_by": ["glances/exports/glances_cassandra/export.py::Export"]
+    },
+    {
+      "registry": "apache_couchdb",
+      "type": "database",
+      "declared_in": ["pyproject.toml:87", "glances/exports/glances_couchdb/export.py:63"],
+      "used_by": ["glances/exports/glances_couchdb/export.py::Export"]
+    },
+    {
+      "registry": "duckdb",
+      "type": "database",
+      "declared_in": ["glances/exports/glances_duckdb/export.py:103"],
+      "used_by": ["glances/exports/glances_duckdb/export.py::Export"]
+    },
+    {
+      "registry": "mongodb",
+      "type": "database",
+      "declared_in": ["pyproject.toml:88", "glances/exports/glances_mongodb/export.py:58"],
+      "used_by": ["glances/exports/glances_mongodb/export.py::Export"]
+    },
+    {
+      "registry": "apache_kafka",
+      "type": "coda",
+      "declared_in": ["pyproject.toml:80", "glances/exports/glances_kafka/export.py:58"],
+      "used_by": ["glances/exports/glances_kafka/export.py::Export"]
+    },
+    {
+      "registry": "nats",
+      "type": "coda",
+      "declared_in": ["pyproject.toml:81", "glances/exports/glances_nats/export.py:154"],
+      "used_by": ["glances/exports/glances_nats/export.py::Export"]
+    },
+    {
+      "registry": "rabbitmq",
+      "type": "coda",
+      "declared_in": ["pyproject.toml:83", "glances/exports/glances_rabbitmq/export.py:69"],
+      "used_by": ["glances/exports/glances_rabbitmq/export.py::Export"]
+    },
+    {
+      "registry": "graphite",
+      "type": "altro",
+      "declared_in": ["pyproject.toml:76", "glances/exports/glances_graphite/export.py:70"],
+      "used_by": ["glances/exports/glances_graphite/export.py::Export"]
+    },
+    {
+      "registry": "opentsdb",
+      "type": "altro",
+      "declared_in": ["pyproject.toml:84", "glances/exports/glances_opentsdb/export.py:69"],
+      "used_by": ["glances/exports/glances_opentsdb/export.py::Export"]
+    },
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": ["pyproject.toml:102", "glances/plugins/llm_reporter/llm_reporter.py:194"],
+      "used_by": ["glances/plugins/llm_reporter/llm_reporter.py::_build_reporter"]
+    },
+    {
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": ["pyproject.toml:95", "glances/plugins/llm_reporter/llm_reporter.py:177"],
+      "used_by": ["glances/plugins/llm_reporter/llm_reporter.py::_build_reporter"]
+    },
+    {
+      "registry": "ollama",
+      "type": "servizio o API",
+      "declared_in": ["pyproject.toml:101", "glances/plugins/llm_reporter/llm_reporter.py:35"],
+      "used_by": ["glances/plugins/llm_reporter/llm_reporter.py::_build_reporter"]
+    },
+    {
+      "registry": "aws",
+      "type": "servizio o API",
+      "declared_in": ["glances/plugins/cloud/model.py:81"],
+      "used_by": ["glances/plugins/cloud/model.py::PluginModel"]
+    },
+    {
+      "registry": "openstack",
+      "type": "altro",
+      "declared_in": ["glances/plugins/cloud/model.py:71"],
+      "used_by": ["glances/plugins/cloud/model.py::PluginModel"]
+    },
+    {
+      "registry": "nginx",
+      "type": "servizio o API",
+      "declared_in": ["glances/amps/nginx/__init__.py:69"],
+      "used_by": ["glances/amps/nginx/__init__.py::Amp"]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [".github/workflows/build_docker.yml:6"],
+      "used_by": [".github/workflows/build_docker.yml"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "Glances", "method": "GET", "path": "/status", "handler": "glances/webserver.py::status_handler", "at": "glances/webserver.py:709", "auth": "none"},
+      {"module": "Glances", "method": "GET", "path": "/healthz", "handler": "glances/webserver.py::status_handler", "at": "glances/webserver.py:710", "auth": "none"},
+      {"module": "Glances", "method": "GET", "path": "/", "handler": "glances/webserver.py::index_page", "at": "glances/webserver.py:407", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/browser", "handler": "glances/webserver.py::browser_index", "at": "glances/webserver.py:416", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/static/*", "handler": "glances/webserver.py::_NoCacheStaticFiles", "at": "glances/webserver.py:405", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/docs", "literal": "/docs", "handler": "glances/webserver.py::build_app", "at": "glances/webserver.py:151", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/redoc", "literal": "/redoc", "handler": "glances/webserver.py::build_app", "at": "glances/webserver.py:152", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/openapi.json", "literal": "/openapi.json", "handler": "glances/webserver.py::build_app", "at": "glances/webserver.py:155", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/api/5/token", "literal": "/token", "handler": "glances/routes.py::issue_token", "at": "glances/routes.py:284", "auth": "basic"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/pluginslist", "literal": "/pluginslist", "handler": "glances/routes.py::plugins_list", "at": "glances/routes.py:322", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/all", "literal": "/all", "handler": "glances/routes.py::all_stats", "at": "glances/routes.py:327", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/all/msgpack", "literal": "/all/msgpack", "handler": "glances/routes.py::all_stats_msgpack", "at": "glances/routes.py:333", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/all/limits", "literal": "/all/limits", "handler": "glances/routes.py::all_limits", "at": "glances/routes.py:342", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/all/info", "literal": "/all/info", "handler": "glances/routes.py::_all_info", "at": "glances/routes.py:357", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/alert", "literal": "/alert", "handler": "glances/routes.py::alert_history", "at": "glances/routes.py:359", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/alert/incidents", "literal": "/alert/incidents", "handler": "glances/routes.py::_alert_incidents", "at": "glances/routes.py:369", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/serverslist", "literal": "/serverslist", "handler": "glances/routes.py::_servers_list", "at": "glances/routes.py:371", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/config", "literal": "/config", "handler": "glances/routes.py::_config_dump", "at": "glances/routes.py:373", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/theme", "literal": "/theme", "handler": "glances/routes.py::_theme", "at": "glances/routes.py:374", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/args", "literal": "/args", "handler": "glances/routes.py::args_dump", "at": "glances/routes.py:376", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/api/5/processes/extended/disable", "literal": "/processes/extended/disable", "handler": "glances/routes.py::unpin_extended_process", "at": "glances/routes.py:190", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/api/5/processes/extended/{pid}", "literal": "/processes/extended/{pid}", "handler": "glances/routes.py::pin_extended_process", "at": "glances/routes.py:201", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/api/5/processes/sort/{key}", "literal": "/processes/sort/{key}", "handler": "glances/routes.py::sort_processes", "at": "glances/routes.py:237", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/api/5/llm_reporter/request", "literal": "/llm_reporter/request", "handler": "glances/routes.py::request_llm_report", "at": "glances/routes.py:266", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/history", "literal": "/{plugin_name}/history", "handler": "glances/routes.py::plugin_history", "at": "glances/routes.py:136", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/info", "literal": "/{plugin_name}/info", "handler": "glances/routes.py::plugin_info", "at": "glances/routes.py:392", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/limits", "literal": "/{plugin_name}/limits", "handler": "glances/routes.py::plugin_limits", "at": "glances/routes.py:397", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}", "literal": "/{plugin_name}", "handler": "glances/routes.py::plugin_payload", "at": "glances/routes.py:402", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/top/{n}", "literal": "/{plugin_name}/top/{n}", "handler": "glances/routes.py::_plugin_top", "at": "glances/routes.py:421", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/{field}", "literal": "/{plugin_name}/{field}", "handler": "glances/routes.py::_plugin_field", "at": "glances/routes.py:422", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/{field}/value/{value:path}", "literal": "/{plugin_name}/{field}/value/{value:path}", "handler": "glances/routes.py::_plugin_value", "at": "glances/routes.py:424", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}/{field}/{pk_value:path}", "literal": "/{plugin_name}/{field}/{pk_value:path}", "handler": "glances/routes.py::_plugin_item_field", "at": "glances/routes.py:427", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "GET", "path": "/mcp/sse", "literal": "get_asgi_app", "handler": "glances/outputs/glances_mcp.py::GlancesMcpServer.get_asgi_app", "at": "glances/webserver.py:320", "auth": "optional-basic-or-bearer"},
+      {"module": "Glances", "method": "POST", "path": "/mcp", "literal": "get_streamable_http_app", "handler": "glances/outputs/glances_mcp.py::GlancesMcpServer.get_streamable_http_app", "at": "glances/webserver.py:324", "auth": "optional-basic-or-bearer"}
+    ],
+    "page": [
+      {"module": "glances/outputs/static", "template": "glances/outputs/static/templates/index.html", "title": "Glances", "route": "/", "at": "glances/outputs/static/js/app.js:15"},
+      {"module": "glances/outputs/static", "template": "glances/outputs/static/templates/browser.html", "title": "Glances Central Browser", "route": "/browser", "at": "glances/outputs/static/js/browser_app.js:8"}
+    ],
+    "main": [
+      {"module": "Glances", "symbol": "glances/__init__.py::main", "at": "glances/__init__.py:46"},
+      {"module": "Glances", "symbol": "glances/__main__.py", "at": "glances/__main__.py:16"},
+      {"module": "Glances", "symbol": "glances/main.py::main", "at": "glances/main.py:1886"},
+      {"module": "Glances", "symbol": "run.py", "at": "run.py:7"},
+      {"module": "Glances", "symbol": "run-venv.py", "at": "run-venv.py:7"},
+      {"module": "Glances", "symbol": "generate_openapi.py", "at": "generate_openapi.py:12"},
+      {"module": "Glances", "symbol": "docker-bin.sh", "at": "docker-bin.sh:3"}
+    ],
+    "scheduled": [
+      {"module": "Glances", "symbol": "glances/scheduler.py::AsyncScheduler.run_forever", "at": "glances/scheduler.py:254"},
+      {"module": "Glances", "symbol": "glances/servers_list.py::ServersPoller.start", "at": "glances/servers_list.py:250"}
+    ],
+    "mcp": [
+      {"module": "Glances", "symbol": "glances/outputs/glances_mcp.py::GlancesMcpServer._setup_resources", "at": "glances/outputs/glances_mcp.py:260"},
+      {"module": "Glances", "symbol": "glances/outputs/glances_mcp.py::GlancesMcpServer._setup_tools", "at": "glances/outputs/glances_mcp.py:428"},
+      {"module": "Glances", "symbol": "glances/outputs/glances_mcp.py::GlancesMcpServer._setup_prompts", "at": "glances/outputs/glances_mcp.py:493"}
+    ],
+    "library": [
+      {"module": "Glances", "symbol": "glances/api.py::GlancesAPI", "at": "glances/api.py:130"}
+    ],
+    "test": [
+      {"module": "Glances", "symbol": "tests/test_core.py", "at": "tests/test_core.py:1"},
+      {"module": "Glances", "symbol": "tests/test_routes.py", "at": "tests/test_routes.py:1"},
+      {"module": "Glances", "symbol": "tests/test_webserver.py", "at": "tests/test_webserver.py:1"},
+      {"module": "Glances", "symbol": "tests/test_webui_browser.py", "at": "tests/test_webui_browser.py:1"},
+      {"module": "Glances", "symbol": "tests/test_webui_browser_page.py", "at": "tests/test_webui_browser_page.py:1"},
+      {"module": "Glances", "symbol": "tests/test_webui_js.py", "at": "tests/test_webui_js.py:1"},
+      {"module": "glances/outputs/static", "symbol": "tests/js/api.test.mjs", "at": "tests/js/api.test.mjs:1"},
+      {"module": "glances/outputs/static", "symbol": "tests/js/browser.test.mjs", "at": "tests/js/browser.test.mjs:1"}
+    ]
+  },
+  "routes": [
+    {"caller": "glances/outputs/static/js/api.js:202", "module": "glances/outputs/static", "method": "GET", "path": "/status", "handler": "glances/webserver.py::status_handler"},
+    {"caller": "glances/outputs/static/js/api.js:122", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/config", "handler": "glances/routes.py::_config_dump"},
+    {"caller": "glances/outputs/static/js/api.js:168", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/theme", "handler": "glances/routes.py::_theme"},
+    {"caller": "glances/outputs/static/js/api.js:221", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/args", "handler": "glances/routes.py::args_dump"},
+    {"caller": "glances/outputs/static/js/api.js:240", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/pluginslist", "handler": "glances/routes.py::plugins_list"},
+    {"caller": "glances/outputs/static/js/api.js:257", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/all", "handler": "glances/routes.py::all_stats"},
+    {"caller": "glances/outputs/static/js/labels.js:30", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/all/info", "handler": "glances/routes.py::_all_info"},
+    {"caller": "glances/outputs/static/js/AppShell.vue:943", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/alert/incidents", "handler": "glances/routes.py::_alert_incidents"},
+    {"caller": "glances/outputs/static/js/BrowserPage.vue:96", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/serverslist", "handler": "glances/routes.py::_servers_list"},
+    {"caller": "glances/outputs/static/js/history.js:38", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/{plugin_name}/history", "handler": "glances/routes.py::plugin_history"},
+    {"caller": "glances/outputs/static/js/history.js:53", "module": "glances/outputs/static", "method": "GET", "path": "/api/5/{plugin_name}/limits", "handler": "glances/routes.py::plugin_limits"},
+    {"caller": "glances/outputs/static/js/api.js:81", "module": "glances/outputs/static", "method": "POST", "path": "/api/5/processes/sort/{key}", "handler": "glances/routes.py::sort_processes"},
+    {"caller": "glances/outputs/static/js/PluginProcesslist.vue:244", "module": "glances/outputs/static", "method": "POST", "path": "/api/5/processes/extended/{pid}", "handler": "glances/routes.py::pin_extended_process"},
+    {"caller": "glances/outputs/static/js/PluginProcesslist.vue:255", "module": "glances/outputs/static", "method": "POST", "path": "/api/5/processes/extended/disable", "handler": "glances/routes.py::unpin_extended_process"},
+    {"caller": "glances/outputs/static/js/PluginAlert.vue:427", "module": "glances/outputs/static", "method": "POST", "path": "/api/5/llm_reporter/request", "handler": "glances/routes.py::request_llm_report"},
+    {"caller": "glances/client.py:141", "module": "Glances", "method": "POST", "path": "/api/5/token", "handler": "glances/routes.py::issue_token"},
+    {"caller": "glances/client.py:404", "module": "Glances", "method": "GET", "path": "/status", "handler": "glances/webserver.py::status_handler"},
+    {"caller": "glances/client.py:409", "module": "Glances", "method": "GET", "path": "/api/5/all/info", "handler": "glances/routes.py::_all_info"},
+    {"caller": "glances/client.py:435", "module": "Glances", "method": "GET", "path": "/api/5/all", "handler": "glances/routes.py::all_stats"},
+    {"caller": "glances/client.py:457", "module": "Glances", "method": "GET", "path": "/api/5/alert", "handler": "glances/routes.py::alert_history"},
+    {"caller": "glances/client.py:458", "module": "Glances", "method": "GET", "path": "/api/5/alert/incidents", "handler": "glances/routes.py::_alert_incidents"},
+    {"caller": "glances/client.py:479", "module": "Glances", "method": "POST", "path": "/api/5/processes/extended/{pid}", "handler": "glances/routes.py::pin_extended_process"},
+    {"caller": "glances/client.py:479", "module": "Glances", "method": "POST", "path": "/api/5/processes/extended/disable", "handler": "glances/routes.py::unpin_extended_process"},
+    {"caller": "glances/client.py:489", "module": "Glances", "method": "POST", "path": "/api/5/processes/sort/{key}", "handler": "glances/routes.py::sort_processes"},
+    {"caller": "glances/client.py:498", "module": "Glances", "method": "POST", "path": "/api/5/llm_reporter/request", "handler": "glances/routes.py::request_llm_report"},
+    {"caller": "glances/servers_list.py:213", "module": "Glances", "method": "GET", "path": "/status", "handler": "glances/webserver.py::status_handler"},
+    {"caller": "glances/servers_list.py:219", "module": "Glances", "method": "GET", "path": "/api/5/{plugin_name}", "handler": "glances/routes.py::plugin_payload"}
+  ],
+  "external_calls": [
+    {"caller": "glances/plugins/containers/engines/docker.py:271", "to": "docker", "what": "DockerClient connection to Docker daemon for container metrics"},
+    {"caller": "glances/plugins/containers/engines/podman.py:315", "to": "podman", "what": "PodmanClient connection to Podman socket for container metrics"},
+    {"caller": "glances/plugins/containers/engines/lxd.py:220", "to": "lxd", "what": "pylxd Client connection to LXD daemon for container metrics"},
+    {"caller": "glances/plugins/vms/engines/virsh.py:24", "to": "libvirt", "what": "virsh subprocess queries against local libvirt hypervisor"},
+    {"caller": "glances/plugins/vms/engines/multipass.py:22", "to": "multipass", "what": "multipass subprocess queries via secure_popen"},
+    {"caller": "glances/exports/glances_prometheus/export.py:82", "to": "prometheus", "what": "Embedded prometheus_client HTTP server exposing metrics for scraping"},
+    {"caller": "glances/exports/glances_influxdb/export.py:85", "to": "influxdb", "what": "InfluxDB v1 client writing periodic metric points"},
+    {"caller": "glances/exports/glances_influxdb2/export.py:110", "to": "influxdb", "what": "InfluxDB v2 client writing line-protocol metric points"},
+    {"caller": "glances/exports/glances_influxdb3/export.py:79", "to": "influxdb", "what": "InfluxDB v3 Core client writing metric points"},
+    {"caller": "glances/exports/glances_timescaledb/export.py:105", "to": "timescaledb", "what": "psycopg connection writing SQL metric rows to TimescaleDB"},
+    {"caller": "glances/exports/glances_clickhouse/export.py:100", "to": "clickhouse", "what": "clickhouse-connect client inserting columnar metrics"},
+    {"caller": "glances/exports/glances_elasticsearch/export.py:63", "to": "elasticsearch", "what": "Elasticsearch client indexing metric documents"},
+    {"caller": "glances/exports/glances_cassandra/export.py:111", "to": "apache_cassandra", "what": "Cassandra Cluster session inserting metric rows"},
+    {"caller": "glances/exports/glances_couchdb/export.py:63", "to": "apache_couchdb", "what": "pycouchdb Server storing JSON metric documents"},
+    {"caller": "glances/exports/glances_duckdb/export.py:103", "to": "duckdb", "what": "DuckDB connection inserting metric rows into local database file"},
+    {"caller": "glances/exports/glances_mongodb/export.py:58", "to": "mongodb", "what": "pymongo MongoClient inserting metric documents"},
+    {"caller": "glances/exports/glances_kafka/export.py:58", "to": "apache_kafka", "what": "KafkaProducer publishing JSON metric messages"},
+    {"caller": "glances/exports/glances_mqtt/export.py:90", "to": "mqtt", "what": "paho-mqtt client publishing metric payloads to MQTT broker"},
+    {"caller": "glances/exports/glances_nats/export.py:154", "to": "nats", "what": "nats-py async publish of JSON metrics per plugin subject"},
+    {"caller": "glances/exports/glances_rabbitmq/export.py:69", "to": "rabbitmq", "what": "pika BlockingConnection publishing metrics over AMQP"},
+    {"caller": "glances/exports/glances_graphite/export.py:70", "to": "graphite", "what": "GraphiteClient sending Carbon metric lines"},
+    {"caller": "glances/exports/glances_statsd/export.py:63", "to": "statsd", "what": "StatsClient sending UDP gauge metrics"},
+    {"caller": "glances/exports/glances_opentsdb/export.py:69", "to": "opentsdb", "what": "potsdb Client sending metric points to OpenTSDB"},
+    {"caller": "glances/exports/glances_riemann/export.py:52", "to": "riemann", "what": "bernhard Client sending metric events to Riemann"},
+    {"caller": "glances/exports/glances_zeromq/export.py:55", "to": "zeromq", "what": "pyzmq PUB socket publishing multipart JSON metric frames"},
+    {"caller": "glances/exports/glances_restful/export.py:69", "to": "restful", "what": "requests.post sending JSON metrics to configured HTTP receiver"},
+    {"caller": "glances/plugins/llm_reporter/llm_reporter.py:194", "to": "openai", "what": "OpenAI SDK chat completion call for system health report"},
+    {"caller": "glances/plugins/llm_reporter/llm_reporter.py:177", "to": "anthropic", "what": "Anthropic SDK Messages API call for system health report"},
+    {"caller": "glances/plugins/llm_reporter/llm_reporter.py:193", "to": "ollama", "what": "OpenAI-compatible HTTP call to local Ollama server"},
+    {"caller": "glances/plugins/llm_reporter/llm_reporter.py:164", "to": "litellm", "what": "LiteLLM completion router call for configured model"},
+    {"caller": "glances/plugins/cloud/model.py:130", "to": "openstack", "what": "Link-local HTTP GET to OpenStack instance metadata service"},
+    {"caller": "glances/plugins/cloud/model.py:82", "to": "aws", "what": "Link-local HTTP GET to Amazon EC2 instance metadata service"},
+    {"caller": "glances/plugins/ip/model.py:318", "to": "public_ip_api", "what": "SSRF-guarded urllib GET to configured public IP JSON API"},
+    {"caller": "glances/amps/nginx/__init__.py:69", "to": "nginx", "what": "HTTP GET to Nginx stub_status endpoint"},
+    {"caller": "glances/zeroconf.py:104", "to": "zeroconf", "what": "mDNS _glances._tcp.local. service announcement and discovery"}
+  ],
+  "stores": {
+    "stats_store/plugins": {
+      "node_type": "entità",
+      "kind": "in-memory dict (StatsStore)",
+      "declared_in": ["glances/stats_store.py:45"],
+      "writes": [
+        "glances/plugins/plugin/base.py::GlancesPluginBase.update",
+        "glances/client.py::RemoteSource.update"
+      ],
+      "reads": [
+        "glances/routes.py::_get_all_stats",
+        "glances/routes.py::plugin_payload",
+        "glances/outputs/glances_curses.py::Tui",
+        "glances/outputs/mcp_adapter.py::McpPluginView.get_raw",
+        "glances/exports/export_base.py::GlancesExportBase.update",
+        "glances/plugins/llm_reporter/model.py::PluginModel._start_call"
+      ]
+    },
+    "history_store/series": {
+      "node_type": "entità",
+      "kind": "in-memory ring buffer (HistoryStore)",
+      "declared_in": ["glances/history.py:94"],
+      "writes": ["glances/plugins/plugin/base.py::GlancesPluginBase.update"],
+      "reads": [
+        "glances/routes.py::plugin_history",
+        "glances/outputs/mcp_adapter.py::McpPluginView.get_raw_history",
+        "glances/plugins/llm_reporter/model.py::PluginModel._start_call"
+      ]
+    },
+    "alerts/history": {
+      "node_type": "entità",
+      "kind": "in-memory ring buffer (GlancesAlerts)",
+      "declared_in": ["glances/alerts.py:59"],
+      "writes": ["glances/alerts.py::GlancesAlerts.ingest_plugin"],
+      "reads": [
+        "glances/routes.py::alert_history",
+        "glances/routes.py::_alert_incidents",
+        "glances/outputs/glances_curses.py::Tui",
+        "glances/outputs/mcp_adapter.py::incidents_payload",
+        "glances/plugins/llm_reporter/model.py::PluginModel._start_call"
+      ]
+    },
+    "servers_list/servers": {
+      "node_type": "entità",
+      "kind": "in-memory list (ServersPoller)",
+      "declared_in": ["glances/servers_list.py:164"],
+      "writes": ["glances/servers_list.py::ServersPoller.start"],
+      "reads": [
+        "glances/outputs/browser_curses.py::BrowserTui",
+        "glances/routes.py::_servers_list"
+      ]
+    },
+    "filesystem/glances_conf": {
+      "node_type": "filesystem",
+      "kind": "INI configuration file",
+      "declared_in": ["glances/config.py:171", "conf/glances.conf"],
+      "writes": [],
+      "reads": ["glances/config.py::GlancesConfig._overlay_file"]
+    },
+    "filesystem/glances_log": {
+      "node_type": "filesystem",
+      "kind": "rotating log file (0600)",
+      "declared_in": ["glances/logger.py:48"],
+      "writes": ["glances/logger.py::PrivateRotatingFileHandler._open"],
+      "reads": []
+    },
+    "filesystem/export_csv": {
+      "node_type": "filesystem",
+      "kind": "CSV export file",
+      "declared_in": ["glances/exports/glances_csv/export.py:92"],
+      "writes": ["glances/exports/glances_csv/export.py::Export"],
+      "reads": []
+    },
+    "filesystem/export_json": {
+      "node_type": "filesystem",
+      "kind": "JSON Lines export file",
+      "declared_in": ["glances/exports/glances_json/export.py:67"],
+      "writes": ["glances/exports/glances_json/export.py::Export"],
+      "reads": []
+    },
+    "filesystem/export_graph_svg": {
+      "node_type": "filesystem",
+      "kind": "Pygal SVG chart files",
+      "declared_in": ["glances/exports/glances_graph/export.py:179"],
+      "writes": ["glances/exports/glances_graph/export.py::Export"],
+      "reads": []
+    }
+  },
+  "config": [
+    {"key": "GLANCES_<SECTION>__<KEY>", "declared_in": ["glances/config.py:174"], "reads": ["glances/config.py:286"]},
+    {"key": "GLANCES_LLM_REPORTER__API_KEY", "declared_in": ["glances/plugins/llm_reporter/llm_reporter.py:103"], "reads": ["glances/config.py:286"]},
+    {"key": "GLANCES_OPT", "declared_in": ["docker-files/alpine.Dockerfile:125", "docker-compose/docker-compose.yml:52"], "reads": ["docker-files/alpine.Dockerfile:125", "docker-files/ubuntu.Dockerfile:127"]},
+    {"key": "XDG_CONFIG_HOME", "declared_in": ["glances/config.py:252"], "reads": ["glances/config.py:252"]},
+    {"key": "XDG_CACHE_HOME", "declared_in": ["glances/logger.py:32", "snap/local/launchers/glances-launch:22"], "reads": ["glances/logger.py:32"]},
+    {"key": "XDG_DATA_HOME", "declared_in": ["glances/exports/glances_graph/export.py:61"], "reads": ["glances/exports/glances_graph/export.py:61"]},
+    {"key": "XDG_RUNTIME_DIR", "declared_in": ["glances/plugins/containers/model.py:47"], "reads": ["glances/plugins/containers/model.py:47"]},
+    {"key": "LOG_CFG", "declared_in": ["glances/logger.py:110", "docker-files/alpine.Dockerfile:154"], "reads": ["glances/logger.py:124"]},
+    {"key": "NO_COLOR", "declared_in": ["glances/outputs/fetch.py:241"], "reads": ["glances/outputs/fetch.py:241"]},
+    {"key": "TERM", "declared_in": ["glances/outputs/issue.py:172"], "reads": ["glances/outputs/issue.py:172"]},
+    {"key": "PORT", "declared_in": ["glances/outputs/static/webpack.config.js:8", "Makefile:1"], "reads": ["glances/outputs/static/webpack.config.js:8"]},
+    {"key": "TZ", "declared_in": ["docker-compose/docker-compose.yml:54", "Makefile:17"], "reads": ["docker-compose/docker-compose.yml:54"]},
+    {"key": "PYTHONPYCACHEPREFIX", "declared_in": ["docker-compose/docker-compose.yml:55"], "reads": ["docker-compose/docker-compose.yml:55"]},
+    {"key": "PYTHON_VERSION", "declared_in": ["docker-files/alpine.Dockerfile:13", "docker-files/ubuntu.Dockerfile:12"], "reads": ["docker-files/alpine.Dockerfile:125", "docker-files/ubuntu.Dockerfile:127"]}
+  ],
+  "gaps": [
+    {
+      "what": "35 concrete plugin models under glances/plugins/*/model.py (and 32 Vue plugin components under glances/outputs/static/js/Plugin*.vue) are auto-discovered at runtime via pkgutil and grouped rather than enumerated as individual graph entry points",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "201 test files under tests/ (including 72 tests/test_plugin_*.py files, 20 tests/js/*.mjs files, and 9 tests/test_export_*.sh scripts) are summarized by representative entries rather than enumerated file-by-file",
+      "class": "large_surface_not_enumerated"
+    },
+    {
+      "what": "Dynamic GLANCES_<SECTION>__<KEY> configuration overlay (glances/config.py:286) can override any key across all 35 plugins, 24 exporters, outputs, global, and alerts sections without a static compile-time variable list",
+      "class": "dynamic_configuration"
+    }
+  ]
+}

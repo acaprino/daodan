@@ -1,0 +1,1801 @@
+{
+  "case": "netnewswire",
+  "root": "netnewswire",
+  "scope": "sistema",
+  "commit": "43964754dcabd6b5eeaae9ea68ab20bd6bb2c8ce",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "NetNewsWire",
+      "type": "altro",
+      "members": [
+        "Mac",
+        "iOS",
+        "Shared",
+        "Widget",
+        "Modules",
+        "Themes",
+        "Tests",
+        "AppleScript",
+        "Appcasts",
+        "NetNewsWire.xcodeproj",
+        "xcconfig",
+        "buildscripts",
+        "scripts",
+        ".github",
+        "setup.sh",
+        "NetNewsWire.xctestplan",
+        "NetNewsWire-CI.xctestplan",
+        "NetNewsWire-iOS.xctestplan"
+      ],
+      "what": "Open-source native Swift RSS, Atom, and JSON Feed reader for macOS and iOS with local storage, iCloud CloudKit sync, multi-service RSS sync, Safari/Share/Widget extensions, AppleScript, and App Intents.",
+      "proof": [
+        {"at": "Mac/AppDelegate.swift:26", "has": "let appName = \"NetNewsWire\""},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:948", "has": "/* NetNewsWire */"}
+      ]
+    },
+    {
+      "name": "macOS app",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["macOS computer"],
+      "members": ["Mac", "Shared", "Themes"],
+      "what": "AppKit and SwiftUI desktop application for macOS providing a three-pane RSS reader, preferences, OPML import/export, Sparkle updates, crash reporting, and AppleScript automation.",
+      "proof": [
+        {"at": "Mac/AppDelegate.swift:31", "has": "final class AppDelegate: NSObject, NSApplicationDelegate"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:815", "has": "name = NetNewsWire;"}
+      ]
+    },
+    {
+      "name": "iOS app",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["iOS device"],
+      "members": ["iOS", "Shared", "Themes"],
+      "what": "UIKit and SwiftUI iPhone and iPad RSS reader supporting background feed refresh, Siri App Intents, home screen quick actions, push-triggered CloudKit sync, and Home Screen widgets.",
+      "proof": [
+        {"at": "iOS/AppDelegate.swift:24", "has": "final class AppDelegate: UIResponder, UIApplicationDelegate"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:770", "has": "name = \"NetNewsWire-iOS\";"}
+      ]
+    },
+    {
+      "name": "Safari Subscribe to Feed extension",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["macOS computer"],
+      "members": ["Mac/SafariExtension"],
+      "what": "macOS Safari app extension that adds a toolbar button to pass the active web page URL to NetNewsWire via the feed: URL scheme.",
+      "proof": [
+        {"at": "Mac/SafariExtension/SafariExtensionHandler.swift:17", "has": "final class SafariExtensionHandler: SFSafariExtensionHandler"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:744", "has": "name = \"Subscribe to Feed\";"}
+      ]
+    },
+    {
+      "name": "macOS Share extension",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["macOS computer"],
+      "members": ["Mac/ShareExtension", "Shared/ShareExtension"],
+      "what": "macOS system share sheet extension allowing users to queue a feed URL into any NetNewsWire account or folder through App Group shared files.",
+      "proof": [
+        {"at": "Mac/ShareExtension/ShareViewController.swift:13", "has": "final class ShareViewController: NSViewController"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:680", "has": "name = \"NetNewsWire Share Extension\";"}
+      ]
+    },
+    {
+      "name": "iOS Share extension",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["iOS device"],
+      "members": ["iOS/ShareExtension", "Shared/ShareExtension"],
+      "what": "iOS share sheet extension allowing users to pick an account or folder and enqueue a web page URL for subscription in NetNewsWire.",
+      "proof": [
+        {"at": "iOS/ShareExtension/ShareViewController.swift:16", "has": "final class ShareViewController: UINavigationController"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:703", "has": "name = \"NetNewsWire iOS Share Extension\";"}
+      ]
+    },
+    {
+      "name": "iOS Widget extension",
+      "type": "applicazione",
+      "inside": "NetNewsWire",
+      "on": ["iOS device"],
+      "members": ["Widget", "Shared/Widget/WidgetData.swift", "Shared/Widget/WidgetDataDecoder.swift", "Shared/Widget/WidgetDeepLinks.swift"],
+      "what": "WidgetKit extension rendering Today, Unread, and Starred article widgets on iOS from App Group JSON snapshots and opening articles via nnw:// deep links.",
+      "proof": [
+        {"at": "Widget/WidgetBundle.swift:92", "has": "struct NetNewsWireWidgets: WidgetBundle"},
+        {"at": "NetNewsWire.xcodeproj/project.pbxproj:659", "has": "name = \"NetNewsWire iOS Widget Extension\";"}
+      ]
+    },
+    {
+      "name": "Core sync and parsing engine",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": ["Modules"],
+      "what": "Suite of 17 local Swift packages implementing account management, sync service clients, RSS/Atom/JSON/OPML parsing, feed discovery, HTML metadata, image caching, and Keychain credentials.",
+      "proof": [
+        {"at": "Modules/Account/Package.swift:5", "has": "name: \"Account\""},
+        {"at": "Modules/RSParser/Package.swift:5", "has": "name: \"RSParser\""}
+      ]
+    },
+    {
+      "name": "Account articles database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": ["Modules/ArticlesDatabase", "Modules/Articles", "Modules/RSDatabase"],
+      "what": "Per-account SQLite database (DB.sqlite3) storing downloaded articles, read/starred statuses, and an FTS4 full-text search index via FMDB.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Account.swift:327", "has": "DB.sqlite3"},
+        {"at": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:452", "has": "CREATE TABLE if not EXISTS articles"}
+      ]
+    },
+    {
+      "name": "Sync status queue database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": ["Modules/SyncDatabase"],
+      "what": "Per-account SQLite queue database persisting pending read and starred status mutations until acknowledged by remote sync services.",
+      "proof": [
+        {"at": "Modules/SyncDatabase/Sources/SyncDatabase/SyncDatabase.swift:90", "has": "CREATE TABLE if not EXISTS syncStatus"}
+      ]
+    },
+    {
+      "name": "Account and feed settings database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": [
+        "Modules/Account/Sources/Account/FeedSettingsDatabase.swift",
+        "Modules/Account/Sources/Account/AccountSettingsDatabase.swift",
+        "Modules/Account/Sources/Account/FeedSettings.swift",
+        "Modules/Account/Sources/Account/AccountSettings.swift"
+      ],
+      "what": "Per-account SQLite database (FeedSettings.db) and legacy AccountSettings.db storing per-feed URLs, HTTP conditional-GET headers, folder relationships, notification toggles, and reader-view flags.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Account.swift:333", "has": "FeedSettings.db"},
+        {"at": "Modules/Account/Sources/Account/FeedSettingsDatabase.swift:275", "has": "CREATE TABLE IF NOT EXISTS feedSettings"}
+      ]
+    },
+    {
+      "name": "HTML metadata cache database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": ["Modules/HTMLMetadata"],
+      "what": "Shared SQLite database (HTMLMetadata.db) caching parsed page favicons, Apple touch icons, feed links, Open Graph images, and Twitter card images.",
+      "proof": [
+        {"at": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDatabase.swift:17", "has": "HTMLMetadata.db"},
+        {"at": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDatabase.swift:45", "has": "CREATE TABLE IF NOT EXISTS metadata"}
+      ]
+    },
+    {
+      "name": "Image cache database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": [
+        "Modules/Images/Sources/Images/ImageDatabase.swift",
+        "Modules/Images/Sources/Images/DownloadedImageTable.swift",
+        "Modules/Images/Sources/Images/DownloadFailureTable.swift",
+        "Modules/Images/Sources/Images/HomePageFaviconTable.swift",
+        "Modules/Images/Sources/Images/HomePageIconTable.swift"
+      ],
+      "what": "Shared SQLite database (Images.db) tracking downloaded icon and thumbnail cache metadata, home-page icon mappings, conditional-GET validators, and negative failure caches.",
+      "proof": [
+        {"at": "Modules/Images/Sources/Images/ImageDatabase.swift:43", "has": "Images.db"},
+        {"at": "Modules/Images/Sources/Images/ImageDatabase.swift:40", "has": "CREATE TABLE IF NOT EXISTS downloadedImage"}
+      ]
+    },
+    {
+      "name": "Error log database",
+      "type": "database",
+      "inside": "NetNewsWire",
+      "on": ["SQLite"],
+      "members": ["Modules/ErrorLog"],
+      "what": "Shared SQLite database recording timestamped sync, network, and Keychain error entries for display in the Error Log window and view.",
+      "proof": [
+        {"at": "Modules/ErrorLog/Sources/ErrorLog/ErrorLogDatabase.swift:19", "has": "CREATE TABLE if not EXISTS errors"}
+      ]
+    },
+    {
+      "name": "CI and build pipeline",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": [
+        ".github",
+        "buildscripts",
+        "scripts",
+        "xcconfig",
+        "setup.sh",
+        "NetNewsWire.xcodeproj",
+        "NetNewsWire.xctestplan",
+        "NetNewsWire-CI.xctestplan",
+        "NetNewsWire-iOS.xctestplan",
+        "Tests"
+      ],
+      "what": "GitHub Actions workflows, Xcode schemes and test plans, xcconfig layers, GYB secret code generator, SwiftLint checks, and local build/symbolication scripts.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:28", "has": "swiftlint lint --strict"},
+        {"at": "buildscripts/updateSecrets.sh:10", "has": "buildscripts/gyb"}
+      ]
+    },
+    {
+      "name": "macOS main window",
+      "type": "schermata",
+      "inside": "macOS app",
+      "on": ["macOS computer"],
+      "members": [
+        "Mac/MainWindow/MainWindowController.swift",
+        "Mac/MainWindow/Sidebar",
+        "Mac/MainWindow/Timeline",
+        "Mac/MainWindow/Detail",
+        "Mac/MainWindow/StatusBar"
+      ],
+      "what": "Primary macOS three-pane window combining the feeds sidebar, article timeline with search field, WKWebView article reader, and theme/extractor toolbar controls.",
+      "proof": [
+        {"at": "Mac/MainWindow/MainWindowController.swift:486", "has": "func toggleArticleExtractor"},
+        {"at": "Mac/MainWindow/Timeline/TimelineViewController.swift:506", "has": "markArticles(Set([clickedArticle])"}
+      ]
+    },
+    {
+      "name": "macOS Add Feed and Folder sheets",
+      "type": "schermata",
+      "inside": "macOS app",
+      "on": ["macOS computer"],
+      "members": ["Mac/MainWindow/AddFeed", "Mac/MainWindow/AddFolder"],
+      "what": "Modal sheets on macOS for entering a feed or website URL, naming the subscription, choosing a target account or folder, and creating folders.",
+      "proof": [
+        {"at": "Mac/MainWindow/AddFeed/AddFeedController.swift:51", "has": "func addFeedWindowController"},
+        {"at": "Mac/AppDelegate.swift:143", "has": "AddFeedController(hostWindow: window)"}
+      ]
+    },
+    {
+      "name": "macOS OPML import and export sheets",
+      "type": "schermata",
+      "inside": "macOS app",
+      "on": ["macOS computer"],
+      "members": ["Mac/MainWindow/OPML", "Mac/MainWindow/NNW3", "Shared/Exporters", "Shared/Importers"],
+      "what": "macOS dialogs and helpers for importing OPML subscription lists or legacy NetNewsWire 3 files and exporting account subscriptions as OPML.",
+      "proof": [
+        {"at": "Mac/MainWindow/OPML/ImportOPMLWindowController.swift:86", "has": "func importOPML(account: Account)"},
+        {"at": "Mac/MainWindow/OPML/ExportOPMLWindowController.swift:104", "has": "OPMLExporter.OPMLString"}
+      ]
+    },
+    {
+      "name": "macOS Preferences and Accounts windows",
+      "type": "schermata",
+      "inside": "macOS app",
+      "on": ["macOS computer"],
+      "members": ["Mac/Preferences"],
+      "what": "macOS settings window for general, appearance, timeline, advanced preferences, and adding or configuring Local, iCloud, Feedbin, Feedly, Miniflux, NewsBlur, and Reader API accounts.",
+      "proof": [
+        {"at": "Mac/Preferences/Accounts/AccountsPreferencesViewController.swift:194", "has": "OAuthAccountAuthorizationOperation(accountType: .feedly)"},
+        {"at": "Mac/Preferences/Accounts/AccountsFeedbinWindowController.swift:95", "has": "Account.validateCredentials(type: .feedbin"}
+      ]
+    },
+    {
+      "name": "macOS Inspector and diagnostic windows",
+      "type": "schermata",
+      "inside": "macOS app",
+      "on": ["macOS computer"],
+      "members": [
+        "Mac/Inspector",
+        "Mac/ActivityLog",
+        "Mac/ErrorLog",
+        "Mac/CurrentActivity",
+        "Mac/AccountStats",
+        "Mac/CloudKitStats",
+        "Mac/Dinosaurs",
+        "Mac/About"
+      ],
+      "what": "Secondary macOS utility windows displaying feed/folder inspectors, live activity, activity and error logs, account statistics, and CloudKit scan/cleanup tools.",
+      "proof": [
+        {"at": "Mac/AppDelegate.swift:222", "has": "InspectorWindowController.shouldOpenAtStartup"},
+        {"at": "Mac/AppDelegate.swift:834", "has": "func showCloudKitStats"}
+      ]
+    },
+    {
+      "name": "macOS AppleScript interface",
+      "type": "servizio o API",
+      "inside": "macOS app",
+      "members": ["Mac/Scripting", "AppleScript"],
+      "what": "AppleScript scripting dictionary (NetNewsWire.sdef), Apple Event URL handler (feed:, feeds:, x-netnewswire-feed:, netnewswire://theme/), and scriptable model bridges.",
+      "proof": [
+        {"at": "Mac/Scripting/AppDelegate+Scriptability.swift:46", "has": "NSAppleEventManager.shared().setEventHandler"},
+        {"at": "Mac/Resources/Info.plist:75", "has": "NetNewsWire.sdef"}
+      ]
+    },
+    {
+      "name": "macOS Crash reporter",
+      "type": "funzionalità",
+      "inside": "macOS app",
+      "members": ["Mac/CrashReporter"],
+      "what": "PLCrashReporter integration that detects pending macOS crash logs at startup and submits formatted reports to Ranchero Software's crash endpoint.",
+      "proof": [
+        {"at": "Mac/CrashReporter/CrashReporter.swift:30", "has": "static func check(crashReporter: PLCrashReporter)"},
+        {"at": "Mac/CrashReporter/CrashReporter.swift:49", "has": "https://services.netnewswire.com/reportCrash.php"}
+      ]
+    },
+    {
+      "name": "macOS Sparkle software updater",
+      "type": "funzionalità",
+      "inside": "macOS app",
+      "members": ["Mac/AppDelegate.swift", "Appcasts"],
+      "what": "Sparkle 2 updater configured in AppDelegate to check release and beta appcast XML feeds and install signed macOS updates.",
+      "proof": [
+        {"at": "Mac/AppDelegate.swift:181", "has": "softwareUpdater = SPUUpdater"},
+        {"at": "Mac/Resources/Info.plist:81", "has": "https://ranchero.com/downloads/netnewswire-release.xml"}
+      ]
+    },
+    {
+      "name": "macOS Feed refresh and status sync timers",
+      "type": "lavoro a orario",
+      "inside": "macOS app",
+      "members": ["Shared/Timer"],
+      "what": "Periodic timers scheduling automatic account feed refreshes (AccountRefreshTimer) and 2-minute/30-minute article status sync runs (ArticleStatusSyncTimer).",
+      "proof": [
+        {"at": "Shared/Timer/AccountRefreshTimer.swift:13", "has": "final class AccountRefreshTimer"},
+        {"at": "Shared/Timer/ArticleStatusSyncTimer.swift:12", "has": "final class ArticleStatusSyncTimer"}
+      ]
+    },
+    {
+      "name": "macOS External app sharing commands",
+      "type": "funzionalità",
+      "inside": "macOS app",
+      "members": ["Shared/ExtensionPoints"],
+      "what": "Commands that launch and send selected NetNewsWire articles directly to MarsEdit and Micro.blog desktop apps via Apple Events.",
+      "proof": [
+        {"at": "Shared/ExtensionPoints/SendToMarsEditCommand.swift:13", "has": "final class SendToMarsEditCommand"},
+        {"at": "Shared/ExtensionPoints/SendToMicroBlogCommand.swift:15", "has": "final class SendToMicroBlogCommand"}
+      ]
+    },
+    {
+      "name": "iOS Feeds sidebar screen",
+      "type": "schermata",
+      "inside": "iOS app",
+      "on": ["iOS device"],
+      "members": ["iOS/MainFeed", "iOS/RootSplitViewController.swift", "iOS/SceneCoordinator.swift", "iOS/SceneDelegate.swift"],
+      "what": "Primary iOS split-view sidebar displaying smart feeds, accounts, folders, feeds, unread badges, and URL/shortcut/notification navigation.",
+      "proof": [
+        {"at": "iOS/SceneDelegate.swift:24", "has": "RootSplitViewController"},
+        {"at": "iOS/SceneDelegate.swift:146", "has": "urlString.starts(with: \"feed:\")"}
+      ]
+    },
+    {
+      "name": "iOS Timeline screen",
+      "type": "schermata",
+      "inside": "iOS app",
+      "on": ["iOS device"],
+      "members": ["iOS/MainTimeline"],
+      "what": "iOS article list screen supporting pull-to-refresh, swipe read/star actions, unread filtering, and scoped full-text article search.",
+      "proof": [
+        {"at": "iOS/MainTimeline/MainTimelineViewController.swift:1012", "has": "func searchArticles"}
+      ]
+    },
+    {
+      "name": "iOS Article reader screen",
+      "type": "schermata",
+      "inside": "iOS app",
+      "on": ["iOS device"],
+      "members": ["iOS/Article"],
+      "what": "iOS WKWebView article reader with theme rendering, inline full-text reader extraction toggle, image viewer, and system share sheet.",
+      "proof": [
+        {"at": "iOS/Article/WebViewController.swift:725", "has": "func renderPage"},
+        {"at": "iOS/Article/WebViewController.swift:810", "has": "func startArticleExtractor()"}
+      ]
+    },
+    {
+      "name": "iOS Add Feed and Folder screens",
+      "type": "schermata",
+      "inside": "iOS app",
+      "on": ["iOS device"],
+      "members": ["iOS/Add"],
+      "what": "SwiftUI sheets on iOS for subscribing to a feed URL in a chosen account/folder and creating new folders.",
+      "proof": [
+        {"at": "iOS/Add/AddFeedView.swift:117", "has": "account.createFeed(url: url.absoluteString"}
+      ]
+    },
+    {
+      "name": "iOS Settings and Account screens",
+      "type": "schermata",
+      "inside": "iOS app",
+      "on": ["iOS device"],
+      "members": ["iOS/Settings", "iOS/Account", "iOS/Inspector", "iOS/AccountStats", "iOS/CurrentActivity"],
+      "what": "iOS settings, account sign-in/OAuth forms, OPML import/export, theme picker, feed inspector, CloudKit stats, and activity/error log screens.",
+      "proof": [
+        {"at": "iOS/Account/CredentialsAccountView.swift:157", "has": "Account.validateCredentials(type: accountType"},
+        {"at": "iOS/Settings/AddAccountView.swift:163", "has": "OAuthAccountAuthorizationOperation(accountType: accountType)"}
+      ]
+    },
+    {
+      "name": "iOS Background feed refresh task",
+      "type": "lavoro a orario",
+      "inside": "iOS app",
+      "members": ["iOS/AppDelegate.swift"],
+      "what": "BGTaskScheduler background app refresh job (com.ranchero.NetNewsWire.FeedRefresh) that refreshes feeds, prefetches icons, and regenerates widget snapshots.",
+      "proof": [
+        {"at": "iOS/AppDelegate.swift:394", "has": "com.ranchero.NetNewsWire.FeedRefresh"},
+        {"at": "iOS/AppDelegate.swift:467", "has": "AccountManager.shared.refreshAll"}
+      ]
+    },
+    {
+      "name": "iOS Add Feed App Intent",
+      "type": "servizio o API",
+      "inside": "iOS app",
+      "members": ["iOS/AppIntents"],
+      "what": "Apple Shortcuts and Siri App Intent exposing an Add Feed action that writes a subscription request into the App Group queue file.",
+      "proof": [
+        {"at": "iOS/AppIntents/AddFeedAppIntent.swift:12", "has": "struct AddFeedAppIntent: AppIntent"},
+        {"at": "iOS/AppIntents/AddFeedAppIntent.swift:69", "has": "ExtensionFeedAddRequestFile.save(request)"}
+      ]
+    },
+    {
+      "name": "iOS Widget data encoder",
+      "type": "funzionalità",
+      "inside": "iOS app",
+      "members": ["Shared/Widget/WidgetDataEncoder.swift", "Shared/Widget/WidgetData.swift"],
+      "what": "Encodes the latest Today, Unread, and Starred articles and icon images into App Group storage and signals WidgetKit to reload timelines.",
+      "proof": [
+        {"at": "Shared/Widget/WidgetDataEncoder.swift:39", "has": "widget-data.json"}
+      ]
+    },
+    {
+      "name": "Article renderer and theme engine",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": ["Shared/Article Rendering", "Shared/ArticleStyles", "Themes"],
+      "what": "Shared HTML/CSS/JS article rendering pipeline, custom WKURLSchemeHandler for cached images, bundled .nnwtheme themes, and remote theme downloader/installer.",
+      "proof": [
+        {"at": "Shared/Article Rendering/ArticleImageSchemeHandler.swift:24", "has": "final class ArticleImageSchemeHandler: NSObject, WKURLSchemeHandler"},
+        {"at": "Shared/ArticleStyles/ArticleThemeDownloader.swift:40", "has": "func downloadTheme(from url: URL)"}
+      ]
+    },
+    {
+      "name": "Article extractor client",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": ["Shared/Article Extractor"],
+      "what": "HMAC-SHA1 signed HTTP client calling Feedbin's Mercury extraction API to fetch full-article reader HTML for partial RSS feeds.",
+      "proof": [
+        {"at": "Shared/Article Extractor/ArticleExtractor.swift:39", "has": "https://extract.feedbin.com/parser"}
+      ]
+    },
+    {
+      "name": "Smart feeds engine",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": ["Shared/SmartFeeds", "Shared/Timeline"],
+      "what": "Virtual smart feeds (Today, All Unread, Starred, Search) querying articles across active accounts and sorting timeline items.",
+      "proof": [
+        {"at": "Mac/AppDelegate.swift:738", "has": "func gotoToday"},
+        {"at": "Mac/AppDelegate.swift:743", "has": "func gotoAllUnread"}
+      ]
+    },
+    {
+      "name": "Local notification manager",
+      "type": "funzionalità",
+      "inside": "NetNewsWire",
+      "members": ["Shared/UserNotifications"],
+      "what": "Posts local UNUserNotificationCenter alerts for newly arrived unread articles on subscribed feeds with Mark as Read and Mark as Starred quick actions.",
+      "proof": [
+        {"at": "Shared/UserNotifications/UserNotificationManager.swift:33", "has": "AccountDidDownloadArticles"},
+        {"at": "Shared/UserNotifications/UserNotificationManager.swift:47", "has": "sendNotification(feed: feed, article: article)"}
+      ]
+    },
+    {
+      "name": "App Group shared container",
+      "type": "filesystem",
+      "inside": "NetNewsWire",
+      "members": ["Shared/ShareExtension", "Shared/Widget", "Shared/AppDefaults.swift"],
+      "what": "App Group container files (extension_containers.plist, extension_feed_add_request.plist, widget-data.json, widgetImages/) and shared UserDefaults mediating between main apps, extensions, and widgets.",
+      "proof": [
+        {"at": "Shared/ShareExtension/ExtensionContainersFile.swift:23", "has": "extension_containers.plist"},
+        {"at": "Shared/ShareExtension/ExtensionFeedAddRequestFile.swift:23", "has": "extension_feed_add_request.plist"},
+        {"at": "Shared/Widget/WidgetDataEncoder.swift:39", "has": "widget-data.json"}
+      ]
+    },
+    {
+      "name": "OPML subscriptions file",
+      "type": "filesystem",
+      "inside": "NetNewsWire",
+      "members": ["Modules/Account/Sources/Account/OPMLFile.swift"],
+      "what": "Per-account Subscriptions.opml file on disk storing the folder and feed subscription hierarchy for each account.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Account.swift:259", "has": "Subscriptions.opml"},
+        {"at": "Modules/Account/Sources/Account/OPMLFile.swift:45", "has": "func save()"}
+      ]
+    },
+    {
+      "name": "Article themes directory",
+      "type": "filesystem",
+      "inside": "NetNewsWire",
+      "members": ["Shared/ArticleStyles/ArticleThemesManager.swift", "Shared/ArticleStyles/ArticleThemeDownloader.swift"],
+      "what": "On-disk Themes folder watched via NSFilePresenter holding user-installed .nnwtheme bundles unzipped from downloaded archives or local files.",
+      "proof": [
+        {"at": "Shared/ArticleStyles/ArticleThemesManager.swift:18", "has": "final class ArticleThemesManager: NSObject, NSFilePresenter"},
+        {"at": "Shared/ArticleStyles/ArticleThemeDownloader.swift:74", "has": "unzipFile(at: movedFileLocation)"}
+      ]
+    },
+    {
+      "name": "Downloaded image disk cache",
+      "type": "filesystem",
+      "inside": "NetNewsWire",
+      "members": ["Modules/Images/Sources/Images/DownloadedImageCache.swift"],
+      "what": "BinaryDiskCache directory storing downloaded feed icons, favicons, author avatars, and article thumbnails with LRU eviction.",
+      "proof": [
+        {"at": "Modules/Images/Sources/Images/DownloadedImageCache.swift:479", "has": "static func saveToDisk(_ diskCache: BinaryDiskCache"}
+      ]
+    },
+    {
+      "name": "Account manager",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": [
+        "Modules/Account/Sources/Account/AccountManager.swift",
+        "Modules/Account/Sources/Account/Account.swift",
+        "Modules/Account/Sources/Account/Feed.swift",
+        "Modules/Account/Sources/Account/Folder.swift",
+        "Modules/ActivityLog",
+        "Modules/RSTree",
+        "Modules/RSCore"
+      ],
+      "what": "Central coordinator owning all configured accounts, dispatching refreshes, status syncs, remote push notifications, unread counts, and iCloud key-value preference sync.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/AccountManager.swift:20", "has": "public static var shared = AccountManager()"},
+        {"at": "Modules/Account/Sources/Account/Account.swift:40", "has": "public enum AccountType"}
+      ]
+    },
+    {
+      "name": "Local feed refresher",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/LocalAccount"],
+      "what": "Account delegate for On My Mac and On My iOS local accounts that downloads and parses subscribed feeds directly from publisher servers.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift:46", "has": "func refreshAll() async throws"},
+        {"at": "Modules/Account/Sources/Account/LocalAccount/LocalAccountRefresher.swift:78", "has": "func refreshFeeds(_ feeds: Set<Feed>)"}
+      ]
+    },
+    {
+      "name": "CloudKit sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/CloudKit", "Modules/CloudKitSync"],
+      "what": "Synchronizes subscriptions, folders, unread/starred statuses, and optional article content across a user's Apple devices using CloudKit account and articles zones.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:115", "has": "CKContainer(identifier:"},
+        {"at": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:144", "has": "func receiveRemoteNotification"}
+      ]
+    },
+    {
+      "name": "Feedbin sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/Feedbin"],
+      "what": "Authenticates via HTTP Basic credentials and performs two-way sync of subscriptions, tags, entries, unread, and starred states with Feedbin API v2.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:33", "has": "https://api.feedbin.com/v2/"},
+        {"at": "Modules/Account/Sources/Account/Feedbin/FeedbinAccountDelegate.swift:70", "has": "func refreshAll() async throws"}
+      ]
+    },
+    {
+      "name": "Feedly OAuth and sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/Feedly"],
+      "what": "Handles ASWebAuthenticationSession OAuth 2.0 authorization (netnewswire://auth/feedly) and syncs collections, streams, and read/saved markers with Feedly Cloud.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift:53", "has": "cloud.feedly.com"},
+        {"at": "Modules/Account/Sources/Account/Feedly/OAuthAuthorizationClient+Feedly.swift:19", "has": "netnewswire://auth/feedly"}
+      ]
+    },
+    {
+      "name": "Miniflux sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/Miniflux"],
+      "what": "Authenticates with API token or HTTP Basic credentials against a user-specified Miniflux server to sync categories, feeds, and entry statuses.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:548", "has": "static func validateCredentials"},
+        {"at": "Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift:15", "has": "static let entriesPageSize = 500"}
+      ]
+    },
+    {
+      "name": "NewsBlur sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/NewsBlur", "Modules/NewsBlur"],
+      "what": "Authenticates with NewsBlur session cookies and synchronizes feeds, folders, stories, unread hashes, and starred items with newsblur.com.",
+      "proof": [
+        {"at": "Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift:17", "has": "https://www.newsblur.com/"},
+        {"at": "Modules/Account/Sources/Account/NewsBlur/NewsBlurAccountDelegate.swift:59", "has": "func refreshAll() async throws"}
+      ]
+    },
+    {
+      "name": "Reader API sync delegate",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Account/Sources/Account/ReaderAPI"],
+      "what": "Google Reader-compatible sync delegate supporting FreshRSS, Inoreader, BazQux, The Old Reader, and generic self-hosted Reader API endpoints.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift:10", "has": "public enum ReaderAPIVariant"},
+        {"at": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIAccountDelegate.swift:110", "has": "func refreshAll() async throws"}
+      ]
+    },
+    {
+      "name": "Feed finder and parser",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/FeedFinder", "Modules/RSParser", "Modules/RSWeb"],
+      "what": "HTTP downloader, HTML feed autodiscovery (FeedFinder), and XML/JSON/OPML/HTML parsers (RSParser) supporting RSS, Atom, and JSON Feed formats.",
+      "proof": [
+        {"at": "Modules/FeedFinder/Sources/FeedFinder/FeedFinder.swift:40", "has": "public static func find(url: URL)"},
+        {"at": "Modules/Account/Sources/Account/LocalAccount/LocalAccountRefresher.swift:318", "has": "FeedParser.parse(parserData)"}
+      ]
+    },
+    {
+      "name": "Icon and thumbnail pipeline",
+      "type": "funzionalità",
+      "inside": "Core sync and parsing engine",
+      "members": [
+        "Modules/Images/Sources/Images/IconImageDownloader.swift",
+        "Modules/Images/Sources/Images/FaviconDownloader.swift",
+        "Modules/Images/Sources/Images/FeedIconDownloader.swift",
+        "Modules/Images/Sources/Images/ThumbnailDownloader.swift",
+        "Modules/Images/Sources/Images/AuthorAvatarDownloader.swift",
+        "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift"
+      ],
+      "what": "Fetches site HTML metadata, favicons, feed icons, author avatars, and article thumbnails with conditional GET validation and disk/SQLite caching.",
+      "proof": [
+        {"at": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift:153", "has": "Downloader.shared.download(actualURL"},
+        {"at": "Modules/Images/Sources/Images/DownloadedImageCache.swift:312", "has": "Downloader.shared.download(imageURL"}
+      ]
+    },
+    {
+      "name": "Keychain credentials manager",
+      "type": "autenticazione",
+      "inside": "Core sync and parsing engine",
+      "members": ["Modules/Secrets"],
+      "what": "Stores, retrieves, and removes sync account credentials (Basic, Reader API key, Miniflux token, OAuth tokens) in Apple Keychain and exposes build-time GYB-encoded OAuth/API client keys.",
+      "proof": [
+        {"at": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:46", "has": "public static func storeCredentials"},
+        {"at": "Modules/Secrets/Sources/Secrets/SecretKey.swift.gyb:5", "has": "MERCURY_CLIENT_ID"}
+      ]
+    },
+    {
+      "name": "Article",
+      "type": "entità",
+      "inside": "Account articles database",
+      "on": ["Account articles database"],
+      "members": [
+        "Modules/Articles/Sources/Articles/Article.swift",
+        "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesTable.swift",
+        "store:articles_db/articles"
+      ],
+      "what": "Normalized feed item (title, HTML/text content, links, dates, authors, attachments, thumbnail URL) stored in the per-account articles table.",
+      "proof": [
+        {"at": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:452", "has": "CREATE TABLE if not EXISTS articles"}
+      ]
+    },
+    {
+      "name": "Article status",
+      "type": "entità",
+      "inside": "Account articles database",
+      "on": ["Account articles database"],
+      "members": [
+        "Modules/Articles/Sources/Articles/ArticleStatus.swift",
+        "Modules/ArticlesDatabase/Sources/ArticlesDatabase/StatusesTable.swift",
+        "store:articles_db/statuses"
+      ],
+      "what": "Per-article read, starred, and arrival timestamp flags stored in the statuses table.",
+      "proof": [
+        {"at": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:454", "has": "CREATE TABLE if not EXISTS statuses"}
+      ]
+    },
+    {
+      "name": "Article search index",
+      "type": "entità",
+      "inside": "Account articles database",
+      "on": ["Account articles database"],
+      "members": [
+        "Modules/ArticlesDatabase/Sources/ArticlesDatabase/SearchTable.swift",
+        "store:articles_db/search"
+      ],
+      "what": "SQLite FTS4 virtual table indexing article titles and stripped body text for instant full-text search.",
+      "proof": [
+        {"at": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:460", "has": "CREATE VIRTUAL TABLE if not EXISTS search using fts4"}
+      ]
+    },
+    {
+      "name": "Pending sync status",
+      "type": "entità",
+      "inside": "Sync status queue database",
+      "on": ["Sync status queue database"],
+      "members": [
+        "Modules/SyncDatabase/Sources/SyncDatabase/SyncStatus.swift",
+        "Modules/SyncDatabase/Sources/SyncDatabase/SyncStatusTable.swift",
+        "store:sync_db/syncStatus"
+      ],
+      "what": "Queued article status delta (articleID, key, flag, selected) awaiting upstream transmission to a sync service.",
+      "proof": [
+        {"at": "Modules/SyncDatabase/Sources/SyncDatabase/SyncDatabase.swift:90", "has": "CREATE TABLE if not EXISTS syncStatus"}
+      ]
+    },
+    {
+      "name": "Feed settings",
+      "type": "entità",
+      "inside": "Account and feed settings database",
+      "on": ["Account and feed settings database"],
+      "members": [
+        "Modules/Account/Sources/Account/FeedSettings.swift",
+        "Modules/Account/Sources/Account/FeedSettingsDatabase.swift",
+        "store:feed_settings_db/feedSettings"
+      ],
+      "what": "Per-feed metadata row holding edited name, ETag/Last-Modified conditional-GET state, notification preference, reader-view toggle, and folder mappings.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/FeedSettingsDatabase.swift:275", "has": "CREATE TABLE IF NOT EXISTS feedSettings"}
+      ]
+    },
+    {
+      "name": "HTML metadata record",
+      "type": "entità",
+      "inside": "HTML metadata cache database",
+      "on": ["HTML metadata cache database"],
+      "members": [
+        "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataRecord.swift",
+        "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataTable.swift",
+        "store:html_metadata_db/metadata"
+      ],
+      "what": "Cached HTML head metadata per site URL including favicon URLs, Apple touch icons, feed links, and Open Graph image URLs.",
+      "proof": [
+        {"at": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDatabase.swift:45", "has": "CREATE TABLE IF NOT EXISTS metadata"}
+      ]
+    },
+    {
+      "name": "Image metadata record",
+      "type": "entità",
+      "inside": "Image cache database",
+      "on": ["Image cache database"],
+      "members": [
+        "Modules/Images/Sources/Images/DownloadedImageTable.swift",
+        "Modules/Images/Sources/Images/HomePageFaviconTable.swift",
+        "Modules/Images/Sources/Images/HomePageIconTable.swift",
+        "Modules/Images/Sources/Images/DownloadFailureTable.swift",
+        "store:images_db/downloadedImage"
+      ],
+      "what": "SQLite rows indexing cached image dimensions, access times, HTTP validators, home-page icon links, and temporary download failure timestamps.",
+      "proof": [
+        {"at": "Modules/Images/Sources/Images/ImageDatabase.swift:40", "has": "CREATE TABLE IF NOT EXISTS downloadedImage"}
+      ]
+    },
+    {
+      "name": "Error log entry",
+      "type": "entità",
+      "inside": "Error log database",
+      "on": ["Error log database"],
+      "members": [
+        "Modules/ErrorLog/Sources/ErrorLog/ErrorLogEntry.swift",
+        "Modules/ErrorLog/Sources/ErrorLog/ErrorLogTable.swift",
+        "store:error_log_db/errors"
+      ],
+      "what": "Persisted error row capturing source, operation, source location, timestamp, and localized error message.",
+      "proof": [
+        {"at": "Modules/ErrorLog/Sources/ErrorLog/ErrorLogDatabase.swift:19", "has": "CREATE TABLE if not EXISTS errors"}
+      ]
+    },
+    {
+      "name": "Reader",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Mac/MainWindow/MainWindowController.swift:486", "iOS/Add/AddFeedView.swift:117"],
+      "what": "Person subscribing to feeds, reading and searching articles, managing sync accounts, and customizing themes on macOS or iOS.",
+      "proof": [
+        {"at": "Mac/MainWindow/MainWindowController.swift:486", "has": "func toggleArticleExtractor"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["setup.sh:11", "buildscripts/build_and_test.sh:15"],
+      "what": "Contributor configuring Xcode signing settings, linting Swift code, building targets, and running test plans.",
+      "proof": [
+        {"at": "setup.sh:11", "has": "SharedXcodeSettings"}
+      ]
+    },
+    {
+      "name": "macOS computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["xcconfig/NetNewsWire_project.xcconfig:49", "xcconfig/common/NetNewsWire_mac_target_common.xcconfig:11"],
+      "what": "Apple macOS 15+ desktop machine hosting the macOS app, Safari extension, and macOS Share extension.",
+      "proof": [
+        {"at": "xcconfig/NetNewsWire_project.xcconfig:49", "has": "MACOSX_DEPLOYMENT_TARGET = 15.0"}
+      ]
+    },
+    {
+      "name": "iOS device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["xcconfig/NetNewsWire_project.xcconfig:50", "xcconfig/common/NetNewsWire_ios_target_common.xcconfig:9"],
+      "what": "Apple iPhone or iPad running iOS 18+ hosting the iOS app, iOS Share extension, and WidgetKit widgets.",
+      "proof": [
+        {"at": "xcconfig/NetNewsWire_project.xcconfig:50", "has": "IPHONEOS_DEPLOYMENT_TARGET = 18.0"}
+      ]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational and FTS4 database engine",
+      "mode": "in-process SQLite C API wrapped by vendored FMDB",
+      "evidence": ["Modules/RSDatabase/Sources/RSDatabaseObjC/FMDatabase.h:1", "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:452"],
+      "what": "Embedded SQLite database engine backing articles, statuses, FTS4 search, sync queue, feed settings, HTML metadata, image metadata, and error log databases.",
+      "proof": [
+        {"at": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:460", "has": "CREATE VIRTUAL TABLE if not EXISTS search using fts4"}
+      ]
+    },
+    {
+      "name": "Apple Keychain",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "operating system credential store",
+      "mode": "Security framework SecItem APIs with shared App Group keychain access",
+      "evidence": ["Modules/Secrets/Sources/Secrets/CredentialsManager.swift:46"],
+      "what": "macOS and iOS Keychain storing account passwords, API keys, Miniflux tokens, and Feedly OAuth tokens.",
+      "proof": [
+        {"at": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:50", "has": "kSecAttrAccount as String"}
+      ]
+    },
+    {
+      "name": "Apple CloudKit",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "iCloud cross-device RSS synchronization and silent push delivery",
+      "mode": "CloudKit framework CKContainer zones, APNs remote notifications, and NSUbiquitousKeyValueStore",
+      "evidence": [
+        "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:115",
+        "Modules/Account/Sources/Account/AccountManager.swift:51"
+      ],
+      "what": "Apple iCloud CloudKit private database container synchronizing feeds, folders, and article statuses across macOS and iOS devices.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:115", "has": "CKContainer(identifier:"}
+      ]
+    },
+    {
+      "name": "Apple User Notifications",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "operating system notification and app badge delivery",
+      "mode": "UserNotifications framework UNUserNotificationCenter local requests and action callbacks",
+      "evidence": [
+        "Shared/UserNotifications/UserNotificationManager.swift:12",
+        "iOS/AppDelegate.swift:140"
+      ],
+      "what": "macOS and iOS notification center presenting new-article alerts, Dock/app icon badges, and Mark as Read / Star quick actions.",
+      "proof": [
+        {"at": "Shared/UserNotifications/UserNotificationManager.swift:59", "has": "UNUserNotificationCenter.current().removeDeliveredNotifications"}
+      ]
+    },
+    {
+      "name": "Apple Safari",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "macOS browser hosting the Subscribe to Feed toolbar extension",
+      "mode": "SafariServices SFSafariExtensionHandler active-page URL inspection and feed: URL opening",
+      "evidence": ["Mac/SafariExtension/SafariExtensionHandler.swift:9"],
+      "what": "Safari web browser on macOS invoking the Subscribe to Feed extension to send the current tab URL to NetNewsWire.",
+      "proof": [
+        {"at": "Mac/SafariExtension/SafariExtensionHandler.swift:19", "has": "override func toolbarItemClicked"}
+      ]
+    },
+    {
+      "name": "Feedbin",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "hosted RSS synchronization service",
+      "mode": "REST JSON API over HTTPS with HTTP Basic authentication",
+      "evidence": ["Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:33"],
+      "what": "Feedbin v2 API synchronizing subscriptions, tags, entries, and unread/starred states.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:33", "has": "https://api.feedbin.com/v2/"}
+      ]
+    },
+    {
+      "name": "Feedbin Article Extractor",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "server-side full-article HTML extractor (Mercury parser)",
+      "mode": "HMAC-SHA1 signed HTTPS GET requests with base64-encoded article URLs",
+      "evidence": ["Shared/Article Extractor/ArticleExtractor.swift:39"],
+      "what": "Feedbin's hosted Mercury parser endpoint extracting clean full-article HTML for reader view mode.",
+      "proof": [
+        {"at": "Shared/Article Extractor/ArticleExtractor.swift:39", "has": "https://extract.feedbin.com/parser"}
+      ]
+    },
+    {
+      "name": "Feedly",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "hosted RSS synchronization service",
+      "mode": "OAuth 2.0 authorization code flow via ASWebAuthenticationSession and REST JSON API",
+      "evidence": [
+        "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift:53",
+        "Modules/Account/Sources/Account/Feedly/OAuthAuthorizationClient+Feedly.swift:19"
+      ],
+      "what": "Feedly Cloud v3 API synchronizing collections, feeds, article streams, and read/saved markers.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift:53", "has": "cloud.feedly.com"}
+      ]
+    },
+    {
+      "name": "Miniflux server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "self-hosted or managed Miniflux RSS synchronization server",
+      "mode": "Miniflux v1 REST JSON API over HTTP/HTTPS with API token or HTTP Basic auth",
+      "evidence": ["Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift:52"],
+      "what": "User-configured Miniflux server instance synchronizing categories, feeds, and entry read/starred states.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift:24", "has": "MinifluxVersion(2, 0, 49)"}
+      ]
+    },
+    {
+      "name": "NewsBlur",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "hosted RSS synchronization service",
+      "mode": "HTTPS REST API authenticated via NewsBlur login session cookies",
+      "evidence": ["Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift:17"],
+      "what": "NewsBlur web service synchronizing feeds, folders, story hashes, and unread/starred status.",
+      "proof": [
+        {"at": "Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift:17", "has": "https://www.newsblur.com/"}
+      ]
+    },
+    {
+      "name": "Reader API services",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Google Reader-compatible RSS sync servers (FreshRSS, Inoreader, BazQux, The Old Reader)",
+      "mode": "Google Reader HTTP API with ClientLogin auth token and Inoreader AppID/AppKey headers",
+      "evidence": [
+        "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift:20",
+        "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift:22",
+        "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift:24"
+      ],
+      "what": "Hosted and self-hosted Google Reader API servers (FreshRSS, Inoreader, BazQux, The Old Reader) synchronized by ReaderAPIAccountDelegate.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift:20", "has": "https://www.inoreader.com"}
+      ]
+    },
+    {
+      "name": "Publisher web and feed servers",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "origin servers hosting RSS/Atom/JSON feeds, HTML pages, favicons, thumbnails, and downloadable themes",
+      "mode": "HTTP/HTTPS GET requests with conditional ETag/Last-Modified headers",
+      "evidence": [
+        "Modules/FeedFinder/Sources/FeedFinder/FeedFinder.swift:40",
+        "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift:153",
+        "Shared/ArticleStyles/ArticleThemeDownloader.swift:50"
+      ],
+      "what": "Arbitrary web publishers and feed hosts queried directly for feed XML/JSON, autodiscovery HTML, icons, thumbnails, and remote .nnwtheme archives.",
+      "proof": [
+        {"at": "Modules/Account/Sources/Account/AccountManager.swift:22", "has": "https://netnewswire.blog/feed.xml"}
+      ]
+    },
+    {
+      "name": "Ranchero Software Appcast",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "macOS software update distribution feed",
+      "mode": "Sparkle HTTPS XML appcast polling (release and beta channels)",
+      "evidence": [
+        "Mac/Resources/Info.plist:50",
+        "Mac/Resources/Info.plist:81"
+      ],
+      "what": "Ranchero Software HTTPS server hosting Sparkle appcast feeds (netnewswire-release.xml and netnewswire-beta.xml) and signed macOS update archives.",
+      "proof": [
+        {"at": "Mac/Resources/Info.plist:81", "has": "https://ranchero.com/downloads/netnewswire-release.xml"}
+      ]
+    },
+    {
+      "name": "Ranchero Crash Reporter",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "macOS crash report intake endpoint",
+      "mode": "HTTPS multipart/form-data POST from CrashReporter.sendCrashLogText",
+      "evidence": ["Mac/CrashReporter/CrashReporter.swift:49"],
+      "what": "Ranchero Software server endpoint receiving formatted PLCrashReporter crash logs from macOS installations.",
+      "proof": [
+        {"at": "Mac/CrashReporter/CrashReporter.swift:49", "has": "https://services.netnewswire.com/reportCrash.php"}
+      ]
+    },
+    {
+      "name": "MarsEdit and Micro.blog",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "local macOS blogging apps receiving shared articles",
+      "mode": "macOS app launch and Apple Events dispatch via UserApp bundle identifiers",
+      "evidence": [
+        "Shared/ExtensionPoints/SendToMarsEditCommand.swift:18",
+        "Shared/ExtensionPoints/SendToMicroBlogCommand.swift:19"
+      ],
+      "what": "Third-party macOS blogging applications (MarsEdit and Micro.blog) that NetNewsWire invokes to compose posts from selected articles.",
+      "proof": [
+        {"at": "Shared/ExtensionPoints/SendToMarsEditCommand.swift:18", "has": "com.red-sweater.marsedit5"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration runner for macOS and iOS builds, linting, and tests",
+      "mode": "Workflow triggers on push and pull_request running on macos-26 runners with Xcode 26.6",
+      "evidence": [".github/workflows/ci.yml:19", ".github/workflows/ci.yml:32", ".github/workflows/ci.yml:77"],
+      "what": "GitHub Actions macOS CI infrastructure running SwiftLint, macOS test plan, and iOS Simulator test plan on every push and pull request.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:19", "has": "runs-on: macos-26"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Feedbin, Miniflux, NewsBlur, or Reader API account sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS Preferences and Accounts windows",
+        "iOS Settings and Account screens",
+        "Account manager",
+        "Feedbin sync delegate",
+        "Miniflux sync delegate",
+        "NewsBlur sync delegate",
+        "Reader API sync delegate",
+        "Keychain credentials manager",
+        "Feedbin",
+        "Miniflux server",
+        "NewsBlur",
+        "Reader API services",
+        "Apple Keychain"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Preferences and Accounts windows", "data": "account credentials and optional server URL", "kind": "attiva", "cite": "Mac/Preferences/Accounts/AccountsFeedbinWindowController.swift:67", "has": "func action"},
+        {"from": "Reader", "to": "iOS Settings and Account screens", "data": "account credentials and optional server URL", "kind": "attiva", "cite": "iOS/Account/CredentialsAccountView.swift:129", "has": "private func submit()"},
+        {"from": "macOS Preferences and Accounts windows", "to": "Account manager", "data": "credential validation request", "kind": "chiama", "cite": "Mac/Preferences/Accounts/AccountsFeedbinWindowController.swift:95", "has": "Account.validateCredentials"},
+        {"from": "iOS Settings and Account screens", "to": "Account manager", "data": "credential validation request", "kind": "chiama", "cite": "iOS/Account/CredentialsAccountView.swift:157", "has": "Account.validateCredentials"},
+        {"from": "Account manager", "to": "Feedbin sync delegate", "data": "Feedbin Basic credentials", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedbin/FeedbinAccountDelegate.swift:485", "has": "static func validateCredentials"},
+        {"from": "Feedbin sync delegate", "to": "Feedbin", "data": "GET /v2/authentication.json", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:56", "has": "authentication.json"},
+        {"from": "Account manager", "to": "Miniflux sync delegate", "data": "Miniflux API token or Basic credentials and endpoint", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:548", "has": "static func validateCredentials"},
+        {"from": "Miniflux sync delegate", "to": "Miniflux server", "data": "user and version verification request", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift:75", "has": "endpoint.appendingPathComponent(\"v1/me\")"},
+        {"from": "Account manager", "to": "NewsBlur sync delegate", "data": "NewsBlur username and password", "kind": "chiama", "cite": "Modules/Account/Sources/Account/NewsBlur/NewsBlurAccountDelegate.swift:533", "has": "static func validateCredentials"},
+        {"from": "NewsBlur sync delegate", "to": "NewsBlur", "data": "login request returning session cookie", "kind": "chiama", "cite": "Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift:46", "has": "requestData(endpoint: \"api/login\""},
+        {"from": "Account manager", "to": "Reader API sync delegate", "data": "Reader API credentials and variant host", "kind": "chiama", "cite": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIAccountDelegate.swift:693", "has": "static func validateCredentials"},
+        {"from": "Reader API sync delegate", "to": "Reader API services", "data": "ClientLogin authentication request", "kind": "chiama", "cite": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPICaller.swift:112", "has": "ReaderAPIEndpoints.login.rawValue"},
+        {"from": "macOS Preferences and Accounts windows", "to": "Keychain credentials manager", "data": "validated credentials to persist", "kind": "chiama", "cite": "Mac/Preferences/Accounts/AccountsFeedbinWindowController.swift:108", "has": "storeCredentials(validatedCredentials)"},
+        {"from": "iOS Settings and Account screens", "to": "Keychain credentials manager", "data": "validated credentials to persist", "kind": "chiama", "cite": "iOS/Account/CredentialsAccountView.swift:188", "has": "storeCredentials(validatedCredentials)"},
+        {"from": "Keychain credentials manager", "to": "Apple Keychain", "data": "SecItemAdd credential record", "kind": "scrive", "cite": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:46", "has": "public static func storeCredentials"}
+      ],
+      "entries": [
+        {"node": "macOS Preferences and Accounts windows", "kind": "controllo dell'interfaccia", "what": "Add Account sheet Submit button on macOS"},
+        {"node": "iOS Settings and Account screens", "kind": "controllo dell'interfaccia", "what": "Account sign-in form submit on iOS"}
+      ],
+      "effects": [
+        {"node": "Apple Keychain", "kind": "state change", "what": "Validated account credentials and auth tokens saved in Keychain"},
+        {"node": "Account manager", "kind": "state change", "what": "New sync account created and registered for refreshing"}
+      ]
+    },
+    {
+      "name": "Feedly OAuth sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS Preferences and Accounts windows",
+        "iOS Settings and Account screens",
+        "Feedly OAuth and sync delegate",
+        "Feedly",
+        "Keychain credentials manager",
+        "Apple Keychain",
+        "Account manager"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Preferences and Accounts windows", "data": "selection of Feedly account type", "kind": "attiva", "cite": "Mac/Preferences/Accounts/AccountsPreferencesViewController.swift:194", "has": "OAuthAccountAuthorizationOperation(accountType: .feedly)"},
+        {"from": "Reader", "to": "iOS Settings and Account screens", "data": "selection of Feedly account type", "kind": "attiva", "cite": "iOS/Settings/AddAccountView.swift:163", "has": "OAuthAccountAuthorizationOperation(accountType: accountType)"},
+        {"from": "macOS Preferences and Accounts windows", "to": "Feedly OAuth and sync delegate", "data": "OAuth authorization start", "kind": "chiama", "cite": "Mac/Preferences/Accounts/AccountsPreferencesViewController.swift:194", "has": "OAuthAccountAuthorizationOperation"},
+        {"from": "iOS Settings and Account screens", "to": "Feedly OAuth and sync delegate", "data": "OAuth authorization start", "kind": "chiama", "cite": "iOS/Settings/AddAccountView.swift:163", "has": "OAuthAccountAuthorizationOperation"},
+        {"from": "Feedly OAuth and sync delegate", "to": "Feedly", "data": "ASWebAuthenticationSession authorization code and token exchange (netnewswire://auth/feedly)", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedly/OAuthAuthorizationClient+Feedly.swift:19", "has": "netnewswire://auth/feedly"},
+        {"from": "Feedly OAuth and sync delegate", "to": "Keychain credentials manager", "data": "OAuth access and refresh tokens", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedly/OAuthAccountAuthorizationOperation.swift:289", "has": "storeCredentials(grant.accessToken)"},
+        {"from": "Keychain credentials manager", "to": "Apple Keychain", "data": "OAuth token records", "kind": "scrive", "cite": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:46", "has": "public static func storeCredentials"},
+        {"from": "Feedly OAuth and sync delegate", "to": "Account manager", "data": "newly authorized Feedly account", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedly/OAuthAccountAuthorizationOperation.swift:280", "has": "AccountManager.shared.createAccount(type: accountType)"}
+      ],
+      "entries": [
+        {"node": "macOS Preferences and Accounts windows", "kind": "controllo dell'interfaccia", "what": "Add Feedly account button in macOS Preferences"},
+        {"node": "iOS Settings and Account screens", "kind": "controllo dell'interfaccia", "what": "Add Feedly account row in iOS Settings"}
+      ],
+      "effects": [
+        {"node": "Apple Keychain", "kind": "state change", "what": "Feedly OAuth access and refresh tokens stored in Keychain"},
+        {"node": "Account manager", "kind": "state change", "what": "Authorized Feedly account created"}
+      ]
+    },
+    {
+      "name": "iCloud CloudKit account activation",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS Preferences and Accounts windows",
+        "iOS Settings and Account screens",
+        "Account manager",
+        "CloudKit sync delegate",
+        "Apple CloudKit"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Preferences and Accounts windows", "data": "enable iCloud account confirmation", "kind": "attiva", "cite": "Mac/Preferences/Accounts/AccountsAddCloudKitWindowController.swift:43", "has": "func create(_ sender: Any)"},
+        {"from": "Reader", "to": "iOS Settings and Account screens", "data": "add iCloud account tap", "kind": "attiva", "cite": "iOS/Account/CloudKitAccountView.swift:65", "has": "private func addAccount()"},
+        {"from": "macOS Preferences and Accounts windows", "to": "Account manager", "data": "createAccount(type: .cloudKit)", "kind": "chiama", "cite": "Mac/Preferences/Accounts/AccountsAddCloudKitWindowController.swift:65", "has": "createAccount(type: .cloudKit)"},
+        {"from": "iOS Settings and Account screens", "to": "Account manager", "data": "createAccount(type: .cloudKit)", "kind": "chiama", "cite": "iOS/Account/CloudKitAccountView.swift:76", "has": "createAccount(type: .cloudKit)"},
+        {"from": "Account manager", "to": "CloudKit sync delegate", "data": "delegate initialization", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:113", "has": "static func makeContainer()"},
+        {"from": "CloudKit sync delegate", "to": "Apple CloudKit", "data": "private database zone setup and subscription registration", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:115", "has": "CKContainer(identifier:"}
+      ],
+      "entries": [
+        {"node": "macOS Preferences and Accounts windows", "kind": "controllo dell'interfaccia", "what": "Create iCloud account sheet button on macOS"},
+        {"node": "iOS Settings and Account screens", "kind": "controllo dell'interfaccia", "what": "Add iCloud account button on iOS"}
+      ],
+      "effects": [
+        {"node": "Apple CloudKit", "kind": "state change", "what": "CloudKit Account and Articles zones initialized for iCloud sync"}
+      ]
+    },
+    {
+      "name": "Feed subscription and autodiscovery",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS Add Feed and Folder sheets",
+        "iOS Add Feed and Folder screens",
+        "Account manager",
+        "Local feed refresher",
+        "Feed finder and parser",
+        "Publisher web and feed servers",
+        "OPML subscriptions file",
+        "Feed settings",
+        "Article",
+        "Article status"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Add Feed and Folder sheets", "data": "feed or website URL, title, and destination folder", "kind": "attiva", "cite": "Mac/MainWindow/AddFeed/AddFeedController.swift:51", "has": "userEnteredURL url: URL"},
+        {"from": "Reader", "to": "iOS Add Feed and Folder screens", "data": "feed URL, optional name, and container", "kind": "attiva", "cite": "iOS/Add/AddFeedView.swift:117", "has": "account.createFeed(url:"},
+        {"from": "macOS Add Feed and Folder sheets", "to": "Account manager", "data": "createFeed request", "kind": "chiama", "cite": "Mac/MainWindow/AddFeed/AddFeedController.swift:51", "has": "func addFeedWindowController"},
+        {"from": "iOS Add Feed and Folder screens", "to": "Account manager", "data": "createFeed request", "kind": "chiama", "cite": "iOS/Add/AddFeedView.swift:117", "has": "account.createFeed(url:"},
+        {"from": "Account manager", "to": "Local feed refresher", "data": "feed creation and validation", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift:90", "has": "func createFeed(url urlString: String"},
+        {"from": "Local feed refresher", "to": "Feed finder and parser", "data": "URL for HTML/feed autodiscovery", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift:197", "has": "FeedFinder.find(url: url)"},
+        {"from": "Feed finder and parser", "to": "Publisher web and feed servers", "data": "HTTP GET for web page and discovered feed document", "kind": "chiama", "cite": "Modules/FeedFinder/Sources/FeedFinder/FeedFinder.swift:40", "has": "public static func find(url: URL)"},
+        {"from": "Local feed refresher", "to": "OPML subscriptions file", "data": "updated Subscriptions.opml hierarchy", "kind": "scrive", "cite": "Modules/Account/Sources/Account/OPMLFile.swift:45", "has": "func save()"},
+        {"from": "Local feed refresher", "to": "Feed settings", "data": "feed URL, homePageURL, and HTTP headers", "kind": "scrive", "cite": "Modules/Account/Sources/Account/FeedSettingsDatabase.swift:275", "has": "CREATE TABLE IF NOT EXISTS feedSettings"},
+        {"from": "Local feed refresher", "to": "Article", "data": "initial parsed articles", "kind": "scrive", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountRefresher.swift:318", "has": "FeedParser.parse(parserData)"},
+        {"from": "Local feed refresher", "to": "Article status", "data": "initial unread status rows", "kind": "scrive", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:454", "has": "CREATE TABLE if not EXISTS statuses"}
+      ],
+      "entries": [
+        {"node": "macOS Add Feed and Folder sheets", "kind": "controllo dell'interfaccia", "what": "Add Feed modal submission on macOS"},
+        {"node": "iOS Add Feed and Folder screens", "kind": "controllo dell'interfaccia", "what": "Add Feed sheet submission on iOS"}
+      ],
+      "effects": [
+        {"node": "OPML subscriptions file", "kind": "state change", "what": "Feed added to Subscriptions.opml"},
+        {"node": "Feed settings", "kind": "state change", "what": "Feed metadata persisted in FeedSettings.db"},
+        {"node": "Article", "kind": "state change", "what": "Initial feed articles saved in DB.sqlite3"},
+        {"node": "Article status", "kind": "state change", "what": "Initial unread statuses saved in DB.sqlite3"}
+      ]
+    },
+    {
+      "name": "Local feed refresh and article ingestion",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Reader",
+        "macOS main window",
+        "iOS Feeds sidebar screen",
+        "Account manager",
+        "Local feed refresher",
+        "Feed finder and parser",
+        "Publisher web and feed servers",
+        "Feed settings",
+        "Article",
+        "Article status",
+        "Article search index"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS main window", "data": "Refresh All command", "kind": "attiva", "cite": "Mac/AppDelegate.swift:617", "has": "func refreshAll"},
+        {"from": "Reader", "to": "iOS Feeds sidebar screen", "data": "pull-to-refresh gesture", "kind": "attiva", "cite": "iOS/AppDelegate.swift:161", "has": "func manualRefresh"},
+        {"from": "macOS main window", "to": "Account manager", "data": "refreshAll request", "kind": "chiama", "cite": "Mac/AppDelegate.swift:617", "has": "func refreshAll"},
+        {"from": "iOS Feeds sidebar screen", "to": "Account manager", "data": "refreshAllWithoutWaiting request", "kind": "chiama", "cite": "iOS/AppDelegate.swift:166", "has": "AccountManager.shared.refreshAllWithoutWaiting"},
+        {"from": "Account manager", "to": "Local feed refresher", "data": "active local feeds to refresh", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift:46", "has": "func refreshAll() async throws"},
+        {"from": "Feed settings", "to": "Local feed refresher", "data": "saved ETag and Last-Modified conditional-GET headers", "kind": "legge", "cite": "Modules/Account/Sources/Account/FeedSettingsDatabase.swift:275", "has": "conditionalGetInfoEtag"},
+        {"from": "Local feed refresher", "to": "Feed finder and parser", "data": "feed URLs and downloaded XML/JSON payloads", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountRefresher.swift:318", "has": "FeedParser.parse(parserData)"},
+        {"from": "Feed finder and parser", "to": "Publisher web and feed servers", "data": "conditional HTTP GET requests", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountRefresher.swift:78", "has": "func refreshFeeds"},
+        {"from": "Local feed refresher", "to": "Article", "data": "new and updated article rows", "kind": "scrive", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:452", "has": "CREATE TABLE if not EXISTS articles"},
+        {"from": "Local feed refresher", "to": "Article status", "data": "unread arrival statuses for new articles", "kind": "scrive", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:454", "has": "CREATE TABLE if not EXISTS statuses"},
+        {"from": "Local feed refresher", "to": "Article search index", "data": "indexed article titles and body text", "kind": "scrive", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/SearchTable.swift:83", "has": "let name = \"search\""},
+        {"from": "Local feed refresher", "to": "Feed settings", "data": "updated ETag, Last-Modified, and lastCheckDate", "kind": "scrive", "cite": "Modules/Account/Sources/Account/FeedSettingsDatabase.swift:275", "has": "lastResponseCode"}
+      ],
+      "entries": [
+        {"node": "macOS main window", "kind": "controllo dell'interfaccia", "what": "Refresh menu/toolbar action on macOS"},
+        {"node": "iOS Feeds sidebar screen", "kind": "controllo dell'interfaccia", "what": "Manual pull-to-refresh on iOS"}
+      ],
+      "effects": [
+        {"node": "Article", "kind": "state change", "what": "New and updated articles persisted in DB.sqlite3"},
+        {"node": "Article status", "kind": "state change", "what": "Unread status rows inserted for new articles"},
+        {"node": "Article search index", "kind": "state change", "what": "FTS4 search index updated with new article text"},
+        {"node": "Feed settings", "kind": "state change", "what": "HTTP conditional-GET metadata refreshed"}
+      ]
+    },
+    {
+      "name": "Article reading, theme rendering, and full-text extraction",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS main window",
+        "iOS Article reader screen",
+        "Article",
+        "Article status",
+        "Article renderer and theme engine",
+        "Article themes directory",
+        "Article extractor client",
+        "Feedbin Article Extractor"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS main window", "data": "article selection and reader-view toggle", "kind": "attiva", "cite": "Mac/MainWindow/MainWindowController.swift:486", "has": "func toggleArticleExtractor"},
+        {"from": "Reader", "to": "iOS Article reader screen", "data": "article tap and reader-view toggle", "kind": "attiva", "cite": "iOS/Article/WebViewController.swift:340", "has": "func toggleArticleExtractor()"},
+        {"from": "Article", "to": "macOS main window", "data": "selected article content and link", "kind": "legge", "cite": "Mac/MainWindow/Detail/DetailWebViewController.swift:381", "has": "ArticleThemesManager.shared.currentTheme"},
+        {"from": "Article", "to": "iOS Article reader screen", "data": "selected article content and link", "kind": "legge", "cite": "iOS/Article/WebViewController.swift:725", "has": "func renderPage"},
+        {"from": "Article themes directory", "to": "Article renderer and theme engine", "data": "active .nnwtheme HTML template and CSS stylesheet", "kind": "legge", "cite": "Shared/ArticleStyles/ArticleThemesManager.swift:66", "has": "var currentTheme: ArticleTheme"},
+        {"from": "macOS main window", "to": "Article renderer and theme engine", "data": "article model for themed HTML rendering", "kind": "chiama", "cite": "Mac/MainWindow/Detail/DetailWebViewController.swift:381", "has": "ArticleThemesManager.shared.currentTheme"},
+        {"from": "iOS Article reader screen", "to": "Article renderer and theme engine", "data": "article model for themed HTML rendering", "kind": "chiama", "cite": "iOS/Article/WebViewController.swift:725", "has": "func renderPage"},
+        {"from": "macOS main window", "to": "Article extractor client", "data": "article URL for reader-view extraction", "kind": "chiama", "cite": "Mac/MainWindow/MainWindowController.swift:1771", "has": "ArticleExtractor(link, delegate: self)"},
+        {"from": "iOS Article reader screen", "to": "Article extractor client", "data": "article URL for reader-view extraction", "kind": "chiama", "cite": "iOS/Article/WebViewController.swift:812", "has": "ArticleExtractor(link, delegate: self)"},
+        {"from": "Article extractor client", "to": "Feedbin Article Extractor", "data": "HMAC-SHA1 signed extraction request with base64 URL", "kind": "chiama", "cite": "Shared/Article Extractor/ArticleExtractor.swift:39", "has": "https://extract.feedbin.com/parser"},
+        {"from": "macOS main window", "to": "Article status", "data": "mark opened article as read", "kind": "scrive", "cite": "Mac/MainWindow/Timeline/TimelineViewController.swift:1387", "has": "markArticles(Set([article])"}
+      ],
+      "entries": [
+        {"node": "macOS main window", "kind": "controllo dell'interfaccia", "what": "Article selection and Reader View toolbar button on macOS"},
+        {"node": "iOS Article reader screen", "kind": "controllo dell'interfaccia", "what": "Article open and Reader View button on iOS"}
+      ],
+      "effects": [
+        {"node": "Article status", "kind": "state change", "what": "Selected article marked read in statuses table"},
+        {"node": "Article renderer and theme engine", "kind": "shown value", "what": "Themed feed or extracted full-text HTML rendered in WKWebView"}
+      ]
+    },
+    {
+      "name": "Full-text article search and smart feeds browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS main window",
+        "iOS Timeline screen",
+        "Smart feeds engine",
+        "Article search index",
+        "Article",
+        "Article status"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS main window", "data": "search query or Today/All Unread/Starred selection", "kind": "attiva", "cite": "Mac/MainWindow/MainWindowController.swift:770", "has": "func searchFieldDidStartSearching"},
+        {"from": "Reader", "to": "iOS Timeline screen", "data": "search query and scope selection", "kind": "attiva", "cite": "iOS/MainTimeline/MainTimelineViewController.swift:1319", "has": "searchArticles(searchController.searchBar.text!"},
+        {"from": "macOS main window", "to": "Smart feeds engine", "data": "smart feed or search query request", "kind": "chiama", "cite": "Mac/AppDelegate.swift:738", "has": "func gotoToday"},
+        {"from": "iOS Timeline screen", "to": "Smart feeds engine", "data": "scoped search query", "kind": "chiama", "cite": "iOS/MainTimeline/MainTimelineViewController.swift:1012", "has": "func searchArticles"},
+        {"from": "Article search index", "to": "Smart feeds engine", "data": "matching FTS4 article row IDs", "kind": "legge", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/SearchTable.swift:83", "has": "let name = \"search\""},
+        {"from": "Article", "to": "Smart feeds engine", "data": "matching article records", "kind": "legge", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesTable.swift:18", "has": "final class ArticlesTable"},
+        {"from": "Article status", "to": "Smart feeds engine", "data": "unread, today, and starred status filters", "kind": "legge", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/StatusesTable.swift:22", "has": "DatabaseTableName.statuses"}
+      ],
+      "entries": [
+        {"node": "macOS main window", "kind": "controllo dell'interfaccia", "what": "macOS toolbar search field and smart feed sidebar items"},
+        {"node": "iOS Timeline screen", "kind": "controllo dell'interfaccia", "what": "iOS timeline search bar"}
+      ],
+      "effects": [
+        {"node": "Smart feeds engine", "kind": "shown value", "what": "Filtered and sorted article list populated in the timeline"}
+      ]
+    },
+    {
+      "name": "Safari extension feed subscription",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "Apple Safari",
+        "Safari Subscribe to Feed extension",
+        "macOS AppleScript interface",
+        "macOS Add Feed and Folder sheets"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "Apple Safari", "data": "click on Subscribe to Feed toolbar button", "kind": "attiva", "cite": "Mac/SafariExtension/SafariExtensionHandler.swift:19", "has": "func toolbarItemClicked"},
+        {"from": "Apple Safari", "to": "Safari Subscribe to Feed extension", "data": "active browser window and tab page URL", "kind": "chiama", "cite": "Mac/SafariExtension/SafariExtensionHandler.swift:20", "has": "activePageURL(in: window)"},
+        {"from": "Safari Subscribe to Feed extension", "to": "macOS AppleScript interface", "data": "feed:<pageURL> custom URL scheme invocation", "kind": "chiama", "cite": "Mac/SafariExtension/SafariExtensionHandler.swift:24", "has": "openFeedURL(\"feed:\" + pageURL.absoluteString)"},
+        {"from": "macOS AppleScript interface", "to": "macOS Add Feed and Folder sheets", "data": "normalized feed URL to prefill Add Feed sheet", "kind": "chiama", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:88", "has": "self.addFeed(normalizedURLString)"}
+      ],
+      "entries": [
+        {"node": "Safari Subscribe to Feed extension", "kind": "controllo dell'interfaccia", "what": "Safari toolbar button click"}
+      ],
+      "effects": [
+        {"node": "macOS Add Feed and Folder sheets", "kind": "shown value", "what": "Add Feed sheet opens prefilled with the active Safari page URL"}
+      ]
+    },
+    {
+      "name": "Share extension and Siri App Intent feed queueing",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Reader",
+        "macOS Share extension",
+        "iOS Share extension",
+        "iOS Add Feed App Intent",
+        "App Group shared container",
+        "Account manager"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Share extension", "data": "shared web page URL and chosen folder", "kind": "attiva", "cite": "Mac/ShareExtension/ShareViewController.swift:36", "has": "override func loadView()"},
+        {"from": "Reader", "to": "iOS Share extension", "data": "shared web page URL and chosen folder", "kind": "attiva", "cite": "iOS/ShareExtension/ShareViewController.swift:20", "has": "ShareAddFeedViewController()"},
+        {"from": "Reader", "to": "iOS Add Feed App Intent", "data": "Shortcuts/Siri Add Feed URL and account parameters", "kind": "attiva", "cite": "iOS/AppIntents/AddFeedAppIntent.swift:36", "has": "func perform() async throws"},
+        {"from": "App Group shared container", "to": "macOS Share extension", "data": "serialized accounts and folders list (extension_containers.plist)", "kind": "legge", "cite": "Mac/ShareExtension/ShareViewController.swift:39", "has": "ExtensionContainersFile.read()"},
+        {"from": "App Group shared container", "to": "iOS Share extension", "data": "serialized accounts and folders list (extension_containers.plist)", "kind": "legge", "cite": "Shared/ShareExtension/ExtensionContainersFile.swift:52", "has": "static func read()"},
+        {"from": "macOS Share extension", "to": "App Group shared container", "data": "queued feed add request (extension_feed_add_request.plist)", "kind": "scrive", "cite": "Shared/ShareExtension/ExtensionFeedAddRequestFile.swift:23", "has": "extension_feed_add_request.plist"},
+        {"from": "iOS Share extension", "to": "App Group shared container", "data": "queued feed add request (extension_feed_add_request.plist)", "kind": "scrive", "cite": "Shared/ShareExtension/ExtensionFeedAddRequestFile.swift:23", "has": "extension_feed_add_request.plist"},
+        {"from": "iOS Add Feed App Intent", "to": "App Group shared container", "data": "queued feed add request (extension_feed_add_request.plist)", "kind": "scrive", "cite": "iOS/AppIntents/AddFeedAppIntent.swift:69", "has": "ExtensionFeedAddRequestFile.save(request)"},
+        {"from": "App Group shared container", "to": "Account manager", "data": "NSFilePresenter notification delivering queued feed add requests", "kind": "legge", "cite": "Mac/AppDelegate.swift:247", "has": "ExtensionFeedAddRequestFile.shared.start()"}
+      ],
+      "entries": [
+        {"node": "macOS Share extension", "kind": "controllo dell'interfaccia", "what": "macOS Share sheet Add Feed action"},
+        {"node": "iOS Share extension", "kind": "controllo dell'interfaccia", "what": "iOS Share sheet Add Feed action"},
+        {"node": "iOS Add Feed App Intent", "kind": "comando", "what": "Shortcuts/Siri AddFeedAppIntent execution"}
+      ],
+      "effects": [
+        {"node": "App Group shared container", "kind": "state change", "what": "Feed subscription request written to extension_feed_add_request.plist"},
+        {"node": "Account manager", "kind": "state change", "what": "Main app ingests queued request and subscribes to feed"}
+      ]
+    },
+    {
+      "name": "iCloud CloudKit two-way sync and silent push updates",
+      "area": "dati dell'utente",
+      "types": ["operativo", "dati"],
+      "nodes": [
+        "Apple CloudKit",
+        "macOS app",
+        "iOS app",
+        "Account manager",
+        "CloudKit sync delegate",
+        "Pending sync status",
+        "Article",
+        "Article status",
+        "OPML subscriptions file"
+      ],
+      "arrows": [
+        {"from": "Apple CloudKit", "to": "macOS app", "data": "silent APNs CloudKit zone-change notification", "kind": "chiama", "cite": "Mac/AppDelegate.swift:328", "has": "didReceiveRemoteNotification userInfo"},
+        {"from": "Apple CloudKit", "to": "iOS app", "data": "silent APNs CloudKit zone-change notification", "kind": "chiama", "cite": "iOS/AppDelegate.swift:116", "has": "didReceiveRemoteNotification userInfo"},
+        {"from": "macOS app", "to": "Account manager", "data": "remote push payload dispatch", "kind": "chiama", "cite": "Mac/AppDelegate.swift:330", "has": "AccountManager.shared.receiveRemoteNotification"},
+        {"from": "iOS app", "to": "Account manager", "data": "remote push payload dispatch", "kind": "chiama", "cite": "iOS/AppDelegate.swift:119", "has": "AccountManager.shared.receiveRemoteNotification"},
+        {"from": "Account manager", "to": "CloudKit sync delegate", "data": "zone fetch and status sync trigger", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:144", "has": "func receiveRemoteNotification"},
+        {"from": "Pending sync status", "to": "CloudKit sync delegate", "data": "queued local read and starred mutations", "kind": "legge", "cite": "Modules/SyncDatabase/Sources/SyncDatabase/SyncStatusTable.swift:20", "has": "static func selectForProcessing"},
+        {"from": "CloudKit sync delegate", "to": "Apple CloudKit", "data": "pushed article status records and zone change queries", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitArticlesZone.swift:141", "has": "func saveNewArticles"},
+        {"from": "CloudKit sync delegate", "to": "Article", "data": "synced remote articles", "kind": "scrive", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:162", "has": "func refreshAll() async throws"},
+        {"from": "CloudKit sync delegate", "to": "Article status", "data": "synced remote read and starred states", "kind": "scrive", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:249", "has": "func refreshArticleStatus()"},
+        {"from": "CloudKit sync delegate", "to": "OPML subscriptions file", "data": "updated feed and folder hierarchy", "kind": "scrive", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountZoneDelegate.swift:192", "has": "container.addFeedToTreeAtTopLevel(feed)"}
+      ],
+      "entries": [
+        {"node": "macOS app", "kind": "messaggio", "what": "Silent APNs CloudKit notification delivered on macOS"},
+        {"node": "iOS app", "kind": "messaggio", "what": "Silent APNs CloudKit notification delivered on iOS"}
+      ],
+      "effects": [
+        {"node": "Apple CloudKit", "kind": "state change", "what": "Local status mutations uploaded to CloudKit Articles zone"},
+        {"node": "Article", "kind": "state change", "what": "Remote CloudKit articles merged locally"},
+        {"node": "Article status", "kind": "state change", "what": "Remote read/starred states applied locally"},
+        {"node": "OPML subscriptions file", "kind": "state change", "what": "Synced folder/feed list persisted"}
+      ]
+    },
+    {
+      "name": "Third-party RSS service synchronization",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "dati"],
+      "nodes": [
+        "Account manager",
+        "Keychain credentials manager",
+        "Apple Keychain",
+        "Feedbin sync delegate",
+        "Feedly OAuth and sync delegate",
+        "Miniflux sync delegate",
+        "NewsBlur sync delegate",
+        "Reader API sync delegate",
+        "Feedbin",
+        "Feedly",
+        "Miniflux server",
+        "NewsBlur",
+        "Reader API services",
+        "Pending sync status",
+        "Article",
+        "Article status"
+      ],
+      "arrows": [
+        {"from": "Apple Keychain", "to": "Keychain credentials manager", "data": "stored account credentials and OAuth tokens", "kind": "legge", "cite": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:107", "has": "public static func retrieveCredentials"},
+        {"from": "Keychain credentials manager", "to": "Account manager", "data": "retrieved sync credentials", "kind": "legge", "cite": "Modules/Secrets/Sources/Secrets/CredentialsManager.swift:155", "has": "return Credentials(type:"},
+        {"from": "Pending sync status", "to": "Feedbin sync delegate", "data": "queued read and starred mutations", "kind": "legge", "cite": "Modules/Account/Sources/Account/Feedbin/FeedbinAccountDelegate.swift:93", "has": "func syncArticleStatus()"},
+        {"from": "Account manager", "to": "Feedbin sync delegate", "data": "refreshAll and status sync dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedbin/FeedbinAccountDelegate.swift:70", "has": "func refreshAll() async throws"},
+        {"from": "Feedbin sync delegate", "to": "Feedbin", "data": "subscriptions, entries, unread, and starred API v2 calls", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedbin/FeedbinAPICaller.swift:33", "has": "https://api.feedbin.com/v2/"},
+        {"from": "Account manager", "to": "Feedly OAuth and sync delegate", "data": "refreshAll and marker sync dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedly/FeedlyAccountDelegate.swift:140", "has": "func refreshAll() async throws"},
+        {"from": "Feedly OAuth and sync delegate", "to": "Feedly", "data": "collections, stream contents, and markers API calls", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift:53", "has": "cloud.feedly.com"},
+        {"from": "Account manager", "to": "Miniflux sync delegate", "data": "refreshAll and entry status sync dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:109", "has": "func sendArticleStatus()"},
+        {"from": "Miniflux sync delegate", "to": "Miniflux server", "data": "Miniflux v1 feeds, categories, and entries API calls", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Miniflux/MinifluxAPICaller.swift:15", "has": "entriesPageSize = 500"},
+        {"from": "Account manager", "to": "NewsBlur sync delegate", "data": "refreshAll and story status sync dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/NewsBlur/NewsBlurAccountDelegate.swift:59", "has": "func refreshAll() async throws"},
+        {"from": "NewsBlur sync delegate", "to": "NewsBlur", "data": "feeds, unread story hashes, and river stories requests", "kind": "chiama", "cite": "Modules/NewsBlur/Sources/NewsBlur/NewsBlurAPICaller.swift:17", "has": "https://www.newsblur.com/"},
+        {"from": "Account manager", "to": "Reader API sync delegate", "data": "refreshAll and edit-tag status sync dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIAccountDelegate.swift:110", "has": "func refreshAll() async throws"},
+        {"from": "Reader API sync delegate", "to": "Reader API services", "data": "Google Reader subscription, stream, and edit-tag requests", "kind": "chiama", "cite": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPICaller.swift:630", "has": "ReaderAPIEndpoints.editTag"},
+        {"from": "Feedbin sync delegate", "to": "Article", "data": "downloaded Feedbin articles", "kind": "scrive", "cite": "Modules/ArticlesDatabase/Sources/ArticlesDatabase/ArticlesDatabase.swift:452", "has": "CREATE TABLE if not EXISTS articles"},
+        {"from": "Feedly OAuth and sync delegate", "to": "Article status", "data": "synchronized read and starred states", "kind": "scrive", "cite": "Modules/Account/Sources/Account/Feedly/FeedlyAccountDelegate.swift:428", "has": "func refreshArticleStatus()"},
+        {"from": "Miniflux sync delegate", "to": "Article status", "data": "synchronized Miniflux read and starred states", "kind": "scrive", "cite": "Modules/Account/Sources/Account/Miniflux/MinifluxAccountDelegate.swift:165", "has": "func refreshArticleStatus()"},
+        {"from": "NewsBlur sync delegate", "to": "Article status", "data": "synchronized NewsBlur read and starred states", "kind": "scrive", "cite": "Modules/Account/Sources/Account/NewsBlur/NewsBlurAccountDelegate.swift:168", "has": "func refreshArticleStatus()"},
+        {"from": "Reader API sync delegate", "to": "Article status", "data": "synchronized Reader API read and starred states", "kind": "scrive", "cite": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIAccountDelegate.swift:280", "has": "func refreshArticleStatus()"}
+      ],
+      "entries": [
+        {"node": "Account manager", "kind": "avvio di un processo", "what": "Account refresh or article status sync initiated across configured third-party accounts"}
+      ],
+      "effects": [
+        {"node": "Article", "kind": "state change", "what": "Remote articles ingested into DB.sqlite3"},
+        {"node": "Article status", "kind": "state change", "what": "Read and starred states reconciled with remote services"}
+      ]
+    },
+    {
+      "name": "OPML subscription import and export",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Reader",
+        "macOS OPML import and export sheets",
+        "Account manager",
+        "Local feed refresher",
+        "Feed finder and parser",
+        "OPML subscriptions file"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS OPML import and export sheets", "data": "Import OPML or Export OPML menu selection and file path", "kind": "attiva", "cite": "Mac/AppDelegate.swift:663", "has": "func importOPMLFromFile"},
+        {"from": "macOS OPML import and export sheets", "to": "Account manager", "data": "selected OPML file URL or target account for export", "kind": "chiama", "cite": "Mac/MainWindow/OPML/ImportOPMLWindowController.swift:86", "has": "func importOPML(account: Account)"},
+        {"from": "Account manager", "to": "Local feed refresher", "data": "OPML import dispatch", "kind": "chiama", "cite": "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift:70", "has": "func importOPML(opmlFile: URL)"},
+        {"from": "Local feed refresher", "to": "Feed finder and parser", "data": "OPML XML bytes to parse into folders and feed items", "kind": "chiama", "cite": "Modules/Account/Sources/Account/OPMLFile.swift:90", "has": "func parsedOPMLItems"},
+        {"from": "Local feed refresher", "to": "OPML subscriptions file", "data": "merged Subscriptions.opml outline", "kind": "scrive", "cite": "Modules/Account/Sources/Account/OPMLFile.swift:45", "has": "func save()"},
+        {"from": "OPML subscriptions file", "to": "macOS OPML import and export sheets", "data": "serialized OPML XML document for user export", "kind": "legge", "cite": "Mac/MainWindow/OPML/ExportOPMLWindowController.swift:104", "has": "OPMLExporter.OPMLString"}
+      ],
+      "entries": [
+        {"node": "macOS OPML import and export sheets", "kind": "controllo dell'interfaccia", "what": "File -> Import Subscriptions / Export Subscriptions menu items"}
+      ],
+      "effects": [
+        {"node": "OPML subscriptions file", "kind": "state change", "what": "Imported folders and feeds written to Subscriptions.opml"},
+        {"node": "macOS OPML import and export sheets", "kind": "shown value", "what": "Exported OPML XML written to user-chosen file"}
+      ]
+    },
+    {
+      "name": "iOS Home Screen widget snapshot refresh and deep linking",
+      "area": "dati dell'utente",
+      "types": ["operativo", "funzionale", "dati"],
+      "nodes": [
+        "iOS app",
+        "Article",
+        "iOS Widget data encoder",
+        "App Group shared container",
+        "iOS Widget extension",
+        "Reader",
+        "iOS Feeds sidebar screen"
+      ],
+      "arrows": [
+        {"from": "iOS app", "to": "iOS Widget data encoder", "data": "background transition or refresh completion trigger", "kind": "chiama", "cite": "iOS/AppDelegate.swift:188", "has": "WidgetDataEncoder.shared?.encode()"},
+        {"from": "Article", "to": "iOS Widget data encoder", "data": "latest Today, Unread, and Starred articles", "kind": "legge", "cite": "Shared/Widget/WidgetDataEncoder.swift:17", "has": "final class WidgetDataEncoder"},
+        {"from": "iOS Widget data encoder", "to": "App Group shared container", "data": "widget-data.json snapshot and widgetImages thumbnails", "kind": "scrive", "cite": "Shared/Widget/WidgetDataEncoder.swift:39", "has": "widget-data.json"},
+        {"from": "App Group shared container", "to": "iOS Widget extension", "data": "decoded WidgetData timeline entries", "kind": "legge", "cite": "Widget/TimelineProvider.swift:51", "has": "WidgetDataDecoder.decodeWidgetData()"},
+        {"from": "Reader", "to": "iOS Widget extension", "data": "tap on a widget article or smart feed", "kind": "attiva", "cite": "Widget/TimelineProvider.swift:45", "has": "func getTimeline"},
+        {"from": "iOS Widget extension", "to": "iOS Feeds sidebar screen", "data": "nnw:// deep link with smart feed and article id", "kind": "chiama", "cite": "iOS/SceneDelegate.swift:155", "has": "WidgetDeepLink.unread"}
+      ],
+      "entries": [
+        {"node": "iOS app", "kind": "evento del sistema operativo", "what": "iOS app enters background or finishes background refresh"},
+        {"node": "iOS Widget extension", "kind": "controllo dell'interfaccia", "what": "User taps an article or section in the iOS Home Screen widget"}
+      ],
+      "effects": [
+        {"node": "App Group shared container", "kind": "state change", "what": "Updated widget-data.json written for WidgetKit"},
+        {"node": "iOS Feeds sidebar screen", "kind": "shown value", "what": "Target smart feed and article opened via deep link"}
+      ]
+    },
+    {
+      "name": "New-article local notifications and quick status actions",
+      "area": "comunicazioni",
+      "types": ["operativo", "funzionale"],
+      "nodes": [
+        "Account manager",
+        "Local notification manager",
+        "Apple User Notifications",
+        "Reader",
+        "macOS app",
+        "iOS app",
+        "Article status"
+      ],
+      "arrows": [
+        {"from": "Account manager", "to": "Local notification manager", "data": "AccountDidDownloadArticles notification with new unread articles", "kind": "chiama", "cite": "Shared/UserNotifications/UserNotificationManager.swift:33", "has": "AccountDidDownloadArticles"},
+        {"from": "Local notification manager", "to": "Apple User Notifications", "data": "UNNotificationRequest with feed title, article summary, and action category", "kind": "chiama", "cite": "Shared/UserNotifications/UserNotificationManager.swift:47", "has": "sendNotification(feed: feed, article: article)"},
+        {"from": "Reader", "to": "Apple User Notifications", "data": "tap on Mark as Read or Mark as Starred notification action", "kind": "attiva", "cite": "Shared/UserNotifications/UserNotificationManager.swift:20", "has": "MARK_AS_READ"},
+        {"from": "Apple User Notifications", "to": "macOS app", "data": "UNNotificationResponse action callback", "kind": "chiama", "cite": "Mac/AppDelegate.swift:1095", "has": "func handleStatusNotification"},
+        {"from": "Apple User Notifications", "to": "iOS app", "data": "UNNotificationResponse action callback", "kind": "chiama", "cite": "iOS/AppDelegate.swift:235", "has": "UserNotificationManager.ActionIdentifier.markAsRead"},
+        {"from": "macOS app", "to": "Article status", "data": "read or starred status update for notified article", "kind": "scrive", "cite": "Mac/AppDelegate.swift:1087", "has": "func handleMarkAsRead"},
+        {"from": "iOS app", "to": "Article status", "data": "read or starred status update for notified article", "kind": "scrive", "cite": "iOS/AppDelegate.swift:512", "has": "account.markArticles(articleIDs:"}
+      ],
+      "entries": [
+        {"node": "Account manager", "kind": "cambio di un dato", "what": "New unread articles downloaded for a feed with notifications enabled"},
+        {"node": "Apple User Notifications", "kind": "controllo dell'interfaccia", "what": "User triggers Mark as Read or Mark as Starred on a delivered notification"}
+      ],
+      "effects": [
+        {"node": "Apple User Notifications", "kind": "external message", "what": "Local OS alert banner presented for new article"},
+        {"node": "Article status", "kind": "state change", "what": "Notified article marked read or starred"}
+      ]
+    },
+    {
+      "name": "Custom article theme download and installation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS AppleScript interface",
+        "iOS Feeds sidebar screen",
+        "Article renderer and theme engine",
+        "Publisher web and feed servers",
+        "Article themes directory"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS AppleScript interface", "data": "netnewswire://theme/add?url=... link or .nnwtheme file open", "kind": "attiva", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:56", "has": "netnewswire://theme/"},
+        {"from": "Reader", "to": "iOS Feeds sidebar screen", "data": "netnewswire://theme/add?url=... link or .nnwtheme file open", "kind": "attiva", "cite": "iOS/SceneDelegate.swift:132", "has": "urlComponents.host == \"theme\""},
+        {"from": "macOS AppleScript interface", "to": "Article renderer and theme engine", "data": "remote theme archive URL", "kind": "chiama", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:64", "has": "ArticleThemeDownloader.shared.downloadTheme"},
+        {"from": "iOS Feeds sidebar screen", "to": "Article renderer and theme engine", "data": "remote theme archive URL", "kind": "chiama", "cite": "iOS/SceneDelegate.swift:134", "has": "ArticleThemeDownloader.shared.downloadTheme"},
+        {"from": "Article renderer and theme engine", "to": "Publisher web and feed servers", "data": "HTTP/HTTPS GET for zipped .nnwtheme archive (max 10 MB)", "kind": "chiama", "cite": "Shared/ArticleStyles/ArticleThemeDownloader.swift:50", "has": "Downloader.shared.download(url"},
+        {"from": "Article renderer and theme engine", "to": "Article themes directory", "data": "unzipped .nnwtheme package installed on disk", "kind": "scrive", "cite": "Shared/ArticleStyles/ArticleThemeDownloader.swift:74", "has": "unzipFile(at: movedFileLocation)"}
+      ],
+      "entries": [
+        {"node": "macOS AppleScript interface", "kind": "rotta", "what": "netnewswire://theme/ URL opened on macOS"},
+        {"node": "iOS Feeds sidebar screen", "kind": "rotta", "what": "netnewswire://theme/ URL opened on iOS"}
+      ],
+      "effects": [
+        {"node": "Article themes directory", "kind": "state change", "what": "Downloaded .nnwtheme archive unpacked and registered"}
+      ]
+    },
+    {
+      "name": "Article sharing to MarsEdit and Micro.blog",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS main window",
+        "macOS External app sharing commands",
+        "MarsEdit and Micro.blog"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS main window", "data": "Send to MarsEdit or Send to Micro.blog menu selection", "kind": "attiva", "cite": "Shared/ExtensionPoints/SendToMarsEditCommand.swift:24", "has": "func sendObject"},
+        {"from": "macOS main window", "to": "macOS External app sharing commands", "data": "selected article pasteboard payload and text selection", "kind": "chiama", "cite": "Shared/ExtensionPoints/SendToMicroBlogCommand.swift:30", "has": "func sendObject"},
+        {"from": "macOS External app sharing commands", "to": "MarsEdit and Micro.blog", "data": "app launch and Apple Event draft post payload", "kind": "chiama", "cite": "Shared/ExtensionPoints/SendToMarsEditCommand.swift:37", "has": "app.launchIfNeeded()"}
+      ],
+      "entries": [
+        {"node": "macOS main window", "kind": "controllo dell'interfaccia", "what": "Share -> MarsEdit or Micro.blog command on macOS"}
+      ],
+      "effects": [
+        {"node": "MarsEdit and Micro.blog", "kind": "external message", "what": "Target macOS blogging app launched with article draft"}
+      ]
+    },
+    {
+      "name": "AppleScript feed and article automation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS AppleScript interface",
+        "Account manager",
+        "Article"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS AppleScript interface", "data": "AppleScript query, create, or delete command", "kind": "attiva", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:96", "has": "override func performDefaultImplementation()"},
+        {"from": "macOS AppleScript interface", "to": "Account manager", "data": "scriptable feed/folder creation, deletion, or selection query", "kind": "chiama", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:103", "has": "ScriptableFeed.handleCreateElement"},
+        {"from": "Article", "to": "macOS AppleScript interface", "data": "scriptable article properties (title, URL, authors, read/starred)", "kind": "legge", "cite": "Mac/Scripting/AppDelegate+Scriptability.swift:29", "has": "scriptingCurrentArticle"}
+      ],
+      "entries": [
+        {"node": "macOS AppleScript interface", "kind": "comando", "what": "External AppleScript or osascript invocation targeting NetNewsWire.sdef"}
+      ],
+      "effects": [
+        {"node": "Account manager", "kind": "state change", "what": "Scripted feed or folder created or removed"}
+      ]
+    },
+    {
+      "name": "Scheduled feed refresh, status sync, and iOS background refresh",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "macOS Feed refresh and status sync timers",
+        "iOS Background feed refresh task",
+        "Account manager",
+        "iOS Widget data encoder"
+      ],
+      "arrows": [
+        {"from": "macOS Feed refresh and status sync timers", "to": "Account manager", "data": "periodic AccountRefreshTimer and 2-minute ArticleStatusSyncTimer callbacks", "kind": "chiama", "cite": "Shared/Timer/AccountRefreshTimer.swift:27", "has": "timedRefresh(nil)"},
+        {"from": "iOS Background feed refresh task", "to": "Account manager", "data": "BGAppRefreshTask refreshAll invocation", "kind": "chiama", "cite": "iOS/AppDelegate.swift:467", "has": "AccountManager.shared.refreshAll"},
+        {"from": "iOS Background feed refresh task", "to": "iOS Widget data encoder", "data": "post-refresh encodeAndWait call", "kind": "chiama", "cite": "iOS/AppDelegate.swift:469", "has": "WidgetDataEncoder.shared?.encodeAndWait()"}
+      ],
+      "entries": [
+        {"node": "macOS Feed refresh and status sync timers", "kind": "orario", "what": "RunLoop Timer firing on configured refresh interval or 2m/30m sync interval"},
+        {"node": "iOS Background feed refresh task", "kind": "orario", "what": "iOS BGTaskScheduler executing com.ranchero.NetNewsWire.FeedRefresh"}
+      ],
+      "effects": [
+        {"node": "Account manager", "kind": "state change", "what": "All active accounts refreshed and pending status changes flushed"},
+        {"node": "iOS Widget data encoder", "kind": "state change", "what": "Widget snapshot refreshed in background on iOS"}
+      ]
+    },
+    {
+      "name": "Icon, favicon, HTML metadata, and thumbnail caching",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "Icon and thumbnail pipeline",
+        "HTML metadata record",
+        "Image metadata record",
+        "Downloaded image disk cache",
+        "Publisher web and feed servers"
+      ],
+      "arrows": [
+        {"from": "HTML metadata record", "to": "Icon and thumbnail pipeline", "data": "cached site favicon, touch icon, and Open Graph image URLs", "kind": "legge", "cite": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift:84", "has": "HTMLMetadataDatabase.shared.cachedRecord"},
+        {"from": "Image metadata record", "to": "Icon and thumbnail pipeline", "data": "cached image validation headers and recent failure entries", "kind": "legge", "cite": "Modules/Images/Sources/Images/IconImageDownloader.swift:74", "has": "ImageDatabase.shared.recentlyFailed"},
+        {"from": "Icon and thumbnail pipeline", "to": "Publisher web and feed servers", "data": "HTTP GET for web page HTML, favicons, avatars, and thumbnails", "kind": "chiama", "cite": "Modules/Images/Sources/Images/DownloadedImageCache.swift:312", "has": "Downloader.shared.download(imageURL"},
+        {"from": "Icon and thumbnail pipeline", "to": "HTML metadata record", "data": "parsed HTML head metadata and HTTP status code", "kind": "scrive", "cite": "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift:170", "has": "HTMLMetadataDatabase.shared.save(record"},
+        {"from": "Icon and thumbnail pipeline", "to": "Image metadata record", "data": "downloaded image dimensions, ETag, nextCheck, and access timestamp", "kind": "scrive", "cite": "Modules/Images/Sources/Images/DownloadedImageCache.swift:373", "has": "ImageDatabase.shared.saveDownloadedImage"},
+        {"from": "Icon and thumbnail pipeline", "to": "Downloaded image disk cache", "data": "scaled icon or thumbnail image bytes", "kind": "scrive", "cite": "Modules/Images/Sources/Images/DownloadedImageCache.swift:479", "has": "static func saveToDisk(_ diskCache: BinaryDiskCache"}
+      ],
+      "entries": [
+        {"node": "Icon and thumbnail pipeline", "kind": "avvio di un processo", "what": "Feed icon, favicon, avatar, or article thumbnail requested by sidebar, timeline, or background prefetch"}
+      ],
+      "effects": [
+        {"node": "HTML metadata record", "kind": "state change", "what": "Site icon and Open Graph URLs cached in HTMLMetadata.db"},
+        {"node": "Image metadata record", "kind": "state change", "what": "Image metadata and LRU access dates updated in Images.db"},
+        {"node": "Downloaded image disk cache", "kind": "state change", "what": "Image binary stored on disk"}
+      ]
+    },
+    {
+      "name": "macOS Sparkle software update check and crash report submission",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "macOS app",
+        "macOS Sparkle software updater",
+        "Ranchero Software Appcast",
+        "macOS Crash reporter",
+        "Ranchero Crash Reporter"
+      ],
+      "arrows": [
+        {"from": "macOS app", "to": "macOS Sparkle software updater", "data": "updater startup or Check for Updates action", "kind": "chiama", "cite": "Mac/AppDelegate.swift:184", "has": "softwareUpdater?.start()"},
+        {"from": "macOS Sparkle software updater", "to": "Ranchero Software Appcast", "data": "HTTPS GET for release or beta appcast XML feed", "kind": "chiama", "cite": "Mac/Resources/Info.plist:81", "has": "https://ranchero.com/downloads/netnewswire-release.xml"},
+        {"from": "macOS app", "to": "macOS Crash reporter", "data": "startup check for pending PLCrashReporter crash dump", "kind": "chiama", "cite": "Mac/AppDelegate.swift:283", "has": "CrashReporter.check(crashReporter: crashReporter)"},
+        {"from": "macOS Crash reporter", "to": "Ranchero Crash Reporter", "data": "multipart/form-data POST with formatted crashlog text", "kind": "chiama", "cite": "Mac/CrashReporter/CrashReporter.swift:49", "has": "https://services.netnewswire.com/reportCrash.php"}
+      ],
+      "entries": [
+        {"node": "macOS app", "kind": "avvio di un processo", "what": "macOS applicationDidFinishLaunching initializes Sparkle and checks pending crash reports"}
+      ],
+      "effects": [
+        {"node": "Ranchero Software Appcast", "kind": "external message", "what": "Latest macOS release metadata checked"},
+        {"node": "Ranchero Crash Reporter", "kind": "external message", "what": "Pending crash report uploaded when approved or automatic"}
+      ]
+    },
+    {
+      "name": "Diagnostics, Error Log, and CloudKit cleanup inspection",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Reader",
+        "macOS Inspector and diagnostic windows",
+        "iOS Settings and Account screens",
+        "Error log entry",
+        "Account manager",
+        "CloudKit sync delegate",
+        "Apple CloudKit"
+      ],
+      "arrows": [
+        {"from": "Reader", "to": "macOS Inspector and diagnostic windows", "data": "open Error Log, Account Stats, or CloudKit Stats window", "kind": "attiva", "cite": "Mac/AppDelegate.swift:578", "has": "func showErrorLog"},
+        {"from": "Reader", "to": "iOS Settings and Account screens", "data": "open Error Log, Account Stats, or CloudKit Stats screen", "kind": "attiva", "cite": "iOS/Settings/SettingsView.swift:59", "has": "navigationRow(.errorLog, destination: .errorLog)"},
+        {"from": "Error log entry", "to": "macOS Inspector and diagnostic windows", "data": "persisted sync and Keychain error records", "kind": "legge", "cite": "Modules/ErrorLog/Sources/ErrorLog/ErrorLogDatabase.swift:19", "has": "CREATE TABLE if not EXISTS errors"},
+        {"from": "Error log entry", "to": "iOS Settings and Account screens", "data": "persisted sync and Keychain error records", "kind": "legge", "cite": "Modules/ErrorLog/Sources/ErrorLog/ErrorLogTable.swift:14", "has": "static let name = \"errors\""},
+        {"from": "macOS Inspector and diagnostic windows", "to": "Account manager", "data": "CloudKit cleanup trigger", "kind": "chiama", "cite": "Modules/Account/Sources/Account/Account.swift:1143", "has": "public func cleanUpCloudKit"},
+        {"from": "Account manager", "to": "CloudKit sync delegate", "data": "cleanUpCloudKit execution", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:756", "has": "func cleanUpCloudKit"},
+        {"from": "CloudKit sync delegate", "to": "Apple CloudKit", "data": "zone scan and stale CloudKit record deletion", "kind": "chiama", "cite": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift:756", "has": "func cleanUpCloudKit"}
+      ],
+      "entries": [
+        {"node": "macOS Inspector and diagnostic windows", "kind": "controllo dell'interfaccia", "what": "Window -> Error Log / CloudKit Stats menu items on macOS"},
+        {"node": "iOS Settings and Account screens", "kind": "controllo dell'interfaccia", "what": "Settings diagnostic rows on iOS"}
+      ],
+      "effects": [
+        {"node": "macOS Inspector and diagnostic windows", "kind": "shown value", "what": "Error history and CloudKit statistics rendered"},
+        {"node": "Apple CloudKit", "kind": "state change", "what": "Orphaned CloudKit records purged when cleanup runs"}
+      ]
+    },
+    {
+      "name": "Continuous integration linting, secret generation, and macOS/iOS testing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI and build pipeline",
+        "Keychain credentials manager"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to main or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "pull_request:"},
+        {"from": "Github Actions", "to": "CI and build pipeline", "data": "SwiftLint, macOS test plan, and iOS Simulator test plan jobs on macos-26", "kind": "chiama", "cite": ".github/workflows/ci.yml:28", "has": "swiftlint lint --strict"},
+        {"from": "CI and build pipeline", "to": "Keychain credentials manager", "data": "GYB code generation of SecretKey.swift from SecretKey.swift.gyb", "kind": "scrive", "cite": ".github/workflows/ci.yml:40", "has": "./buildscripts/updateSecrets.sh"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "push to main or pull_request triggering .github/workflows/ci.yml"}
+      ],
+      "effects": [
+        {"node": "Keychain credentials manager", "kind": "state change", "what": "SecretKey.swift generated for compilation"},
+        {"node": "CI and build pipeline", "kind": "shown value", "what": "SwiftLint, macOS NetNewsWire-CI, iOS NetNewsWire-iOS test suites, and zero-warning gate verified"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "NetNewsWire.xcodeproj/project.pbxproj", "kind": "xcode-target"},
+    {"path": "Modules/Account", "manifest": "Modules/Account/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/ActivityLog", "manifest": "Modules/ActivityLog/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/Articles", "manifest": "Modules/Articles/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/ArticlesDatabase", "manifest": "Modules/ArticlesDatabase/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/CloudKitSync", "manifest": "Modules/CloudKitSync/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/ErrorLog", "manifest": "Modules/ErrorLog/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/FeedFinder", "manifest": "Modules/FeedFinder/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/HTMLMetadata", "manifest": "Modules/HTMLMetadata/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/Images", "manifest": "Modules/Images/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/NewsBlur", "manifest": "Modules/NewsBlur/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/RSCore", "manifest": "Modules/RSCore/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/RSDatabase", "manifest": "Modules/RSDatabase/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/RSParser", "manifest": "Modules/RSParser/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/RSTree", "manifest": "Modules/RSTree/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/RSWeb", "manifest": "Modules/RSWeb/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/Secrets", "manifest": "Modules/Secrets/Package.swift", "kind": "swift-package"},
+    {"path": "Modules/SyncDatabase", "manifest": "Modules/SyncDatabase/Package.swift", "kind": "swift-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation folders and root prose files (Technotes/, AppStore/, README.md, CLAUDE.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE) are not runtime node members",
+      "why": "Documentation, App Store marketing text/screenshots (partially sparse-excluded on Windows due to quotes in screenshot folder names), and legal notices."
+    },
+    {
+      "what": "Modules/Secrets/Sources/Secrets/SecretKey.swift is absent from the checkout",
+      "why": "Gitignored generated Swift source produced at build time from SecretKey.swift.gyb by buildscripts/updateSecrets.sh."
+    },
+    {
+      "what": "Optional external xcconfig files ../../SharedXcodeSettings/ProjectSettings.xcconfig and DeveloperSettings.xcconfig live outside the repository",
+      "why": "Created per-developer outside the checkout by setup.sh so personal Apple Developer Team IDs are not committed."
+    }
+  ]
+}
