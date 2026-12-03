@@ -1,0 +1,547 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "bridge/io.go",
+      "language": "Go"
+    },
+    {
+      "path": "bridge/tray.go",
+      "language": "Go"
+    },
+    {
+      "path": "frontend/src/main.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "frontend/src/App.vue",
+      "language": "Vue"
+    },
+    {
+      "path": "wails.json",
+      "language": "JSON"
+    },
+    {
+      "path": "frontend/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "frontend/pnpm-lock.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "frontend/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "frontend/src/assets/main.less",
+      "language": "Less"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "frontend/src/bridge/wailsjs",
+      "why": "generated"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/imgs",
+      "why": "documentation"
+    },
+    {
+      "path": "build/appicon.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "guiforcores",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "bridge"
+      ],
+      "depends_on": [
+        "frontend"
+      ],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    },
+    {
+      "name": "frontend",
+      "kind": "npm-package",
+      "root": "frontend",
+      "manifest": "frontend/package.json",
+      "source_roots": [
+        "frontend/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "frontend/src/main.ts",
+          "frontend/index.html"
+        ],
+        "tsconfig": "frontend/tsconfig.json"
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "node",
+      "version": "latest",
+      "declared_in": ".github/workflows/release.yml#jobs.Build-Frontend.steps"
+    },
+    {
+      "tool": "pnpm",
+      "version": "latest",
+      "declared_in": ".github/workflows/release.yml#jobs.Build-Frontend.steps"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "guiforcores",
+      "name": "github.com/energye/systray",
+      "declared": "v1.0.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L6"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "github.com/oschwald/geoip2-golang",
+      "declared": "v1.13.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L7"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "github.com/pkg/browser",
+      "declared": "v0.0.0-20240102092130-5ac0b6a4141c",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L8"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "github.com/shirou/gopsutil/v3",
+      "declared": "v3.24.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L9"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "github.com/wailsapp/wails/v2",
+      "declared": "v2.17.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L10"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "golang.org/x/sys",
+      "declared": "v0.49.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L11"
+    },
+    {
+      "unit": "guiforcores",
+      "name": "gopkg.in/yaml.v3",
+      "declared": "v3.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "go.mod#L12"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/autocomplete",
+      "declared": "^6.20.4",
+      "resolved": "6.20.4",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/commands",
+      "declared": "^6.11.1",
+      "resolved": "6.11.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/lang-css",
+      "declared": "^6.3.1",
+      "resolved": "6.3.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/lang-javascript",
+      "declared": "^6.2.5",
+      "resolved": "6.2.5",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/lang-json",
+      "declared": "^6.0.2",
+      "resolved": "6.0.2",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/lang-yaml",
+      "declared": "^6.1.3",
+      "resolved": "6.1.3",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/lint",
+      "declared": "^6.9.7",
+      "resolved": "6.9.7",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/merge",
+      "declared": "^6.12.3",
+      "resolved": "6.12.3",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/state",
+      "declared": "^6.7.6",
+      "resolved": "6.7.6",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/theme-one-dark",
+      "declared": "^6.1.3",
+      "resolved": "6.1.3",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@codemirror/view",
+      "declared": "^6.43.15",
+      "resolved": "6.43.15",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "codemirror",
+      "declared": "^6.0.2",
+      "resolved": "6.0.2",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "croner",
+      "declared": "10.0.1",
+      "resolved": "10.0.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "dompurify",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "marked",
+      "declared": "^18.1.1",
+      "resolved": "18.1.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "pinia",
+      "declared": "^4.1.0",
+      "resolved": "4.1.0",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "prettier",
+      "declared": "^3.9.10",
+      "resolved": "3.9.10",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "prismjs",
+      "declared": "^1.30.0",
+      "resolved": "1.30.0",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vue",
+      "declared": "^3.5.44",
+      "resolved": "3.5.44",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vue-draggable-plus",
+      "declared": "^0.6.1",
+      "resolved": "0.6.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vue-i18n",
+      "declared": "11.4.16",
+      "resolved": "11.4.16",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vue-router",
+      "declared": "^5.4.0",
+      "resolved": "5.4.0",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "yaml",
+      "declared": "^2.9.1",
+      "resolved": "2.9.1",
+      "scope": "runtime",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@tsconfig/node24",
+      "declared": "^24.0.5",
+      "resolved": "24.0.5",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@types/node",
+      "declared": "26.6.5",
+      "resolved": "26.6.5",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@types/prismjs",
+      "declared": "^1.26.6",
+      "resolved": "1.26.6",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@vitejs/plugin-vue",
+      "declared": "^6.0.10",
+      "resolved": "6.0.10",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@vue/eslint-config-typescript",
+      "declared": "^14.9.0",
+      "resolved": "14.9.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "@vue/tsconfig",
+      "declared": "^0.9.1",
+      "resolved": "0.9.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "eslint",
+      "declared": "^10.13.0",
+      "resolved": "10.13.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "eslint-config-prettier",
+      "declared": "^10.1.8",
+      "resolved": "10.1.8",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "eslint-plugin-oxlint",
+      "declared": "^1.89.0",
+      "resolved": "1.89.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "eslint-plugin-vue",
+      "declared": "^10.11.1",
+      "resolved": "10.11.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "less",
+      "declared": "^4.9.1",
+      "resolved": "4.9.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "npm-run-all2",
+      "declared": "^9.0.3",
+      "resolved": "9.0.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "oxfmt",
+      "declared": "^0.74.0",
+      "resolved": "0.74.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "oxlint",
+      "declared": "^1.89.0",
+      "resolved": "1.89.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "typescript",
+      "declared": "6.0.3",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vite",
+      "declared": "8.3.4",
+      "resolved": "8.3.4",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "frontend",
+      "name": "vue-tsc",
+      "declared": "^3.3.13",
+      "resolved": "3.3.13",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Wails",
+      "unit": "guiforcores",
+      "evidence": "go.mod#L10"
+    },
+    {
+      "name": "Vue.js",
+      "unit": "frontend",
+      "evidence": "frontend/src/main.ts#L14"
+    },
+    {
+      "name": "Vite",
+      "unit": "frontend",
+      "evidence": "frontend/vite.config.ts#L3"
+    },
+    {
+      "name": "Pinia",
+      "unit": "frontend",
+      "evidence": "frontend/src/main.ts#L18"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The Windows, macOS and Linux packaging jobs use native OS runners and platform webview prerequisites."
+  },
+  "traps": [
+    "Go embeds the built frontend directory and favicon. The native source build needs those files even when CI skips Wails frontend-building steps.",
+    "The frontend pnpm lock is separate from the Go module. The tracked Wails runtime package.json is generated and has no separate build scripts.",
+    "go.mod replaces github.com/energye/systray with github.com/GUI-for-Cores/systray v1.0.1. The declared module version is not the selected source.",
+    "The Wails library is pinned in go.mod while README and CI install the CLI at latest.",
+    "The app's frontend build script runs type checking and Vite in parallel. CI packages the build-only renderer output.",
+    "The bare Vite frontend is a browser surface. Native menu, window and local-file behavior relies on the Wails webview bridge."
+  ],
+  "cases": [
+    "nested-module",
+    "version-disagree",
+    "generated-source",
+    "binary-file",
+    "documentation-tree",
+    "dot-folder-facts",
+    "framework-per-unit"
+  ]
+}

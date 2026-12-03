@@ -1,0 +1,862 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gorm",
+  "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "-t",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:12",
+      "has": "go get -u -t ./...",
+      "what": "Updates the test module dependencies before the suite in the project script.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ]
+      },
+      "note": "The command changes dependency selections and may write tests/go.mod or tests/go.sum."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:13",
+      "has": "go mod download",
+      "what": "Downloads the test module dependencies in the harness.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:14",
+      "has": "go mod tidy",
+      "what": "Reconciles the integration module dependency declarations and checksums.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "docker-compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/README.md:6",
+      "has": "docker-compose up",
+      "what": "Starts the local integration database services described by the test guide.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "configured_in": "tests/compose.yml",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "tests/tests_all.sh:32"
+          }
+        ],
+        "env": [
+          {
+            "name": "MSSQL_IMAGE",
+            "at": "tests/compose.yml:21"
+          }
+        ]
+      },
+      "note": "This guide command runs in the foreground. The suite script also starts a detached Compose stack outside CI."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "--wait"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:32",
+      "has": "docker compose up -d --wait",
+      "what": "Starts local database fixtures and waits for service readiness when the harness is outside CI.",
+      "in_daodan": "not measured",
+      "configured_in": "tests/compose.yml",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "tests/tests_all.sh:32"
+          }
+        ]
+      },
+      "also_in": [
+        "tests/tests_all.sh:22"
+      ],
+      "note": "The script selects the SQL Server container image depending on the host architecture."
+    },
+    {
+      "kind": "tests",
+      "unit": "gorm.io/gorm",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:45",
+      "has": "go test -race -count=1 ./...",
+      "what": "Runs the root Go module tests with the race detector. This command does not descend into the nested Go test module.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:49",
+      "has": "go test -race -count=1 ./...",
+      "what": "Runs the integration module tests with the race detector against the configured fixture dialect.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:13"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:14"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ]
+      },
+      "note": "The integration test initialization migrates a dedicated fixture database. Without a dialect selection it opens local SQLite."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": "tests",
+      "argv": [
+        "./tests_all.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/README.md:9",
+      "has": "./tests_all.sh",
+      "what": "Runs the documented local full suite from the tests directory of a conventional checkout named gorm.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "runner": "go test",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          },
+          {
+            "name": "Docker Compose",
+            "at": "tests/tests_all.sh:32"
+          }
+        ]
+      },
+      "configured_in": "tests/compose.yml",
+      "also_in": [
+        "tests/tests_all.sh:38",
+        "tests/tests_all.sh:45",
+        "tests/tests_all.sh:49"
+      ],
+      "note": "Run the script from the repository root as in CI when a checkout uses a different directory name. Outside CI the script may start database fixtures and update test dependencies.",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:39",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the SQLite CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "sqlite"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ]
+      },
+      "note": "Uses a local temporary SQLite file. The job does not provision a database container.",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the MySQL CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "mysql"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Mysql test service",
+            "at": ".github/workflows/tests.yml:51"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:82"
+          }
+        ]
+      },
+      "note": "MySQL versions 9, 8 and 5.7. The CI-configured fixture service exposes runner port 9910.",
+      "also_in": [
+        ".github/workflows/tests.yml:51"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:125",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the MariaDB CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "mysql"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "MariaDB test service",
+            "at": ".github/workflows/tests.yml:94"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:125"
+          }
+        ]
+      },
+      "note": "MariaDB latest through the MySQL driver. The CI-configured fixture service exposes runner port 9910.",
+      "also_in": [
+        ".github/workflows/tests.yml:94"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:168",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the PostgreSQL CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "postgres"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Postgres test service",
+            "at": ".github/workflows/tests.yml:137"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:168"
+          }
+        ]
+      },
+      "note": "PostgreSQL latest, 15, 14 and 13. The CI-configured fixture service exposes runner port 9920.",
+      "also_in": [
+        ".github/workflows/tests.yml:137"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:209",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the SQL Server CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "sqlserver"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft SQL Server test service",
+            "at": ".github/workflows/tests.yml:179"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:209"
+          }
+        ]
+      },
+      "note": "SQL Server 2022. The CI-configured fixture service exposes runner port 9930.",
+      "also_in": [
+        ".github/workflows/tests.yml:179"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:242",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the TiDB CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "tidb"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "TiDB test service",
+            "at": ".github/workflows/tests.yml:221"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:242"
+          }
+        ]
+      },
+      "note": "TiDB v6.5.0 through the MySQL driver. The CI-configured fixture service exposes runner port 9940.",
+      "also_in": [
+        ".github/workflows/tests.yml:221"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./tests/tests_all.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:310",
+      "has": "./tests/tests_all.sh",
+      "what": "Runs the root and integration test modules for the GaussDB CI job.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "env": {
+        "GITHUB_ACTION": "true",
+        "GORM_DIALECT": "gaussdb"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          },
+          {
+            "name": "Bash",
+            "at": "tests/tests_all.sh:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "openGauss test service",
+            "at": ".github/workflows/tests.yml:254"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_DSN",
+            "at": ".github/workflows/tests.yml:310"
+          }
+        ]
+      },
+      "note": "openGauss 7.0.0 RC image through the GaussDB driver. The CI-configured fixture service exposes runner port 9950.",
+      "also_in": [
+        ".github/workflows/tests.yml:254",
+        ".github/workflows/tests.yml:272"
+      ],
+      "whole_system": true
+    }
+  ],
+  "environment": [
+    {
+      "name": "GORM_DIALECT",
+      "read_in": [
+        "tests/tests_all.sh:39",
+        "tests/tests_test.go:54"
+      ],
+      "default_in": "tests/tests_test.go:99",
+      "what": "Selects a database driver. Without a filter the shell harness loops through its declared dialects, and direct Go tests default to SQLite.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:39"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:82"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:125"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:168"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:209"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:242"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:310"
+        }
+      ]
+    },
+    {
+      "name": "GORM_DSN",
+      "read_in": [
+        "tests/tests_test.go:53",
+        "tests/connpool_test.go:91"
+      ],
+      "default_in": null,
+      "what": "Optional connection string override for test fixtures. It may contain database credentials; CI supplies connection details for service-backed jobs.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "secret": true,
+      "required": false,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:82"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:125"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:168"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:209"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:242"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:310"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_ACTION",
+      "read_in": "tests/tests_all.sh:19",
+      "default_in": null,
+      "what": "A nonempty value skips the local Docker Compose setup. CI provides its own database fixtures.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:39"
+        }
+      ]
+    },
+    {
+      "name": "GORM_VERBOSE",
+      "read_in": "tests/tests_all.sh:43",
+      "default_in": "tests/tests_all.sh:45",
+      "what": "A nonempty value enables verbose Go test flags in both module runs.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "DEBUG",
+      "read_in": "tests/tests_test.go:111",
+      "default_in": null,
+      "what": "Selects informational or silent database logging for the test connection.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": []
+    },
+    {
+      "name": "MSSQL_IMAGE",
+      "read_in": "tests/compose.yml:21",
+      "default_in": null,
+      "what": "Sets the SQL Server image family for the local Compose fixture. The script selects a value for its platform.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "tests/tests_all.sh:22"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "tests/tests_all.sh:32"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "gorm.io/gorm",
+      "what": "The Go ORM library has no standalone startup command.",
+      "why": "Calling projects initialize GORM with their own dialect and connection."
+    },
+    {
+      "class": "not_established",
+      "unit": "gorm.io/gorm",
+      "what": "No separate executable build command is declared.",
+      "why": "The project publishes a Go library; the declared CI step compiles packages as part of testing."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No dedicated debugger entry point is declared.",
+      "why": "The harness offers Go test verbosity and a database logger setting."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The library has no application login flow.",
+      "why": "Host applications furnish a connection configuration. Service-backed integration jobs use separate fixture credentials."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "gorm.io/gorm/tests",
+      "what": "Test fixture service settings and connection strings contain credential fields.",
+      "why": "The workflow and Compose configuration identify the service and its input names. This reference omits all credential values."
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "gpg-tui",
+ "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "argv": [
+    "cargo",
+    "install",
+    "gpg-tui"
+   ],
+   "declared_in": "README.md:135",
+   "has": "cargo install gpg-tui",
+   "what": "Install the published crate version selected by Cargo.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "argv": [
+    "bash",
+    "-c",
+    "cargo install --root \"$HOME/.cargo\" --path ."
+   ],
+   "declared_in": "README.md:280",
+   "has": "cargo install --root",
+   "what": "Install the pinned source checkout into the local Cargo bin directory.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "argv": [
+    "./prepare-test-env.sh"
+   ],
+   "declared_in": ".github/workflows/ci.yml:66",
+   "has": "./prepare-test-env.sh",
+   "what": "Prepare the dedicated GnuPG integration test fixtures.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "ci",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "GnuPG and OpenSSL for fixture generation",
+      "at": "prepare-test-env.sh:11"
+     },
+     {
+      "name": "curl for the public test fixture",
+      "at": "prepare-test-env.sh:15"
+     }
+    ],
+    "services": [
+     {
+      "name": "Public test-fixture service",
+      "at": "prepare-test-env.sh:15"
+     }
+    ]
+   },
+   "note": "The test preparation uses synthetic fixtures under the cache directory and imports a public test fixture."
+  },
+  {
+   "kind": "builds",
+   "argv": [
+    "cargo",
+    "build"
+   ],
+   "declared_in": "CONTRIBUTING.md:23",
+   "has": "cargo build",
+   "what": "Compile the local terminal application and companion binary.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "argv": [
+    "cargo",
+    "check",
+    "--locked",
+    "--verbose"
+   ],
+   "declared_in": ".github/workflows/ci.yml:55",
+   "has": "command: check",
+   "what": "Run the CI compile check with the pinned lockfile.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "ci",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   },
+   "note": "The CI launcher uses actions-rs/cargo with command=check and args from line 56. This step does not emit a final executable."
+  },
+  {
+   "kind": "builds",
+   "argv": [
+    "cargo",
+    "build",
+    "--release",
+    "--locked",
+    "--target",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "declared_in": ".github/workflows/cd.yml:32",
+   "has": "cargo build --release --locked",
+   "what": "Build the release binary for the only target in the pinned release matrix.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "ci",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     },
+     {
+      "name": "Rust x86_64-unknown-linux-gnu target",
+      "at": ".github/workflows/cd.yml:30"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "argv": [
+    "docker",
+    "build",
+    "-t",
+    "gpg-tui",
+    "."
+   ],
+   "declared_in": "README.md:221",
+   "has": "docker build -t gpg-tui",
+   "what": "Build the local release image using the pinned Dockerfile.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Docker",
+      "at": "README.md:214"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "argv": [
+    "docker",
+    "run",
+    "-it",
+    "gpg-tui"
+   ],
+   "declared_in": "README.md:224",
+   "has": "docker run -it gpg-tui",
+   "what": "Start the TUI in the locally built image using the container filesystem.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "interface": "GPG TUI app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "docker",
+      "build",
+      "-t",
+      "gpg-tui",
+      "."
+     ],
+     "declared_in": "README.md:221"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "argv": [
+    "gpg-tui"
+   ],
+   "declared_in": "README.md:290",
+   "has": "gpg-tui [OPTIONS]",
+   "what": "Start the installed terminal application.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "surface": "tui",
+   "interface": "GPG TUI app",
+   "from_docs": true,
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "bash",
+      "-c",
+      "cargo install --root \"$HOME/.cargo\" --path ."
+     ],
+     "declared_in": "README.md:280"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "gpg-tui",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "run",
+    "--locked"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "Cargo.toml:24",
+    "CONTRIBUTING.md:23",
+    "src/main.rs:20"
+   ],
+   "why": "The package designates gpg-tui as its default binary. This uses the pinned local dependency lock.",
+   "what": "Compile and launch the pinned local main binary in a terminal.",
+   "surface": "tui",
+   "interface": "GPG TUI app",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   },
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "argv": [
+    "cargo",
+    "test"
+   ],
+   "declared_in": "CONTRIBUTING.md:31",
+   "has": "cargo test",
+   "what": "Run the ordinary Cargo tests with default features.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "runner": "cargo test",
+   "scope": "unit",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tests",
+   "argv": [
+    "cargo",
+    "test",
+    "--features",
+    "tui-tests,gpg-tests"
+   ],
+   "declared_in": "CONTRIBUTING.md:33",
+   "has": "cargo test --features tui-tests,gpg-tests",
+   "what": "Run terminal and GnuPG integration feature suites in addition to the base tests.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "project",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "runner": "cargo test",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "./prepare-test-env.sh"
+     ],
+     "declared_in": ".github/workflows/ci.yml:66"
+    }
+   ]
+  },
+  {
+   "kind": "tests",
+   "argv": [
+    "cargo",
+    "tarpaulin",
+    "--out",
+    "xml",
+    "--verbose",
+    "--features",
+    "gpg-tests"
+   ],
+   "declared_in": ".github/workflows/ci.yml:72",
+   "has": "cargo tarpaulin",
+   "what": "Run enabled GnuPG integration tests and emit XML coverage in CI.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "ci",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "runner": "cargo tarpaulin",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     },
+     {
+      "name": "cargo-tarpaulin",
+      "at": ".github/workflows/ci.yml:69"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "./prepare-test-env.sh"
+     ],
+     "declared_in": ".github/workflows/ci.yml:66"
+    }
+   ]
+  },
+  {
+   "kind": "prepares",
+   "argv": [
+    "cargo",
+    "run",
+    "--release",
+    "--bin",
+    "gpg-tui-completions"
+   ],
+   "declared_in": ".github/workflows/cd.yml:39",
+   "has": "cargo run --release --bin gpg-tui-completions",
+   "what": "Generate shell completion assets for release.",
+   "unit": "gpg-tui",
+   "root": ".",
+   "source": "ci",
+   "grade": "dichiarato",
+   "in_daodan": "not measured",
+   "env": {
+    "OUT_DIR": "release/completions/"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "mkdir",
+      "-p",
+      "release/man",
+      "release/completions"
+     ],
+     "declared_in": ".github/workflows/cd.yml:35"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust 1.87.0 or newer",
+      "at": "README.md:108"
+     },
+     {
+      "name": "GnuPG, GPGME development libraries, and libgpg-error",
+      "at": "README.md:109"
+     },
+     {
+      "name": "Platform XCB development libraries",
+      "at": "README.md:110"
+     }
+    ],
+    "env": [
+     {
+      "name": "OUT_DIR",
+      "at": "src/bin/completions.rs:11"
+     }
+    ]
+   }
+  }
+ ],
+ "environment": [
+  {
+   "name": "GPG_TUI_CONFIG",
+   "secret": false,
+   "required": false,
+   "read_in": [
+    "src/args.rs:38"
+   ],
+   "default_in": null,
+   "units": [
+    "gpg-tui"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "what": "Optional path to the user TOML configuration."
+  },
+  {
+   "name": "RUST_LOG",
+   "secret": false,
+   "required": false,
+   "read_in": [
+    "src/main.rs:24"
+   ],
+   "default_in": "src/main.rs:27",
+   "units": [
+    "gpg-tui"
+   ],
+   "used_for": [
+    "starts",
+    "debug"
+   ],
+   "what": "Optional log level, defaulting to Trace."
+  },
+  {
+   "name": "OUT_DIR",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    "src/bin/completions.rs:11"
+   ],
+   "default_in": null,
+   "units": [
+    "gpg-tui"
+   ],
+   "used_for": [
+    "prepares"
+   ],
+   "what": "Required for the shell-completion generator only. CI sets the output directory explicitly."
+  },
+  {
+   "name": "GNUPGHOME",
+   "secret": false,
+   "required": false,
+   "read_in": [
+    "src/args.rs:46"
+   ],
+   "default_in": null,
+   "units": [
+    "gpg-tui"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "what": "Overrides the GnuPG home directory. Integration fixture preparation uses a separate directory."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_debug",
+   "unit": "gpg-tui",
+   "what": "No debugger launcher is declared.",
+   "why": "The checkout documents Cargo build and tests and offers configurable logging."
+  },
+  {
+   "class": "other_kind",
+   "unit": "gpg-tui",
+   "what": "Release signing and external distribution are separate from local lifecycle commands.",
+   "why": "CI publishes coverage and bundles artifacts after their build and test steps."
+  },
+  {
+   "class": "no_login",
+   "unit": "gpg-tui",
+   "what": "No independent application account is required for the local TUI.",
+   "why": "The terminal calls the installed GnuPG engine for local metadata."
+  }
+ ]
+}

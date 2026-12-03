@@ -1,0 +1,715 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gui-for-singbox",
+  "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": ".",
+      "argv": [
+        "npm",
+        "i",
+        "-g",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:19",
+      "has": "npm i -g pnpm",
+      "what": "Installs pnpm as described by the build guide.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js and npm",
+            "at": "README.md:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "guiforcores",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/wailsapp/wails/v2/cmd/wails@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:23",
+      "has": "go install github.com/wailsapp/wails/v2/cmd/wails@latest",
+      "what": "Installs the Wails v2 CLI from the Go toolchain.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/release.yml:49",
+        ".github/workflows/release.yml:91",
+        ".github/workflows/release.yml:140"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "wails.json:5",
+      "has": "pnpm install",
+      "what": "Installs the frontend dependencies through the configured Wails hook.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:32",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs the frontend dependencies with the checked-in pnpm lockfile.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/release.yml:31",
+        ".github/workflows/rolling-release.yml:35"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          }
+        ],
+        "files": [
+          {
+            "name": "pnpm lockfile",
+            "at": "frontend/pnpm-lock.yaml"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "wails.json:7",
+      "has": "pnpm run dev",
+      "what": "Starts the Vite frontend watcher used by Wails development. A bare browser does not have the full native bridge.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Vue desktop webview",
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "README.md:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          }
+        ]
+      },
+      "also_in": [
+        "frontend/package.json:7"
+      ],
+      "note": "Wails detects the dev server URL via its auto setting."
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:32",
+      "has": "pnpm build",
+      "what": "Runs frontend type checking and Vite production compilation in parallel.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "webview",
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "README.md:32"
+        }
+      ],
+      "also_in": [
+        "frontend/package.json:8",
+        "wails.json:6"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "pnpm",
+        "build-only"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:32",
+      "has": "pnpm build-only",
+      "what": "Builds frontend assets for sharing across the native compile jobs.",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:31"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/rolling-release.yml:37",
+        "frontend/package.json:9"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "wails",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:36",
+      "has": "wails build",
+      "what": "Builds the desktop application from the source checkout.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": "README.md:23"
+        },
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "README.md:32"
+        },
+        {
+          "root": "frontend",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "README.md:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          },
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "wails",
+        "dev"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "wails.json:5",
+        "wails.json:7",
+        "wails.json:8",
+        "main.go:40"
+      ],
+      "why": "The checked-in Wails config defines frontend install and watcher hooks for an auto-detected dev server.",
+      "what": "Starts the native desktop development window together with the frontend watcher.",
+      "surface": "desktop",
+      "interface": "Vue desktop webview",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": "README.md:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          },
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "wails",
+        "dev"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "wails.json:7",
+        "main.go:112",
+        "main.go:113"
+      ],
+      "why": "The native Wails debug options enable the webview inspector at startup.",
+      "what": "Opens the desktop development build with the webview inspector.",
+      "surface": "desktop",
+      "interface": "Vue desktop webview",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": "README.md:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js",
+            "at": "README.md:17"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:19"
+          },
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "~/go/bin/wails",
+        "build",
+        "-m",
+        "-s",
+        "-trimpath",
+        "-skipbindings",
+        "-devtools",
+        "-o",
+        "$env:APP_NAME.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:64",
+      "has": "wails build",
+      "what": "Compiles the Windows desktop build from the shared renderer artifact.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "surface": "desktop",
+      "env": {
+        "GOOS": "windows",
+        "APP_NAME": "GUI.for.SingBox"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": ".github/workflows/release.yml:49"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          },
+          {
+            "name": "Windows native webview and build environment",
+            "at": ".github/workflows/release.yml:40"
+          }
+        ],
+        "files": [
+          {
+            "name": "frontend-dist artifact at frontend/dist",
+            "at": ".github/workflows/release.yml:53"
+          }
+        ]
+      },
+      "note": "The CI packaging function sets GOARCH for amd64, arm64, 386, downloads the Build-Frontend artifact and archives the resulting build."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "~/go/bin/wails",
+        "build",
+        "-m",
+        "-s",
+        "-trimpath",
+        "-skipbindings",
+        "-devtools",
+        "-o",
+        "$APP_NAME.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:107",
+      "has": "wails build",
+      "what": "Compiles the macOS desktop build from the shared renderer artifact.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "surface": "desktop",
+      "env": {
+        "GOOS": "darwin",
+        "APP_NAME": "GUI.for.SingBox"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": ".github/workflows/release.yml:91"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "vendor"
+          ],
+          "declared_in": ".github/workflows/release.yml:97"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          },
+          {
+            "name": "macOS native build tools",
+            "at": ".github/workflows/release.yml:82"
+          }
+        ],
+        "files": [
+          {
+            "name": "frontend-dist artifact at frontend/dist",
+            "at": ".github/workflows/release.yml:95"
+          }
+        ]
+      },
+      "note": "The CI packaging function sets GOARCH for amd64, arm64, downloads the Build-Frontend artifact and archives the resulting build."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "~/go/bin/wails",
+        "build",
+        "-m",
+        "-s",
+        "-trimpath",
+        "-skipbindings",
+        "-devtools",
+        "-tags",
+        "webkit2_41",
+        "-o",
+        "$APP_NAME.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:156",
+      "has": "wails build",
+      "what": "Compiles the Linux desktop build from the shared renderer artifact.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "surface": "desktop",
+      "env": {
+        "GOOS": "linux",
+        "APP_NAME": "GUI.for.SingBox"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install",
+            "github.com/wailsapp/wails/v2/cmd/wails@latest"
+          ],
+          "declared_in": ".github/workflows/release.yml:140"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:146"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "libgtk-3-dev",
+            "libwebkit2gtk-4.1-dev"
+          ],
+          "declared_in": ".github/workflows/release.yml:147"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.27.3",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Wails v2 CLI",
+            "at": "README.md:23"
+          }
+        ],
+        "files": [
+          {
+            "name": "frontend-dist artifact at frontend/dist",
+            "at": ".github/workflows/release.yml:144"
+          }
+        ]
+      },
+      "note": "The CI packaging function sets GOARCH for amd64 and arm64 native runners, downloads the Build-Frontend artifact and archives the resulting build."
+    }
+  ],
+  "environment": [
+    {
+      "name": "XDG_DATA_HOME",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "bridge/bridge.go:226"
+      ],
+      "default_in": "bridge/bridge.go:230",
+      "what": "Optional Linux base for the application data directory when absolute."
+    },
+    {
+      "name": "APP_NAME",
+      "units": [
+        "guiforcores"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:107",
+        ".github/workflows/release.yml:156"
+      ],
+      "default_in": ".github/workflows/release.yml:42",
+      "what": "Set by the native CI jobs to name their executable and archive artifacts."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": null,
+      "what": "No separate test suite or test workflow is declared.",
+      "why": "The frontend type-check script is a build check. The checked-in CI workflows build or publish release artifacts."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No independent debugger task is declared.",
+      "why": "The main native application configures the Wails webview inspector. Wails dev above is an inferred development launch."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "The local desktop app shell needs no sign-in.",
+      "why": "The mapped UI stores application preferences locally and uses native window lifecycle APIs."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "External core operation is outside the mapped desktop lifecycle.",
+      "why": "The referenced commands build and launch the app shell. Core installations and their runtime behavior depend on local setup."
+    }
+  ]
+}
