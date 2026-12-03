@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (7/60 Done)
+### Split `train` (8/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -270,7 +270,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 38 | `bruno` | `usebruno/bruno` | `ad05959d45893743d618b2c3c73b05a8d18566db` | train | Done (`612 KB`, reviewed, verified) |
 | 39 | `bubbletea-lib` | `charmbracelet/bubbletea` | `61462ec8dab90dc853fcbe9de2c1316db4b1e8dc` | train | Done (`360 KB`, reviewed, verified) |
 | 40 | `clash-verge-rev` | `clash-verge-rev/clash-verge-rev` | `186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4` | train | Pending |
-| 41 | `clsx` | `lukeed/clsx` | `925494cf31bcd97d3337aacd34e659e80cae7fe2` | train | Pending |
+| 41 | `clsx` | `lukeed/clsx` | `925494cf31bcd97d3337aacd34e659e80cae7fe2` | train | Done (`276 KB`, reviewed, verified) |
 | 42 | `customtkinter-lib` | `TomSchimansky/CustomTkinter` | `33a77cb1dbe40a7d869d7d13567090e21e8846af` | train | Pending |
 | 43 | `eartrumpet` | `File-New-Project/EarTrumpet` | `e6d957f75bdba105cf580d379d5f5e2591af652d` | train | Pending |
 | 44 | `ecopaste` | `ayangweb/EcoPaste` | `5139d30b0f4c1309356a9b308c05092f1038bc9b` | train | Pending |
