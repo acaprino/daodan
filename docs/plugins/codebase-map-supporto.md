@@ -184,12 +184,12 @@ Lo step `stack` (`scripts/technologies.py`) dà a ogni unità `frameworks`, `lib
 
 | Classe | Voci con una regola del fork | Voci con la categoria scritta, fra tutte |
 | --- | --- | --- |
-| framework | 178 | 179 |
+| framework | 187 | 188 |
 | library | 217 | 217 |
 | tool | 181 | 181 |
 | service | 719 | 719 |
 
-Ognuna delle 576 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
+Ognuna delle 585 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
 
 Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`tests/fixtures/benchmarks/project-model/results/daodan_stack.json`), 186 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
 
@@ -206,7 +206,7 @@ Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`tests/fixture
 
 Che cosa vuol dire «supportata» per una voce della tabella che segue, a livelli. Riconosciuta: il fork di stack-analyser ha una regola per la voce (la colonna «Regola del fork»: `sì` se la voce viene dal catalogo del suo rilascio, `no` se il registro la nomina e il fork non la riconosce) e la riconosce da ciò che il progetto mostra (un pacchetto, un'immagine, un file, un sorgente). Lettura propria: ciò che Daodan legge del framework oltre al suo linguaggio, e vale solo per 4 voci (Vue.js, Svelte, Astro, Tailwind). Rotte e collegamenti fra le parti vengono dalle regole di collegamento che un modello scrive per ogni progetto e che `scripts/flows.py` applica a chiamate, decoratori e attributi, per qualunque framework. Le rotte lette dallo strumento del framework, nel container, sono quelle di Next.js (`next typegen`), React Router e Remix (`routes --json`), le rotte del server e le pagine di Nuxt (`nuxt prepare`, `loadNuxt`) e i moduli delle rotte di SvelteKit (`svelte-kit sync`). Gli eventi dei template li legge il compilatore del framework: con il metodo che chiamano per Angular (`parseTemplate`), con la riga e la colonna ma senza la funzione per Astro (`parse`: il gestore è una stringa di JavaScript). Non sono lette le pagine di Astro (`sync()` dell'API le elenca con l'hook `astro:routes:resolved` senza avviare l'app: misurato, non scritto) né le pagine di SvelteKit che sono solo un componente: per queste la rotta dal posto di un file è un buco dichiarato.
 
-<details><summary>Framework, librerie e strumenti: 577 voci</summary>
+<details><summary>Framework, librerie e strumenti: 586 voci</summary>
 
 | Voce | Id | Classe | Regola del fork | Lettura propria | Fixture in cui lo step la trova (29 novembre 2026) |
 | --- | --- | --- | --- | --- | --- |
@@ -238,6 +238,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Connect | `connectrpc` | framework | sì | — | 1 |
 | Connect (Node.js) | `connect-node` | framework | sì | — | 0 |
 | Cordova | `apacheCordova` | framework | sì | — | 0 |
+| CustomTkinter | `customtkinter` | framework | sì | — | 0 |
 | Dash | `dash` | framework | sì | — | 0 |
 | Dioxus | `dioxus` | framework | sì | — | 0 |
 | Django | `django` | framework | sì | — | 7 |
@@ -308,7 +309,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | NestJS | `nestjs` | framework | sì | — | 2 |
 | Netty | `netty` | framework | sì | — | 0 |
 | Next.js | `nextjs` | framework | sì | — | 7 |
+| NiceGUI | `nicegui` | framework | sì | — | 0 |
 | Nuxt.js | `nuxtjs` | framework | sì | — | 3 |
+| Panel | `panel` | framework | sì | — | 0 |
 | Phaser | `phaserjs` | framework | sì | — | 0 |
 | Phoenix | `phoenix` | framework | sì | — | 3 |
 | Phoenix LiveView | `phoenix-liveview` | framework | sì | — | 3 |
@@ -317,6 +320,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | proptest | `proptest` | framework | sì | — | 1 |
 | PyQt | `pyqt` | framework | sì | — | 0 |
 | PySide | `pyside` | framework | sì | — | 0 |
+| pywebview | `pywebview` | framework | sì | — | 0 |
 | Quarkus | `quarkus` | framework | sì | — | 1 |
 | Quarkus REST | `quarkus-rest` | framework | sì | — | 1 |
 | Quarkus WebSockets Next | `quarkus-websockets-next` | framework | sì | — | 1 |
@@ -325,6 +329,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | React Native | `react-native` | framework | sì | — | 4 |
 | RedwoodJs | `redwoodjs` | framework | sì | — | 0 |
 | Refine | `refinedev` | framework | sì | — | 0 |
+| Reflex | `reflex` | framework | sì | — | 0 |
 | Remix | `remixrun` | framework | sì | — | 0 |
 | reveal.js | `revealjs` | framework | sì | — | 0 |
 | Rocket | `rocket` | framework | sì | — | 0 |
@@ -333,6 +338,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Ruby on Rails | `rails` | framework | sì | — | 3 |
 | Scrapy | `scrapy` | framework | sì | — | 0 |
 | Shelf | `shelf` | framework | sì | — | 0 |
+| Shiny | `shiny` | framework | sì | — | 0 |
 | Shopify Hydrogen | `shopify.hydrogen` | framework | sì | — | 0 |
 | Silex | `silex` | framework | sì | — | 0 |
 | Sinatra | `sinatra` | framework | sì | — | 1 |
@@ -367,7 +373,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Tanstack Start | `tanstackstart` | framework | sì | — | 1 |
 | Tauri | `tauri` | framework | sì | — | 3 |
 | test | `dart-test` | framework | sì | — | 1 |
+| Textual | `textual` | framework | sì | — | 0 |
 | Tkinter | `tkinter` | framework | no | — | 0 |
+| Toga | `toga` | framework | sì | — | 0 |
 | Tornado | `tornado` | framework | sì | — | 0 |
 | tui-rs | `tui-rs` | framework | sì | — | 0 |
 | Twisted | `twisted` | framework | sì | — | 0 |
@@ -386,6 +394,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Windows Forms | `winforms` | framework | sì | — | 0 |
 | WinUI | `winui` | framework | sì | — | 1 |
 | WPF | `wpf` | framework | sì | — | 0 |
+| wxPython | `wxpython` | framework | sì | — | 0 |
 | Yew | `yew` | framework | sì | — | 1 |
 | Yii2 | `yii2` | framework | sì | — | 0 |
 | Zend Framework | `zend-framework` | framework | sì | — | 0 |
