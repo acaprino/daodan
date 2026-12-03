@@ -1,0 +1,1442 @@
+{
+  "case": "axum",
+  "root": "axum",
+  "scope": "sistema",
+  "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "axum",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Ergonomic, modular asynchronous HTTP routing, extraction, middleware, and server library suite for Rust (axum, axum-core, axum-extra, axum-macros, tower-serve) plus standalone example applications.",
+      "proof": [
+        {
+          "at": "Cargo.toml:2",
+          "has": "members = [\"axum\", \"axum-*\", \"tower-serve\"]"
+        },
+        {
+          "at": "axum/Cargo.toml:2",
+          "has": "name = \"axum\""
+        }
+      ]
+    },
+    {
+      "name": "Core primitives (axum-core)",
+      "type": "altro",
+      "inside": "axum",
+      "members": [
+        "axum-core"
+      ],
+      "what": "Foundational workspace crate defining axum's boxed HTTP body, opaque error wrapper, request extraction traits, default body limits, and response conversion traits.",
+      "proof": [
+        {
+          "at": "axum-core/Cargo.toml:9",
+          "has": "name = \"axum-core\""
+        },
+        {
+          "at": "axum-core/src/lib.rs:26",
+          "has": "pub mod body;"
+        }
+      ]
+    },
+    {
+      "name": "HTTP body and error types",
+      "type": "altro",
+      "inside": "Core primitives (axum-core)",
+      "members": [
+        "axum-core/src/body.rs",
+        "axum-core/src/body/unknown.rs",
+        "axum-core/src/error.rs"
+      ],
+      "what": "Type-erased http_body::Body wrapper (Body) and boxed Send + Sync error type (Error) shared across axum crates.",
+      "proof": [
+        {
+          "at": "axum-core/src/body.rs:42",
+          "has": "pub struct Body(BoxBody);"
+        },
+        {
+          "at": "axum-core/src/error.rs:6",
+          "has": "pub struct Error {"
+        }
+      ]
+    },
+    {
+      "name": "Extraction traits and body limits",
+      "type": "altro",
+      "inside": "Core primitives (axum-core)",
+      "members": [
+        "axum-core/src/extract",
+        "axum-core/src/ext_traits"
+      ],
+      "what": "FromRequest, FromRequestParts, FromRef, DefaultBodyLimit, RequestExt, and RequestPartsExt traits and rejection types.",
+      "proof": [
+        {
+          "at": "axum-core/src/extract/mod.rs:55",
+          "has": "pub trait FromRequestParts<S>: Sized {"
+        },
+        {
+          "at": "axum-core/src/extract/default_body_limit.rs:78",
+          "has": "pub struct DefaultBodyLimit {"
+        }
+      ]
+    },
+    {
+      "name": "Response conversion traits",
+      "type": "altro",
+      "inside": "Core primitives (axum-core)",
+      "members": [
+        "axum-core/src/response"
+      ],
+      "what": "IntoResponse, IntoResponseParts, and AppendHeaders traits converting handler values and rejections into HTTP responses.",
+      "proof": [
+        {
+          "at": "axum-core/src/response/into_response.rs:115",
+          "has": "pub trait IntoResponse {"
+        },
+        {
+          "at": "axum-core/src/response/into_response_parts.rs:76",
+          "has": "pub trait IntoResponseParts {"
+        }
+      ]
+    },
+    {
+      "name": "HTTP framework (axum)",
+      "type": "altro",
+      "inside": "axum",
+      "members": [
+        "axum"
+      ],
+      "what": "Main web framework crate providing radix-tree routing, Tower-compatible handlers and middleware, built-in extractors and responders, WebSockets, SSE, and serve re-exports.",
+      "proof": [
+        {
+          "at": "axum/Cargo.toml:2",
+          "has": "name = \"axum\""
+        },
+        {
+          "at": "axum/src/lib.rs:586",
+          "has": "pub use self::routing::Router;"
+        }
+      ]
+    },
+    {
+      "name": "Router and method dispatch",
+      "type": "altro",
+      "inside": "HTTP framework (axum)",
+      "members": [
+        "axum/src/routing",
+        "axum/src/boxed.rs",
+        "axum/src/service_ext.rs",
+        "axum/src/util.rs"
+      ],
+      "what": "PathRouter backed by matchit::Router, MethodRouter HTTP-verb dispatch, nesting, merging, fallbacks, state binding, and Tower Service implementation for Router.",
+      "proof": [
+        {
+          "at": "axum/src/routing/mod.rs:90",
+          "has": "pub struct Router<S = ()> {"
+        },
+        {
+          "at": "axum/src/routing/path_router.rs:16",
+          "has": "pub(super) struct PathRouter<S> {"
+        }
+      ]
+    },
+    {
+      "name": "Handlers and middleware",
+      "type": "altro",
+      "inside": "HTTP framework (axum)",
+      "members": [
+        "axum/src/handler",
+        "axum/src/middleware",
+        "axum/src/error_handling",
+        "axum/src/extension.rs"
+      ],
+      "what": "Async function Handler trait and HandlerService adapter, from_fn/from_extractor/map_request/map_response Tower layers, HandleErrorLayer, and Extension.",
+      "proof": [
+        {
+          "at": "axum/src/handler/mod.rs:148",
+          "has": "pub trait Handler<T, S>: Clone + Send + Sync + Sized + 'static {"
+        },
+        {
+          "at": "axum/src/middleware/from_fn.rs:164",
+          "has": "pub fn from_fn_with_state<F, S, T>(state: S, f: F) -> FromFnLayer<F, S, T> {"
+        }
+      ]
+    },
+    {
+      "name": "Built-in extractors and responders",
+      "type": "altro",
+      "inside": "HTTP framework (axum)",
+      "members": [
+        "axum/src/extract",
+        "axum/src/json.rs",
+        "axum/src/form.rs",
+        "axum/src/response",
+        "axum/src/body"
+      ],
+      "what": "Feature-gated extractors and responders including Path, Query, State, Json, Form, Multipart, WebSocketUpgrade, Sse, Redirect, MatchedPath, and OriginalUri.",
+      "proof": [
+        {
+          "at": "axum/src/json.rs:97",
+          "has": "pub struct Json<T>(pub T);"
+        },
+        {
+          "at": "axum/src/extract/ws.rs:183",
+          "has": "pub struct WebSocketUpgrade<F = DefaultOnFailedUpgrade> {"
+        }
+      ]
+    },
+    {
+      "name": "Serve re-export and benchmark harness",
+      "type": "altro",
+      "inside": "HTTP framework (axum)",
+      "members": [
+        "axum/src/serve.rs",
+        "axum/benches",
+        "axum/src/test_helpers",
+        "axum/tests"
+      ],
+      "what": "Re-export of tower_serve under axum::serve, private reqwest-backed TestClient helpers, panic-location integration test, and rewrk HTTP benchmark runner.",
+      "proof": [
+        {
+          "at": "axum/src/serve.rs:3",
+          "has": "pub use tower_serve::{"
+        },
+        {
+          "at": "axum/benches/benches.rs:15",
+          "has": "fn main() {"
+        }
+      ]
+    },
+    {
+      "name": "HTTP server runner (tower-serve)",
+      "type": "servizio o API",
+      "inside": "axum",
+      "members": [
+        "tower-serve"
+      ],
+      "what": "Standalone workspace crate serving Tower services over HTTP/1 and HTTP/2 via hyper-util and Tokio listeners with graceful shutdown and connection limits.",
+      "proof": [
+        {
+          "at": "tower-serve/Cargo.toml:2",
+          "has": "name = \"tower-serve\""
+        },
+        {
+          "at": "tower-serve/src/serve.rs:107",
+          "has": "pub fn serve<L, M, S, B>(listener: L, make_service: M) -> Serve<L, M, S, B, TokioExecutor>"
+        }
+      ]
+    },
+    {
+      "name": "Listener abstraction and connection limiter",
+      "type": "altro",
+      "inside": "HTTP server runner (tower-serve)",
+      "members": [
+        "tower-serve/src/listener.rs"
+      ],
+      "what": "Listener and ListenerExt traits for TCP/Unix listeners, IO tapping (TapIo), and semaphore-based concurrent connection limiting (ConnLimiter).",
+      "proof": [
+        {
+          "at": "tower-serve/src/listener.rs:16",
+          "has": "pub trait Listener: Send + 'static {"
+        },
+        {
+          "at": "tower-serve/src/listener.rs:135",
+          "has": "pub struct ConnLimiter<T> {"
+        }
+      ]
+    },
+    {
+      "name": "Hyper connection server and graceful shutdown",
+      "type": "servizio o API",
+      "inside": "HTTP server runner (tower-serve)",
+      "members": [
+        "tower-serve/src/serve.rs"
+      ],
+      "what": "Accept loop, TowerToHyperService bridge wrapping Incoming bodies in axum_core::Body, HTTP/1 and HTTP/2 upgrade handling, connection age limits, and graceful shutdown.",
+      "proof": [
+        {
+          "at": "tower-serve/src/serve.rs:379",
+          "has": "pub struct Serve<L, M, S, B, E = TokioExecutor> {"
+        },
+        {
+          "at": "tower-serve/src/serve.rs:593",
+          "has": "pub struct WithGracefulShutdown<L, M, S, F, B, E = TokioExecutor> {"
+        }
+      ]
+    },
+    {
+      "name": "Procedural macros (axum-macros)",
+      "type": "altro",
+      "inside": "axum",
+      "members": [
+        "axum-macros"
+      ],
+      "what": "Proc-macro workspace crate providing compile-time diagnostics and derives for axum handlers, middleware, extractors, state refs, and typed paths.",
+      "proof": [
+        {
+          "at": "axum-macros/Cargo.toml:9",
+          "has": "name = \"axum-macros\""
+        },
+        {
+          "at": "axum-macros/Cargo.toml:18",
+          "has": "proc-macro = true"
+        }
+      ]
+    },
+    {
+      "name": "Diagnostic and derive macro expanders",
+      "type": "altro",
+      "inside": "Procedural macros (axum-macros)",
+      "members": [
+        "axum-macros/src"
+      ],
+      "what": "Proc-macro implementations for #[debug_handler], #[debug_middleware], #[derive(FromRequest)], #[derive(FromRequestParts)], #[derive(FromRef)], and #[derive(TypedPath)].",
+      "proof": [
+        {
+          "at": "axum-macros/src/lib.rs:576",
+          "has": "pub fn debug_handler(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+        },
+        {
+          "at": "axum-macros/src/lib.rs:664",
+          "has": "pub fn derive_typed_path(input: TokenStream) -> TokenStream {"
+        }
+      ]
+    },
+    {
+      "name": "Macro UI test suite",
+      "type": "altro",
+      "inside": "Procedural macros (axum-macros)",
+      "members": [
+        "axum-macros/tests",
+        "axum-macros/rust-toolchain"
+      ],
+      "what": "Nightly trybuild compile-pass and compile-fail diagnostic snapshot suite pinned via axum-macros/rust-toolchain.",
+      "proof": [
+        {
+          "at": "axum-macros/src/lib.rs:800",
+          "has": "let t = trybuild::TestCases::new();"
+        },
+        {
+          "at": "axum-macros/rust-toolchain:1",
+          "has": "nightly-2026-05-04"
+        }
+      ]
+    },
+    {
+      "name": "Extra utilities (axum-extra)",
+      "type": "altro",
+      "inside": "axum",
+      "members": [
+        "axum-extra"
+      ],
+      "what": "Companion crate offering feature-gated cookies, typed headers, typed routing, protobuf, JSON lines, file range streaming, caching, and handler combinators.",
+      "proof": [
+        {
+          "at": "axum-extra/Cargo.toml:9",
+          "has": "name = \"axum-extra\""
+        },
+        {
+          "at": "axum-extra/src/lib.rs:45",
+          "has": "pub mod body;"
+        }
+      ]
+    },
+    {
+      "name": "Typed routing and resource helpers",
+      "type": "altro",
+      "inside": "Extra utilities (axum-extra)",
+      "members": [
+        "axum-extra/src/routing",
+        "axum-extra/src/handler",
+        "axum-extra/src/middleware.rs",
+        "axum-extra/src/either.rs"
+      ],
+      "what": "TypedPath and RouterExt typed route registration, REST Resource builder, Handler Or fallback combinator, option_layer, and Either extractor/responder.",
+      "proof": [
+        {
+          "at": "axum-extra/src/routing/mod.rs:119",
+          "has": "pub trait RouterExt<S>: sealed::Sealed {"
+        },
+        {
+          "at": "axum-extra/src/routing/resource.rs:36",
+          "has": "pub struct Resource<S = ()> {"
+        }
+      ]
+    },
+    {
+      "name": "Cookies, typed headers, and extra extractors",
+      "type": "altro",
+      "inside": "Extra utilities (axum-extra)",
+      "members": [
+        "axum-extra/src/extract",
+        "axum-extra/src/typed_header.rs",
+        "axum-extra/src/protobuf.rs",
+        "axum-extra/src/json_lines.rs",
+        "axum-extra/src/body"
+      ],
+      "what": "CookieJar, SignedCookieJar, PrivateCookieJar, TypedHeader, Protobuf, JsonLines, Cached, WithRejection, AsyncReadBody, and streaming Multipart extractors.",
+      "proof": [
+        {
+          "at": "axum-extra/src/extract/cookie/mod.rs:100",
+          "has": "pub struct CookieJar {"
+        },
+        {
+          "at": "axum-extra/src/typed_header.rs:55",
+          "has": "pub struct TypedHeader<T>(pub T);"
+        }
+      ]
+    },
+    {
+      "name": "File streaming and extra responders",
+      "type": "altro",
+      "inside": "Extra utilities (axum-extra)",
+      "members": [
+        "axum-extra/src/response",
+        "axum-extra/test_files"
+      ],
+      "what": "FileStream range-capable file responder, Attachment, ContentDisposition, ErasedJson, ErrorResponse, and Multipart response helpers.",
+      "proof": [
+        {
+          "at": "axum-extra/src/response/file_stream.rs:59",
+          "has": "pub struct FileStream<S> {"
+        },
+        {
+          "at": "axum-extra/src/response/file_stream.rs:226",
+          "has": "let file = File::open(path).await?;"
+        }
+      ]
+    },
+    {
+      "name": "Example applications",
+      "type": "altro",
+      "inside": "axum",
+      "members": [
+        "examples"
+      ],
+      "what": "Standalone nested Cargo workspace of 55 runnable example binaries demonstrating routing, extractors, middleware, TLS, WebSockets, SSE, databases, OAuth, JWT, and WebAssembly.",
+      "proof": [
+        {
+          "at": "examples/Cargo.toml:2",
+          "has": "members = [\"*\"]"
+        },
+        {
+          "at": "examples/simple-router-wasm/src/main.rs:41",
+          "has": "async fn app(request: Request<String>) -> Response {"
+        }
+      ]
+    },
+    {
+      "name": "Application developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "axum/src/lib.rs:586",
+        "axum/benches/benches.rs:15"
+      ],
+      "what": "Rust developer building HTTP services with axum crates, invoking proc macros, and running tests or benchmarks.",
+      "proof": [
+        {
+          "at": "axum/src/lib.rs:586",
+          "has": "pub use self::routing::Router;"
+        }
+      ]
+    },
+    {
+      "name": "HTTP client",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "tower-serve/src/serve.rs:530",
+        "axum/src/extract/ws.rs:491"
+      ],
+      "what": "Remote HTTP/1.1, HTTP/2, or WebSocket client connecting to an axum server served through tower-serve.",
+      "proof": [
+        {
+          "at": "tower-serve/src/serve.rs:530",
+          "has": "let (io, remote_addr) = listener.accept().await;"
+        }
+      ]
+    },
+    {
+      "name": "Host filesystem",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "axum-extra/src/response/file_stream.rs:226"
+      ],
+      "what": "Local disk filesystem opened by axum_extra::response::FileStream (try_range_response / from_path) to stream files in HTTP responses.",
+      "proof": [
+        {
+          "at": "axum-extra/src/response/file_stream.rs:226",
+          "has": "let file = File::open(path).await?;"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration and automated release runner",
+      "mode": "GitHub-hosted workflow execution on push and pull request",
+      "evidence": [
+        ".github/workflows/CI.yml:1",
+        ".github/workflows/release-plz.yml:1"
+      ],
+      "what": "CI/CD platform running clippy, rustfmt, rustdoc, cargo-hack, cargo-deny, cross-target checks, test matrices, and release-plz.",
+      "proof": [
+        {
+          "at": ".github/workflows/CI.yml:1",
+          "has": "name: CI"
+        },
+        {
+          "at": ".github/workflows/release-plz.yml:1",
+          "has": "name: Release-plz"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository and release pull request host",
+      "mode": "repository events and GitHub API via release-plz",
+      "evidence": [
+        ".github/workflows/CI.yml:7",
+        ".github/workflows/release-plz.yml:55"
+      ],
+      "what": "Source hosting platform triggering CI/release workflows and hosting release pull requests created by release-plz.",
+      "proof": [
+        {
+          "at": ".github/workflows/release-plz.yml:55",
+          "has": "command: release-pr"
+        }
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "family": "provider",
+      "role": "Rust crate package registry",
+      "mode": "automated crate publishing via release-plz",
+      "evidence": [
+        ".github/workflows/release-plz.yml:34"
+      ],
+      "what": "Public Rust crate registry where release-plz publishes axum, axum-core, axum-extra, axum-macros, and tower-serve.",
+      "proof": [
+        {
+          "at": ".github/workflows/release-plz.yml:34",
+          "has": "command: release"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "HTTP request routing and handler execution",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "HTTP client",
+        "Listener abstraction and connection limiter",
+        "Hyper connection server and graceful shutdown",
+        "HTTP body and error types",
+        "Router and method dispatch",
+        "Handlers and middleware",
+        "Extraction traits and body limits",
+        "Response conversion traits"
+      ],
+      "entries": [
+        {
+          "node": "HTTP client",
+          "kind": "messaggio",
+          "what": "opens a TCP/Unix connection and sends an HTTP/1.1 or HTTP/2 request"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP client",
+          "what": "receives the serialized HTTP response returned by the matched handler"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "HTTP client",
+          "to": "Listener abstraction and connection limiter",
+          "data": "incoming network connection",
+          "kind": "attiva",
+          "cite": "tower-serve/src/serve.rs:530",
+          "has": "let (io, remote_addr) = listener.accept().await;"
+        },
+        {
+          "from": "Listener abstraction and connection limiter",
+          "to": "Hyper connection server and graceful shutdown",
+          "data": "accepted IO stream and remote address",
+          "kind": "trasferisce",
+          "cite": "tower-serve/src/serve.rs:531",
+          "has": "handle_connection("
+        },
+        {
+          "from": "Hyper connection server and graceful shutdown",
+          "to": "HTTP body and error types",
+          "data": "hyper Incoming stream wrapped into axum_core::body::Body",
+          "kind": "chiama",
+          "cite": "tower-serve/src/serve.rs:809",
+          "has": ".map_request(|req: Request<Incoming>| req.map(Body::new));"
+        },
+        {
+          "from": "Hyper connection server and graceful shutdown",
+          "to": "Router and method dispatch",
+          "data": "HTTP request forwarded via TowerToHyperService",
+          "kind": "chiama",
+          "cite": "tower-serve/src/serve.rs:827",
+          "has": "let mut conn = pin!(builder.serve_connection_with_upgrades(io, hyper_service));"
+        },
+        {
+          "from": "Router and method dispatch",
+          "to": "Handlers and middleware",
+          "data": "matched route request and router state",
+          "kind": "chiama",
+          "cite": "axum/src/routing/path_router.rs:366",
+          "has": "Ok(method_router.call_with_state(req, state))"
+        },
+        {
+          "from": "Handlers and middleware",
+          "to": "Extraction traits and body limits",
+          "data": "request parts, body, and state for typed extraction",
+          "kind": "chiama",
+          "cite": "axum/src/handler/mod.rs:242",
+          "has": "let $ty = match $ty::from_request_parts(&mut parts, &state).await {"
+        },
+        {
+          "from": "Handlers and middleware",
+          "to": "Response conversion traits",
+          "data": "handler return value or extraction rejection",
+          "kind": "chiama",
+          "cite": "axum/src/handler/mod.rs:255",
+          "has": "self($($ty,)* $last,).await.into_response()"
+        },
+        {
+          "from": "Hyper connection server and graceful shutdown",
+          "to": "HTTP client",
+          "data": "serialized HTTP response",
+          "kind": "trasferisce",
+          "cite": "tower-serve/src/serve.rs:827",
+          "has": "builder.serve_connection_with_upgrades(io, hyper_service)"
+        }
+      ]
+    },
+    {
+      "name": "Middleware wrapping and extractor execution",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Application developer",
+        "Router and method dispatch",
+        "Handlers and middleware",
+        "Extraction traits and body limits",
+        "Response conversion traits"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "attaches an async function or extractor middleware layer to a Router"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Response conversion traits",
+          "what": "produces the final or short-circuited HTTP response"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Router and method dispatch",
+          "data": "from_fn_with_state layer registration on Router",
+          "kind": "chiama",
+          "cite": "axum/src/middleware/from_fn.rs:164",
+          "has": "pub fn from_fn_with_state<F, S, T>(state: S, f: F) -> FromFnLayer<F, S, T> {"
+        },
+        {
+          "from": "Router and method dispatch",
+          "to": "Handlers and middleware",
+          "data": "incoming Request passed into FromFn Tower service",
+          "kind": "chiama",
+          "cite": "axum/src/middleware/from_fn.rs:283",
+          "has": "fn call(&mut self, req: Request) -> Self::Future {"
+        },
+        {
+          "from": "Handlers and middleware",
+          "to": "Extraction traits and body limits",
+          "data": "request parts and middleware state",
+          "kind": "chiama",
+          "cite": "axum/src/middleware/from_fn.rs:293",
+          "has": "let $ty = match $ty::from_request_parts(&mut parts, &state).await {"
+        },
+        {
+          "from": "Handlers and middleware",
+          "to": "Response conversion traits",
+          "data": "middleware output or extraction rejection",
+          "kind": "chiama",
+          "cite": "axum/src/middleware/from_fn.rs:295",
+          "has": "Err(rejection) => return rejection.into_response(),"
+        }
+      ]
+    },
+    {
+      "name": "WebSocket connection upgrade",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "HTTP client",
+        "Built-in extractors and responders",
+        "Extraction traits and body limits"
+      ],
+      "entries": [
+        {
+          "node": "HTTP client",
+          "kind": "messaggio",
+          "what": "sends an HTTP Upgrade: websocket handshake request"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP client",
+          "what": "upgrades to a bidirectional WebSocket stream"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "HTTP client",
+          "to": "Built-in extractors and responders",
+          "data": "HTTP WebSocket upgrade handshake headers",
+          "kind": "chiama",
+          "cite": "axum/src/extract/ws.rs:491",
+          "has": "impl<S> FromRequestParts<S> for WebSocketUpgrade<DefaultOnFailedUpgrade>"
+        },
+        {
+          "from": "Built-in extractors and responders",
+          "to": "Extraction traits and body limits",
+          "data": "header validation via FromRequestParts",
+          "kind": "usa",
+          "cite": "axum/src/extract/ws.rs:491",
+          "has": "impl<S> FromRequestParts<S> for WebSocketUpgrade<DefaultOnFailedUpgrade>"
+        },
+        {
+          "from": "Built-in extractors and responders",
+          "to": "HTTP client",
+          "data": "101 Switching Protocols response and upgraded WebSocketStream",
+          "kind": "trasferisce",
+          "cite": "axum/src/extract/ws.rs:418",
+          "has": "WebSocketStream::from_raw_socket(upgraded, protocol::Role::Server, Some(config))"
+        }
+      ]
+    },
+    {
+      "name": "Typed route registration and cookie extraction",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application developer",
+        "Diagnostic and derive macro expanders",
+        "Typed routing and resource helpers",
+        "Router and method dispatch",
+        "Cookies, typed headers, and extra extractors",
+        "Response conversion traits"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "derives TypedPath and registers a typed handler using CookieJar"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Response conversion traits",
+          "what": "appends Set-Cookie response headers alongside the handler response"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Diagnostic and derive macro expanders",
+          "data": "struct annotated with #[derive(TypedPath)]",
+          "kind": "chiama",
+          "cite": "axum-macros/src/lib.rs:664",
+          "has": "pub fn derive_typed_path(input: TokenStream) -> TokenStream {"
+        },
+        {
+          "from": "Diagnostic and derive macro expanders",
+          "to": "Typed routing and resource helpers",
+          "data": "generated TypedPath implementation",
+          "kind": "chiama",
+          "cite": "axum-extra/src/routing/mod.rs:295",
+          "has": "fn typed_get<H, T, P>(self, handler: H) -> Self"
+        },
+        {
+          "from": "Typed routing and resource helpers",
+          "to": "Router and method dispatch",
+          "data": "compile-time P::PATH registered on axum::Router",
+          "kind": "chiama",
+          "cite": "axum-extra/src/routing/mod.rs:301",
+          "has": "self.route(P::PATH, axum::routing::get(handler))"
+        },
+        {
+          "from": "Router and method dispatch",
+          "to": "Cookies, typed headers, and extra extractors",
+          "data": "Cookie header extracted into CookieJar",
+          "kind": "chiama",
+          "cite": "axum-extra/src/extract/cookie/mod.rs:104",
+          "has": "impl<S> FromRequestParts<S> for CookieJar"
+        },
+        {
+          "from": "Cookies, typed headers, and extra extractors",
+          "to": "Response conversion traits",
+          "data": "Set-Cookie response header updates",
+          "kind": "chiama",
+          "cite": "axum-extra/src/extract/cookie/mod.rs:216",
+          "has": "impl IntoResponseParts for CookieJar {"
+        }
+      ]
+    },
+    {
+      "name": "File range streaming response",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Host filesystem",
+        "File streaming and extra responders",
+        "Response conversion traits"
+      ],
+      "entries": [
+        {
+          "node": "Host filesystem",
+          "kind": "cambio di un dato",
+          "what": "file bytes read from disk by FileStream::try_range_response"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Response conversion traits",
+          "what": "streams the opened file as an HTTP response body"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Host filesystem",
+          "to": "File streaming and extra responders",
+          "data": "file handle and byte chunks opened from disk",
+          "kind": "legge",
+          "cite": "axum-extra/src/response/file_stream.rs:226",
+          "has": "let file = File::open(path).await?;"
+        },
+        {
+          "from": "File streaming and extra responders",
+          "to": "Response conversion traits",
+          "data": "FileStream converted via IntoResponse",
+          "kind": "chiama",
+          "cite": "axum-extra/src/response/file_stream.rs:398",
+          "has": "impl<S> IntoResponse for FileStream<S>"
+        }
+      ]
+    },
+    {
+      "name": "Compile-time handler diagnostics and UI testing",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "tecnico"
+      ],
+      "nodes": [
+        "Application developer",
+        "Diagnostic and derive macro expanders",
+        "Macro UI test suite"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "annotates handlers with #[debug_handler] or runs nightly trybuild tests"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Diagnostic and derive macro expanders",
+          "what": "emits actionable compile-time diagnostics verified against .stderr snapshots"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Diagnostic and derive macro expanders",
+          "data": "handler item passed to #[debug_handler]",
+          "kind": "chiama",
+          "cite": "axum-macros/src/lib.rs:576",
+          "has": "pub fn debug_handler(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+        },
+        {
+          "from": "Application developer",
+          "to": "Macro UI test suite",
+          "data": "cargo test invocation in axum-macros",
+          "kind": "attiva",
+          "cite": ".github/workflows/CI.yml:121",
+          "has": "run: cargo test"
+        },
+        {
+          "from": "Macro UI test suite",
+          "to": "Diagnostic and derive macro expanders",
+          "data": "pass/fail UI test compilation via trybuild",
+          "kind": "chiama",
+          "cite": "axum-macros/src/lib.rs:800",
+          "has": "let t = trybuild::TestCases::new();"
+        }
+      ]
+    },
+    {
+      "name": "HTTP server benchmark execution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Application developer",
+        "Serve re-export and benchmark harness",
+        "Hyper connection server and graceful shutdown",
+        "Router and method dispatch"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "runs the axum rewrk HTTP benchmark binary"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Hyper connection server and graceful shutdown",
+          "what": "serves benchmark routers over localhost for rewrk load testing"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Serve re-export and benchmark harness",
+          "data": "cargo bench execution",
+          "kind": "attiva",
+          "cite": "axum/benches/benches.rs:15",
+          "has": "fn main() {"
+        },
+        {
+          "from": "Serve re-export and benchmark harness",
+          "to": "Router and method dispatch",
+          "data": "benchmark Router construction",
+          "kind": "chiama",
+          "cite": "axum/benches/benches.rs:22",
+          "has": "benchmark(\"minimal\").run(Router::new);"
+        },
+        {
+          "from": "Serve re-export and benchmark harness",
+          "to": "Hyper connection server and graceful shutdown",
+          "data": "local HTTP server started via axum::serve",
+          "kind": "chiama",
+          "cite": "axum/benches/benches.rs:168",
+          "has": "rt.block_on(axum::serve(listener, app).into_future());"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration validation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "HTTP framework (axum)",
+        "Macro UI test suite",
+        "Example applications"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "push to main/v0.* or pull request event"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP framework (axum)",
+          "what": "verified across clippy, rustfmt, rustdoc, cargo-hack, cargo-deny, external-types, MSRV, and cross targets"
+        },
+        {
+          "node": "Macro UI test suite",
+          "what": "verified on pinned nightly Rust toolchain"
+        },
+        {
+          "node": "Example applications",
+          "what": "verified with clippy, rustfmt, cargo test, and wasm32-unknown-unknown check"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "push and pull_request workflow trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/CI.yml:7",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "HTTP framework (axum)",
+          "data": "clippy, rustfmt, cargo-hack, cargo-deny, and workspace cargo test runs",
+          "kind": "chiama",
+          "cite": ".github/workflows/CI.yml:102",
+          "has": "run: cargo test --locked --workspace --all-features --all-targets --manifest-path ${{ matrix.workspace }}/Cargo.toml"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Macro UI test suite",
+          "data": "nightly trybuild test run in axum-macros",
+          "kind": "chiama",
+          "cite": ".github/workflows/CI.yml:121",
+          "has": "run: cargo test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Example applications",
+          "data": "examples workspace test matrix and wasm32-unknown-unknown cargo check",
+          "kind": "chiama",
+          "cite": ".github/workflows/CI.yml:198",
+          "has": "--manifest-path ./examples/simple-router-wasm/Cargo.toml"
+        }
+      ]
+    },
+    {
+      "name": "Automated crate release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "crates.io"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "push to main or v0.8.x on tokio-rs/axum"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "opens or updates release pull request via release-plz"
+        },
+        {
+          "node": "crates.io",
+          "what": "publishes updated workspace crates"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "push trigger on main or v0.8.x",
+          "kind": "attiva",
+          "cite": ".github/workflows/release-plz.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "release pull request via release-plz release-pr",
+          "kind": "chiama",
+          "cite": ".github/workflows/release-plz.yml:55",
+          "has": "command: release-pr"
+        },
+        {
+          "from": "Github Actions",
+          "to": "crates.io",
+          "data": "crate package publication via release-plz release",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/release-plz.yml:34",
+          "has": "command: release"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "axum",
+      "manifest": "axum/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "axum-core",
+      "manifest": "axum-core/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "axum-extra",
+      "manifest": "axum-extra/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "axum-macros",
+      "manifest": "axum-macros/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "tower-serve",
+      "manifest": "tower-serve/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/anyhow-error-response",
+      "manifest": "examples/anyhow-error-response/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/auto-reload",
+      "manifest": "examples/auto-reload/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/chat",
+      "manifest": "examples/chat/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/compression",
+      "manifest": "examples/compression/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/consume-body-in-extractor-or-middleware",
+      "manifest": "examples/consume-body-in-extractor-or-middleware/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/cors",
+      "manifest": "examples/cors/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/customize-extractor-error",
+      "manifest": "examples/customize-extractor-error/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/customize-path-rejection",
+      "manifest": "examples/customize-path-rejection/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/dependency-injection",
+      "manifest": "examples/dependency-injection/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/diesel-async-postgres",
+      "manifest": "examples/diesel-async-postgres/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/diesel-postgres",
+      "manifest": "examples/diesel-postgres/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/error-handling",
+      "manifest": "examples/error-handling/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/form",
+      "manifest": "examples/form/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/global-404-handler",
+      "manifest": "examples/global-404-handler/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/graceful-shutdown",
+      "manifest": "examples/graceful-shutdown/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/handle-head-request",
+      "manifest": "examples/handle-head-request/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/hello-world",
+      "manifest": "examples/hello-world/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/http-proxy",
+      "manifest": "examples/http-proxy/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/jwt",
+      "manifest": "examples/jwt/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/key-value-store",
+      "manifest": "examples/key-value-store/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/low-level-native-tls",
+      "manifest": "examples/low-level-native-tls/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/low-level-openssl",
+      "manifest": "examples/low-level-openssl/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/low-level-rustls",
+      "manifest": "examples/low-level-rustls/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/mongodb",
+      "manifest": "examples/mongodb/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/multipart-form",
+      "manifest": "examples/multipart-form/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/oauth",
+      "manifest": "examples/oauth/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/parse-body-based-on-content-type",
+      "manifest": "examples/parse-body-based-on-content-type/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/print-request-response",
+      "manifest": "examples/print-request-response/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/prometheus-metrics",
+      "manifest": "examples/prometheus-metrics/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/readme",
+      "manifest": "examples/readme/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/request-id",
+      "manifest": "examples/request-id/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/reqwest-response",
+      "manifest": "examples/reqwest-response/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/reverse-proxy",
+      "manifest": "examples/reverse-proxy/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/routes-and-handlers-close-together",
+      "manifest": "examples/routes-and-handlers-close-together/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/serve-with-hyper",
+      "manifest": "examples/serve-with-hyper/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/simple-router-wasm",
+      "manifest": "examples/simple-router-wasm/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/sqlx-postgres",
+      "manifest": "examples/sqlx-postgres/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/sse",
+      "manifest": "examples/sse/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/static-file-server",
+      "manifest": "examples/static-file-server/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/stream-to-file",
+      "manifest": "examples/stream-to-file/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/templates-minijinja",
+      "manifest": "examples/templates-minijinja/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/templates",
+      "manifest": "examples/templates/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/testing-websockets",
+      "manifest": "examples/testing-websockets/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/testing",
+      "manifest": "examples/testing/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/tls-graceful-shutdown",
+      "manifest": "examples/tls-graceful-shutdown/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/tls-rustls",
+      "manifest": "examples/tls-rustls/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/todos",
+      "manifest": "examples/todos/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/tokio-postgres",
+      "manifest": "examples/tokio-postgres/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/tokio-redis",
+      "manifest": "examples/tokio-redis/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/tracing-aka-logging",
+      "manifest": "examples/tracing-aka-logging/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/unix-domain-socket",
+      "manifest": "examples/unix-domain-socket/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/validator",
+      "manifest": "examples/validator/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/versioning",
+      "manifest": "examples/versioning/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/websockets-http2",
+      "manifest": "examples/websockets-http2/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "examples/websockets",
+      "manifest": "examples/websockets/Cargo.toml",
+      "kind": "cargo-crate"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level repository metadata, tooling, and documentation files (.github/, .clippy.toml, .gitignore, Cargo.toml, Cargo.lock, CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, deny.toml, release-plz.toml, contrib/ide/vscode/settings.json)",
+      "why": "Repository-level configuration, workspace manifest/lockfile, CI definitions, IDE snippet, and documentation sit under the root axum node rather than an application runtime subsystem."
+    },
+    {
+      "what": "Individual routes, HTML/JS assets, SQL migrations, and optional Postgres/Redis/MongoDB/OAuth demo integrations inside the 55 standalone crates under examples/",
+      "why": "examples/ is a separate demonstration workspace showing consumer usage of axum rather than production endpoints or required external services of the axum library itself; all 55 example crates are grouped under the Example applications node."
+    }
+  ]
+}
