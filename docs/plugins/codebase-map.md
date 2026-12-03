@@ -205,10 +205,13 @@ Spec: `docs/specs/architettura.md` e `docs/plans/refactoring.md`; la sezione 8 d
 
 Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguaggi.md`. Cosa Daodan supporta, per tipo, con le misure: `docs/plugins/codebase-map-supporto.md`, generato.
 
+<!-- Ancora per i link pubblicati prima della rinomina. -->
+<a name="lo-step-stack"></a>
+
 ### Lo step `recognize_stack`
 
 Riconosce framework, librerie, strumenti e servizi.
-Il fork `acaprino/stack-analyser-daodan` legge l'inventario della scansione.
+`stack_recognition` ricava il perimetro dall'inventario. Il fork `acaprino/stack-analyser-daodan` riceve la radice del progetto e le esclusioni, poi legge i file nel perimetro.
 Il modulo `stack_analyser.py` fissa il rilascio in `VERSION` e `URL` e verifica il download con `SHA256`.
 Il registro (`data/service-registry.json`) è solo anagrafica: nome, tipo, categoria, sito, marchio, host. Non ha segni.
 Disegno e motivi: la spec dello stack dal fork, nella storia di git (commit `614c940`).
