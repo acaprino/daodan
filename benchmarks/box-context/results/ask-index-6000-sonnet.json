@@ -120,6 +120,143 @@
    "gaps": {
     "box_commands_dropped": 3
    }
+  },
+  {
+   "case": "linkding",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 66,
+   "found": 39,
+   "strict": 37,
+   "placed": 48,
+   "answered": 65,
+   "right": 28,
+   "proposed": 2,
+   "calls": 17,
+   "instruction": 78531,
+   "context": 71314,
+   "received": 88528,
+   "seconds": 214,
+   "gaps": {
+    "box_commands_dropped": 3
+   }
+  },
+  {
+   "case": "mealie",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 65,
+   "found": 13,
+   "strict": 12,
+   "placed": 0,
+   "answered": 33,
+   "right": 9,
+   "proposed": 2,
+   "calls": 13,
+   "instruction": 44963,
+   "context": 58546,
+   "received": 43265,
+   "seconds": 141,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "otel-demo",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 140,
+   "found": 58,
+   "strict": 53,
+   "placed": 58,
+   "answered": 135,
+   "right": 42,
+   "proposed": 0,
+   "calls": 59,
+   "instruction": 215769,
+   "context": 186933,
+   "received": 169992,
+   "seconds": 198,
+   "gaps": {
+    "box_commands_dropped": 26
+   }
+  },
+  {
+   "case": "python-semver",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 13,
+   "strict": 13,
+   "placed": 14,
+   "answered": 26,
+   "right": 13,
+   "proposed": 0,
+   "calls": 8,
+   "instruction": 36700,
+   "context": 32773,
+   "received": 21470,
+   "seconds": 90,
+   "gaps": {}
+  },
+  {
+   "case": "simplenote-electron",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 40,
+   "found": 22,
+   "strict": 21,
+   "placed": 26,
+   "answered": 40,
+   "right": 17,
+   "proposed": 2,
+   "calls": 10,
+   "instruction": 42614,
+   "context": 44231,
+   "received": 54583,
+   "seconds": 179,
+   "gaps": {}
+  },
+  {
+   "case": "tududi",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 49,
+   "found": 22,
+   "strict": 22,
+   "placed": 4,
+   "answered": 27,
+   "right": 20,
+   "proposed": 0,
+   "calls": 9,
+   "instruction": 37483,
+   "context": 49004,
+   "received": 40099,
+   "seconds": 143,
+   "gaps": {
+    "box_commands_dropped": 2,
+    "box_environment_dropped": 1
+   }
+  },
+  {
+   "case": "zls",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 14,
+   "found": 7,
+   "strict": 7,
+   "placed": 5,
+   "answered": 11,
+   "right": 7,
+   "proposed": 0,
+   "calls": 5,
+   "instruction": 21307,
+   "context": 17328,
+   "received": 13608,
+   "seconds": 44,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
   }
  ]
 }

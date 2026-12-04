@@ -153,6 +153,98 @@
    "gaps": {
     "box_environment_dropped": 16
    }
+  },
+  {
+   "case": "otel-demo",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 140,
+   "found": 53,
+   "strict": 48,
+   "placed": 53,
+   "answered": 99,
+   "right": 38,
+   "proposed": 4,
+   "calls": 39,
+   "instruction": 117497,
+   "context": 216317,
+   "received": 119499,
+   "seconds": 127,
+   "gaps": {
+    "box_commands_dropped": 15
+   }
+  },
+  {
+   "case": "python-semver",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 7,
+   "strict": 7,
+   "placed": 9,
+   "answered": 12,
+   "right": 7,
+   "proposed": 0,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 56565,
+   "received": 8284,
+   "seconds": 43,
+   "gaps": {}
+  },
+  {
+   "case": "simplenote-electron",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 40,
+   "found": 14,
+   "strict": 13,
+   "placed": 20,
+   "answered": 22,
+   "right": 10,
+   "proposed": 0,
+   "calls": 4,
+   "instruction": 11828,
+   "context": 61983,
+   "received": 18160,
+   "seconds": 57,
+   "gaps": {}
+  },
+  {
+   "case": "tududi",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 49,
+   "found": 29,
+   "strict": 29,
+   "placed": 39,
+   "answered": 42,
+   "right": 28,
+   "proposed": 2,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 79851,
+   "received": 42445,
+   "seconds": 134,
+   "gaps": {}
+  },
+  {
+   "case": "zls",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 14,
+   "found": 8,
+   "strict": 8,
+   "placed": 5,
+   "answered": 9,
+   "right": 8,
+   "proposed": 2,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 17073,
+   "received": 9823,
+   "seconds": 35,
+   "gaps": {}
   }
  ]
 }

@@ -195,6 +195,62 @@
    "received": 15724,
    "seconds": 56,
    "gaps": {}
+  },
+  {
+   "case": "simplenote-electron",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 40,
+   "found": 16,
+   "strict": 15,
+   "placed": 23,
+   "answered": 29,
+   "right": 12,
+   "proposed": 0,
+   "calls": 5,
+   "instruction": 16959,
+   "context": 36089,
+   "received": 29121,
+   "seconds": 79,
+   "gaps": {}
+  },
+  {
+   "case": "tududi",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 49,
+   "found": 22,
+   "strict": 22,
+   "placed": 37,
+   "answered": 26,
+   "right": 20,
+   "proposed": 1,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 38732,
+   "received": 28800,
+   "seconds": 102,
+   "gaps": {
+    "box_commands_dropped": 3
+   }
+  },
+  {
+   "case": "zls",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 14,
+   "found": 7,
+   "strict": 7,
+   "placed": 5,
+   "answered": 10,
+   "right": 7,
+   "proposed": 1,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 17073,
+   "received": 9658,
+   "seconds": 35,
+   "gaps": {}
   }
  ]
 }
