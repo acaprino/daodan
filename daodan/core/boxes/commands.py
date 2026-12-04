@@ -15,7 +15,7 @@ not list them.
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters: a `pick`
 call on the unit's header (`header`: its line of the graph, its edges, entries and declared facts) and the index of
 its files, in which the model chooses what to read; then `read` calls on the files chosen, each line after its
-number, as many files a call as it holds (a longer file in pieces), at most `PIECE` characters of files a unit. The
+number, as many files a call as it holds (a longer file in pieces), at most `READ` characters of files a unit. The
 last call of a unit says so (`LAST`) with what the earlier ones found (`FOUND`): only there may the model propose.
 The answers are joined, a command once. Measured in `benchmarks/box-context`.
 

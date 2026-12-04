@@ -137,7 +137,7 @@ un motore che decodifica non legge) e di contesto.
 | `GROUP` | 60 file per gruppo: una riga per file, 100 caratteri per riga |
 | `NEAR` | 3 file di confine, i più alti per rango (`sem_rank`), per ogni gruppo vicino |
 | `folders` | le cartelle più profonde che stanno in un gruppo |
-| `communities` | i cicli come un nodo solo (`networkx.condensation`), poi le comunità di Louvain (`louvain_communities`, seme 0), ridivise finché stanno in un gruppo |
+| `communities` | i cicli come un nodo solo (`graph_algorithms.strongly_connected_components`), poi le comunità di Louvain (`networkx`, `louvain_communities`, seme 0), ridivise finché stanno in un gruppo |
 
 **Regola di decisione.** Le comunità entrano al posto delle cartelle se tagliano meno import (`crossing`) su almeno due
 terzi dei casi che ne hanno; altrimenti restano le cartelle, che non chiedono dipendenze. La regola è scritta dopo aver
@@ -147,18 +147,18 @@ visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo 
 
 | Caso | File | Import | Gruppi da 60: tagliati cartelle / comunità; comunità | Gruppi da 240: tagliati cartelle / comunità; comunità | Gruppi da 600: tagliati cartelle / comunità; comunità |
 | --- | --- | --- | --- | --- | --- |
-| `actual` | 2.923 | 6.230 | 70% / 60%; 161 gruppi, fino a 189 righe | 64% / 50%; 74 gruppi, fino a 241 righe | 60% / 26%; 55 gruppi, fino a 600 righe |
+| `actual` | 2.923 | 6.230 | 70% / 59%; 156 gruppi, fino a 181 righe | 64% / 51%; 79 gruppi, fino a 241 righe | 60% / 25%; 60 gruppi, fino a 600 righe |
 | `biff` | 69 | 0 | 0% / 0%; 2 gruppi, fino a 60 righe | 0% / 0%; 1 gruppi, fino a 69 righe | 0% / 0%; 1 gruppi, fino a 69 righe |
-| `czkawka` | 527 | 875 | 59% / 22%; 21 gruppi, fino a 60 righe | 0% / 0%; 9 gruppi, fino a 234 righe | 0% / 0%; 9 gruppi, fino a 234 righe |
+| `czkawka` | 527 | 875 | 59% / 22%; 22 gruppi, fino a 60 righe | 0% / 0%; 9 gruppi, fino a 234 righe | 0% / 0%; 9 gruppi, fino a 234 righe |
 | `fiber-go-template` | 51 | 0 | 0% / 0%; 1 gruppi, fino a 51 righe | 0% / 0%; 1 gruppi, fino a 51 righe | 0% / 0%; 1 gruppi, fino a 51 righe |
-| `healthchecks` | 1.083 | 949 | 82% / 56%; 37 gruppi, fino a 107 righe | 71% / 23%; 14 gruppi, fino a 240 righe | 70% / 0%; 5 gruppi, fino a 600 righe |
+| `healthchecks` | 1.083 | 949 | 82% / 55%; 36 gruppi, fino a 105 righe | 71% / 21%; 12 gruppi, fino a 240 righe | 70% / 0%; 5 gruppi, fino a 600 righe |
 | `javapoet` | 49 | 18 | 0% / 0%; 3 gruppi, fino a 29 righe | 0% / 0%; 3 gruppi, fino a 29 righe | 0% / 0%; 3 gruppi, fino a 29 righe |
-| `linkding` | 393 | 467 | 56% / 25%; 15 gruppi, fino a 71 righe | 53% / 0%; 7 gruppi, fino a 169 righe | 0% / 0%; 7 gruppi, fino a 169 righe |
-| `mealie` | 1.649 | 3.476 | 74% / 53%; 91 gruppi, fino a 124 righe | 59% / 30%; 51 gruppi, fino a 240 righe | 47% / 30%; 50 gruppi, fino a 600 righe |
-| `otel-demo` | 508 | 292 | 48% / 21%; 24 gruppi, fino a 60 righe | 0% / 0%; 14 gruppi, fino a 240 righe | 0% / 0%; 13 gruppi, fino a 341 righe |
+| `linkding` | 393 | 467 | 56% / 27%; 14 gruppi, fino a 75 righe | 53% / 0%; 7 gruppi, fino a 169 righe | 0% / 0%; 7 gruppi, fino a 169 righe |
+| `mealie` | 1.649 | 3.476 | 74% / 54%; 95 gruppi, fino a 126 righe | 59% / 31%; 52 gruppi, fino a 240 righe | 47% / 31%; 51 gruppi, fino a 600 righe |
+| `otel-demo` | 508 | 292 | 48% / 21%; 25 gruppi, fino a 60 righe | 0% / 0%; 14 gruppi, fino a 240 righe | 0% / 0%; 13 gruppi, fino a 341 righe |
 | `python-semver` | 103 | 41 | 71% / 0%; 3 gruppi, fino a 60 righe | 0% / 0%; 2 gruppi, fino a 72 righe | 0% / 0%; 2 gruppi, fino a 72 righe |
-| `simplenote-electron` | 361 | 693 | 68% / 40%; 21 gruppi, fino a 61 righe | 68% / 26%; 14 gruppi, fino a 93 righe | 0% / 0%; 4 gruppi, fino a 299 righe |
-| `tududi` | 1.900 | 4.653 | 78% / 55%; 97 gruppi, fino a 164 righe | 76% / 36%; 30 gruppi, fino a 240 righe | 61% / 36%; 29 gruppi, fino a 465 righe |
+| `simplenote-electron` | 361 | 693 | 68% / 42%; 22 gruppi, fino a 58 righe | 68% / 22%; 15 gruppi, fino a 101 righe | 0% / 0%; 4 gruppi, fino a 299 righe |
+| `tududi` | 1.900 | 4.653 | 78% / 55%; 107 gruppi, fino a 162 righe | 76% / 36%; 32 gruppi, fino a 240 righe | 61% / 36%; 31 gruppi, fino a 465 righe |
 | `zls` | 15 | 0 | 0% / 0%; 1 gruppi, fino a 15 righe | 0% / 0%; 1 gruppi, fino a 15 righe | 0% / 0%; 1 gruppi, fino a 15 righe |
 
 - Dieci casi hanno import. A gruppi da 60 le comunità ne tagliano meno delle cartelle in nove, pari in uno
@@ -166,10 +166,13 @@ visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo 
 - Con gruppi grandi la divisione migliora molto: a 600 file le comunità non tagliano nessun import in sette casi su
   dieci, e il peggiore è `tududi` al 36%. Le cartelle allo stesso taglio restano tra il 47% e il 70% su `actual`,
   `healthchecks`, `mealie` e `tududi`.
-- A gruppi da 60, con tre file per ogni gruppo vicino, una chiamata arriva a 189 righe: i vicini vanno limitati per
-  rango, non mostrati tutti.
+- A gruppi da 60, con tre file per ogni gruppo vicino, una chiamata arriva a 181 righe: i vicini vanno limitati, non
+  mostrati tutti (la misura 4 dice come sceglierli).
 - `biff`, `fiber-go-template` e `zls` non hanno import nello snapshot (Clojure, Go, Zig): il grafo dei file non
   copre tutti i linguaggi, e lì la divisione è solo per percorso.
+- I numeri sono quelli della misura 4: i cicli vengono da `graph_algorithms` e sono numerati in ordine di percorso.
+  Con la numerazione di `networkx` (commit `3ea7b4f`) gli import tagliati cambiavano fino a due punti in otto casi a
+  60, cinque a 240 e tre a 600: il risultato di Louvain con un seme dipende dall'ordine dei nodi.
 
 ## 4. La scatola del nucleo e le varianti (`ask.py`, `measure_context.py`, `split_graph.py`)
 
@@ -202,10 +205,128 @@ Regole di decisione, scritte prima della misura con il modello:
 
 Regola aggiunta dopo la corsa di base e la corsa a 72.000 caratteri di lettura per unità, prima di misurarla:
 
-- **Variante `every`** (`--variant every`): l'istruzione dice che ogni target, script, passo di CI e riga di comando di
+- **Variante `every`** (un'opzione di `ask.py` finché è stata una variante): l'istruzione dice che ogni target, script, passo di CI e riga di comando di
   un documento è un comando a sé. Entra nell'istruzione della scatola se, a 72.000 caratteri di lettura, i comandi
   trovati per riga superano 383 (i 365 di quella corsa più il 5%) e scendono quelli con il file citato ma non la riga.
 
-### Risultati
+### Risultati (4 dicembre 2026, Sonnet, una corsa per riga)
 
-In corso: questa sezione riceve le tabelle quando le corse finiscono.
+Senza modello (`results/evidence.json`): quanti comandi delle etichette stanno in un file dell'indice che ne contiene
+il testo.
+
+| Caso | Comandi con riga | Nell'indice, con il testo | di cui fuori dallo snapshot | In file di codice | File nell'indice | Caratteri dell'indice |
+| --- | --- | --- | --- | --- | --- | --- |
+| `actual` | 151 | 148 | 11 | 3 | 1.009 | 54.532 |
+| `biff` | 36 | 36 | 32 | 0 | 361 | 17.537 |
+| `czkawka` | 54 | 54 | 28 | 0 | 282 | 10.962 |
+| `fiber-go-template` | 24 | 24 | 0 | 0 | 22 | 488 |
+| `healthchecks` | 36 | 36 | 0 | 0 | 112 | 4.271 |
+| `javapoet` | 4 | 4 | 0 | 0 | 11 | 232 |
+| `linkding` | 66 | 66 | 10 | 0 | 75 | 2.369 |
+| `mealie` | 65 | 65 | 7 | 0 | 387 | 18.101 |
+| `otel-demo` | 140 | 140 | 4 | 0 | 354 | 13.687 |
+| `python-semver` | 24 | 23 | 0 | 1 | 77 | 2.498 |
+| `simplenote-electron` | 40 | 40 | 10 | 0 | 58 | 1.577 |
+| `tududi` | 49 | 49 | 0 | 0 | 200 | 7.301 |
+| `zls` | 14 | 14 | 9 | 0 | 114 | 3.544 |
+| **Totale** | 703 | 699 | 111 | 4 | 3.062 | 137.099 |
+
+Con il modello, i totali dei tredici casi (`results/ask-box-*.json`):
+
+| Corsa | Casi | Trovati per riga | A parole | Chiamate | Caratteri mandati | Caratteri ricevuti | Proposte tenute (prima parola tra le toolchain) | Comandi scartati dal controllo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Passo 1: 24.000 | 13 | 311 / 703 | 215 | 142 | 1.427.937 | 477.932 | 18 (14) | 61 |
+| Passo 2: 72.000 | 13 | 365 / 703 | 264 | 177 | 2.302.944 | 691.987 | 25 (16) | 61 |
+| Passo 3: 72.000, ogni target | 13 | 468 / 703 | 372 | 175 | 2.282.552 | 1.143.825 | 19 (15) | 235 |
+| Scatola, 24.000 | 13 | 381 / 703 | 270 | 143 | 1.450.630 | 741.977 | 26 (20) | 161 |
+| Scatola, 72.000 | 13 | 468 / 703 | 352 | 177 | 2.348.920 | 1.060.458 | 26 (16) | 146 |
+| Scatola con le toolchain | 13 | 374 / 703 | 292 | 141 | 1.445.523 | 692.626 | 19 (14) | 156 |
+
+Per caso, i comandi trovati per riga:
+
+| Caso | Comandi con riga | Passo 1: 24.000 | Passo 2: 72.000 | Passo 3: 72.000, ogni target | Scatola, 24.000 | Scatola, 72.000 | Scatola con le toolchain |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `actual` | 151 | 86 | 94 | 105 | 92 | 101 | 96 |
+| `biff` | 36 | 4 | 13 | 5 | 5 | 11 | 6 |
+| `czkawka` | 54 | 15 | 25 | 32 | 18 | 32 | 7 |
+| `fiber-go-template` | 24 | 17 | 18 | 20 | 17 | 20 | 21 |
+| `healthchecks` | 36 | 16 | 23 | 14 | 25 | 27 | 19 |
+| `javapoet` | 4 | 2 | 2 | 2 | 4 | 4 | 4 |
+| `linkding` | 66 | 27 | 37 | 57 | 48 | 63 | 44 |
+| `mealie` | 65 | 12 | 21 | 50 | 26 | 42 | 25 |
+| `otel-demo` | 140 | 65 | 61 | 78 | 59 | 65 | 68 |
+| `python-semver` | 24 | 13 | 11 | 20 | 16 | 16 | 15 |
+| `simplenote-electron` | 40 | 10 | 15 | 35 | 26 | 36 | 20 |
+| `tududi` | 49 | 39 | 34 | 37 | 38 | 38 | 42 |
+| `zls` | 14 | 5 | 11 | 13 | 7 | 13 | 7 |
+
+- **Le prove fuori dallo snapshot chiudono il buco**: 699 comandi su 703 stanno in un file dell'indice (prima 588),
+  111 dei quali in file che lo snapshot non registra (`justfile`, `build.zig`, script senza estensione,
+  `*.Dockerfile`, `.devcontainer/`, `.vscode/`, `.buildkite/`, sorgenti Clojure). Lo snapshot registra solo le
+  estensioni che conosce e non entra nelle cartelle con il punto: l'indice li prende dai file che Git traccia. I 4
+  che restano sono in file di codice.
+- **Passo 1, la scatola com'era alla prima stesura: sotto la regola** (311 contro 324). Il tetto di 24.000 caratteri
+  di file per unità era lo stesso di prima, con più file a contenderselo: 246 comandi avevano il file mai citato. I
+  primi tre casi avevano già mostrato due difetti, corretti prima di questa corsa: il controllo scartava i test senza
+  `runner` (il passo dinamico ripiega già sulla prima parola), e l'istruzione non diceva quale riga cita un comando di
+  convenzione.
+- **Passo 2, 72.000 caratteri di file per unità**: 365 trovati, il file mai citato scende a 160; restano 178 comandi
+  con il file citato ma non la riga. Il modello leggeva un `Makefile` o un `mise.toml` e ne dava una parte dei target.
+- **Passo 3, variante `every`: passa la sua regola** (468 contro 383; i comandi con il file citato ma non la riga
+  scendono da 178 a 101) allo stesso costo in ingresso: la frase è entrata nell'istruzione. La risposta però si allunga (da 692.000 a 1.144.000 caratteri ricevuti).
+- **Il controllo scartava citazioni giuste**: 194 dei 235 comandi scartati al passo 3 citavano il file nel modo della
+  pre-mappa (`package.json#scripts.dev`) o con gli spazi diversi dalla riga. Ora un posto senza riga si controlla
+  sul file intero, a spazi compressi. Restano scartati i comandi con una cartella che è del container e non del
+  progetto (`/app`), e quelli con un'unità che è un servizio di Compose e non un modulo.
+- **La scatola di oggi a 24.000 caratteri soddisfa la regola**: 381 trovati per riga (soglia 324) con 1.450.630
+  caratteri mandati (+10% sui 1.317.075 di riferimento, tetto +25%). Il valore nel codice resta questo (`READ`).
+- **A 72.000 ne trova 468** (+87, +23%) con 2.348.920 caratteri mandati (+62%) e 177 chiamate contro 143: fuori dal
+  tetto di costo della regola. È una scelta tra copertura e token, non una misura da vincere: `READ` è una costante.
+  Guadagnano i progetti con un'unità sola che tiene tutto (`linkding` 48 → 63, `mealie` 26 → 42, `czkawka` 18 → 32).
+- **Variante `toolchains`: non passa**, resta fuori dall'ingresso. I trovati per riga non scendono oltre il 5% (374
+  contro 381), ma la quota delle proposte la cui prima parola è uno strumento dichiarato non cresce (14 su 19 contro
+  20 su 26). Le proposte sono poche (26 su tredici progetti): la misura non distingue.
+- **Che cosa manca ancora** a 24.000: 244 comandi con il file mai citato e 78 con il file citato ma non la riga. A
+  72.000: 124 e 111.
+
+Sul grafo (`results/split-*.json`), per ogni caso con import tagliati, la quota degli import tagliati il cui altro
+capo è tra i tre file mostrati per ogni gruppo vicino:
+
+| Caso | Gruppi da 60: rango / PageRank personalizzato / tetto | Gruppi da 240: rango / PageRank personalizzato / tetto | Gruppi da 600: rango / PageRank personalizzato / tetto |
+| --- | --- | --- | --- |
+| `actual` | 71% / 72% / 72% | 58% / 60% / 61% | 36% / 42% / 43% |
+| `biff` | nessun import tagliato | nessun import tagliato | nessun import tagliato |
+| `czkawka` | 60% / 68% / 70% | nessun import tagliato | nessun import tagliato |
+| `fiber-go-template` | nessun import tagliato | nessun import tagliato | nessun import tagliato |
+| `healthchecks` | 65% / 66% / 67% | 52% / 59% / 61% | nessun import tagliato |
+| `javapoet` | nessun import tagliato | nessun import tagliato | nessun import tagliato |
+| `linkding` | 60% / 64% / 68% | nessun import tagliato | nessun import tagliato |
+| `mealie` | 66% / 70% / 71% | 29% / 36% / 40% | 29% / 36% / 40% |
+| `otel-demo` | 83% / 88% / 88% | nessun import tagliato | nessun import tagliato |
+| `python-semver` | nessun import tagliato | nessun import tagliato | nessun import tagliato |
+| `simplenote-electron` | 75% / 77% / 78% | 56% / 66% / 66% | nessun import tagliato |
+| `tududi` | 80% / 82% / 82% | 47% / 51% / 53% | 47% / 51% / 53% |
+| `zls` | nessun import tagliato | nessun import tagliato | nessun import tagliato |
+
+- **Cicli con `graph_algorithms.strongly_connected_components`**: sono gli stessi di `networkx` in tutti i casi e a
+  ogni taglio (`cycles_same`). La regola chiedeva gli stessi gruppi, e alla lettera non passa: i gruppi di Louvain
+  cambiano fino a due punti con la sola numerazione dei nodi (vedi la misura 3). I cicli restano quelli di Daodan,
+  numerati in ordine di percorso perché il risultato non dipenda da chi li trova.
+- **Vicini con il PageRank personalizzato: passa**. Copre più import tagliati del rango globale in tutti i casi che
+  ne hanno, a ogni taglio (8 su 8 a 60, 5 su 5 a 240, 3 su 3 a 600), e sta a uno o due punti dal tetto: in media 73%
+  contro 70% a 60, 55% contro 49% a 240, 43% contro 37% a 600.
+
+## Limiti di questa misura e che cosa provare dopo
+
+- Una corsa per riga: tra due corse dello stesso modo i trovati per riga si sono mossi di circa il 5%, e la variante
+  `every` è stata scelta sugli stessi tredici casi su cui è misurata. Va rifatta su casi non visti (il corpus ne ha
+  238).
+- Solo Sonnet. Con un modello piccolo conta di più la lunghezza della risposta, che la frase `every` aumenta.
+- Le proposte non si possono giudicare qui: dire se un comando proposto parte chiede il container.
+- Metà dei caratteri mandati è l'istruzione con lo schema, ripetuta a ogni chiamata (un motore che decodifica sullo
+  schema non lo legge). Un'unità piccola costa due chiamate per leggere poche righe: mettere più unità piccole in una
+  chiamata, e saltare la scelta quando tutto ciò che l'unità ha sta in una chiamata, sono i due risparmi da misurare.
+- Un'unità sola che tiene tutto il progetto (`biff`, `mealie`) resta il caso peggiore: va divisa in gruppi di file
+  prima di chiedere, per cartelle dove non ci sono import, e ogni gruppo con la sua scelta.
+- Il PageRank personalizzato e le comunità servono al contesto dei flussi, sul grafo delle chiamate: va misurato su
+  Modal, dove gli analizzatori girano e la pre-mappa lancia i suoi strumenti.
