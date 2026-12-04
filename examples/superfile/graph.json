@@ -1,0 +1,136 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "superfile",
+  "modules": [
+    {
+      "name": "github.com/yorukot/superfile",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Bubble Tea",
+        "Bubbles",
+        "Lip Gloss"
+      ]
+    },
+    {
+      "name": "superfile-website",
+      "root": "website",
+      "manifest": "website/package.json",
+      "tool": "pnpm",
+      "lockfile": "website/pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "astro"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22",
+          "declared_in": ".github/workflows/website-ci.yml:49"
+        },
+        {
+          "tool": "pnpm",
+          "version": "10.34.9",
+          "declared_in": "website/package.json:27"
+        }
+      ],
+      "technologies": [
+        "Astro",
+        "Pagefind"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Local filesystem",
+      "type": "filesystem",
+      "declared_in": "src/internal/ui/filepanel/get_elements.go:18"
+    },
+    {
+      "name": "Interactive terminal",
+      "type": "dispositivo",
+      "declared_in": "src/internal/model.go:600"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/superfile-build-test.yml:55"
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": "github.com/yorukot/superfile",
+        "symbol": "main.go::main",
+        "at": "main.go:14"
+      }
+    ],
+    "web": [
+      {
+        "module": "superfile-website",
+        "at": "website/src/pages/index.astro",
+        "name": "Astro home page"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/yorukot/superfile",
+        "symbol": "src/internal/ui/filepanel/utils_test.go::TestGetChildCount",
+        "at": "src/internal/ui/filepanel/utils_test.go:78"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/internal/ui/filepanel/get_elements.go:18",
+      "at": "src/internal/ui/filepanel/get_elements.go:18",
+      "to": "Local filesystem",
+      "kind": "local directory read",
+      "what": "Enumerates entries for the active directory pane."
+    },
+    {
+      "caller": "src/internal/model.go:600",
+      "at": "src/internal/model.go:600",
+      "to": "Interactive terminal",
+      "kind": "terminal frame",
+      "what": "Builds the file manager frame displayed by Bubble Tea."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "main.go:10",
+      "what": "Default application configuration is embedded at build time."
+    },
+    {
+      "at": "website/src/content/docs/reference/cli.md:49",
+      "what": "CLI supports per-run TOML overrides."
+    },
+    {
+      "at": "website/README.md:12",
+      "what": "Separate Astro development server uses port 4321."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative local directory browsing",
+      "why": "File operations and optional preview tools are available through other handlers. The documentation site builds independently from the TUI."
+    }
+  ]
+}

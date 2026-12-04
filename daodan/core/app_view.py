@@ -16,6 +16,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
+from daodan.core import graph_algorithms
 from daodan.core import node_model
 from daodan.formats import CATALOGUE_PATH, register as file_formats
 from daodan.core.premap.suffix_table import NAMES
@@ -562,14 +563,7 @@ def _block(group: str, block: int, children: dict, rest: dict) -> dict:
 
 def _joined(inside: dict, start: str, stop: str) -> bool:
     """Whether the arcs `inside` (end to the ends it reaches) lead from `start` to `stop`."""
-    todo, met = [start], {start}
-    while todo:
-        end = todo.pop()
-        if end == stop:
-            return True
-        todo += [item for item in inside[end] if item not in met]
-        met.update(inside[end])
-    return False
+    return stop in graph_algorithms.reachable([start], inside.__getitem__)
 
 
 def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> list[dict]:

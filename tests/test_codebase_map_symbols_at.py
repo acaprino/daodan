@@ -78,9 +78,31 @@ class SymbolsAtTests(unittest.TestCase):
     def test_invalid_requests_are_refused(self):
         for requests in ([], [{"path": "pkg/a.py", "ranges": []}],
                          [{"path": "pkg/a.py", "ranges": [{"start": 3, "end": 2}]}],
-                         [{"path": "pkg/a.py", "ranges": [{"start": 1, "end": 99}]}]):
+                         [{"path": "pkg/a.py", "ranges": [{"start": 0, "end": 2}]}]):
             with self.subTest(requests=requests), self.assertRaises(ValueError):
                 self.at(requests)
+
+    def test_a_range_beyond_the_file_is_a_declared_gap(self):
+        result = self.at([{"path": "pkg/a.py", "ranges": [{"start": 1, "end": 99}, {"start": 2, "end": 3}]}])
+
+        [gap] = result["results"][0]["gaps"]
+        self.assertEqual((gap["reason"], gap["range"], gap["lines"]), ("outside-file", {"start": 1, "end": 99}, 7))
+        first, second = result["results"][0]["ranges"]
+        self.assertEqual(first, {"start": 1, "end": 99, "symbols": []})
+        self.assertEqual([item["entity_id"] for item in second["symbols"]], ["pkg/a.py::Box.run", "pkg/a.py::Box"])
+
+    def test_a_file_read_around_an_error_gives_its_symbols_with_the_gap(self):
+        write_project(self.root, "def ok():\n    return 1\n\nVALUE = 1\n\ndef broken(:\n    pass\n")
+        snapshot.read_project(self.root, self.out)
+        result = self.at([{"path": "pkg/a.py", "ranges": [{"start": 1, "end": 2}, {"start": 6, "end": 7}]}])
+
+        found = result["results"][0]
+        self.assertEqual(found["status"], "parse-error")
+        self.assertEqual([[item["entity_id"] for item in mapped["symbols"]] for mapped in found["ranges"]],
+                         [["pkg/a.py::ok"], []])
+        self.assertEqual([(gap["reason"], gap["status"]) for gap in found["gaps"]],
+                         [("partial-parse", "parse-error")] * 2)
+        self.assertTrue(any(note.startswith("syntax error:") for note in found["gaps"][0]["parser_notes"]))
 
 
 class SymbolsAtDiffTests(unittest.TestCase):
@@ -200,6 +222,26 @@ class SymbolsAtDiffTests(unittest.TestCase):
         self.assertEqual(result["run_id"], "symbols")
         self.assertEqual(result["results"][0]["ranges"][0]["symbols"][0]["entity_id"],
                          "pkg/a.py::Box.run")
+
+
+class UnifiedDiffLineTests(unittest.TestCase):
+    DIFF = ("--- a/pkg/a.py\n+++ b/pkg/a.py\n"
+            "@@ -1,2 +1,4 @@\n"
+            "+# one\x0c \n+# two\n"
+            " def helper(value):\n"
+            "-    return value + 1\n"
+            "+    return value + 2\n")
+
+    def test_a_line_of_a_diff_ends_at_a_line_feed_alone(self):
+        """A form feed or U+2028 inside a line is not a line end, as in the snapshot: the lines after it keep
+        their numbers. A `\\r\\n` diff reads the same."""
+        for name, text in (("lf", self.DIFF), ("crlf", self.DIFF.replace("\n", "\r\n"))):
+            with self.subTest(name):
+                [section] = snapshot.parse_unified_diff(text)
+                [hunk] = section["hunks"]
+                self.assertEqual((section["old_path"], section["new_path"]), ("pkg/a.py", "pkg/a.py"))
+                self.assertEqual(hunk["removed_ranges"], [{"start": 2, "end": 2}])
+                self.assertEqual(hunk["added_ranges"], [{"start": 1, "end": 2}, {"start": 4, "end": 4}])
 
 
 if __name__ == "__main__":

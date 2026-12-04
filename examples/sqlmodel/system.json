@@ -1,0 +1,386 @@
+{
+  "case": "sqlmodel",
+  "root": "sqlmodel",
+  "scope": "sistema",
+  "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Example user",
+      "type": "attore",
+      "what": "Runs the tutorial script in a project environment.",
+      "proof": [
+        {
+          "at": "docs/tutorial/insert.md:250",
+          "has": "uv run python app.py"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "SQLite insert tutorial",
+      "type": "applicazione",
+      "what": "Defines the Hero table and inserts example rows.",
+      "proof": [
+        {
+          "at": "docs_src/tutorial/insert/tutorial002.py:22",
+          "has": "hero_1 = Hero("
+        }
+      ],
+      "members": [
+        "docs_src/tutorial/insert/tutorial002.py"
+      ]
+    },
+    {
+      "name": "SQLModel constructor",
+      "type": "funzionalità",
+      "what": "Initializes typed models using the compatibility initializer.",
+      "proof": [
+        {
+          "at": "sqlmodel/main.py:884",
+          "has": "sqlmodel_init("
+        }
+      ],
+      "members": [
+        "sqlmodel/main.py",
+        "sqlmodel/_compat.py"
+      ]
+    },
+    {
+      "name": "SQLModel session",
+      "type": "funzionalità",
+      "what": "Extends SQLAlchemy Session and adapts typed query execution.",
+      "proof": [
+        {
+          "at": "sqlmodel/orm/session.py:81",
+          "has": "super().execute("
+        }
+      ],
+      "members": [
+        "sqlmodel/orm/session.py"
+      ]
+    },
+    {
+      "name": "SQLAlchemy engine",
+      "type": "servizio o API",
+      "what": "Executes database operations using the selected dialect.",
+      "proof": [
+        {
+          "at": "sqlmodel/__init__.py:8",
+          "has": "from sqlalchemy.engine import create_engine"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "database toolkit",
+      "mode": "Python library call"
+    },
+    {
+      "name": "Tutorial SQLite file",
+      "type": "filesystem",
+      "what": "Holds the tutorial table and committed rows in a local database file.",
+      "proof": [
+        {
+          "at": "docs_src/tutorial/insert/tutorial002.py:11",
+          "has": "\"database.db\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Documentation preview",
+      "type": "applicazione",
+      "what": "Serves documentation through Zensical on loopback.",
+      "proof": [
+        {
+          "at": "scripts/docs.py:105",
+          "has": "127.0.0.1:8008"
+        }
+      ],
+      "members": [
+        "scripts/docs.py",
+        "docs"
+      ]
+    },
+    {
+      "name": "FastAPI tutorial application",
+      "type": "applicazione",
+      "what": "Demonstrates two HTTP operations for a SQLite-backed Hero table.",
+      "proof": [
+        {
+          "at": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py:23",
+          "has": "app = FastAPI()"
+        }
+      ],
+      "members": [
+        "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the compatibility test matrix.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:107",
+          "has": "uv run bash scripts/test.sh"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events"
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "what": "Runs pytest under coverage with selected database fixtures.",
+      "proof": [
+        {
+          "at": "scripts/test.sh:6",
+          "has": "coverage run -m pytest tests"
+        }
+      ],
+      "members": [
+        "tests",
+        "scripts/test.sh",
+        ".github/workflows/test.yml",
+        "compose.yml"
+      ]
+    },
+    {
+      "name": "PostgreSQL test database",
+      "type": "database",
+      "what": "Optional postgres server supplied by Compose for CI tests.",
+      "proof": [
+        {
+          "at": "compose.yml:3",
+          "has": "image: postgres:"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "integration-test database",
+      "mode": "Compose fixture"
+    },
+    {
+      "name": "MySQL test database",
+      "type": "database",
+      "what": "Optional mysql server supplied by Compose for CI tests.",
+      "proof": [
+        {
+          "at": "compose.yml:17",
+          "has": "image: mysql:"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "integration-test database",
+      "mode": "Compose fixture"
+    },
+    {
+      "name": "MariaDB test database",
+      "type": "database",
+      "what": "Optional mariadb server supplied by Compose for CI tests.",
+      "proof": [
+        {
+          "at": "compose.yml:32",
+          "has": "image: mariadb:"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "integration-test database",
+      "mode": "Compose fixture"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Insert rows into the tutorial database",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Example user",
+        "SQLite insert tutorial",
+        "SQLModel constructor",
+        "SQLModel session",
+        "SQLAlchemy engine",
+        "Tutorial SQLite file"
+      ],
+      "entries": [
+        {
+          "node": "Example user",
+          "kind": "comando",
+          "what": "Runs the SQLite insert example."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Example user",
+          "to": "SQLite insert tutorial",
+          "kind": "attiva",
+          "data": "Run the example script",
+          "cite": "docs/tutorial/insert.md:250",
+          "has": "uv run python app.py"
+        },
+        {
+          "from": "SQLite insert tutorial",
+          "to": "SQLModel constructor",
+          "kind": "chiama",
+          "data": "Initialize typed Hero model",
+          "cite": "docs_src/tutorial/insert/tutorial002.py:22",
+          "has": "hero_1 = Hero("
+        },
+        {
+          "from": "SQLite insert tutorial",
+          "to": "SQLModel session",
+          "kind": "chiama",
+          "data": "Stage a Hero for insertion",
+          "cite": "docs_src/tutorial/insert/tutorial002.py:27",
+          "has": "session.add(hero_1)"
+        },
+        {
+          "from": "SQLite insert tutorial",
+          "to": "SQLAlchemy engine",
+          "kind": "chiama",
+          "data": "Create registered tables using SQLAlchemy metadata",
+          "cite": "docs_src/tutorial/insert/tutorial002.py:18",
+          "has": "SQLModel.metadata.create_all(engine)"
+        },
+        {
+          "from": "SQLite insert tutorial",
+          "to": "SQLModel session",
+          "kind": "chiama",
+          "data": "Commit the units of work",
+          "cite": "docs_src/tutorial/insert/tutorial002.py:31",
+          "has": "session.commit()"
+        },
+        {
+          "from": "SQLModel session",
+          "to": "Tutorial SQLite file",
+          "kind": "scrive",
+          "data": "Flush and commit inserts through the configured SQLite engine",
+          "cite": "docs_src/tutorial/insert/tutorial002.py:31",
+          "has": "session.commit()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tutorial SQLite file",
+          "what": "Stores the committed tutorial rows."
+        }
+      ]
+    },
+    {
+      "name": "Test against the declared database fixtures",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Test suite",
+        "PostgreSQL test database",
+        "MySQL test database",
+        "MariaDB test database"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "comando",
+          "what": "Starts the workflow test job."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Test suite",
+          "kind": "attiva",
+          "data": "Execute the coverage and pytest wrapper",
+          "cite": ".github/workflows/test.yml:107",
+          "has": "uv run bash scripts/test.sh"
+        },
+        {
+          "from": "Test suite",
+          "to": "PostgreSQL test database",
+          "kind": "chiama",
+          "data": "Use postgres for the matching matrix job",
+          "cite": "compose.yml:3",
+          "has": "image: postgres:"
+        },
+        {
+          "from": "Test suite",
+          "to": "MySQL test database",
+          "kind": "chiama",
+          "data": "Use mysql for the matching matrix job",
+          "cite": "compose.yml:17",
+          "has": "image: mysql:"
+        },
+        {
+          "from": "Test suite",
+          "to": "MariaDB test database",
+          "kind": "chiama",
+          "data": "Use mariadb for the matching matrix job",
+          "cite": "compose.yml:32",
+          "has": "image: mariadb:"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "what": "Exercises the library with SQLite by default and optional database-backed matrix jobs."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "sqlmodel",
+      "path": ".",
+      "manifest": "pyproject.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative SQLite insert and FastAPI tutorial",
+      "why": "SQLModel is an importable library. The HTTP routes and SQLite database file in this reference belong to the examples. External database processes are declared only as test fixtures."
+    }
+  ]
+}

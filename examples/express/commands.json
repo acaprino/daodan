@@ -1,0 +1,1661 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "express",
+ "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test-ci"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Runs the whole Mocha suite under nyc on Node.js 18 to 26 (16 and 17 in legacy.yml), on Ubuntu and Windows, writing coverage/lcov.info.",
+   "in_daodan": "not measured",
+   "runner": "mocha",
+   "scope": "unit",
+   "declared_in": ".github/workflows/ci.yml:80",
+   "has": "npm run test-ci",
+   "also_in": [
+    ".github/workflows/legacy.yml:64"
+   ],
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "config",
+      "set",
+      "loglevel",
+      "error"
+     ],
+     "declared_in": ".github/workflows/ci.yml:67"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:71"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:61"
+     },
+     {
+      "name": "bash",
+      "at": ".github/workflows/ci.yml:79"
+     }
+    ],
+    "commands": [
+     {
+      "name": "npm install",
+      "at": ".github/workflows/ci.yml:71"
+     }
+    ]
+   },
+   "note": "The suite holds the unit tests of test/ and the 18 acceptance files of test/acceptance/, which require example apps and call them in process through SuperTest."
+  },
+  {
+   "kind": "tests",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "nyc",
+    "--exclude",
+    "examples",
+    "--exclude",
+    "test",
+    "--exclude",
+    "benchmarks",
+    "--reporter=lcovonly",
+    "--reporter=text",
+    "npm",
+    "test"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs npm test under nyc with an lcov and a text coverage report.",
+   "in_daodan": "not measured",
+   "runner": "mocha",
+   "scope": "unit",
+   "declared_in": "package.json:95",
+   "has": "\"test-ci\": \"nyc --exclude examples",
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:168"
+     }
+    ]
+   },
+   "note": "It excludes a benchmarks folder that does not exist at this commit."
+  },
+  {
+   "kind": "tests",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "mocha",
+    "--require",
+    "test/support/env",
+    "--reporter",
+    "spec",
+    "--check-leaks",
+    "test/",
+    "test/acceptance/"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the unit tests and the acceptance tests of the examples with Mocha, NODE_ENV set to test by test/support/env.",
+   "in_daodan": "not measured",
+   "runner": "mocha",
+   "scope": "unit",
+   "declared_in": "package.json:94",
+   "has": "mocha --require test/support/env --reporter spec",
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:168"
+     }
+    ]
+   },
+   "note": "npm test runs it (Readme.md:174)."
+  },
+  {
+   "kind": "tests",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "nyc",
+    "--exclude",
+    "examples",
+    "--exclude",
+    "test",
+    "--exclude",
+    "benchmarks",
+    "--reporter=html",
+    "--reporter=text",
+    "npm",
+    "test"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs npm test under nyc with an HTML and a text coverage report.",
+   "in_daodan": "not measured",
+   "runner": "mocha",
+   "scope": "unit",
+   "declared_in": "package.json:96",
+   "has": "\"test-cov\"",
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:168"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tests",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "mocha",
+    "--require",
+    "test/support/env",
+    "--reporter",
+    "tap",
+    "--check-leaks",
+    "test/",
+    "test/acceptance/"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Runs the same suite with the TAP reporter.",
+   "in_daodan": "not measured",
+   "runner": "mocha",
+   "scope": "unit",
+   "declared_in": "package.json:97",
+   "has": "--reporter tap",
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:168"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Installs the dependencies and devDependencies before the tests in CI.",
+   "in_daodan": "not measured",
+   "declared_in": ".github/workflows/ci.yml:71",
+   "has": "run: npm install",
+   "also_in": [
+    ".github/workflows/legacy.yml:55"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:61"
+     }
+    ],
+    "files": [
+     {
+      "name": ".npmrc",
+      "at": ".npmrc:3"
+     }
+    ]
+   },
+   "note": ".npmrc turns install scripts off and the lockfile off."
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "--ignore-scripts",
+    "--include=dev"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Installs the dependencies without scripts before lint in CI.",
+   "in_daodan": "not measured",
+   "declared_in": ".github/workflows/ci.yml:39",
+   "has": "npm install --ignore-scripts --include=dev",
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:34"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "config",
+    "set",
+    "loglevel",
+    "error"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Lowers npm's log level before installing in CI.",
+   "in_daodan": "not measured",
+   "declared_in": ".github/workflows/ci.yml:67",
+   "has": "npm config set loglevel error",
+   "also_in": [
+    ".github/workflows/legacy.yml:51"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:61"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Installs the dependencies before running the examples or the tests.",
+   "in_daodan": "not measured",
+   "declared_in": "Readme.md:140",
+   "has": "npm install",
+   "from_docs": true,
+   "configured_in": ".npmrc:1",
+   "also_in": [
+    "Readme.md:168"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "redis",
+    "online"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Installs the two packages the online example needs and package.json does not declare.",
+   "in_daodan": "not measured",
+   "declared_in": "examples/online/index.js:7",
+   "has": "npm install redis online",
+   "from_docs": true,
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "redis"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Installs the redis client the search example needs and package.json does not declare.",
+   "in_daodan": "not measured",
+   "declared_in": "examples/search/index.js:7",
+   "has": "npm install redis",
+   "from_docs": true,
+   "also_in": [
+    "examples/session/index.js:7"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "note": "The comment is also at the top of examples/session/index.js, which uses the memory store and needs no Redis."
+  },
+  {
+   "kind": "prepares",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "sudo",
+    "apt-get",
+    "-y",
+    "install",
+    "lcov"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Installs lcov to merge the coverage reports of the matrix.",
+   "in_daodan": "not measured",
+   "declared_in": ".github/workflows/ci.yml:102",
+   "has": "sudo apt-get -y install lcov",
+   "also_in": [
+    ".github/workflows/legacy.yml:86"
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/auth"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the auth example: Login form backed by express-session and pbkdf2-password hashes of a seeded in-memory user, guarding a restricted page.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/auth/index.js:132"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/auth/index.js listens on 3000 when run directly.",
+   "interface": "Auth example",
+   "port": 3000,
+   "port_in": "examples/auth/index.js:132",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/content-negotiation"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Starts the content negotiation example: Serves a user list as HTML, plain text or JSON with res.format by the Accept header.",
+   "in_daodan": "not measured",
+   "declared_in": "Readme.md:146",
+   "has": "node examples/content-negotiation",
+   "from_docs": true,
+   "configured_in": "examples/content-negotiation/index.js:44",
+   "interface": "Content negotiation example",
+   "port": 3000,
+   "port_in": "examples/content-negotiation/index.js:44",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/cookie-sessions"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the cookie sessions example: Counts page views in a signed cookie-session.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/cookie-sessions/index.js:23"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/cookie-sessions/index.js listens on 3000 when run directly.",
+   "interface": "Cookie sessions example",
+   "port": 3000,
+   "port_in": "examples/cookie-sessions/index.js:23",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/cookies"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the cookies example: Remember-me checkbox form that sets, reads and clears a signed cookie.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/cookies/index.js:51"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/cookies/index.js listens on 3000 when run directly.",
+   "interface": "Cookies example",
+   "port": 3000,
+   "port_in": "examples/cookies/index.js:51",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/downloads"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the downloads example: Lists files and sends them as attachments with res.download from its files folder.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/downloads/index.js:38"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/downloads/index.js listens on 3000 when run directly.",
+   "interface": "Downloads example",
+   "port": 3000,
+   "port_in": "examples/downloads/index.js:38",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/ejs"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the ejs example: Renders a user list with EJS registered for .html views, with static stylesheets.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/ejs/index.js:55"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/ejs/index.js listens on 3000 when run directly.",
+   "interface": "EJS example",
+   "port": 3000,
+   "port_in": "examples/ejs/index.js:55",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/error-pages"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the error pages example: Renders 404, 403 and 500 error pages through error-handling middleware and content negotiation.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/error-pages/index.js:101"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/error-pages/index.js listens on 3000 when run directly.",
+   "interface": "Error pages example",
+   "port": 3000,
+   "port_in": "examples/error-pages/index.js:101",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/error"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the error example: Shows a thrown error and next(err) reaching a custom error handler.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/error/index.js:51"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/error/index.js listens on 3000 when run directly.",
+   "interface": "Error example",
+   "port": 3000,
+   "port_in": "examples/error/index.js:51",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/hello-world"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the hello world example: One route that answers Hello World.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/hello-world/index.js:13"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/hello-world/index.js listens on 3000 when run directly.",
+   "interface": "Hello world example",
+   "port": 3000,
+   "port_in": "examples/hello-world/index.js:13",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/markdown"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the markdown example: Registers a markdown view engine built on marked and renders a .md view.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/markdown/index.js:42"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/markdown/index.js listens on 3000 when run directly.",
+   "interface": "Markdown example",
+   "port": 3000,
+   "port_in": "examples/markdown/index.js:42",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/multi-router"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the multi router example: Mounts two versioned routers under /api/v1 and /api/v2.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/multi-router/index.js:16"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/multi-router/index.js listens on 3000 when run directly.",
+   "interface": "Multi router example",
+   "port": 3000,
+   "port_in": "examples/multi-router/index.js:16",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/mvc"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the mvc example: Controllers loaded from folders by lib/boot.js into routes, with EJS and Handlebars views, sessions, flash messages and method override over an in-memory user and pet store.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/mvc/index.js:93"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/mvc/index.js listens on 3000 when run directly.",
+   "interface": "MVC example",
+   "port": 3000,
+   "port_in": "examples/mvc/index.js:93",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/online"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the online example: Tracks visitors by user agent in Redis with the online package and lists the last five.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/online/index.js:59"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/online/index.js listens on 3000 when run directly.",
+   "interface": "Online example",
+   "port": 3000,
+   "port_in": "examples/online/index.js:59",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     },
+     {
+      "name": "npm install redis online",
+      "at": "examples/online/index.js:7"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "services": [
+     {
+      "name": "redis-server",
+      "at": "examples/online/index.js:8"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/params"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the params example: Shows app.param loading a user and a ranged route parameter.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/params/index.js:72"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/params/index.js listens on 3000 when run directly.",
+   "interface": "Params example",
+   "port": 3000,
+   "port_in": "examples/params/index.js:72",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/resource"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the resource example: Ad-hoc app.resource helper that maps index, range, show and destroy of an in-memory user list.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/resource/index.js:93"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/resource/index.js listens on 3000 when run directly.",
+   "interface": "Resource example",
+   "port": 3000,
+   "port_in": "examples/resource/index.js:93",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/route-map"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the route map example: Ad-hoc app.map helper that turns a nested object into user and pet routes.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/route-map/index.js:73"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/route-map/index.js listens on 3000 when run directly.",
+   "interface": "Route map example",
+   "port": 3000,
+   "port_in": "examples/route-map/index.js:73",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/route-middleware"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the route middleware example: Chains route middleware that loads a user and restricts edits and deletes to the same user or an admin.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/route-middleware/index.js:88"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/route-middleware/index.js listens on 3000 when run directly.",
+   "interface": "Route middleware example",
+   "port": 3000,
+   "port_in": "examples/route-middleware/index.js:88",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/route-separation"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the route separation example: Site, user and post routes kept in separate modules, with EJS views and a user edit form.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/route-separation/index.js:53"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/route-separation/index.js listens on 3000 when run directly.",
+   "interface": "Route separation example",
+   "port": 3000,
+   "port_in": "examples/route-separation/index.js:53",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/search"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the search example: Search page whose script asks the server for the names stored in a Redis set seeded at start.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/search/index.js:80"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/search/index.js listens on 3000 when run directly.",
+   "interface": "Search example",
+   "port": 3000,
+   "port_in": "examples/search/index.js:80",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     },
+     {
+      "name": "npm install redis",
+      "at": "examples/search/index.js:7"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "services": [
+     {
+      "name": "redis-server",
+      "at": "examples/search/index.js:8"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/session"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the session example: Counts page views in express-session with its default memory store (index.js).",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/session/index.js:35"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/session/index.js listens on 3000 when run directly.",
+   "interface": "Session example",
+   "port": 3000,
+   "port_in": "examples/session/index.js:35",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web",
+   "note": "examples/session/redis.js, the Redis variant, is not given as a start: see the not_established gap."
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/static-files"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the static files example: Serves its public folder with express.static at /, under /static and from public/css.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/static-files/index.js:38"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/static-files/index.js listens on 3000 when run directly.",
+   "interface": "Static files example",
+   "port": 3000,
+   "port_in": "examples/static-files/index.js:38",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/vhost"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the vhost example: Routes example.com to a main app and its subdomains to a redirecting app with the vhost middleware.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/vhost/index.js:51"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/vhost/index.js listens on 3000 when run directly.",
+   "interface": "Vhost example",
+   "port": 3000,
+   "port_in": "examples/vhost/index.js:51",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "files": [
+     {
+      "name": "/etc/hosts entries for foo.example.com, bar.example.com and example.com pointing to 127.0.0.1",
+      "at": "examples/vhost/index.js:12"
+     }
+    ]
+   },
+   "surface": "web",
+   "note": "The apps answer only for the hosts example.com and *.example.com; a request to localhost gets a 404."
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/view-constructor"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the view constructor example: Custom View class that fetches markdown views from raw.githubusercontent.com and renders them with marked.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/view-constructor/index.js:46"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/view-constructor/index.js listens on 3000 when run directly.",
+   "interface": "View constructor example",
+   "port": 3000,
+   "port_in": "examples/view-constructor/index.js:46",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ],
+    "services": [
+     {
+      "name": "GitHub",
+      "at": "examples/view-constructor/github-view.js:39"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/view-locals"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the view locals example: Passes data to views through render locals, req properties and res.locals.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/view-locals/index.js:153"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/view-locals/index.js listens on 3000 when run directly.",
+   "interface": "View locals example",
+   "port": 3000,
+   "port_in": "examples/view-locals/index.js:153",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   },
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "examples/web-service"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the web service example: JSON API guarded by an api-key query parameter, with JSON error and 404 handlers.",
+   "in_daodan": "not measured",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/web-service/index.js:115"
+   ],
+   "why": "Readme.md runs an example as node examples/<name>; examples/web-service/index.js listens on 3000 when run directly.",
+   "interface": "Web service example",
+   "port": 3000,
+   "port_in": "examples/web-service/index.js:115",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "debug",
+   "unit": "express",
+   "root": ".",
+   "argv": [
+    "node",
+    "--inspect",
+    "examples/content-negotiation"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Starts the documented example with the Node.js inspector open for a debugger to attach.",
+   "in_daodan": "not measured",
+   "interface": "Content negotiation example",
+   "port": 3000,
+   "port_in": "examples/content-negotiation/index.js:44",
+   "rests_on": [
+    "Readme.md:146",
+    "examples/content-negotiation/index.js:44",
+    "package.json:83"
+   ],
+   "why": "No debug configuration exists; --inspect is Node.js's own way to attach a debugger, and the same works for any example.",
+   "needs": {
+    "commands": [
+     {
+      "name": "npm install",
+      "at": "Readme.md:140"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": "package.json:83"
+     }
+    ]
+   }
+  }
+ ],
+ "environment": [
+  {
+   "name": "NODE_ENV",
+   "secret": false,
+   "units": [
+    "express"
+   ],
+   "used_for": [
+    "tests",
+    "starts"
+   ],
+   "read_in": [
+    "lib/application.js:91",
+    "examples/route-map/index.js:10",
+    "examples/error-pages/index.js:11",
+    "examples/cookies/index.js:13"
+   ],
+   "required": false,
+   "default_in": "lib/application.js:91",
+   "set_in": [
+    {
+     "where": "script",
+     "at": "test/support/env.js:2",
+     "how": "literal"
+    }
+   ],
+   "what": "The app's env setting: development by default, production turns the view cache on, and the tests set test to silence logs."
+  },
+  {
+   "name": "NO_DEPRECATION",
+   "secret": false,
+   "units": [
+    "express"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "lib/response.js:17"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "test/support/env.js:3",
+     "how": "literal"
+    }
+   ],
+   "feature": "deprecation warnings of body-parser and express",
+   "what": "Read by the depd dependency that lib/response.js creates; the tests set it to silence body-parser and express deprecations."
+  },
+  {
+   "name": "DEBUG",
+   "secret": false,
+   "units": [
+    "express"
+   ],
+   "used_for": [
+    "starts",
+    "tests",
+    "debug"
+   ],
+   "read_in": [
+    "lib/application.js:17",
+    "lib/view.js:16"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "debug logging of the express:application and express:view namespaces",
+   "what": "Read by the debug dependency to choose which namespaces it prints."
+  },
+  {
+   "name": "NPM_DIST_TAG",
+   "secret": false,
+   "units": [
+    "express"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": [
+    ".github/workflows/npm-publish.yml:78"
+   ],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/npm-publish.yml:77",
+     "how": "reference"
+    }
+   ],
+   "what": "The npm dist-tag (next, latest or latest-<major>) computed from package.json by the step before publishing."
+  }
+ ],
+ "logins": [
+  {
+   "interface": "Auth example",
+   "unit": "express",
+   "method": "form",
+   "at": "examples/auth/views/login.ejs:7",
+   "has": "action=\"/login\"",
+   "checked_at": "examples/auth/index.js:70",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "examples/auth/index.js:43",
+    "user": "tj",
+    "documented_in": "examples/auth/views/login.ejs:6"
+   },
+   "needed_for": [
+    "Login to the restricted area",
+    "tests of express"
+   ],
+   "what": "Username and password form; the in-memory user tj is seeded at start with a pbkdf2 hash of a password written in the code."
+  },
+  {
+   "interface": null,
+   "unit": "express",
+   "method": "api key",
+   "at": "examples/web-service/index.js:31",
+   "has": "var key",
+   "checked_at": "examples/web-service/index.js:37",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "examples/web-service/index.js:49"
+   },
+   "needed_for": [
+    "API key check",
+    "tests of express"
+   ],
+   "what": "An api-key query parameter checked against three keys written in the web service example."
+  }
+ ],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": "express",
+   "what": "the library in lib/ is not started by itself",
+   "why": "index.js only exports lib/express.js; a server exists only in a program that calls express() and listen, as each example does"
+  },
+  {
+   "class": "not_started",
+   "unit": null,
+   "what": "no whole-system start exists",
+   "why": "the examples are independent demos that all listen on port 3000 and cannot run together"
+  },
+  {
+   "class": "other_kind",
+   "unit": "express",
+   "what": "eslint . (package.json:92, run by npm run lint at .github/workflows/ci.yml:42), eslint . --fix (package.json:93), the lcov merge (.github/workflows/ci.yml:112), the dist-tag script and npm stage publish (.github/workflows/npm-publish.yml:49, :78) and npm install -g npm@latest (.github/workflows/npm-publish.yml:35)",
+   "why": "lint, coverage reporting and release are none of the five kinds"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "express",
+   "what": "session and cookie signing secrets written in examples/auth/index.js:25, examples/session/index.js:19, examples/session/redis.js:23, examples/mvc/index.js:43, examples/cookie-sessions/index.js:13 and examples/cookies/index.js:19",
+   "why": "the examples pass literal secrets to express-session, cookie-session and cookie-parser instead of reading a variable"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "express",
+   "what": "the password of the seeded user at examples/auth/index.js:50 (also shown at examples/auth/views/login.ejs:6) and the API keys at examples/web-service/index.js:49",
+   "why": "demo credentials are literals in the code"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "express",
+   "what": "the Redis server used by the online, search and Redis session examples",
+   "why": "redis.createClient() (examples/search/index.js:18, examples/online/index.js:17) and new RedisStore (examples/session/redis.js:24) take no address, so the clients' default local address is used"
+  },
+  {
+   "class": "not_established",
+   "unit": "express",
+   "what": "examples/session/redis.js (listens on 3000 at examples/session/redis.js:38) is not given as a start",
+   "why": "it calls require('connect-redis')(session) at examples/session/redis.js:13, the factory form of older connect-redis majors, while package.json:66 asks for ^8.0.1, and it passes no Redis client to the store; it also needs a local Redis server (examples/session/index.js:8)"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Auth example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/auth.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Cookie sessions example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/cookie-sessions.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Cookies example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/cookies.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Downloads example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/downloads.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "EJS example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/ejs.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Error pages example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/error-pages.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Hello world example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/hello-world.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Markdown example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/markdown.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "MVC example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/mvc.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Online example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Route separation example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/route-separation.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Search example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Session example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Static files example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "Vhost example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; test/acceptance/vhost.js calls it in process through SuperTest"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "View constructor example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "express",
+   "what": "View locals example has no test that drives it in a browser",
+   "why": "no browser test tool is declared; it has no acceptance test either"
+  }
+ ]
+}

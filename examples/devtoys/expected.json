@@ -1,0 +1,1747 @@
+{
+  "languages": [
+    {
+      "path": "src/app/dev/DevToys.Core/AppHelper.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Pages/Index.razor",
+      "language": "Razor"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/gulpfile.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Pages/Index.razor.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/css/app.css",
+      "language": "CSS"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.Windows/wwwroot/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml",
+      "language": "XML"
+    },
+    {
+      "path": "src/Directory.Packages.props",
+      "language": "XML"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Info.plist",
+      "language": "XML"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/MainWindow/MainWindow.resx",
+      "language": "XML"
+    },
+    {
+      "path": "build.ps1",
+      "language": "PowerShell"
+    },
+    {
+      "path": "build.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "build.cmd",
+      "language": "Batchfile"
+    },
+    {
+      "path": "global.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".vscode/launch.json",
+      "language": "JSON with Comments"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "assets/font/AllTools.svg",
+      "language": "SVG"
+    },
+    {
+      "path": "tools/enable-long-paths.reg",
+      "language": "Windows Registry Entries"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE-OF-CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "EXTENSIONS-TERM-AND-CONDITIONS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "PRIVACY-POLICY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/font/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "chocolatey/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "src/app/dev/DevToys.Api/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/changelog.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/hero-screenshot.png",
+      "why": "binary"
+    },
+    {
+      "path": "assets/ms-store-rate.png",
+      "why": "binary"
+    },
+    {
+      "path": "assets/screenshots/",
+      "why": "binary"
+    },
+    {
+      "path": "assets/logo/",
+      "why": "binary"
+    },
+    {
+      "path": "assets/font/DevToys-Tools-Icons.ttf",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/fonts/FluentSystemIcons-Regular.ttf",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/img/hero/",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/16-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/32-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/64-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/128-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/256-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/512-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Assets.xcassets/AppIcon.appiconset/1024-mac.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/tests/DevToys.UnitTests/TestData/cve-invalid-package.nupkg",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/tests/DevToys.UnitTests/TestData/valid-package.nupkg",
+      "why": "binary"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/js/require.js",
+      "why": "vendored"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/js/simplebar-modified.js",
+      "why": "vendored"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/lib/split-grid/split-grid.js",
+      "why": "vendored"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/css/devtoys.g.css",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/wwwroot/js/devtoys.g.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/dom.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/dom.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/index.esm.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/index.esm.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditorLanguage.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/monacoEditorLanguage.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/popover.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Assets/javascript/popover.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/DataGrid/DataGrid.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/DataGrid/DataGrid.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/DataGrid/DataGridColumnHeader.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/DataGrid/DataGridColumnHeader.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/GridView/GridView.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Collections/GridView/GridView.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/FocusTrapper/FocusTrapper.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/FocusTrapper/FocusTrapper.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/FullScreenContainer/FullScreenContainer.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/FullScreenContainer/FullScreenContainer.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/ScrollViewer/ScrollViewer.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/ScrollViewer/ScrollViewer.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/SplitGrid/SplitGrid.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Layout/SplitGrid/SplitGrid.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Menu/NavBar/NavBar.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Menu/NavBar/NavBar.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Text/TextBox/TextBox.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/Text/TextBox/TextBox.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UIFileSelectorPresenter.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UITextInputWrapper.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UIWebViewPresenter.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Components/UIElements/UIWebViewPresenter.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.js",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/Pages/SubPages/ToolGroup.razor.js.map",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Api/Strings/ApiText/ApiText.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/BuiltInGroups/Groups.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionsManager.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/BuiltInTools/Settings/Settings.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Blazor/BuiltInTools/SupportDevelopment/SupportDevelopment.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/FirstStartDialog/FirstStartDialog.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/InfoBar/InfoBar.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/MainWindow/MainWindow.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/TextBox/TextBox.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/ToggleSwitch/ToggleSwitch.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/ToolGroupPage/ToolGroupPage.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/ToolPage/ToolPage.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/UIDataGrid/UIDataGrid.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/UIFileSelectorPresenter/UIFileSelectorPresenter.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/UIImageViewer/UIImageViewer.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/UITextInputWrapper/UITextInputWrapper.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/DevToys.Localization/Strings/WhatsNewDialog/WhatsNewDialog.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.CLI/Strings/CliStrings/CliStrings.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.Linux/Strings/Other/Other.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.MacOS/Strings/AppMenuBar/AppMenuBar.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.Windows/Strings/Other/Other.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/dev/platforms/desktop/DevToys.Windows/Strings/TaskBar/TaskBar.Designer.cs",
+      "why": "generated"
+    },
+    {
+      "path": "src/app/tests/DevToys.UnitTests/Mocks/Tools/MockToolResource.Designer.cs",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "DevToys.Api",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/DevToys.Api",
+      "manifest": "src/app/dev/DevToys.Api/DevToys.Api.csproj",
+      "source_roots": [
+        "src/app/dev/DevToys.Api",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "DevToys.Core",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/DevToys.Core",
+      "manifest": "src/app/dev/DevToys.Core/DevToys.Core.csproj",
+      "source_roots": [
+        "src/app/dev/DevToys.Core",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "DevToys.Localization"
+      ],
+      "config": {}
+    },
+    {
+      "name": "DevToys.Localization",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/DevToys.Localization",
+      "manifest": "src/app/dev/DevToys.Localization/DevToys.Localization.csproj",
+      "source_roots": [
+        "src/app/dev/DevToys.Localization",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "ResxHelperGenerator"
+      ],
+      "config": {}
+    },
+    {
+      "name": "DevToys.Business",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/DevToys.Business",
+      "manifest": "src/app/dev/DevToys.Business/DevToys.Business.csproj",
+      "source_roots": [
+        "src/app/dev/DevToys.Business",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "DevToys.Core",
+        "DevToys.Localization"
+      ],
+      "config": {}
+    },
+    {
+      "name": "DevToys.Blazor",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/DevToys.Blazor",
+      "manifest": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj",
+      "source_roots": [
+        "src/app/dev/DevToys.Blazor",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "DevToys.Business",
+        "DevToys.Core",
+        "DevToys.Localization"
+      ],
+      "config": {
+        "tsconfig": [
+          "src/app/dev/DevToys.Blazor/tsconfig.json"
+        ],
+        "entry_files": [
+          "src/app/dev/DevToys.Blazor/Main.razor",
+          "src/app/dev/DevToys.Blazor/Pages/Index.razor"
+        ]
+      }
+    },
+    {
+      "name": "devtoys",
+      "kind": "npm-package",
+      "root": "src/app/dev/DevToys.Blazor",
+      "manifest": "src/app/dev/DevToys.Blazor/package.json",
+      "source_roots": [
+        "src/app/dev/DevToys.Blazor/Assets/javascript",
+        "src/app/dev/DevToys.Blazor/Assets/sass",
+        "src/app/dev/DevToys.Blazor/Components",
+        "src/app/dev/DevToys.Blazor/Pages"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "src/app/dev/DevToys.Blazor/tsconfig.json"
+        ],
+        "entry_files": [
+          "src/app/dev/DevToys.Blazor/gulpfile.js",
+          "src/app/dev/DevToys.Blazor/Assets/javascript/index.esm.ts"
+        ]
+      }
+    },
+    {
+      "name": "DevToys.Windows",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/platforms/desktop/DevToys.Windows",
+      "manifest": "src/app/dev/platforms/desktop/DevToys.Windows/DevToys.Windows.csproj",
+      "source_roots": [
+        "src/app/dev/platforms/desktop/DevToys.Windows",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Blazor",
+        "DevToys.Localization"
+      ],
+      "config": {
+        "entry_files": [
+          "src/app/dev/platforms/desktop/DevToys.Windows/App.xaml",
+          "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml.cs",
+          "src/app/dev/platforms/desktop/DevToys.Windows/wwwroot/index.html"
+        ],
+        "build_tags": [
+          "WINDOWS"
+        ]
+      }
+    },
+    {
+      "name": "DevToys.MacOS",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/platforms/desktop/DevToys.MacOS",
+      "manifest": "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj",
+      "source_roots": [
+        "src/app/dev/platforms/desktop/DevToys.MacOS",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Blazor",
+        "DevToys.Localization"
+      ],
+      "config": {
+        "entry_files": [
+          "src/app/dev/platforms/desktop/DevToys.MacOS/Program.cs",
+          "src/app/dev/platforms/desktop/DevToys.MacOS/AppDelegate.cs"
+        ],
+        "build_tags": [
+          "MAC",
+          "__MACOS__"
+        ]
+      }
+    },
+    {
+      "name": "DevToys.Linux",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/platforms/desktop/DevToys.Linux",
+      "manifest": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj",
+      "source_roots": [
+        "src/app/dev/platforms/desktop/DevToys.Linux",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Blazor",
+        "DevToys.Localization"
+      ],
+      "config": {
+        "entry_files": [
+          "src/app/dev/platforms/desktop/DevToys.Linux/Program.cs",
+          "src/app/dev/platforms/desktop/DevToys.Linux/LinuxProgram.cs"
+        ],
+        "build_tags": [
+          "LINUX",
+          "__LINUX__"
+        ]
+      }
+    },
+    {
+      "name": "DevToys.CLI",
+      "kind": "dotnet-project",
+      "root": "src/app/dev/platforms/desktop/DevToys.CLI",
+      "manifest": "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj",
+      "source_roots": [
+        "src/app/dev/platforms/desktop/DevToys.CLI",
+        "src/app/dev/shared"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "DevToys.Core"
+      ],
+      "config": {
+        "entry_files": [
+          "src/app/dev/platforms/desktop/DevToys.CLI/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "DevToys.UnitTests",
+      "kind": "dotnet-project",
+      "root": "src/app/tests/DevToys.UnitTests",
+      "manifest": "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj",
+      "source_roots": [
+        "src/app/tests/DevToys.UnitTests"
+      ],
+      "depends_on": [
+        "DevToys.Api",
+        "DevToys.Blazor",
+        "DevToys.Business",
+        "DevToys.Core",
+        "DevToys.CLI"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ResxHelperGenerator",
+      "kind": "dotnet-project",
+      "root": "src/generators/ResxHelperGenerator",
+      "manifest": "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj",
+      "source_roots": [
+        "src/generators/ResxHelperGenerator"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/generators/ResxHelperGenerator/CultureHelperGenerator.cs"
+        ]
+      }
+    },
+    {
+      "name": "_build",
+      "kind": "dotnet-project",
+      "root": "src/build",
+      "manifest": "src/build/_build.csproj",
+      "source_roots": [
+        "src/build"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/build/Build.cs"
+        ]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "dotnet",
+      "root": "src",
+      "members": [
+        "src/app/dev/DevToys.Api",
+        "src/app/dev/DevToys.Core",
+        "src/app/dev/DevToys.Localization",
+        "src/app/dev/DevToys.Business",
+        "src/app/dev/DevToys.Blazor",
+        "src/app/dev/platforms/desktop/DevToys.Windows",
+        "src/app/dev/platforms/desktop/DevToys.CLI",
+        "src/app/tests/DevToys.UnitTests",
+        "src/generators/ResxHelperGenerator"
+      ]
+    },
+    {
+      "tool": "dotnet",
+      "root": "src",
+      "members": [
+        "src/app/dev/DevToys.Api",
+        "src/app/dev/DevToys.Core",
+        "src/app/dev/DevToys.Localization",
+        "src/app/dev/DevToys.Business",
+        "src/app/dev/DevToys.Blazor",
+        "src/app/dev/platforms/desktop/DevToys.MacOS",
+        "src/app/dev/platforms/desktop/DevToys.CLI",
+        "src/app/tests/DevToys.UnitTests",
+        "src/generators/ResxHelperGenerator"
+      ]
+    },
+    {
+      "tool": "dotnet",
+      "root": "src",
+      "members": [
+        "src/app/dev/DevToys.Api",
+        "src/app/dev/DevToys.Core",
+        "src/app/dev/DevToys.Localization",
+        "src/app/dev/DevToys.Business",
+        "src/app/dev/DevToys.Blazor",
+        "src/app/dev/platforms/desktop/DevToys.Linux",
+        "src/app/dev/platforms/desktop/DevToys.CLI",
+        "src/app/tests/DevToys.UnitTests",
+        "src/generators/ResxHelperGenerator"
+      ]
+    },
+    {
+      "tool": "dotnet",
+      "root": "src",
+      "members": [
+        "src/build"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "tool": "dotnet",
+      "version": "8.0.100",
+      "declared_in": "global.json#sdk.version"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/Directory.Build.props#NetCore"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0-windows",
+      "declared_in": "src/Directory.Build.props#NetCoreWindows"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0-macos",
+      "declared_in": "src/Directory.Build.props#NetMacOS"
+    },
+    {
+      "tool": "dotnet",
+      "version": "netstandard2.0",
+      "declared_in": "src/generators/ResxHelperGenerator/ResxHelperGenerator.csproj#TargetFramework"
+    },
+    {
+      "tool": "xcode",
+      "version": "26.1.1",
+      "declared_in": ".github/workflows/ci.yml#macos-latest.xcode-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "DevToys.Api",
+      "name": "CommunityToolkit.Common",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Api",
+      "name": "CommunityToolkit.Diagnostics",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Api",
+      "name": "Microsoft.Extensions.Logging.Abstractions",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Api",
+      "name": "OneOf",
+      "declared": "3.0.271",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Api",
+      "name": "System.ComponentModel.Composition",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Api",
+      "name": "SixLabors.ImageSharp",
+      "declared": "3.1.12",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "CommunityToolkit.Common",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "CommunityToolkit.Diagnostics",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "CommunityToolkit.Mvvm",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "FuzzySharp",
+      "declared": "2.0.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "Microsoft.Extensions.Logging",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "Microsoft.Extensions.Logging.Abstractions",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "System.Text.Json",
+      "declared": "8.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Core",
+      "name": "System.ComponentModel.Composition",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Localization",
+      "name": "CommunityToolkit.Common",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Localization",
+      "name": "CommunityToolkit.Diagnostics",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Localization",
+      "name": "Microsoft.Extensions.Logging.Abstractions",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Localization",
+      "name": "System.Text.Json",
+      "declared": "8.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Localization",
+      "name": "System.ComponentModel.Composition",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "CommunityToolkit.Common",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "CommunityToolkit.Diagnostics",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "CommunityToolkit.Mvvm",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "FuzzySharp",
+      "declared": "2.0.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "Microsoft.Extensions.Logging.Abstractions",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "System.Text.Json",
+      "declared": "8.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Business",
+      "name": "System.ComponentModel.Composition",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Markdig",
+      "declared": "0.34.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Microsoft.AspNetCore.Components.Web",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Microsoft.Extensions.FileProviders.Abstractions",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Microsoft.Extensions.FileProviders.Embedded",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Microsoft.Extensions.Logging.Debug",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "Microsoft.TypeScript.MSBuild",
+      "declared": "5.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Blazor",
+      "name": "NuGet.Packaging",
+      "declared": "6.9.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@popperjs/core",
+      "declared": "^2.11.6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/blazor__javascript-interop",
+      "declared": "^3.1.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/jquery",
+      "declared": "3.5.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "del",
+      "declared": "6.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "fs",
+      "declared": "0.0.1-security",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "merge-stream",
+      "declared": "^2.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "stylelint-scss",
+      "declared": "^4.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@rollup/plugin-commonjs",
+      "declared": "22.0.2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@rollup/plugin-node-resolve",
+      "declared": "14.1.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@rollup/stream",
+      "declared": "2.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/gulp",
+      "declared": "^4.0.9",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/gulp-clean-css",
+      "declared": "^4.3.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/gulp-rename",
+      "declared": "^2.0.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/gulp-sass",
+      "declared": "^5.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/gulp-svg-sprite",
+      "declared": "^1.2.32",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@types/merge-stream",
+      "declared": "^1.1.2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "^5.59.6",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "@typescript-eslint/parser",
+      "declared": "^5.59.6",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "eslint",
+      "declared": "^8.40.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp",
+      "declared": "^4.0.2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-clean-css",
+      "declared": "^4.3.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-concat",
+      "declared": "^2.6.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-consolidate",
+      "declared": "0.2.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-rename",
+      "declared": "^2.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-sass",
+      "declared": "^5.1.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-sourcemaps",
+      "declared": "3.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "gulp-typescript",
+      "declared": "^6.0.0-alpha.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "monaco-editor",
+      "declared": "^0.39.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "sass",
+      "declared": "^1.49.9",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "split-grid",
+      "declared": "^1.0.11",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "ts-node",
+      "declared": "^10.7.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "typescript",
+      "declared": "^4.6.2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "vinyl-buffer",
+      "declared": "1.0.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "devtoys",
+      "name": "vinyl-source-stream",
+      "declared": "2.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "src/app/dev/DevToys.Blazor/package.json"
+    },
+    {
+      "unit": "DevToys.Windows",
+      "name": "Microsoft.AspNetCore.Components.WebView.Wpf",
+      "declared": "8.0.92",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Windows",
+      "name": "Microsoft.AspNetCore.Components.Web",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Windows",
+      "name": "Microsoft.Extensions.Logging.Debug",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Windows",
+      "name": "Microsoft.TypeScript.MSBuild",
+      "declared": "5.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.Windows",
+      "name": "Microsoft.Windows.CsWin32",
+      "declared": "0.3.106",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.MacOS",
+      "name": "Microsoft.TypeScript.MSBuild",
+      "declared": "5.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.MacOS",
+      "name": "Microsoft.AspNetCore.Components.WebView",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Linux",
+      "name": "GirCore.Gtk-4.0",
+      "declared": "0.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#GirCore"
+    },
+    {
+      "unit": "DevToys.Linux",
+      "name": "GirCore.WebKit-6.0",
+      "declared": "0.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#GirCore"
+    },
+    {
+      "unit": "DevToys.Linux",
+      "name": "Microsoft.AspNetCore.Components.WebView",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Linux",
+      "name": "Microsoft.Extensions.Logging.Debug",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.Linux",
+      "name": "Microsoft.TypeScript.MSBuild",
+      "declared": "5.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.CLI",
+      "name": "CommunityToolkit.Common",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.CLI",
+      "name": "CommunityToolkit.Diagnostics",
+      "declared": "8.3.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#CommunityToolkitVersion"
+    },
+    {
+      "unit": "DevToys.CLI",
+      "name": "System.CommandLine",
+      "declared": "2.0.0-beta4.22272.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.CLI",
+      "name": "System.ComponentModel.Composition",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.CLI",
+      "name": "Microsoft.Extensions.Logging.Debug",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props#DotNetVersion"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "FluentAssertions",
+      "declared": "6.12.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "17.11.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "Moq",
+      "declared": "4.20.72",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "xunit",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "src/Directory.Packages.props#XUnit"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "xunit.runner.visualstudio",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props#XUnit"
+    },
+    {
+      "unit": "DevToys.UnitTests",
+      "name": "coverlet.collector",
+      "declared": "6.0.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "ResxHelperGenerator",
+      "name": "Microsoft.CodeAnalysis.CSharp",
+      "declared": "4.11.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "ResxHelperGenerator",
+      "name": "Microsoft.CodeAnalysis.Analyzers",
+      "declared": "3.11.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/Directory.Packages.props"
+    },
+    {
+      "unit": "_build",
+      "name": "Nuke.Common",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/Directory.Packages.props"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Blazor",
+      "unit": "DevToys.Blazor",
+      "evidence": "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj#L15"
+    },
+    {
+      "name": "WPF",
+      "unit": "DevToys.Windows",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Windows/DevToys.Windows.csproj#L7"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "DevToys.Windows",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Windows/DevToys.Windows.csproj#L8"
+    },
+    {
+      "name": "Blazor Hybrid",
+      "unit": "DevToys.Windows",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Windows/DevToys.Windows.csproj#L23"
+    },
+    {
+      "name": "Blazor Hybrid",
+      "unit": "DevToys.MacOS",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj#L66"
+    },
+    {
+      "name": "AppKit",
+      "unit": "DevToys.MacOS",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.MacOS/Program.cs#L3"
+    },
+    {
+      "name": "GTK4",
+      "unit": "DevToys.Linux",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj#L13"
+    },
+    {
+      "name": "WebKitGTK",
+      "unit": "DevToys.Linux",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj#L14"
+    },
+    {
+      "name": "Blazor Hybrid",
+      "unit": "DevToys.Linux",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj#L15"
+    },
+    {
+      "name": "System.CommandLine",
+      "unit": "DevToys.CLI",
+      "evidence": "src/app/dev/platforms/desktop/DevToys.CLI/DevToys.CLI.csproj#L16"
+    },
+    {
+      "name": "CommunityToolkit.Mvvm",
+      "unit": "DevToys.Business",
+      "evidence": "src/app/dev/DevToys.Business/DevToys.Business.csproj#L13"
+    },
+    {
+      "name": "xUnit",
+      "unit": "DevToys.UnitTests",
+      "evidence": "src/app/tests/DevToys.UnitTests/DevToys.UnitTests.csproj#L13"
+    },
+    {
+      "name": "NUKE",
+      "unit": "_build",
+      "evidence": "src/build/_build.csproj#L17"
+    },
+    {
+      "name": "Gulp",
+      "unit": "devtoys",
+      "evidence": "src/app/dev/DevToys.Blazor/gulpfile.js#L4"
+    },
+    {
+      "name": "Roslyn",
+      "unit": "ResxHelperGenerator",
+      "evidence": "src/generators/ResxHelperGenerator/CultureHelperGenerator.cs#L14"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "src/app/dev/DevToys.Core/AppHelper.cs#L90"
+    },
+    {
+      "name": "NuGet",
+      "kind": "registry",
+      "evidence": "src/app/dev/DevToys.Blazor/BuiltInTools/ExtensionsManager/ExtensionInstallationManager.cs#L162"
+    },
+    {
+      "name": "npm",
+      "kind": "registry",
+      "evidence": "tools/Restore-MonacoEditor.ps1#L24"
+    },
+    {
+      "name": "Crowdin",
+      "kind": "localization",
+      "evidence": "crowdin.yml#L1"
+    },
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L11"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "webview-mount",
+      "key": "GET /",
+      "provided_by": [
+        "DevToys.Blazor"
+      ],
+      "used_by": [
+        "DevToys.Windows",
+        "DevToys.MacOS",
+        "DevToys.Linux"
+      ],
+      "evidence": [
+        "src/app/dev/DevToys.Blazor/Pages/Index.razor#L1",
+        "src/app/dev/platforms/desktop/DevToys.Windows/MainWindow.xaml#L31",
+        "src/app/dev/platforms/desktop/DevToys.MacOS/Views/MainWindow.cs#L173",
+        "src/app/dev/platforms/desktop/DevToys.Linux/MainWindow.cs#L66"
+      ]
+    },
+    {
+      "kind": "build-exec",
+      "key": "gulp devtoysJavaScript / devtoysSass",
+      "provided_by": [
+        "devtoys"
+      ],
+      "used_by": [
+        "DevToys.Blazor"
+      ],
+      "evidence": [
+        "src/app/dev/DevToys.Blazor/gulpfile.js#L91",
+        "src/app/dev/DevToys.Blazor/DevToys.Blazor.csproj#L139"
+      ]
+    },
+    {
+      "kind": "analyzer-dll",
+      "key": "ResxHelperGenerator.dll",
+      "provided_by": [
+        "ResxHelperGenerator"
+      ],
+      "used_by": [
+        "DevToys.Localization"
+      ],
+      "evidence": [
+        "src/app/dev/DevToys.Localization/DevToys.Localization.csproj#L87",
+        "src/generators/ResxHelperGenerator/CultureHelperGenerator.cs#L14"
+      ]
+    },
+    {
+      "kind": "linked-content",
+      "key": "wwwroot/index.html",
+      "provided_by": [
+        "DevToys.Windows"
+      ],
+      "used_by": [
+        "DevToys.MacOS",
+        "DevToys.Linux"
+      ],
+      "evidence": [
+        "src/app/dev/platforms/desktop/DevToys.Windows/wwwroot/index.html#L1",
+        "src/app/dev/platforms/desktop/DevToys.MacOS/DevToys.MacOS.csproj#L75",
+        "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj#L29"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "src/app/dev/DevToys.Blazor contains two co-located units in the same directory: a .NET Razor Class Library (DevToys.Blazor.csproj) and an npm build-pipeline package (package.json, named 'devtoys') triggered by MSBuild targets NodeJsRestoreTarget and GulpPrecompileTarget.",
+    "NuGet Central Package Management (src/Directory.Packages.props) declares all PackageVersion entries centrally with MSBuild properties ($(CommunityToolkitVersion), $(DotNetVersion), $(XUnit), $(GirCore)); individual .csproj files omit Version attributes.",
+    "DevToys.Localization consumes ResxHelperGenerator via a hardcoded compiled <Analyzer Include='$(RepoRoot)src\\generators\\ResxHelperGenerator\\bin\\netstandard2.0\\ResxHelperGenerator.dll' /> rather than a <ProjectReference>.",
+    "src/app/dev/Directory.Build.props compiles three shared C# files (src/app/dev/shared/GlobalUsings.cs, SharedAssemblyInfo.cs, SharedAssemblyVersion.cs) into every project under src/app/dev/.",
+    "DevToys.Linux and DevToys.MacOS link src/app/dev/platforms/desktop/DevToys.Windows/wwwroot/index.html directly as wwwroot/index.html.",
+    "DevToys.Windows uses WPF + Windows Forms + WebView2 (not WinUI), and both DevToys.Windows and DevToys.MacOS override <AssemblyName>DevToys</AssemblyName>.",
+    "Four OS/build-specific .sln files live in src/ (DevToys-Windows.sln, DevToys-MacOS.sln, DevToys-Linux.sln, Build.sln), and src/ itself is a virtual root with no project file.",
+    "No packages.lock.json or package-lock.json exists; Monaco Editor 0.39.0 is downloaded as an npm tarball outside npm install via tools/Restore-MonacoEditor.{ps1,sh}.",
+    ".vscode/launch.json, .vscode/tasks.json, and src/app/dev/DevToys.Blazor/tsconfig.json use JSON with comments and trailing commas.",
+    "SupportDevelopmentGuidTools.cs has its [Export(typeof(IGuiTool))] attribute commented out; concrete developer utility tools live in the external DevToys-app/DevToys.Tools repository and are loaded at runtime via MEF.",
+    "DevToys.MacOS.csproj contains commented-out Apple signing PropertyGroups (lines 39-59) with literal signing identity references."
+  ],
+  "cases": [
+    "shared-root",
+    "virtual-root",
+    "name-mismatch",
+    "file-in-several-units",
+    "inherited-settings",
+    "build-variants",
+    "platform-sdk",
+    "no-lockfile",
+    "version-indirect",
+    "internal-link",
+    "build-only-dependency",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "templated-config",
+    "dot-folder-facts",
+    "build-generates-code",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

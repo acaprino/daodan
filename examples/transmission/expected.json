@@ -1,0 +1,650 @@
+{
+  "languages": [
+    { "path": "libtransmission/session.cc", "language": "C++" },
+    { "path": "libtransmission/transmission.h", "language": "C++" },
+    { "path": "third-party/wildmat/wildmat.c", "language": "C" },
+    { "path": "third-party/wildmat/wildmat.h", "language": "C" },
+    { "path": "third-party/madler-crcany/crc32iscsi.c", "language": "C" },
+    { "path": "macosx/Controller.mm", "language": "Objective-C++" },
+    { "path": "macosx/Controller.h", "language": "Objective-C++" },
+    { "path": "libtransmission/string-utils.mm", "language": "Objective-C++" },
+    { "path": "qt/NativeIconMac.mm", "language": "Objective-C++" },
+    { "path": "web/src/main.js", "language": "JavaScript" },
+    { "path": "web/esbuild.mjs", "language": "JavaScript" },
+    { "path": "web/assets/css/transmission-app.scss", "language": "SCSS" },
+    { "path": "macosx/QuickLookExtension/style.css", "language": "CSS" },
+    { "path": "web/public_html/index.html", "language": "HTML" },
+    { "path": "CMakeLists.txt", "language": "CMake" },
+    { "path": "cmake/TrMacros.cmake", "language": "CMake" },
+    { "path": "android/build.gradle", "language": "Groovy" },
+    { "path": "code_style.sh", "language": "Shell" },
+    { "path": "extras/pre-commit", "language": "Shell" },
+    { "path": "extras/send-email-when-torrent-done.sh", "language": "Shell" },
+    { "path": "release/windows/main.ps1", "language": "PowerShell" },
+    { "path": "release/find-broken-translations.py", "language": "Python" },
+    { "path": "tests/libtransmission/subprocess-test-script.cmd", "language": "Batchfile" },
+    { "path": "qt/translations/transmission_en.ts", "language": "XML" },
+    { "path": "qt/MainWindow.ui", "language": "XML" },
+    { "path": "gtk/ui/gtk4/MainWindow.ui", "language": "XML" },
+    { "path": "dist/msi/Transmission.wxs", "language": "XML" },
+    { "path": "dist/msi/QtTranslations.xsl", "language": "XSLT" },
+    { "path": "qt/transmission-qt.idl", "language": "IDL" },
+    { "path": "po/fr.po", "language": "Gettext Catalog" },
+    { "path": ".github/workflows/actions.yml", "language": "YAML" },
+    { "path": "web/package.json", "language": "JSON" }
+  ],
+  "excluded": [
+    { "path": "README.md", "why": "documentation" },
+    { "path": "CONTRIBUTING.md", "why": "documentation" },
+    { "path": "AUTHORS", "why": "documentation" },
+    { "path": "COPYING", "why": "documentation" },
+    { "path": "CLAUDE.md", "why": "documentation" },
+    { "path": "docs/", "why": "documentation" },
+    { "path": "news/", "why": "documentation" },
+    { "path": "licenses/", "why": "documentation" },
+    { "path": "macosx/TransmissionHelp/", "why": "documentation" },
+    { "path": "web/README.md", "why": "documentation" },
+    { "path": "web/assets/img/README.md", "why": "documentation" },
+    { "path": "extras/encryption.txt", "why": "documentation" },
+    { "path": "extras/extended-messaging.txt", "why": "documentation" },
+    { "path": "icon.png", "why": "binary" },
+    { "path": "icons/", "why": "binary" },
+    { "path": "extras/transmission-1920.jpg", "why": "binary" },
+    { "path": "macosx/Images/", "why": "binary" },
+    { "path": "web/public_html/images/", "why": "binary" },
+    { "path": "tests/libtransmission/assets/", "why": "binary" },
+    { "path": "tests/utils/assets/", "why": "binary" },
+    { "path": "macosx/Sparkle.framework/", "why": "vendored" },
+    { "path": "third-party/madler-crcany/", "why": "vendored" },
+    { "path": "third-party/wildmat/", "why": "vendored" },
+    { "path": "web/public_html/transmission-app.js", "why": "generated" },
+    { "path": "web/public_html/transmission-app.js.LEGAL.txt", "why": "generated" },
+    { "path": "web/public_html/transmission-app.css", "why": "generated" },
+    { "path": "web/public_html/transmission-app.css.map", "why": "generated" },
+    { "path": "web/public_html/transmission-app.css.LEGAL.txt", "why": "generated" },
+    { "path": "web/package.json.buildonly", "why": "generated" },
+    { "path": "third-party/dht/", "why": "submodule" },
+    { "path": "third-party/fast_float/", "why": "submodule" },
+    { "path": "third-party/fmt/", "why": "submodule" },
+    { "path": "third-party/googletest/", "why": "submodule" },
+    { "path": "third-party/libb64/", "why": "submodule" },
+    { "path": "third-party/libdeflate/", "why": "submodule" },
+    { "path": "third-party/libevent/", "why": "submodule" },
+    { "path": "third-party/libnatpmp/", "why": "submodule" },
+    { "path": "third-party/libpsl/", "why": "submodule" },
+    { "path": "third-party/libutp/", "why": "submodule" },
+    { "path": "third-party/miniupnp/", "why": "submodule" },
+    { "path": "third-party/rapidjson/", "why": "submodule" },
+    { "path": "third-party/rpavlik-cmake-modules/", "why": "submodule" },
+    { "path": "third-party/sigslot/", "why": "submodule" },
+    { "path": "third-party/small/", "why": "submodule" },
+    { "path": "third-party/utfcpp/", "why": "submodule" },
+    { "path": "third-party/wide-integer/", "why": "submodule" }
+  ],
+  "units": [
+    {
+      "name": "transmission",
+      "kind": "cmake-target",
+      "root": "libtransmission",
+      "manifest": "libtransmission/CMakeLists.txt",
+      "source_roots": ["libtransmission"],
+      "depends_on": ["MadlerCrcany", "wildmat"],
+      "config": {
+        "include_dirs": ["."],
+        "build_tags": [
+          "WITH_CCRYPTO",
+          "WITH_MBEDTLS",
+          "WITH_OPENSSL",
+          "WITH_WOLFSSL",
+          "WITH_UTP",
+          "WITH_INOTIFY",
+          "WITH_KQUEUE",
+          "ENABLE_GETTEXT"
+        ]
+      }
+    },
+    {
+      "name": "transmission-app",
+      "kind": "cmake-target",
+      "root": "libtransmission-app",
+      "manifest": "libtransmission-app/CMakeLists.txt",
+      "source_roots": ["libtransmission-app"],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["."]
+      }
+    },
+    {
+      "name": "transmission-daemon",
+      "kind": "cmake-target",
+      "root": "daemon",
+      "manifest": "daemon/CMakeLists.txt",
+      "source_roots": ["daemon"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["daemon/daemon.cc"],
+        "build_tags": ["WITH_SYSTEMD"]
+      }
+    },
+    {
+      "name": "transmission-cli",
+      "kind": "cmake-target",
+      "root": "cli",
+      "manifest": "cli/CMakeLists.txt",
+      "source_roots": ["cli"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["cli/cli.cc"]
+      }
+    },
+    {
+      "name": "transmission-create",
+      "kind": "cmake-target",
+      "root": "utils",
+      "manifest": "utils/CMakeLists.txt",
+      "source_roots": ["utils"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["utils/create.cc"]
+      }
+    },
+    {
+      "name": "transmission-edit",
+      "kind": "cmake-target",
+      "root": "utils",
+      "manifest": "utils/CMakeLists.txt",
+      "source_roots": ["utils"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["utils/edit.cc"]
+      }
+    },
+    {
+      "name": "transmission-remote",
+      "kind": "cmake-target",
+      "root": "utils",
+      "manifest": "utils/CMakeLists.txt",
+      "source_roots": ["utils"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["utils/remote.cc"]
+      }
+    },
+    {
+      "name": "transmission-show",
+      "kind": "cmake-target",
+      "root": "utils",
+      "manifest": "utils/CMakeLists.txt",
+      "source_roots": ["utils"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["utils/show.cc"]
+      }
+    },
+    {
+      "name": "transmission-qt-lib",
+      "kind": "cmake-target",
+      "root": "qt",
+      "manifest": "qt/CMakeLists.txt",
+      "source_roots": ["qt"],
+      "depends_on": ["transmission", "transmission-app"],
+      "config": {
+        "include_dirs": ["qt"],
+        "build_tags": ["ENABLE_COM_INTEROP", "ENABLE_DBUS_INTEROP"]
+      }
+    },
+    {
+      "name": "transmission-qt",
+      "kind": "cmake-target",
+      "root": "qt",
+      "manifest": "qt/CMakeLists.txt",
+      "source_roots": ["qt"],
+      "depends_on": ["transmission-qt-lib"],
+      "config": {
+        "entry_files": ["qt/main.cc"]
+      }
+    },
+    {
+      "name": "transmission-gtk",
+      "kind": "cmake-target",
+      "root": "gtk",
+      "manifest": "gtk/CMakeLists.txt",
+      "source_roots": ["gtk"],
+      "depends_on": ["transmission", "transmission-app"],
+      "config": {
+        "entry_files": ["gtk/main.cc"],
+        "build_tags": ["HAVE_APPINDICATOR", "APPINDICATOR_IS_AYATANA", "WITH_UTP"]
+      }
+    },
+    {
+      "name": "vdkqueue",
+      "kind": "cmake-target",
+      "root": "macosx/VDKQueue",
+      "manifest": "macosx/VDKQueue/CMakeLists.txt",
+      "source_roots": ["macosx/VDKQueue"],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["macosx/VDKQueue"]
+      }
+    },
+    {
+      "name": "transmission-mac-qlappex",
+      "kind": "cmake-target",
+      "root": "macosx/QuickLookExtension",
+      "manifest": "macosx/QuickLookExtension/CMakeLists.txt",
+      "source_roots": ["macosx/QuickLookExtension"],
+      "depends_on": ["transmission"],
+      "config": {
+        "include_dirs": ["macosx"]
+      }
+    },
+    {
+      "name": "transmission-mac",
+      "kind": "cmake-target",
+      "root": "macosx",
+      "manifest": "macosx/CMakeLists.txt",
+      "source_roots": ["macosx"],
+      "depends_on": ["transmission", "vdkqueue"],
+      "config": {
+        "entry_files": ["macosx/main.mm"]
+      }
+    },
+    {
+      "name": "MadlerCrcany",
+      "kind": "cmake-target",
+      "root": "third-party/madler-crcany",
+      "manifest": "third-party/madler-crcany/CMakeLists.txt",
+      "source_roots": ["third-party/madler-crcany"],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["third-party/madler-crcany"]
+      }
+    },
+    {
+      "name": "wildmat",
+      "kind": "cmake-target",
+      "root": "third-party/wildmat",
+      "manifest": "third-party/wildmat/CMakeLists.txt",
+      "source_roots": ["third-party/wildmat"],
+      "depends_on": [],
+      "config": {
+        "include_dirs": ["third-party/wildmat"]
+      }
+    },
+    {
+      "name": "subprocess-test",
+      "kind": "cmake-target",
+      "root": "tests/libtransmission",
+      "manifest": "tests/libtransmission/CMakeLists.txt",
+      "source_roots": ["tests/libtransmission"],
+      "depends_on": ["transmission"],
+      "config": {
+        "entry_files": ["tests/libtransmission/subprocess-test-program.cc"]
+      }
+    },
+    {
+      "name": "libtransmission-test",
+      "kind": "cmake-target",
+      "root": "tests/libtransmission",
+      "manifest": "tests/libtransmission/CMakeLists.txt",
+      "source_roots": ["tests/libtransmission"],
+      "depends_on": ["transmission", "subprocess-test"],
+      "config": {}
+    },
+    {
+      "name": "libtransmission-app-test",
+      "kind": "cmake-target",
+      "root": "tests/libtransmission-app",
+      "manifest": "tests/libtransmission-app/CMakeLists.txt",
+      "source_roots": ["tests/libtransmission-app"],
+      "depends_on": ["transmission", "transmission-app"],
+      "config": {}
+    },
+    {
+      "name": "qt-test-filterbar",
+      "kind": "cmake-target",
+      "root": "tests/qt",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "source_roots": ["tests/qt"],
+      "depends_on": ["transmission-qt-lib"],
+      "config": {}
+    },
+    {
+      "name": "qt-test-prefs",
+      "kind": "cmake-target",
+      "root": "tests/qt",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "source_roots": ["tests/qt"],
+      "depends_on": ["transmission-qt-lib"],
+      "config": {}
+    },
+    {
+      "name": "qt-test-rpcclient",
+      "kind": "cmake-target",
+      "root": "tests/qt",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "source_roots": ["tests/qt"],
+      "depends_on": ["transmission-qt-lib"],
+      "config": {}
+    },
+    {
+      "name": "qt-test-session",
+      "kind": "cmake-target",
+      "root": "tests/qt",
+      "manifest": "tests/qt/CMakeLists.txt",
+      "source_roots": ["tests/qt"],
+      "depends_on": ["transmission-qt-lib"],
+      "config": {}
+    },
+    {
+      "name": "transmission-web",
+      "kind": "npm-package",
+      "root": "web",
+      "manifest": "web/package.json",
+      "source_roots": ["web/src", "web/assets"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["web/src/main.js", "web/public_html/index.html"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "gradle-project",
+      "root": "android",
+      "manifest": "android/build.gradle",
+      "source_roots": ["android/src/main"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "libtransmission",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["libtransmission"],
+      "depends_on": ["madler-crcany", "wildmat"],
+      "config": {}
+    },
+    {
+      "name": "Transmission",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["macosx"],
+      "depends_on": ["libtransmission", "QuickLookExtension"],
+      "config": {
+        "entry_files": ["macosx/main.mm"]
+      }
+    },
+    {
+      "name": "QuickLookExtension",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["macosx/QuickLookExtension"],
+      "depends_on": ["libtransmission"],
+      "config": {}
+    },
+    {
+      "name": "transmission-daemon",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["daemon"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["daemon/daemon.cc"]
+      }
+    },
+    {
+      "name": "transmission-remote",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["utils"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["utils/remote.cc"]
+      }
+    },
+    {
+      "name": "transmission-create",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["utils"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["utils/create.cc"]
+      }
+    },
+    {
+      "name": "transmission-edit",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["utils"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["utils/edit.cc"]
+      }
+    },
+    {
+      "name": "transmission-show",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["utils"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["utils/show.cc"]
+      }
+    },
+    {
+      "name": "transmissioncli",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["cli"],
+      "depends_on": ["libtransmission"],
+      "config": {
+        "entry_files": ["cli/cli.cc"]
+      }
+    },
+    {
+      "name": "madler-crcany",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["third-party/madler-crcany"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "wildmat",
+      "kind": "xcode-target",
+      "root": ".",
+      "manifest": "Transmission.xcodeproj/project.pbxproj",
+      "source_roots": ["third-party/wildmat"],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "cmake",
+    "root": ".",
+    "members": [
+      "cli",
+      "daemon",
+      "gtk",
+      "libtransmission",
+      "libtransmission-app",
+      "macosx",
+      "macosx/QuickLookExtension",
+      "macosx/VDKQueue",
+      "qt",
+      "tests/libtransmission",
+      "tests/libtransmission-app",
+      "tests/qt",
+      "third-party/madler-crcany",
+      "third-party/wildmat",
+      "utils"
+    ]
+  },
+  "toolchains": [
+    { "tool": "cmake", "version": "3.16.3", "declared_in": "CMakeLists.txt" },
+    { "tool": "cmake", "version": "3.22.1", "declared_in": "android/build.gradle" },
+    { "tool": "c", "version": "11", "declared_in": "CMakeLists.txt#CMAKE_C_STANDARD" },
+    { "tool": "c++", "version": "20", "declared_in": "CMakeLists.txt#CMAKE_CXX_STANDARD" },
+    { "tool": "npm", "version": "10.8.2", "declared_in": "CMakeLists.txt#NPM_MINIMUM" },
+    { "tool": "node", "version": "v16.14.0", "declared_in": "web/.nvmrc" },
+    { "tool": "node", "version": "lts/*", "declared_in": ".github/workflows/webapp.yml" },
+    { "tool": "java", "version": "1.8", "declared_in": "android/build.gradle#compileOptions" },
+    { "tool": "java", "version": "17", "declared_in": ".github/workflows/actions.yml" },
+    { "tool": "gradle", "version": "8.13", "declared_in": ".github/workflows/actions.yml" },
+    { "tool": "android-sdk", "version": "31", "declared_in": "android/gradle.properties#Transmission_compileSdkVersion" },
+    { "tool": "android-ndk", "version": "27.3.13750724", "declared_in": "android/gradle.properties#Transmission_ndkVersion" },
+    { "tool": "kotlin", "version": "1.7.0", "declared_in": "android/gradle.properties#Transmission_kotlinVersion" },
+    { "tool": "macos-sdk", "version": "12.0", "declared_in": "CMakeLists.txt#MACOS_SUPPORT_MINIMUM" },
+    { "tool": "gettext", "version": "0.19.7", "declared_in": "CMakeLists.txt" }
+  ],
+  "dependencies": [
+    { "unit": "transmission-web", "name": "clusterize.js", "declared": "^1.0.0", "resolved": "1.0.0", "scope": "runtime", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "fast-deep-equal", "declared": "^3.1.3", "resolved": "3.1.3", "scope": "runtime", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "@eslint/js", "declared": "^9.7.0", "resolved": "9.39.2", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "@primer/stylelint-config", "declared": "^13.4.0", "resolved": "13.4.2", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "esbuild", "declared": "^0.27.3", "resolved": "0.27.3", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "esbuild-sass-plugin", "declared": "^3.3.1", "resolved": "3.6.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "eslint", "declared": "^9.38.0", "resolved": "9.39.2", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "eslint-plugin-sonarjs", "declared": "3.0.5", "resolved": "3.0.5", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "eslint-plugin-unicorn", "declared": "^63.0.0", "resolved": "63.0.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "globals", "declared": "^17.3.0", "resolved": "17.3.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "npm-run-all", "declared": "^4.1.5", "resolved": "4.1.5", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "prettier", "declared": "^3.6.2", "resolved": "3.8.1", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "sass", "declared": "^1.89.2", "resolved": "1.97.3", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "style-loader", "declared": "^4.0.0", "resolved": "4.0.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "stylelint", "declared": "^17.3.0", "resolved": "17.3.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "transmission-web", "name": "stylelint-config-sass-guidelines", "declared": "^13.0.0", "resolved": "13.0.0", "scope": "dev", "declared_in": "web/package.json" },
+    { "unit": "android", "name": "com.android.tools.build:gradle", "declared": "8.13.+", "resolved": null, "scope": "build", "declared_in": "android/build.gradle" },
+    { "unit": "transmission", "name": "CURL", "declared": ">=7.28.0", "resolved": null, "scope": "runtime", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission", "name": "OpenSSL", "declared": ">=1.1.0", "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission", "name": "WolfSSL", "declared": ">=3.4", "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission", "name": "MbedTLS", "declared": ">=2.7", "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission", "name": "https://github.com/transmission/dht.git", "declared": "post-0.27-transmission", "resolved": "107205c2ae7ec083d216822d18163f69e0473745", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/dht" },
+    { "unit": "transmission", "name": "https://github.com/transmission/fast_float.git", "declared": null, "resolved": "d7417618f93d2c47e9bbde561510f9fc8bafe003", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/fast_float" },
+    { "unit": "transmission", "name": "https://github.com/transmission/fmt.git", "declared": null, "resolved": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/fmt" },
+    { "unit": "libtransmission-test", "name": "https://github.com/google/googletest.git", "declared": null, "resolved": "52eb8108c5bdec04579160ae17225d66034bd723", "scope": "test", "declared_in": ".gitmodules#submodule.third-party/googletest" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libb64.git", "declared": "post-2.0.0-transmission", "resolved": "64ab5ed7693d7a063c43f9da64c7d8e4e9519ef4", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/libb64" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libdeflate.git", "declared": null, "resolved": "275aa5141db6eda3587214e0f1d3a134768f557d", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/libdeflate" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libevent.git", "declared": "post-2.1.12-transmission", "resolved": "e6a287d452b424cfd19c65afffc03c0c374392f5", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/libevent" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libnatpmp.git", "declared": null, "resolved": "134fc89e2781e154e40042641f4d8bcbe42579f1", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/libnatpmp" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libpsl.git", "declared": "post-3.0.0-transmission", "resolved": "f88562a8d9bf79d9fb74f59b7bc5a22ee6664fda", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/libpsl" },
+    { "unit": "transmission", "name": "https://github.com/transmission/libutp.git", "declared": "post-3.4-transmission", "resolved": "490874c44a2ecf914404b0a20e043c9755fff47b", "scope": "optional", "declared_in": ".gitmodules#submodule.third-party/libutp" },
+    { "unit": "transmission", "name": "https://github.com/transmission/miniupnp.git", "declared": null, "resolved": "e1db7c47295d38b2b416c892779dae9afa434016", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/miniupnp" },
+    { "unit": "transmission", "name": "https://github.com/transmission/rapidjson.git", "declared": null, "resolved": "24b5e7a8b27f42fa16b96fc70aade9106cf7102f", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/rapidjson" },
+    { "unit": "transmission", "name": "https://github.com/transmission/rpavlik-cmake-modules.git", "declared": null, "resolved": "d66fc5dec3eaea3a4f9778ceeeb65cbec490b5b9", "scope": "build", "declared_in": ".gitmodules#submodule.third-party/rpavlik-cmake-modules" },
+    { "unit": "transmission", "name": "https://github.com/transmission/sigslot", "declared": null, "resolved": "b588b791b9cf7eb17ff0a74d8aebd4a61166c2e1", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/sigslot" },
+    { "unit": "transmission", "name": "https://github.com/transmission/small.git", "declared": null, "resolved": "0437070c376f08b2fc2bcb1fbcea106fb7fc6b38", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/small" },
+    { "unit": "transmission", "name": "https://github.com/transmission/utfcpp.git", "declared": null, "resolved": "6be08bbea14ffa0a5c594257fb6285a054395cd7", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/utfcpp" },
+    { "unit": "transmission", "name": "https://github.com/transmission/wide-integer.git", "declared": null, "resolved": "a0c823ee4c1c97501df5786f3439f2a53623e7ad", "scope": "runtime", "declared_in": ".gitmodules#submodule.third-party/wide-integer" },
+    { "unit": "transmission-qt-lib", "name": "Qt", "declared": ">=5.15", "resolved": null, "scope": "runtime", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-gtk", "name": "gtkmm-4.0", "declared": ">=4.11.1", "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-gtk", "name": "gtkmm-3.0", "declared": ">=3.24.0", "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-gtk", "name": "glibmm", "declared": ">=2.60.0", "resolved": null, "scope": "runtime", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-gtk", "name": "giomm", "declared": ">=2.26.0", "resolved": null, "scope": "runtime", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-gtk", "name": "APPINDICATOR", "declared": null, "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" },
+    { "unit": "transmission-daemon", "name": "SYSTEMD", "declared": null, "resolved": null, "scope": "optional", "declared_in": "CMakeLists.txt" }
+  ],
+  "frameworks": [
+    { "name": "Qt", "unit": "transmission-qt-lib", "evidence": "CMakeLists.txt#L435" },
+    { "name": "Qt", "unit": "transmission-qt", "evidence": "qt/CMakeLists.txt#L234" },
+    { "name": "Qt Test", "unit": "qt-test-filterbar", "evidence": "tests/qt/CMakeLists.txt#L1" },
+    { "name": "Qt Test", "unit": "qt-test-prefs", "evidence": "tests/qt/CMakeLists.txt#L1" },
+    { "name": "Qt Test", "unit": "qt-test-rpcclient", "evidence": "tests/qt/CMakeLists.txt#L1" },
+    { "name": "Qt Test", "unit": "qt-test-session", "evidence": "tests/qt/CMakeLists.txt#L1" },
+    { "name": "GTKmm", "unit": "transmission-gtk", "evidence": "CMakeLists.txt#L339" },
+    { "name": "AppKit", "unit": "transmission-mac", "evidence": "macosx/CMakeLists.txt#L408" },
+    { "name": "AppKit", "unit": "Transmission", "evidence": "Transmission.xcodeproj/project.pbxproj#L2734" },
+    { "name": "QuickLook", "unit": "transmission-mac-qlappex", "evidence": "macosx/QuickLookExtension/CMakeLists.txt#L107" },
+    { "name": "Sparkle", "unit": "transmission-mac", "evidence": "macosx/CMakeLists.txt#L398" },
+    { "name": "libevent", "unit": "transmission", "evidence": "libtransmission/CMakeLists.txt#L306" },
+    { "name": "GoogleTest", "unit": "libtransmission-test", "evidence": "tests/libtransmission/CMakeLists.txt#L1" },
+    { "name": "GoogleTest", "unit": "libtransmission-app-test", "evidence": "tests/libtransmission-app/CMakeLists.txt#L1" },
+    { "name": "esbuild", "unit": "transmission-web", "evidence": "web/esbuild.mjs#L1" },
+    { "name": "Android Gradle Plugin", "unit": "android", "evidence": "android/build.gradle#L8" }
+  ],
+  "services": [
+    { "name": "Transmission Port Check", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L1530" },
+    { "name": "Transmission Sparkle Appcast", "kind": "update-feed", "evidence": "macosx/Info.plist.in#L87" },
+    { "name": "BitTorrent Trackers", "kind": "peer-discovery", "evidence": "libtransmission/announcer-http.cc#L260" },
+    { "name": "BitTorrent DHT Network", "kind": "peer-discovery", "evidence": "libtransmission/tr-dht.cc#L145" },
+    { "name": "UPnP / NAT-PMP Router", "kind": "network-gateway", "evidence": "libtransmission/port-forwarding.cc#L14" },
+    { "name": "Blocklist HTTP Feed", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L2835" },
+    { "name": "Web Seeds", "kind": "http-service", "evidence": "libtransmission/webseed.cc#L512" }
+  ],
+  "connections": [
+    {
+      "kind": "rpc",
+      "key": "POST /transmission/rpc",
+      "provided_by": ["transmission", "transmission-daemon"],
+      "used_by": ["transmission-web", "transmission-qt-lib", "transmission-remote"],
+      "evidence": [
+        "libtransmission/rpc-server.cc#L591",
+        "web/src/remote.js#L55",
+        "qt/RpcClient.cc#L139",
+        "utils/remote.cc#L2458"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /transmission/web/",
+      "provided_by": ["transmission", "transmission-daemon"],
+      "used_by": ["transmission-web"],
+      "evidence": [
+        "libtransmission/rpc-server.cc#L601",
+        "web/public_html/index.html#L1"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "CMake targets in subdirectories (daemon, utils, cli, libtransmission, macosx) coexist with parallel Xcode native targets in Transmission.xcodeproj/project.pbxproj at the repository root, producing shared target names across CMake and Xcode (transmission-daemon, transmission-remote, transmission-create, transmission-edit, transmission-show, wildmat).",
+    "qt/translations/*.ts are Qt Linguist XML translation files, not TypeScript source files.",
+    "web/.nvmrc pins Node.js v16.14.0 while CMakeLists.txt requires npm >= 10.8.2 (Node.js 20.19) and .github/workflows/webapp.yml uses node lts/*; similarly CMakeLists.txt requires CMake 3.16.3 while android/build.gradle pins CMake 3.22.1.",
+    "web/public_html/transmission-app.{js,css,map,LEGAL.txt} and web/package.json.buildonly are committed generated artifacts that CI forbids contributors from editing directly.",
+    "17 C/C++ libraries under third-party/ are Git submodules (optional system-library fallback via USE_SYSTEM_*), while third-party/madler-crcany, third-party/wildmat, and macosx/Sparkle.framework (with 9 Git symlinks) are vendored directly in the tree.",
+    "macosx/NSStringAdditions.mm is compiled into both transmission-mac and transmission-mac-qlappex.",
+    "android/build.gradle is an Android Gradle library wrapper with no settings.gradle (unit name is null) that invokes the root CMakeLists.txt via externalNativeBuild with Android NDK and vcpkg.",
+    "libtransmission selects one of four crypto backends (ccrypto, openssl, wolfssl, mbedtls), optional uTP, platform file/subprocess/watchdir implementations, and GTK 3 vs GTK 4 or Qt 5 vs Qt 6 at CMake configure time."
+  ],
+  "cases": [
+    "targets-as-units",
+    "unit-no-name",
+    "shared-name",
+    "file-in-several-units",
+    "build-variants",
+    "version-disagree",
+    "version-range",
+    "platform-sdk",
+    "locked-versions",
+    "git-dependency",
+    "internal-link",
+    "build-only-dependency",
+    "ambiguous-extension",
+    "shebang-only",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "symlinks",
+    "dot-folder-facts",
+    "build-generates-code",
+    "submodule-absent",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

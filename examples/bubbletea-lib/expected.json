@@ -1,0 +1,728 @@
+{
+  "languages": [
+    {
+      "path": "tea.go",
+      "language": "Go"
+    },
+    {
+      "path": "examples/simple/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "tutorials/basics/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "Taskfile.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": ".golangci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".goreleaser.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "UPGRADE_GUIDE_V2.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/altscreen-toggle/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/chat/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/composable-views/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/debounce/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/exec/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/fullscreen/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/glamour/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/help/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/http/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/list-default/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/list-fancy/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/list-simple/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/package-manager/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/pager/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/paginator/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/pipe/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/progress-animated/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/progress-download/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/progress-static/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/realtime/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/result/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/send-msg/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/sequence/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/simple/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/spinner/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/spinners/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/split-editors/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/stopwatch/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/table/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/tabs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/textarea/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/textinput/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/textinputs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/timer/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/tui-daemon-combo/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/views/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tutorials/basics/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tutorials/commands/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/altscreen-toggle/altscreen-toggle.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/chat/chat.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/composable-views/composable-views.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/debounce/debounce.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/exec/exec.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/fullscreen/fullscreen.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/glamour/glamour.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/help/help.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/http/http.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/isbn-form/isbn-form.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/list-default/list-default.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/list-fancy/list-fancy.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/list-simple/list-simple.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/package-manager/package-manager.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/pager/pager.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/paginator/paginator.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/pipe/pipe.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/progress-animated/progress-animated.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/progress-static/progress-static.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/realtime/realtime.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/result/result.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/send-msg/send-msg.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/sequence/sequence.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/simple/simple.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/spinner/spinner.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/spinners/spinners.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/split-editors/split-editors.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/stopwatch/stopwatch.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/table/table.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/tabs/tabs.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/textarea/textarea.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/textinput/textinput.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/textinputs/textinputs.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/timer/timer.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/tui-daemon-combo/tui-daemon-combo.gif",
+      "why": "binary"
+    },
+    {
+      "path": "examples/views/views.gif",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "charm.land/bubbletea/v2",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "charm.land/bubbletea/v2"
+        ],
+        "build_tags": [
+          "aix",
+          "darwin",
+          "dragonfly",
+          "freebsd",
+          "js",
+          "linux",
+          "netbsd",
+          "openbsd",
+          "solaris",
+          "wasip1",
+          "wasip2",
+          "windows",
+          "zos"
+        ]
+      }
+    },
+    {
+      "name": "examples",
+      "kind": "go-module",
+      "root": "examples",
+      "manifest": "examples/go.mod",
+      "source_roots": [
+        "examples"
+      ],
+      "depends_on": [
+        "charm.land/bubbletea/v2"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/altscreen-toggle/main.go",
+          "examples/autocomplete/main.go",
+          "examples/canvas/main.go",
+          "examples/capability/main.go",
+          "examples/cellbuffer/main.go",
+          "examples/chat/main.go",
+          "examples/clickable/main.go",
+          "examples/colorprofile/main.go",
+          "examples/composable-views/main.go",
+          "examples/cursor-style/main.go",
+          "examples/debounce/main.go",
+          "examples/doom-fire/main.go",
+          "examples/dynamic-textarea/main.go",
+          "examples/exec/main.go",
+          "examples/eyes/main.go",
+          "examples/file-picker/main.go",
+          "examples/focus-blur/main.go",
+          "examples/fullscreen/main.go",
+          "examples/glamour/main.go",
+          "examples/help/main.go",
+          "examples/http/main.go",
+          "examples/isbn-form/main.go",
+          "examples/keyboard-enhancements/main.go",
+          "examples/list-default/main.go",
+          "examples/list-fancy/main.go",
+          "examples/list-simple/main.go",
+          "examples/mouse/main.go",
+          "examples/package-manager/main.go",
+          "examples/pager/main.go",
+          "examples/paginator/main.go",
+          "examples/pipe/main.go",
+          "examples/prevent-quit/main.go",
+          "examples/print-key/main.go",
+          "examples/program-resume/main.go",
+          "examples/program-status/main.go",
+          "examples/progress-animated/main.go",
+          "examples/progress-bar/main.go",
+          "examples/progress-download/main.go",
+          "examples/progress-static/main.go",
+          "examples/query-term/main.go",
+          "examples/realtime/main.go",
+          "examples/result/main.go",
+          "examples/send-msg/main.go",
+          "examples/sequence/main.go",
+          "examples/set-terminal-color/main.go",
+          "examples/set-window-title/main.go",
+          "examples/simple/main.go",
+          "examples/space/main.go",
+          "examples/spinner/main.go",
+          "examples/spinners/main.go",
+          "examples/splash/main.go",
+          "examples/split-editors/main.go",
+          "examples/stopwatch/main.go",
+          "examples/suspend/main.go",
+          "examples/table-resize/main.go",
+          "examples/table/main.go",
+          "examples/tabs/main.go",
+          "examples/textarea/main.go",
+          "examples/textinput/main.go",
+          "examples/textinputs/main.go",
+          "examples/timer/main.go",
+          "examples/tui-daemon-combo/main.go",
+          "examples/vanish/main.go",
+          "examples/views/main.go",
+          "examples/window-size/main.go"
+        ]
+      }
+    },
+    {
+      "name": "tutorial",
+      "kind": "go-module",
+      "root": "tutorials",
+      "manifest": "tutorials/go.mod",
+      "source_roots": [
+        "tutorials"
+      ],
+      "depends_on": [
+        "charm.land/bubbletea/v2"
+      ],
+      "config": {
+        "entry_files": [
+          "tutorials/basics/main.go",
+          "tutorials/commands/main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.26.7",
+      "declared_in": "examples/go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.24.2",
+      "declared_in": "tutorials/go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "go1.24.10",
+      "declared_in": "tutorials/go.mod#toolchain"
+    },
+    {
+      "tool": "go",
+      "version": "^1",
+      "declared_in": ".github/workflows/coverage.yml#jobs.coverage.strategy.matrix.go-version"
+    },
+    {
+      "tool": "go",
+      "version": "^1",
+      "declared_in": ".github/workflows/examples.yml#jobs.tidy.steps.setup-go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/charmbracelet/colorprofile",
+      "declared": "v0.4.3",
+      "resolved": "v0.4.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/charmbracelet/ultraviolet",
+      "declared": "v0.0.0-20261008173134-6b8d4baf91b4",
+      "resolved": "v0.0.0-20261008173134-6b8d4baf91b4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.12.0",
+      "resolved": "v0.12.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/charmbracelet/x/exp/golden",
+      "declared": "v0.0.0-20241212170349-ad4b7ae0f25f",
+      "resolved": "v0.0.0-20241212170349-ad4b7ae0f25f",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/charmbracelet/x/term",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/lucasb-eyer/go-colorful",
+      "declared": "v1.4.1",
+      "resolved": "v1.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "github.com/muesli/cancelreader",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/bubbletea/v2",
+      "name": "golang.org/x/sys",
+      "declared": "v0.47.0",
+      "resolved": "v0.47.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "charm.land/bubbles/v2",
+      "declared": "v2.1.0",
+      "resolved": "v2.1.0",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "charm.land/glamour/v2",
+      "declared": "v2.0.0",
+      "resolved": "v2.0.0",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "charm.land/lipgloss/v2",
+      "declared": "v2.0.3",
+      "resolved": "v2.0.3",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/colorprofile",
+      "declared": "v0.4.3",
+      "resolved": "v0.4.3",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/harmonica",
+      "declared": "v0.2.0",
+      "resolved": "v0.2.0",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.12.0",
+      "resolved": "v0.12.0",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/x/exp/charmtone",
+      "declared": "v0.0.0-20250602192518-9e722df69bbb",
+      "resolved": "v0.0.0-20250602192518-9e722df69bbb",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/x/term",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/fogleman/ease",
+      "declared": "v0.0.0-20170301025033-8da417bf1776",
+      "resolved": "v0.0.0-20170301025033-8da417bf1776",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/lucasb-eyer/go-colorful",
+      "declared": "v1.4.1",
+      "resolved": "v1.4.1",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/segmentio/ksuid",
+      "declared": "v1.0.4",
+      "resolved": "v1.0.4",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Bubble Tea",
+      "unit": "examples",
+      "evidence": "examples/go.mod#L9"
+    },
+    {
+      "name": "Bubbles",
+      "unit": "examples",
+      "evidence": "examples/go.mod#L8"
+    },
+    {
+      "name": "Glamour",
+      "unit": "examples",
+      "evidence": "examples/go.mod#L10"
+    },
+    {
+      "name": "Lip Gloss",
+      "unit": "examples",
+      "evidence": "examples/go.mod#L11"
+    },
+    {
+      "name": "Bubble Tea",
+      "unit": "tutorial",
+      "evidence": "tutorials/go.mod#L7"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "Pure Go library and TUI examples with no CGo, code generation, or runtime services; standard Go toolchain builds and tests the repository (optional wasmtime is only needed for the wasip1/wasm CI job)."
+  },
+  "traps": [
+    "Root go.mod uses the vanity module path charm.land/bubbletea/v2 rather than github.com/charmbracelet/bubbletea.",
+    "Three independent Go modules exist without a go.work workspace: examples/go.mod and tutorials/go.mod link to the root module via replace charm.land/bubbletea/v2 => ../ directives.",
+    "Directory tutorials/ declares module tutorial (singular) in tutorials/go.mod, creating a folder-to-module name mismatch.",
+    "Go toolchain versions disagree across manifests: go 1.26.0 in go.mod, go 1.26.7 in examples/go.mod, go 1.24.2 with toolchain go1.24.10 in tutorials/go.mod, and ^1 in CI workflows.",
+    "examples/simple/main_test.go has its entire test body commented out with a block comment, leaving the examples module with zero active tests.",
+    "OS and WebAssembly build tags (darwin, linux, windows, bsd, js, wasip1, wasip2, solaris, aix, zos) select distinct TTY, termios, and signal implementations.",
+    "GitHub Actions build.yml, lint.yml, release.yml, dependabot-sync.yml, and lint-sync.yml delegate to reusable workflows in charmbracelet/meta outside this repository, and .goreleaser.yml includes a remote config from charmbracelet/meta.",
+    "examples/pager/artichoke.md is runtime sample data read by examples/pager/main.go rather than project documentation."
+  ],
+  "cases": [
+    "nested-module",
+    "name-mismatch",
+    "build-variants",
+    "version-disagree",
+    "version-matrix",
+    "locked-versions",
+    "transitive-not-direct",
+    "internal-link",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "framework-per-unit"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/responsively-org/responsively-app",
+  "commit": "048d018de294791dab42e628269844dfb6471a0a",
+  "licence": "AGPL-3.0-only",
+  "why": "Electron app for previewing web layouts across devices. The browser extension opens the current page with an operating-system protocol, and the independent MCP bootstrap resolves a bridge bundled inside the installed desktop app."
+}

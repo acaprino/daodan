@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dialect-app/dialect",
+  "commit": "d237666bec2f364ba341c54fb27d9798204897ad",
+  "licence": "GPL-3.0-or-later (LICENSE, the SPDX header of every source file and the metainfo project_license); the AppStream metainfo data is CC0-1.0 (metadata_license in data/app.drey.Dialect.metainfo.xml.in.in)",
+  "why": "Python GTK4/libadwaita desktop translation app built with Meson (Blueprint UI, GResource, configured launchers) and packaged with Flatpak, with a separate D-Bus GNOME Shell search provider process, seven pluggable web translation providers over libsoup, GSettings preferences and API keys in the Secret Service keyring; a uv pyproject only for dev tooling and an absent po submodule."
+}

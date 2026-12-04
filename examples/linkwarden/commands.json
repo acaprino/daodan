@@ -26,7 +26,7 @@
         {
           "root": ".",
           "argv": ["yarn", "install"],
-          "declared_in": ".devcontainer/devcontainer.json:15"
+          "declared_in": "AGENTS.md:63"
         },
         {
           "root": ".",
@@ -307,6 +307,7 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile:21",
       "has": "RUN corepack enable",
+      "also_in": ["Dockerfile:76"],
       "needs": {
         "tools": [
           {"name": "node", "at": "Dockerfile:11"}
@@ -418,9 +419,9 @@
       "argv": ["yarn", "install"],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": ".devcontainer/devcontainer.json:15",
-      "has": "\"postCreateCommand\": \"yarn install\"",
-      "also_in": ["AGENTS.md:63"],
+      "from_docs": true,
+      "declared_in": "AGENTS.md:63",
+      "has": "yarn install",
       "needs": {
         "tools": [
           {"name": "node", "at": ".devcontainer/devcontainer.json:6"},
@@ -457,6 +458,119 @@
       },
       "what": "Installs dependencies focused on the root, web, and worker workspaces during Docker image build.",
       "note": "Dockerfile:43 repeats this with --production after building to prune devDependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "linkwarden",
+      "targets": ["@linkwarden/prisma", "@linkwarden/web", "@linkwarden/worker"],
+      "root": ".",
+      "argv": ["yarn", "prisma:generate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:39",
+      "has": "RUN yarn prisma:generate",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["yarn", "workspaces", "focus", "linkwarden", "@linkwarden/web", "@linkwarden/worker"],
+          "declared_in": "Dockerfile:35"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "yarn", "at": "package.json:3"}
+        ]
+      },
+      "what": "Generates the Prisma Client in the Docker builder stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "linkwarden",
+      "root": ".",
+      "argv": ["yarn", "web:build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:40",
+      "has": "yarn web:build",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["yarn", "workspaces", "focus", "linkwarden", "@linkwarden/web", "@linkwarden/worker"],
+          "declared_in": "Dockerfile:35"
+        },
+        {
+          "root": ".",
+          "argv": ["yarn", "prisma:generate"],
+          "declared_in": "Dockerfile:39"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "yarn", "at": "package.json:3"}
+        ]
+      },
+      "what": "Builds the Next.js production bundle in the Docker builder stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "linkwarden",
+      "targets": ["linkwarden", "@linkwarden/web", "@linkwarden/worker"],
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspaces",
+        "focus",
+        "--production",
+        "linkwarden",
+        "@linkwarden/web",
+        "@linkwarden/worker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:43",
+      "has": "yarn workspaces focus --production",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["yarn", "web:build"],
+          "declared_in": "Dockerfile:40"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "yarn", "at": "package.json:3"}
+        ]
+      },
+      "what": "Reinstalls only the production dependencies of the root, web and worker workspaces after the build, pruning devDependencies from the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "linkwarden",
+      "targets": ["linkwarden", "@linkwarden/web", "@linkwarden/worker"],
+      "root": ".",
+      "argv": ["corepack", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:76",
+      "has": "corepack install",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["corepack", "enable"],
+          "declared_in": "Dockerfile:76"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "node", "at": "Dockerfile:50"},
+          {"name": "yarn", "at": "package.json:3"}
+        ]
+      },
+      "what": "Downloads the Yarn version pinned in package.json into the final runtime image.",
       "in_daodan": "not measured"
     },
     {
@@ -981,6 +1095,7 @@
       ],
       "needs": {
         "env": [
+          {"name": "AREA", "at": ".github/workflows/unit-tests.yml:35"},
           {"name": "AREAS", "at": ".github/workflows/unit-tests.yml:36"}
         ],
         "tools": [
@@ -1029,6 +1144,7 @@
           {"name": "DATABASE_URL", "at": ".github/workflows/integration-tests.yml:35"},
           {"name": "NEXTAUTH_SECRET", "at": ".github/workflows/integration-tests.yml:36"},
           {"name": "NEXTAUTH_URL", "at": ".github/workflows/integration-tests.yml:37"},
+          {"name": "AREA", "at": ".github/workflows/integration-tests.yml:53"},
           {"name": "AREAS", "at": ".github/workflows/integration-tests.yml:54"}
         ],
         "tools": [
@@ -1988,6 +2104,7 @@
       "interface": "Mobile app",
       "root": "apps/mobile",
       "argv": ["expo", "run:ios"],
+      "surface": "ios",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "apps/mobile/package.json:8",
@@ -2541,6 +2658,7 @@
       "interface": "Safari macOS wrapper",
       "root": "apps/extension",
       "argv": ["open", "safari/Linkwarden/Linkwarden.xcodeproj"],
+      "surface": "desktop",
       "interactive": true,
       "source": "project",
       "grade": "dichiarato",
@@ -2977,7 +3095,7 @@
       "secret": false,
       "units": ["@linkwarden/web"],
       "used_for": ["starts", "tests"],
-      "read_in": ["apps/web/lib/api/authProviders.ts:776"],
+      "read_in": ["apps/web/lib/api/authProviders.ts:118", "apps/web/lib/api/authProviders.ts:776"],
       "required": false,
       "feature": "generic OpenID Connect SSO",
       "default_in": null,
@@ -2992,7 +3110,7 @@
       "secret": true,
       "units": ["@linkwarden/web"],
       "used_for": ["starts", "tests"],
-      "read_in": ["apps/web/lib/api/authProviders.ts:776"],
+      "read_in": ["apps/web/lib/api/authProviders.ts:119", "apps/web/lib/api/authProviders.ts:776"],
       "required": false,
       "feature": "generic OpenID Connect SSO",
       "default_in": null,
@@ -3007,7 +3125,7 @@
       "secret": false,
       "units": ["@linkwarden/web"],
       "used_for": ["starts", "tests"],
-      "read_in": ["apps/web/lib/api/authProviders.ts:776"],
+      "read_in": ["apps/web/lib/api/authProviders.ts:120", "apps/web/lib/api/authProviders.ts:776"],
       "required": false,
       "feature": "generic OpenID Connect SSO",
       "default_in": null,
@@ -4331,7 +4449,7 @@
         "apps/mobile/.maestro/subflows/login.yaml:13"
       ],
       "required": false,
-      "default_in": "apps/web/e2e/data/user.ts:12",
+      "default_in": "apps/web/e2e/tests/global/setup.dashboard.ts:6",
       "set_in": [
         {"where": "template", "at": "apps/web/e2e/.env.example:1", "how": "literal"},
         {"where": "ci", "at": ".github/workflows/e2e-tests.yml:43", "how": "literal"}
@@ -4348,7 +4466,7 @@
         "apps/mobile/.maestro/subflows/login.yaml:18"
       ],
       "required": false,
-      "default_in": "apps/web/e2e/data/user.ts:13",
+      "default_in": "apps/web/e2e/tests/global/setup.dashboard.ts:7",
       "set_in": [
         {"where": "template", "at": "apps/web/e2e/.env.example:2", "how": "literal"},
         {"where": "ci", "at": ".github/workflows/e2e-tests.yml:44", "how": "literal"}
@@ -4368,6 +4486,64 @@
       "default_in": null,
       "set_in": [{"where": "template", "at": ".env.sample:39", "how": "empty"}],
       "what": "Optional local Playwright worker parallelism override when CI is unset."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": ["@linkwarden/web", "@linkwarden/extension"],
+      "used_for": ["tests"],
+      "read_in": [
+        "apps/web/playwright.config.ts:14",
+        "apps/extension/playwright.config.ts:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the CI runner; makes Playwright forbid test.only, retry failed tests twice and run one worker."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": ["@linkwarden/prisma"],
+      "used_for": ["starts"],
+      "read_in": ["packages/prisma/index.ts:14"],
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "dockerfile", "at": "Dockerfile:51", "how": "literal"}],
+      "what": "Node.js runtime mode, production in the container image; outside production the Prisma client is kept on the global object across reloads."
+    },
+    {
+      "name": "AREA",
+      "secret": false,
+      "units": ["linkwarden"],
+      "used_for": ["tests"],
+      "read_in": [
+        ".github/workflows/unit-tests.yml:37",
+        ".github/workflows/integration-tests.yml:55",
+        ".github/workflows/e2e-tests.yml:110"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/unit-tests.yml:35", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/integration-tests.yml:53", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/e2e-tests.yml:100", "how": "reference"}
+      ],
+      "what": "CI matrix test area whose files .github/scripts/test-areas.mjs hands to the test runner."
+    },
+    {
+      "name": "SUITE",
+      "secret": false,
+      "units": ["linkwarden"],
+      "used_for": ["tests"],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:105",
+        ".github/workflows/e2e-tests.yml:110"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/e2e-tests.yml:99", "how": "reference"}],
+      "what": "E2E suite name that picks the Playwright command array (e2e-tests.yml:105-108) and the suite passed to .github/scripts/test-areas.mjs."
     },
     {
       "name": "AREAS",
@@ -4958,7 +5134,7 @@
       "class": "not_established",
       "unit": "@linkwarden/web",
       "what": "Individual environment variables for 55 additional optional NextAuth OAuth/OIDC providers in .env.sample:117-487 and apps/web/lib/api/authProviders.ts",
-      "why": "Follows a uniform optional pattern (NEXT_PUBLIC_<PROVIDER>_ENABLED, <PROVIDER>_CLIENT_ID, <PROVIDER>_CLIENT_SECRET, etc.) already represented by generic OIDC, Apple, and Google."
+      "why": "Most follow the optional pattern (NEXT_PUBLIC_<PROVIDER>_ENABLED, <PROVIDER>_CLIENT_ID, <PROVIDER>_CLIENT_SECRET, etc.) already represented by generic OIDC, Apple, and Google; the exceptions were not entered one by one: GITHUB_ID and GITHUB_SECRET (authProviders.ts:412), AZURE_AD_B2C_TENANT_NAME and AZURE_AD_B2C_PRIMARY_USER_FLOW (authProviders.ts:247-248), FOURSQUARE_APIVERSION (authProviders.ts:374), GITLAB_AUTH_URL (authProviders.ts:426), while .env.sample also names BUNGIE_API_KEY and ATLASSIAN_SCOPE, which authProviders.ts does not read."
     },
     {
       "class": "outside_repository",

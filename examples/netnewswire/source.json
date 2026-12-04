@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Ranchero-Software/NetNewsWire",
+  "commit": "43964754dcabd6b5eeaae9ea68ab20bd6bb2c8ce",
+  "licence": "MIT (Themes/NewsFax.nnwtheme bundles the ModeSeven font under Freeware terms per Themes/NewsFax.nnwtheme/License.md)",
+  "why": "Native Swift 6.2 macOS and iOS RSS/Atom/JSON Feed reader combining 8 Xcode targets (two apps, Safari/Share/Widget extensions, two XCTest bundles) with 17 local Swift packages, SQLite/FMDB persistence, CloudKit and multi-service sync (Feedbin, Feedly OAuth, Miniflux, NewsBlur, FreshRSS, Inoreader, BazQux, The Old Reader), Sparkle updates, AppleScript, App Intents, and GYB secret code generation."
+}

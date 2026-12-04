@@ -511,5 +511,39 @@ class PythonExtractionTests(unittest.TestCase):
                 self.assertEqual(config["requires-python"], ">=3.12")
 
 
+    def test_a_byte_order_mark_is_not_a_syntax_error_and_line_one_counts_its_bytes(self):
+        """The mark stays in the stored text: the file parses, and a column on line 1 is the byte column in that
+        line, the mark's three bytes counted."""
+        import tempfile
+        source = "def first():\n    return 1\n\nVALUE = first()\n"
+        plain = python.adapter.parse(source, "plain.py")
+        marked = python.adapter.parse("﻿" + source, "marked.py")
+        self.assertEqual(marked.notes, ["parser=stdlib-ast"])
+        self.assertEqual([f.name for f in marked.functions], ["first"])
+
+        def spans(result):
+            return [item["span"] for item in result.semantic["declarations"]]
+
+        self.assertTrue(any(span[0] == 1 for span in spans(plain)))
+        self.assertEqual(spans(marked), [[line, column + 3 * (line == 1), end, end_column + 3 * (end == 1)]
+                                         for line, column, end, end_column in spans(plain)])
+        recovered = python.adapter.parse("﻿" + self.BROKEN, "broken.py")
+        self.assertIn("recovered prefix: line 6, 1 closed definitions", recovered.notes)
+        with tempfile.TemporaryDirectory(prefix="xray-bom-") as folder:
+            path = Path(folder) / "marked.py"
+            path.write_bytes(b"\xef\xbb\xbf" + source.encode("utf-8"))
+            entry = snapshot.file_entry(path)
+        self.assertEqual(entry["status"], "parsed", entry["parser_notes"])
+        self.assertIn("first", entry["symbols"])
+
+    def test_an_expression_nested_past_the_call_visitor_keeps_the_definitions(self):
+        source = "def deep():\n    return " + " + ".join(["1"] * 1500) + "\n\ndef after():\n    return 2\n"
+        result = python.adapter.parse(source, "deep.py")
+        self.assertEqual([f.name for f in result.functions], ["deep", "after"])
+        self.assertTrue(any(note.startswith("external calls incomplete: RecursionError") for note in result.notes),
+                        result.notes)
+        self.assertFalse(any(note.startswith("syntax error:") for note in result.notes), result.notes)
+
+
 if __name__ == "__main__":
     unittest.main()

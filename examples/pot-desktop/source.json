@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pot-app/pot-desktop",
+  "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
+  "licence": "GPL-3.0-only",
+  "why": "Tauri utility with multiple React webviews, screenshot IPC, native and web OCR adapters, and a loopback integration server. The documented Tauri launch starts both the Vite frontend and the Rust shell."
+}

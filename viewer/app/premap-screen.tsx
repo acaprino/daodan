@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import { Badge, Button, Card, Cell, Cluster, Column, Grid, Icon, Logo, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty } from '@acaprino/sigrid/components';
 import { Tree } from '@acaprino/sigrid/assemblies';
+import { FileMap, Treemap } from '@acaprino/sigrid/chart';
 import { DataTable } from '@acaprino/sigrid/table';
 import type { DataColumn } from '@acaprino/sigrid/table';
 import { List, Listed } from '../src/listed.tsx';
@@ -15,9 +16,9 @@ import { ALL } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, keptBranches, languageFacet, moduleFacet,
+  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileMapFiles, fileRows, filesIn, keptBranches, languageFacet, moduleFacet,
   nameOf, openBranches, PROVENANCE_NOTES, provenanceFacts, READ_STATE, readFacet, readIn, readOrder, readRows, scopeFacet,
-  stateFacet, stateName, technologiesIn, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
+  stateFacet, stateName, technologiesIn, technologyModules, technologyRows, technologyTreemap, unitFacts, unitOf, unitTree, usedIn,
 } from './premap.ts';
 import type { DependencyRow, FileRow, ReadRow, ReadState, TechnologyRow } from './premap.ts';
 import { RunName } from './provenance.tsx';
@@ -42,12 +43,27 @@ const FILE_COLUMNS: readonly DataColumn<FileRow>[] = [
 ];
 const FILES = { query: '', state: ALL, language: ALL };
 
+const fileDetail = (row: FileRow): Detail => ({
+  id: 'premap.file', key: row.path, title: 'File', icon: fileIcon(row.path), image: model.markUrl(row.mark), name: nameOf(row.path),
+  content: <DescriptionList items={[
+    { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
+    { name: 'Linguaggio', value: row.language || 'Nessuno' }, row.lines !== null && { name: 'Righe', value: number(row.lines) }, { name: 'Modulo', value: row.module },
+  ]} />,
+});
+
 function Files({ premap }: Shown) {
   const { search, field, show, detail } = useFrame();
   const tight = useTight();
   const [chosen, choose] = useChosen('list_files', FILES);
   const all = useMemo(() => fileRows(premap), [premap]), states = useMemo(() => stateFacet(all), [all]), languages = useMemo(() => languageFacet(all), [all]);
   const rows = filesIn(all, chosen);
+  const mapFiles = useMemo(() => fileMapFiles(rows), [rows]);
+  const selected = detail?.id === 'premap.file' ? (detail.key ?? null) : null;
+  const open = (row: FileRow) => show(fileDetail(row));
+  const selectPath = (path: string) => {
+    const found = rows.find(row => row.path === path) ?? all.find(row => row.path === path);
+    if (found) open(found);
+  };
   return (
     <Board name="files" startLabel="Filtri" endLabel="File" size={280} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
@@ -55,11 +71,10 @@ function Files({ premap }: Shown) {
     </>}>
       <Search field={search} label="Cerca un file" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
         on={chosen.query !== '' || chosen.state !== ALL || chosen.language !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
+      {mapFiles.length > 0 && <FileMap aria-label="Mappa dei file" files={mapFiles} selected={selected} onSelect={selectPath}
+        formatValue={value => plural(value, 'riga', 'righe')} height={176} />}
       <Cell grow><DataTable aria-label="File del progetto" columns={useColumns(FILE_COLUMNS, ['path', 'state'])} rows={rows} rowId={row => row.path} fill virtual={!tight}
-        current={detail?.id === 'premap.file' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
-        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: fileIcon(row.path), image: model.markUrl(row.mark), name: nameOf(row.path), content: <DescriptionList items={[
-          { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
-          { name: 'Linguaggio', value: row.language || 'Nessuno' }, row.lines !== null && { name: 'Righe', value: number(row.lines) }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
+        current={selected} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />} onRowPress={open} /></Cell>
     </Board>
   );
 }
@@ -123,11 +138,12 @@ const technologyDetail = (row: TechnologyRow): Detail => ({ id: TECHNOLOGY, key:
 
 // A logo with no picture is its icon, in the same box.
 function TechnologyCard({ row, current, onOpen }: { row: TechnologyRow; current: boolean; onOpen: () => void }) {
-  return <Card as="article" aria-label={row.name} variant={current ? 'quiet' : 'raised'}>
+  const mark = model.markUrl(row.mark);
+  return <Card as="article" aria-label={row.name}>
     <Cluster wrap={false} align="start" gap="md">
-      <Logo src={model.markUrl(row.mark) ?? ''} icon="labels" size="lg" decorative />
+      {mark ? <Logo src={mark} icon="labels" size="lg" decorative /> : <Icon name="labels" />}
       <Cell grow><Column gap="xs">
-        <Cluster><Button variant="link" size="inline" onClick={onOpen}>{row.name}</Button></Cluster>
+        <Cluster><Button variant="link" size="inline" aria-pressed={current || undefined} onClick={onOpen}>{row.name}</Button></Cluster>
         <Text variant="note">{row.version ? `Versione ${row.version}` : 'Versione non trovata'}</Text>
         <Text variant="note">{usedIn(row)}</Text>
       </Column></Cell>
@@ -143,8 +159,13 @@ function Technologies({ premap }: Shown) {
   const categories = useMemo(() => categoryFacet(all), [all]), modules = useMemo(() => technologyModules(all), [all]);
   const columns = useColumns(TECHNOLOGY_COLUMNS, ['name', 'version']);
   const rows = technologiesIn(all, chosen), layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
+  const treemap = useMemo(() => technologyTreemap(rows), [rows]);
   const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
   const open = (row: TechnologyRow) => show(technologyDetail(row));
+  const selectTech = (key: string) => {
+    const found = rows.find(row => row.key === key) ?? all.find(row => row.key === key);
+    if (found) open(found);
+  };
   return (
     <Board name="technologies" startLabel="Filtri" endLabel="Tecnologie" size={280} start={<>
       <Facet title="Categoria" icon="tag" value={chosen.category} rows={categories} onChange={category => choose({ category })} />
@@ -158,6 +179,8 @@ function Technologies({ premap }: Shown) {
           <ToggleGroupItem value="list"><Icon name="bulletList" />Elenco</ToggleGroupItem>
         </ToggleGroup>
       </Search>
+      {treemap.items.length > 0 && <Treemap aria-label="Peso delle tecnologie" items={treemap.items} selected={current ?? null} onSelect={selectTech}
+        formatValue={value => plural(value, treemap.unit[0], treemap.unit[1])} height={150} />}
       {layout === 'list'
         ? <Cell grow><DataTable aria-label="Tecnologie" columns={columns} rows={rows} rowId={row => row.key} fill current={current} onRowPress={open} empty={empty} /></Cell>
         : <Rest label="Griglia delle tecnologie"><Column gap="xl" pad="xs">

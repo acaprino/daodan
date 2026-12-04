@@ -16,6 +16,7 @@ export const WORDS: WordsOverride = {
   steps: {
     done: 'completato', current: 'passo attuale', upcoming: 'da fare', error: 'non riuscito', running: 'in corso', skipped: 'non eseguito',
     summary: (position, total) => `Passo ${position} di ${total}`,
+    retry: 'Riprova da qui',
   },
   list: { unread: 'Non letto', more: count => (count === 1 ? 'un altro' : `altri ${count}`) },
   palette: { placeholder: 'Cerca un comando', empty: 'Nessun comando', command: 'Comandi', keys: 'Tasti' },
@@ -43,6 +44,23 @@ export const WORDS: WordsOverride = {
     onPath: (item, steps) => `${item}, ${steps.length === 1 ? `passo ${steps[0]}` : `passi ${steps.slice(0, -1).join(', ')} e ${steps[steps.length - 1]}`}`,
     line: (item, way, label) => `${label ? `${label}, ` : ''}${way === 'to' ? 'verso' : way === 'from' ? 'da' : 'con'} ${item}`,
     lineName: (from, to, both, label) => `${from} ${both ? 'e' : 'verso'} ${to}${label ? `, ${label}` : ''}`,
+  },
+  permission: {
+    allow: 'Consenti', deny: 'Rifiuta', change: 'Cambia', scope: 'Durata della risposta', asks: 'Cosa richiede',
+  },
+  chart: {
+    empty: 'Nessun dato da mostrare',
+    seriesSummary: (series, points) => `${plural(series, 'serie', 'serie')}, ${plural(points, 'punto', 'punti')}`,
+    other: 'Altro',
+    share: (name, value, percent) => `${name}: ${value}, ${percent}%`,
+  },
+  steering: {
+    plan: 'Piano', queue: 'In attesa del prossimo passo', field: 'Guida l’analisi', placeholder: 'Indicazioni per il prossimo passo…',
+    send: 'Accoda per il prossimo passo', now: 'Subito', nowOf: note => `Applica subito: ${note}`, remove: note => `Rimuovi: ${note}`,
+    pause: 'Pausa', resume: 'Riprendi', ended: 'L’analisi è terminata', running: 'in corso', paused: 'in pausa', done: 'completata',
+    hint: key => `Invio accoda per il prossimo passo, ${key} applica subito`, note: 'Nota',
+    queued: 'Accodata per il prossimo passo', applied: 'Applicata al passo in corso', removed: 'Rimossa dalla coda',
+    taken: step => `Una nota è stata presa dal passo ${step}`,
   },
 };
 

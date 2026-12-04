@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/clash-verge-rev/clash-verge-rev",
+  "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+  "licence": "GPL-3.0-only",
+  "why": "Cross-platform Tauri 2 desktop application with a React/Vite webview, a pnpm package alongside a nine-crate Cargo workspace, generated TypeScript IPC bindings, sidecar assets fetched during preparation, and distinct Vitest and Cargo test entry points."
+}

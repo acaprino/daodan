@@ -33,7 +33,7 @@ from daodan.core import ui_context
 from daodan.core import visual
 from daodan.core.dynamic import app, runner
 from daodan.core.pipeline import plan as pipeline_plan
-from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
+from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot
 from test_codebase_map_dynamic_javascript import Played, write
 
 
@@ -918,7 +918,10 @@ def test_app_view_exposes_persone_applications_screens_flows_and_devices(tmp_pat
         relations_list.append({"ref": f"{kind}:{src}->{dst}", "kind": kind, "source": src, "target": dst,
                                "status": status, "evidence": []})
 
-    visual._ui_nodes(manifest, entities_map, env["memberships"], {"modules": []}, {}, env["flows"], add_ent, add_rel)
+    with open_snapshot(manifest) as store:
+        digest = logical_digest(store)
+    visual._ui_nodes(manifest, entities_map, env["memberships"], {"modules": []}, {}, env["flows"], add_ent, add_rel,
+                     digest)
     env["relations"] = relations_list
 
     # Code-only app_view.graph still excludes UI nodes.

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/radix-ui/themes",
+  "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+  "licence": "MIT",
+  "why": "React component and CSS library with a Next.js playground that links the workspace package and renders component variants for a Playwright visual suite."
+}

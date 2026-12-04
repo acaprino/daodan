@@ -69,8 +69,24 @@ def _inputs_digest(manifest: Path, store) -> str:
     return _digest(["unit-resolution.3", inventory_digest(store), store["root"], _digest(load_ledger(manifest))])
 
 
+def _edges_stamp(manifest: Path) -> list:
+    """The edge store's files as `flows._links_stamp` stamps them: `calls` read the analyzers' and the observed edges
+    through the effective references (`module_derive._call_edges`), so they are of the store they were derived with."""
+    from daodan.core.edge_store import default_edge_store
+    from daodan.core.store_graph import source_stamp
+    edges = default_edge_store(manifest)
+    stamp = []
+    for path in (edges, edges.with_name(edges.name + "-wal")):
+        try:
+            stamp.append(list(source_stamp(path)))
+        except FileNotFoundError:
+            stamp.append(None)
+    return stamp
+
+
 def graph_state(manifest: Path) -> dict:
-    """fresh, stale, missing or corrupt, without touching the graph."""
+    """fresh, stale, missing or corrupt, without touching the graph; `structure_only` on a fresh graph whose `imports`
+    and `calls` are not written, or are of another reading or another state of the edge store."""
     manifest = Path(manifest).resolve()
     graph_path = graph_name(manifest)
     _plain(manifest)
@@ -89,9 +105,12 @@ def graph_state(manifest: Path) -> dict:
         except ValueError as error:
             return {**report, "state": "stale", "reason": f"proposals ledger unreadable: {error}", "modules": len(graph["modules"])}
     if graph.get("inputs_digest") == current:
-        # The structure binds to the inventory; `imports` and `calls` read the symbols, so to the reading as well.
+        # The structure binds to the inventory; `imports` and `calls` read the symbols, so to the reading as well, and
+        # `calls` the edge store: one a stage or a run wrote since has edges the graph does not hold.
         with open_snapshot(manifest) as store:
-            edges_current = not graph.get("structure_only") and graph["binding"].get("logical_digest") == logical_digest(store)
+            edges_current = (not graph.get("structure_only")
+                             and graph["binding"].get("logical_digest") == logical_digest(store)
+                             and graph.get("edges_stamp") == _edges_stamp(manifest))
         return {**report, "state": "fresh", "modules": len(graph["modules"]), **({} if edges_current else {"structure_only": True})}
     return {**report, "state": "stale", "reason": "snapshot or proposals changed since the graph was derived",
             "modules": len(graph["modules"])}
@@ -132,10 +151,12 @@ def write_graph(manifest: Path, *, edges: bool = True) -> dict:
         except ValueError:
             previous = None
     with open_snapshot(manifest) as store:
-        before = _inputs_digest(manifest, store)
+        before, stamp = _inputs_digest(manifest, store), _edges_stamp(manifest)  # the store's, before its edges are read
         graph = derive(store, ledger=load_ledger(manifest), edges=edges)
         graph["inputs_digest"] = before
-        if not edges:
+        if edges:
+            graph["edges_stamp"] = stamp
+        else:
             graph["structure_only"] = True
         if _inputs_digest(manifest, store) != before:
             raise ValueError("snapshot or ledger changed during derivation; retry")
@@ -170,7 +191,7 @@ def _complete(manifest: Path, before: dict) -> dict:
         _plain(graph_path)
         graph = load_graph(graph_path)
         with open_snapshot(manifest) as store:
-            digest, reading = _inputs_digest(manifest, store), logical_digest(store)
+            digest, reading, stamp = _inputs_digest(manifest, store), logical_digest(store), _edges_stamp(manifest)
             whole = derive(store, ledger=load_ledger(manifest))
             if _inputs_digest(manifest, store) != digest or graph.get("inputs_digest") != digest:
                 raise ValueError("snapshot or ledger changed during derivation; retry")
@@ -181,7 +202,8 @@ def _complete(manifest: Path, before: dict) -> dict:
                 module.update({k: whole_modules[module["id"]][k]
                                for k in ("members", "gaps", "status", "conflicts", "coverage", "members_digest")})
         graph["coverage"]["statuses"] = status_counts(graph["modules"])
-        edge_map = {e["id"]: e for e in graph["edges"]}
+        # `imports` and `calls` are this write's alone: one an earlier completion held and this one does not is dropped
+        edge_map = {e["id"]: e for e in graph["edges"] if e["kind"] not in ("imports", "calls")}
         for edge in whole["edges"]:
             if edge["kind"] in ("imports", "calls", "uses") and edge["source"] in ids and edge["target"] in ids:
                 edge_map[edge["id"]] = edge
@@ -190,6 +212,7 @@ def _complete(manifest: Path, before: dict) -> dict:
                                       for k in ("declares", "contains", "imports", "calls", "uses")}
         graph["gaps"] = [*graph["gaps"], *(g for g in whole["gaps"] if g not in graph["gaps"])]
         graph.pop("structure_only", None)
+        graph["edges_stamp"] = stamp
         graph["binding"] = {**graph["binding"], "logical_digest": reading}  # the reading `imports` and `calls` come from
         _publish(graph, manifest)
     except (OSError, ValueError) as error:

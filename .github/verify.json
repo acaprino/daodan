@@ -1,0 +1,29 @@
+{
+  "jobs": {
+    "linux": {
+      "runner": "ubuntu-latest",
+      "prepare": [
+        "cd viewer && npm ci",
+        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest jsonpointer==3.0.0"
+      ],
+      "checks": [
+        "cd viewer && npm run typecheck",
+        "cd viewer && npm test",
+        "cd viewer && npx --no sigrid-check src",
+        "cd viewer && npx --no sigrid-check app",
+        "cd viewer && npx --no sigrid-check start",
+        "cd viewer && npx --no sigrid-check pipeline",
+        "cd viewer && npx --no imago-check",
+        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py -q"
+      ]
+    },
+    "windows": {
+      "cargo-workspace": "apps/desktop/src-tauri",
+      "prepare": ["mkdir apps\\desktop\\start"],
+      "checks": [
+        "cd apps\\desktop\\src-tauri && cargo fmt --check",
+        "cd apps\\desktop\\src-tauri && cargo clippy --locked --all-targets -- -D warnings"
+      ]
+    }
+  }
+}

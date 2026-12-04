@@ -1,0 +1,116 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "gum",
+  "modules": [
+    {
+      "name": "charm.land/gum/v2",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.7",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Kong",
+        "Bubble Tea",
+        "Bubbles",
+        "Glamour",
+        "Lip Gloss"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Caller-selected child command",
+      "type": "servizio o API",
+      "declared_in": "spin/spin.go:75"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/build.yml:11",
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": "charm.land/gum/v2",
+        "symbol": "main.go::main",
+        "at": "main.go:32"
+      }
+    ],
+    "subcommand": [
+      {
+        "module": "charm.land/gum/v2",
+        "name": "choose",
+        "at": "choose/command.go:23"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "input",
+        "at": "input/command.go:19"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "spin",
+        "at": "spin/command.go:17"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "format",
+        "at": "format/command.go:22"
+      },
+      {
+        "module": "charm.land/gum/v2",
+        "name": "file",
+        "at": "file/command.go:17"
+      }
+    ],
+    "test": [
+      {
+        "module": "charm.land/gum/v2",
+        "symbol": "filter/filter_test.go::TestMatchedRanges",
+        "at": "filter/filter_test.go:10"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "spin/spin.go:75",
+      "at": "spin/spin.go:75",
+      "to": "Caller-selected child command",
+      "kind": "local subprocess",
+      "what": "Executes the user-selected command while the spinner runs."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "input/options.go:11",
+      "what": "Environment-driven input prompt settings."
+    },
+    {
+      "at": "Dockerfile:2",
+      "what": "The container expects a prebuilt gum binary."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No HTTP service or persistent data store",
+      "why": "Terminal tools use arguments, stdin, environment, filesystem views and result streams."
+    }
+  ]
+}

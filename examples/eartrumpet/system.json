@@ -1,0 +1,578 @@
+{
+ "case": "eartrumpet",
+ "root": "eartrumpet",
+ "scope": "sistema",
+ "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "EarTrumpet desktop app",
+   "type": "applicazione",
+   "members": [
+    "EarTrumpet/App.xaml",
+    "EarTrumpet/App.xaml.cs",
+    "EarTrumpet/Extensibility"
+   ],
+   "what": "WPF startup initializes settings and reporting, enforces one instance, and initializes Windows audio and the tray.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:45",
+     "has": "void OnAppStartup"
+    }
+   ]
+  },
+  {
+   "name": "Tray mixer and settings",
+   "type": "schermata",
+   "members": [
+    "EarTrumpet/UI",
+    "EarTrumpet/AppSettings.cs"
+   ],
+   "what": "Notification-area flyout, full mixer, settings window and global shortcut actions.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:91",
+     "has": "new FlyoutWindow"
+    }
+   ]
+  },
+  {
+   "name": "Audio device and session control",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/DataModel/WindowsAudio",
+    "EarTrumpet/Interop/MMDeviceAPI"
+   ],
+   "what": "Enumerates playback endpoints and sessions and invokes Windows Core Audio for volume, mute and routing.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "_simpleVolume.SetMasterVolume"
+    }
+   ]
+  },
+  {
+   "name": "Settings storage",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/DataModel/Storage"
+   ],
+   "what": "Uses Windows package-local storage when the process has package identity, and HKCU for unpackaged launches.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
+     "has": "new Internal.WindowsStorageSettingsBag()"
+    }
+   ]
+  },
+  {
+   "name": "Error reporter",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/Diagnosis"
+   ],
+   "what": "Bugsnag reporting, local diagnostics and trace capture.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Diagnosis/ErrorReporter.cs:48",
+     "has": "_bugsnagClient?.Notify"
+    }
+   ]
+  },
+  {
+   "name": "Color tool",
+   "type": "applicazione",
+   "members": [
+    "EarTrumpet.ColorTool"
+   ],
+   "what": "Separate WPF developer tool with its own main window.",
+   "proof": [
+    {
+     "at": "EarTrumpet.ColorTool/App.xaml:5",
+     "has": "StartupUri=\"MainWindow.xaml\""
+    }
+   ]
+  },
+  {
+   "name": "Desktop packaging",
+   "type": "altro",
+   "members": [
+    "EarTrumpet.Package",
+    "Packaging",
+    ".chocolatey",
+    "EarTrumpet.vs15.sln"
+   ],
+   "what": "Desktop Bridge packages the WPF app with a startup task. Release scripts also package the unpackaged executable for Chocolatey.",
+   "proof": [
+    {
+     "at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47",
+     "has": "ProjectReference Include="
+    }
+   ]
+  },
+  {
+   "name": "Windows build and distribution",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    ".azure-pipelines.yml",
+    "GitVersion.yml"
+   ],
+   "what": "Builds x86 channel artifacts and runs separate signing and publishing stages.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:34",
+     "has": "channel: [AppInstaller, Store, Chocolatey]"
+    }
+   ]
+  },
+  {
+   "name": "Windows user",
+   "type": "attore",
+   "position": "external",
+   "what": "Uses the Windows mixer, tray UI and settings.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:91",
+     "has": "new FlyoutWindow"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Windows desktop host providing shell startup and the audio stack.",
+   "proof": [
+    {
+     "at": "EarTrumpet.Package/Package.appxmanifest:10",
+     "has": "Name=\"Windows.Desktop\""
+    }
+   ]
+  },
+  {
+   "name": "Windows Core Audio",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "OS audio controls for devices and app sessions.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "SetMasterVolume"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Device and session volume and routing",
+   "mode": "Windows COM interop"
+  },
+  {
+   "name": "Windows settings store",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Windows local settings or the per-user registry according to packaging identity.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
+     "has": "new Internal.RegistrySettingsBag()"
+    }
+   ]
+  },
+  {
+   "name": "Bugsnag",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Receives configured application error reports.",
+   "proof": [
+    {
+     "at": "EarTrumpet/README.md:56",
+     "has": "notify.bugsnag.com"
+    }
+   ],
+   "registry": "bugsnag",
+   "family": "provider",
+   "role": "Error reporting",
+   "mode": "Bugsnag .NET SDK over TLS"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs Windows build and distribution jobs upon configured repository events.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:1",
+     "has": "name: EarTrumpet-CI"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and distribution automation",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Windows tray startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows PC",
+    "EarTrumpet desktop app",
+    "Audio device and session control",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows PC",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Packaged startup task",
+     "cite": "EarTrumpet.Package/Package.appxmanifest:30",
+     "has": "StartupTask TaskId=\"EarTrumpet\""
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Initialize playback device manager",
+     "cite": "EarTrumpet/App.xaml.cs:82",
+     "has": "WindowsAudioFactory.Create"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Create shell notification icon and mixer",
+     "cite": "EarTrumpet/App.xaml.cs:86",
+     "has": "new ShellNotifyIcon"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows PC",
+     "kind": "avvio di un processo",
+     "what": "Windows launches the packaged application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "Mixer flyout and notification tray initialized"
+    }
+   ]
+  },
+  {
+   "name": "Per-application volume adjustment",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Tray mixer and settings",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Change a session volume from the mixer",
+     "cite": "EarTrumpet/UI/Views/AppItemView.xaml:86",
+     "has": "Value=\"{Binding Volume, Mode=TwoWay}\""
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Update application session volume",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "_simpleVolume.SetMasterVolume"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Write new session master volume",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "_simpleVolume.SetMasterVolume"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Adjust application volume"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "Session volume updated"
+    }
+   ]
+  },
+  {
+   "name": "Per-application output routing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Tray mixer and settings",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Choose an output device from the mixer",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:195",
+     "has": "app.MoveToDevice(device?.Id"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Request application session movement",
+     "cite": "EarTrumpet/UI/ViewModels/AppItemViewModel.cs:114",
+     "has": "MoveToDevice(id, hide)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Persist endpoint for an individual application",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+     "has": "SetPersistedDefaultAudioEndpoint"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses an output device for an individual application session."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "Windows persists the requested output endpoint for the application."
+    }
+   ]
+  },
+  {
+   "name": "Packaged and unpackaged settings",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "EarTrumpet desktop app",
+    "Settings storage",
+    "Windows settings store"
+   ],
+   "arrows": [
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Initialize app settings during startup",
+     "cite": "EarTrumpet/App.xaml.cs:55",
+     "has": "Settings = new AppSettings()"
+    },
+    {
+     "from": "Windows settings store",
+     "to": "Settings storage",
+     "kind": "legge",
+     "data": "Read packaged app preferences from local settings",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:69",
+     "has": "_appDataManager.LocalSettings.Values[key]"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Persist settings in the unpackaged registry store",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
+     "has": "regKey.SetValue(key, value)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "EarTrumpet desktop app",
+     "kind": "avvio di un processo",
+     "what": "Initialize persistent preferences"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings storage",
+     "what": "Preferences read or saved using Windows storage"
+    }
+   ]
+  },
+  {
+   "name": "Configured error reporting",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "EarTrumpet desktop app",
+    "Error reporter",
+    "Bugsnag"
+   ],
+   "arrows": [
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Error reporter",
+     "kind": "chiama",
+     "data": "Initialize the Bugsnag client when telemetry is enabled",
+     "cite": "EarTrumpet/Diagnosis/ErrorReporter.cs:25",
+     "has": "_settings.IsTelemetryEnabled"
+    },
+    {
+     "from": "Error reporter",
+     "to": "Bugsnag",
+     "kind": "chiama",
+     "data": "Send reported warning via the configured client",
+     "cite": "EarTrumpet/Diagnosis/ErrorReporter.cs:48",
+     "has": "_bugsnagClient?.Notify"
+    }
+   ],
+   "entries": [
+    {
+     "node": "EarTrumpet desktop app",
+     "kind": "avvio di un processo",
+     "what": "Reporter initialized during startup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Bugsnag",
+     "what": "Receives a report when client initialization and reporting policy permit it"
+    }
+   ]
+  },
+  {
+   "name": "Windows release artifact build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Windows build and distribution",
+    "EarTrumpet desktop app",
+    "Desktop packaging"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Windows build and distribution",
+     "kind": "attiva",
+     "data": "Push or pull request triggers CI",
+     "cite": ".github/workflows/main.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "EarTrumpet desktop app",
+     "kind": "chiama",
+     "data": "Produce loose x86 executable for Chocolatey",
+     "cite": ".github/workflows/main.yml:158",
+     "has": "msbuild EarTrumpet/EarTrumpet.csproj"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Desktop packaging",
+     "kind": "chiama",
+     "data": "Create Windows package uploads and sideload bundles",
+     "cite": ".github/workflows/main.yml:174",
+     "has": "msbuild EarTrumpet.Package/EarTrumpet.Package.wapproj"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI on configured repository events"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop packaging",
+     "what": "Release packages staged for follow-on signing or upload"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "EarTrumpet",
+   "manifest": "EarTrumpet/EarTrumpet.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "EarTrumpet.ColorTool",
+   "manifest": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "EarTrumpet.Package",
+   "manifest": "EarTrumpet.Package/EarTrumpet.Package.wapproj",
+   "kind": "dotnet-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Distribution credentials and linked services",
+   "why": "Release signing and publication are handled by pipeline steps. External account contents are outside the checkout."
+  },
+  {
+   "what": "OS and UI detail",
+   "why": "Hotkeys, shell hooks, accessibility, localization and optional add-ons share the desktop process and are not separate processes or server routes."
+  }
+ ]
+}

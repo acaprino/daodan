@@ -1,0 +1,445 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "cmd/root.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/view/browser.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/model/table.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/watch/factory.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/client/client.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/client/switch_context_test.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/config/json/schemas/k9s.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".goreleaser.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/k9s.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "github.com/derailed/k9s",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "cmd",
+        "internal"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ],
+        "build_tags": [
+          "netgo"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.10",
+      "declared_in": "go.mod#go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/adrg/xdg",
+      "scope": "runtime",
+      "declared": "v0.5.3",
+      "resolved": "v0.5.3",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/anchore/clio",
+      "scope": "runtime",
+      "declared": "v0.1.2",
+      "resolved": "v0.1.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/anchore/grype",
+      "scope": "runtime",
+      "declared": "v0.122.1",
+      "resolved": "v0.122.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/anchore/syft",
+      "scope": "runtime",
+      "declared": "v1.57.2",
+      "resolved": "v1.57.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/atotto/clipboard",
+      "scope": "runtime",
+      "declared": "v0.1.4",
+      "resolved": "v0.1.4",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/cenkalti/backoff/v4",
+      "scope": "runtime",
+      "declared": "v4.3.0",
+      "resolved": "v4.3.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/derailed/tcell/v2",
+      "scope": "runtime",
+      "declared": "v2.3.1-rc.4",
+      "resolved": "v2.3.1-rc.4",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/derailed/tview",
+      "scope": "runtime",
+      "declared": "v0.8.5",
+      "resolved": "v0.8.5",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/fatih/color",
+      "scope": "runtime",
+      "declared": "v1.19.0",
+      "resolved": "v1.19.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/fsnotify/fsnotify",
+      "scope": "runtime",
+      "declared": "v1.10.1",
+      "resolved": "v1.10.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/fvbommel/sortorder",
+      "scope": "runtime",
+      "declared": "v1.2.1",
+      "resolved": "v1.2.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/go-errors/errors",
+      "scope": "runtime",
+      "declared": "v1.5.1",
+      "resolved": "v1.5.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/google/shlex",
+      "scope": "runtime",
+      "declared": "v0.0.0-20191202100458-e7afc7fbc510",
+      "resolved": "v0.0.0-20191202100458-e7afc7fbc510",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/itchyny/gojq",
+      "scope": "runtime",
+      "declared": "v0.12.20",
+      "resolved": "v0.12.20",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/karrick/godirwalk",
+      "scope": "runtime",
+      "declared": "v1.17.0",
+      "resolved": "v1.17.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/lmittmann/tint",
+      "scope": "runtime",
+      "declared": "v1.2.1",
+      "resolved": "v1.2.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/lucasb-eyer/go-colorful",
+      "scope": "runtime",
+      "declared": "v1.4.1",
+      "resolved": "v1.4.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/mattn/go-colorable",
+      "scope": "runtime",
+      "declared": "v0.1.16",
+      "resolved": "v0.1.16",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/mattn/go-runewidth",
+      "scope": "runtime",
+      "declared": "v0.0.31",
+      "resolved": "v0.0.31",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/olekukonko/tablewriter",
+      "scope": "runtime",
+      "declared": "v1.1.5",
+      "resolved": "v1.1.5",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/petergtz/pegomock",
+      "scope": "test",
+      "declared": "v2.9.0+incompatible",
+      "resolved": "v2.9.0+incompatible",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/rakyll/hey",
+      "scope": "runtime",
+      "declared": "v0.1.5",
+      "resolved": "v0.1.5",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/sahilm/fuzzy",
+      "scope": "runtime",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/spf13/cobra",
+      "scope": "runtime",
+      "declared": "v1.10.2",
+      "resolved": "v1.10.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/stretchr/testify",
+      "scope": "test",
+      "declared": "v1.12.1",
+      "resolved": "v1.12.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "github.com/xeipuuv/gojsonschema",
+      "scope": "runtime",
+      "declared": "v1.2.0",
+      "resolved": "v1.2.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "golang.org/x/exp",
+      "scope": "runtime",
+      "declared": "v0.0.0-20260410095643-746e56fc9e2f",
+      "resolved": "v0.0.0-20260410095643-746e56fc9e2f",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "golang.org/x/text",
+      "scope": "runtime",
+      "declared": "v0.44.0",
+      "resolved": "v0.44.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "gopkg.in/yaml.v3",
+      "scope": "runtime",
+      "declared": "v3.0.1",
+      "resolved": "v3.0.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "helm.sh/helm/v3",
+      "scope": "runtime",
+      "declared": "v3.22.1",
+      "resolved": "v3.22.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/api",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/apiextensions-apiserver",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/apimachinery",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/cli-runtime",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/client-go",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/klog/v2",
+      "scope": "runtime",
+      "declared": "v2.140.0",
+      "resolved": "v2.140.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/kubectl",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "k8s.io/metrics",
+      "scope": "runtime",
+      "declared": "v0.37.2",
+      "resolved": "v0.37.2",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/derailed/k9s",
+      "name": "sigs.k8s.io/yaml",
+      "scope": "runtime",
+      "declared": "v1.6.0",
+      "resolved": "v1.6.0",
+      "declared_in": "go.mod#require"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Cobra",
+      "unit": "github.com/derailed/k9s",
+      "evidence": "cmd/root.go#L42"
+    },
+    {
+      "name": "tview",
+      "unit": "github.com/derailed/k9s",
+      "evidence": "internal/ui/app.go#L36"
+    },
+    {
+      "name": "Kubernetes client-go",
+      "unit": "github.com/derailed/k9s",
+      "evidence": "internal/client/client.go#L530"
+    }
+  ],
+  "services": [
+    {
+      "name": "Kubernetes API server",
+      "kind": "Kubernetes API",
+      "evidence": "internal/client/client.go#L630"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The model is derived from static evidence. Interactive runs require a terminal and a valid Kubernetes context for live resource views."
+  },
+  "traps": [
+    "K9s settings and kubeconfig are separate. The former controls views and logging, and the latter selects the Kubernetes context and its credentials.",
+    "Read-only mode controls the K9s interface. Kubernetes applies the configured principal permissions on the server.",
+    "The primary resource list uses the namespace-scoped informer cache. Some read paths, such as a cold-cache single resource lookup, use the dynamic API directly.",
+    "Local make build defaults to execs/k9s. GoReleaser configures its own cross-platform builds, and the Dockerfile selects a separate Go builder image.",
+    "The context-switch test creates an in-process HTTP server and a temporary kubeconfig rather than requiring a live cluster."
+  ]
+}

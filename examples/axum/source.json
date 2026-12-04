@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/tokio-rs/axum",
+  "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
+  "licence": "MIT",
+  "why": "Dual virtual Rust Cargo workspace (5 core HTTP framework, server, and proc-macro crates plus a nested 55-crate examples workspace) exercising workspace-inherited MSRV and lints, mutual workspace dev-dependencies, target-gated wasm32 dependencies, compile-time include_str! markdown docs, pinned nightly trybuild UI snapshot tests, git symlinks, and multi-tool CI validation (cargo-hack, cargo-deny, cargo-check-external-types, release-plz)."
+}

@@ -224,6 +224,8 @@ try {
     const counted = text => main.getByText(text, { exact: true });
     const search = name => main.getByRole('searchbox', { name, exact: true });
     const facet = (list, value) => main.getByRole('list', { name: list, exact: true }).getByRole('button', { name: new RegExp(`^${value}`) });
+    // Where the details leave a list no room beside its filters (at this width), the filters fold above it, in the pane of the list.
+    const folded = (list, label) => main.getByRole('region', { name: list, exact: true }).getByRole('button', { name: label, exact: true });
     const clearFilters = main.getByRole('button', { name: 'Azzera filtri', exact: true });
     await main.getByText(/Daodan vede 3 file; 2 restano fuori\.$/).waitFor();
     assert.deepEqual((await rowsOf('File del progetto').allInnerTexts()).map(text => text.split(/\s+/).filter(Boolean)), [['README.md', '—', '3', 'Non', 'letto'],
@@ -292,6 +294,7 @@ try {
     await card('React').getByRole('button', { name: 'React', exact: true }).click();
     await details('Tecnologia').getByRole('heading', { name: 'React', exact: true }).waitFor();
     assert.match(await details('Tecnologia').innerText(), /Categoria\s*framework[\s\S]*Versione\s*Non trovata[\s\S]*Usata in\s*web[\s\S]*package\.json:12/);
+    await folded('Tecnologie', 'Filtri').click();  // they open in place, and stay open while the details are
     await facet('Categoria', 'Toolchain').click();
     await card('React').waitFor({ state: 'detached' });
     await counted('1 tecnologia').waitFor();
@@ -323,6 +326,7 @@ try {
     await details('Dipendenza').getByRole('heading', { name: 'tiny', exact: true }).waitFor();
     assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
     const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
+    await folded('Dipendenze', 'Moduli').click();  // beside the details the tree folds above the list, as it is
     for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open
     await chosen('Tutti i moduli').waitFor();
     await treeRow('api').press('Enter');
@@ -430,12 +434,11 @@ try {
     await main.getByRole('button', { name: 'Cambia branch', exact: true }).click();
     await branch.filter({ hasText: /^main/ }).waitFor();
     await forward('Continua').waitFor();
-    // A narrow window: the screens are at the foot, and the path is behind its row above the step, which says where the step is.
+    // A narrow window: the screens are at the foot, and the path is a compact horizontal row of dots above the step.
     await page.setViewportSize({ width: 700, height: 820 });
     const views = page.getByRole('toolbar', { name: 'Viste', exact: true });  // under the bar, then at the foot
     await views.getByRole('button', { name: /^Analisi/ }).waitFor();
-    assert.deepEqual([await tab('Analisi').count(), await stage('Repository').isVisible(), await fits()], [0, false, true]);
-    await fold('Percorso');
+    assert.deepEqual([await tab('Analisi').count(), await fits()], [0, true]);
     await stage('Repository').waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
@@ -836,7 +839,7 @@ try {
     await drawer.waitFor();
     await onTitle('Moduli');  // the focus is where it was
     assert.match(await card('gradle').innerText(),
-      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Consenti per questa analisi[\s\S]*Consenti sempre per il progetto[\s\S]*Rifiuta[\s\S]*Blocca sempre/);
+      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Solo ora[\s\S]*Sempre[\s\S]*Consenti[\s\S]*Rifiuta/);
     await bell(/1 richiesta aspetta la tua risposta/).and(page.locator('[aria-pressed="true"]')).waitFor();
     await button(drawer, 'Chiudi').click();
     await drawer.waitFor({ state: 'hidden' });
@@ -852,7 +855,9 @@ try {
     await card('gradle').waitFor();
     assert.deepEqual(hostRequests, [{ hosts: ['nexus.local'], reply: 'no' }]);
     await said('Host rifiutati per questa analisi: nexus.local.').waitFor();
-    // What is chosen takes its place, and the button brings it back; on the repository the wait is said too.
+    // What is chosen takes its place, and the button brings it back; on the repository the wait is said too. Beside the drawer the tree
+    // folds above the list.
+    await main.getByRole('region', { name: 'Dipendenze', exact: true }).getByRole('button', { name: 'Moduli', exact: true }).click();
     await main.getByRole('treeitem', { name: 'web', exact: true }).click();
     await page.getByRole('complementary', { name: 'Modulo', exact: true }).waitFor();
     await bell(/1 richiesta/).click();

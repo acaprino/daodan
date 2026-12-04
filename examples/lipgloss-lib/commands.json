@@ -1,0 +1,192 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lipgloss-lib",
+  "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "charm.land/lipgloss/v2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:34",
+      "has": "go get charm.land/lipgloss/v2",
+      "what": "Adds the published library dependency to a consuming Go module.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:11",
+      "has": "test:",
+      "what": "Runs tests of the root module.",
+      "in_daodan": "not measured",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test:table"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:16",
+      "has": "test:table:",
+      "what": "Runs the table package tests.",
+      "in_daodan": "not measured",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "task",
+        "test:tree"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:21",
+      "has": "test:tree:",
+      "what": "Runs the tree package tests.",
+      "in_daodan": "not measured",
+      "runner": "go test"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/lipgloss/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-covermode",
+        "atomic",
+        "-coverprofile=profile.cov",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:30",
+      "has": "go test -race",
+      "what": "Runs the root Go tests with race detection and emits a coverage profile.",
+      "in_daodan": "not measured",
+      "runner": "go test"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./layout"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/go.mod:1",
+        "examples/layout/main.go:36"
+      ],
+      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "what": "Prints the local layout example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./table/languages"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/go.mod:1",
+        "examples/table/languages/main.go:14"
+      ],
+      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "what": "Prints a styled language table.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./color/bubbletea"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/go.mod:1",
+        "examples/color/bubbletea/main.go:152"
+      ],
+      "why": "Uses the conventional Go invocation for the declared example's main package.",
+      "what": "Starts the interactive Bubble Tea color example.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "go",
+        "run",
+        "./ssh"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/go.mod:1",
+        "examples/ssh/main.go:132",
+        "examples/ssh/main.go:145"
+      ],
+      "why": "The examples module has an independent Wish server main package implementing the SSH terminal demo.",
+      "what": "Starts the separate SSH example, listening on the declared TCP port.",
+      "port": 3456,
+      "port_in": "examples/ssh/main.go:133",
+      "note": "The source binds all interfaces and uses a separate host-key path. The root library does not start this service.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "The root library cannot start independently.",
+      "why": "Runnable packages are in the separate examples module."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/lipgloss/v2",
+      "what": "Release and build workflow implementations are shared.",
+      "why": "The pinned workflow delegates to charmbracelet/meta."
+    }
+  ]
+}

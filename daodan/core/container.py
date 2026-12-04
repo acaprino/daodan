@@ -21,8 +21,9 @@ sections 2-4). Its guarantees:
    and the state at `/daodan/state` (`HOME` is there unless the caller gives one), made for
    the run and removed by name; execution starts from the same image, so anything else the
    preparation wrote is gone, and the engine keeps no image or layer of the run. Each volume
-   name is on record in Daodan's cache before the volume exists: the next run removes by name
-   those a killed run left, never what a listing finds. Memory, swap, processes and time are
+   name is on record in Daodan's cache before the volume exists, and so is the name of each
+   container and network of the run (`hold`): the next run removes by name those a killed run
+   left, its containers still running among them, never what a listing finds. Memory, swap, processes and time are
    limited, and no host variable reaches the container: only the `env` given, and the proxy
    variables set explicitly so the CLI's own proxy configuration adds none.
 4. Every phase appends a record (command, image, engine, limits, copy digest, duration,
@@ -93,8 +94,21 @@ OFF_CAUSE = "container engine off (DAODAN_CONTAINER=off)"
 WORKDIR = "/work"
 STATE = "/daodan/state"  # with WORKDIR, what a preparation hands to execution
 HOME = STATE + "/home"
-VOLUME_NAME = re.compile(r"daodan-(?:work|state)-[0-9a-f]{12}")  # the only names a run removes
+# The names a run gives what it creates, `daodan-<kind>-<12 hex>` (a service's with `-<n>` after): the only names
+# `sweep` removes of those a killed run left. A name is no source text: a regular expression reads it.
+RUN_NAME = re.compile(r"daodan-(?:(?P<kind>[a-z]+)-)?[0-9a-f]{12}(?P<service>-[0-9]+)?")
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
+VOLUMES = {"work", "state"}  # a run's volumes
+# The containers of a run (a phase's, the proxy, the pod and its services, the reader of the .env files, BuildKit's
+# two) and its network.
+CONTAINERS = {None, "proxy", "pod", "dotenv", "bkd", "bctl", "svc"}
+NETWORKS = {"net"}
+
+
+def run_name(name, kinds: set) -> bool:
+    """Whether `name` is one a run gives to a thing of one of `kinds` (a service's number only on `svc`)."""
+    found = RUN_NAME.fullmatch(name) if isinstance(name, str) else None
+    return bool(found) and found["kind"] in kinds and (found["service"] is not None) == (found["kind"] == "svc")
 
 
 def is_app_image(name: str) -> bool:
@@ -104,6 +118,8 @@ def is_app_image(name: str) -> bool:
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
 PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
+LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole (`mask_file`); the rest is dropped
+LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
 RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log", "own.log")
 STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes, and far more
 HEADER_CAP = 2**13  # a pax or GNU long-name header: a 4096-byte path and the times fit
@@ -150,6 +166,7 @@ SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
 BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}))  # `beside`'s chosen `dotenv_env` and `secret_env`
+HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # a variable a shell exports
 # A CI step's shell as GitHub's runner runs it: none named, `bash -e` where the image has bash, else `sh -e`
 STEP_SHELLS = {None: "$SH", "bash": "bash --noprofile --norc -eo pipefail", "sh": "sh -e"}
@@ -939,6 +956,7 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
     name them (`filled`) and the masks (`masker`), never on record. RuntimeError when the container does not
     answer."""
     box = f"daodan-dotenv-{token}"
+    hold("containers", box)
     try:
         checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(64 * 2**20),
                     "--pids-limit", "16", "-e", f"DAODAN_PUBLIC={PUBLIC_SECONDS}", "-w", WORKDIR,
@@ -1137,44 +1155,75 @@ def kept(path: str) -> bool:
 
 
 def volume_registry() -> Path:
-    """One file per run holding volumes: the engine, the process and the volume names."""
+    """One file per run holding what the engine keeps for it: the engine, the process, the volume names and, where
+    it has them, those of its kept images, its containers and its networks."""
     return shared_cache_dir() / "container-volumes"
 
 
-def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images: list[str] = ()) -> None:
+def record_volumes(entry: Path, engine: str, pid: int, names: list[str], images: list[str] = (),
+                   containers: list[str] = (), networks: list[str] = ()) -> None:
     entry.parent.mkdir(parents=True, exist_ok=True)
     partial = entry.with_suffix(".partial")
     partial.write_text(json.dumps({"engine": engine, "pid": pid, "volumes": names,
-                                   **({"images": list(images)} if images else {})}), encoding="utf-8")
+                                   **({"images": list(images)} if images else {}),
+                                   **({"containers": list(containers)} if containers else {}),
+                                   **({"networks": list(networks)} if networks else {})}), encoding="utf-8")
     os.replace(partial, entry)
 
 
-def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], images: list[str] = ()) -> None:
-    """Each volume and image removed by name; the entry keeps only those still there, and goes when none is."""
+def hold(kind: str, name: str) -> None:
+    """`name`, a container (`kind` `containers`) or a network (`networks`) the run in course (`HELD`) is about to
+    create, put on its registry entry first: the `finally` that removes it never runs in a process that is killed,
+    and `sweep` then removes it by this name. Nothing outside a run."""
+    held = HELD.get()
+    if held is not None and name not in held[1][kind]:
+        held[1][kind].append(name)
+        record_volumes(held[0], **held[1])
+
+
+def running(engine: Engine, token: str) -> tuple[Path, dict]:
+    """A run's registry entry (`HELD`): its file, named by the run's `token`, and what `record_volumes` writes
+    there, nothing yet."""
+    return (volume_registry() / f"{token}.json",
+            {"engine": engine.name, "pid": os.getpid(), "names": [], "images": [], "containers": [], "networks": []})
+
+
+def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], images: list[str] = (),
+                   containers: list[str] = (), networks: list[str] = ()) -> None:
+    """Each container removed by name, running or not, then each network, volume and image, which a container
+    would hold; the entry keeps only those still there, and goes when none is."""
+    boxes = [name for name in containers if cli(engine, "rm", "-f", name).returncode != 0
+             and cli(engine, "inspect", name).returncode == 0]
+    nets = [name for name in networks if cli(engine, "network", "rm", name).returncode != 0
+            and cli(engine, "network", "inspect", name).returncode == 0]
     left = [name for name in names if cli(engine, "volume", "rm", name).returncode != 0
             and cli(engine, "volume", "inspect", name).returncode == 0]
     kept = [name for name in images if cli(engine, "image", "rm", "-f", name).returncode != 0
             and cli(engine, "image", "inspect", name).returncode == 0]
-    if left or kept:
-        record_volumes(entry, engine.name, pid, left, kept)
+    if left or kept or boxes or nets:
+        record_volumes(entry, engine.name, pid, left, kept, boxes, nets)
     else:
         entry.unlink(missing_ok=True)
 
 
 def sweep(engine: Engine) -> None:
-    """The volumes and kept images of this engine on record for a process that has ended, removed by name."""
+    """The containers, networks, volumes and kept images of this engine on record for a process that has ended,
+    removed by name. An entry without containers or networks, as a run wrote it before it recorded them, is read
+    all the same."""
     folder = volume_registry()
     for entry in sorted(folder.glob("*.json")) if folder.is_dir() else []:
         try:
             held = json.loads(entry.read_text(encoding="utf-8"))
             if held["engine"] != engine.name or _process_alive(held["pid"]):
                 continue
-            names = [name for name in held["volumes"] if isinstance(name, str) and VOLUME_NAME.fullmatch(name)]
+            names = [name for name in held["volumes"] if run_name(name, VOLUMES)]
             images = [name for name in held.get("images") or () if isinstance(name, str)
                       and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
+            containers = [name for name in held.get("containers") or () if run_name(name, CONTAINERS)]
+            networks = [name for name in held.get("networks") or () if run_name(name, NETWORKS)]
         except (OSError, ValueError, KeyError, TypeError):
             continue
-        remove_volumes(engine, entry, held["pid"], names, images)
+        remove_volumes(engine, entry, held["pid"], names, images, containers, networks)
 
 
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
@@ -1205,6 +1254,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
     try:
+        hold("containers", box)
         checked(cli(engine, *args, image, *command), "create")
         if copy is not None:
             with copy.open("rb") as handle:
@@ -1237,22 +1287,42 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     return row
 
 
+def logged(stream, handle) -> None:
+    """What a container prints (`stream`), into its log (`handle`) up to `LOG_CAP` bytes, then `LOG_CUT` once: the
+    rest is read and dropped, so a project that prints without end fills no disk and never waits on a full pipe."""
+    written, cut = 0, False
+    with stream:
+        for chunk in iter(lambda: stream.read1(2**16), b""):
+            room = LOG_CAP - written
+            try:
+                if room > 0:
+                    handle.write(chunk[:room])
+                    written += min(len(chunk), room)
+                if len(chunk) > room and not cut:
+                    handle.write(LOG_CUT)
+                    cut = True
+                handle.flush()
+            except (OSError, ValueError):  # the log takes no more: the container is read to its end all the same
+                written, cut = LOG_CAP, True
+
+
 def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
-    """`start -a` of the created `box`, what it prints into `handle`, within `timeout` seconds: with `paused`, the
-    seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so the person's
-    time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process ended."""
-    if paused is None:
-        return cli(engine, "start", "-a", box, stdout=handle, stderr=subprocess.STDOUT, timeout=timeout).returncode
+    """`start -a` of the created `box`, what it prints into `handle` (`logged`), within `timeout` seconds: with
+    `paused`, the seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so
+    the person's time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process
+    ended."""
     argv = [*engine.argv, "start", "-a", box]
-    process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT)
+    process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    reader = threading.Thread(target=logged, args=(process.stdout, handle), daemon=True)
+    reader.start()
     spent, last = 0.0, time.monotonic()
     try:
         while True:
             try:
-                return process.wait(timeout=egress.POLL)
+                return process.wait(timeout=min(egress.POLL, max(timeout - spent, 0.01)))
             except subprocess.TimeoutExpired:
                 now = time.monotonic()
-                spent, last = spent + (0.0 if paused() else now - last), now
+                spent, last = spent + (0.0 if paused and paused() else now - last), now
                 if spent >= timeout:
                     process.kill()
                     process.wait()
@@ -1262,6 +1332,8 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
             process.kill()
             process.wait()
         raise
+    finally:
+        reader.join(30)  # the CLI ended: its end of the pipe is closed, and the log holds all it is to hold
 
 
 class Header(tarfile.TarInfo):
@@ -1387,6 +1459,7 @@ def internal_network(engine: Engine, network: str) -> list[dict]:
                 if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
                     isolated = True
                     break
+    hold("networks", network)
     checked(cli(engine, "network", "create", *INTERNAL_NETWORK, *(NO_HOST_ON_BRIDGE if isolated else ()), network),
             "network create")
     return [] if isolated else [{
@@ -1408,6 +1481,7 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
     state, answers = egress.load(project), egress.session(project)
     allowed = tuple(host for host in dict.fromkeys([*registries, *state["always"], *answers["allow"]])
                     if egress.decide(host, project, state, answers) == "allow")
+    hold("containers", box)
     checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit",
                 str(PROXY_PIDS),
                 *(("-e", f"{egress_proxy.ASK_ENV}={ANSWER_DIR}") if ask else ()),
@@ -1791,6 +1865,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
             args = [*args[:at], "disable", *args[at + 1:]] if at else [*args, "--health-interval", "disable"]
         try:
             if not created:
+                hold("containers", box)
                 checked(run("create", "--name", box, *SERVICE, "--network", network, "--memory",
                             str(limits["memory"]), "--memory-swap", str(limits["memory"]), "--pids-limit",
                             str(limits["pids"]), "--security-opt", "no-new-privileges", *env, *args, service["pinned"],
@@ -1818,6 +1893,7 @@ def start_pod(engine: Engine, services: list[dict], network: str, token: str, se
     hosts = sorted({f"--add-host={name}:127.0.0.1" for s in services
                     for name in (s.get("host"), *s.get("aliases", ())) if name not in (None, "localhost")})
     try:
+        hold("containers", pod)
         checked(cli(engine, "create", "--name", pod, *UNPRIVILEGED, "--network", network, *hosts, "--memory",
                     str(64 * 2**20), "--pids-limit", "16", PROXY_IMAGE, "sleep", str(int(seconds) + 600)),
                 "create of the pod")
@@ -1990,7 +2066,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     walled: list[str] = []  # the run's network, once `firewall` made it with its proxy
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
-    held: tuple[Path, list[str]] | None = None
+    run = running(found, token)  # what the engine keeps for this run, on record before it exists (`hold`)
+    mark = HELD.set(run)
     kept_image: str | None = None  # `keep_root`'s image, on record with the volumes
     hide: Callable[[str], str] | None = None  # the masks of the tracked .env files' values (`masker`)
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
@@ -2104,8 +2181,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if prepare:
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
-                held = (volume_registry() / f"{token}.json", names)
-                record_volumes(held[0], found.name, os.getpid(), names, [kept_image] if kept_image else ())
+                run[1].update(names=names, images=[kept_image] if kept_image else [])
+                record_volumes(run[0], **run[1])
                 for name in names:
                     checked(cli(found, "volume", "create", name), "volume create")
                 mounts = [f"{names[0]}:{WORKDIR}", f"{names[1]}:{STATE}"]
@@ -2222,11 +2299,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 cli(found, *args)
             except (OSError, subprocess.TimeoutExpired):
                 pass
-        if held:
-            try:
-                remove_volumes(found, held[0], os.getpid(), held[1], [kept_image] if kept_image else ())
-            except (OSError, subprocess.TimeoutExpired):
-                pass
+        HELD.reset(mark)
+        try:  # the containers and the network went above, each where it was made: the entry keeps the volumes and the
+            # image that did not go
+            remove_volumes(found, run[0], os.getpid(), run[1]["names"], run[1]["images"])
+        except (OSError, subprocess.TimeoutExpired):
+            pass
         if not keep_engine:
             found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
@@ -2427,7 +2505,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     logged: list[str] = []
     interrupted = False
     loaded_ok = False
-    registered = False
+    run = running(found, token)  # `reg_entry`: the build's containers and network, then its image (`hold`)
+    mark = HELD.set(run)
     hide: Callable[[str], str] | None = None
     result: dict = {"state": "failed", "dockerfile": df_posix, "line": None, "engine": found.name,
                     "record": str(record), "gaps": []}
@@ -2488,6 +2567,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
             bk_env = proxy_environment(proxy_url, ("localhost", "127.0.0.1"))
             cleanup.insert(0, ("rm", "-f", bk_box))
+            hold("containers", bk_box)
             checked(cli(found, "create", "--name", bk_box, *BUILDKIT_FLAGS, "--network", network,
                         "--memory", str(int(memory)), "--memory-swap", str(int(memory)), "--pids-limit", str(int(pids)),
                         *(word for k, v in bk_env.items() for word in ("-e", f"{k}={v}")),
@@ -2529,9 +2609,10 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             bctl_args += ["--output", f"type=docker,name={tag}"]
 
             bctl_env = {"HOME": "/tmp", **proxy_environment(proxy_url, ("localhost", "127.0.0.1", bk_host))}
-            record_volumes(reg_entry, found.name, os.getpid(), [], [tag])
-            registered = True
+            run[1]["images"] = [tag]
+            record_volumes(reg_entry, **run[1])
             cleanup.insert(0, ("rm", "-f", bctl_box))
+            hold("containers", bctl_box)
             checked(cli(found, "create", "--name", bctl_box, *UNPRIVILEGED, "--network", network,
                         "--entrypoint", "/usr/bin/buildctl",
                         *(word for k, v in bctl_env.items() for word in ("-e", f"{k}={v}")),
@@ -2646,11 +2727,14 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                 cli(found, *args)
             except (OSError, subprocess.TimeoutExpired):
                 pass
-        if registered and not loaded_ok:
-            try:
-                remove_volumes(found, reg_entry, os.getpid(), [], [tag])
-            except (OSError, subprocess.TimeoutExpired):
-                pass
+        HELD.reset(mark)
+        try:  # the containers and the network went above: the entry keeps the image alone, or goes with it
+            if loaded_ok:
+                record_volumes(reg_entry, found.name, os.getpid(), [], [tag])
+            else:
+                remove_volumes(found, reg_entry, os.getpid(), [], run[1]["images"])
+        except (OSError, subprocess.TimeoutExpired):
+            pass
         if not keep_engine:
             found.stop()
         if asking and not interrupted:

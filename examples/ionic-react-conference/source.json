@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/ionic-team/ionic-react-conference-app",
+ "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
+ "licence": "MIT",
+ "why": "Ionic React conference demo with Vite, client-side navigation, static schedule data and local Capacitor preferences. The same renderer runs in browsers and the checked-in Android and iOS shells. CI covers Vitest, Chromium browser tests and Capacitor synchronization."
+}

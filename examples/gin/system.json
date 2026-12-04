@@ -1,0 +1,2000 @@
+{
+ "case": "gin",
+ "root": "gin",
+ "scope": "sistema",
+ "commit": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Gin",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "The Gin HTTP web framework for Go (module github.com/gin-gonic/gin, v1.12.0): router, request context, middleware, request binding, response rendering, tests and the repository's CI and release automation.",
+   "proof": [
+    {
+     "at": "go.mod:1",
+     "has": "module github.com/gin-gonic/gin"
+    },
+    {
+     "at": "version.go:8",
+     "has": "v1.12.0"
+    }
+   ]
+  },
+  {
+   "name": "Core framework",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "gin.go",
+    "routergroup.go",
+    "tree.go",
+    "path.go",
+    "fs.go",
+    "context.go",
+    "context_appengine.go",
+    "response_writer.go",
+    "errors.go",
+    "utils.go",
+    "deprecated.go",
+    "mode.go",
+    "debug.go",
+    "version.go",
+    "doc.go",
+    "test_helpers.go"
+   ],
+   "what": "The root package gin: the Engine, router groups, the radix route tree, the request Context, the response writer, run modes and debug output.",
+   "proof": [
+    {
+     "at": "doc.go:2",
+     "has": "Package gin implements a HTTP web framework"
+    }
+   ]
+  },
+  {
+   "name": "Engine",
+   "type": "servizio o API",
+   "inside": "Core framework",
+   "members": [
+    "gin.go"
+   ],
+   "what": "The http.Handler of the framework: holds the per-method route trees, dispatches each request to its handler chain, answers 404 and 405, loads HTML templates, and runs an HTTP, HTTPS, QUIC, unix-socket or fd server.",
+   "proof": [
+    {
+     "at": "gin.go:691",
+     "has": "func (engine *Engine) ServeHTTP"
+    },
+    {
+     "at": "gin.go:566",
+     "has": "func (engine *Engine) Run"
+    }
+   ]
+  },
+  {
+   "name": "Router groups",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "routergroup.go",
+    "fs.go"
+   ],
+   "what": "Route declaration API (GET, POST, Handle, Any, Match, Group, Use) and the static file and directory handlers.",
+   "proof": [
+    {
+     "at": "routergroup.go:110",
+     "has": "func (group *RouterGroup) handle"
+    },
+    {
+     "at": "routergroup.go:232",
+     "has": "func (group *RouterGroup) Static"
+    }
+   ]
+  },
+  {
+   "name": "Route tree",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "tree.go",
+    "path.go"
+   ],
+   "what": "Radix tree per HTTP method that stores route patterns with :param and *catch-all segments, and path cleaning.",
+   "proof": [
+    {
+     "at": "tree.go:135",
+     "has": "func (n *node) addRoute"
+    },
+    {
+     "at": "tree.go:418",
+     "has": "func (n *node) getValue"
+    }
+   ]
+  },
+  {
+   "name": "Request context",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "context.go",
+    "context_appengine.go",
+    "response_writer.go",
+    "errors.go",
+    "utils.go",
+    "deprecated.go"
+   ],
+   "what": "Per-request Context: runs the handler chain, holds keys and errors, reads parameters, forms and files, resolves the client IP, binds the request and writes the response through the renderers.",
+   "proof": [
+    {
+     "at": "context.go:197",
+     "has": "func (c *Context) Next()"
+    },
+    {
+     "at": "context.go:997",
+     "has": "func (c *Context) ClientIP()"
+    }
+   ]
+  },
+  {
+   "name": "Mode and debug output",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "mode.go",
+    "debug.go"
+   ],
+   "what": "Run mode (debug, release, test) read from GIN_MODE, and the debug printing of routes, templates and warnings.",
+   "proof": [
+    {
+     "at": "mode.go:53",
+     "has": "mode := os.Getenv(EnvGinMode)"
+    },
+    {
+     "at": "debug.go:32",
+     "has": "func debugPrintRoute"
+    }
+   ]
+  },
+  {
+   "name": "Middleware",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "logger.go",
+    "recovery.go",
+    "auth.go"
+   ],
+   "what": "Built-in handler middleware shipped with the framework: request logger, panic recovery and HTTP Basic auth.",
+   "proof": [
+    {
+     "at": "gin.go:253",
+     "has": "engine.Use(Logger(), Recovery())"
+    }
+   ]
+  },
+  {
+   "name": "Request logger",
+   "type": "funzionalità",
+   "inside": "Middleware",
+   "members": [
+    "logger.go"
+   ],
+   "what": "Logger middleware that writes one formatted line per request (time, status, latency, client IP, method, path) to gin.DefaultWriter.",
+   "proof": [
+    {
+     "at": "logger.go:224",
+     "has": "func Logger() HandlerFunc"
+    }
+   ]
+  },
+  {
+   "name": "Panic recovery",
+   "type": "funzionalità",
+   "inside": "Middleware",
+   "members": [
+    "recovery.go"
+   ],
+   "what": "Recovery middleware that recovers a panic in the handler chain, logs the stack and answers 500.",
+   "proof": [
+    {
+     "at": "recovery.go:35",
+     "has": "func Recovery() HandlerFunc"
+    }
+   ]
+  },
+  {
+   "name": "HTTP Basic authentication",
+   "type": "autenticazione",
+   "inside": "Middleware",
+   "members": [
+    "auth.go"
+   ],
+   "what": "BasicAuth middleware that checks the Authorization (or Proxy-Authorization) header against a map of accounts given by the host program.",
+   "proof": [
+    {
+     "at": "auth.go:72",
+     "has": "func BasicAuth(accounts Accounts) HandlerFunc"
+    }
+   ]
+  },
+  {
+   "name": "Request binding",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "binding"
+   ],
+   "what": "Package binding: decodes query, form, multipart, header, URI, JSON, XML, YAML, TOML, MsgPack, ProtoBuf and BSON into Go structs and validates them with go-playground/validator.",
+   "proof": [
+    {
+     "at": "binding/binding.go:95",
+     "has": "func Default(method, contentType string) Binding"
+    },
+    {
+     "at": "binding/default_validator.go:95",
+     "has": "validator.New()"
+    }
+   ]
+  },
+  {
+   "name": "Response rendering",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "render"
+   ],
+   "what": "Package render: writes JSON variants, XML, YAML, TOML, MsgPack, ProtoBuf, BSON, PDF, HTML templates, text, redirects, readers and raw data to the response writer.",
+   "proof": [
+    {
+     "at": "render/json.go:67",
+     "has": "func WriteJSON"
+    }
+   ]
+  },
+  {
+   "name": "JSON codec",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "codec/json"
+   ],
+   "what": "Package codec/json: the JSON API used by binding and rendering, chosen at build time among encoding/json, jsoniter, go-json and sonic.",
+   "proof": [
+    {
+     "at": "codec/json/api.go:10",
+     "has": "var API Core"
+    },
+    {
+     "at": "codec/json/json.go:5",
+     "has": "//go:build !jsoniter && !go_json"
+    }
+   ]
+  },
+  {
+   "name": "Internal helpers",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "internal"
+   ],
+   "what": "Internal packages: zero-copy string and byte conversion, and a file system wrapper for templates.",
+   "proof": [
+    {
+     "at": "internal/bytesconv/bytesconv.go:5",
+     "has": "package bytesconv"
+    }
+   ]
+  },
+  {
+   "name": "Default engine singleton",
+   "type": "funzionalità",
+   "inside": "Gin",
+   "members": [
+    "ginS"
+   ],
+   "what": "Package ginS: package-level functions over one lazily created gin.Default() engine.",
+   "proof": [
+    {
+     "at": "ginS/gins.go:16",
+     "has": "return gin.Default()"
+    },
+    {
+     "at": "ginS/gins.go:141",
+     "has": "func Run(addr ...string)"
+    }
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Gin",
+   "members": [
+    "auth_test.go",
+    "benchmarks_test.go",
+    "binding/binding_msgpack_test.go",
+    "binding/binding_test.go",
+    "binding/default_validator_benchmark_test.go",
+    "binding/default_validator_test.go",
+    "binding/form_mapping_benchmark_test.go",
+    "binding/form_mapping_test.go",
+    "binding/json_test.go",
+    "binding/msgpack_test.go",
+    "binding/multipart_form_mapping_test.go",
+    "binding/toml_test.go",
+    "binding/validate_test.go",
+    "binding/xml_test.go",
+    "binding/yaml_test.go",
+    "context_file_test.go",
+    "context_test.go",
+    "debug_test.go",
+    "deprecated_test.go",
+    "errors_test.go",
+    "fs_test.go",
+    "ginS/gins_test.go",
+    "gin_integration_test.go",
+    "gin_test.go",
+    "githubapi_test.go",
+    "internal/bytesconv/bytesconv_test.go",
+    "internal/fs/fs_test.go",
+    "logger_test.go",
+    "middleware_test.go",
+    "mode_test.go",
+    "path_test.go",
+    "recovery_test.go",
+    "render/reader_test.go",
+    "render/render_msgpack_test.go",
+    "render/render_test.go",
+    "response_writer_test.go",
+    "routergroup_test.go",
+    "routes_test.go",
+    "tree_test.go",
+    "utils_test.go",
+    "testdata"
+   ],
+   "what": "Go unit, integration and benchmark tests of every package (646 test functions), run with go test.",
+   "proof": [
+    {
+     "at": "gin_integration_test.go:67",
+     "has": "func TestRunEmpty"
+    },
+    {
+     "at": "benchmarks_test.go:14",
+     "has": "func BenchmarkOneRoute"
+    }
+   ]
+  },
+  {
+   "name": "Test fixtures",
+   "type": "filesystem",
+   "inside": "Test suite",
+   "members": [
+    "testdata"
+   ],
+   "what": "Files the tests read: a self-signed TLS certificate and key, HTML templates, a protobuf message and a text file.",
+   "proof": [
+    {
+     "at": "gin_integration_test.go:163",
+     "has": "./testdata/certificate/cert.pem"
+    },
+    {
+     "at": "context_file_test.go:14",
+     "has": "testdata/test_file.txt"
+    }
+   ]
+  },
+  {
+   "name": "Build and CI automation",
+   "type": "altro",
+   "inside": "Gin",
+   "members": [
+    ".github",
+    "Makefile",
+    ".golangci.yml",
+    ".goreleaser.yaml",
+    "codecov.yml"
+   ],
+   "what": "Makefile targets, GitHub Actions workflows, lint, coverage, release and dependency-update settings.",
+   "proof": [
+    {
+     "at": "Makefile:12",
+     "has": "test:"
+    },
+    {
+     "at": ".github/workflows/gin.yml:1",
+     "has": "name: Run Tests"
+    }
+   ]
+  },
+  {
+   "name": "Makefile",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [
+    "Makefile"
+   ],
+   "what": "Make targets test, fmt, fmt-check, vet, lint, misspell, misspell-check, tools and help.",
+   "proof": [
+    {
+     "at": "Makefile:12",
+     "has": "test:"
+    },
+    {
+     "at": "Makefile:54",
+     "has": "vet:"
+    }
+   ]
+  },
+  {
+   "name": "Test workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [
+    ".github/workflows/gin.yml",
+    ".golangci.yml",
+    "codecov.yml"
+   ],
+   "what": "Run Tests workflow: golangci-lint, then make test over Ubuntu and macOS, Go 1.26 and 1.27 and five TESTTAGS values, with coverage uploaded to Codecov.",
+   "proof": [
+    {
+     "at": ".github/workflows/gin.yml:81",
+     "has": "make test"
+    },
+    {
+     "at": ".github/workflows/gin.yml:27",
+     "has": "golangci-lint-action"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [
+    ".github/workflows/goreleaser.yml",
+    ".goreleaser.yaml"
+   ],
+   "what": "Goreleaser workflow on any tag: publishes a GitHub release with a grouped changelog (no binaries) and asks the Go module proxy to reindex.",
+   "proof": [
+    {
+     "at": ".github/workflows/goreleaser.yml:24",
+     "has": "goreleaser/goreleaser-action"
+    },
+    {
+     "at": ".goreleaser.yaml:7",
+     "has": "skip: true"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Security scan workflows",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/trivy-scan.yml"
+   ],
+   "what": "CodeQL analysis of the Go code and Trivy file-system vulnerability scan, on push, pull request and schedule.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:49",
+     "has": "github/codeql-action/analyze"
+    },
+    {
+     "at": ".github/workflows/trivy-scan.yml:30",
+     "has": "aquasecurity/trivy-action"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Dependabot configuration: daily updates of Go modules and grouped GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: gomod"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "Makefile:12",
+    "README.md:98"
+   ],
+   "what": "A person who works on Gin: runs the Makefile targets, pushes changes and tags releases.",
+   "proof": [
+    {
+     "at": "Makefile:12",
+     "has": "test:"
+    }
+   ]
+  },
+  {
+   "name": "API consumer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "gin.go:691"
+   ],
+   "what": "An HTTP client that sends requests to a server built with Gin.",
+   "proof": [
+    {
+     "at": "gin.go:691",
+     "has": "func (engine *Engine) ServeHTTP"
+    }
+   ]
+  },
+  {
+   "name": "Host application",
+   "type": "applicazione",
+   "position": "external",
+   "evidence": [
+    "README.md:74",
+    "gin.go:250"
+   ],
+   "what": "The Go program that imports Gin, declares routes and handlers and starts the server; outside this repository (the examples moved to gin-gonic/examples).",
+   "proof": [
+    {
+     "at": "README.md:74",
+     "has": "r := gin.Default()"
+    },
+    {
+     "at": "examples/README.md:3",
+     "has": "moved as standalone repository"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "program that embeds the framework and supplies the handlers",
+   "mode": "in-process Go API calls and handler callbacks"
+  },
+  {
+   "name": "Application files on disk",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "context.go:760",
+    "routergroup.go:233",
+    "gin.go:298",
+    "gin.go:618"
+   ],
+   "what": "Files and folders the host program names: static directories, HTML templates, upload destinations and the unix socket.",
+   "proof": [
+    {
+     "at": "context.go:760",
+     "has": "os.Create(dst)"
+    },
+    {
+     "at": "gin.go:298",
+     "has": "ParseGlob(pattern)"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "gin.go:92"
+   ],
+   "what": "CDN in front of the server whose CF-Connecting-IP header the Engine can be told to trust.",
+   "proof": [
+    {
+     "at": "gin.go:92",
+     "has": "PlatformCloudflare = \"CF-Connecting-IP\""
+    }
+   ],
+   "registry": "cloudflare",
+   "family": "provider",
+   "role": "CDN in front of the server that reports the client IP",
+   "mode": "trusted request header CF-Connecting-IP"
+  },
+  {
+   "name": "Google App Engine",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "gin.go:89",
+    "context_appengine.go:10"
+   ],
+   "what": "Hosting platform whose X-Appengine-Remote-Addr header the Engine can be told to trust (default with the appengine build tag).",
+   "proof": [
+    {
+     "at": "gin.go:89",
+     "has": "PlatformGoogleAppEngine = \"X-Appengine-Remote-Addr\""
+    }
+   ],
+   "registry": "gcp.appengine",
+   "family": "provider",
+   "role": "hosting platform that reports the client IP",
+   "mode": "trusted request header X-Appengine-Remote-Addr"
+  },
+  {
+   "name": "Flyio",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "gin.go:94"
+   ],
+   "what": "Fly.io hosting platform whose Fly-Client-IP header the Engine can be told to trust.",
+   "proof": [
+    {
+     "at": "gin.go:94",
+     "has": "PlatformFlyIO = \"Fly-Client-IP\""
+    }
+   ],
+   "registry": "flyio",
+   "family": "provider",
+   "role": "hosting platform that reports the client IP",
+   "mode": "trusted request header Fly-Client-IP"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/goreleaser.yml:24",
+    ".goreleaser.yaml:23",
+    ".github/workflows/trivy-scan.yml:41"
+   ],
+   "what": "The source repository: pushes, pull requests and tags start the workflows; it receives releases, scan results and dependency pull requests.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:23",
+     "has": "use: github"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, releases and code-scanning results",
+   "mode": "repository events, release API and SARIF upload"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/gin.yml:54",
+    ".github/workflows/goreleaser.yml:13"
+   ],
+   "what": "CI runner of the test, release and security workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/gin.yml:54",
+     "has": "runs-on: ${{ matrix.os }}"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration runner",
+   "mode": "workflow YAML run on repository events and schedules"
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/gin.yml:84",
+    "codecov.yml:1"
+   ],
+   "what": "Coverage service that receives the coverage profile of every CI test job.",
+   "proof": [
+    {
+     "at": ".github/workflows/gin.yml:84",
+     "has": "codecov/codecov-action"
+    }
+   ],
+   "registry": "codecov",
+   "family": "provider",
+   "role": "test coverage reporting",
+   "mode": "upload action with OIDC from CI"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/dependabot.yml:1"
+   ],
+   "what": "GitHub's dependency bot that opens update pull requests for Go modules and Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: gomod"
+    }
+   ],
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "automated dependency updates",
+   "mode": "repository configuration file read by the bot"
+  },
+  {
+   "name": "Go module proxy",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/gin.yml:58",
+    ".github/workflows/goreleaser.yml:33"
+   ],
+   "what": "proxy.golang.org: serves the modules to CI and is asked to reindex a new release for pkg.go.dev.",
+   "proof": [
+    {
+     "at": ".github/workflows/gin.yml:58",
+     "has": "GOPROXY: https://proxy.golang.org"
+    }
+   ],
+   "family": "provider",
+   "role": "Go module download and index",
+   "mode": "GOPROXY downloads and an HTTP reindex request"
+  }
+ ],
+ "flows": [
+  {
+   "name": "HTTP request dispatch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "API consumer",
+    "Engine",
+    "Route tree",
+    "Request context",
+    "Host application"
+   ],
+   "arrows": [
+    {
+     "from": "API consumer",
+     "to": "Engine",
+     "data": "HTTP request",
+     "kind": "attiva",
+     "cite": "gin.go:691",
+     "has": "func (engine *Engine) ServeHTTP"
+    },
+    {
+     "from": "Engine",
+     "to": "Route tree",
+     "data": "method and request path",
+     "kind": "chiama",
+     "cite": "gin.go:744",
+     "has": "root.getValue(rPath"
+    },
+    {
+     "from": "Route tree",
+     "to": "Engine",
+     "data": "matched handler chain and path parameters",
+     "kind": "legge",
+     "cite": "gin.go:749",
+     "has": "c.handlers = value.handlers"
+    },
+    {
+     "from": "Engine",
+     "to": "Request context",
+     "data": "pooled context with the handler chain",
+     "kind": "chiama",
+     "cite": "gin.go:751",
+     "has": "c.Next()"
+    },
+    {
+     "from": "Request context",
+     "to": "Host application",
+     "data": "request context",
+     "kind": "chiama",
+     "cite": "context.go:201",
+     "has": "c.handlers[c.index](c)"
+    },
+    {
+     "from": "Engine",
+     "to": "API consumer",
+     "data": "default 404 or 405 response",
+     "kind": "trasferisce",
+     "cite": "gin.go:788",
+     "has": "serveError(c, http.StatusNotFound"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "any HTTP request served by Engine.ServeHTTP"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host application",
+     "kind": "state change",
+     "what": "the matched handlers run with the request context"
+    },
+    {
+     "node": "API consumer",
+     "kind": "returned value",
+     "what": "404 Not Found, or 405 Method Not Allowed with an Allow header"
+    }
+   ]
+  },
+  {
+   "name": "Route registration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host application",
+    "Router groups",
+    "Default engine singleton",
+    "Engine",
+    "Route tree",
+    "Mode and debug output"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Router groups",
+     "data": "method, relative path and handlers",
+     "kind": "chiama",
+     "cite": "routergroup.go:142",
+     "has": "func (group *RouterGroup) GET"
+    },
+    {
+     "from": "Host application",
+     "to": "Default engine singleton",
+     "data": "method, path and handlers",
+     "kind": "chiama",
+     "cite": "ginS/gins.go:66",
+     "has": "func GET(relativePath"
+    },
+    {
+     "from": "Default engine singleton",
+     "to": "Router groups",
+     "data": "method, path and handlers",
+     "kind": "chiama",
+     "cite": "ginS/gins.go:67",
+     "has": "return engine().GET"
+    },
+    {
+     "from": "Router groups",
+     "to": "Engine",
+     "data": "absolute path and combined handler chain",
+     "kind": "chiama",
+     "cite": "routergroup.go:113",
+     "has": "group.engine.addRoute"
+    },
+    {
+     "from": "Engine",
+     "to": "Route tree",
+     "data": "route pattern and handlers",
+     "kind": "scrive",
+     "cite": "gin.go:400",
+     "has": "root.addRoute(path, handlers)"
+    },
+    {
+     "from": "Engine",
+     "to": "Mode and debug output",
+     "data": "registered route",
+     "kind": "chiama",
+     "cite": "gin.go:392",
+     "has": "debugPrintRoute(method, path, handlers)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "RouterGroup.GET/POST/Handle or ginS.GET called while the program starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Route tree",
+     "kind": "state change",
+     "what": "route added to the tree of its HTTP method"
+    },
+    {
+     "node": "Mode and debug output",
+     "kind": "returned value",
+     "what": "route line printed in debug mode"
+    }
+   ]
+  },
+  {
+   "name": "Server start",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Host application",
+    "Engine",
+    "Default engine singleton",
+    "Application files on disk"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Engine",
+     "data": "listen address, or none to use PORT or :8080",
+     "kind": "chiama",
+     "cite": "gin.go:566",
+     "has": "func (engine *Engine) Run"
+    },
+    {
+     "from": "Host application",
+     "to": "Default engine singleton",
+     "data": "listen address",
+     "kind": "chiama",
+     "cite": "ginS/gins.go:141",
+     "has": "func Run(addr ...string)"
+    },
+    {
+     "from": "Default engine singleton",
+     "to": "Engine",
+     "data": "listen address",
+     "kind": "chiama",
+     "cite": "ginS/gins.go:142",
+     "has": "return engine().Run"
+    },
+    {
+     "from": "Engine",
+     "to": "Application files on disk",
+     "data": "unix socket file",
+     "kind": "scrive",
+     "cite": "gin.go:618",
+     "has": "net.Listen(\"unix\", file)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "avvio di un processo",
+     "what": "Run, RunTLS, RunQUIC, RunUnix, RunFd or RunListener called by the program"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Engine",
+     "kind": "state change",
+     "what": "HTTP server listening on the resolved address until it fails"
+    },
+    {
+     "node": "Application files on disk",
+     "kind": "state change",
+     "what": "unix socket created by RunUnix and removed when it returns"
+    }
+   ]
+  },
+  {
+   "name": "Request binding and validation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host application",
+    "Request context",
+    "Request binding",
+    "JSON codec"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Request context",
+     "data": "pointer to the target struct",
+     "kind": "chiama",
+     "cite": "context.go:860",
+     "has": "func (c *Context) ShouldBind"
+    },
+    {
+     "from": "Request context",
+     "to": "Request binding",
+     "data": "HTTP request and target struct",
+     "kind": "chiama",
+     "cite": "context.go:942",
+     "has": "return b.Bind(c.Request, obj)"
+    },
+    {
+     "from": "Request binding",
+     "to": "JSON codec",
+     "data": "JSON request body",
+     "kind": "chiama",
+     "cite": "binding/json.go:45",
+     "has": "json.API.NewDecoder(r)"
+    },
+    {
+     "from": "JSON codec",
+     "to": "Request binding",
+     "data": "decoded values",
+     "kind": "trasferisce",
+     "cite": "binding/json.go:45",
+     "has": "json.API.NewDecoder(r)"
+    },
+    {
+     "from": "Request binding",
+     "to": "Host application",
+     "data": "filled struct or binding and validation error",
+     "kind": "trasferisce",
+     "cite": "binding/binding.go:126",
+     "has": "return Validator.ValidateStruct(obj)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "c.ShouldBind, c.Bind or a format-specific variant called in a handler"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host application",
+     "kind": "returned value",
+     "what": "struct filled from the request, or the binding or validation error"
+    }
+   ]
+  },
+  {
+   "name": "Response rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host application",
+    "Request context",
+    "Response rendering",
+    "JSON codec",
+    "API consumer"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Request context",
+     "data": "status code and response object",
+     "kind": "chiama",
+     "cite": "context.go:1259",
+     "has": "func (c *Context) JSON"
+    },
+    {
+     "from": "Request context",
+     "to": "Response rendering",
+     "data": "renderer for the chosen format",
+     "kind": "chiama",
+     "cite": "context.go:1210",
+     "has": "r.Render(c.Writer)"
+    },
+    {
+     "from": "Response rendering",
+     "to": "JSON codec",
+     "data": "response object",
+     "kind": "chiama",
+     "cite": "render/json.go:69",
+     "has": "json.API.Marshal(obj)"
+    },
+    {
+     "from": "JSON codec",
+     "to": "Response rendering",
+     "data": "encoded JSON",
+     "kind": "trasferisce",
+     "cite": "render/json.go:69",
+     "has": "json.API.Marshal(obj)"
+    },
+    {
+     "from": "Response rendering",
+     "to": "API consumer",
+     "data": "response body with its content type",
+     "kind": "trasferisce",
+     "cite": "render/json.go:73",
+     "has": "w.Write(jsonBytes)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "c.JSON, c.XML, c.YAML, c.HTML, c.Data or another render call in a handler"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API consumer",
+     "kind": "returned value",
+     "what": "rendered response body with its status and content type"
+    }
+   ]
+  },
+  {
+   "name": "HTML template loading",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host application",
+    "Engine",
+    "Application files on disk",
+    "Response rendering"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Engine",
+     "data": "glob pattern or file list",
+     "kind": "chiama",
+     "cite": "gin.go:295",
+     "has": "func (engine *Engine) LoadHTMLGlob"
+    },
+    {
+     "from": "Application files on disk",
+     "to": "Engine",
+     "data": "HTML templates",
+     "kind": "legge",
+     "cite": "gin.go:298",
+     "has": "ParseGlob(pattern)"
+    },
+    {
+     "from": "Engine",
+     "to": "Response rendering",
+     "data": "HTML renderer with the parsed templates",
+     "kind": "scrive",
+     "cite": "gin.go:340",
+     "has": "render.HTMLProduction{"
+    },
+    {
+     "from": "Application files on disk",
+     "to": "Response rendering",
+     "data": "HTML templates re-parsed on each render in debug mode",
+     "kind": "legge",
+     "cite": "render/html.go:79",
+     "has": "ParseFiles(r.Files...)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "LoadHTMLGlob, LoadHTMLFiles or LoadHTMLFS called while the program starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Response rendering",
+     "kind": "state change",
+     "what": "HTML renderer that c.HTML uses"
+    }
+   ]
+  },
+  {
+   "name": "Static file serving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Host application",
+    "Router groups",
+    "API consumer",
+    "Application files on disk"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Router groups",
+     "data": "URL prefix and directory",
+     "kind": "chiama",
+     "cite": "routergroup.go:233",
+     "has": "group.StaticFS(relativePath, Dir(root, false))"
+    },
+    {
+     "from": "API consumer",
+     "to": "Router groups",
+     "data": "GET or HEAD of a file path",
+     "kind": "attiva",
+     "cite": "routergroup.go:261",
+     "has": "c.Param(\"filepath\")"
+    },
+    {
+     "from": "Application files on disk",
+     "to": "Router groups",
+     "data": "requested file",
+     "kind": "legge",
+     "cite": "routergroup.go:263",
+     "has": "fs.Open(file)"
+    },
+    {
+     "from": "Router groups",
+     "to": "API consumer",
+     "data": "file contents or 404",
+     "kind": "trasferisce",
+     "cite": "routergroup.go:273",
+     "has": "fileServer.ServeHTTP"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "Static, StaticFS, StaticFile or StaticFileFS called while the program starts"
+    },
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "GET or HEAD <prefix>/*filepath"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API consumer",
+     "kind": "returned value",
+     "what": "the file, or 404 when it does not exist"
+    }
+   ]
+  },
+  {
+   "name": "Uploaded file saving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API consumer",
+    "Request context",
+    "Host application",
+    "Application files on disk"
+   ],
+   "arrows": [
+    {
+     "from": "API consumer",
+     "to": "Request context",
+     "data": "multipart form file",
+     "kind": "trasferisce",
+     "cite": "context.go:707",
+     "has": "func (c *Context) FormFile"
+    },
+    {
+     "from": "Host application",
+     "to": "Request context",
+     "data": "file header and destination path",
+     "kind": "chiama",
+     "cite": "context.go:733",
+     "has": "func (c *Context) SaveUploadedFile"
+    },
+    {
+     "from": "Request context",
+     "to": "Application files on disk",
+     "data": "uploaded file contents",
+     "kind": "scrive",
+     "cite": "context.go:760",
+     "has": "os.Create(dst)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "multipart/form-data request with a file"
+    },
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "c.FormFile then c.SaveUploadedFile in a handler"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application files on disk",
+     "kind": "state change",
+     "what": "uploaded file written to the destination, its folder created if missing"
+    }
+   ]
+  },
+  {
+   "name": "HTTP Basic authentication check",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API consumer",
+    "HTTP Basic authentication",
+    "Request context"
+   ],
+   "arrows": [
+    {
+     "from": "API consumer",
+     "to": "HTTP Basic authentication",
+     "data": "Authorization header",
+     "kind": "trasferisce",
+     "cite": "auth.go:56",
+     "has": "searchCredential(c.requestHeader(\"Authorization\"))"
+    },
+    {
+     "from": "HTTP Basic authentication",
+     "to": "Request context",
+     "data": "authenticated user name",
+     "kind": "scrive",
+     "cite": "auth.go:66",
+     "has": "c.Set(AuthUserKey, user)"
+    },
+    {
+     "from": "HTTP Basic authentication",
+     "to": "API consumer",
+     "data": "401 with WWW-Authenticate",
+     "kind": "trasferisce",
+     "cite": "auth.go:60",
+     "has": "c.AbortWithStatus(http.StatusUnauthorized)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "request to a route group guarded by gin.BasicAuth"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request context",
+     "kind": "state change",
+     "what": "user name stored under gin.AuthUserKey"
+    },
+    {
+     "node": "API consumer",
+     "kind": "returned value",
+     "what": "401 Unauthorized when the credentials do not match"
+    }
+   ]
+  },
+  {
+   "name": "Client IP resolution",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Host application",
+    "Engine",
+    "Cloudflare",
+    "Request context",
+    "Google App Engine",
+    "Flyio"
+   ],
+   "arrows": [
+    {
+     "from": "Host application",
+     "to": "Engine",
+     "data": "trusted proxies and trusted platform",
+     "kind": "chiama",
+     "cite": "gin.go:474",
+     "has": "func (engine *Engine) SetTrustedProxies"
+    },
+    {
+     "from": "Cloudflare",
+     "to": "Request context",
+     "data": "CF-Connecting-IP header",
+     "kind": "trasferisce",
+     "cite": "context.go:1001",
+     "has": "c.requestHeader(c.engine.TrustedPlatform)"
+    },
+    {
+     "from": "Google App Engine",
+     "to": "Request context",
+     "data": "X-Appengine-Remote-Addr header",
+     "kind": "trasferisce",
+     "cite": "context.go:1001",
+     "has": "c.requestHeader(c.engine.TrustedPlatform)"
+    },
+    {
+     "from": "Flyio",
+     "to": "Request context",
+     "data": "Fly-Client-IP header",
+     "kind": "trasferisce",
+     "cite": "context.go:1001",
+     "has": "c.requestHeader(c.engine.TrustedPlatform)"
+    },
+    {
+     "from": "Engine",
+     "to": "Request context",
+     "data": "trusted proxy CIDRs",
+     "kind": "legge",
+     "cite": "context.go:1033",
+     "has": "c.engine.isTrustedProxy(remoteIP)"
+    },
+    {
+     "from": "Request context",
+     "to": "Host application",
+     "data": "client IP",
+     "kind": "trasferisce",
+     "cite": "context.go:997",
+     "has": "func (c *Context) ClientIP()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Host application",
+     "kind": "comando",
+     "what": "SetTrustedProxies or Engine.TrustedPlatform set, then c.ClientIP called"
+    },
+    {
+     "node": "Cloudflare",
+     "kind": "rotta",
+     "what": "request forwarded with CF-Connecting-IP"
+    },
+    {
+     "node": "Google App Engine",
+     "kind": "rotta",
+     "what": "request forwarded with X-Appengine-Remote-Addr"
+    },
+    {
+     "node": "Flyio",
+     "kind": "rotta",
+     "what": "request forwarded with Fly-Client-IP"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host application",
+     "kind": "returned value",
+     "what": "client IP from the trusted platform header, a trusted proxy header or the remote address"
+    }
+   ]
+  },
+  {
+   "name": "Request logging",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "API consumer",
+    "Request logger",
+    "Request context"
+   ],
+   "arrows": [
+    {
+     "from": "API consumer",
+     "to": "Request logger",
+     "data": "HTTP request",
+     "kind": "attiva",
+     "cite": "logger.go:274",
+     "has": "start := time.Now()"
+    },
+    {
+     "from": "Request logger",
+     "to": "Request context",
+     "data": "rest of the handler chain",
+     "kind": "chiama",
+     "cite": "logger.go:279",
+     "has": "c.Next()"
+    },
+    {
+     "from": "Request context",
+     "to": "Request logger",
+     "data": "status, size, client IP and private errors",
+     "kind": "legge",
+     "cite": "logger.go:299",
+     "has": "c.Writer.Status()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "any request through gin.Logger, which gin.Default installs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request logger",
+     "kind": "returned value",
+     "what": "formatted log line written to gin.DefaultWriter (standard output)"
+    }
+   ]
+  },
+  {
+   "name": "Panic recovery",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "API consumer",
+    "Panic recovery",
+    "Request context"
+   ],
+   "arrows": [
+    {
+     "from": "API consumer",
+     "to": "Panic recovery",
+     "data": "HTTP request",
+     "kind": "attiva",
+     "cite": "recovery.go:58",
+     "has": "return func(c *Context)"
+    },
+    {
+     "from": "Panic recovery",
+     "to": "Request context",
+     "data": "rest of the handler chain",
+     "kind": "chiama",
+     "cite": "recovery.go:90",
+     "has": "c.Next()"
+    },
+    {
+     "from": "Request context",
+     "to": "Panic recovery",
+     "data": "recovered panic value",
+     "kind": "trasferisce",
+     "cite": "recovery.go:60",
+     "has": "recover()"
+    },
+    {
+     "from": "Panic recovery",
+     "to": "API consumer",
+     "data": "500 Internal Server Error",
+     "kind": "trasferisce",
+     "cite": "recovery.go:115",
+     "has": "c.AbortWithStatus(http.StatusInternalServerError)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API consumer",
+     "kind": "rotta",
+     "what": "any request through gin.Recovery, which gin.Default installs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Panic recovery",
+     "kind": "returned value",
+     "what": "panic, request dump and stack written to gin.DefaultErrorWriter"
+    },
+    {
+     "node": "API consumer",
+     "kind": "returned value",
+     "what": "500 Internal Server Error, or nothing for a broken connection"
+    }
+   ]
+  },
+  {
+   "name": "Run mode selection",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Mode and debug output"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Mode and debug output",
+     "data": "GIN_MODE value",
+     "kind": "attiva",
+     "cite": "mode.go:53",
+     "has": "mode := os.Getenv(EnvGinMode)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "avvio di un processo",
+     "what": "program started with GIN_MODE set or unset"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mode and debug output",
+     "kind": "state change",
+     "what": "debug, release or test mode, which turns debug printing on or off"
+    }
+   ]
+  },
+  {
+   "name": "CI test matrix",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Test workflow",
+    "Go module proxy",
+    "Makefile",
+    "Test suite",
+    "Test fixtures",
+    "Core framework",
+    "Request binding",
+    "Response rendering",
+    "Default engine singleton",
+    "Codecov"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "push or pull request to master",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/gin.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "repository event",
+     "kind": "attiva",
+     "cite": ".github/workflows/gin.yml:7",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Test workflow",
+     "data": "matrix job",
+     "kind": "attiva",
+     "cite": ".github/workflows/gin.yml:54",
+     "has": "runs-on: ${{ matrix.os }}"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Go module proxy",
+     "data": "module downloads",
+     "kind": "chiama",
+     "cite": ".github/workflows/gin.yml:58",
+     "has": "GOPROXY: https://proxy.golang.org"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Makefile",
+     "data": "TESTTAGS of the matrix job",
+     "kind": "attiva",
+     "cite": ".github/workflows/gin.yml:81",
+     "has": "make test"
+    },
+    {
+     "from": "Makefile",
+     "to": "Test suite",
+     "data": "go test of gin, binding, ginS and render with coverage",
+     "kind": "attiva",
+     "cite": "Makefile:16",
+     "has": "$(GO) test $(TESTTAGS)"
+    },
+    {
+     "from": "Test fixtures",
+     "to": "Test suite",
+     "data": "TLS certificate, templates, protobuf message and sample file",
+     "kind": "legge",
+     "cite": "gin_integration_test.go:163",
+     "has": "./testdata/certificate/cert.pem"
+    },
+    {
+     "from": "Test suite",
+     "to": "Core framework",
+     "data": "test requests",
+     "kind": "chiama",
+     "cite": "gin_integration_test.go:69",
+     "has": "router := New()"
+    },
+    {
+     "from": "Test suite",
+     "to": "Request binding",
+     "data": "binding cases",
+     "kind": "chiama",
+     "cite": "binding/binding_test.go:150",
+     "has": "func TestBindingDefault"
+    },
+    {
+     "from": "Test suite",
+     "to": "Response rendering",
+     "data": "render cases",
+     "kind": "chiama",
+     "cite": "render/render_test.go:26",
+     "has": "func TestRenderJSON"
+    },
+    {
+     "from": "Test suite",
+     "to": "Default engine singleton",
+     "data": "singleton cases",
+     "kind": "chiama",
+     "cite": "ginS/gins_test.go:21",
+     "has": "func TestGET"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Codecov",
+     "data": "coverage profile",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/gin.yml:84",
+     "has": "codecov/codecov-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "push or pull request to master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Test workflow",
+     "kind": "returned value",
+     "what": "pass or fail of the lint job and of the 20 matrix test jobs"
+    },
+    {
+     "node": "Codecov",
+     "kind": "state change",
+     "what": "coverage uploaded with OS, Go version and tags as flags"
+    }
+   ]
+  },
+  {
+   "name": "Release publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "Release workflow",
+    "Go module proxy"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "version tag",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/goreleaser.yml:5",
+     "has": "tags:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "tag push",
+     "kind": "attiva",
+     "cite": ".github/workflows/goreleaser.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "data": "release job",
+     "kind": "attiva",
+     "cite": ".github/workflows/goreleaser.yml:24",
+     "has": "goreleaser/goreleaser-action"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "data": "release with grouped changelog",
+     "kind": "scrive",
+     "cite": ".github/workflows/goreleaser.yml:29",
+     "has": "release --clean"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Go module proxy",
+     "data": "reindex request for the new version",
+     "kind": "chiama",
+     "cite": ".github/workflows/goreleaser.yml:36",
+     "has": "curl -sSf"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "push of any tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "GitHub release with the changelog, no binaries"
+    },
+    {
+     "node": "Go module proxy",
+     "kind": "state change",
+     "what": "new version fetched for pkg.go.dev"
+    }
+   ]
+  },
+  {
+   "name": "Source security scan",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Security scan workflows"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "push or pull request to master",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:9",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Security scan workflows",
+     "data": "scheduled or event run",
+     "kind": "attiva",
+     "cite": ".github/workflows/trivy-scan.yml:12",
+     "has": "cron: \"0 0 * * *\""
+    },
+    {
+     "from": "Security scan workflows",
+     "to": "GitHub",
+     "data": "SARIF findings",
+     "kind": "scrive",
+     "cite": ".github/workflows/trivy-scan.yml:41",
+     "has": "upload-sarif"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push or pull request to master"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Trivy daily at 00:00 UTC, CodeQL weekly on Friday 17:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "CodeQL and Trivy findings in the Security tab; the Trivy table step fails on findings"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update proposals",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "Dependency update settings",
+    "Dependabot",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Dependabot",
+     "data": "ecosystems and schedule",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: gomod"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "update pull requests",
+     "kind": "scrive",
+     "cite": ".github/dependabot.yml:6",
+     "has": "interval: daily"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "daily check of Go modules and GitHub Actions"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "pull requests that bump go.mod requirements or grouped actions"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "go.mod",
+   "kind": "go-module"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "No example program, demo or runnable server is in the repository.",
+   "why": "examples/README.md:3 says the examples moved to the separate gin-gonic/examples repository; the README quick start (README.md:98) runs a main.go the reader saves by hand."
+  },
+  {
+   "what": "Documentation folders and files (docs/doc.md, README.md, CHANGELOG.md, BENCHMARKS.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, ginS/README.md, examples/README.md, .github/ISSUE_TEMPLATE, .github/PULL_REQUEST_TEMPLATE.md) belong to no node below the whole system.",
+   "why": "documentation and issue templates, not code or build configuration."
+  },
+  {
+   "what": "testdata/protoexample/test.pb.go is generated.",
+   "why": "protoc-gen-go output (header 'Code generated by protoc-gen-go') of test.proto; no file of the project regenerates it."
+  },
+  {
+   "what": "The program that uses Gin, its handlers, routes and data are not part of this map.",
+   "why": "Gin is a library: Host application stands for any importing program; every route, store and external service of a real server lives there."
+  },
+  {
+   "what": "Trivy, CodeQL, golangci-lint and GoReleaser are not nodes.",
+   "why": "they are tools run inside the GitHub Actions jobs, not services the project connects to; their results reach GitHub (SARIF, release)."
+  },
+  {
+   "what": "QUIC/HTTP3 (RunQUIC), RunTLS, RunFd and RunListener are folded into Server start; Server-Sent Events and streaming are folded into Response rendering.",
+   "why": "variants of the same start and of the same response write, with the same nodes."
+  },
+  {
+   "what": "Makefile targets fmt, fmt-check, vet, lint, misspell, misspell-check, tools and help have no flow.",
+   "why": "no workflow runs them; CI lints with golangci-lint (.github/workflows/gin.yml:27) instead."
+  }
+ ]
+}

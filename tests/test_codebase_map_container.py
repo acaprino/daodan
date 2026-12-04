@@ -120,6 +120,9 @@ elif verb == "start":
             shutil.copyfile(box(name) / "fs" / source.lstrip("/"), target)
     elif command[:1] == ["sleep"]:
         time.sleep(float(command[1]))
+    elif command[:1] == ["flood"]:  # a project that prints in a loop
+        for _ in range(int(command[1])):
+            sys.stdout.write("x" * 1023 + "\n")
     elif command[:1] == ["exit"]:
         sys.exit(int(command[1]))
     elif command[:1] == ["python3"]:  # a script of Daodan's (the reader of the .env files), run for real in /work
@@ -911,6 +914,70 @@ class FakeEngineTest(unittest.TestCase):
         self.assertFalse(any("project/app:1" in call for call in calls))
         self.assertEqual(list(self.registry.glob("*")), [])
 
+    def test_each_container_and_network_of_a_run_is_on_record_before_it_exists_and_off_it_at_the_end(self):
+        """A run that is killed runs no `finally`: what it made is removed by the next run, by the names on record."""
+        seen, real = [], container.cli
+
+        def on_record(kind: str, name: str) -> bool:
+            return any(name in json.loads(entry.read_text(encoding="utf-8")).get(kind, ())
+                       for entry in self.registry.glob("*.json"))
+
+        def spy(engine, *args, **options):
+            if args[:1] == ("create",):
+                seen.append(("containers", on_record("containers", args[args.index("--name") + 1])))
+            if args[:2] == ("network", "create"):
+                seen.append(("networks", on_record("networks", args[-1])))
+            return real(engine, *args, **options)
+
+        with mock.patch.object(container, "cli", spy):
+            result = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual(seen, [("networks", True), ("containers", True), ("containers", True), ("containers", True)])
+        self.assertEqual(list(self.registry.glob("*")), [])
+        self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")  # without volumes too
+        self.assertEqual(list(self.registry.glob("*")), [])
+
+    def test_the_containers_and_networks_a_killed_run_left_are_removed_by_name_at_the_next_run(self):
+        """Containers first, running or not, then the network and the volumes they hold; only names of Daodan's own
+        shape, and nothing of a process that lives. An entry that cannot be emptied keeps what is still there."""
+        dead = int(subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True,
+                                  text=True, check=True).stdout)
+        boxes = ["daodan-aaaaaaaaaaaa", "daodan-proxy-aaaaaaaaaaaa", "daodan-pod-aaaaaaaaaaaa",
+                 "daodan-svc-aaaaaaaaaaaa-0", "daodan-dotenv-aaaaaaaaaaaa", "daodan-bkd-aaaaaaaaaaaa",
+                 "daodan-bctl-aaaaaaaaaaaa"]
+        self.registry.mkdir()
+        (self.registry / "killed.json").write_text(json.dumps({
+            "engine": "fake", "pid": dead, "volumes": ["daodan-work-aaaaaaaaaaaa"],
+            "containers": [*boxes, "projectdb", "daodan-app-aaaaaaaaaaaa", "daodan-aaaaaaaaaaaa -v"],
+            "networks": ["daodan-net-aaaaaaaaaaaa", "bridge"]}), encoding="utf-8")
+        (self.registry / "running.json").write_text(json.dumps({
+            "engine": "fake", "pid": os.getpid(), "volumes": [], "containers": ["daodan-bbbbbbbbbbbb"],
+            "networks": ["daodan-net-bbbbbbbbbbbb"]}), encoding="utf-8")
+        (self.state / "volumes" / "daodan-work-aaaaaaaaaaaa").mkdir(parents=True)
+        self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")
+        calls = self.calls()
+        swept = [call for call in calls if any("aaaaaaaaaaaa" in word for word in call)]
+        self.assertEqual(swept, [*(["rm", "-f", box] for box in boxes), ["network", "rm", "daodan-net-aaaaaaaaaaaa"],
+                                 ["volume", "rm", "daodan-work-aaaaaaaaaaaa"]])
+        self.assertFalse(any(word in call for call in calls for word in ("projectdb", "bridge")))
+        self.assertFalse(any("bbbbbbbbbbbb" in word for call in calls for word in call))
+        self.assertEqual([entry.stem for entry in self.registry.glob("*")], ["running"])
+
+        real = container.cli
+
+        def stuck(engine, *args, **options):  # the engine does not remove the container, which is still there
+            if args[:2] == ("rm", "-f") and args[2] == "daodan-cccccccccccc":
+                return subprocess.CompletedProcess([*engine.argv, *args], 1, b"", b"cannot remove")
+            return real(engine, *args, **options)
+
+        (self.registry / "killed.json").write_text(json.dumps({
+            "engine": "fake", "pid": dead, "volumes": [], "containers": ["daodan-cccccccccccc"],
+            "networks": ["daodan-net-cccccccccccc"]}), encoding="utf-8")
+        with mock.patch.object(container, "cli", stuck):
+            container.sweep(self.engine)
+        self.assertEqual(json.loads((self.registry / "killed.json").read_text(encoding="utf-8")),
+                         {"engine": "fake", "pid": dead, "volumes": [], "containers": ["daodan-cccccccccccc"]})
+
     def test_the_proxy_opens_only_the_hosts_egress_allows_and_the_rest_asks(self):
         """A canonical host and one the user approved for this project pass; any other host, GitHub's and a host the
         project declares among them, is left to the proxy to refuse: it is a request to answer."""
@@ -1200,6 +1267,24 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(said, ends)
                 if said == "exited":
                     self.assertEqual(code, 0)
+
+    def test_a_container_that_prints_without_end_fills_its_log_to_the_cap_and_no_further(self):
+        """`attached`: the log holds `LOG_CAP` bytes and the mark that it is cut; the rest is read, so the container
+        ends as it would, and dropped. One that prints less has its log whole."""
+        for paused in (None, lambda: False):
+            with self.subTest(paused=paused), mock.patch.object(container, "LOG_CAP", 4096):
+                box = f"daodan-{os.urandom(6).hex()}"
+                container.checked(container.cli(self.engine, "create", "--name", box, "fake/runtime:1", "flood",
+                                                "2048"), "create")  # 2 MiB: far more than a pipe holds
+                log = self.scratch / f"{box}.log"
+                with log.open("wb") as handle:
+                    self.assertEqual(container.attached(self.engine, box, handle, 60, paused), 0)
+                kept = log.read_bytes()
+                self.assertEqual(len(kept), 4096 + len(container.LOG_CUT))
+                self.assertTrue(kept.startswith(f"started {box}\n".encode()) and kept.endswith(container.LOG_CUT))
+        result = self.run_operation(["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        self.assertRegex((self.out / "execute.log").read_text(), r"^started daodan-[0-9a-f]{12}\n$")
 
     def answering(self, reply: str, held: list | None = None) -> threading.Thread:
         """The person in the app: once a request of the project waits, `reply` to it (`egress.reply`)."""

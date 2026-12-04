@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/MonitorControl/MonitorControl",
+ "commit": "7cfe64500d19cbbcbf82121a91c826f658a403bd",
+ "licence": "MIT",
+ "why": "Native macOS Swift/AppKit menu-bar app built from an Xcode project with two targets (the app and an embedded login-item helper), SwiftPM packages pinned to git branches in Package.resolved, hardware control of external displays over DDC/CI on I2C (Intel framebuffer and Apple silicon IOAVService), private macOS display frameworks, UserDefaults settings, Sparkle updates, and no tests or CI build."
+}

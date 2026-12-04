@@ -429,11 +429,26 @@
     },
     {
       "name": "Message sender",
-      "type": "attore",
+      "type": "servizio o API",
       "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of the notifications pushed into Gotify",
+      "mode": "REST POST /message and MCP tool calls with an application token",
       "evidence": ["router/router.go:211", "api/mcp.go:18"],
       "what": "External script, service, or AI agent publishing notifications to Gotify with an application token via POST /message or the /mcp endpoint.",
       "proof": [{"at": "api/mcp.go:18", "has": "Model Context Protocol endpoint"}]
+    },
+    {
+      "name": "Docker engine",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker",
+      "family": "provider",
+      "role": "container runtime that runs the image and its health check",
+      "mode": "HEALTHCHECK command declared in the image",
+      "evidence": ["docker/Dockerfile:72"],
+      "what": "Container runtime that runs the gotify/server image and probes GET /health every 30 seconds.",
+      "proof": [{"at": "docker/Dockerfile:72", "has": "HEALTHCHECK --interval=30s"}]
     },
     {
       "name": "Developer",
@@ -875,7 +890,7 @@
         {"from": "Application routes", "to": "Application", "data": "created, updated, reordered, token-rotated, or deleted application row", "kind": "scrive", "cite": "api/application.go:112", "has": "a.DB.CreateApplication(&app)"},
         {"from": "Application routes", "to": "Uploaded images folder", "data": "validated image file written or old icon deleted on disk", "kind": "scrive", "cite": "api/application.go:571", "has": "out, err := os.Create(dst)"},
         {"from": "Uploaded images folder", "to": "Application routes", "data": "icon file served on GET /image/*filepath", "kind": "legge", "cite": "router/router.go:144", "has": "g.StaticFS(\"/image\""},
-        {"from": "Application routes", "to": "Applications", "data": "updated application list, token, and icon URLs", "kind": "trasferisce", "cite": "ui/src/application/Applications.tsx:274", "has": "src={config.get('url') + app.image}"}
+        {"from": "Application routes", "to": "Applications", "data": "icon image fetched by the screen's img tag from GET /image", "kind": "trasferisce", "cite": "ui/src/application/Applications.tsx:274", "has": "src={config.get('url') + app.image}"}
       ],
       "entries": [{"node": "Applications", "kind": "controllo dell'interfaccia", "what": "Applications screen CRUD, drag-reorder, token rotation, and image controls"}],
       "effects": [
@@ -1038,11 +1053,11 @@
       "name": "Health check probe",
       "area": "esercizio",
       "types": ["operativo", "tecnico"],
-      "nodes": ["Developer", "Health and API spec", "Database"],
+      "nodes": ["Docker engine", "Health and API spec", "Database"],
       "arrows": [
-        {"from": "Developer", "to": "Health and API spec", "data": "GET or HEAD /health (also run by Docker HEALTHCHECK)", "kind": "chiama", "cite": "docker/Dockerfile:72", "has": "http://localhost:$GOTIFY_SERVER_PORT/health"},
+        {"from": "Docker engine", "to": "Health and API spec", "data": "HEALTHCHECK curl GET /health every 30 seconds", "kind": "chiama", "cite": "docker/Dockerfile:72", "has": "http://localhost:$GOTIFY_SERVER_PORT/health"},
         {"from": "Database", "to": "Health and API spec", "data": "SQL connection ping result", "kind": "legge", "cite": "api/health.go:35", "has": "a.DB.Ping()"},
-        {"from": "Health and API spec", "to": "Developer", "data": "JSON health and database status (200 green or 500 orange/red)", "kind": "trasferisce", "cite": "api/health.go:42", "has": "model.Health{"}
+        {"from": "Health and API spec", "to": "Docker engine", "data": "JSON health and database status (200 green or 500 orange/red)", "kind": "trasferisce", "cite": "api/health.go:42", "has": "model.Health{"}
       ],
       "entries": [{"node": "Health and API spec", "kind": "rotta", "what": "GET /health and HEAD /health"}],
       "effects": [{"node": "Health and API spec", "kind": "returned value", "what": "200 or 500 JSON health payload"}]

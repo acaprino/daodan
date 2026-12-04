@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/bluenviron/mediamtx",
+ "commit": "a84d3ac0123bdeb898d59ddd306b1f13c33d2746",
+ "licence": "MIT",
+ "why": "A single-binary Go media daemon with no database: six streaming protocols, a control API, embedded browser pages, hooks that run commands, and configuration as the only store."
+}

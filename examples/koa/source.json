@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/koajs/koa",
+  "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+  "licence": "MIT",
+  "why": "Node.js HTTP middleware library with a CommonJS entry and generated ESM wrapper. It constructs per-request contexts, runs an async middleware chain, and writes Node responses. The repository has unit and benchmark fixtures, but a consumer supplies application middleware and starts the server."
+}

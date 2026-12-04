@@ -1,0 +1,433 @@
+{
+  "case": "bandwhich",
+  "root": "bandwhich",
+  "scope": "sistema",
+  "commit": "1899870cea8bb377948f05cfea64733ec6ea2cd6",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Bandwhich",
+      "type": "altro",
+      "members": ["src", "build.rs", "Cargo.toml", "Cargo.lock", "Cross.toml", "rustfmt.toml", ".github"],
+      "what": "Cross-platform terminal bandwidth utilization monitor written in Rust: sniffs network packets per interface, maps sockets to OS processes, resolves remote IPs via reverse DNS, renders a responsive ratatui TUI or raw text stream, and ships with a build script, snapshot test suite, and GitHub Actions CI/release workflows.",
+      "proof": [
+        { "at": "Cargo.toml:2", "has": "name = \"bandwhich\"" },
+        { "at": "Cargo.toml:21", "has": "Display current network utilization by process, connection and remote IP/hostname" }
+      ]
+    },
+    {
+      "name": "Bandwhich application",
+      "type": "applicazione",
+      "inside": "Bandwhich",
+      "on": ["Terminal", "Host machine"],
+      "members": ["src/main.rs", "src/cli.rs", "src/display", "src/network", "src/os"],
+      "what": "The bandwhich binary: parses CLI flags, opens OS packet-capture channels and socket tables, spawns sniffer, reverse-DNS, terminal-event, and display threads, and renders either an interactive TUI or timestamped raw output.",
+      "proof": [
+        { "at": "src/main.rs:41", "has": "fn main() -> eyre::Result<()>" },
+        { "at": "src/main.rs:94", "has": "pub fn start<B>(terminal_backend: B, os_input: OsInputOutput, opts: Opt)" }
+      ]
+    },
+    {
+      "name": "Build script",
+      "type": "altro",
+      "inside": "Bandwhich",
+      "members": ["build.rs", "Cargo.toml", "Cross.toml"],
+      "what": "Cargo build script that compiles src/cli.rs via include!() to generate shell completions and bandwhich.1 man page, and on Windows downloads and extracts Packet.lib from the Npcap SDK archive.",
+      "proof": [
+        { "at": "build.rs:8", "has": "fn main()" },
+        { "at": "build.rs:15", "has": "include!(\"src/cli.rs\")" }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Bandwhich",
+      "members": ["src/tests", "src/display/components/snapshots"],
+      "what": "Automated tests using fake packet frames, fake DNS/socket providers, TestBackend, rstest, and insta snapshots covering raw text output, bandwidth formatting, lsof parsing, and feature-gated (ui_test) TUI rendering.",
+      "proof": [
+        { "at": "src/main.rs:7", "has": "#[cfg(test)]" },
+        { "at": "src/tests/cases/mod.rs:3", "has": "#[cfg(feature = \"ui_test\")]" }
+      ]
+    },
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Bandwhich",
+      "on": ["Github Actions"],
+      "members": [".github"],
+      "what": "GitHub Actions workflows for rustfmt, clippy, and cross-target tests, tagged draft GitHub releases with generated manpage/completion archives, crates.io publishing, PR changelog checks, and Dependabot updates.",
+      "proof": [
+        { "at": ".github/workflows/ci.yaml:1", "has": "name: ci" },
+        { "at": ".github/workflows/release.yaml:17", "has": "name: release" }
+      ]
+    },
+    {
+      "name": "CLI and orchestrator",
+      "type": "funzionalità",
+      "inside": "Bandwhich application",
+      "members": ["src/cli.rs", "src/main.rs"],
+      "what": "Defines the clap CLI options, initializes optional file logging and the SIGINT handler, switches between raw and interactive TUI mode, and coordinates the display, terminal-event, and per-interface sniffer threads.",
+      "proof": [
+        { "at": "src/cli.rs:10", "has": "pub struct Opt" },
+        { "at": "src/main.rs:127", "has": "let display_handler = thread::Builder::new()" }
+      ]
+    },
+    {
+      "name": "Utilization dashboard",
+      "type": "schermata",
+      "inside": "Bandwhich application",
+      "on": ["Terminal"],
+      "members": ["src/display/mod.rs", "src/display/ui.rs", "src/display/ui_state.rs", "src/display/components"],
+      "what": "Interactive ratatui TUI showing header totals/rate and elapsed time, responsive Processes, Remote Addresses, and Connections tables over a 5-second rolling window or cumulative totals, and footer hints (Space pause/resume, Tab rearrange tables, DNS visibility), with q to quit.",
+      "proof": [
+        { "at": "src/display/ui.rs:130", "has": "pub fn draw(&mut self, paused: bool, elapsed_time: Duration, table_cycle_offset: usize)" },
+        { "at": "src/display/ui_state.rs:82", "has": "pub struct UIState" }
+      ]
+    },
+    {
+      "name": "Raw text output",
+      "type": "funzionalità",
+      "inside": "Bandwhich application",
+      "on": ["Terminal"],
+      "members": ["src/display/raw_terminal_backend.rs", "src/display/ui.rs::output_text"],
+      "what": "Non-interactive --raw output path using a no-op RawTerminalBackend so stdout stays line-oriented while emitting timestamped process, connection, and remote-address bandwidth records every second.",
+      "proof": [
+        { "at": "src/display/raw_terminal_backend.rs:20", "has": "pub struct RawTerminalBackend" },
+        { "at": "src/display/ui.rs:49", "has": "pub fn output_text(&mut self" }
+      ]
+    },
+    {
+      "name": "Packet sniffer and utilization tracker",
+      "type": "funzionalità",
+      "inside": "Bandwhich application",
+      "members": ["src/network/mod.rs", "src/network/sniffer.rs", "src/network/connection.rs", "src/network/utilization.rs"],
+      "what": "Parses raw Ethernet/IPv4/IPv6 frames into TCP and UDP Segments (optionally hiding port 53 DNS traffic), determines upload/download direction from interface IPs, and aggregates byte counts per Connection in Utilization.",
+      "proof": [
+        { "at": "src/network/sniffer.rs:93", "has": "pub struct Sniffer" },
+        { "at": "src/network/utilization.rs:13", "has": "pub struct Utilization" }
+      ]
+    },
+    {
+      "name": "Reverse DNS client",
+      "type": "funzionalità",
+      "inside": "Bandwhich application",
+      "members": ["src/network/dns"],
+      "what": "Background Tokio resolver thread wrapping hickory-resolver to perform asynchronous reverse PTR lookups for unresolved remote IPs and cache hostname mappings in an in-memory IpTable.",
+      "proof": [
+        { "at": "src/network/dns/client.rs:19", "has": "pub struct Client" },
+        { "at": "src/network/dns/resolver.rs:17", "has": "pub struct Resolver(TokioResolver)" }
+      ]
+    },
+    {
+      "name": "OS network and socket layer",
+      "type": "funzionalità",
+      "inside": "Bandwhich application",
+      "on": ["Host machine"],
+      "members": ["src/os"],
+      "what": "Discovers active interfaces and opens libpnet datalink channels, polls crossterm terminal events, writes stdout with BrokenPipe handling, and maps open local sockets to processes via /proc (Linux/Android), lsof (macOS/FreeBSD), or netstat2 and sysinfo (Windows).",
+      "proof": [
+        { "at": "src/os/shared.rs:108", "has": "pub fn get_input(" },
+        { "at": "src/os/linux.rs:11", "has": "pub(crate) fn get_open_sockets() -> OpenSockets" }
+      ]
+    },
+    {
+      "name": "Log file",
+      "type": "filesystem",
+      "inside": "Bandwhich application",
+      "members": ["src/main.rs::main"],
+      "what": "Optional debug log file created with create_new at the path given to --log-to and written by simplelog::WriteLogger.",
+      "proof": [
+        { "at": "src/main.rs:45", "has": "if let Some(ref log_path) = opts.log_to" },
+        { "at": "src/main.rs:50", "has": "WriteLogger::init(" }
+      ]
+    },
+    {
+      "name": "Generated man page and completions",
+      "type": "filesystem",
+      "inside": "Build script",
+      "members": ["build.rs::build_completion_manpage"],
+      "what": "Shell completion scripts and bandwhich.1 man page generated by build.rs into BANDWHICH_GEN_DIR or Cargo OUT_DIR.",
+      "proof": [
+        { "at": "build.rs:28", "has": "clap_complete::generate_to(shell, &mut cmd, \"bandwhich\", &gen_dir)" },
+        { "at": "build.rs:32", "has": "File::create(gen_dir.join(\"bandwhich.1\"))" }
+      ]
+    },
+    {
+      "name": "Npcap SDK cache",
+      "type": "filesystem",
+      "inside": "Build script",
+      "members": ["build.rs::download_windows_npcap_sdk"],
+      "what": "Windows-only cached archive target/npcap-sdk-1.13.zip and extracted OUT_DIR/npcap_sdk/Packet.lib passed to rustc as a native link search path.",
+      "proof": [
+        { "at": "build.rs:56", "has": "let npcap_sdk_cache_path = cache_dir.join(NPCAP_SDK)" },
+        { "at": "build.rs:96", "has": "let lib_path = lib_dir.join(\"Packet.lib\")" }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["src/main.rs:42", "src/main.rs:216"],
+      "what": "The person invoking bandwhich in a terminal, controlling the TUI with Space, Tab, and q, or consuming --raw output.",
+      "proof": [
+        { "at": "src/main.rs:42", "has": "let opts = Opt::parse()" }
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/main.rs:62", "src/main.rs:70", "src/os/shared.rs:53"],
+      "what": "The terminal emulator or TTY hosting bandwhich's alternate-screen TUI, keyboard and resize events, and stdout stream.",
+      "proof": [
+        { "at": "src/main.rs:62", "has": "terminal::enable_raw_mode()" }
+      ]
+    },
+    {
+      "name": "Host machine",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/os/shared.rs:69", "src/os/linux.rs:15", "src/os/lsof_utils.rs:152", "src/os/windows.rs:20"],
+      "what": "The Linux, Android, macOS, FreeBSD, or Windows machine providing network interfaces for raw packet capture, OS socket-to-process tables, and SIGINT signals.",
+      "proof": [
+        { "at": "src/os/shared.rs:69", "has": "datalink::channel(interface, config)" }
+      ]
+    },
+    {
+      "name": "DNS server",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": ["src/network/dns/resolver.rs:30", "src/network/dns/resolver.rs:33", "src/network/dns/resolver.rs:41"],
+      "family": "provider",
+      "role": "reverse DNS lookup server",
+      "mode": "asynchronous UDP and TCP PTR queries via hickory-resolver",
+      "what": "The system default DNS resolver or the custom IPv4 nameserver specified with --dns-server.",
+      "proof": [
+        { "at": "src/network/dns/resolver.rs:41", "has": "self.0.reverse_lookup(ip)" }
+      ]
+    },
+    {
+      "name": "Npcap distribution server",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": ["build.rs:54", "build.rs:70"],
+      "family": "provider",
+      "role": "Windows Npcap SDK archive host",
+      "mode": "HTTPS GET download of npcap-sdk-1.13.zip during Windows builds",
+      "what": "Hosts the Npcap SDK zip archive downloaded by build.rs on Windows targets to obtain Packet.lib.",
+      "proof": [
+        { "at": "build.rs:54", "has": "https://npcap.com/dist/{NPCAP_SDK}" }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "evidence": [".github/workflows/release.yaml:33", ".github/workflows/release.yaml:150", ".github/workflows/require-changelog-for-PRs.yml:20"],
+      "family": "provider",
+      "role": "source repository, PR API, and release asset host",
+      "mode": "repository events, Releases API via GitHub Actions, and PR metadata HTTP GET via curl",
+      "what": "Hosts the imsnif/bandwhich repository, PR metadata, and draft release archives.",
+      "proof": [
+        { "at": ".github/workflows/release.yaml:33", "has": "actions/create-release@v1" }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "evidence": [".github/workflows/ci.yaml:11", ".github/workflows/release.yaml:27"],
+      "family": "provider",
+      "role": "CI, cross-compilation, release, and crate-publishing runner",
+      "mode": "workflow YAML triggered on push, pull request, version tags, and GitHub releases",
+      "what": "Executes the CI matrix, release builds, PR changelog checks, and crates.io publishing on Ubuntu, macOS, and Windows runners.",
+      "proof": [
+        { "at": ".github/workflows/ci.yaml:2", "has": "on:" }
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "evidence": [".github/workflows/publish-crate.yaml:28"],
+      "family": "provider",
+      "role": "Rust crate package registry",
+      "mode": "cargo publish via katyo/publish-crates@v2 on GitHub release",
+      "what": "Publishes released versions of the bandwhich crate for installation via cargo install.",
+      "proof": [
+        { "at": ".github/workflows/publish-crate.yaml:28", "has": "katyo/publish-crates@v2" }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Live TUI bandwidth monitoring",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "CLI and orchestrator",
+        "OS network and socket layer",
+        "Host machine",
+        "Packet sniffer and utilization tracker",
+        "Utilization dashboard",
+        "Terminal"
+      ],
+      "arrows": [
+        { "from": "User", "to": "CLI and orchestrator", "data": "CLI options and launch command", "kind": "attiva", "cite": "src/main.rs:42", "has": "let opts = Opt::parse()" },
+        { "from": "CLI and orchestrator", "to": "OS network and socket layer", "data": "selected interface and DNS options", "kind": "chiama", "cite": "src/main.rs:57", "has": "os::get_input(" },
+        { "from": "Host machine", "to": "OS network and socket layer", "data": "raw datalink packet frames", "kind": "legge", "cite": "src/os/shared.rs:69", "has": "datalink::channel(interface, config)" },
+        { "from": "OS network and socket layer", "to": "Packet sniffer and utilization tracker", "data": "per-interface frame receivers", "kind": "trasferisce", "cite": "src/main.rs:292", "has": "Sniffer::new(iface, frames, show_dns)" },
+        { "from": "Packet sniffer and utilization tracker", "to": "CLI and orchestrator", "data": "parsed TCP/UDP traffic segments", "kind": "scrive", "cite": "src/main.rs:296", "has": "network_utilization.lock().unwrap().ingest(segment)" },
+        { "from": "Host machine", "to": "OS network and socket layer", "data": "open sockets and owning process metadata", "kind": "legge", "cite": "src/os/linux.rs:15", "has": "procfs::process::all_processes()" },
+        { "from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "LocalSocket to ProcessInfo table", "kind": "legge", "cite": "src/main.rs:143", "has": "get_open_sockets()" },
+        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "1-second utilization snapshot, socket map, and hostnames", "kind": "chiama", "cite": "src/main.rs:160", "has": "ui.update_state(sockets_to_procs, utilization, ip_to_host)" },
+        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "render request with pause state and table offset", "kind": "chiama", "cite": "src/main.rs:171", "has": "ui.draw(paused, elapsed_time, table_cycle_offset)" },
+        { "from": "Utilization dashboard", "to": "Terminal", "data": "rendered ratatui frame with header, tables, and footer", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))" }
+      ],
+      "entries": [{ "node": "User", "kind": "comando", "what": "bandwhich started in a terminal without --raw" }],
+      "effects": [{ "node": "Terminal", "kind": "shown value", "what": "live bandwidth tables refreshed every second" }]
+    },
+    {
+      "name": "Background reverse DNS resolution",
+      "area": "funzioni principali",
+      "types": ["tecnico", "operativo"],
+      "nodes": ["CLI and orchestrator", "Reverse DNS client", "DNS server", "Utilization dashboard"],
+      "arrows": [
+        { "from": "CLI and orchestrator", "to": "Reverse DNS client", "data": "unresolved remote IP addresses", "kind": "chiama", "cite": "src/main.rs:153", "has": "dns_client.resolve(unresolved_ips)" },
+        { "from": "Reverse DNS client", "to": "DNS server", "data": "asynchronous reverse PTR lookup", "kind": "chiama", "cite": "src/network/dns/resolver.rs:41", "has": "self.0.reverse_lookup(ip)" },
+        { "from": "DNS server", "to": "Reverse DNS client", "data": "resolved hostname answer", "kind": "trasferisce", "cite": "src/network/dns/resolver.rs:43", "has": "lookup.answers().first()" },
+        { "from": "Reverse DNS client", "to": "CLI and orchestrator", "data": "cached IpTable hostname map", "kind": "legge", "cite": "src/main.rs:146", "has": "ip_to_host = dns_client.cache()" },
+        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "resolved remote hostnames for table display", "kind": "chiama", "cite": "src/main.rs:160", "has": "ui.update_state(sockets_to_procs, utilization, ip_to_host)" }
+      ],
+      "entries": [{ "node": "CLI and orchestrator", "kind": "messaggio", "what": "unresolved remote IPs detected on a display tick when --no-resolve is off" }],
+      "effects": [{ "node": "Utilization dashboard", "kind": "shown value", "what": "remote IPs replaced by resolved hostnames on subsequent ticks" }]
+    },
+    {
+      "name": "Interactive TUI controls and resize",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Terminal", "OS network and socket layer", "CLI and orchestrator", "Utilization dashboard"],
+      "arrows": [
+        { "from": "User", "to": "Terminal", "data": "Space, Tab, q keypress or window resize", "kind": "attiva", "cite": "src/os/shared.rs:54", "has": "Ok(true) => read().ok()" },
+        { "from": "Terminal", "to": "OS network and socket layer", "data": "polled crossterm Event", "kind": "legge", "cite": "src/os/shared.rs:53", "has": "match poll(POLL_TIMEOUT)" },
+        { "from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "next terminal event", "kind": "legge", "cite": "src/main.rs:196", "has": "terminal_events.next()" },
+        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "redraw with paused state, cycled table offset, or new terminal size", "kind": "chiama", "cite": "src/main.rs:268", "has": "ui.draw(paused, elapsed_time, new)" },
+        { "from": "Utilization dashboard", "to": "Terminal", "data": "updated TUI frame", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))" }
+      ],
+      "entries": [{ "node": "User", "kind": "controllo dell'interfaccia", "what": "user presses Space to pause/resume, Tab to rotate tables, or resizes the terminal" }],
+      "effects": [{ "node": "Terminal", "kind": "shown value", "what": "paused banner, rotated table layout, or responsive layout redrawn" }]
+    },
+    {
+      "name": "Raw text output mode",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "CLI and orchestrator", "Raw text output", "Terminal"],
+      "arrows": [
+        { "from": "User", "to": "CLI and orchestrator", "data": "bandwhich --raw invocation", "kind": "attiva", "cite": "src/main.rs:58", "has": "if opts.raw" },
+        { "from": "CLI and orchestrator", "to": "Raw text output", "data": "aggregated utilization state and stdout writer", "kind": "chiama", "cite": "src/main.rs:169", "has": "ui.output_text(&mut write_to_stdout)" },
+        { "from": "Raw text output", "to": "Terminal", "data": "timestamped process, connection, and remote_address lines", "kind": "scrive", "cite": "src/os/shared.rs:96", "has": "writeln!(stdout, \"{output}\")" }
+      ],
+      "entries": [{ "node": "User", "kind": "comando", "what": "bandwhich --raw" }],
+      "effects": [{ "node": "Terminal", "kind": "returned value", "what": "machine-readable utilization records printed to stdout each second" }]
+    },
+    {
+      "name": "Optional file debug logging",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["User", "CLI and orchestrator", "Log file"],
+      "arrows": [
+        { "from": "User", "to": "CLI and orchestrator", "data": "--log-to file path and verbosity flags", "kind": "attiva", "cite": "src/main.rs:45", "has": "if let Some(ref log_path) = opts.log_to" },
+        { "from": "CLI and orchestrator", "to": "Log file", "data": "formatted log records via WriteLogger", "kind": "scrive", "cite": "src/main.rs:50", "has": "WriteLogger::init(" }
+      ],
+      "entries": [{ "node": "User", "kind": "comando", "what": "bandwhich --log-to <path> [-v]" }],
+      "effects": [{ "node": "Log file", "kind": "state change", "what": "new debug log file created and populated" }]
+    },
+    {
+      "name": "Graceful shutdown on quit or SIGINT",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Host machine", "CLI and orchestrator", "Utilization dashboard", "Terminal"],
+      "arrows": [
+        { "from": "Host machine", "to": "CLI and orchestrator", "data": "SIGINT signal setting running flag to false", "kind": "attiva", "cite": "src/main.rs:109", "has": "ctrlc::set_handler(move ||" },
+        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "restore cursor on display thread exit", "kind": "chiama", "cite": "src/main.rs:181", "has": "ui.end()" },
+        { "from": "CLI and orchestrator", "to": "Terminal", "data": "disable raw mode and leave alternate screen", "kind": "scrive", "cite": "src/main.rs:76", "has": "terminal::disable_raw_mode()" }
+      ],
+      "entries": [{ "node": "Host machine", "kind": "evento del sistema operativo", "what": "SIGINT delivered to bandwhich (or user presses q)" }],
+      "effects": [{ "node": "Terminal", "kind": "state change", "what": "cursor restored, alternate screen left, and worker threads joined" }]
+    },
+    {
+      "name": "Build-time completions, man page, and Windows Npcap SDK setup",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Build script", "Generated man page and completions", "Npcap distribution server", "Npcap SDK cache"],
+      "arrows": [
+        { "from": "Build script", "to": "Generated man page and completions", "data": "generated shell completion scripts", "kind": "scrive", "cite": "build.rs:28", "has": "clap_complete::generate_to(shell, &mut cmd, \"bandwhich\", &gen_dir)" },
+        { "from": "Build script", "to": "Generated man page and completions", "data": "rendered bandwhich.1 man page", "kind": "scrive", "cite": "build.rs:34", "has": "manpage.render(&mut manpage_out)" },
+        { "from": "Build script", "to": "Npcap distribution server", "data": "HTTPS GET for npcap-sdk-1.13.zip (Windows)", "kind": "chiama", "cite": "build.rs:70", "has": "request::get(npcap_sdk_download_url, &mut zip_data)" },
+        { "from": "Npcap distribution server", "to": "Build script", "data": "npcap-sdk-1.13.zip archive bytes", "kind": "trasferisce", "cite": "build.rs:70", "has": "request::get(npcap_sdk_download_url, &mut zip_data)" },
+        { "from": "Build script", "to": "Npcap SDK cache", "data": "cached zip archive in target/", "kind": "scrive", "cite": "build.rs:75", "has": "cache.write_all(&zip_data)" },
+        { "from": "Npcap SDK cache", "to": "Build script", "data": "cached npcap-sdk-1.13.zip on rebuilds", "kind": "legge", "cite": "build.rs:58", "has": "fs::read(&npcap_sdk_cache_path)" },
+        { "from": "Build script", "to": "Npcap SDK cache", "data": "extracted architecture-specific Packet.lib", "kind": "scrive", "cite": "build.rs:99", "has": "io::copy(&mut npcap_lib, &mut lib_file)" }
+      ],
+      "entries": [{ "node": "Build script", "kind": "avvio di un processo", "what": "Cargo invokes build.rs before compiling bandwhich" }],
+      "effects": [
+        { "node": "Generated man page and completions", "kind": "state change", "what": "shell completions and bandwhich.1 written to BANDWHICH_GEN_DIR or OUT_DIR" },
+        { "node": "Npcap SDK cache", "kind": "state change", "what": "Packet.lib extracted and linked on Windows targets" }
+      ]
+    },
+    {
+      "name": "Continuous integration across targets",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "CI and release workflows", "Bandwhich application", "Test suite"],
+      "arrows": [
+        { "from": "GitHub", "to": "CI and release workflows", "data": "pull request or push to main", "kind": "attiva", "cite": ".github/workflows/ci.yaml:3", "has": "pull_request:" },
+        { "from": "CI and release workflows", "to": "Bandwhich application", "data": "rustfmt, debug build, and clippy across 10 targets and 3 Rust channels", "kind": "chiama", "cite": ".github/workflows/ci.yaml:144", "has": "build --verbose --target" },
+        { "from": "CI and release workflows", "to": "Test suite", "data": "cargo or cross test --all-targets", "kind": "chiama", "cite": ".github/workflows/ci.yaml:181", "has": "test --all-targets --target" }
+      ],
+      "entries": [{ "node": "GitHub", "kind": "evento del repository", "what": "push to main, pull request, or manual dispatch" }],
+      "effects": [{ "node": "CI and release workflows", "kind": "returned value", "what": "format, build, clippy, and test results plus debug binary artifacts" }]
+    },
+    {
+      "name": "Tagged release packaging and crates.io publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "CI and release workflows", "Bandwhich application", "Generated man page and completions", "crates.io"],
+      "arrows": [
+        { "from": "GitHub", "to": "CI and release workflows", "data": "vX.Y.Z tag push or published release event", "kind": "attiva", "cite": ".github/workflows/release.yaml:21", "has": "\"v[0-9]+.[0-9]+.[0-9]+\"" },
+        { "from": "CI and release workflows", "to": "Bandwhich application", "data": "stripped release builds for 10 targets", "kind": "chiama", "cite": ".github/workflows/release.yaml:128", "has": "build --verbose --release --target" },
+        { "from": "Generated man page and completions", "to": "CI and release workflows", "data": "generated completions and bandwhich.1 from BANDWHICH_GEN_DIR", "kind": "legge", "cite": ".github/workflows/release.yaml:137", "has": "mv \"$BANDWHICH_GEN_DIR\" \"$PKGDIR\"" },
+        { "from": "CI and release workflows", "to": "GitHub", "data": "tar.gz and zip release archives uploaded to draft release", "kind": "scrive", "cite": ".github/workflows/release.yaml:150", "has": "actions/upload-release-asset@v1" },
+        { "from": "CI and release workflows", "to": "crates.io", "data": "published bandwhich crate package", "kind": "scrive", "cite": ".github/workflows/publish-crate.yaml:28", "has": "katyo/publish-crates@v2" }
+      ],
+      "entries": [{ "node": "GitHub", "kind": "evento del repository", "what": "tag vX.Y.Z pushed, then draft release published" }],
+      "effects": [
+        { "node": "GitHub", "kind": "state change", "what": "draft GitHub release populated with 10 platform archives" },
+        { "node": "crates.io", "kind": "state change", "what": "new bandwhich crate version published on crates.io" }
+      ]
+    }
+  ],
+  "areas": [
+    { "name": "accesso e identità", "present": false },
+    { "name": "funzioni principali", "present": true },
+    { "name": "pagamenti e abbonamenti", "present": false },
+    { "name": "dati dell'utente", "present": false },
+    { "name": "integrazioni esterne", "present": true },
+    { "name": "comunicazioni", "present": false },
+    { "name": "amministrazione", "present": false },
+    { "name": "esercizio", "present": true }
+  ],
+  "packages": [
+    { "path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate" }
+  ],
+  "gaps": [
+    { "what": "res/ is not owned by a node", "why": "project logos (res/bandwhich.svg, res/bandwhich-inkscape.svg) and README demo animation (res/demo.gif), not embedded in or read by the binary" },
+    { "what": "top-level Markdown files and .gitignore are not owned by a node", "why": "documentation, licence, changelog, and git metadata (README.md, INSTALL.md, CONTRIBUTING.md, CHANGELOG.md, CODE_OF_CONDUCT.md, LICENSE.md, .gitignore)" },
+    { "what": "macOS/FreeBSD lsof and Windows netstat2/sysinfo socket lookups are not drawn as separate flows", "why": "src/os/lsof.rs (spawning lsof in src/os/lsof_utils.rs:152) and src/os/windows.rs (calling netstat2::get_sockets_info at line 20) implement the same get_open_sockets contract as src/os/linux.rs behind cfg gates (src/os/mod.rs:1-11)" },
+    { "what": "PR changelog enforcement and Dependabot automation are not drawn as separate flows", "why": ".github/workflows/require-changelog-for-PRs.yml and .github/dependabot.yml are repository housekeeping inside CI and release workflows" }
+  ]
+}

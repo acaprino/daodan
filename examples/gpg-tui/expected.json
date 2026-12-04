@@ -1,0 +1,274 @@
+{
+ "languages": [
+  {
+   "path": "src/main.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "src/bin/completions.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "Cargo.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "config/gpg-tui.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "prepare-test-env.sh",
+   "language": "Shell"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "man/gpg-tui.1",
+   "why": "documentation"
+  },
+  {
+   "path": "man/gpg-tui.toml.5",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "gpg-tui",
+   "kind": "cargo-crate",
+   "root": ".",
+   "manifest": "Cargo.toml",
+   "source_roots": [
+    "src"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "src/main.rs",
+     "src/bin/completions.rs"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "rust",
+   "version": "1.87.0",
+   "declared_in": "Cargo.toml#package.rust-version"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#L30"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "gpg-tui",
+   "name": "gpgme",
+   "declared": "0.11.0",
+   "resolved": "0.11.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "ratatui",
+   "declared": "0.30.1",
+   "resolved": "0.30.2",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "anyhow",
+   "declared": "1.0.102",
+   "resolved": "1.0.105",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "chrono",
+   "declared": "0.4.45",
+   "resolved": "0.4.45",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "unicode-width",
+   "declared": "0.2.2",
+   "resolved": "0.2.3",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "arboard",
+   "declared": "3.6.1",
+   "resolved": "3.7.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "colorsys",
+   "declared": "0.7.3",
+   "resolved": "0.7.3",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "shellexpand",
+   "declared": "3.1.2",
+   "resolved": "3.1.2",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "toml",
+   "declared": "1.1.2",
+   "resolved": "1.2.3+spec-1.1.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "dirs-next",
+   "declared": "2.0.0",
+   "resolved": "2.0.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "clap_complete",
+   "declared": "4.6.5",
+   "resolved": "4.6.12",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "tinytemplate",
+   "declared": "1.2.1",
+   "resolved": "1.2.1",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "better-panic",
+   "declared": "0.3.0",
+   "resolved": "0.3.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "ratatui-splash-screen",
+   "declared": "0.1.5",
+   "resolved": "0.1.5",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "env_logger",
+   "declared": "0.11.10",
+   "resolved": "0.11.12",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "log",
+   "declared": "0.4.32",
+   "resolved": "0.4.35",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "crossterm",
+   "declared": "0.29.0",
+   "resolved": "0.29.0",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "clap",
+   "declared": "4.6.1",
+   "resolved": "4.6.10",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "serde",
+   "declared": "1.0.228",
+   "resolved": "1.0.229",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "tui-logger",
+   "declared": "0.18.2",
+   "resolved": "0.18.3",
+   "scope": "runtime",
+   "declared_in": "Cargo.toml"
+  },
+  {
+   "unit": "gpg-tui",
+   "name": "pretty_assertions",
+   "declared": "1.4.1",
+   "resolved": "1.4.1",
+   "scope": "dev",
+   "declared_in": "Cargo.toml"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Ratatui",
+   "unit": "gpg-tui",
+   "evidence": "Cargo.toml#L38"
+  },
+  {
+   "name": "GPGME",
+   "unit": "gpg-tui",
+   "evidence": "Cargo.toml#L37"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The normal application uses local native GnuPG and GPGME. Docker is optional."
+ },
+ "traps": [
+  "GPGME needs system GnuPG and development libraries beyond Cargo dependencies.",
+  "The local binary is different from the shell-completion binary, which disables its test harness.",
+  "The optional gpg-tests feature requires an isolated fixture home; CI prepares it and contacts a public keyserver using synthetic test data.",
+  "The Dockerfile builds the TUI binary in a Rust stage and copies it into an unprivileged Debian runtime."
+ ]
+}

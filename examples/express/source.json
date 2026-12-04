@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/expressjs/express",
+ "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+ "licence": "MIT",
+ "why": "The Express web framework for Node.js: a single npm package (lib/) with no lockfile, 25 example servers, 18 of which a Mocha suite drives in process through SuperTest, examples that need Redis or GitHub and packages the manifest does not declare, and CI that tests a Node.js matrix, uploads coverage and publishes to npm."
+}

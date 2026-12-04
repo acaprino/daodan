@@ -73,6 +73,9 @@ Before dispatch, for every kind:
 
 Before reviewers, execute declared deterministic and scoped stack checks on
 the candidate; use a disposable workspace for candidates outside the working tree.
+Every command below loads or runs the candidate's code or configuration: execute
+it only in Daodan's container, never on the host. Without a container the check is
+a gap with its cause.
 
 | Stack signal | Commands, from the project's own configuration when present |
 |---|---|

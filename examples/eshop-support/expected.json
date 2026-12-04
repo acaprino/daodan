@@ -1,0 +1,991 @@
+{
+  "languages": [
+    {
+      "path": "src/Backend/Program.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor",
+      "language": "Razor"
+    },
+    {
+      "path": "src/IdentityServer/Pages/Account/Login/Index.cshtml",
+      "language": "Razor"
+    },
+    {
+      "path": "src/PythonInference/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/StaffWebUI/wwwroot/manual.html",
+      "language": "HTML"
+    },
+    {
+      "path": "src/StaffWebUI/wwwroot/app.css",
+      "language": "CSS"
+    },
+    {
+      "path": "src/IdentityServer/wwwroot/css/site.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "src/AppHost/appsettings.json",
+      "language": "JSON"
+    },
+    {
+      "path": "Directory.Packages.props",
+      "language": "XML"
+    },
+    {
+      "path": "src/PythonInference/PythonInference.pyproj",
+      "language": "XML"
+    },
+    {
+      "path": "eShopSupport.sln",
+      "language": "Microsoft Visual Studio Solution"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "src/PythonInference/requirements.txt",
+      "language": "Pip Requirements"
+    },
+    {
+      "path": ".editorconfig",
+      "language": "EditorConfig"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "test/EvaluationTests/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/Architecture.pptx",
+      "why": "binary"
+    },
+    {
+      "path": "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/",
+      "why": "vendored"
+    },
+    {
+      "path": "src/IdentityServer/wwwroot/lib/",
+      "why": "vendored"
+    },
+    {
+      "path": "src/IdentityServer/wwwroot/css/site.min.css",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/categories.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/customers.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/evalquestions.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/manual-chunks.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/products.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/tickets.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/dev/manuals.zip",
+      "why": "binary"
+    },
+    {
+      "path": "seeddata/test/categories.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/customers.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/evalquestions.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/manual-chunks.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/products.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/tickets.json",
+      "why": "generated"
+    },
+    {
+      "path": "seeddata/test/manuals.zip",
+      "why": "binary"
+    },
+    {
+      "path": "test/E2ETest/ChatCompletionCache/",
+      "why": "generated"
+    },
+    {
+      "path": "src/CustomerWebUI/wwwroot/fonts/",
+      "why": "binary"
+    },
+    {
+      "path": "src/CustomerWebUI/wwwroot/images/",
+      "why": "binary"
+    },
+    {
+      "path": "src/IdentityServer/wwwroot/favicon.ico",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "AppHost",
+      "kind": "dotnet-project",
+      "root": "src/AppHost",
+      "manifest": "src/AppHost/AppHost.csproj",
+      "source_roots": [
+        "src/AppHost"
+      ],
+      "depends_on": [
+        "Backend",
+        "CustomerWebUI",
+        "IdentityServer",
+        "StaffWebUI"
+      ],
+      "config": {
+        "entry_files": [
+          "src/AppHost/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Backend",
+      "kind": "dotnet-project",
+      "root": "src/Backend",
+      "manifest": "src/Backend/Backend.csproj",
+      "source_roots": [
+        "src/Backend"
+      ],
+      "depends_on": [
+        "ServiceDefaults"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Backend/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "CustomerWebUI",
+      "kind": "dotnet-project",
+      "root": "src/CustomerWebUI",
+      "manifest": "src/CustomerWebUI/CustomerWebUI.csproj",
+      "source_roots": [
+        "src/CustomerWebUI"
+      ],
+      "depends_on": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "config": {
+        "entry_files": [
+          "src/CustomerWebUI/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "StaffWebUI",
+      "kind": "dotnet-project",
+      "root": "src/StaffWebUI",
+      "manifest": "src/StaffWebUI/StaffWebUI.csproj",
+      "source_roots": [
+        "src/StaffWebUI"
+      ],
+      "depends_on": [
+        "ServiceDefaults"
+      ],
+      "config": {
+        "entry_files": [
+          "src/StaffWebUI/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "IdentityServer",
+      "kind": "dotnet-project",
+      "root": "src/IdentityServer",
+      "manifest": "src/IdentityServer/IdentityServer.csproj",
+      "source_roots": [
+        "src/IdentityServer"
+      ],
+      "depends_on": [
+        "ServiceDefaults"
+      ],
+      "config": {
+        "entry_files": [
+          "src/IdentityServer/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "ServiceDefaults",
+      "kind": "dotnet-project",
+      "root": "src/ServiceDefaults",
+      "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+      "source_roots": [
+        "src/ServiceDefaults"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "DataIngestor",
+      "kind": "dotnet-project",
+      "root": "src/DataIngestor",
+      "manifest": "src/DataIngestor/DataIngestor.csproj",
+      "source_roots": [
+        "src/DataIngestor"
+      ],
+      "depends_on": [
+        "Backend",
+        "Evaluator"
+      ],
+      "config": {
+        "entry_files": [
+          "src/DataIngestor/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Evaluator",
+      "kind": "dotnet-project",
+      "root": "src/Evaluator",
+      "manifest": "src/Evaluator/Evaluator.csproj",
+      "source_roots": [
+        "src/Evaluator"
+      ],
+      "depends_on": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Evaluator/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "PythonInference",
+      "kind": "python-project",
+      "root": "src/PythonInference",
+      "manifest": "src/PythonInference/requirements.txt",
+      "source_roots": [
+        "src/PythonInference"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/PythonInference/main.py"
+        ],
+        "packages": [
+          "routers"
+        ]
+      }
+    },
+    {
+      "name": "DataGenerator",
+      "kind": "dotnet-project",
+      "root": "seeddata/DataGenerator",
+      "manifest": "seeddata/DataGenerator/DataGenerator.csproj",
+      "source_roots": [
+        "seeddata/DataGenerator"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "seeddata/DataGenerator/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "E2ETest",
+      "kind": "dotnet-project",
+      "root": "test/E2ETest",
+      "manifest": "test/E2ETest/E2ETest.csproj",
+      "source_roots": [
+        "test/E2ETest"
+      ],
+      "depends_on": [
+        "AppHost",
+        "ServiceDefaults"
+      ],
+      "config": {}
+    },
+    {
+      "name": "EvaluationTests",
+      "kind": "dotnet-project",
+      "root": "test/EvaluationTests",
+      "manifest": "test/EvaluationTests/EvaluationTests.csproj",
+      "source_roots": [
+        "test/EvaluationTests"
+      ],
+      "depends_on": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": ".",
+    "members": [
+      "src/AppHost",
+      "src/Backend",
+      "src/CustomerWebUI",
+      "src/StaffWebUI",
+      "src/IdentityServer",
+      "src/ServiceDefaults",
+      "src/DataIngestor",
+      "src/Evaluator",
+      "src/PythonInference",
+      "seeddata/DataGenerator",
+      "test/E2ETest",
+      "test/EvaluationTests"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/AppHost/AppHost.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/Backend/Backend.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/StaffWebUI/StaffWebUI.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/IdentityServer/IdentityServer.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/ServiceDefaults/ServiceDefaults.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/DataIngestor/DataIngestor.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/Evaluator/Evaluator.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "seeddata/DataGenerator/DataGenerator.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "test/E2ETest/E2ETest.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "test/EvaluationTests/EvaluationTests.csproj#TargetFramework"
+    }
+  ],
+  "dependencies": [
+    { "unit": "AppHost", "name": "Aspire.Hosting.AppHost", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "AppHost", "name": "Aspire.Hosting.Azure.Storage", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "AppHost", "name": "Aspire.Hosting.PostgreSQL", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "AppHost", "name": "Aspire.Hosting.Qdrant", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "AppHost", "name": "Aspire.Hosting.Redis", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "Backend", "name": "Aspire.Azure.Storage.Blobs", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "Backend", "name": "Aspire.StackExchange.Redis", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "Backend", "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "Backend", "name": "Microsoft.AspNetCore.Authentication.JwtBearer", "declared": "8.0.10", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "Backend", "name": "Microsoft.SemanticKernel.Connectors.Qdrant", "declared": "1.16.0-alpha", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "Backend", "name": "SmartComponents.LocalEmbeddings.SemanticKernel", "declared": "0.1.0-preview10148", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "CustomerWebUI", "name": "SmartComponents.AspNetCore", "declared": "0.1.0-preview10148", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "CustomerWebUI", "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect", "declared": "8.0.10", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "StaffWebUI", "name": "Aspire.StackExchange.Redis", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect", "declared": "8.0.10", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "Microsoft.AspNetCore.Components.QuickGrid", "declared": "8.0.10", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "Microsoft.FluentUI.AspNetCore.Components", "declared": "4.10.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "Microsoft.FluentUI.AspNetCore.Components.DataGrid.EntityFrameworkAdapter", "declared": "4.10.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "Microsoft.FluentUI.AspNetCore.Components.Icons", "declared": "4.10.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "StaffWebUI", "name": "StatefulReconnection", "declared": "0.1.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "IdentityServer", "name": "Duende.IdentityServer", "declared": "7.0.8", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "IdentityServer", "name": "Serilog.AspNetCore", "declared": "8.0.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "ServiceDefaults", "name": "Azure.AI.OpenAI", "declared": "2.1.0-beta.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "Microsoft.Extensions.AI", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "Microsoft.Extensions.AI.Ollama", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "Microsoft.Extensions.AI.OpenAI", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "Microsoft.Extensions.Http.Resilience", "declared": "8.10.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "Microsoft.Extensions.ServiceDiscovery", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "OpenTelemetry.Extensions.Hosting", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "OpenTelemetry.Instrumentation.AspNetCore", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "OpenTelemetry.Instrumentation.Http", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "OpenTelemetry.Instrumentation.Runtime", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "ServiceDefaults", "name": "IdentityModel", "declared": "7.0.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "DataIngestor", "name": "Aspire.Hosting.AppHost", "declared": "8.2.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataIngestor", "name": "Microsoft.Extensions.Http.Resilience", "declared": "8.10.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataIngestor", "name": "Microsoft.SemanticKernel.Core", "declared": "1.25.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataIngestor", "name": "PdfPig", "declared": "0.1.9", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataIngestor", "name": "SmartComponents.LocalEmbeddings", "declared": "0.1.0-preview10148", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "DataGenerator", "name": "Markdown2Pdf", "declared": "2.2.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "Microsoft.Extensions.AI", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "Microsoft.Extensions.AI.OpenAI", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "Microsoft.Extensions.Configuration.Json", "declared": "8.0.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "Microsoft.Extensions.Hosting", "declared": "8.0.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "SmartComponents.LocalEmbeddings", "declared": "0.1.0-preview10148", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+    { "unit": "DataGenerator", "name": "Azure.AI.OpenAI", "declared": "2.1.0-beta.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "E2ETest", "name": "Aspire.Hosting.Testing", "declared": "8.2.2", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "E2ETest", "name": "Microsoft.NET.Test.Sdk", "declared": "17.11.1", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "E2ETest", "name": "Microsoft.Playwright", "declared": "1.48.0", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "E2ETest", "name": "xunit", "declared": "2.9.2", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "E2ETest", "name": "xunit.runner.visualstudio", "declared": "2.8.2", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "EvaluationTests", "name": "Microsoft.NET.Test.Sdk", "declared": "17.11.1", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "xunit", "declared": "2.9.2", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "xunit.runner.visualstudio", "declared": "2.8.2", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "Microsoft.Extensions.AI.Evaluation", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "Microsoft.Extensions.AI.Evaluation.Quality", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "Microsoft.Extensions.AI.Evaluation.Reporting", "declared": "9.4.4-preview.1.25259.16", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "Microsoft.ML.Tokenizers", "declared": "1.0.1", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+    { "unit": "EvaluationTests", "name": "Microsoft.ML.Tokenizers.Data.O200kBase", "declared": "1.0.1", "resolved": null, "scope": "test", "declared_in": "Directory.Packages.props" },
+
+    { "unit": "PythonInference", "name": "fastapi", "declared": "==0.111.0", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" },
+    { "unit": "PythonInference", "name": "pydantic", "declared": "==2.7.2", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" },
+    { "unit": "PythonInference", "name": "sentence-transformers", "declared": "==3.0.0", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" },
+    { "unit": "PythonInference", "name": "torch", "declared": "==2.3.0+cu118", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" },
+    { "unit": "PythonInference", "name": "transformers", "declared": "==4.41.1", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" },
+    { "unit": "PythonInference", "name": "uvicorn", "declared": "==0.30.0", "resolved": null, "scope": "runtime", "declared_in": "src/PythonInference/requirements.txt" }
+  ],
+  "frameworks": [
+    {
+      "name": ".NET Aspire",
+      "unit": "AppHost",
+      "evidence": "src/AppHost/AppHost.csproj#L8"
+    },
+    {
+      "name": "ASP.NET Core",
+      "unit": "Backend",
+      "evidence": "src/Backend/Backend.csproj#L1"
+    },
+    {
+      "name": "Entity Framework Core",
+      "unit": "Backend",
+      "evidence": "src/Backend/Data/AppDbContext.cs#L8"
+    },
+    {
+      "name": "Semantic Kernel",
+      "unit": "Backend",
+      "evidence": "src/Backend/Program.cs#L19"
+    },
+    {
+      "name": "ASP.NET Core",
+      "unit": "CustomerWebUI",
+      "evidence": "src/CustomerWebUI/CustomerWebUI.csproj#L1"
+    },
+    {
+      "name": "Blazor",
+      "unit": "CustomerWebUI",
+      "evidence": "src/CustomerWebUI/Program.cs#L16"
+    },
+    {
+      "name": "Smart Components",
+      "unit": "CustomerWebUI",
+      "evidence": "src/CustomerWebUI/Program.cs#L17"
+    },
+    {
+      "name": "ASP.NET Core",
+      "unit": "StaffWebUI",
+      "evidence": "src/StaffWebUI/StaffWebUI.csproj#L1"
+    },
+    {
+      "name": "Blazor",
+      "unit": "StaffWebUI",
+      "evidence": "src/StaffWebUI/Program.cs#L15"
+    },
+    {
+      "name": "Fluent UI Blazor",
+      "unit": "StaffWebUI",
+      "evidence": "src/StaffWebUI/Program.cs#L18"
+    },
+    {
+      "name": "ASP.NET Core",
+      "unit": "IdentityServer",
+      "evidence": "src/IdentityServer/IdentityServer.csproj#L1"
+    },
+    {
+      "name": "Duende IdentityServer",
+      "unit": "IdentityServer",
+      "evidence": "src/IdentityServer/HostingExtensions.cs#L11"
+    },
+    {
+      "name": "OpenTelemetry",
+      "unit": "ServiceDefaults",
+      "evidence": "src/ServiceDefaults/Extensions.cs#L42"
+    },
+    {
+      "name": "Microsoft.Extensions.AI",
+      "unit": "ServiceDefaults",
+      "evidence": "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs#L1"
+    },
+    {
+      "name": "FastAPI",
+      "unit": "PythonInference",
+      "evidence": "src/PythonInference/main.py#L4"
+    },
+    {
+      "name": "Uvicorn",
+      "unit": "PythonInference",
+      "evidence": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs#L8"
+    },
+    {
+      "name": "PyTorch",
+      "unit": "PythonInference",
+      "evidence": "src/PythonInference/requirements.txt#L54"
+    },
+    {
+      "name": "Hugging Face Transformers",
+      "unit": "PythonInference",
+      "evidence": "src/PythonInference/routers/classifier.py#L3"
+    },
+    {
+      "name": "Sentence Transformers",
+      "unit": "PythonInference",
+      "evidence": "src/PythonInference/routers/embedder.py#L3"
+    },
+    {
+      "name": "xUnit",
+      "unit": "E2ETest",
+      "evidence": "test/E2ETest/E2ETest.csproj#L17"
+    },
+    {
+      "name": "Playwright",
+      "unit": "E2ETest",
+      "evidence": "test/E2ETest/E2ETest.csproj#L16"
+    },
+    {
+      "name": "xUnit",
+      "unit": "EvaluationTests",
+      "evidence": "test/EvaluationTests/EvaluationTests.csproj#L30"
+    },
+    {
+      "name": "Microsoft.Extensions.AI.Evaluation",
+      "unit": "EvaluationTests",
+      "evidence": "test/EvaluationTests/EvaluationTests.csproj#L32"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "src/AppHost/Program.cs#L13"
+    },
+    {
+      "name": "Qdrant",
+      "kind": "database",
+      "evidence": "src/AppHost/Program.cs#L18"
+    },
+    {
+      "name": "Redis",
+      "kind": "queue",
+      "evidence": "src/AppHost/Program.cs#L49"
+    },
+    {
+      "name": "Azure Blob Storage",
+      "kind": "storage",
+      "evidence": "src/AppHost/Program.cs#L32"
+    },
+    {
+      "name": "Ollama",
+      "kind": "ai",
+      "evidence": "src/AppHost/Program.cs#L27"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs#L88"
+    },
+    {
+      "name": "Azure OpenAI",
+      "kind": "ai",
+      "evidence": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs#L89"
+    },
+    {
+      "name": "Hugging Face",
+      "kind": "ai",
+      "evidence": "src/PythonInference/routers/classifier.py#L6"
+    },
+    {
+      "name": "Docker",
+      "kind": "runtime",
+      "evidence": "src/AppHost/Ollama/OllamaResourceExtensions.cs#L27"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "POST /classify",
+      "provided_by": [
+        "PythonInference"
+      ],
+      "used_by": [
+        "Backend",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/PythonInference/routers/classifier.py#L13",
+        "src/ServiceDefaults/Clients/PythonInference/PythonInferenceClient.cs#L9",
+        "src/Backend/Api/TicketApi.cs#L176"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/assistant/chat",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "Evaluator",
+        "EvaluationTests",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/AssistantApi.cs#L17",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L21",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor#L86",
+        "src/Evaluator/Program.cs#L154",
+        "test/EvaluationTests/EvaluationTests.cs#L156"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /tickets",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "E2ETest",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L17",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L12",
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor#L51"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /tickets/{ticketId:int}",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L18",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L17",
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor#L62"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "PUT /api/ticket/{ticketId:int}",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L19",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L50",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor#L79"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/ticket/{ticketId}/message",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketMessagingApi.cs#L12",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L45",
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor#L82"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /manual",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/CatalogApi.cs#L16",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L38",
+        "src/StaffWebUI/Program.cs#L76"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/categories",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/CatalogApi.cs#L17",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L55",
+        "src/StaffWebUI/Components/Pages/Tickets/TicketsFilter.razor#L85"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/products",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/CatalogApi.cs#L18",
+        "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs#L65",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor#L110"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/customer/products",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/CatalogApi.cs#L22",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L24",
+        "src/CustomerWebUI/Program.cs#L68"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /customer/tickets",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L24",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L12",
+        "src/CustomerWebUI/Components/Pages/Support/TicketList.razor#L68"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /customer/tickets/{ticketId:int}",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L28",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L15",
+        "src/CustomerWebUI/Components/Pages/Support/Ticket.razor#L83"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /customer/tickets/create",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L32",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L9",
+        "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor#L79"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "PUT /api/customer/ticket/{ticketId:int}/close",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L35",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L21",
+        "src/CustomerWebUI/Components/Pages/Support/Ticket.razor#L109"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/customer/ticket/{ticketId}/message",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "CustomerWebUI",
+        "ServiceDefaults"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketMessagingApi.cs#L18",
+        "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs#L18",
+        "src/CustomerWebUI/Components/Pages/Support/Ticket.razor#L104"
+      ]
+    },
+    {
+      "kind": "queue",
+      "key": "redis/ticket:*",
+      "provided_by": [
+        "Backend"
+      ],
+      "used_by": [
+        "StaffWebUI"
+      ],
+      "evidence": [
+        "src/Backend/Api/TicketApi.cs#L151",
+        "src/Backend/Services/TicketSummarizer.cs#L126",
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor#L68",
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor#L64"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "NuGet Central Package Management (Directory.Packages.props) separates package versions from every .csproj <PackageReference>, and uses MSBuild properties ($(AspireVersion), $(MicrosoftExtensionsAiVersion), $(MicrosoftExtensionsAiEvaluationVersion)) for indirection.",
+    "eShopSupport.sln mixes eleven .NET 8 .csproj projects with a Visual Studio Python project (src/PythonInference/PythonInference.pyproj) whose pip dependencies live in src/PythonInference/requirements.txt.",
+    "src/PythonInference/requirements.txt is a pip-freeze dump containing 64 pinned packages (most transitive) plus an --extra-index-url directive for PyTorch CUDA 11.8 wheels; only 6 packages are directly imported or invoked by PythonInference.",
+    "test/E2ETest/E2ETest.csproj declares an MSBuild Target (InstallPlaywrightDeps, BeforeTargets=CoreBuild) that runs PowerShell to execute playwright.ps1 install chromium --with-deps during build.",
+    "src/DataIngestor/DataIngestor.csproj sets <IsAspireHost>true</IsAspireHost> and references Aspire.Hosting.AppHost even though Program.cs is a plain offline CLI that never builds a DistributedApplication.",
+    "src/IdentityServer/HostingExtensions.cs wraps .AddTestUsers(TestUsers.Users) in #if DEBUG, changing authentication behavior between Debug and Release builds.",
+    "Vendored third-party frontend bundles live under src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/ and src/IdentityServer/wwwroot/lib/ and must be excluded from project source code.",
+    "External infrastructure services (PostgreSQL, Qdrant, Redis, Azurite/Azure Blob Storage, Ollama) are declared in C# Aspire AppHost code (src/AppHost/Program.cs) rather than Docker Compose or Kubernetes manifests.",
+    ".config/dotnet-tools.json declares the local dotnet CLI tool microsoft.extensions.ai.evaluation.console (aieval) inside a dot-prefixed folder.",
+    "src/PythonInference/routers/embedder.py registers POST /embed but has no caller in the C# backend, which uses SmartComponents.LocalEmbeddings in-process.",
+    "src/PythonInference declares no Python version in requirements.txt or PythonInference.pyproj (only README.md mentions Python 3.12.5), and three appsettings JSON files contain // comments."
+  ],
+  "cases": [
+    "virtual-root",
+    "inherited-settings",
+    "build-variants",
+    "version-absent",
+    "no-lockfile",
+    "transitive-not-direct",
+    "version-indirect",
+    "internal-link",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "templated-config",
+    "dot-folder-facts",
+    "install-scripts",
+    "service-in-infra",
+    "saas-service",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

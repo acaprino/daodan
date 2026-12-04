@@ -378,6 +378,24 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(observed["skipped"], [{"class": "fx/Big", "why": "java.lang.IllegalArgumentException: "
                                                                          "Unsupported class file"}])
 
+    def test_what_a_project_process_forged_in_a_recording_is_left_out(self):
+        """The project's processes write in the output folder: a line there is not always the agent's."""
+        util = loaded("fx/Util", "Util.java", [[1, "pi", "()D", 0x8, 7], [2, "use", "()V", 0x9, 9]],
+                      [[1, 2, 10, "fx/Util", "pi", "()D"], [2, 2, 11, "fx/Util", "tau", "()D"],
+                       [3, 99, 12, "fx/Util", "pi", "()D"]])  # the last one in a method no class declares
+        forged = [{"call": [2, 99]}, {"call": [3, 1]}, {"call": [1]}, {"call": ["1", 1]}, {"call": {"1": 1}},
+                  {"outside": [1]}, {"outside": "1"}, {"skipped": ["fx/Big"], "why": "?"}, {"skipped": "fx/Big"},
+                  {**util, "class": 7}, {**util, "methods": [[5, "pi", "()D", "8", 7]]}, {**util, "sites": [[9, 2]]},
+                  {**util, "methods": {"5": []}}, {**util, "smap": "SMAP\n*F\n+ 1\nUtil.java\n*L\n"}, [1, 2], "call", 3,
+                  None, "[" * 100000]
+        recording(self.folder, "1-1.jsonl", util, {"call": [1, 1]}, *forged)
+        observed = jvm.read(self.folder)
+        self.assertEqual([(site["name"], [callee["name"] for callee in site["callees"]])
+                          for site in observed["sites"]], [("pi", ["pi"]), ("tau", [])])
+        self.assertEqual((observed["classes"], observed["skipped"], observed["jvms"]), (["fx/Util"], [], 1))
+        with mock.patch.object(dynamic, "RECORD_BYTES", 64):  # a file above the cap is not read
+            self.assertEqual(jvm.read(self.folder)["sites"], [])
+
     def test_the_lines_of_an_inlined_body_map_back_to_where_it_is_written(self):
         smap = "SMAP\nUse.kt\nKotlin\n*S Kotlin\n*F\n+ 1 Use.kt\nfx/UseKt\n+ 2 Lib.kt\nfx/lib/LibKt\n*L\n1#1,10:1\n" \
                "3#2,2:11\n*E\n"

@@ -1,0 +1,935 @@
+{
+  "languages": [
+    {
+      "path": "locust/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "pytest_locust/plugin.py",
+      "language": "Python"
+    },
+    {
+      "path": "hatch_build.py",
+      "language": "Python"
+    },
+    {
+      "path": "locust/webui/src/App.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "locust/webui/vite.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "locust/webui/eslint.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "locust/webui/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "locust/webui/report.html",
+      "language": "HTML"
+    },
+    {
+      "path": "examples/dispatch_test_scripts/run-local-web.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.ci",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.otel",
+      "language": "Dockerfile"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "examples/docker-compose/docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "locust/webui/.yarnrc.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "_typos.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "locust/webui/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".vscode/launch.json",
+      "language": "JSON"
+    },
+    {
+      "path": "Vagrantfile",
+      "language": "Ruby"
+    },
+    {
+      "path": "examples/terraform/aws/main.tf",
+      "language": "HCL"
+    },
+    {
+      "path": "examples/grpc/hello.proto",
+      "language": "Protocol Buffer"
+    },
+    {
+      "path": ".coveragerc",
+      "language": "INI"
+    },
+    {
+      "path": "examples/vagrant/supervisord.conf",
+      "language": "INI"
+    },
+    {
+      "path": "examples/testdata_from_csv.csv",
+      "language": "CSV"
+    },
+    {
+      "path": "locust/webui/src/assets/microsoft_logo.svg",
+      "language": "SVG"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "locust/webui/.yarn/releases/yarn-4.12.0.cjs",
+      "why": "vendored"
+    },
+    {
+      "path": "examples/grpc/hello_pb2.py",
+      "why": "generated"
+    },
+    {
+      "path": "examples/grpc/hello_pb2_grpc.py",
+      "why": "generated"
+    },
+    {
+      "path": "locust/webui/package.tgz",
+      "why": "binary"
+    },
+    {
+      "path": "locust/webui/public/assets/",
+      "why": "binary"
+    },
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "locust/webui/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "locust/webui/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/azure/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/milvus/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/mongodb/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/mqtt/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/postgres/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/qdrant/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/terraform/aws/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/vagrant/README.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "locust",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "locust",
+        "pytest_locust"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "locust/main.py",
+          "locust/__main__.py",
+          "pytest_locust/plugin.py"
+        ],
+        "packages": [
+          "locust",
+          "pytest_locust"
+        ],
+        "entry_points": {
+          "console_scripts": [
+            "locust = locust.main:main"
+          ],
+          "pytest11": [
+            "locust = pytest_locust.plugin"
+          ]
+        }
+      }
+    },
+    {
+      "name": "locust",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "locust-ui",
+      "kind": "npm-package",
+      "root": "locust/webui",
+      "manifest": "locust/webui/package.json",
+      "source_roots": [
+        "locust/webui/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "locust/webui/tsconfig.json"
+        ],
+        "paths": {
+          "*": [
+            "locust/webui/src/*"
+          ]
+        },
+        "entry_files": [
+          "locust/webui/index.html",
+          "locust/webui/auth.html",
+          "locust/webui/report.html",
+          "locust/webui/src/index.tsx",
+          "locust/webui/src/HtmlReport.tsx",
+          "locust/webui/src/lib.tsx"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "examples/azure",
+      "manifest": "examples/azure/requirements.txt",
+      "source_roots": [
+        "examples/azure"
+      ],
+      "depends_on": [
+        "locust"
+      ],
+      "config": {}
+    },
+    {
+      "name": null,
+      "kind": "terraform-module",
+      "root": "examples/terraform/aws",
+      "manifest": "examples/terraform/aws/main.tf",
+      "source_roots": [
+        "examples/terraform/aws"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.11",
+      "declared_in": "pyproject.toml#project.requires-python"
+    },
+    {
+      "tool": "python",
+      "version": "py311",
+      "declared_in": "pyproject.toml#tool.ruff.target-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": "pyproject.toml#tool.mypy.python_version"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": "pyproject.toml#tool.hatch.envs.test.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": "pyproject.toml#tool.hatch.envs.test.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.13",
+      "declared_in": "pyproject.toml#tool.hatch.envs.test.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.14",
+      "declared_in": "pyproject.toml#tool.hatch.envs.test.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.15",
+      "declared_in": "pyproject.toml#tool.hatch.envs.test.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.13",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.14",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.15",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.14-slim",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "python",
+      "version": "3.14-slim",
+      "declared_in": "Dockerfile.ci"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".readthedocs.yaml"
+    },
+    {
+      "tool": "uv",
+      "version": "0.13.7",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "uv",
+      "version": "0.13.7",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": ">=22.12.0",
+      "declared_in": "locust/webui/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "22.x",
+      "declared_in": ".github/workflows/tests.yml"
+    },
+    {
+      "tool": "node",
+      "version": "22.0.0-alpine",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "yarn",
+      "version": "4.12.0",
+      "declared_in": "locust/webui/package.json#packageManager"
+    },
+    {
+      "tool": "yarn",
+      "version": "4.12.0",
+      "declared_in": "locust/webui/.yarnrc.yml"
+    }
+  ],
+  "dependencies": [
+    {"unit": "locust", "name": "hatchling", "declared": null, "resolved": "1.32.4", "scope": "build", "declared_in": "pyproject.toml#build-system.requires"},
+    {"unit": "locust", "name": "hatch-vcs", "declared": null, "resolved": "0.5.0", "scope": "build", "declared_in": "pyproject.toml#build-system.requires"},
+    {"unit": "locust", "name": "flask", "declared": ">=2.0.0", "resolved": "3.1.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "Werkzeug", "declared": ">=2.0.0", "resolved": "3.1.9", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "requests", "declared": ">=2.33.1", "resolved": "2.34.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "msgpack", "declared": ">=1.0.0", "resolved": "1.2.4", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "pyzmq", "declared": ">=25.0.0", "resolved": "27.2.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "geventhttpclient", "declared": ">=2.5.1", "resolved": "2.6.1", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "configargparse", "declared": ">=1.7.1", "resolved": "1.8.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "typing_extensions", "declared": ">=4.6.0", "resolved": "4.16.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "psutil", "declared": ">=5.9.1", "resolved": "7.2.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "Flask-Login", "declared": ">=0.6.3", "resolved": "0.6.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "Flask-Cors", "declared": ">=3.0.10", "resolved": "6.0.5", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "pywin32", "declared": null, "resolved": "312", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "gevent", "declared": ">=24.11.1", "resolved": "26.9.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "python-socketio", "declared": ">=5.13.0", "resolved": "5.17.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "python-engineio", "declared": ">=4.12.2", "resolved": "4.14.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "pytest", "declared": ">=8.3.3,<10", "resolved": "9.1.1", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "certifi", "declared": ">=2026.10.19", "resolved": "2026.10.23", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "urllib3", "declared": ">=2.8.0", "resolved": "2.8.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "locust", "name": "pymilvus", "declared": ">=2.5.0", "resolved": "3.0.2", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.milvus"},
+    {"unit": "locust", "name": "paho-mqtt", "declared": ">=2.1.0", "resolved": "2.1.0", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.mqtt"},
+    {"unit": "locust", "name": "dnspython", "declared": ">=2.9.2", "resolved": "2.9.0", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.dns"},
+    {"unit": "locust", "name": "opentelemetry-sdk", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.otel"},
+    {"unit": "locust", "name": "opentelemetry-exporter-otlp-proto-grpc", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.otel"},
+    {"unit": "locust", "name": "opentelemetry-exporter-otlp-proto-http", "declared": ">=1.45.2", "resolved": "1.45.1", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.otel"},
+    {"unit": "locust", "name": "opentelemetry-instrumentation-requests", "declared": ">=0.66b2", "resolved": "0.66b1", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.otel"},
+    {"unit": "locust", "name": "opentelemetry-instrumentation-urllib3", "declared": ">=0.66b2", "resolved": "0.66b1", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.otel"},
+    {"unit": "locust", "name": "qdrant-client", "declared": ">=1.16.2", "resolved": "1.20.0", "scope": "optional", "declared_in": "pyproject.toml#project.optional-dependencies.qdrant"},
+    {"unit": "locust", "name": "hatch", "declared": "==1.18.2", "resolved": "1.18.2", "scope": "build", "declared_in": "pyproject.toml#dependency-groups.build"},
+    {"unit": "locust", "name": "hatch-vcs", "declared": ">=0.5.0", "resolved": "0.5.0", "scope": "build", "declared_in": "pyproject.toml#dependency-groups.build"},
+    {"unit": "locust", "name": "cryptography", "declared": ">=43.0.1,<51.0.0", "resolved": "50.0.2", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "locust", "name": "pyquery", "declared": ">=2.0.0,<3.0.0", "resolved": "2.1.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "locust", "name": "retry", "declared": ">=0.9.2,<1.0.0", "resolved": "0.9.2", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "locust", "name": "pre-commit", "declared": ">=4.7.0,<5.0.0", "resolved": "4.7.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.lint"},
+    {"unit": "locust", "name": "ruff", "declared": "==0.17.5", "resolved": "0.17.5", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.lint"},
+    {"unit": "locust", "name": "mypy", "declared": ">=1.13.0,<1.15.0", "resolved": "1.14.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.lint"},
+    {"unit": "locust", "name": "types-requests", "declared": "==2.33.0.20260906", "resolved": "2.33.0.20260906", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.lint"},
+    {"unit": "locust", "name": "typos", "declared": ">=1.51.1", "resolved": "1.51.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.lint"},
+    {"unit": "locust", "name": "twine", "declared": ">=5.1.1,<6.0.0", "resolved": "5.1.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.release"},
+    {"unit": "locust", "name": "sphinx", "declared": "==7.4.7", "resolved": "7.4.7", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinx-rtd-theme", "declared": "==3.1.0", "resolved": "3.1.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "readthedocs-sphinx-search", "declared": "==0.3.2", "resolved": "0.3.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "Sphinx-Substitution-Extensions", "declared": "==2020.9.30.0", "resolved": "2020.9.30.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "pygments", "declared": ">=2.21.0", "resolved": "2.21.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "alabaster", "declared": "==0.7.16", "resolved": "0.7.16", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "babel", "declared": "==2.13.0", "resolved": "2.13.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "docutils", "declared": "==0.21.2", "resolved": "0.21.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "imagesize", "declared": "==1.4.1", "resolved": "1.4.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "snowballstemmer", "declared": "==3.0.1", "resolved": "3.0.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinx-prompt", "declared": "==1.5.0", "resolved": "1.5.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-applehelp", "declared": "==2.0.0", "resolved": "2.0.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-devhelp", "declared": "==1.0.2", "resolved": "1.0.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-htmlhelp", "declared": "==2.1.0", "resolved": "2.1.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-jsmath", "declared": "==1.0.1", "resolved": "1.0.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-qthelp", "declared": "==1.0.3", "resolved": "1.0.3", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-serializinghtml", "declared": "==2.0.0", "resolved": "2.0.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinxcontrib-googleanalytics", "declared": ">=0.4", "resolved": "0.6", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "sphinx-markdown-builder", "declared": ">=0.6.0", "resolved": "0.6.11", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "psycopg", "declared": ">=3.2.1", "resolved": "3.3.6", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "pymongo", "declared": ">=4.8.0", "resolved": "4.19.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "locust", "name": "pymongo", "declared": ">=4.18.2", "resolved": "4.19.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.pymongo"},
+    {"unit": "locust-ui", "name": "@emotion/react", "declared": "^11.14.0", "resolved": "11.14.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "@emotion/styled", "declared": "^11.14.1", "resolved": "11.14.1", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "@mui/icons-material", "declared": "^7.1.1", "resolved": "9.2.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "@mui/material", "declared": "^7.1.1", "resolved": "9.2.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "react", "declared": "^19.2.3", "resolved": "19.2.7", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "react-dom", "declared": "^19.2.3", "resolved": "19.2.7", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "react-redux", "declared": "^9.2.0", "resolved": "9.3.0", "scope": "peer", "declared_in": "locust/webui/package.json#peerDependencies"},
+    {"unit": "locust-ui", "name": "@emotion/react", "declared": "^11.14.0", "resolved": "11.14.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@emotion/server", "declared": "^11.11.0", "resolved": "11.11.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@emotion/styled", "declared": "^11.14.1", "resolved": "11.14.1", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@mui/icons-material", "declared": "^9.2.0", "resolved": "9.2.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@mui/material", "declared": "^9.2.0", "resolved": "9.2.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@reduxjs/toolkit", "declared": "^2.12.0", "resolved": "2.12.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@types/react", "declared": "^19.2.17", "resolved": "19.2.17", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@types/react-dom", "declared": "^19.2.3", "resolved": "19.2.3", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@types/react-redux", "declared": "^7.1.34", "resolved": "7.1.34", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@vitejs/plugin-react-swc", "declared": "^4.3.1", "resolved": "4.3.1", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "echarts", "declared": "^6.1.0", "resolved": "6.1.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "npm-run-all", "declared": "^4.1.5", "resolved": "4.1.5", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "react", "declared": "^19.2.7", "resolved": "19.2.7", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "react-dom", "declared": "^19.2.7", "resolved": "19.2.7", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "react-error-boundary", "declared": "^6.1.2", "resolved": "6.1.2", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "react-redux", "declared": "^9.3.0", "resolved": "9.3.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "rimraf", "declared": "^6.1.3", "resolved": "6.1.3", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "terser", "declared": "^5.48.0", "resolved": "5.48.0", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "vite", "declared": "^8.1.3", "resolved": "8.1.3", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "vite-plugin-checker", "declared": "^0.14.4", "resolved": "0.14.4", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "vite-plugin-dts", "declared": "^5.0.3", "resolved": "5.0.3", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "vite-plugin-singlefile", "declared": "^2.3.3", "resolved": "2.3.3", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "vite-tsconfig-paths", "declared": "^6.1.1", "resolved": "6.1.1", "scope": "runtime", "declared_in": "locust/webui/package.json#dependencies"},
+    {"unit": "locust-ui", "name": "@eslint/compat", "declared": "^2.1.0", "resolved": "2.1.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@eslint/eslintrc", "declared": "^3.3.5", "resolved": "3.3.5", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@eslint/js", "declared": "^10.0.1", "resolved": "10.0.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@testing-library/dom", "declared": "^10.4.1", "resolved": "10.4.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@testing-library/react", "declared": "^16.3.2", "resolved": "16.3.2", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@types/node", "declared": "^26.1.1", "resolved": "26.1.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@typescript-eslint/eslint-plugin", "declared": "^8.63.0", "resolved": "8.63.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "@typescript-eslint/parser", "declared": "^8.63.0", "resolved": "8.63.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint", "declared": "^10.6.0", "resolved": "10.6.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint-plugin-import", "declared": "^2.32.0", "resolved": "2.32.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint-plugin-prettier", "declared": "^5.5.6", "resolved": "5.5.6", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint-plugin-react", "declared": "^7.37.5", "resolved": "7.37.5", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint-plugin-react-hooks", "declared": "^7.1.1", "resolved": "7.1.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "eslint-plugin-unused-imports", "declared": "^4.4.1", "resolved": "4.4.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "jsdom", "declared": "^29.1.1", "resolved": "29.1.1", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "msw", "declared": "^2.15.0", "resolved": "2.15.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "prettier", "declared": "^3.9.4", "resolved": "3.9.4", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "rollup", "declared": "^4.62.2", "resolved": "4.62.2", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "typescript", "declared": "^6.0.3", "resolved": "6.0.3", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "vitest", "declared": "^4.1.10", "resolved": "4.1.10", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "locust-ui", "name": "vitest-webgl-canvas-mock", "declared": "^1.1.0", "resolved": "1.1.0", "scope": "dev", "declared_in": "locust/webui/package.json#devDependencies"},
+    {"unit": "examples/azure", "name": "grpcio", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "examples/azure/requirements.txt"},
+    {"unit": "examples/azure", "name": "grpc-interceptor", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "examples/azure/requirements.txt"},
+    {"unit": "examples/azure", "name": "protobuf", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "examples/azure/requirements.txt"},
+    {"unit": "examples/azure", "name": "psycopg", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "examples/azure/requirements.txt"}
+  ],
+  "frameworks": [
+    {
+      "name": "Flask",
+      "unit": "locust",
+      "evidence": "locust/web.py#L16"
+    },
+    {
+      "name": "gevent",
+      "unit": "locust",
+      "evidence": "locust/__init__.py#L14"
+    },
+    {
+      "name": "ZeroMQ",
+      "unit": "locust",
+      "evidence": "locust/rpc/zmqrpc.py#L9"
+    },
+    {
+      "name": "pytest",
+      "unit": "locust",
+      "evidence": "pytest_locust/plugin.py#L4"
+    },
+    {
+      "name": "OpenTelemetry",
+      "unit": "locust",
+      "evidence": "locust/opentelemetry.py#L18"
+    },
+    {
+      "name": "Socket.IO",
+      "unit": "locust",
+      "evidence": "locust/contrib/socketio.py#L7"
+    },
+    {
+      "name": "Sphinx",
+      "unit": "locust",
+      "evidence": ".readthedocs.yaml#L15"
+    },
+    {
+      "name": "React",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/package.json#L54"
+    },
+    {
+      "name": "Redux Toolkit",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/src/redux/store.ts#L1"
+    },
+    {
+      "name": "Material UI",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/package.json#L46"
+    },
+    {
+      "name": "ECharts",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/package.json#L52"
+    },
+    {
+      "name": "Vite",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/vite.config.ts#L2"
+    },
+    {
+      "name": "Vitest",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/vitest.config.ts#L1"
+    },
+    {
+      "name": "React Testing Library",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/package.json#L71"
+    },
+    {
+      "name": "MSW",
+      "unit": "locust-ui",
+      "evidence": "locust/webui/package.json#L82"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "locust/contrib/postgres.py#L5"
+    },
+    {
+      "name": "MongoDB",
+      "kind": "database",
+      "evidence": "locust/contrib/mongodb.py#L5"
+    },
+    {
+      "name": "Milvus",
+      "kind": "database",
+      "evidence": "locust/contrib/milvus.py#L14"
+    },
+    {
+      "name": "Qdrant",
+      "kind": "database",
+      "evidence": "locust/contrib/qdrant.py#L6"
+    },
+    {
+      "name": "MQTT",
+      "kind": "queue",
+      "evidence": "locust/contrib/mqtt.py#L12"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "locust/contrib/oai.py#L11"
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "kind": "observability",
+      "evidence": "locust/opentelemetry.py#L120"
+    },
+    {
+      "name": "Socket.IO",
+      "kind": "realtime",
+      "evidence": "locust/contrib/socketio.py#L7"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/tests.yml#L426"
+    },
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": ".github/workflows/tests.yml#L519"
+    },
+    {
+      "name": "npm",
+      "kind": "registry",
+      "evidence": ".github/workflows/tests.yml#L547"
+    },
+    {
+      "name": "Read the Docs",
+      "kind": "docs",
+      "evidence": ".readthedocs.yaml#L15"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "GET /stats/requests",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L476",
+        "locust/webui/src/redux/api/swarm.ts#L29"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /tasks",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L572",
+        "locust/webui/src/redux/api/swarm.ts#L34"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /exceptions",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L547",
+        "locust/webui/src/redux/api/swarm.ts#L38"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /logs",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L592",
+        "locust/webui/src/redux/api/swarm.ts#L42"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /worker-count",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L619",
+        "locust/webui/src/redux/api/swarm.ts#L46"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /swarm",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L221",
+        "locust/webui/src/redux/api/swarm.ts#L52"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /user",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L609",
+        "locust/webui/src/redux/api/swarm.ts#L60"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /stats/reset",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L383",
+        "locust/webui/src/redux/api/swarm.ts#L67"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /stop",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L372",
+        "locust/webui/src/redux/api/swarm.ts#L71"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /stats/report",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L392",
+        "locust/webui/src/components/Reports/Reports.tsx#L35"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /stats/requests/csv",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L438",
+        "locust/webui/src/components/Reports/Reports.tsx#L18"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /stats/requests_full_history/csv",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L446",
+        "locust/webui/src/components/Reports/Reports.tsx#L22"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /stats/failures/csv",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L468",
+        "locust/webui/src/components/Reports/Reports.tsx#L28"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /exceptions/csv",
+      "provided_by": [
+        "locust"
+      ],
+      "used_by": [
+        "locust-ui"
+      ],
+      "evidence": [
+        "locust/web.py#L564",
+        "locust/webui/src/components/Reports/Reports.tsx#L31"
+      ]
+    },
+    {
+      "kind": "build-artifact",
+      "key": "locust/webui/dist",
+      "provided_by": [
+        "locust-ui"
+      ],
+      "used_by": [
+        "locust"
+      ],
+      "evidence": [
+        "hatch_build.py#L16",
+        "locust/html.py#L13"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Repository root contains both pyproject.toml (python-project) and package.json (npm-package) declaring the exact same name \"locust\" (shared-root and shared-name), while package.json has zero dependencies and only forwards yarn scripts into locust/webui.",
+    "locust/webui is a nested Yarn 4 npm package inside the Python package directory locust/, built during Python sdist packaging by the custom Hatch hook hatch_build.py unless SKIP_PRE_BUILD is set.",
+    "locust/_version.py does not exist in git; it is generated at build time by hatch-vcs from git tags.",
+    "locust/webui/index.html, auth.html, and report.html double as Vite build entry points and Jinja2 templates containing {{ template_args|tojson }} / {{ auth_args|tojson }} placeholders.",
+    "locust/contrib/oai.py imports openai and httpx even though neither package is declared in pyproject.toml dependencies or optional-dependencies.",
+    "locust/webui/.yarn/releases/yarn-4.12.0.cjs is a vendored Yarn CLI bundle and locust/webui/package.tgz is a committed binary archive.",
+    "examples/grpc/hello_pb2.py and hello_pb2_grpc.py are protoc-generated files, and examples/azure and examples/terraform/aws declare nested sub-manifests outside the main build.",
+    "Vagrantfile:4 references examples/vagrant/vagrant.sh, which is absent from the repository (missing-file).",
+    "locust/webui/package.json declares overlapping peerDependencies and dependencies with slightly different version ranges (e.g. @mui/material ^7.1.1 peer vs ^9.2.0 runtime, react ^19.2.3 peer vs ^19.2.7 runtime)."
+  ],
+  "cases": [
+    "shared-root",
+    "unit-no-name",
+    "shared-name",
+    "nested-module",
+    "independent-units",
+    "one-unit-many-parts",
+    "path-alias",
+    "version-disagree",
+    "version-matrix",
+    "version-range",
+    "version-in-image",
+    "locked-versions",
+    "transitive-not-direct",
+    "internal-link",
+    "undeclared-imports",
+    "scope-from-groups",
+    "build-only-dependency",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "templated-config",
+    "dot-folder-facts",
+    "install-scripts",
+    "build-generates-code",
+    "missing-file",
+    "service-from-config",
+    "saas-service",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

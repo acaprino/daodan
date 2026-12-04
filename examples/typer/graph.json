@@ -1,0 +1,77 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "typer",
+  "modules": [
+    {
+      "name": "typer",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "Pydantic",
+        "Rich",
+        "Shellingham",
+        "uv",
+        "pdm-backend",
+        "pytest",
+        "Zensical"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [],
+  "entry_points": {
+    "main": [
+      {
+        "module": "typer",
+        "at": "pyproject.toml:52",
+        "name": "Installed Typer console script"
+      },
+      {
+        "module": "typer",
+        "at": "typer/cli.py:316",
+        "name": "Typer wrapper",
+        "symbol": "typer/cli.py::main"
+      }
+    ],
+    "server": [
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:85",
+        "name": "Local documentation preview",
+        "port": 8008,
+        "port_in": "scripts/docs.py:85"
+      }
+    ],
+    "test": [
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_help.py:10",
+        "symbol": "tests/test_cli/test_help.py::test_script_help"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "name": "Docs live-reload endpoint",
+      "at": "scripts/docs.py:85"
+    },
+    {
+      "name": "Test terminal width",
+      "at": "scripts/test.sh:7"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Repository root does not supply the README main.py.",
+      "why": "The README provides code to put into a consumer script. Checked-in tutorial examples live in docs_src."
+    }
+  ]
+}

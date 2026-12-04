@@ -63,7 +63,7 @@ def _schema() -> dict:
     one_of = lambda values: {"type": "string", "enum": list(values)}  # noqa: E731
     command = _object(
         kind=one_of(KINDS), unit=_null(text), root=text, argv=words,
-        launcher=_null(_object(tool=text, type=text, name=_null(text))),
+        launcher=_null(_object(tool=_null(text), type=_null(text), name=_null(text))),
         source=one_of(SOURCES), declared_in=_null(text), has=_null(text), rests_on=words, why=_null(text),
         profile=_null(text), env={"type": "array", "items": _object(name=text, value=text)},
         surface=_null(one_of(SURFACES)), port=_null({"type": "integer"}), runner=_null(text),
@@ -331,10 +331,16 @@ def label(reference: dict) -> dict:
     gaps in the box's schema, as the reference writes them. A reference names no profile: each is null."""
     names = lambda items: [item["name"] if isinstance(item, dict) else item for item in items or ()]  # noqa: E731
     places = lambda value: [value] if isinstance(value, str) else list(value or ())  # noqa: E731
+    said = lambda value: value if isinstance(value, str) else None  # noqa: E731
+
+    def launcher(value) -> dict | None:
+        """A reference writes a launcher as the tool's name or as the tool's own fields: the box keeps three."""
+        value = {"tool": value} if isinstance(value, str) else value
+        return {key: said(value.get(key)) for key in ("tool", "type", "name")} if value else None
+
     commands = [{
         "kind": one["kind"], "unit": one.get("unit"), "root": one["root"], "argv": one["argv"],
-        "launcher": ({"tool": one["launcher"]["tool"], "type": one["launcher"]["type"],
-                      "name": one["launcher"].get("name")} if one.get("launcher") else None),
+        "launcher": launcher(one.get("launcher")),
         "source": one["source"], "declared_in": one.get("declared_in"), "has": one.get("has"),
         "rests_on": one.get("rests_on") or [], "why": one.get("why"), "profile": None,
         "env": [{"name": name, "value": value} for name, value in (one.get("env") or {}).items()],

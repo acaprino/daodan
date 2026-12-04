@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from daodan.core import container  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
 from daodan.core.dynamic import app, execution_cache  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot  # noqa: E402
 from test_codebase_map_dynamic_app import start  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 from test_codebase_map_entries import flows, snapshot_of  # noqa: E402
@@ -34,8 +35,15 @@ def pressed(name: str, handler: dict | None, **more) -> dict:
             **({"handler": handler} if handler else {}), **more}
 
 
+def explored(manifest: Path, apps: list[dict]) -> None:
+    """`apps` kept as explored on the snapshot of `manifest`: each with its digest, as `dynamic.app.record` writes."""
+    with open_snapshot(manifest) as store:
+        digest = logical_digest(store)
+    observed_entries.write(manifest, [{**one, "digest": digest} for one in apps])
+
+
 def keep(manifest: Path, *controls: dict) -> None:
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+    explored(manifest, [{"declared_in": "package.json#scripts.dev",
                                        "pages": [{"url": "http://localhost:5173/", "controls": list(controls)}]}])
 
 
@@ -57,6 +65,17 @@ def test_a_control_whose_handler_the_browser_isolated_starts_a_flow_at_that_hand
     assert (entry["reader"], entry["label"], entry["handler_confidence"]) == ("observed", "Save", "observed")
     (tmp_path / "snapshot" / observed_entries.FILE).unlink()
     assert flows.cached_links(manifest, [])["entries"] == []  # and so does its going
+
+
+def test_the_controls_of_another_snapshot_start_no_flow(tmp_path):
+    """The file stays beside the manifest when the code changes: its apps name lines of the snapshot they were explored
+    on (`digest`), which are now other code, so those of another digest are no entry and no observed request."""
+    manifest = snapshot_of(tmp_path, ALONE)
+    control = pressed("Save", named("save"), requests=[{"method": "POST", "url": "http://localhost:5173/api/x"}])
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "digest": "of-another-snapshot",
+                                       "pages": [{"url": "http://localhost:5173/", "controls": [control]}]}])
+    links = flows.cached_links(manifest, [])
+    assert links["entries"] == [] and not (links.get("routes") or {}).get("observed")
 
 
 def test_a_handler_no_function_of_the_snapshot_holds_is_no_entry_and_a_gap(tmp_path):
@@ -134,7 +153,7 @@ def test_a_control_the_browser_pressed_is_a_card_with_its_label_event_and_handle
     assert (card["label"], card["event"], card["handler"], card["kind"]) == (
         "Save", "click", "src/lib.ts::save", observed_entries.KIND)
     assert card["handler_confidence"] == "observed" and card["site"] == "src/lib.ts:1"
-    [step] = flow_paths._steps(flow_paths._graph(_links, None), card)[:1]
+    [step] = flow_paths._bfs_steps(flow_paths._graph(_links, None), card)[:1]
     assert step["from"] == "src/lib.ts::save"  # the path starts at the handler the browser named
 
 
@@ -284,7 +303,7 @@ def test_an_observed_request_joins_a_declared_route_with_control_request_and_ser
         "joined": [{"caller": "api/orders.ts::createOrder", "callee": "api/db.ts::insertOrder",
                     "reference_id": 11, "file": "api/orders.ts", "line": 2}],
     }
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+    explored(manifest, [{"declared_in": "package.json#scripts.dev",
                                        "pages": [{"url": "http://localhost:5173/shop", "controls": [control]}]}])
     links = flows.cached_links(manifest, [])
     assert links["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 1}
@@ -323,7 +342,7 @@ def test_a_statically_proven_and_observed_route_stays_one_edge_with_both_grades(
         "calls": [],
         "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/42", "path": "/api/orders/42"}],
     }
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+    explored(manifest, [{"declared_in": "package.json#scripts.dev",
                                        "pages": [{"url": "http://localhost:5173/shop", "controls": [control]}]}])
     links = flows.cached_links(manifest, rules)
     assert links["routes"] == {"offered": 1, "called": 1, "linked": 1, "observed": 1}
@@ -364,7 +383,7 @@ def test_a_page_control_posting_to_a_methodless_server_route_links_page_to_serve
         "calls": [],
         "requests": [{"method": "POST", "url": "http://localhost:5173/api/pay", "path": "/api/pay"}],
     }
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [
+    explored(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [
         {"url": "http://localhost:5173/blog/hello", "controls": [post_blog]},
         {"url": "http://localhost:5173/", "controls": [post_pay]},
     ]}])
@@ -401,7 +420,7 @@ def test_ambiguous_observed_route_is_a_gap_and_unmatched_external_request_stays_
             {"method": "GET", "url": "https://cdn.example.test/logo.png", "path": "/logo.png"},
         ],
     }
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+    explored(manifest, [{"declared_in": "package.json#scripts.dev",
                                        "pages": [{"url": "http://localhost:5173/", "controls": [control]}]}])
     links = flows.cached_links(manifest, [])
     assert links["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 0}

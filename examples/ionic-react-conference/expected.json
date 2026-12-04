@@ -1,0 +1,541 @@
+{
+ "languages": [
+  {
+   "path": "src/main.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "src/data/dataApi.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "src/pages/About.scss",
+   "language": "SCSS"
+  },
+  {
+   "path": "package.json",
+   "language": "JSON"
+  },
+  {
+   "path": "android/app/build.gradle",
+   "language": "Groovy"
+  },
+  {
+   "path": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java",
+   "language": "Java"
+  },
+  {
+   "path": "ios/App/App/AppDelegate.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "android/app/src/main/AndroidManifest.xml",
+   "language": "XML"
+  },
+  {
+   "path": ".github/workflows/CI.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/CONTRIBUTING.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "ionic-react-conference-app",
+   "root": ".",
+   "manifest": "package.json",
+   "kind": "npm-package",
+   "source_roots": [
+    "src",
+    "public"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Android Gradle root",
+   "root": "android",
+   "manifest": "android/build.gradle",
+   "kind": "gradle-project",
+   "source_roots": [],
+   "depends_on": [
+    ":app"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":app",
+   "root": "android/app",
+   "manifest": "android/app/build.gradle",
+   "kind": "gradle-project",
+   "source_roots": [
+    "android/app/src"
+   ],
+   "depends_on": [
+    "ionic-react-conference-app"
+   ],
+   "config": {}
+  },
+  {
+   "name": "App",
+   "root": "ios/App",
+   "manifest": "ios/App/App.xcodeproj/project.pbxproj",
+   "kind": "xcode-target",
+   "source_roots": [
+    "ios/App/App"
+   ],
+   "depends_on": [
+    "ionic-react-conference-app",
+    "CapApp-SPM"
+   ],
+   "config": {}
+  },
+  {
+   "name": "CapApp-SPM",
+   "root": "ios/App/CapApp-SPM",
+   "manifest": "ios/App/CapApp-SPM/Package.swift",
+   "kind": "swift-package",
+   "source_roots": [
+    "ios/App/CapApp-SPM/Sources"
+   ],
+   "depends_on": [
+    "ionic-react-conference-app"
+   ],
+   "config": {}
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": "26",
+   "declared_in": ".nvmrc"
+  },
+  {
+   "tool": "gradle",
+   "version": "8.14.3",
+   "declared_in": "android/gradle/wrapper/gradle-wrapper.properties#L3"
+  },
+  {
+   "tool": "Android SDK",
+   "version": "36",
+   "declared_in": "android/variables.gradle#L3"
+  },
+  {
+   "tool": "swift-tools",
+   "version": "5.9",
+   "declared_in": "ios/App/CapApp-SPM/Package.swift#L1"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": "android/app/capacitor.build.gradle#L5"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/android",
+   "declared": "8.6.2",
+   "resolved": "8.6.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/core",
+   "declared": "8.6.2",
+   "resolved": "8.6.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/ios",
+   "declared": "8.6.2",
+   "resolved": "8.6.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/preferences",
+   "declared": "8.0.1",
+   "resolved": "8.0.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/splash-screen",
+   "declared": "8.0.2",
+   "resolved": "8.0.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@ionic/react",
+   "declared": "^9.0.0",
+   "resolved": "9.0.12",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@ionic/react-router",
+   "declared": "^9.0.0",
+   "resolved": "9.0.12",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@types/leaflet",
+   "declared": "^1.9.17",
+   "resolved": "1.9.22",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "date-fns",
+   "declared": "^4.0.0",
+   "resolved": "4.4.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "ionicons",
+   "declared": "^8.1.0",
+   "resolved": "8.1.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "leaflet",
+   "declared": "^1.9.4",
+   "resolved": "1.9.4",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "react",
+   "declared": "^19.2.7",
+   "resolved": "19.3.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "react-dom",
+   "declared": "^19.2.7",
+   "resolved": "19.3.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "react-router",
+   "declared": "^6.30.4",
+   "resolved": "6.30.6",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "react-router-dom",
+   "declared": "^6.30.4",
+   "resolved": "6.30.6",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "reselect",
+   "declared": "^5.0.0",
+   "resolved": "5.3.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "sass",
+   "declared": "^1.85.1",
+   "resolved": "1.108.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@capacitor/cli",
+   "declared": "8.6.2",
+   "resolved": "8.6.2",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@ionic/eslint-config",
+   "declared": "^0.5.0",
+   "resolved": "0.5.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@ionic/prettier-config",
+   "declared": "^4.0.0",
+   "resolved": "4.0.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@playwright/test",
+   "declared": "^1.64.1",
+   "resolved": "1.65.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@testing-library/dom",
+   "declared": "^10.4.2",
+   "resolved": "10.4.2",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@testing-library/jest-dom",
+   "declared": "^7.0.0",
+   "resolved": "7.0.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@testing-library/react",
+   "declared": "^16.3.3",
+   "resolved": "16.3.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@types/node",
+   "declared": "^26.6.6",
+   "resolved": "26.6.6",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@types/react",
+   "declared": "^19.2.17",
+   "resolved": "19.3.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@types/react-dom",
+   "declared": "^19.2.3",
+   "resolved": "19.3.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "@vitejs/plugin-react",
+   "declared": "^6.0.0",
+   "resolved": "6.3.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "eslint",
+   "declared": "^10.13.0",
+   "resolved": "10.15.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "eslint-plugin-react-hooks",
+   "declared": "^7.1.1",
+   "resolved": "7.1.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "eslint-plugin-react-refresh",
+   "declared": "^0.5.7",
+   "resolved": "0.5.8",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "globals",
+   "declared": "^17.13.0",
+   "resolved": "17.14.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "jsdom",
+   "declared": "^31.0.0",
+   "resolved": "31.0.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "prettier",
+   "declared": "^3.9.10",
+   "resolved": "3.10.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "typescript",
+   "declared": "^5.8.2",
+   "resolved": "5.9.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "vite",
+   "declared": "^8.0.0",
+   "resolved": "8.3.8",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "ionic-react-conference-app",
+   "name": "vitest",
+   "declared": "^5.0.5",
+   "resolved": "5.1.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "CapApp-SPM",
+   "name": "capacitor-swift-pm",
+   "declared": "8.6.2",
+   "resolved": "8.6.2",
+   "scope": "runtime",
+   "declared_in": "ios/App/CapApp-SPM/Package.swift"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.7.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.coordinatorlayout:coordinatorlayout",
+   "declared": "1.3.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.core:core-splashscreen",
+   "declared": "1.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": ":app",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.ext:junit",
+   "declared": "1.3.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.espresso:espresso-core",
+   "declared": "3.7.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "android/app/build.gradle"
+  },
+  {
+   "unit": "Android Gradle root",
+   "name": "com.android.tools.build:gradle",
+   "declared": "8.13.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "android/build.gradle"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Ionic React",
+   "unit": "ionic-react-conference-app",
+   "evidence": "package.json"
+  },
+  {
+   "name": "Capacitor",
+   "unit": ":app",
+   "evidence": "android/app/build.gradle#L38"
+  },
+  {
+   "name": "Capacitor",
+   "unit": "App",
+   "evidence": "ios/App/App/AppDelegate.swift#L2"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The frontend builds on Node. The native shells use Android or Apple platform tooling and the shared web bundle."
+ },
+ "traps": [
+  "Playwright uses Chromium with both Android and iOS browser emulation and is not a native device test.",
+  "The Playwright web server uses Vite dev locally and production build plus preview in CI, both on port 4314. Standalone Vite development uses port 3000.",
+  "Capacitor sync consumes the built dist directory and native projects depend on npm-managed plugins. Native projects are checked in, but CI only synchronizes them and resolves Swift packages.",
+  "Demo profile state is persisted locally and the schedule and locations are bundled fixtures."
+ ]
+}

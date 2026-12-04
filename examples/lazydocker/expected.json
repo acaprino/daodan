@@ -1,0 +1,357 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/app/app.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/commands/docker.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/gui/gui.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/commands/docker_test.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/config/app_config.go",
+      "language": "Go"
+    },
+    {
+      "path": "config/config.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "test.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "test/docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".goreleaser.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "vendor/",
+      "why": "vendored"
+    }
+  ],
+  "units": [
+    {
+      "name": "github.com/jesseduffield/lazydocker",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "pkg",
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.22",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "go1.23.6",
+      "declared_in": "go.mod#toolchain"
+    },
+    {
+      "tool": "go",
+      "version": "1.24.x",
+      "declared_in": ".github/workflows/ci.yml#L30"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/OpenPeeDeeP/xdg",
+      "scope": "runtime",
+      "declared": "v0.2.1-0.20190312153938-4ba9e1eb294c",
+      "resolved": "v0.2.1-0.20190312153938-4ba9e1eb294c",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/boz/go-throttle",
+      "scope": "runtime",
+      "declared": "v0.0.0-20160922054636-fdc4eab740c1",
+      "resolved": "v0.0.0-20160922054636-fdc4eab740c1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/cloudfoundry/jibber_jabber",
+      "scope": "runtime",
+      "declared": "v0.0.0-20151120183258-bcc4c8345a21",
+      "resolved": "v0.0.0-20151120183258-bcc4c8345a21",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/docker/cli",
+      "scope": "runtime",
+      "declared": "v27.1.1+incompatible",
+      "resolved": "v27.1.1+incompatible",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/docker/docker",
+      "scope": "runtime",
+      "declared": "v28.5.2+incompatible",
+      "resolved": "v28.5.2+incompatible",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/fatih/color",
+      "scope": "runtime",
+      "declared": "v1.10.0",
+      "resolved": "v1.10.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/go-errors/errors",
+      "scope": "runtime",
+      "declared": "v1.5.1",
+      "resolved": "v1.5.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/gookit/color",
+      "scope": "runtime",
+      "declared": "v1.5.0",
+      "resolved": "v1.5.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/imdario/mergo",
+      "scope": "runtime",
+      "declared": "v0.3.16",
+      "resolved": "v0.3.16",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/integrii/flaggy",
+      "scope": "runtime",
+      "declared": "v1.4.0",
+      "resolved": "v1.4.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/jesseduffield/asciigraph",
+      "scope": "runtime",
+      "declared": "v0.0.0-20190605104717-6d88e39309ee",
+      "resolved": "v0.0.0-20190605104717-6d88e39309ee",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/jesseduffield/gocui",
+      "scope": "runtime",
+      "declared": "v0.3.1-0.20240418080333-8cd33929c513",
+      "resolved": "v0.3.1-0.20240418080333-8cd33929c513",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/jesseduffield/kill",
+      "scope": "runtime",
+      "declared": "v0.0.0-20220618033138-bfbe04675d10",
+      "resolved": "v0.0.0-20220618033138-bfbe04675d10",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/jesseduffield/lazycore",
+      "scope": "runtime",
+      "declared": "v0.0.0-20221023210126-718a4caea996",
+      "resolved": "v0.0.0-20221023210126-718a4caea996",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/jesseduffield/yaml",
+      "scope": "runtime",
+      "declared": "v0.0.0-20190702115811-b900b7e08b56",
+      "resolved": "v0.0.0-20190702115811-b900b7e08b56",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/mattn/go-runewidth",
+      "scope": "runtime",
+      "declared": "v0.0.15",
+      "resolved": "v0.0.15",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/mcuadros/go-lookup",
+      "scope": "runtime",
+      "declared": "v0.0.0-20171110082742-5650f26be767",
+      "resolved": "v0.0.0-20171110082742-5650f26be767",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/mgutz/str",
+      "scope": "runtime",
+      "declared": "v1.2.0",
+      "resolved": "v1.2.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/pmezard/go-difflib",
+      "scope": "dev",
+      "declared": "v1.0.0",
+      "resolved": "v1.0.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/samber/lo",
+      "scope": "runtime",
+      "declared": "v1.31.0",
+      "resolved": "v1.31.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/sasha-s/go-deadlock",
+      "scope": "runtime",
+      "declared": "v0.3.1",
+      "resolved": "v0.3.1",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/sirupsen/logrus",
+      "scope": "runtime",
+      "declared": "v1.9.3",
+      "resolved": "v1.9.3",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/spkg/bom",
+      "scope": "runtime",
+      "declared": "v0.0.0-20160624110644-59b7046e48ad",
+      "resolved": "v0.0.0-20160624110644-59b7046e48ad",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/stretchr/testify",
+      "scope": "test",
+      "declared": "v1.9.0",
+      "resolved": "v1.9.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "github.com/goccy/go-yaml",
+      "scope": "runtime",
+      "declared": "v1.11.0",
+      "resolved": "v1.11.0",
+      "declared_in": "go.mod#require"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazydocker",
+      "name": "golang.org/x/xerrors",
+      "scope": "runtime",
+      "declared": "v0.0.0-20200804184101-5ec99f83aff1",
+      "resolved": "v0.0.0-20200804184101-5ec99f83aff1",
+      "declared_in": "go.mod#require"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "gocui",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "evidence": "pkg/gui/gui.go#L275"
+    },
+    {
+      "name": "flaggy",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "evidence": "main.go#L48"
+    },
+    {
+      "name": "Docker Go SDK",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "evidence": "pkg/commands/docker.go#L95"
+    },
+    {
+      "name": "Docker Compose",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "evidence": "pkg/commands/docker.go#L182"
+    }
+  ],
+  "services": [
+    {
+      "name": "Docker Engine",
+      "kind": "Docker Engine API",
+      "evidence": "pkg/commands/docker.go#L378"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The references use static source and the pinned dependency manifests. Viewing live resources requires access to an authorized Docker Engine."
+  },
+  "traps": [
+    "The minimum Go language version, toolchain suggestion, GitHub Actions toolchain and Docker builder setting are separate declarations.",
+    "CI selects vendor mode and tests package directories via test.sh with race detection and coverage. Docker Compose fixtures are separate development examples.",
+    "A configured Docker endpoint takes precedence over Docker context metadata and the operating system socket default.",
+    "Compose project scope controls which project and services panels are shown. A daemon can be browsed without a Compose project.",
+    "The config flag prints built-in YAML and exits before Docker initialization. The normal terminal launch reads config.yml from the selected application config directory."
+  ]
+}

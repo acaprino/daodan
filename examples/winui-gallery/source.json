@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/microsoft/WinUI-Gallery",
+  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+  "licence": "MIT",
+  "why": "Native WinUI 3 sample gallery with a compile-time source generator, independent sample-index CLI and test suites. The live gallery reads its bundled metadata while the CLI regenerates the separately consumable index."
+}

@@ -27,6 +27,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import flows  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.edge_view import uncertainty  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
@@ -484,12 +485,7 @@ def _declared(arrow: dict, first: dict, second: dict, headers: dict) -> dict:
 
 
 def _reachable(starts, adjacent: dict) -> set:
-    reached = set(starts)
-    stack = list(reached)
-    while stack:
-        following = adjacent[stack.pop()] - reached
-        reached.update(following)
-        stack.extend(following)
+    reached = graph_algorithms.reachable(starts, adjacent.__getitem__)
     return reached
 
 
@@ -821,13 +817,7 @@ def _nested(first: list[str], second: list[str]) -> bool:
 
 def _dependencies(nodes: dict, roots) -> set[str]:
     """The nodes used directly, plus the nodes named by their on/inside references."""
-    used = set(roots)
-    stack = list(used)
-    while stack:
-        for target in _named(nodes[stack.pop()]):
-            if target not in used:
-                used.add(target)
-                stack.append(target)
+    used = graph_algorithms.reachable(roots, lambda name: _named(nodes[name]))
     return used
 
 

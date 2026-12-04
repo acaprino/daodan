@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sonnyp/Workbench",
+  "commit": "f5832a0e651adba409f442ba5179a0fa7d7373cb",
+  "licence": "GPL-3.0-only (the application, meson.build and COPYING); the demos/ Library is CC0-1.0 (demos/COPYING)",
+  "why": "GJS GTK4/libadwaita desktop app built with Meson inside Flatpak, whose real work happens in spawned processes: seven language servers over LSP stdio, valac/cargo/tsc compilers, and Vala and Python previewer processes driven over a private D-Bus socket, with a demo Library shipped as installed data."
+}

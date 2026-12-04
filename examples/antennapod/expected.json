@@ -1,0 +1,4952 @@
+{
+ "languages": [
+  {
+   "path": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java",
+   "language": "Java"
+  },
+  {
+   "path": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt",
+   "language": "Kotlin"
+  },
+  {
+   "path": "build.gradle",
+   "language": "Groovy"
+  },
+  {
+   "path": "common.gradle",
+   "language": "Groovy"
+  },
+  {
+   "path": "settings.gradle",
+   "language": "Groovy"
+  },
+  {
+   "path": "app/src/main/AndroidManifest.xml",
+   "language": "XML"
+  },
+  {
+   "path": "gradle/libs.versions.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/checks.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "gradlew",
+   "language": "Shell"
+  },
+  {
+   "path": ".github/workflows/runEmulatorTests.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "gradlew.bat",
+   "language": "Batchfile"
+  },
+  {
+   "path": "scripts/getChangelog.py",
+   "language": "Python"
+  },
+  {
+   "path": "app/src/main/assets/shownotes-style.css",
+   "language": "CSS"
+  },
+  {
+   "path": "storage/importexport/src/main/assets/html-export-favorites-item-template.html",
+   "language": "HTML"
+  },
+  {
+   "path": "app/sampledata/episodes.json",
+   "language": "JSON"
+  },
+  {
+   "path": "storage/database/src/test/resources/release_dates.csv",
+   "language": "CSV"
+  },
+  {
+   "path": "gradle.properties",
+   "language": "Java Properties"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "store-metadata",
+   "why": "submodule"
+  },
+  {
+   "path": ".github/pull_request_template.md",
+   "why": "documentation"
+  },
+  {
+   "path": "AGENTS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTORS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "app-wearos/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "app/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "event/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "model/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/common/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/discovery/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/download/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/download/service-interface/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/download/service/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/ssl/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/sync/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/sync/gpoddernet/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/sync/service-interface/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/sync/service/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "net/sync/wear-interface/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "parser/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "parser/feed/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "parser/media/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "parser/transcript/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "playback/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "playback/base/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "playback/cast/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "playback/service/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "storage/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "storage/database-maintenance-service/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "storage/database/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "storage/importexport/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "storage/preferences/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "system/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/app-start-intent/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/chapters/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/common/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/discovery/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/echo/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/episodes/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/glide/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/i18n/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/notifications/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/preferences/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/statistics/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/transcript/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/widget/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "app/src/androidTest/assets/",
+   "why": "binary"
+  },
+  {
+   "path": "net/download/service/src/test/assets/",
+   "why": "binary"
+  },
+  {
+   "path": "parser/media/src/test/resources/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/debug/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/drawable-nodpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/mipmap-hdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/mipmap-mdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/mipmap-xhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/mipmap-xxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/common/src/main/res/mipmap-xxxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/echo/src/main/res/font/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/notifications/src/main/res/drawable-hdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/notifications/src/main/res/drawable-mdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/notifications/src/main/res/drawable-xhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/notifications/src/main/res/drawable-xxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/notifications/src/main/res/drawable-xxxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "ui/preferences/src/main/res/drawable-nodpi/",
+   "why": "binary"
+  },
+  {
+   "path": ".idea/icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "gradle/wrapper/gradle-wrapper.jar",
+   "why": "binary"
+  },
+  {
+   "path": "playback/service/src/main/res/raw/no_streaming.mp3",
+   "why": "binary"
+  },
+  {
+   "path": "ui/echo/src/main/res/drawable-nodpi/echo.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/widget/src/main/res/drawable-hdpi/ic_widget_preview.png",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": ":",
+   "kind": "gradle-project",
+   "root": ".",
+   "manifest": "build.gradle",
+   "source_roots": [],
+   "depends_on": [],
+   "config": {
+    "nested_modules": [
+     "app",
+     "app-wearos",
+     "event",
+     "model",
+     "system",
+     "net/common",
+     "net/discovery",
+     "net/download/service-interface",
+     "net/download/service",
+     "net/ssl",
+     "net/sync/gpoddernet",
+     "net/sync/service-interface",
+     "net/sync/service",
+     "net/sync/wear-interface",
+     "parser/feed",
+     "parser/media",
+     "parser/transcript",
+     "playback/base",
+     "playback/cast",
+     "playback/service",
+     "storage/database",
+     "storage/database-maintenance-service",
+     "storage/importexport",
+     "storage/preferences",
+     "ui/app-start-intent",
+     "ui/chapters",
+     "ui/common",
+     "ui/discovery",
+     "ui/echo",
+     "ui/episodes",
+     "ui/glide",
+     "ui/i18n",
+     "ui/notifications",
+     "ui/preferences",
+     "ui/statistics",
+     "ui/widget",
+     "ui/transcript"
+    ]
+   }
+  },
+  {
+   "name": ":app",
+   "kind": "gradle-project",
+   "root": "app",
+   "manifest": "app/build.gradle",
+   "source_roots": [
+    "app/src/androidTest/java",
+    "app/src/main/java",
+    "app/src/play/java",
+    "app/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:common",
+    ":net:discovery",
+    ":net:download:service",
+    ":net:download:service-interface",
+    ":net:ssl",
+    ":net:sync:service",
+    ":net:sync:service-interface",
+    ":net:sync:wear-interface",
+    ":parser:feed",
+    ":parser:transcript",
+    ":playback:base",
+    ":playback:cast",
+    ":playback:service",
+    ":storage:database",
+    ":storage:database-maintenance-service",
+    ":storage:importexport",
+    ":storage:preferences",
+    ":system",
+    ":ui:app-start-intent",
+    ":ui:chapters",
+    ":ui:common",
+    ":ui:discovery",
+    ":ui:echo",
+    ":ui:episodes",
+    ":ui:glide",
+    ":ui:i18n",
+    ":ui:notifications",
+    ":ui:preferences",
+    ":ui:statistics",
+    ":ui:transcript",
+    ":ui:widget"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "androidTest": [
+      "app/src/androidTest/java"
+     ],
+     "main": [
+      "app/src/main/java"
+     ],
+     "play": [
+      "app/src/play/java"
+     ],
+     "test": [
+      "app/src/test/java"
+     ]
+    },
+    "entry_files": [
+     "app/src/main/java/de/danoeh/antennapod/PodcastApp.java",
+     "app/src/main/java/de/danoeh/antennapod/activity/SplashActivity.java",
+     "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java"
+    ]
+   }
+  },
+  {
+   "name": ":app-wearos",
+   "kind": "gradle-project",
+   "root": "app-wearos",
+   "manifest": "app-wearos/build.gradle",
+   "source_roots": [
+    "app-wearos/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:sync:wear-interface",
+    ":ui:common",
+    ":ui:notifications"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "entry_files": [
+     "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt"
+    ]
+   }
+  },
+  {
+   "name": ":event",
+   "kind": "gradle-project",
+   "root": "event",
+   "manifest": "event/build.gradle",
+   "source_roots": [
+    "event/src/main/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":model",
+   "kind": "gradle-project",
+   "root": "model",
+   "manifest": "model/build.gradle",
+   "source_roots": [
+    "model/src/main/java",
+    "model/src/test/java"
+   ],
+   "depends_on": [],
+   "config": {
+    "source_sets": {
+     "main": [
+      "model/src/main/java"
+     ],
+     "test": [
+      "model/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":system",
+   "kind": "gradle-project",
+   "root": "system",
+   "manifest": "system/build.gradle",
+   "source_roots": [
+    "system/src/main/java"
+   ],
+   "depends_on": [
+    ":storage:preferences"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":net:common",
+   "kind": "gradle-project",
+   "root": "net/common",
+   "manifest": "net/common/build.gradle",
+   "source_roots": [
+    "net/common/src/main/java",
+    "net/common/src/test/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:ssl",
+    ":storage:preferences"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "net/common/src/main/java"
+     ],
+     "test": [
+      "net/common/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:discovery",
+   "kind": "gradle-project",
+   "root": "net/discovery",
+   "manifest": "net/discovery/build.gradle",
+   "source_roots": [
+    "net/discovery/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common",
+    ":storage:preferences",
+    ":ui:i18n"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":net:download:service-interface",
+   "kind": "gradle-project",
+   "root": "net/download/service-interface",
+   "manifest": "net/download/service-interface/build.gradle",
+   "source_roots": [
+    "net/download/service-interface/src/main/java",
+    "net/download/service-interface/src/test/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common",
+    ":storage:preferences"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "net/download/service-interface/src/main/java"
+     ],
+     "test": [
+      "net/download/service-interface/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:download:service",
+   "kind": "gradle-project",
+   "root": "net/download/service",
+   "manifest": "net/download/service/build.gradle",
+   "source_roots": [
+    "net/download/service/src/main/java",
+    "net/download/service/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:common",
+    ":net:download:service-interface",
+    ":net:sync:service-interface",
+    ":parser:feed",
+    ":parser:media",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:app-start-intent",
+    ":ui:chapters",
+    ":ui:notifications",
+    ":ui:transcript"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "net/download/service/src/main/java"
+     ],
+     "test": [
+      "net/download/service/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:ssl",
+   "kind": "gradle-project",
+   "root": "net/ssl",
+   "manifest": "net/ssl/build.gradle",
+   "source_roots": [
+    "net/ssl/src/free/java",
+    "net/ssl/src/main/java",
+    "net/ssl/src/play/java"
+   ],
+   "depends_on": [],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "free": [
+      "net/ssl/src/free/java"
+     ],
+     "main": [
+      "net/ssl/src/main/java"
+     ],
+     "play": [
+      "net/ssl/src/play/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:sync:gpoddernet",
+   "kind": "gradle-project",
+   "root": "net/sync/gpoddernet",
+   "manifest": "net/sync/gpoddernet/build.gradle",
+   "source_roots": [
+    "net/sync/gpoddernet/src/main/java",
+    "net/sync/gpoddernet/src/test/java"
+   ],
+   "depends_on": [
+    ":net:sync:service-interface"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "net/sync/gpoddernet/src/main/java"
+     ],
+     "test": [
+      "net/sync/gpoddernet/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:sync:service-interface",
+   "kind": "gradle-project",
+   "root": "net/sync/service-interface",
+   "manifest": "net/sync/service-interface/build.gradle",
+   "source_roots": [
+    "net/sync/service-interface/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":storage:preferences"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":net:sync:service",
+   "kind": "gradle-project",
+   "root": "net/sync/service",
+   "manifest": "net/sync/service/build.gradle",
+   "source_roots": [
+    "net/sync/service/src/main/java",
+    "net/sync/service/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:common",
+    ":net:download:service-interface",
+    ":net:sync:gpoddernet",
+    ":net:sync:service-interface",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:i18n",
+    ":ui:notifications"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "net/sync/service/src/main/java"
+     ],
+     "test": [
+      "net/sync/service/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":net:sync:wear-interface",
+   "kind": "gradle-project",
+   "root": "net/sync/wear-interface",
+   "manifest": "net/sync/wear-interface/build.gradle",
+   "source_roots": [
+    "net/sync/wear-interface/src/main/java",
+    "net/sync/wear-interface/src/test/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "net/sync/wear-interface/src/main/java"
+     ],
+     "test": [
+      "net/sync/wear-interface/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":parser:feed",
+   "kind": "gradle-project",
+   "root": "parser/feed",
+   "manifest": "parser/feed/build.gradle",
+   "source_roots": [
+    "parser/feed/src/main/java",
+    "parser/feed/src/test/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "parser/feed/src/main/java"
+     ],
+     "test": [
+      "parser/feed/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":parser:media",
+   "kind": "gradle-project",
+   "root": "parser/media",
+   "manifest": "parser/media/build.gradle",
+   "source_roots": [
+    "parser/media/src/main/java",
+    "parser/media/src/test/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "parser/media/src/main/java"
+     ],
+     "test": [
+      "parser/media/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":parser:transcript",
+   "kind": "gradle-project",
+   "root": "parser/transcript",
+   "manifest": "parser/transcript/build.gradle",
+   "source_roots": [
+    "parser/transcript/src/main/java",
+    "parser/transcript/src/test/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "parser/transcript/src/main/java"
+     ],
+     "test": [
+      "parser/transcript/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":playback:base",
+   "kind": "gradle-project",
+   "root": "playback/base",
+   "manifest": "playback/base/build.gradle",
+   "source_roots": [
+    "playback/base/src/main/java",
+    "playback/base/src/test/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common",
+    ":storage:preferences",
+    ":system",
+    ":ui:episodes"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "playback/base/src/main/java"
+     ],
+     "test": [
+      "playback/base/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":playback:cast",
+   "kind": "gradle-project",
+   "root": "playback/cast",
+   "manifest": "playback/cast/build.gradle",
+   "source_roots": [
+    "playback/cast/src/free/java",
+    "playback/cast/src/play/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":playback:base",
+    ":ui:episodes"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "free": [
+      "playback/cast/src/free/java"
+     ],
+     "play": [
+      "playback/cast/src/play/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":playback:service",
+   "kind": "gradle-project",
+   "root": "playback/service",
+   "manifest": "playback/service/build.gradle",
+   "source_roots": [
+    "playback/service/src/main/java",
+    "playback/service/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:common",
+    ":net:sync:service-interface",
+    ":playback:base",
+    ":playback:cast",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:app-start-intent",
+    ":ui:chapters",
+    ":ui:common",
+    ":ui:episodes",
+    ":ui:i18n",
+    ":ui:notifications",
+    ":ui:widget"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "playback/service/src/main/java"
+     ],
+     "test": [
+      "playback/service/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":storage:database",
+   "kind": "gradle-project",
+   "root": "storage/database",
+   "manifest": "storage/database/build.gradle",
+   "source_roots": [
+    "storage/database/src/main/java",
+    "storage/database/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:download:service-interface",
+    ":net:sync:service-interface",
+    ":parser:feed",
+    ":storage:preferences",
+    ":system",
+    ":ui:app-start-intent"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "storage/database/src/main/java"
+     ],
+     "test": [
+      "storage/database/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":storage:database-maintenance-service",
+   "kind": "gradle-project",
+   "root": "storage/database-maintenance-service",
+   "manifest": "storage/database-maintenance-service/build.gradle",
+   "source_roots": [
+    "storage/database-maintenance-service/src/main/java"
+   ],
+   "depends_on": [
+    ":storage:database",
+    ":ui:notifications"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":storage:importexport",
+   "kind": "gradle-project",
+   "root": "storage/importexport",
+   "manifest": "storage/importexport/build.gradle",
+   "source_roots": [
+    "storage/importexport/src/main/java",
+    "storage/importexport/src/test/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:download:service-interface",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:i18n",
+    ":ui:notifications"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "storage/importexport/src/main/java"
+     ],
+     "test": [
+      "storage/importexport/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":storage:preferences",
+   "kind": "gradle-project",
+   "root": "storage/preferences",
+   "manifest": "storage/preferences/build.gradle",
+   "source_roots": [
+    "storage/preferences/src/main/java"
+   ],
+   "depends_on": [
+    ":model"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":ui:app-start-intent",
+   "kind": "gradle-project",
+   "root": "ui/app-start-intent",
+   "manifest": "ui/app-start-intent/build.gradle",
+   "source_roots": [
+    "ui/app-start-intent/src/main/java"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": ":ui:chapters",
+   "kind": "gradle-project",
+   "root": "ui/chapters",
+   "manifest": "ui/chapters/build.gradle",
+   "source_roots": [
+    "ui/chapters/src/main/java",
+    "ui/chapters/src/test/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common",
+    ":parser:feed",
+    ":parser:media",
+    ":parser:transcript",
+    ":storage:database"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ],
+    "source_sets": {
+     "main": [
+      "ui/chapters/src/main/java"
+     ],
+     "test": [
+      "ui/chapters/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":ui:common",
+   "kind": "gradle-project",
+   "root": "ui/common",
+   "manifest": "ui/common/build.gradle",
+   "source_roots": [
+    "ui/common/src/main/java",
+    "ui/common/src/test/java"
+   ],
+   "depends_on": [
+    ":storage:preferences",
+    ":ui:i18n"
+   ],
+   "config": {
+    "source_sets": {
+     "main": [
+      "ui/common/src/main/java"
+     ],
+     "test": [
+      "ui/common/src/test/java"
+     ]
+    }
+   }
+  },
+  {
+   "name": ":ui:discovery",
+   "kind": "gradle-project",
+   "root": "ui/discovery",
+   "manifest": "ui/discovery/build.gradle",
+   "source_roots": [
+    "ui/discovery/src/main/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:discovery",
+    ":storage:database",
+    ":ui:app-start-intent",
+    ":ui:common"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:echo",
+   "kind": "gradle-project",
+   "root": "ui/echo",
+   "manifest": "ui/echo/build.gradle",
+   "source_roots": [
+    "ui/echo/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:common",
+    ":ui:episodes"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:episodes",
+   "kind": "gradle-project",
+   "root": "ui/episodes",
+   "manifest": "ui/episodes/build.gradle",
+   "source_roots": [
+    "ui/episodes/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":storage:preferences",
+    ":ui:common"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":ui:glide",
+   "kind": "gradle-project",
+   "root": "ui/glide",
+   "manifest": "ui/glide/build.gradle",
+   "source_roots": [
+    "ui/glide/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:i18n",
+   "kind": "gradle-project",
+   "root": "ui/i18n",
+   "manifest": "ui/i18n/build.gradle",
+   "source_roots": [],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": ":ui:notifications",
+   "kind": "gradle-project",
+   "root": "ui/notifications",
+   "manifest": "ui/notifications/build.gradle",
+   "source_roots": [
+    "ui/notifications/src/main/java"
+   ],
+   "depends_on": [
+    ":storage:preferences",
+    ":ui:i18n"
+   ],
+   "config": {}
+  },
+  {
+   "name": ":ui:preferences",
+   "kind": "gradle-project",
+   "root": "ui/preferences",
+   "manifest": "ui/preferences/build.gradle",
+   "source_roots": [
+    "ui/preferences/src/main/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":net:common",
+    ":net:sync:gpoddernet",
+    ":net:sync:service",
+    ":net:sync:service-interface",
+    ":storage:importexport",
+    ":storage:preferences",
+    ":system",
+    ":ui:common",
+    ":ui:i18n"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:statistics",
+   "kind": "gradle-project",
+   "root": "ui/statistics",
+   "manifest": "ui/statistics/build.gradle",
+   "source_roots": [
+    "ui/statistics/src/main/java"
+   ],
+   "depends_on": [
+    ":event",
+    ":model",
+    ":storage:database",
+    ":ui:app-start-intent",
+    ":ui:common",
+    ":ui:echo"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:widget",
+   "kind": "gradle-project",
+   "root": "ui/widget",
+   "manifest": "ui/widget/build.gradle",
+   "source_roots": [
+    "ui/widget/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":playback:base",
+    ":storage:database",
+    ":storage:preferences",
+    ":ui:app-start-intent",
+    ":ui:common",
+    ":ui:episodes",
+    ":ui:glide",
+    ":ui:i18n"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  },
+  {
+   "name": ":ui:transcript",
+   "kind": "gradle-project",
+   "root": "ui/transcript",
+   "manifest": "ui/transcript/build.gradle",
+   "source_roots": [
+    "ui/transcript/src/main/java"
+   ],
+   "depends_on": [
+    ":model",
+    ":net:common",
+    ":parser:media",
+    ":parser:transcript"
+   ],
+   "config": {
+    "build_tags": [
+     "free",
+     "play"
+    ]
+   }
+  }
+ ],
+ "workspace": {
+  "tool": "gradle",
+  "root": ".",
+  "members": [
+   "app",
+   "app-wearos",
+   "event",
+   "model",
+   "system",
+   "net/common",
+   "net/discovery",
+   "net/download/service-interface",
+   "net/download/service",
+   "net/ssl",
+   "net/sync/gpoddernet",
+   "net/sync/service-interface",
+   "net/sync/service",
+   "net/sync/wear-interface",
+   "parser/feed",
+   "parser/media",
+   "parser/transcript",
+   "playback/base",
+   "playback/cast",
+   "playback/service",
+   "storage/database",
+   "storage/database-maintenance-service",
+   "storage/importexport",
+   "storage/preferences",
+   "ui/app-start-intent",
+   "ui/chapters",
+   "ui/common",
+   "ui/discovery",
+   "ui/echo",
+   "ui/episodes",
+   "ui/glide",
+   "ui/i18n",
+   "ui/notifications",
+   "ui/preferences",
+   "ui/statistics",
+   "ui/widget",
+   "ui/transcript"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "gradle",
+   "version": "9.3.1",
+   "declared_in": "gradle/wrapper/gradle-wrapper.properties#distributionUrl"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": "common.gradle#android.compileOptions.sourceCompatibility"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": ".github/workflows/checks.yml#jobs.static-analysis.steps.Set up JDK 21"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": ".github/workflows/checks.yml#jobs.unit-test.steps.Set up JDK 21"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": ".github/workflows/checks.yml#jobs.emulator-test.steps.Set up JDK 21"
+  },
+  {
+   "tool": "java",
+   "version": "21",
+   "declared_in": ".github/workflows/copilot-setup-steps.yml#jobs.copilot-setup-steps.steps.Set up JDK 21"
+  },
+  {
+   "tool": "python",
+   "version": "3.x",
+   "declared_in": ".github/workflows/create-changelog.yml#jobs.build.steps.Set up Python"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": ":",
+   "name": "com.android.application",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-application"
+  },
+  {
+   "unit": ":",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":",
+   "name": "org.jetbrains.kotlin.android",
+   "declared": "2.3.20",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.kotlin-android"
+  },
+  {
+   "unit": ":",
+   "name": "org.jetbrains.kotlin.plugin.compose",
+   "declared": "2.3.20",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.kotlin-compose"
+  },
+  {
+   "unit": ":",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":",
+   "name": "org.jlleitschuh.gradle.ktlint",
+   "declared": "12.3.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.ktlint"
+  },
+  {
+   "unit": ":",
+   "name": "https://github.com/AntennaPod/StoreMetadata.git",
+   "declared": "main",
+   "resolved": "0bd1e6079978c968e1542e1632f69d8e095c5b3b",
+   "scope": "optional",
+   "declared_in": ".gitmodules#submodule.store-metadata"
+  },
+  {
+   "unit": ":app",
+   "name": "com.android.application",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-application"
+  },
+  {
+   "unit": ":app",
+   "name": "com.github.triplet.play",
+   "declared": "4.0.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.triplet-play"
+  },
+  {
+   "unit": ":app",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":app",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.coordinatorlayout:coordinatorlayout",
+   "declared": "1.3.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-coordinatorlayout"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.fragment:fragment",
+   "declared": "1.9.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-fragment"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.gridlayout:gridlayout",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-gridlayout"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.media:media",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.palette:palette",
+   "declared": "1.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-palette"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.preference:preference",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-preference"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.recyclerview:recyclerview",
+   "declared": "1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-recyclerview"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.swiperefreshlayout:swiperefreshlayout",
+   "declared": "1.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-swiperefreshlayout"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.documentfile:documentfile",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-documentfile"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.transition:transition",
+   "declared": "1.7.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-transition"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.viewpager2:viewpager2",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-viewpager2"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":app",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.drawerlayout:drawerlayout",
+   "declared": "1.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-drawerlayout"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.media3:media3-common",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-common"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.media3:media3-session",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-session"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.media3:media3-ui",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-ui"
+  },
+  {
+   "unit": ":app",
+   "name": "com.google.android.gms:play-services-wearable",
+   "declared": "19.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-play-services-wearable"
+  },
+  {
+   "unit": ":app",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":app",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":app",
+   "name": "org.jsoup:jsoup",
+   "declared": "1.15.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.jsoup"
+  },
+  {
+   "unit": ":app",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":app",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":app",
+   "name": "com.squareup.okhttp3:okhttp-urlconnection",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp-urlconnection"
+  },
+  {
+   "unit": ":app",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":app",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":app",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":app",
+   "name": "com.bytehamster:lib.preferencesearch",
+   "declared": "2.7.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.preferencesearch"
+  },
+  {
+   "unit": ":app",
+   "name": "com.github.skydoves:balloon",
+   "declared": "1.5.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.balloon"
+  },
+  {
+   "unit": ":app",
+   "name": "it.xabaras.android:recyclerview-swipedecorator",
+   "declared": "1.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.recyclerview-swipedecorator"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":app",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":app",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":app",
+   "name": "org.awaitility:awaitility",
+   "declared": "3.1.6",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.awaitility"
+  },
+  {
+   "unit": ":app",
+   "name": "com.nanohttpd:nanohttpd",
+   "declared": "2.1.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.nanohttpd"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.espresso:espresso-core",
+   "declared": "3.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-espresso-core"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.espresso:espresso-contrib",
+   "declared": "3.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-espresso-contrib"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.espresso:espresso-intents",
+   "declared": "3.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-espresso-intents"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test:runner",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-runner"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test:rules",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-rules"
+  },
+  {
+   "unit": ":app",
+   "name": "androidx.test.ext:junit",
+   "declared": "1.1.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-ext-junit"
+  },
+  {
+   "unit": ":app",
+   "name": "org.hamcrest:hamcrest",
+   "declared": "2.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.hamcrest"
+  },
+  {
+   "unit": ":app",
+   "name": "org.hamcrest:hamcrest-library",
+   "declared": "2.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.hamcrest-library"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "com.android.application",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-application"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "org.jetbrains.kotlin.plugin.compose",
+   "declared": "2.3.20",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.kotlin-compose"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "org.jlleitschuh.gradle.ktlint",
+   "declared": "12.3.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.ktlint"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.wear:wear",
+   "declared": "1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-wear"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "com.google.android.gms:play-services-wearable",
+   "declared": "19.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-play-services-wearable"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.wear.compose:compose-foundation",
+   "declared": "1.6.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-wear-compose-foundation"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.wear.compose:compose-material3",
+   "declared": "1.6.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-wear-compose-material3"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.compose.ui:ui",
+   "declared": "1.7.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-compose-ui"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.compose.runtime:runtime",
+   "declared": "1.7.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-compose-runtime"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.lifecycle:lifecycle-runtime-compose",
+   "declared": "2.8.7",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-lifecycle-runtime-compose"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.lifecycle:lifecycle-viewmodel-ktx",
+   "declared": "2.8.7",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-lifecycle-viewmodel-ktx"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.core:core-ktx",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core-ktx"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlinx-coroutines-play-services"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.activity:activity-compose",
+   "declared": "1.9.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-activity-compose"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":app-wearos",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":event",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":event",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":event",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":event",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":event",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":model",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":model",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":model",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":model",
+   "name": "org.mockito:mockito-core",
+   "declared": "5.24.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.mockito-core"
+  },
+  {
+   "unit": ":model",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":model",
+   "name": "androidx.media:media",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media"
+  },
+  {
+   "unit": ":model",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":model",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":model",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":system",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":system",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":system",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":system",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":net:common",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:common",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:common",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:common",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:common",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:common",
+   "name": "com.squareup.okhttp3:okhttp-urlconnection",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp-urlconnection"
+  },
+  {
+   "unit": ":net:common",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:common",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":net:discovery",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:download:service-interface",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.mockito:mockito-core",
+   "declared": "5.24.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.mockito-core"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "androidx.documentfile:documentfile",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-documentfile"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.squareup.okhttp3:okhttp-urlconnection",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp-urlconnection"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "org.awaitility:awaitility",
+   "declared": "3.1.6",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.awaitility"
+  },
+  {
+   "unit": ":net:download:service",
+   "name": "androidx.preference:preference",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-preference"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "com.google.android.gms:play-services-base",
+   "declared": "17.5.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-play-services-base"
+  },
+  {
+   "unit": ":net:ssl",
+   "name": "org.conscrypt:conscrypt-android",
+   "declared": "2.9.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.conscrypt-android"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":net:sync:gpoddernet",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":net:sync:service-interface",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":net:sync:service",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "com.google.android.gms:play-services-wearable",
+   "declared": "19.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-play-services-wearable"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":net:sync:wear-interface",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "org.jsoup:jsoup",
+   "declared": "1.15.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.jsoup"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":parser:feed",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":parser:media",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "org.jsoup:jsoup",
+   "declared": "1.15.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.jsoup"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":parser:transcript",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "androidx.media3:media3-exoplayer",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-exoplayer"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "androidx.media3:media3-session",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-session"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":playback:base",
+   "name": "androidx.preference:preference",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-preference"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "androidx.mediarouter:mediarouter",
+   "declared": "1.8.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-mediarouter"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "com.google.android.gms:play-services-cast-framework",
+   "declared": "21.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-play-services-cast-framework"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "androidx.media3:media3-exoplayer",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-exoplayer"
+  },
+  {
+   "unit": ":playback:cast",
+   "name": "androidx.media3:media3-cast",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-cast"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "org.mockito:mockito-core",
+   "declared": "5.24.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.mockito-core"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.car.app:app",
+   "declared": "1.7.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-car-app"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.media:media",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.media3:media3-exoplayer",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-exoplayer"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.media3:media3-session",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-session"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.media3:media3-ui",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-ui"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":playback:service",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "androidx.documentfile:documentfile",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-documentfile"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":storage:database",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":storage:database-maintenance-service",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "androidx.documentfile:documentfile",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-documentfile"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":storage:importexport",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "androidx.fragment:fragment",
+   "declared": "1.9.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-fragment"
+  },
+  {
+   "unit": ":storage:preferences",
+   "name": "androidx.preference:preference",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-preference"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "androidx.media3:media3-common",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-common"
+  },
+  {
+   "unit": ":ui:app-start-intent",
+   "name": "androidx.media3:media3-session",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-session"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "androidx.test:core",
+   "declared": "1.5.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-test-core"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":ui:chapters",
+   "name": "org.robolectric:robolectric",
+   "declared": "4.18.1",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.robolectric"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "androidx.viewpager2:viewpager2",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-viewpager2"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "androidx.core:core-splashscreen",
+   "declared": "1.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core-splashscreen"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":ui:common",
+   "name": "junit:junit",
+   "declared": "4.13.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "gradle/libs.versions.toml#libraries.junit"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:discovery",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":ui:echo",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":ui:episodes",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "androidx.palette:palette",
+   "declared": "1.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-palette"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.github.bumptech.glide:okhttp3-integration",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide-okhttp3-integration"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.github.bumptech.glide:compiler",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide-compiler"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":ui:glide",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":ui:i18n",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:i18n",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:i18n",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:i18n",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:notifications",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:notifications",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:notifications",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:notifications",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:notifications",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.fragment:fragment",
+   "declared": "1.9.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-fragment"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.preference:preference",
+   "declared": "1.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-preference"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.recyclerview:recyclerview",
+   "declared": "1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-recyclerview"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.squareup.okhttp3:okhttp-urlconnection",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp-urlconnection"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":ui:preferences",
+   "name": "com.bytehamster:lib.preferencesearch",
+   "declared": "2.7.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.preferencesearch"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.core:core",
+   "declared": "1.18.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-core"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.fragment:fragment",
+   "declared": "1.9.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-fragment"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.recyclerview:recyclerview",
+   "declared": "1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-recyclerview"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "androidx.viewpager2:viewpager2",
+   "declared": "1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-viewpager2"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "com.google.android.material:material",
+   "declared": "1.14.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.google-material"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "org.greenrobot:eventbus",
+   "declared": "3.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.eventbus"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "io.reactivex.rxjava3:rxandroid",
+   "declared": "3.0.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxandroid"
+  },
+  {
+   "unit": ":ui:statistics",
+   "name": "io.reactivex.rxjava3:rxjava",
+   "declared": "3.1.12",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.rxjava"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "androidx.annotation:annotation",
+   "declared": "1.11.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-annotation"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "androidx.media3:media3-common",
+   "declared": "1.11.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-media3-common"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "androidx.appcompat:appcompat",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-appcompat"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "androidx.work:work-runtime",
+   "declared": "2.11.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.androidx-work-runtime"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "com.github.bumptech.glide:glide",
+   "declared": "4.16.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.glide"
+  },
+  {
+   "unit": ":ui:widget",
+   "name": "com.google.guava:guava",
+   "declared": "31.0.1-android",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.guava"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "com.android.library",
+   "declared": "9.0.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.android-library"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "com.github.spotbugs",
+   "declared": "6.5.11",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "gradle/libs.versions.toml#plugins.spotbugs"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "org.jetbrains.kotlin:kotlin-bom",
+   "declared": "1.9.24",
+   "resolved": null,
+   "scope": "bom",
+   "declared_in": "gradle/libs.versions.toml#libraries.kotlin-bom"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "commons-io:commons-io",
+   "declared": "2.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-io"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "org.apache.commons:commons-lang3",
+   "declared": "3.22.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.commons-lang3"
+  },
+  {
+   "unit": ":ui:transcript",
+   "name": "com.squareup.okhttp3:okhttp",
+   "declared": "4.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "gradle/libs.versions.toml#libraries.okhttp"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Android",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L2"
+  },
+  {
+   "name": "Android",
+   "unit": ":app-wearos",
+   "evidence": "app-wearos/build.gradle#L2"
+  },
+  {
+   "name": "Wear OS",
+   "unit": ":app-wearos",
+   "evidence": "app-wearos/build.gradle#L66"
+  },
+  {
+   "name": "Jetpack Compose",
+   "unit": ":app-wearos",
+   "evidence": "app-wearos/build.gradle#L45"
+  },
+  {
+   "name": "AndroidX Media3",
+   "unit": ":playback:service",
+   "evidence": "playback/service/build.gradle#L40"
+  },
+  {
+   "name": "AndroidX Media3",
+   "unit": ":playback:base",
+   "evidence": "playback/base/build.gradle#L17"
+  },
+  {
+   "name": "AndroidX Media3",
+   "unit": ":playback:cast",
+   "evidence": "playback/cast/build.gradle#L23"
+  },
+  {
+   "name": "AndroidX Media3",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L111"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":net:download:service",
+   "evidence": "net/download/service/build.gradle#L30"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":net:sync:service",
+   "evidence": "net/sync/service/build.gradle#L25"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":storage:database-maintenance-service",
+   "evidence": "storage/database-maintenance-service/build.gradle#L17"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":storage:importexport",
+   "evidence": "storage/importexport/build.gradle#L23"
+  },
+  {
+   "name": "WorkManager",
+   "unit": ":ui:widget",
+   "evidence": "ui/widget/build.gradle#L34"
+  },
+  {
+   "name": "RxJava",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L123"
+  },
+  {
+   "name": "OkHttp",
+   "unit": ":net:common",
+   "evidence": "net/common/build.gradle#L21"
+  },
+  {
+   "name": "Glide",
+   "unit": ":ui:glide",
+   "evidence": "ui/glide/build.gradle#L17"
+  },
+  {
+   "name": "EventBus",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L122"
+  },
+  {
+   "name": "Robolectric",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L131"
+  },
+  {
+   "name": "Espresso",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L135"
+  },
+  {
+   "name": "JUnit",
+   "unit": ":app",
+   "evidence": "app/build.gradle#L130"
+  }
+ ],
+ "services": [
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java#L57"
+  },
+  {
+   "name": "Apple Podcasts",
+   "kind": "api",
+   "evidence": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java#L24"
+  },
+  {
+   "name": "PodcastIndex",
+   "kind": "api",
+   "evidence": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java#L29"
+  },
+  {
+   "name": "fyyd",
+   "kind": "api",
+   "evidence": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java#L22"
+  },
+  {
+   "name": "gPodder.net",
+   "kind": "sync",
+   "evidence": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java#L48"
+  },
+  {
+   "name": "Nextcloud",
+   "kind": "sync",
+   "evidence": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java#L52"
+  },
+  {
+   "name": "Google Cast",
+   "kind": "media-casting",
+   "evidence": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java#L15"
+  },
+  {
+   "name": "Android Backup Service",
+   "kind": "backup",
+   "evidence": "app/src/main/AndroidManifest.xml#L35"
+  },
+  {
+   "name": "Google Play",
+   "kind": "distribution",
+   "evidence": "app/build.gradle#L146"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "scripts/getChangelog.py#L16"
+  }
+ ],
+ "connections": [
+  {
+   "kind": "ipc-message",
+   "key": "wear:/now_playing",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/queue",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-message",
+   "key": "wear:/subscriptions",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":app-wearos"
+   ],
+   "evidence": [
+    "app/src/play/java/de/danoeh/antennapod/WearListenerService.java",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt",
+    "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java"
+   ]
+  },
+  {
+   "kind": "ipc-service",
+   "key": "androidx.media3.session.MediaLibraryService",
+   "provided_by": [
+    ":playback:service"
+   ],
+   "used_by": [
+    ":app"
+   ],
+   "evidence": [
+    "playback/service/src/main/AndroidManifest.xml",
+    "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "de.danoeh.antennapod.intents.MAIN_ACTIVITY",
+   "provided_by": [
+    ":app"
+   ],
+   "used_by": [
+    ":ui:app-start-intent"
+   ],
+   "evidence": [
+    "app/src/main/AndroidManifest.xml",
+    "ui/app-start-intent/src/main/java/de/danoeh/antennapod/ui/appstartintent/MainActivityStarter.java"
+   ]
+  }
+ ],
+ "needs": {
+  "container": true,
+  "reason": "Gradle builds Android and Wear OS APKs and 35 Android libraries using Android Gradle Plugin 9.0.1 and compileSdk 36 with ViewBinding and BuildConfig code generation, and ui/preferences/build.gradle executes git rev-parse during configuration; resolving and testing requires JDK 21 and the Android SDK inside a container."
+ },
+ "traps": [
+  "The root build.gradle is a virtual Gradle root project (:) that declares all plugins with apply false; shared Android, SpotBugs, Checkstyle, Kotlin BOM, and product-flavor settings are applied via common.gradle, playFlavor.gradle, and mockitoAgent.gradle.",
+  "22 of the 37 subprojects apply playFlavor.gradle to define free and play product flavors, with flavor-specific source trees such as app/src/play/java, net/ssl/src/free/java, net/ssl/src/play/java, playback/cast/src/free/java, and playback/cast/src/play/java.",
+  "common.gradle disables Kotlin by default (enableKotlin false); only :app-wearos sets enableKotlin true and uses Kotlin with Jetpack Compose, and its .kt files reside under app-wearos/src/main/java rather than src/main/kotlin.",
+  "store-metadata is an uninitialized Git submodule (commit 0bd1e6079978c968e1542e1632f69d8e095c5b3b) linked from app/src/main/play/*, app/src/free/play, and app/src/play/play via relative symbolic links.",
+  ":ui:i18n is an Android library module containing only XML localization resources (ui/i18n/src/main/res) and no Java or Kotlin source root.",
+  "No Gradle dependency lockfile is committed; library and plugin versions are resolved through the Gradle version catalog gradle/libs.versions.toml and the Kotlin BOM platform(libs.kotlin.bom) applied in common.gradle.",
+  "app/build.gradle applies the com.github.triplet.play publishing plugin only conditionally when the Gradle property antennaPodPlayPublisherCredentials is supplied.",
+  "net/discovery/build.gradle injects fallback PodcastIndex API credentials into BuildConfig when the podcastindexApiKey and podcastindexApiSecret Gradle properties are not set.",
+  "ui/preferences/build.gradle runs git rev-parse --short HEAD during Gradle configuration to populate BuildConfig.COMMIT_HASH.",
+  "net/sync/service/src/test contains JUnit 3 TestCase subclasses without @Test annotations, while other test suites use JUnit 4 and Robolectric."
+ ],
+ "cases": [
+  "virtual-root",
+  "symlinks",
+  "internal-link",
+  "build-variants",
+  "version-indirect",
+  "inherited-settings",
+  "scope-from-groups",
+  "build-only-dependency",
+  "needs-build",
+  "build-generates-code",
+  "documentation-tree",
+  "binary-file",
+  "submodule-absent",
+  "undeclared-connections",
+  "dot-folder-facts"
+ ]
+}

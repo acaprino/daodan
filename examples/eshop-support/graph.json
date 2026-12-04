@@ -1,0 +1,1650 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "eshop-support",
+  "modules": [
+    {
+      "name": "AppHost",
+      "root": "src/AppHost",
+      "tool": "dotnet",
+      "manifest": "src/AppHost/AppHost.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/AppHost/AppHost.csproj:5"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspire",
+        "docker",
+        "postgresql",
+        "qdrant",
+        "redis",
+        "azure-blob-storage",
+        "azurite",
+        "ollama",
+        "uvicorn"
+      ],
+      "start": {
+        "command": "dotnet run --project src/AppHost",
+        "declared_in": "README.md:80",
+        "port": 17191
+      }
+    },
+    {
+      "name": "Backend",
+      "root": "src/Backend",
+      "tool": "dotnet",
+      "manifest": "src/Backend/Backend.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/Backend/Backend.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspnetcore",
+        "efcore",
+        "npgsql",
+        "postgresql",
+        "qdrant",
+        "redis",
+        "azure-blob-storage",
+        "semantic-kernel",
+        "smart-components",
+        "jwt-bearer",
+        "microsoft-extensions-ai",
+        "polly"
+      ],
+      "start": {
+        "command": "dotnet run",
+        "declared_in": "src/Backend/Properties/launchSettings.json:25",
+        "port": 7223
+      }
+    },
+    {
+      "name": "CustomerWebUI",
+      "root": "src/CustomerWebUI",
+      "tool": "dotnet",
+      "manifest": "src/CustomerWebUI/CustomerWebUI.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "razor",
+        "css",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspnetcore",
+        "blazor",
+        "smart-components",
+        "openid-connect"
+      ],
+      "start": {
+        "command": "dotnet run",
+        "declared_in": "src/CustomerWebUI/Properties/launchSettings.json:8",
+        "port": 7220
+      }
+    },
+    {
+      "name": "StaffWebUI",
+      "root": "src/StaffWebUI",
+      "tool": "dotnet",
+      "manifest": "src/StaffWebUI/StaffWebUI.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "razor",
+        "javascript",
+        "html",
+        "css",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/StaffWebUI/StaffWebUI.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspnetcore",
+        "blazor",
+        "fluentui-blazor",
+        "quickgrid",
+        "stateful-reconnection",
+        "redis",
+        "openid-connect",
+        "pdfjs"
+      ],
+      "start": {
+        "command": "dotnet run",
+        "declared_in": "src/StaffWebUI/Properties/launchSettings.json:8",
+        "port": 7273
+      }
+    },
+    {
+      "name": "IdentityServer",
+      "root": "src/IdentityServer",
+      "tool": "dotnet",
+      "manifest": "src/IdentityServer/IdentityServer.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "razor",
+        "javascript",
+        "css",
+        "scss",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/IdentityServer/IdentityServer.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspnetcore",
+        "razor-pages",
+        "duende-identityserver",
+        "openid-connect",
+        "oauth2",
+        "serilog"
+      ],
+      "start": {
+        "command": "dotnet run",
+        "declared_in": "src/IdentityServer/Properties/launchSettings.json:9",
+        "port": 7275
+      }
+    },
+    {
+      "name": "ServiceDefaults",
+      "root": "src/ServiceDefaults",
+      "tool": "dotnet",
+      "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/ServiceDefaults/ServiceDefaults.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "aspire",
+        "opentelemetry",
+        "microsoft-extensions-ai",
+        "ollama",
+        "openai",
+        "azure-openai",
+        "identitymodel",
+        "service-discovery",
+        "http-resilience"
+      ]
+    },
+    {
+      "name": "DataIngestor",
+      "root": "src/DataIngestor",
+      "tool": "dotnet",
+      "manifest": "src/DataIngestor/DataIngestor.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/DataIngestor/DataIngestor.csproj:5"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "pdfpig",
+        "semantic-kernel",
+        "smart-components",
+        "aspire"
+      ]
+    },
+    {
+      "name": "Evaluator",
+      "root": "src/Evaluator",
+      "tool": "dotnet",
+      "manifest": "src/Evaluator/Evaluator.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "src/Evaluator/Evaluator.csproj:5"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "azure-openai",
+        "microsoft-extensions-ai"
+      ]
+    },
+    {
+      "name": "PythonInference",
+      "root": "src/PythonInference",
+      "tool": "pip",
+      "manifest": "src/PythonInference/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.12.5",
+          "declared_in": "README.md:33"
+        }
+      ],
+      "technologies": [
+        "python",
+        "fastapi",
+        "uvicorn",
+        "pydantic",
+        "pytorch",
+        "transformers",
+        "sentence-transformers",
+        "huggingface"
+      ],
+      "start": {
+        "command": "python -m uvicorn main:app",
+        "declared_in": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
+        "port": 62394
+      }
+    },
+    {
+      "name": "DataGenerator",
+      "root": "seeddata/DataGenerator",
+      "tool": "dotnet",
+      "manifest": "seeddata/DataGenerator/DataGenerator.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "seeddata/DataGenerator/DataGenerator.csproj:5"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "azure-openai",
+        "microsoft-extensions-ai",
+        "markdown2pdf",
+        "smart-components"
+      ]
+    },
+    {
+      "name": "E2ETest",
+      "root": "test/E2ETest",
+      "tool": "dotnet",
+      "manifest": "test/E2ETest/E2ETest.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "test/E2ETest/E2ETest.csproj:5"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "xunit",
+        "playwright",
+        "aspire-testing"
+      ],
+      "test": {
+        "command": "dotnet test",
+        "declared_in": "test/E2ETest/E2ETest.csproj:10",
+        "runner": "xunit",
+        "source": "convention"
+      }
+    },
+    {
+      "name": "EvaluationTests",
+      "root": "test/EvaluationTests",
+      "tool": "dotnet",
+      "manifest": "test/EvaluationTests/EvaluationTests.csproj",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "net8.0",
+          "declared_in": "test/EvaluationTests/EvaluationTests.csproj:4"
+        }
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "xunit",
+        "azure-openai",
+        "azure-identity",
+        "microsoft-extensions-ai-evaluation"
+      ],
+      "test": {
+        "command": "dotnet test",
+        "declared_in": "test/EvaluationTests/README.md:7",
+        "runner": "xunit",
+        "source": "project"
+      }
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "AppHost",
+      "to": "Backend",
+      "kind": "project-reference",
+      "declared_in": "src/AppHost/AppHost.csproj:21"
+    },
+    {
+      "from": "AppHost",
+      "to": "CustomerWebUI",
+      "kind": "project-reference",
+      "declared_in": "src/AppHost/AppHost.csproj:22"
+    },
+    {
+      "from": "AppHost",
+      "to": "IdentityServer",
+      "kind": "project-reference",
+      "declared_in": "src/AppHost/AppHost.csproj:23"
+    },
+    {
+      "from": "AppHost",
+      "to": "StaffWebUI",
+      "kind": "project-reference",
+      "declared_in": "src/AppHost/AppHost.csproj:24"
+    },
+    {
+      "from": "AppHost",
+      "to": "PythonInference",
+      "kind": "aspire-resource",
+      "declared_in": "src/AppHost/Program.cs:46"
+    },
+    {
+      "from": "Backend",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "src/Backend/Backend.csproj:21"
+    },
+    {
+      "from": "CustomerWebUI",
+      "to": "Backend",
+      "kind": "project-reference",
+      "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj:15"
+    },
+    {
+      "from": "CustomerWebUI",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj:16"
+    },
+    {
+      "from": "StaffWebUI",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "src/StaffWebUI/StaffWebUI.csproj:21"
+    },
+    {
+      "from": "IdentityServer",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "src/IdentityServer/IdentityServer.csproj:15"
+    },
+    {
+      "from": "DataIngestor",
+      "to": "Backend",
+      "kind": "project-reference",
+      "declared_in": "src/DataIngestor/DataIngestor.csproj:15"
+    },
+    {
+      "from": "DataIngestor",
+      "to": "Evaluator",
+      "kind": "project-reference",
+      "declared_in": "src/DataIngestor/DataIngestor.csproj:16"
+    },
+    {
+      "from": "Evaluator",
+      "to": "Backend",
+      "kind": "project-reference",
+      "declared_in": "src/Evaluator/Evaluator.csproj:12"
+    },
+    {
+      "from": "Evaluator",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "src/Evaluator/Evaluator.csproj:13"
+    },
+    {
+      "from": "E2ETest",
+      "to": "AppHost",
+      "kind": "project-reference",
+      "declared_in": "test/E2ETest/E2ETest.csproj:25"
+    },
+    {
+      "from": "E2ETest",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "test/E2ETest/E2ETest.csproj:26"
+    },
+    {
+      "from": "EvaluationTests",
+      "to": "Backend",
+      "kind": "project-reference",
+      "declared_in": "test/EvaluationTests/EvaluationTests.csproj:13"
+    },
+    {
+      "from": "EvaluationTests",
+      "to": "ServiceDefaults",
+      "kind": "project-reference",
+      "declared_in": "test/EvaluationTests/EvaluationTests.csproj:14"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "src/AppHost/Program.cs:13",
+        "src/Backend/Program.cs:16"
+      ],
+      "used_by": [
+        "src/Backend/Data/AppDbContext.cs::AppDbContext",
+        "src/Backend/Api/TicketApi.cs::TicketApi",
+        "src/Backend/Api/TicketMessagingApi.cs::TicketMessagingApi",
+        "src/Backend/Api/AssistantApi.cs::AssistantApi",
+        "src/Backend/Api/CatalogApi.cs::CatalogApi",
+        "src/Backend/Services/TicketSummarizer.cs::TicketSummarizer"
+      ]
+    },
+    {
+      "registry": "qdrant",
+      "type": "database",
+      "declared_in": [
+        "src/AppHost/Program.cs:18",
+        "src/Backend/Program.cs:18",
+        "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:16"
+      ],
+      "used_by": [
+        "src/Backend/Services/ProductSemanticSearch.cs::ProductSemanticSearch",
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ProductManualSemanticSearch"
+      ]
+    },
+    {
+      "registry": "redis",
+      "type": "coda",
+      "declared_in": [
+        "src/AppHost/Program.cs:49",
+        "src/Backend/Program.cs:32",
+        "src/StaffWebUI/Program.cs:51"
+      ],
+      "used_by": [
+        "src/Backend/Api/TicketApi.cs::UpdateTicketAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync",
+        "src/StaffWebUI/Components/Pages/RedisSubscribingComponent.cs::RedisSubscribingComponent"
+      ]
+    },
+    {
+      "registry": "azure.blobstorage",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/AppHost/Program.cs:32",
+        "src/Backend/Program.cs:29"
+      ],
+      "used_by": [
+        "src/Backend/Api/CatalogApi.cs::GetManualPdfAsync",
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ImportManualFilesSeedDataAsync"
+      ]
+    },
+    {
+      "registry": "ollama",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/AppHost/Program.cs:27",
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:27",
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:42"
+      ],
+      "used_by": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs::OllamaEnsureModelAvailableHook",
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs::AddOllamaChatClient",
+        "src/Backend/Api/AssistantApi.cs::GetStreamingChatResponseAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ]
+    },
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:88"
+      ],
+      "used_by": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs::AddOpenAIChatClient"
+      ]
+    },
+    {
+      "registry": "azure.openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:89",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29",
+        "src/Evaluator/Program.cs:205",
+        "test/EvaluationTests/EvaluationTests.cs:31"
+      ],
+      "used_by": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs::AddOpenAIChatClient",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs::AddOpenAIChatCompletion",
+        "src/Evaluator/Program.cs::GetChatCompletionService",
+        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests"
+      ]
+    },
+    {
+      "registry": "huggingface",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/PythonInference/routers/classifier.py:6",
+        "src/PythonInference/routers/embedder.py:6"
+      ],
+      "used_by": [
+        "src/PythonInference/routers/classifier.py::classify_text",
+        "src/PythonInference/routers/embedder.py::embed_sentences"
+      ]
+    },
+    {
+      "registry": "docker",
+      "type": "altro",
+      "declared_in": [
+        "src/AppHost/Program.cs:13",
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:27",
+        "README.md:32"
+      ],
+      "used_by": [
+        "src/AppHost/Program.cs",
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs::AddOllama"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "Backend",
+        "method": "POST",
+        "path": "/api/assistant/chat",
+        "handler": "src/Backend/Api/AssistantApi.cs::GetStreamingChatResponseAsync",
+        "at": "src/Backend/Api/AssistantApi.cs:17",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/manual",
+        "handler": "src/Backend/Api/CatalogApi.cs::GetManualPdfAsync",
+        "at": "src/Backend/Api/CatalogApi.cs:16",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/api/categories",
+        "handler": "src/Backend/Api/CatalogApi.cs::SearchCategoriesAsync",
+        "at": "src/Backend/Api/CatalogApi.cs:17",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/api/products",
+        "handler": "src/Backend/Api/CatalogApi.cs::SearchProductsAsync",
+        "at": "src/Backend/Api/CatalogApi.cs:18",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/api/customer/products",
+        "handler": "src/Backend/Api/CatalogApi.cs::SearchProductsAsync",
+        "at": "src/Backend/Api/CatalogApi.cs:22",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "Backend",
+        "method": "POST",
+        "path": "/tickets",
+        "handler": "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "at": "src/Backend/Api/TicketApi.cs:17",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/tickets/{ticketId:int}",
+        "handler": "src/Backend/Api/TicketApi.cs::GetTicketAsync",
+        "at": "src/Backend/Api/TicketApi.cs:18",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "PUT",
+        "path": "/api/ticket/{ticketId:int}",
+        "handler": "src/Backend/Api/TicketApi.cs::UpdateTicketAsync",
+        "at": "src/Backend/Api/TicketApi.cs:19",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/customer/tickets",
+        "handler": "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "at": "src/Backend/Api/TicketApi.cs:24",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "Backend",
+        "method": "GET",
+        "path": "/customer/tickets/{ticketId:int}",
+        "handler": "src/Backend/Api/TicketApi.cs::GetTicketAsync",
+        "at": "src/Backend/Api/TicketApi.cs:28",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "Backend",
+        "method": "POST",
+        "path": "/customer/tickets/create",
+        "handler": "src/Backend/Api/TicketApi.cs::CreateTicketAsync",
+        "at": "src/Backend/Api/TicketApi.cs:32",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "Backend",
+        "method": "PUT",
+        "path": "/api/customer/ticket/{ticketId:int}/close",
+        "handler": "src/Backend/Api/TicketApi.cs::CloseTicketAsync",
+        "at": "src/Backend/Api/TicketApi.cs:35",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "Backend",
+        "method": "POST",
+        "path": "/api/ticket/{ticketId}/message",
+        "handler": "src/Backend/Api/TicketMessagingApi.cs::PostMessageAsync",
+        "at": "src/Backend/Api/TicketMessagingApi.cs:12",
+        "auth": "StaffApi"
+      },
+      {
+        "module": "Backend",
+        "method": "POST",
+        "path": "/api/customer/ticket/{ticketId}/message",
+        "handler": "src/Backend/Api/TicketMessagingApi.cs::PostMessageAsync",
+        "at": "src/Backend/Api/TicketMessagingApi.cs:18",
+        "auth": "CustomerApi"
+      },
+      {
+        "module": "CustomerWebUI",
+        "method": "POST",
+        "path": "/api/product-search",
+        "literal": "api/product-search",
+        "handler": "src/CustomerWebUI/Program.cs",
+        "at": "src/CustomerWebUI/Program.cs:65"
+      },
+      {
+        "module": "CustomerWebUI",
+        "method": "POST",
+        "path": "/user/signout",
+        "handler": "src/CustomerWebUI/Program.cs",
+        "at": "src/CustomerWebUI/Program.cs:72"
+      },
+      {
+        "module": "StaffWebUI",
+        "method": "GET",
+        "path": "/manual",
+        "handler": "src/StaffWebUI/Program.cs",
+        "at": "src/StaffWebUI/Program.cs:74"
+      },
+      {
+        "module": "StaffWebUI",
+        "method": "GET",
+        "path": "/user/signout",
+        "handler": "src/StaffWebUI/Program.cs",
+        "at": "src/StaffWebUI/Program.cs:80"
+      },
+      {
+        "module": "PythonInference",
+        "method": "POST",
+        "path": "/classify",
+        "handler": "src/PythonInference/routers/classifier.py::classify_text",
+        "at": "src/PythonInference/routers/classifier.py:13"
+      },
+      {
+        "module": "PythonInference",
+        "method": "POST",
+        "path": "/embed",
+        "handler": "src/PythonInference/routers/embedder.py::embed_sentences",
+        "at": "src/PythonInference/routers/embedder.py:11"
+      },
+      {
+        "module": "ServiceDefaults",
+        "method": "GET",
+        "path": "/health",
+        "handler": "src/ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "src/ServiceDefaults/Extensions.cs:106"
+      },
+      {
+        "module": "ServiceDefaults",
+        "method": "GET",
+        "path": "/alive",
+        "handler": "src/ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "src/ServiceDefaults/Extensions.cs:109"
+      }
+    ],
+    "page": [
+      {
+        "module": "CustomerWebUI",
+        "template": "src/CustomerWebUI/Components/Pages/Home.razor",
+        "route": "/",
+        "at": "src/CustomerWebUI/Components/Pages/Home.razor:1"
+      },
+      {
+        "module": "CustomerWebUI",
+        "template": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor",
+        "route": "/support",
+        "at": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:1"
+      },
+      {
+        "module": "CustomerWebUI",
+        "template": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor",
+        "route": "/support/new",
+        "at": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:1"
+      },
+      {
+        "module": "CustomerWebUI",
+        "template": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor",
+        "route": "/support/tickets/{TicketId:int}",
+        "at": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:1"
+      },
+      {
+        "module": "CustomerWebUI",
+        "template": "src/CustomerWebUI/Components/Pages/Error.razor",
+        "route": "/Error",
+        "at": "src/CustomerWebUI/Components/Pages/Error.razor:1"
+      },
+      {
+        "module": "StaffWebUI",
+        "template": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor",
+        "route": "/",
+        "at": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:1"
+      },
+      {
+        "module": "StaffWebUI",
+        "template": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor",
+        "route": "/ticket/{ticketId:int}",
+        "at": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:1"
+      },
+      {
+        "module": "StaffWebUI",
+        "template": "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor",
+        "route": "/Account/AccessDenied",
+        "at": "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor:1"
+      },
+      {
+        "module": "StaffWebUI",
+        "template": "src/StaffWebUI/Components/Pages/Error.razor",
+        "route": "/Error",
+        "at": "src/StaffWebUI/Components/Pages/Error.razor:1"
+      },
+      {
+        "module": "StaffWebUI",
+        "static": "src/StaffWebUI/wwwroot/manual.html",
+        "route": "/manual.html",
+        "at": "src/StaffWebUI/wwwroot/manual.html:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Account/Login/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs::Index",
+        "route": "/Account/Login",
+        "at": "src/IdentityServer/Pages/Account/Login/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Account/Logout/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Account/Logout/Index.cshtml.cs::Index",
+        "route": "/Account/Logout",
+        "at": "src/IdentityServer/Pages/Account/Logout/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Account/Logout/LoggedOut.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Account/Logout/LoggedOut.cshtml.cs::LoggedOut",
+        "route": "/Account/Logout/LoggedOut",
+        "at": "src/IdentityServer/Pages/Account/Logout/LoggedOut.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Account/AccessDenied.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Account/AccessDenied.cshtml.cs::AccessDeniedModel",
+        "route": "/Account/AccessDenied",
+        "at": "src/IdentityServer/Pages/Account/AccessDenied.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Account/Create/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Account/Create/Index.cshtml.cs::Index",
+        "route": "/Account/Create",
+        "at": "src/IdentityServer/Pages/Account/Create/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Consent/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Consent/Index.cshtml.cs::Index",
+        "route": "/Consent",
+        "at": "src/IdentityServer/Pages/Consent/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Grants/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Grants/Index.cshtml.cs::Index",
+        "route": "/Grants",
+        "at": "src/IdentityServer/Pages/Grants/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Index.cshtml.cs::Index",
+        "route": "/",
+        "at": "src/IdentityServer/Pages/Index.cshtml:1"
+      }
+    ],
+    "main": [
+      {
+        "module": "AppHost",
+        "at": "src/AppHost/Program.cs:5"
+      },
+      {
+        "module": "Backend",
+        "at": "src/Backend/Program.cs:11"
+      },
+      {
+        "module": "CustomerWebUI",
+        "at": "src/CustomerWebUI/Program.cs:12"
+      },
+      {
+        "module": "StaffWebUI",
+        "at": "src/StaffWebUI/Program.cs:9"
+      },
+      {
+        "module": "IdentityServer",
+        "at": "src/IdentityServer/Program.cs:12"
+      },
+      {
+        "module": "PythonInference",
+        "at": "src/PythonInference/main.py:4"
+      },
+      {
+        "module": "DataIngestor",
+        "at": "src/DataIngestor/Program.cs:23"
+      },
+      {
+        "module": "Evaluator",
+        "at": "src/Evaluator/Program.cs:28"
+      },
+      {
+        "module": "DataGenerator",
+        "at": "seeddata/DataGenerator/Program.cs:6"
+      }
+    ],
+    "event": [
+      {
+        "module": "StaffWebUI",
+        "channel": "ticket:*",
+        "handler": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor::OnRedisNotificationAsync",
+        "at": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68"
+      },
+      {
+        "module": "StaffWebUI",
+        "channel": "ticket:{TicketId}",
+        "handler": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor::OnRedisNotificationAsync",
+        "at": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:64"
+      },
+      {
+        "module": "AppHost",
+        "event": "AfterEndpointsAllocatedAsync",
+        "handler": "src/AppHost/Ollama/OllamaResourceExtensions.cs::AfterEndpointsAllocatedAsync",
+        "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:78"
+      }
+    ],
+    "test": [
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketsListTest.cs::HasPageTitle",
+        "at": "test/E2ETest/TicketsListTest.cs:13"
+      },
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketsListTest.cs::ShowsOpenTicketsButNotClosedOnes",
+        "at": "test/E2ETest/TicketsListTest.cs:21"
+      },
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketsListTest.cs::CanSwitchToShowClosedTickets",
+        "at": "test/E2ETest/TicketsListTest.cs:31"
+      },
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketAssistantTest.cs::OffersOptionsToCheckManualAndWriteReply",
+        "at": "test/E2ETest/TicketAssistantTest.cs:19"
+      },
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketAssistantTest.cs::CanAnswerQuestionAboutTicket",
+        "at": "test/E2ETest/TicketAssistantTest.cs:30"
+      },
+      {
+        "module": "E2ETest",
+        "symbol": "test/E2ETest/TicketAssistantTest.cs::CanSearchManualToGetAnswer",
+        "at": "test/E2ETest/TicketAssistantTest.cs:41"
+      },
+      {
+        "module": "EvaluationTests",
+        "symbol": "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestionsInALoop",
+        "at": "test/EvaluationTests/EvaluationTests.cs:80"
+      },
+      {
+        "module": "EvaluationTests",
+        "symbol": "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestionsWithMemberData",
+        "at": "test/EvaluationTests/EvaluationTests.cs:100"
+      },
+      {
+        "module": "EvaluationTests",
+        "symbol": "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestion_HowToAccessEssentials",
+        "at": "test/EvaluationTests/EvaluationTests.cs:110"
+      },
+      {
+        "module": "EvaluationTests",
+        "symbol": "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestion_WhatAreTheOverheatingPrecautions",
+        "at": "test/EvaluationTests/EvaluationTests.cs:124"
+      },
+      {
+        "module": "EvaluationTests",
+        "symbol": "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestion_Summit3000TrekkingBackpackStrapAdjustment",
+        "at": "test/EvaluationTests/EvaluationTests.cs:139"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:9",
+      "module": "Backend",
+      "method": "POST",
+      "path": "/customer/tickets/create",
+      "handler": "src/Backend/Api/TicketApi.cs::CreateTicketAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:12",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/customer/tickets",
+      "handler": "src/Backend/Api/TicketApi.cs::ListTicketsAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:15",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/customer/tickets/{ticketId:int}",
+      "handler": "src/Backend/Api/TicketApi.cs::GetTicketAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:18",
+      "module": "Backend",
+      "method": "POST",
+      "path": "/api/customer/ticket/{ticketId}/message",
+      "handler": "src/Backend/Api/TicketMessagingApi.cs::PostMessageAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:21",
+      "module": "Backend",
+      "method": "PUT",
+      "path": "/api/customer/ticket/{ticketId:int}/close",
+      "handler": "src/Backend/Api/TicketApi.cs::CloseTicketAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:24",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/api/customer/products",
+      "handler": "src/Backend/Api/CatalogApi.cs::SearchProductsAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:12",
+      "module": "Backend",
+      "method": "POST",
+      "path": "/tickets",
+      "handler": "src/Backend/Api/TicketApi.cs::ListTicketsAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:17",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/tickets/{ticketId:int}",
+      "handler": "src/Backend/Api/TicketApi.cs::GetTicketAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:21",
+      "module": "Backend",
+      "method": "POST",
+      "path": "/api/assistant/chat",
+      "handler": "src/Backend/Api/AssistantApi.cs::GetStreamingChatResponseAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:38",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/manual",
+      "handler": "src/Backend/Api/CatalogApi.cs::GetManualPdfAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:45",
+      "module": "Backend",
+      "method": "POST",
+      "path": "/api/ticket/{ticketId}/message",
+      "handler": "src/Backend/Api/TicketMessagingApi.cs::PostMessageAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:50",
+      "module": "Backend",
+      "method": "PUT",
+      "path": "/api/ticket/{ticketId:int}",
+      "handler": "src/Backend/Api/TicketApi.cs::UpdateTicketAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:55",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/api/categories",
+      "handler": "src/Backend/Api/CatalogApi.cs::SearchCategoriesAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:60",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/api/categories",
+      "handler": "src/Backend/Api/CatalogApi.cs::SearchCategoriesAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:65",
+      "module": "Backend",
+      "method": "GET",
+      "path": "/api/products",
+      "handler": "src/Backend/Api/CatalogApi.cs::SearchProductsAsync"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/PythonInference/PythonInferenceClient.cs:9",
+      "module": "PythonInference",
+      "method": "POST",
+      "path": "/classify",
+      "handler": "src/PythonInference/routers/classifier.py::classify_text"
+    },
+    {
+      "caller": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:38",
+      "module": "CustomerWebUI",
+      "method": "POST",
+      "path": "/api/product-search",
+      "handler": "src/CustomerWebUI/Program.cs"
+    },
+    {
+      "caller": "src/CustomerWebUI/Components/Layout/UserMenu.razor:11",
+      "module": "CustomerWebUI",
+      "method": "POST",
+      "path": "/user/signout",
+      "handler": "src/CustomerWebUI/Program.cs"
+    },
+    {
+      "caller": "src/StaffWebUI/wwwroot/manual.html:12",
+      "module": "StaffWebUI",
+      "method": "GET",
+      "path": "/manual",
+      "handler": "src/StaffWebUI/Program.cs"
+    },
+    {
+      "caller": "src/StaffWebUI/Components/Layout/LoginDisplay.razor:12",
+      "module": "StaffWebUI",
+      "method": "GET",
+      "path": "/user/signout",
+      "handler": "src/StaffWebUI/Program.cs"
+    },
+    {
+      "caller": "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor:9",
+      "module": "StaffWebUI",
+      "method": "GET",
+      "path": "/user/signout",
+      "handler": "src/StaffWebUI/Program.cs"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/Backend/Program.cs:16",
+      "to": "postgresql",
+      "what": "EF Core Npgsql connection to backenddb"
+    },
+    {
+      "caller": "src/Backend/Services/ProductSemanticSearch.cs:15",
+      "to": "qdrant",
+      "what": "Semantic Kernel vector search over products collection"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:29",
+      "to": "qdrant",
+      "what": "Direct HTTP POST collections/manuals/points/search with productId payload filter"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:97",
+      "to": "qdrant",
+      "what": "Batch upsert of manual chunk vectors at startup"
+    },
+    {
+      "caller": "src/Backend/Api/CatalogApi.cs:78",
+      "to": "azure.blobstorage",
+      "what": "Stream manual PDF blob from manuals container"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:72",
+      "to": "azure.blobstorage",
+      "what": "Upload extracted PDF manuals from manuals.zip at startup"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:150",
+      "to": "redis",
+      "what": "Publish Updated notification to ticket:{ticketId}"
+    },
+    {
+      "caller": "src/Backend/Services/TicketSummarizer.cs:125",
+      "to": "redis",
+      "what": "Publish Updated notification after summary refresh"
+    },
+    {
+      "caller": "src/StaffWebUI/Components/Pages/RedisSubscribingComponent.cs:43",
+      "to": "redis",
+      "what": "Subscribe to ticket:* and ticket:{TicketId} pub/sub notifications"
+    },
+    {
+      "caller": "src/AppHost/Ollama/OllamaResourceExtensions.cs:98",
+      "to": "ollama",
+      "what": "GET /api/tags to inspect locally installed Ollama models"
+    },
+    {
+      "caller": "src/AppHost/Ollama/OllamaResourceExtensions.cs:142",
+      "to": "ollama",
+      "what": "POST /api/pull to download missing Ollama model"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:42",
+      "to": "ollama",
+      "what": "OllamaChatClient LLM completion requests"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:88",
+      "to": "openai",
+      "what": "OpenAIClient optional chat completion requests"
+    },
+    {
+      "caller": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:89",
+      "to": "azure.openai",
+      "what": "AzureOpenAIClient optional chat completion requests"
+    },
+    {
+      "caller": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29",
+      "to": "azure.openai",
+      "what": "AzureOpenAIClient synthetic dataset generation"
+    },
+    {
+      "caller": "src/Evaluator/Program.cs:205",
+      "to": "azure.openai",
+      "what": "AzureOpenAIClient answer grading in Evaluator CLI"
+    },
+    {
+      "caller": "test/EvaluationTests/EvaluationTests.cs:31",
+      "to": "azure.openai",
+      "what": "AzureOpenAIClient with DefaultAzureCredential for quality evaluation"
+    },
+    {
+      "caller": "src/PythonInference/routers/classifier.py:6",
+      "to": "huggingface",
+      "what": "Download cross-encoder/nli-MiniLM2-L6-H768 zero-shot classifier"
+    },
+    {
+      "caller": "src/PythonInference/routers/embedder.py:6",
+      "to": "huggingface",
+      "what": "Download sentence-transformers/all-MiniLM-L6-v2 embedder"
+    }
+  ],
+  "stores": {
+    "postgresql/Customers": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (EF Core)",
+      "declared_in": [
+        "src/Backend/Data/AppDbContext.cs:14",
+        "src/Backend/Data/Customer.cs:3"
+      ],
+      "writes": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData"
+      ],
+      "reads": [
+        "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "src/Backend/Api/TicketApi.cs::GetTicketAsync"
+      ]
+    },
+    "postgresql/Tickets": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (EF Core)",
+      "declared_in": [
+        "src/Backend/Data/AppDbContext.cs:16",
+        "src/Backend/Data/Ticket.cs:6"
+      ],
+      "writes": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData",
+        "src/Backend/Api/TicketApi.cs::CreateTicketAsync",
+        "src/Backend/Api/TicketApi.cs::UpdateTicketAsync",
+        "src/Backend/Api/TicketApi.cs::CloseTicketAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ],
+      "reads": [
+        "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "src/Backend/Api/TicketApi.cs::GetTicketAsync",
+        "src/Backend/Api/TicketMessagingApi.cs::MapTicketMessagingApiEndpoints",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ]
+    },
+    "postgresql/Messages": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (EF Core)",
+      "declared_in": [
+        "src/Backend/Data/AppDbContext.cs:18",
+        "src/Backend/Data/Message.cs:3"
+      ],
+      "writes": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData",
+        "src/Backend/Api/TicketApi.cs::CreateTicketAsync",
+        "src/Backend/Api/TicketMessagingApi.cs::PostMessageAsync"
+      ],
+      "reads": [
+        "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "src/Backend/Api/TicketApi.cs::GetTicketAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ]
+    },
+    "postgresql/ProductCategories": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (EF Core)",
+      "declared_in": [
+        "src/Backend/Data/AppDbContext.cs:20",
+        "src/Backend/Data/ProductCategory.cs:5"
+      ],
+      "writes": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData"
+      ],
+      "reads": [
+        "src/Backend/Api/CatalogApi.cs::SearchCategoriesAsync"
+      ]
+    },
+    "postgresql/Products": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (EF Core)",
+      "declared_in": [
+        "src/Backend/Data/AppDbContext.cs:22",
+        "src/Backend/Data/Product.cs:8"
+      ],
+      "writes": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData"
+      ],
+      "reads": [
+        "src/Backend/Api/TicketApi.cs::ListTicketsAsync",
+        "src/Backend/Api/TicketApi.cs::GetTicketAsync",
+        "src/Backend/Api/TicketApi.cs::CreateTicketAsync",
+        "src/Backend/Api/AssistantApi.cs::GetStreamingChatResponseAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ]
+    },
+    "qdrant/products": {
+      "node_type": "entità",
+      "kind": "Qdrant vector collection",
+      "declared_in": [
+        "src/Backend/Services/ProductSemanticSearch.cs:10"
+      ],
+      "writes": [
+        "src/Backend/Services/ProductSemanticSearch.cs::ImportProductSeedDataAsync"
+      ],
+      "reads": [
+        "src/Backend/Services/ProductSemanticSearch.cs::FindProductsAsync"
+      ]
+    },
+    "qdrant/manuals": {
+      "node_type": "entità",
+      "kind": "Qdrant vector collection",
+      "declared_in": [
+        "src/Backend/Services/ProductManualSemanticSearch.cs:13",
+        "src/Backend/Data/ManualChunk.cs:3"
+      ],
+      "writes": [
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ImportManualChunkSeedDataAsync"
+      ],
+      "reads": [
+        "src/Backend/Services/ProductManualSemanticSearch.cs::SearchAsync"
+      ]
+    },
+    "azure.blobstorage/manuals": {
+      "node_type": "filesystem",
+      "kind": "Azure Blob Storage container",
+      "declared_in": [
+        "src/Backend/Services/ProductManualSemanticSearch.cs:59",
+        "src/Backend/Api/CatalogApi.cs:72"
+      ],
+      "writes": [
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ImportManualFilesSeedDataAsync"
+      ],
+      "reads": [
+        "src/Backend/Api/CatalogApi.cs::GetManualPdfAsync"
+      ]
+    },
+    "redis/ticket:*": {
+      "node_type": "coda",
+      "kind": "Redis pub/sub channel family",
+      "declared_in": [
+        "src/Backend/Api/TicketApi.cs:151",
+        "src/Backend/Services/TicketSummarizer.cs:126",
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68"
+      ],
+      "writes": [
+        "src/Backend/Api/TicketApi.cs::UpdateTicketAsync",
+        "src/Backend/Services/TicketSummarizer.cs::UpdateSummaryAsync"
+      ],
+      "reads": [
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor::OnRedisNotificationAsync",
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor::OnRedisNotificationAsync"
+      ]
+    },
+    "filesystem/seeddata": {
+      "node_type": "filesystem",
+      "kind": "Seed JSON files and manuals.zip",
+      "declared_in": [
+        "seeddata/dev/tickets.json",
+        "seeddata/test/tickets.json"
+      ],
+      "writes": [
+        "src/DataIngestor/Program.cs",
+        "src/DataIngestor/ManualIngestor.cs::RunAsync"
+      ],
+      "reads": [
+        "src/Backend/Data/AppDbContext.cs::ImportInitialData",
+        "src/Backend/Services/ProductSemanticSearch.cs::ImportProductSeedDataAsync",
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ImportManualFilesSeedDataAsync",
+        "src/Backend/Services/ProductManualSemanticSearch.cs::ImportManualChunkSeedDataAsync",
+        "src/Evaluator/Program.cs::LoadEvaluationQuestions",
+        "test/EvaluationTests/EvaluationTests.cs::LoadEvaluationQuestions"
+      ]
+    },
+    "filesystem/chat_completion_cache": {
+      "node_type": "filesystem",
+      "kind": "JSON disk cache for E2E LLM responses",
+      "declared_in": [
+        "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:35",
+        "test/E2ETest/Infrastructure/AppHostFixture.cs:23"
+      ],
+      "writes": [
+        "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs::SetAsync"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs::GetAsync"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "E2E_TEST",
+      "declared_in": [
+        "src/AppHost/Program.cs:8",
+        "test/E2ETest/Infrastructure/AppHostFixture.cs:22"
+      ],
+      "reads": [
+        "src/AppHost/Program.cs:8"
+      ]
+    },
+    {
+      "key": "Parameters:PostgresPassword",
+      "declared_in": [
+        "src/AppHost/Program.cs:10",
+        "src/AppHost/appsettings.json:9"
+      ],
+      "reads": [
+        "src/AppHost/Program.cs:10"
+      ]
+    },
+    {
+      "key": "OllamaModel",
+      "declared_in": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:12",
+        "src/AppHost/appsettings.Development.json:14"
+      ],
+      "reads": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:13"
+      ]
+    },
+    {
+      "key": "IdentityUrl",
+      "declared_in": [
+        "src/AppHost/Program.cs:58",
+        "src/AppHost/Program.cs:65",
+        "src/AppHost/Program.cs:69"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:38",
+        "src/CustomerWebUI/Program.cs:36",
+        "src/StaffWebUI/Program.cs:34"
+      ]
+    },
+    {
+      "key": "ImportInitialDataDir",
+      "declared_in": [
+        "src/AppHost/Program.cs:59"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:47"
+      ]
+    },
+    {
+      "key": "CustomerWebUIEndpoint",
+      "declared_in": [
+        "src/AppHost/Program.cs:73"
+      ],
+      "reads": [
+        "src/IdentityServer/Config.cs:39",
+        "src/IdentityServer/Config.cs:40"
+      ]
+    },
+    {
+      "key": "StaffWebUIEndpoint",
+      "declared_in": [
+        "src/AppHost/Program.cs:74"
+      ],
+      "reads": [
+        "src/IdentityServer/Config.cs:55",
+        "src/IdentityServer/Config.cs:56"
+      ]
+    },
+    {
+      "key": "UVICORN_PORT",
+      "declared_in": [
+        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9"
+      ],
+      "reads": [
+        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9"
+      ]
+    },
+    {
+      "key": "chatcompletion:Type",
+      "declared_in": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:59"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs:9"
+      ]
+    },
+    {
+      "key": "chatcompletion:LlmModelName",
+      "declared_in": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:60"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:21"
+      ]
+    },
+    {
+      "key": "ConnectionStrings:chatcompletion",
+      "declared_in": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:59",
+        "src/Evaluator/Program.cs:193",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:59",
+        "src/Evaluator/Program.cs:193",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17"
+      ]
+    },
+    {
+      "key": "ConnectionStrings:vector-db_http",
+      "declared_in": [
+        "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+      ]
+    },
+    {
+      "key": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR",
+      "declared_in": [
+        "test/E2ETest/Infrastructure/AppHostFixture.cs:23"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:35"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "declared_in": [
+        "src/ServiceDefaults/Extensions.cs:66"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Extensions.cs:66"
+      ]
+    },
+    {
+      "key": "DeploymentName",
+      "declared_in": [
+        "test/EvaluationTests/appsettings.json:2"
+      ],
+      "reads": [
+        "test/EvaluationTests/Settings.cs:20"
+      ]
+    },
+    {
+      "key": "ModelName",
+      "declared_in": [
+        "test/EvaluationTests/appsettings.json:3"
+      ],
+      "reads": [
+        "test/EvaluationTests/Settings.cs:21"
+      ]
+    },
+    {
+      "key": "Endpoint",
+      "declared_in": [
+        "test/EvaluationTests/appsettings.json:4"
+      ],
+      "reads": [
+        "test/EvaluationTests/Settings.cs:22"
+      ]
+    },
+    {
+      "key": "StorageRootPath",
+      "declared_in": [
+        "test/EvaluationTests/appsettings.json:5"
+      ],
+      "reads": [
+        "test/EvaluationTests/Settings.cs:23"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Duende IdentityServer registers OIDC/OAuth2 protocol endpoints (/.well-known/openid-configuration, /connect/authorize, /connect/token, /connect/userinfo, /connect/endsession) inside app.UseIdentityServer() (src/IdentityServer/HostingExtensions.cs:40) rather than explicit route declarations",
+      "class": "framework_routing"
+    },
+    {
+      "what": "PythonInference exposes POST /embed (src/PythonInference/routers/embedder.py:11), which has no caller in the repository",
+      "class": "uncalled_route"
+    },
+    {
+      "what": "ServiceDefaults.MapDefaultEndpoints defines /health and /alive (src/ServiceDefaults/Extensions.cs:106-109), but none of the web hosts invoke app.MapDefaultEndpoints()",
+      "class": "uncalled_route"
+    },
+    {
+      "what": "Additional Duende quickstart Razor Pages under src/IdentityServer/Pages/ (Ciba, Device, Diagnostics, ExternalLogin, Home/Error, Redirect, ServerSideSessions) are part of the scaffolded UI template and not individually listed in entry_points.page",
+      "class": "quickstart_scaffold"
+    }
+  ]
+}

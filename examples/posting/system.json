@@ -1,0 +1,2566 @@
+{
+ "case": "posting",
+ "root": "posting",
+ "scope": "sistema",
+ "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Posting",
+   "type": "altro",
+   "what": "Terminal API client: the Go rewrite Posting 3 (TUI, headless run, import and remote control), the Python Textual Posting 2 kept in the same tree, the MkDocs website, demo servers and release automation.",
+   "members": [
+    "."
+   ],
+   "proof": [
+    {
+     "at": "go.mod:1",
+     "has": "module github.com/darrenburns/posting/v3"
+    },
+    {
+     "at": "pyproject.toml:2",
+     "has": "name = \"posting\""
+    }
+   ]
+  },
+  {
+   "name": "Posting 3",
+   "type": "applicazione",
+   "inside": "Posting",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Go terminal HTTP, GraphQL, gRPC and WebSocket client built on Terma; one binary with the TUI and the run, import, remote and locate subcommands.",
+   "members": [
+    "cmd/posting",
+    "internal",
+    "skills"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/main.go:1",
+     "has": "Command posting is the Posting 3 terminal HTTP client"
+    },
+    {
+     "at": "cmd/posting/main.go:125",
+     "has": "terma.Run(app)"
+    }
+   ]
+  },
+  {
+   "name": "Request editor",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Request tabs with the URL bar, method and kind (HTTP, GraphQL, gRPC, WebSocket), headers, query, body, auth, options and the send and save actions.",
+   "members": [
+    "internal/ui/app.go",
+    "internal/ui/actions.go",
+    "internal/ui/session.go",
+    "internal/ui/session_tabs.go",
+    "internal/ui/request_view.go",
+    "internal/ui/urlbar.go",
+    "internal/ui/kv_editor.go",
+    "internal/ui/scroll_form.go",
+    "internal/ui/smart_input.go",
+    "internal/ui/completion.go",
+    "internal/ui/url_completion.go",
+    "internal/ui/url_history.go",
+    "internal/ui/kinds.go",
+    "internal/ui/kind_graphql.go",
+    "internal/ui/kind_grpc.go",
+    "internal/ui/kind_websocket.go",
+    "internal/ui/multipart.go",
+    "internal/ui/upload_path.go",
+    "internal/ui/header_names.go",
+    "internal/ui/external.go",
+    "internal/ui/curl.go",
+    "internal/ui/controls.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/request_view.go:12",
+     "has": "type requestPanel struct"
+    },
+    {
+     "at": "internal/ui/actions.go:26",
+     "has": "id: \"send-request\""
+    }
+   ]
+  },
+  {
+   "name": "Response viewer",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Response panel: status, body with JSON prettifying, search and image preview, headers, cookies, trace, stream messages and saving the body to a file.",
+   "members": [
+    "internal/ui/response_view.go",
+    "internal/ui/response_body_keys.go",
+    "internal/ui/response_body_search.go",
+    "internal/ui/response_image.go",
+    "internal/ui/response_json.go",
+    "internal/ui/response_messages.go",
+    "internal/ui/response_save.go",
+    "internal/ui/response_table_copy.go",
+    "internal/ui/highlight.go",
+    "internal/ui/summary.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/response_view.go:36",
+     "has": "func (p responsePanel) Build"
+    }
+   ]
+  },
+  {
+   "name": "Collection browser",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Sidebar tree of the collection's folders and requests, with search and reload when files change on disk.",
+   "members": [
+    "internal/ui/sidebar.go::buildTree",
+    "internal/ui/tree_search.go",
+    "internal/ui/watch.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/sidebar.go:42",
+     "has": "func buildTree(c *model.Collection)"
+    }
+   ]
+  },
+  {
+   "name": "History tab",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Sidebar tab listing previously sent requests and their responses for the collection, newest first.",
+   "members": [
+    "internal/ui/sidebar.go::historyView",
+    "internal/ui/history.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/sidebar.go:336",
+     "has": "type historyView struct"
+    }
+   ]
+  },
+  {
+   "name": "Command palette",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Palette of commands: environments, themes, layout, curl import and export, variables, help and request actions.",
+   "members": [
+    "internal/ui/overlays.go::openPalette",
+    "internal/ui/commands.go",
+    "internal/ui/logo_menu.go",
+    "internal/ui/themes.go",
+    "internal/ui/environments.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/overlays.go:58",
+     "has": "func (a *App) openPalette()"
+    }
+   ]
+  },
+  {
+   "name": "Save request dialog",
+   "type": "schermata",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Overlay asking for the name and folder of a request saved for the first time.",
+   "members": [
+    "internal/ui/overlays.go::saveOverlay"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/overlays.go:585",
+     "has": "type saveOverlay struct"
+    }
+   ]
+  },
+  {
+   "name": "Request senders",
+   "type": "funzionalità",
+   "inside": "Posting 3",
+   "what": "Clients that send a request by kind: HTTP (with digest auth, uploads, SSE and TLS client certificates), gRPC with reflection and streams, and WebSocket.",
+   "members": [
+    "internal/client",
+    "internal/model",
+    "internal/curl",
+    "internal/grpcurl"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/client.go:50",
+     "has": "type Sender interface"
+    },
+    {
+     "at": "internal/client/bykind.go:11",
+     "has": "type ByKind struct"
+    }
+   ]
+  },
+  {
+   "name": "OAuth 2 client",
+   "type": "autenticazione",
+   "inside": "Posting 3",
+   "what": "Obtains OAuth 2.0 bearer tokens for requests (authorization code with PKCE in the browser, client credentials, refresh) and keeps them in the OS credential store.",
+   "members": [
+    "internal/client/oauth.go",
+    "internal/ui/oauth.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/oauth.go:99",
+     "has": "func (o *OAuth) authorize("
+    }
+   ]
+  },
+  {
+   "name": "Remote control server",
+   "type": "servizio o API",
+   "inside": "Posting 3",
+   "what": "Unix-socket JSON server inside a running TUI that answers posting remote: list, show, open, send, save requests, switch environments and read the last response.",
+   "members": [
+    "internal/remote/server.go",
+    "internal/remote/protocol.go",
+    "internal/remote/owner_unix.go",
+    "internal/remote/owner_other.go",
+    "internal/ui/remote.go"
+   ],
+   "routes": [
+    "RPC /info",
+    "RPC /requests",
+    "RPC /show",
+    "RPC /open",
+    "RPC /send",
+    "RPC /response",
+    "RPC /env",
+    "RPC /save"
+   ],
+   "proof": [
+    {
+     "at": "internal/remote/server.go:48",
+     "has": "net.Listen(\"unix\", path)"
+    },
+    {
+     "at": "internal/ui/remote.go:26",
+     "has": "func (a *App) handleRemote("
+    }
+   ]
+  },
+  {
+   "name": "Run command",
+   "type": "servizio o API",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "posting run: sends one request file or a whole collection folder without the UI and prints a pass/fail report, optionally as JSON.",
+   "members": [
+    "cmd/posting/run.go"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/run.go:150",
+     "has": "func runCommand("
+    }
+   ]
+  },
+  {
+   "name": "Import command",
+   "type": "servizio o API",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "posting import: converts an OpenAPI document, a Postman collection (with environments) or a Bruno folder into a Posting collection.",
+   "members": [
+    "cmd/posting/import.go",
+    "internal/importing"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/import.go:94",
+     "has": "func importCommand("
+    }
+   ]
+  },
+  {
+   "name": "Remote command",
+   "type": "servizio o API",
+   "inside": "Posting 3",
+   "on": [
+    "Terminal"
+   ],
+   "what": "posting remote: finds running instances by their sockets and sends them commands; also prints the embedded agent skill.",
+   "members": [
+    "cmd/posting/remote.go",
+    "internal/remote/client.go",
+    "skills"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/remote.go:199",
+     "has": "func remoteCommand("
+    },
+    {
+     "at": "skills/skills.go:10",
+     "has": "go:embed using-posting/SKILL.md"
+    }
+   ]
+  },
+  {
+   "name": "Response history files",
+   "type": "filesystem",
+   "inside": "Posting 3",
+   "what": "One JSON file per collection under $XDG_DATA_HOME/posting/history, holding the last sent requests and responses under a lock file.",
+   "members": [
+    "internal/history"
+   ],
+   "proof": [
+    {
+     "at": "internal/history/history.go:35",
+     "has": "+\".json\""
+    }
+   ]
+  },
+  {
+   "name": "Environment memory",
+   "type": "filesystem",
+   "inside": "Posting 3",
+   "what": "environments.json in the data directory: the environment last chosen in each collection.",
+   "members": [
+    "internal/env/memory.go"
+   ],
+   "proof": [
+    {
+     "at": "internal/paths/paths.go:46",
+     "has": "environments.json"
+    }
+   ]
+  },
+  {
+   "name": "Instance sockets",
+   "type": "filesystem",
+   "inside": "Posting 3",
+   "what": "Private directory ($XDG_RUNTIME_DIR/posting or a per-user temporary one) holding one <pid>.sock per running instance.",
+   "members": [
+    "internal/paths/paths.go::SocketDir"
+   ],
+   "proof": [
+    {
+     "at": "internal/paths/paths.go:51",
+     "has": "func SocketDir() string"
+    }
+   ]
+  },
+  {
+   "name": "Posting 2",
+   "type": "applicazione",
+   "inside": "Posting",
+   "on": [
+    "Terminal"
+   ],
+   "what": "The Python Textual version of the client (2.11.2), kept in src/posting and maintained on the 2.x branch.",
+   "members": [
+    "src/posting"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/app.py:1313",
+     "has": "class Posting(App[None]"
+    },
+    {
+     "at": "pyproject.toml:50",
+     "has": "posting = \"posting.__main__:cli\""
+    }
+   ]
+  },
+  {
+   "name": "Main screen",
+   "type": "schermata",
+   "inside": "Posting 2",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Textual main screen with the collection browser, request editor, response area and history browser.",
+   "members": [
+    "src/posting/app.py",
+    "src/posting/widgets"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/app.py:122",
+     "has": "class MainScreen(Screen[None]):"
+    }
+   ]
+  },
+  {
+   "name": "Request scripts",
+   "type": "funzionalità",
+   "inside": "Posting 2",
+   "what": "Loads the setup, on_request and on_response Python scripts a request names, relative to the collection, and runs them.",
+   "members": [
+    "src/posting/scripts.py"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/scripts.py:174",
+     "has": "spec_from_file_location"
+    }
+   ]
+  },
+  {
+   "name": "Collection importers",
+   "type": "funzionalità",
+   "inside": "Posting 2",
+   "what": "Converters from OpenAPI, Postman and curl into Posting 2 requests.",
+   "members": [
+    "src/posting/importing"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/importing/open_api.py:382",
+     "has": "def import_openapi_spec("
+    }
+   ]
+  },
+  {
+   "name": "Posting 2 command line",
+   "type": "servizio o API",
+   "inside": "Posting 2",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Click group of Posting 2: the default TUI start, locate, import and sponsors.",
+   "members": [
+    "src/posting/__main__.py"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/__main__.py:45",
+     "has": "@click.group(cls=DefaultGroup"
+    }
+   ]
+  },
+  {
+   "name": "Collection directory",
+   "type": "filesystem",
+   "inside": "Posting",
+   "what": "Folder of *.posting.yaml request files (default $XDG_DATA_HOME/posting/default), read and written by both versions.",
+   "members": [
+    "internal/collection",
+    "src/posting/collection.py",
+    "internal/paths/paths.go::DefaultCollectionDir"
+   ],
+   "proof": [
+    {
+     "at": "internal/collection/dir.go:44",
+     "has": "func (d Dir) Load()"
+    },
+    {
+     "at": "internal/paths/paths.go:37",
+     "has": "DefaultCollectionDir"
+    }
+   ]
+  },
+  {
+   "name": "Request",
+   "type": "entità",
+   "inside": "Collection directory",
+   "on": [
+    "Collection directory"
+   ],
+   "what": "A saved request: method or kind, URL, headers, body, auth, options and scripts, one YAML file each.",
+   "members": [
+    "internal/model/request.go",
+    "src/posting/collection.py::RequestModel"
+   ],
+   "proof": [
+    {
+     "at": "internal/model/request.go:184",
+     "has": "type Request struct"
+    },
+    {
+     "at": "src/posting/collection.py:156",
+     "has": "class RequestModel(BaseModel)"
+    }
+   ]
+  },
+  {
+   "name": "Environment files",
+   "type": "filesystem",
+   "inside": "Posting",
+   "what": "dotenv files (posting.env, NAME.env, NAME.local.env) giving the variables substituted into requests.",
+   "members": [
+    "internal/env/dotenv.go",
+    "src/posting/variables.py",
+    "src/posting/environments.py"
+   ],
+   "proof": [
+    {
+     "at": "internal/env/dotenv.go:253",
+     "has": "func Load(files []string)"
+    }
+   ]
+  },
+  {
+   "name": "Config file",
+   "type": "filesystem",
+   "inside": "Posting",
+   "what": "config.yaml under $XDG_CONFIG_HOME/posting (or $POSTING_CONFIG_FILE), shared by both versions, with POSTING_* variables overriding it.",
+   "members": [
+    "internal/config",
+    "internal/paths/paths.go::ConfigFile",
+    "src/posting/config.py",
+    "src/posting/locations.py"
+   ],
+   "proof": [
+    {
+     "at": "internal/paths/paths.go:33",
+     "has": "config.yaml"
+    },
+    {
+     "at": "internal/config/config.go:163",
+     "has": "func Load()"
+    }
+   ]
+  },
+  {
+   "name": "Themes directory",
+   "type": "filesystem",
+   "inside": "Posting",
+   "what": "User theme YAML files under $XDG_DATA_HOME/posting/themes.",
+   "members": [
+    "internal/themes",
+    "src/posting/themes.py",
+    "internal/paths/paths.go::ThemeDir"
+   ],
+   "proof": [
+    {
+     "at": "internal/themes/themes.go:73",
+     "has": "func LoadDir(dir string)"
+    }
+   ]
+  },
+  {
+   "name": "History database",
+   "type": "database",
+   "inside": "Posting",
+   "on": [
+    "SQLite"
+   ],
+   "what": "Posting 2's per-collection SQLite history file under $XDG_DATA_HOME/posting/history.",
+   "members": [
+    "src/posting/history.py"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/history.py:58",
+     "has": "sqlite3.connect(self.path"
+    }
+   ]
+  },
+  {
+   "name": "Recorded response",
+   "type": "entità",
+   "inside": "History database",
+   "on": [
+    "History database"
+   ],
+   "what": "A request and its response recorded by Posting 2 in the responses table.",
+   "members": [
+    "src/posting/history.py::HistoryRecord"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/history.py:65",
+     "has": "CREATE TABLE IF NOT EXISTS responses"
+    }
+   ]
+  },
+  {
+   "name": "Documentation site",
+   "type": "applicazione",
+   "inside": "Posting",
+   "on": [
+    "Browser",
+    "Github Pages"
+   ],
+   "what": "MkDocs Material website (posting.sh) with guides, a custom homepage, palettes and the Posting 3 screens embedded as HTML.",
+   "members": [
+    "docs",
+    "mkdocs.yml"
+   ],
+   "proof": [
+    {
+     "at": "mkdocs.yml:1",
+     "has": "site_name: Posting"
+    },
+    {
+     "at": "mkdocs.yml:63",
+     "has": "docs/scripts/dev_styles.py"
+    }
+   ]
+  },
+  {
+   "name": "gRPC demo server",
+   "type": "servizio o API",
+   "inside": "Posting",
+   "what": "Local plaintext gRPC playground with server reflection and the four RPC shapes, plus a collection that calls it.",
+   "members": [
+    "examples/grpc"
+   ],
+   "routes": [
+    "RPC /demo.v1.Greeter/SayHello",
+    "RPC /demo.v1.Greeter/StreamGreetings",
+    "RPC /demo.v1.Greeter/CollectNames",
+    "RPC /demo.v1.Greeter/Chat"
+   ],
+   "proof": [
+    {
+     "at": "examples/grpc/main.go:40",
+     "has": "net.Listen(\"tcp\", *address)"
+    }
+   ]
+  },
+  {
+   "name": "Sample API demo",
+   "type": "servizio o API",
+   "inside": "Posting",
+   "what": "Small fake HTTP API with canned answers on 127.0.0.1:8765 and the sample-api collection used for the README demo.",
+   "members": [
+    "demo/server.py",
+    "demo/sample-api"
+   ],
+   "routes": [
+    "GET /health",
+    "GET /users",
+    "GET /users/{id}",
+    "GET /auth/me",
+    "GET /orders",
+    "POST /users",
+    "POST /graphql",
+    "POST /auth/login",
+    "POST /orders",
+    "POST /{path}",
+    "PATCH /{path}",
+    "DELETE /{path}"
+   ],
+   "proof": [
+    {
+     "at": "demo/server.py:94",
+     "has": "ThreadingHTTPServer((\"127.0.0.1\", port), Handler)"
+    }
+   ]
+  },
+  {
+   "name": "README demo recording",
+   "type": "altro",
+   "inside": "Posting",
+   "what": "Script and VHS tape that build Posting 3, start the sample API and record docs/assets/readme.gif.",
+   "members": [
+    "demo/record.sh",
+    "demo/readme.tape"
+   ],
+   "proof": [
+    {
+     "at": "demo/record.sh:24",
+     "has": "vhs demo/readme.tape"
+    }
+   ]
+  },
+  {
+   "name": "Posting 2 test suite",
+   "type": "altro",
+   "inside": "Posting",
+   "what": "pytest suite of Posting 2 with Textual SVG snapshot tests, sample collections, configs, environments and themes.",
+   "members": [
+    "tests"
+   ],
+   "proof": [
+    {
+     "at": "tests/test_snapshots.py:50",
+     "has": "snap_compare(POSTING_MAIN"
+    }
+   ]
+  },
+  {
+   "name": "Agent environment setup",
+   "type": "altro",
+   "inside": "Posting",
+   "what": "Setup for coding-agent sandboxes: installs the go.mod Go version, downloads modules and warms the build cache; a Codex environment file.",
+   "members": [
+    ".agents/setup",
+    ".codex/environments/environment.toml"
+   ],
+   "proof": [
+    {
+     "at": ".agents/setup:51",
+     "has": "step \"Build\" go build ./..."
+    }
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "Posting",
+   "on": [
+    "Github Actions"
+   ],
+   "what": "GitHub Actions workflows, the GoReleaser configuration and the Makefile.",
+   "members": [
+    ".github/workflows",
+    ".goreleaser.yaml",
+    "Makefile"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:1",
+     "has": "name: Continuous Integration"
+    }
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Continuous Integration: gofmt check, go build, vet and test on Linux and macOS, a GoReleaser check and snapshot build, and the Python test suite with coverage.",
+   "members": [
+    ".github/workflows/test.yml"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:30",
+     "has": "go test ./..."
+    }
+   ]
+  },
+  {
+   "name": "Coverage comment workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Follow-up workflow that posts the coverage comment on a pull request after CI succeeds.",
+   "members": [
+    ".github/workflows/coverage.yml"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/coverage.yml:3",
+     "has": "name: Post Coverage Comment"
+    }
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "what": "On a v* tag, GoReleaser builds Posting 3 for Linux, macOS and Windows, publishes the GitHub release and the posting@beta cask, then the cask is installed and checked on macOS.",
+   "members": [
+    ".github/workflows/release.yml",
+    ".goreleaser.yaml"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:28",
+     "has": "args: release --clean"
+    },
+    {
+     "at": ".goreleaser.yaml:5",
+     "has": "main: ./cmd/posting"
+    }
+   ]
+  },
+  {
+   "name": "Docs deploy workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": [
+    "Github Actions"
+   ],
+   "what": "On a push to main, builds the MkDocs site and pushes it to GitHub Pages.",
+   "members": [
+    ".github/workflows/docs.yml"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/docs.yml:28",
+     "has": "mkdocs gh-deploy --force"
+    }
+   ]
+  },
+  {
+   "name": "Make targets",
+   "type": "altro",
+   "inside": "Repository automation",
+   "what": "Makefile targets: Python tests (parallel and serial), snapshot update, docs homepage screens and the README demo.",
+   "members": [
+    "Makefile"
+   ],
+   "proof": [
+    {
+     "at": "Makefile:19",
+     "has": "docs-screens:"
+    }
+   ]
+  },
+  {
+   "name": "API developer",
+   "type": "attore",
+   "position": "external",
+   "what": "A person who builds, sends and saves API requests in the terminal.",
+   "evidence": [
+    "cmd/posting/main.go:75",
+    "src/posting/__main__.py:45"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/main.go:75",
+     "has": "Usage: posting [options]"
+    }
+   ]
+  },
+  {
+   "name": "Coding agent or script",
+   "type": "attore",
+   "position": "external",
+   "what": "A coding agent or a script that drives Posting without the UI: posting run, or posting remote against a running instance.",
+   "evidence": [
+    "cmd/posting/remote.go:40",
+    "cmd/posting/run.go:24"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/remote.go:40",
+     "has": "skill             Print a skill that teaches coding agents"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "The maintainer who pushes release tags and regenerates documentation media.",
+   "evidence": [
+    ".github/workflows/release.yml:6",
+    "Makefile:19"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:6",
+     "has": "tags: [\"v*\"]"
+    }
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "The terminal emulator both versions draw in.",
+   "evidence": [
+    "cmd/posting/main.go:125",
+    "src/posting/app.py:1313"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/main.go:125",
+     "has": "terma.Run(app)"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "The user's web browser: it shows the documentation site and the OAuth 2 sign-in page.",
+   "evidence": [
+    "mkdocs.yml:2",
+    "internal/client/oauth.go:344"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/oauth.go:344",
+     "has": "o.openURL(authURL)"
+    }
+   ]
+  },
+  {
+   "name": "Target APIs",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Whatever HTTP, GraphQL, gRPC or WebSocket servers the user's requests name (the samples use jsonplaceholder.typicode.com).",
+   "evidence": [
+    "internal/client/http.go:216",
+    "internal/client/grpc.go:519",
+    "internal/client/websocket.go:180",
+    "src/posting/app.py:478"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/http.go:216",
+     "has": "httpClient.Do(httpReq)"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "APIs under test that receive the user's requests",
+   "mode": "HTTP, gRPC and WebSocket calls built from the collection and environment"
+  },
+  {
+   "name": "OAuth 2 authorization server",
+   "type": "autenticazione",
+   "position": "external",
+   "what": "The authorization and token endpoints a request's OAuth 2 settings name.",
+   "evidence": [
+    "internal/client/oauth.go:255",
+    "internal/client/oauth.go:356"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/oauth.go:356",
+     "has": "config.Exchange(ctx, out.code"
+    }
+   ],
+   "family": "provider",
+   "role": "issuer of the bearer tokens requests carry",
+   "mode": "authorization code with PKCE through the browser and a loopback redirect, client credentials and refresh over HTTPS"
+  },
+  {
+   "name": "OS credential store",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "The platform keychain or secret service where OAuth tokens are kept under the service name posting.oauth2.",
+   "evidence": [
+    "internal/client/oauth.go:44",
+    "go.mod:15"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/oauth.go:45",
+     "has": "keyring.Set(\"posting.oauth2\", key, value)"
+    }
+   ],
+   "family": "provider",
+   "role": "storage of OAuth tokens",
+   "mode": "go-keyring calls to the operating system's credential store"
+  },
+  {
+   "name": "External editor and pager",
+   "type": "altro",
+   "position": "external",
+   "what": "The programs named by $EDITOR and $PAGER (or the config) that edit a body or page a response.",
+   "evidence": [
+    "internal/ui/external.go:40",
+    "internal/config/config.go:152"
+   ],
+   "proof": [
+    {
+     "at": "internal/ui/external.go:40",
+     "has": "exec.Command(args[0]"
+    }
+   ],
+   "family": "provider",
+   "role": "editing request bodies and paging responses outside the TUI",
+   "mode": "subprocess on a temporary file while the TUI suspends"
+  },
+  {
+   "name": "Import sources",
+   "type": "filesystem",
+   "position": "external",
+   "what": "OpenAPI documents, Postman collection and environment exports and Bruno folders given to an import.",
+   "evidence": [
+    "cmd/posting/import.go:246",
+    "src/posting/importing/open_api.py:387"
+   ],
+   "proof": [
+    {
+     "at": "cmd/posting/import.go:246",
+     "has": "io.ReadAll(io.LimitReader(f, maxImportSize+1))"
+    }
+   ]
+  },
+  {
+   "name": "Local files of the user",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Files a request names or a person picks: upload bodies, .proto schemas, TLS CA bundles, client certificates and keys, and response bodies saved to a path.",
+   "evidence": [
+    "internal/client/upload.go:169",
+    "internal/client/grpc_schema.go:257",
+    "internal/client/tls.go:36",
+    "internal/ui/response_save.go:64"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/upload.go:169",
+     "has": "os.Open(segment.path)"
+    }
+   ]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "what": "SQLite engine used by Posting 2 for its history files.",
+   "evidence": [
+    "src/posting/history.py:5",
+    "src/posting/history.py:58"
+   ],
+   "proof": [
+    {
+     "at": "src/posting/history.py:5",
+     "has": "import sqlite3"
+    }
+   ],
+   "family": "provider",
+   "role": "engine of the Posting 2 response history",
+   "mode": "Python sqlite3 in process on a local file",
+   "registry": "sqlite"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosts the repository, its pull requests and releases, and the darrenburns/homebrew-homebrew tap repository.",
+   "evidence": [
+    ".goreleaser.yaml:38",
+    ".github/workflows/coverage.yml:24"
+   ],
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:40",
+     "has": "name: homebrew-homebrew"
+    }
+   ],
+   "family": "provider",
+   "role": "repository, releases, pull request comments and the Homebrew tap",
+   "mode": "repository events, GoReleaser publishing and a coverage comment action",
+   "registry": "github"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs the CI, coverage comment, release and docs workflows.",
+   "evidence": [
+    ".github/workflows/test.yml:3",
+    ".github/workflows/release.yml:4"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:18",
+     "has": "runs-on: ${{ matrix.os }}"
+    }
+   ],
+   "family": "provider",
+   "role": "CI, release and documentation runner",
+   "mode": "workflow files triggered by pushes, pull requests, tags and workflow runs",
+   "registry": "github.actions"
+  },
+  {
+   "name": "Github Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Serves the built documentation site at posting.sh.",
+   "evidence": [
+    ".github/workflows/docs.yml:28",
+    "docs/CNAME:1"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/docs.yml:28",
+     "has": "mkdocs gh-deploy --force"
+    }
+   ],
+   "family": "provider",
+   "role": "hosting of the documentation site",
+   "mode": "mkdocs gh-deploy pushes the built site to the gh-pages branch",
+   "registry": "github.pages"
+  },
+  {
+   "name": "Homebrew",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Package manager through which the posting@beta cask is installed.",
+   "evidence": [
+    ".goreleaser.yaml:36",
+    ".github/workflows/release.yml:49"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:49",
+     "has": "brew install darrenburns/homebrew/posting@beta"
+    }
+   ],
+   "family": "provider",
+   "role": "distribution of the Posting 3 beta to macOS users",
+   "mode": "cask generated by GoReleaser into a tap, installed with brew"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Request sending",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Request editor",
+    "Environment files",
+    "Request senders",
+    "Local files of the user",
+    "Target APIs",
+    "Response viewer",
+    "Response history files",
+    "History tab"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Request editor",
+     "data": "send keystroke on the open request",
+     "kind": "attiva",
+     "cite": "internal/ui/actions.go:26",
+     "has": "id: \"send-request\""
+    },
+    {
+     "from": "Environment files",
+     "to": "Request editor",
+     "data": "variables of the active environment",
+     "kind": "legge",
+     "cite": "internal/ui/app.go:667",
+     "has": "a.requestVariables(req)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Request senders",
+     "data": "request snapshot with resolved variables",
+     "kind": "chiama",
+     "cite": "internal/ui/session.go:678",
+     "has": "sender.Send(ctx, call)"
+    },
+    {
+     "from": "Local files of the user",
+     "to": "Request senders",
+     "data": "upload bodies, proto schemas and TLS certificate files the request names",
+     "kind": "legge",
+     "cite": "internal/client/upload.go:169",
+     "has": "os.Open(segment.path)"
+    },
+    {
+     "from": "Request senders",
+     "to": "Target APIs",
+     "data": "HTTP, gRPC or WebSocket request and its response",
+     "kind": "chiama",
+     "cite": "internal/client/http.go:216",
+     "has": "httpClient.Do(httpReq)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Response viewer",
+     "data": "response of the exchange",
+     "kind": "trasferisce",
+     "cite": "internal/ui/session.go:770",
+     "has": "s.response.Set(resp)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Response history files",
+     "data": "history entry of the exchange",
+     "kind": "scrive",
+     "cite": "internal/ui/history.go:131",
+     "has": "store.Append(entry)"
+    },
+    {
+     "from": "Request editor",
+     "to": "History tab",
+     "data": "new history entry",
+     "kind": "trasferisce",
+     "cite": "internal/ui/history.go:136",
+     "has": "a.setHistory(append("
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "ctrl+j or alt+enter on a request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Response viewer",
+     "what": "status, headers and body shown"
+    },
+    {
+     "node": "Response history files",
+     "what": "entry appended to the collection's history"
+    },
+    {
+     "node": "History tab",
+     "what": "entry listed"
+    },
+    {
+     "node": "Target APIs",
+     "what": "request received"
+    }
+   ]
+  },
+  {
+   "name": "OAuth 2 authorization",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Request editor",
+    "Request senders",
+    "OAuth 2 client",
+    "OS credential store",
+    "OAuth 2 authorization server",
+    "Browser"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Request editor",
+     "data": "send keystroke on the open request",
+     "kind": "attiva",
+     "cite": "internal/ui/actions.go:26",
+     "has": "id: \"send-request\""
+    },
+    {
+     "from": "Request editor",
+     "to": "Request senders",
+     "data": "request snapshot with resolved variables",
+     "kind": "chiama",
+     "cite": "internal/ui/session.go:678",
+     "has": "sender.Send(ctx, call)"
+    },
+    {
+     "from": "Request senders",
+     "to": "OAuth 2 client",
+     "data": "request whose auth is OAuth 2",
+     "kind": "chiama",
+     "cite": "internal/client/http.go:86",
+     "has": "h.OAuth.authorize("
+    },
+    {
+     "from": "OS credential store",
+     "to": "OAuth 2 client",
+     "data": "stored token",
+     "kind": "legge",
+     "cite": "internal/client/oauth.go:138",
+     "has": "o.store.Get(key)"
+    },
+    {
+     "from": "OAuth 2 client",
+     "to": "OAuth 2 authorization server",
+     "data": "client credentials grant",
+     "kind": "chiama",
+     "cite": "internal/client/oauth.go:170",
+     "has": "cc.Token(ctx)"
+    },
+    {
+     "from": "OAuth 2 client",
+     "to": "Browser",
+     "data": "authorization URL with PKCE challenge",
+     "kind": "attiva",
+     "cite": "internal/client/oauth.go:344",
+     "has": "o.openURL(authURL)"
+    },
+    {
+     "from": "Browser",
+     "to": "OAuth 2 authorization server",
+     "data": "user's sign-in and consent",
+     "kind": "chiama",
+     "cite": "internal/client/oauth.go:341",
+     "has": "config.AuthCodeURL(state"
+    },
+    {
+     "from": "OAuth 2 authorization server",
+     "to": "OAuth 2 client",
+     "data": "authorization code on the loopback redirect",
+     "kind": "trasferisce",
+     "cite": "internal/client/oauth.go:289",
+     "has": "net.Listen(\"tcp\", redirect.Host)"
+    },
+    {
+     "from": "OAuth 2 client",
+     "to": "OAuth 2 authorization server",
+     "data": "authorization code and PKCE verifier",
+     "kind": "chiama",
+     "cite": "internal/client/oauth.go:356",
+     "has": "config.Exchange(ctx, out.code"
+    },
+    {
+     "from": "OAuth 2 client",
+     "to": "OS credential store",
+     "data": "access and refresh token",
+     "kind": "scrive",
+     "cite": "internal/client/oauth.go:190",
+     "has": "o.store.Set(key, string(data))"
+    },
+    {
+     "from": "OAuth 2 client",
+     "to": "Request senders",
+     "data": "bearer token for the request",
+     "kind": "trasferisce",
+     "cite": "internal/client/oauth.go:202",
+     "has": "model.AuthBearer"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "sending a request whose auth is OAuth 2"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OS credential store",
+     "what": "token stored for the next requests"
+    },
+    {
+     "node": "Request senders",
+     "what": "request carries the bearer token"
+    }
+   ]
+  },
+  {
+   "name": "Request saving",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Request editor",
+    "Save request dialog",
+    "Request",
+    "Collection browser"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Request editor",
+     "data": "save keystroke",
+     "kind": "attiva",
+     "cite": "internal/ui/actions.go:30",
+     "has": "id: \"save-request\""
+    },
+    {
+     "from": "Request editor",
+     "to": "Save request dialog",
+     "data": "unsaved request with a proposed name and folder",
+     "kind": "attiva",
+     "cite": "internal/ui/app.go:790",
+     "has": "a.overlay.Set(\"save\")"
+    },
+    {
+     "from": "Save request dialog",
+     "to": "Request",
+     "data": "new request file",
+     "kind": "scrive",
+     "cite": "internal/ui/overlays.go:576",
+     "has": "a.createRequest(req)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Request",
+     "data": "updated request file",
+     "kind": "scrive",
+     "cite": "internal/ui/app.go:815",
+     "has": "a.store.Save(req)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Collection browser",
+     "data": "request added or replaced in the tree",
+     "kind": "trasferisce",
+     "cite": "internal/ui/app.go:845",
+     "has": "a.refreshTree()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "ctrl+s on a request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request",
+     "what": "*.posting.yaml written atomically"
+    },
+    {
+     "node": "Collection browser",
+     "what": "tree shows the saved request"
+    }
+   ]
+  },
+  {
+   "name": "Collection opening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Posting 3",
+    "Config file",
+    "Environment files",
+    "Environment memory",
+    "Collection directory",
+    "Themes directory",
+    "Instance sockets",
+    "Collection browser",
+    "Response history files",
+    "History tab"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Posting 3",
+     "data": "collection folder and environment names",
+     "kind": "attiva",
+     "cite": "cmd/posting/main.go:91",
+     "has": "fs.StringVar(&opts.collection, \"collection\""
+    },
+    {
+     "from": "Config file",
+     "to": "Posting 3",
+     "data": "settings",
+     "kind": "legge",
+     "cite": "cmd/posting/main.go:151",
+     "has": "config.Load()"
+    },
+    {
+     "from": "Environment files",
+     "to": "Posting 3",
+     "data": "environment files given or found",
+     "kind": "legge",
+     "cite": "cmd/posting/main.go:171",
+     "has": "environmentFiles(opts.envFiles, envDirs)"
+    },
+    {
+     "from": "Environment memory",
+     "to": "Posting 3",
+     "data": "environment last used in this collection",
+     "kind": "legge",
+     "cite": "cmd/posting/main.go:176",
+     "has": "memory.Recall(dir)"
+    },
+    {
+     "from": "Collection directory",
+     "to": "Posting 3",
+     "data": "request files of the collection",
+     "kind": "legge",
+     "cite": "cmd/posting/main.go:186",
+     "has": "store.Load()"
+    },
+    {
+     "from": "Themes directory",
+     "to": "Posting 3",
+     "data": "user themes",
+     "kind": "legge",
+     "cite": "cmd/posting/main.go:193",
+     "has": "themes.LoadDir(settings.ThemeDirectory)"
+    },
+    {
+     "from": "Posting 3",
+     "to": "Instance sockets",
+     "data": "socket of this instance",
+     "kind": "scrive",
+     "cite": "cmd/posting/main.go:140",
+     "has": "remote.Listen(paths.SocketDir()"
+    },
+    {
+     "from": "Posting 3",
+     "to": "Collection browser",
+     "data": "loaded collection and settings",
+     "kind": "chiama",
+     "cite": "cmd/posting/main.go:119",
+     "has": "ui.New(cfg)"
+    },
+    {
+     "from": "Response history files",
+     "to": "History tab",
+     "data": "past exchanges of the collection",
+     "kind": "legge",
+     "cite": "internal/ui/app.go:254",
+     "has": "cfg.History.Load()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "comando",
+     "what": "posting --collection DIR --env NAME"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collection browser",
+     "what": "collection tree shown"
+    },
+    {
+     "node": "History tab",
+     "what": "history listed"
+    },
+    {
+     "node": "Instance sockets",
+     "what": "socket ready for posting remote"
+    }
+   ]
+  },
+  {
+   "name": "Collection reload",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Collection directory",
+    "Collection browser",
+    "Request editor"
+   ],
+   "arrows": [
+    {
+     "from": "Collection directory",
+     "to": "Collection browser",
+     "data": "changed request files",
+     "kind": "legge",
+     "cite": "internal/ui/watch.go:33",
+     "has": "root, _ := w.Load()"
+    },
+    {
+     "from": "Collection browser",
+     "to": "Request editor",
+     "data": "new versions of unedited open requests",
+     "kind": "trasferisce",
+     "cite": "internal/ui/watch.go:34",
+     "has": "a.replaceCollection(root)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Collection directory",
+     "kind": "cambio di un dato",
+     "what": "request files change on disk (polled signature)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request editor",
+     "what": "unedited tabs show the files' new content"
+    }
+   ]
+  },
+  {
+   "name": "Environment switch",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Command palette",
+    "Environment files",
+    "Environment memory"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Command palette",
+     "data": "chosen environment",
+     "kind": "attiva",
+     "cite": "internal/ui/environments.go:236",
+     "has": "a.switchEnvironment(files)"
+    },
+    {
+     "from": "Environment files",
+     "to": "Command palette",
+     "data": "variables of each candidate environment",
+     "kind": "legge",
+     "cite": "internal/ui/environments.go:238",
+     "has": "a.env.source.Load(files)"
+    },
+    {
+     "from": "Command palette",
+     "to": "Environment memory",
+     "data": "chosen environment for this collection",
+     "kind": "scrive",
+     "cite": "internal/ui/environments.go:199",
+     "has": "a.env.remember(files)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "an environment picked in the palette"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command palette",
+     "what": "active environment switched"
+    },
+    {
+     "node": "Environment memory",
+     "what": "choice remembered for the next launch"
+    }
+   ]
+  },
+  {
+   "name": "Body editing in an external editor",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Request editor",
+    "External editor and pager"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Request editor",
+     "data": "f4 on a text area",
+     "kind": "attiva",
+     "cite": "internal/ui/external.go:86",
+     "has": "Key: \"f4\", Name: \"Editor\""
+    },
+    {
+     "from": "Request editor",
+     "to": "External editor and pager",
+     "data": "text in a temporary file",
+     "kind": "chiama",
+     "cite": "internal/ui/external.go:40",
+     "has": "exec.Command(args[0]"
+    },
+    {
+     "from": "External editor and pager",
+     "to": "Request editor",
+     "data": "edited text",
+     "kind": "trasferisce",
+     "cite": "internal/ui/external.go:59",
+     "has": "a.runOnText(a.settings.Editor"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "f4 in a body or text area"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request editor",
+     "what": "text replaced by the edited file"
+    }
+   ]
+  },
+  {
+   "name": "Headless collection run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Coding agent or script",
+    "Run command",
+    "Config file",
+    "Collection directory",
+    "Environment files",
+    "Request senders",
+    "Target APIs"
+   ],
+   "arrows": [
+    {
+     "from": "Coding agent or script",
+     "to": "Run command",
+     "data": "request file or folder, environments and flags",
+     "kind": "attiva",
+     "cite": "cmd/posting/main.go:63",
+     "has": "case \"run\":"
+    },
+    {
+     "from": "Config file",
+     "to": "Run command",
+     "data": "settings, refused if invalid",
+     "kind": "legge",
+     "cite": "cmd/posting/run.go:170",
+     "has": "config.Load()"
+    },
+    {
+     "from": "Collection directory",
+     "to": "Run command",
+     "data": "selected request files",
+     "kind": "legge",
+     "cite": "cmd/posting/run.go:268",
+     "has": "(collection.Dir{Root: target}).Load()"
+    },
+    {
+     "from": "Environment files",
+     "to": "Run command",
+     "data": "environment variables",
+     "kind": "legge",
+     "cite": "cmd/posting/run.go:182",
+     "has": "env.Load(files)"
+    },
+    {
+     "from": "Run command",
+     "to": "Request senders",
+     "data": "each request with variables and captures of earlier ones",
+     "kind": "chiama",
+     "cite": "cmd/posting/run.go:323",
+     "has": "sender.Send(ctx, client.Call{"
+    },
+    {
+     "from": "Request senders",
+     "to": "Target APIs",
+     "data": "HTTP, gRPC or WebSocket request and its response",
+     "kind": "chiama",
+     "cite": "internal/client/http.go:216",
+     "has": "httpClient.Do(httpReq)"
+    },
+    {
+     "from": "Run command",
+     "to": "Coding agent or script",
+     "data": "pass/fail report, text or JSON",
+     "kind": "trasferisce",
+     "cite": "cmd/posting/run.go:234",
+     "has": "printRunReport(report, opts.json"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Coding agent or script",
+     "kind": "comando",
+     "what": "posting run PATH [--json] [--fail-fast]"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Coding agent or script",
+     "what": "report and exit status"
+    },
+    {
+     "node": "Target APIs",
+     "what": "requests received"
+    }
+   ]
+  },
+  {
+   "name": "Collection import",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Import command",
+    "Import sources",
+    "Collection directory",
+    "Environment files"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Import command",
+     "data": "source paths, format and output folder",
+     "kind": "attiva",
+     "cite": "cmd/posting/main.go:57",
+     "has": "case \"import\":"
+    },
+    {
+     "from": "Import sources",
+     "to": "Import command",
+     "data": "OpenAPI, Postman or Bruno content",
+     "kind": "legge",
+     "cite": "cmd/posting/import.go:246",
+     "has": "io.ReadAll(io.LimitReader(f, maxImportSize+1))"
+    },
+    {
+     "from": "Import command",
+     "to": "Collection directory",
+     "data": "converted request files",
+     "kind": "scrive",
+     "cite": "cmd/posting/import.go:126",
+     "has": "importing.Write(result, output)"
+    },
+    {
+     "from": "Import command",
+     "to": "Environment files",
+     "data": "environments converted from the source",
+     "kind": "scrive",
+     "cite": "internal/importing/write.go:94",
+     "has": "environmentFile(e.Name)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "comando",
+     "what": "posting import [--type FORMAT] [-o DIR] SOURCE [ENVIRONMENT...]"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collection directory",
+     "what": "new collection written"
+    },
+    {
+     "node": "Environment files",
+     "what": "env files written beside it"
+    }
+   ]
+  },
+  {
+   "name": "Remote control of a running instance",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Coding agent or script",
+    "Remote command",
+    "Instance sockets",
+    "Remote control server",
+    "Request editor",
+    "Request senders"
+   ],
+   "arrows": [
+    {
+     "from": "Coding agent or script",
+     "to": "Remote command",
+     "data": "remote subcommand and request reference",
+     "kind": "attiva",
+     "cite": "cmd/posting/main.go:61",
+     "has": "case \"remote\":"
+    },
+    {
+     "from": "Instance sockets",
+     "to": "Remote command",
+     "data": "running instances and their collections",
+     "kind": "legge",
+     "cite": "cmd/posting/remote.go:215",
+     "has": "remote.Instances(ctx, paths.SocketDir())"
+    },
+    {
+     "from": "Remote command",
+     "to": "Remote control server",
+     "data": "JSON command on the Unix socket",
+     "kind": "chiama",
+     "cite": "cmd/posting/remote.go:259",
+     "has": "remote.Call(ctx, instance.Socket, req, result)"
+    },
+    {
+     "from": "Remote control server",
+     "to": "Request editor",
+     "data": "request to open, send or save in a tab",
+     "kind": "chiama",
+     "cite": "internal/ui/remote.go:46",
+     "has": "a.sendRemote(ctx, req)"
+    },
+    {
+     "from": "Request editor",
+     "to": "Request senders",
+     "data": "request snapshot with resolved variables",
+     "kind": "chiama",
+     "cite": "internal/ui/session.go:678",
+     "has": "sender.Send(ctx, call)"
+    },
+    {
+     "from": "Remote control server",
+     "to": "Remote command",
+     "data": "JSON reply with the tab, environments or exchange",
+     "kind": "trasferisce",
+     "cite": "internal/remote/server.go:135",
+     "has": "json.NewEncoder(w).Encode(reply)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Coding agent or script",
+     "kind": "comando",
+     "what": "posting remote send|open|save|show|response|env|requests"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Request editor",
+     "what": "request shown, sent or saved in the running TUI"
+    },
+    {
+     "node": "Remote command",
+     "what": "result printed for the agent"
+    }
+   ]
+  },
+  {
+   "name": "gRPC playground call",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "gRPC demo server",
+    "Request editor",
+    "Request senders"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "gRPC demo server",
+     "data": "go run of the demo",
+     "kind": "attiva",
+     "cite": "examples/grpc/main.go:2",
+     "has": "go run ./examples/grpc"
+    },
+    {
+     "from": "API developer",
+     "to": "Request editor",
+     "data": "send keystroke on the open request",
+     "kind": "attiva",
+     "cite": "internal/ui/actions.go:26",
+     "has": "id: \"send-request\""
+    },
+    {
+     "from": "Request editor",
+     "to": "Request senders",
+     "data": "request snapshot with resolved variables",
+     "kind": "chiama",
+     "cite": "internal/ui/session.go:678",
+     "has": "sender.Send(ctx, call)"
+    },
+    {
+     "from": "Request senders",
+     "to": "gRPC demo server",
+     "data": "reflection query and unary or streaming calls",
+     "kind": "chiama",
+     "cite": "examples/grpc/collection/01-unary.posting.yaml:4",
+     "has": "grpc://127.0.0.1:50051"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "comando",
+     "what": "go run ./examples/grpc, then a request of examples/grpc/collection"
+    }
+   ],
+   "effects": [
+    {
+     "node": "gRPC demo server",
+     "what": "calls answered with replies and metadata"
+    }
+   ]
+  },
+  {
+   "name": "Request sending in Posting 2",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Main screen",
+    "Environment files",
+    "Request scripts",
+    "Collection directory",
+    "Target APIs",
+    "Recorded response"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Main screen",
+     "data": "send keystroke",
+     "kind": "attiva",
+     "cite": "src/posting/app.py:128",
+     "has": "\"send_request\""
+    },
+    {
+     "from": "Environment files",
+     "to": "Main screen",
+     "data": "environment variables",
+     "kind": "legge",
+     "cite": "src/posting/app.py:1420",
+     "has": "load_variables("
+    },
+    {
+     "from": "Main screen",
+     "to": "Request scripts",
+     "data": "script paths of the request",
+     "kind": "chiama",
+     "cite": "src/posting/app.py:312",
+     "has": "execute_script("
+    },
+    {
+     "from": "Collection directory",
+     "to": "Request scripts",
+     "data": "Python script files of the collection",
+     "kind": "legge",
+     "cite": "src/posting/scripts.py:174",
+     "has": "spec_from_file_location"
+    },
+    {
+     "from": "Main screen",
+     "to": "Target APIs",
+     "data": "HTTP request through httpx",
+     "kind": "chiama",
+     "cite": "src/posting/app.py:478",
+     "has": "client.send("
+    },
+    {
+     "from": "Main screen",
+     "to": "Recorded response",
+     "data": "request and response",
+     "kind": "scrive",
+     "cite": "src/posting/app.py:572",
+     "has": "self.history_store.record(event.response, event.request)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "ctrl+j or alt+enter in Posting 2"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main screen",
+     "what": "response shown"
+    },
+    {
+     "node": "Recorded response",
+     "what": "row inserted in the history database"
+    },
+    {
+     "node": "Target APIs",
+     "what": "request received"
+    },
+    {
+     "node": "Request scripts",
+     "what": "user scripts run"
+    }
+   ]
+  },
+  {
+   "name": "Collection import in Posting 2",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API developer",
+    "Posting 2 command line",
+    "Collection importers",
+    "Import sources",
+    "Collection directory"
+   ],
+   "arrows": [
+    {
+     "from": "API developer",
+     "to": "Posting 2 command line",
+     "data": "spec path, type and output",
+     "kind": "attiva",
+     "cite": "src/posting/__main__.py:96",
+     "has": "@cli.command(name=\"import\")"
+    },
+    {
+     "from": "Posting 2 command line",
+     "to": "Collection importers",
+     "data": "OpenAPI or Postman spec path",
+     "kind": "chiama",
+     "cite": "src/posting/__main__.py:126",
+     "has": "import_openapi_spec(spec_path)"
+    },
+    {
+     "from": "Import sources",
+     "to": "Collection importers",
+     "data": "OpenAPI document",
+     "kind": "legge",
+     "cite": "src/posting/importing/open_api.py:387",
+     "has": "open(spec_path, \"r\")"
+    },
+    {
+     "from": "Posting 2 command line",
+     "to": "Collection directory",
+     "data": "converted request files",
+     "kind": "scrive",
+     "cite": "src/posting/__main__.py:134",
+     "has": "collection.save_to_disk(output_path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API developer",
+     "kind": "comando",
+     "what": "posting import --type openapi|postman SPEC (Posting 2)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Collection directory",
+     "what": "new collection written"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "CI workflow",
+    "Posting 3",
+    "Posting 2 test suite",
+    "Posting 2",
+    "Coverage comment workflow"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "CI workflow",
+     "data": "push to main or pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/test.yml:5",
+     "has": "push:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Posting 3",
+     "data": "gofmt, build, vet and tests",
+     "kind": "chiama",
+     "cite": ".github/workflows/test.yml:30",
+     "has": "go test ./..."
+    },
+    {
+     "from": "CI workflow",
+     "to": "Posting 2 test suite",
+     "data": "Python tests with coverage",
+     "kind": "chiama",
+     "cite": ".github/workflows/test.yml:67",
+     "has": "uv run make test-ci"
+    },
+    {
+     "from": "Posting 2 test suite",
+     "to": "Posting 2",
+     "data": "pytest run with coverage of the posting package",
+     "kind": "chiama",
+     "cite": "Makefile:15",
+     "has": "pytest --cov=posting tests/"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Coverage comment workflow",
+     "data": "completed CI run",
+     "kind": "attiva",
+     "cite": ".github/workflows/coverage.yml:7",
+     "has": "workflows: [\"Continuous Integration\"]"
+    },
+    {
+     "from": "Coverage comment workflow",
+     "to": "GitHub",
+     "data": "coverage comment",
+     "kind": "scrive",
+     "cite": ".github/workflows/coverage.yml:24",
+     "has": "python-coverage-comment-action@v3"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push to main or a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Posting 3",
+     "what": "built and tested"
+    },
+    {
+     "node": "Posting 2",
+     "what": "tested"
+    },
+    {
+     "node": "GitHub",
+     "what": "coverage comment on the pull request"
+    }
+   ]
+  },
+  {
+   "name": "Posting 3 release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release workflow",
+    "Posting 3",
+    "GitHub",
+    "Homebrew"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release workflow",
+     "data": "v* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "tags: [\"v*\"]"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Posting 3",
+     "data": "cross-compiled binaries",
+     "kind": "chiama",
+     "cite": ".goreleaser.yaml:5",
+     "has": "main: ./cmd/posting"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "data": "release archives, checksums and the cask commit",
+     "kind": "scrive",
+     "cite": ".github/workflows/release.yml:28",
+     "has": "args: release --clean"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Homebrew",
+     "data": "install and version check of the published cask",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:49",
+     "has": "brew install darrenburns/homebrew/posting@beta"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push of a v* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "release and posting@beta cask published"
+    },
+    {
+     "node": "Homebrew",
+     "what": "cask verified on macOS"
+    }
+   ]
+  },
+  {
+   "name": "Documentation publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Docs deploy workflow",
+    "Documentation site",
+    "Github Pages"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Docs deploy workflow",
+     "data": "push to main",
+     "kind": "attiva",
+     "cite": ".github/workflows/docs.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Docs deploy workflow",
+     "to": "Documentation site",
+     "data": "MkDocs build",
+     "kind": "chiama",
+     "cite": ".github/workflows/docs.yml:28",
+     "has": "mkdocs gh-deploy --force"
+    },
+    {
+     "from": "Docs deploy workflow",
+     "to": "Github Pages",
+     "data": "built site on the gh-pages branch",
+     "kind": "scrive",
+     "cite": ".github/workflows/docs.yml:28",
+     "has": "mkdocs gh-deploy --force"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push to main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "what": "posting.sh updated"
+    }
+   ]
+  },
+  {
+   "name": "Homepage screen capture",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Make targets",
+    "Posting 3",
+    "Documentation site"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Make targets",
+     "data": "make docs-screens",
+     "kind": "attiva",
+     "cite": "Makefile:19",
+     "has": "docs-screens:"
+    },
+    {
+     "from": "Make targets",
+     "to": "Posting 3",
+     "data": "scene rendering test with HOMEPAGE_OUT",
+     "kind": "chiama",
+     "cite": "Makefile:20",
+     "has": "go test ./internal/ui -run TestGenerateHomepageScenes"
+    },
+    {
+     "from": "Make targets",
+     "to": "Documentation site",
+     "data": "SVG captures turned into HTML partials",
+     "kind": "scrive",
+     "cite": "Makefile:20",
+     "has": "python3 docs/scripts/home_screens.py"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "make docs-screens"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation site",
+     "what": "screen partials regenerated"
+    }
+   ]
+  },
+  {
+   "name": "README demo recording",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Make targets",
+    "README demo recording",
+    "Posting 3",
+    "Sample API demo",
+    "Documentation site"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Make targets",
+     "data": "make readme-demo",
+     "kind": "attiva",
+     "cite": "Makefile:24",
+     "has": "readme-demo:"
+    },
+    {
+     "from": "Make targets",
+     "to": "README demo recording",
+     "data": "record script",
+     "kind": "chiama",
+     "cite": "Makefile:25",
+     "has": "demo/record.sh"
+    },
+    {
+     "from": "README demo recording",
+     "to": "Posting 3",
+     "data": "build of the demo binary",
+     "kind": "chiama",
+     "cite": "demo/record.sh:15",
+     "has": "go build -ldflags"
+    },
+    {
+     "from": "README demo recording",
+     "to": "Sample API demo",
+     "data": "fake API started in the background",
+     "kind": "attiva",
+     "cite": "demo/readme.tape:17",
+     "has": "python3 demo/server.py &"
+    },
+    {
+     "from": "Posting 3",
+     "to": "Sample API demo",
+     "data": "demo requests of the sample-api collection",
+     "kind": "chiama",
+     "cite": "demo/readme.tape:19",
+     "has": "posting -c demo/sample-api -e local"
+    },
+    {
+     "from": "README demo recording",
+     "to": "Documentation site",
+     "data": "recorded GIF",
+     "kind": "scrive",
+     "cite": "demo/readme.tape:6",
+     "has": "Output docs/assets/readme.gif"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "make readme-demo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation site",
+     "what": "docs/assets/readme.gif re-recorded"
+    },
+    {
+     "node": "Sample API demo",
+     "what": "demo requests answered"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "go.mod",
+   "kind": "go-module"
+  },
+  {
+   "path": ".",
+   "manifest": "pyproject.toml",
+   "kind": "python-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Posting 3 overlays without their own node: help, variables editor, curl export and import, response save, confirmation, jump mode, theme and layout choices",
+   "why": "they are parts of the Command palette and Request editor members (overlays.go, curl.go, response_save.go) and cross no boundary of their own besides the clipboard and the saved response file (Local files of the user)"
+  },
+  {
+   "what": "Posting 2 screens and modals other than the main screen (help screen, jump overlay, variables modal, command palette, new request modal) and Posting 2 request saving, curl import and environment switching",
+   "why": "Posting 2 is maintained on the 2.x branch; it is modelled at the level of its main screen, CLI, importers, scripts and history, and these screens are members of Main screen"
+  },
+  {
+   "what": "clipboard used for curl import and export (Posting 3 through the terminal, Posting 2 through pyperclip)",
+   "why": "the exact transport is inside Terma and pyperclip, outside the repository; no node is drawn"
+  },
+  {
+   "what": "the remote 'skill' and 'list' subcommands and 'posting locate'",
+   "why": "they only print the embedded skills/using-posting/SKILL.md, the instances found in the socket directory, or the XDG paths; no flow of their own"
+  },
+  {
+   "what": "which servers the Target APIs and the OAuth 2 authorization server are",
+   "why": "they are whatever each request file names; the sample collections point at jsonplaceholder.typicode.com and example hosts"
+  },
+  {
+   "what": "docs/guide, docs/research, docs/releases, docs/assets, docs/home-image.afdesign, README.md, CONTRIBUTING.md, NOTICE, LICENSE",
+   "why": "documentation, media and licences; they are members of Documentation site or excluded, not runtime code"
+  },
+  {
+   "what": "internal/ui/testdata, tests/__snapshots__ and .coverage",
+   "why": "generated SVG snapshots of the UI tests and a committed coverage database, not code"
+  },
+  {
+   "what": "Go unit tests (111 _test.go files beside the packages) have no node",
+   "why": "they sit inside the package folders that Posting 3's nodes own; the CI flow reaches them through go test ./..."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/yorukot/superfile",
+  "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
+  "licence": "MIT",
+  "why": "Terminal file manager in Go with a Bubble Tea model, native directory browsing and a separate Astro documentation package."
+}

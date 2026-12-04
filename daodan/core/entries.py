@@ -27,7 +27,7 @@ from daodan.core import observed_entries  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from daodan.core.languages.sfc import mask_non_script  # noqa: E402
-from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  # noqa: E402
 
 RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
@@ -1061,7 +1061,7 @@ def _observed(manifest: Path, static: list[dict]) -> list[dict]:
     if not Path(manifest).with_name(observed_entries.FILE).is_file():
         return []
     with open_snapshot(manifest) as store:
-        return observed_entries.rows(manifest, static, set(store.iter_paths()))
+        return observed_entries.rows(manifest, static, set(store.iter_paths()), logical_digest(store))
 
 
 def _declared_rows(manifest):

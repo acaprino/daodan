@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/sindresorhus/ora",
+ "commit": "413994cb92cc3e895203ac02dae7aa7b75c01e76",
+ "licence": "MIT",
+ "why": "Ora is an ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper; the case proves a single-file library at the repository root with a hand-written index.d.ts, no lockfile (package-lock=false), eight runtime dependencies, a node:test suite behind xo in one npm script that sets NODE_ENV=test, three runnable root example scripts and a Node 26/22 CI matrix."
+}

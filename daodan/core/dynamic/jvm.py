@@ -251,8 +251,31 @@ def _where(row: dict):
     return where
 
 
+def _shaped(row) -> bool:
+    """Whether a line of a recorder's file is one the agent writes (`Agent.java`, `Recorder.java`): the project's
+    processes write in that folder too, so a line of another shape is no fact."""
+    def row_of(values, kinds) -> bool:
+        return isinstance(values, list) and len(values) == len(kinds) and all(
+            type(value) is kind for value, kind in zip(values, kinds))
+
+    if not isinstance(row, dict):
+        return False
+    if "class" in row:
+        return (isinstance(row["class"], str) and isinstance(row.get("from"), str)
+                and all(isinstance(row.get(key), (str, type(None))) for key in ("source", "smap"))
+                and isinstance(row.get("methods"), list) and isinstance(row.get("sites"), list)
+                and all(row_of(method, (int, str, str, int, int)) for method in row["methods"])
+                and all(row_of(site, (int, int, int, str, str, str)) for site in row["sites"]))
+    if "call" in row:
+        return row_of(row["call"], (int, int))
+    if "outside" in row:
+        return type(row["outside"]) is int
+    return "skipped" not in row or (isinstance(row["skipped"], str) and isinstance(row.get("why"), str))
+
+
 def read(folder: Path) -> dict:
-    """What the recorder's files in `folder` say, one file per JVM: `sites`, each call site that ran, with the
+    """What the recorder's files in `folder` say, one file per JVM (untrusted, `dynamic.recorded`; a line of
+    another shape, `_shaped`, is left out): `sites`, each call site that ran, with the
     class and method holding it, the `package`, `source` file and `line` it is written at (through the class's
     `smap`), the `owner`, `name` and `desc` it names, the project methods it reached (`callees`, each with its
     class, name, descriptor, source place and whether it is a `lambda` body) and whether it also ran `outside`
@@ -268,13 +291,19 @@ def read(folder: Path) -> dict:
         methods, inside, places, calls, outside = {}, collections.defaultdict(list), {}, \
             collections.defaultdict(set), set()
         jvms += 1
-        for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            lines = dynamic.recorded(path, "replace").splitlines()
+        except (OSError, ValueError):
+            lines = []
+        for text in lines:
             try:
-                row = json.loads(text)
-            except ValueError:
-                continue  # the line a JVM was writing when it was killed
+                row = dynamic.decoded(text)
+                if not _shaped(row):
+                    continue
+                where = _where(row) if "class" in row else None
+            except (ValueError, IndexError):
+                continue  # the line a JVM was writing when it was killed, or a class's map no compiler writes
             if "class" in row:
-                where = _where(row)
                 classes.add(row["class"])
                 for identity, name, desc, access, line in row["methods"]:
                     package, source, mapped = where(line)
@@ -296,6 +325,8 @@ def read(folder: Path) -> dict:
         def ends(site: int, seen: frozenset) -> tuple[list[int], bool]:
             found, out = [], site in outside
             for method in sorted(calls.get(site, ())):
+                if method not in methods:
+                    continue  # a call to a method no class of the file declares
                 if not methods[method]["forwards"] or method in seen:
                     found.append(method)
                     continue
@@ -305,9 +336,12 @@ def read(folder: Path) -> dict:
             return found, out
 
         for site, (method, (package, source, line), owner, name, desc) in places.items():
-            if site not in calls and site not in outside:
+            if (site not in calls and site not in outside) or method not in methods:
                 continue
-            found, out = ends(site, frozenset())
+            try:
+                found, out = ends(site, frozenset())
+            except RecursionError:
+                continue  # a chain of forwarding methods no compiler writes
             holder = methods[method]
             key = (holder["class"], holder["name"], holder["desc"], package, source, line, owner, name, desc)
             entry = merged.setdefault(key, {

@@ -97,7 +97,7 @@ class EdgeStoreTests(unittest.TestCase):
         edges, binding, reason = self.stored_edges()
         self.assertIsNone(edges)
         self.assertIsNone(binding)
-        self.assertIn("invalid engine edge store", reason)
+        self.assertIn("corrupt engine edge store", reason)
 
     def test_resolver_version_mismatch_is_rejected(self):
         self.answer_run()
@@ -386,6 +386,33 @@ class PassLifecycleTests(unittest.TestCase):
         state = resolve_edges.edge_state(self.manifest)
         self.assertEqual(state["state"], "failed")
         self.assertIn(resolve_edges.LOG_NAME, state["reason"])
+
+    def test_a_record_with_an_exit_code_or_of_another_process_with_its_number_is_no_running_pass(self):
+        """The record stays after the pass: once its exit code is there the pass ended, whatever process has its number
+        now; and a living process that started at another time than the record says is not the pass, so nothing ends
+        it (`reset_pass`, `stop_pass`)."""
+        self.record(pid=os.getpid(), started_at="2026-11-08T00:00:00Z", exit_code=0)
+        ended = resolve_edges.pass_state(self.manifest)
+        self.assertEqual(ended["state"], "failed")
+        self.assertIn("exit code 0", ended["reason"])
+        mine = engine_pass._process_started(os.getpid())
+        if mine is None:
+            self.skipTest("this system says no start time of a process")
+        self.assertEqual(mine, engine_pass._process_started(os.getpid()))
+        self.assertIsNone(engine_pass._process_started(0))
+        self.record(pid=os.getpid(), process_started=mine)
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "running")
+        self.record(pid=os.getpid(), process_started="of-another-boot:1")
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "failed")
+        with mock.patch.object(engine_pass, "_terminate_tree") as terminate:
+            self.assertEqual(resolve_edges.stop_pass(self.manifest, "asked")["stopped"], False)
+            self.assertEqual(resolve_edges.reset_pass(self.manifest)["state"], "failed")
+        terminate.assert_not_called()
+        with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
+                mock.patch.object(engine_pass, "_spawn_detached", return_value=mock.Mock(pid=os.getpid())):
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "started")
+        kept = json.loads(resolve_edges.running_record(self.manifest).read_text(encoding="utf-8"))
+        self.assertEqual(kept["process_started"], mine)
 
     def test_on_windows_the_pass_has_a_console_of_its_own_and_no_window(self):
         """Under DETACHED_PROCESS the interpreter a venv's launcher starts opens a console window, and closing that
@@ -775,6 +802,43 @@ class MultiLanguageTests(unittest.TestCase):
                          {"python": "stub@1.0", "typescript": "tsstub@1.0"})
         self.assertEqual(sorted(language for language, entry in binding["languages"].items() if entry["coverage"]),
                          ["python", "typescript"])
+
+    def test_a_store_that_cannot_be_read_is_not_replaced_and_one_of_another_snapshot_is(self):
+        """A stage's write keeps the other languages' rows: when the read of the store fails (locked, busy), the write
+        fails with the reason and the store stays; a file that is no store, or a store bound to another snapshot
+        revision, is replaced, as its rows are not this graph's."""
+        import sqlite3
+        from daodan.core import edge_store
+        store = resolve_edges.default_edge_store(self.manifest)
+        write_answers(self.manifest, store, {("app/use.py", 3): [end("app/tool.py", "run", 2)]},
+                      languages=("python",))
+        before, real = store.read_bytes(), sqlite3.connect
+
+        def locked(*args, **options):
+            if options.get("uri") and "engine-edges" in str(args[0]):  # the read of the edge store
+                raise sqlite3.OperationalError("database is locked")
+            return real(*args, **options)
+
+        with mock.patch.object(edge_store.sqlite3, "connect", side_effect=locked), \
+                self.assertRaises(OSError) as refused:
+            write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                          resolver="tsstub@1.0", languages=("typescript",))
+        self.assertIn("database is locked", str(refused.exception))
+        self.assertEqual(store.read_bytes(), before)
+        store.write_bytes(b"not a SQLite database")  # a verdict on what it holds: replaced, as before
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            self.assertIsNone(resolve_edges.read_edge_store(store, snap)[2])
+        (self.root / "app" / "use.py").write_text(
+            "class User:\n    def go(self, helper):\n        return helper.run()\n# edited\n", encoding="utf-8")
+        snapshot.read_project(self.root, self.manifest)
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            _edges, binding, reason = resolve_edges.read_edge_store(store, snap)
+        self.assertIsNone(reason, reason)
+        self.assertEqual(list(binding["languages"]), ["typescript"])
 
     def stage_runner(self, outcomes, calls):
         """A fake `subprocess.run` writing each stage's report as the stage would."""

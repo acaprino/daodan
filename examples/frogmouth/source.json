@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/Textualize/frogmouth",
+ "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
+ "licence": "MIT",
+ "why": "Single Poetry package Textual terminal Markdown browser that opens local files and URLs, resolves README files on GitHub, GitLab, Bitbucket and Codeberg, and keeps history, bookmarks and settings as JSON files under XDG folders; the case proves a small TUI with no tests, no CI and Makefile-only commands."
+}

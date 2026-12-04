@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, steeringElapsed, steeringSteps, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -34,8 +34,13 @@ test('a step under way says how far it is, and one that failed says why and what
   const failed = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'find_modules' ? { ...step, state: 'failed' as const, cause: 'disco pieno', remedy: 'libera spazio' } : step)) };
   const rows = planSteps(of(failed, { progress: { step: 'link_calls', done: 2, total: 4 } }));
   assert.equal(rows[3].note, 'Non riuscita · disco pieno · Rimedio: libera spazio');
-  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone], ['In corso · 2/4', 'In corso', 'info']);
+  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone, rows[5].count, rows[5].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
+  assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
+  const steered = steeringSteps(of(PLAN, { progress: { step: 'link_calls', done: 3, total: 4 } },
+    { steering: { queue: [], applied: { link_calls: [{ id: 'note-1', text: 'controlla auth' }] } } }), Date.parse('2026-11-28T10:02:10Z'));
+  assert.deepEqual([steered[5].meta, steered[5].progress, steered[5].notes], ['3/4', 75, [{ id: 'note-1', text: 'controlla auth' }]]);
+  assert.equal(steeringElapsed(of(PLAN), Date.parse('2026-11-28T10:02:10Z')), '2 min 10 s');
   assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / 8));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');

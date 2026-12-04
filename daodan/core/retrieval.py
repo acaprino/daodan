@@ -421,6 +421,8 @@ def search(index_path: Path, query: str, *, anchors: list[dict], limit: int,
                     dense_rank = {row["entity_id"]: row["rank"] for row in dense}
                     for row in dense:
                         add(records[row["entity_id"]], "embedding", 2)
+                    # Reciprocal Rank Fusion (Cormack, Clarke & Buettcher 2009), k = 60:
+                    # weight 0.75 on the embedding rank and 0.25 on the BM25 rank.
                     for identity, row in ranked.items():
                         row["score"] = -(0.75 / (60 + dense_rank.get(identity, 1000))
                                          + 0.25 / (60 + lexical_rank.get(identity, 1000)))

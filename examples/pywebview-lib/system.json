@@ -1,0 +1,1749 @@
+{
+  "case": "pywebview-lib",
+  "root": "pywebview-lib",
+  "scope": "sistema",
+  "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "pywebview",
+      "type": "altro",
+      "position": "internal",
+      "what": "Cross-platform Python library that embeds native OS webview windows with a built-in HTTP server, JS-Python bridge, Android Java interop, documentation site, examples, and test suites.",
+      "members": [
+        "webview",
+        "pyproject.toml"
+      ],
+      "proof": [
+        {
+          "at": "pyproject.toml:6",
+          "has": "name = \"pywebview\""
+        },
+        {
+          "at": "webview/__init__.py:174",
+          "has": "def start("
+        }
+      ]
+    },
+    {
+      "name": "Python library",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Backend-agnostic public Python API managing windows, lifecycle events, menus, screens, localization, TLS certificate generation, runtime settings, and PyInstaller packaging hooks.",
+      "members": [
+        "webview/__init__.py",
+        "webview/window.py",
+        "webview/guilib.py",
+        "webview/event.py",
+        "webview/errors.py",
+        "webview/localization.py",
+        "webview/menu.py",
+        "webview/models.py",
+        "webview/screen.py",
+        "webview/_pythonnet.py",
+        "webview/__pyinstaller",
+        "webview/py.typed",
+        "MANIFEST.in"
+      ],
+      "proof": [
+        {
+          "at": "webview/__init__.py:391",
+          "has": "def create_window("
+        },
+        {
+          "at": "webview/window.py:103",
+          "has": "class Window:"
+        },
+        {
+          "at": "webview/guilib.py:75",
+          "has": "def initialize("
+        }
+      ]
+    },
+    {
+      "name": "Built-in HTTP server",
+      "type": "servizio o API",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Multi-threaded Bottle/wsgiref loopback HTTP/HTTPS server that serves local web assets or WSGI applications with DNS-rebinding Host validation.",
+      "members": [
+        "webview/http.py"
+      ],
+      "routes": [
+        "GET /",
+        "GET /<file:path>"
+      ],
+      "proof": [
+        {
+          "at": "webview/http.py:91",
+          "has": "class BottleServer:"
+        },
+        {
+          "at": "webview/http.py:129",
+          "has": "@app.route('/<file:path>')"
+        }
+      ]
+    },
+    {
+      "name": "JS-Python bridge and DOM API",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Origin-checked JavaScript injection, bidirectional RPC dispatcher, synchronized state store, and Python-side DOM manipulation API.",
+      "members": [
+        "webview/util.py",
+        "webview/state.py",
+        "webview/dom",
+        "webview/js"
+      ],
+      "proof": [
+        {
+          "at": "webview/util.py:551",
+          "has": "def inject_pywebview("
+        },
+        {
+          "at": "webview/util.py:806",
+          "has": "def js_bridge_call("
+        },
+        {
+          "at": "webview/dom/dom.py:9",
+          "has": "class DOM:"
+        }
+      ]
+    },
+    {
+      "name": "Injected JS runtime",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "JS-Python bridge and DOM API",
+      "on": [
+        "Desktop host",
+        "Android device"
+      ],
+      "what": "Browser-side window.pywebview runtime scripts injected into every loaded page to expose Python APIs, DOM helpers, drag regions, and synced state.",
+      "members": [
+        "webview/js/api.js",
+        "webview/js/customize.js",
+        "webview/js/finish.js",
+        "webview/js/state.js",
+        "webview/js/lib/dom_json.js"
+      ],
+      "proof": [
+        {
+          "at": "webview/js/api.js:1",
+          "has": "window.pywebview = {"
+        },
+        {
+          "at": "webview/js/state.js:1",
+          "has": "pywebview.state = (function() {"
+        }
+      ]
+    },
+    {
+      "name": "Window state store",
+      "type": "entità",
+      "position": "internal",
+      "inside": "JS-Python bridge and DOM API",
+      "what": "Per-window key-value state dictionary mirrored bidirectionally between Python window.state and JavaScript window.pywebview.state.",
+      "members": [
+        "webview/state.py",
+        "webview/js/state.js"
+      ],
+      "proof": [
+        {
+          "at": "webview/state.py:30",
+          "has": "class State(dict):"
+        },
+        {
+          "at": "webview/js/state.js:43",
+          "has": "pywebviewStateUpdate"
+        }
+      ]
+    },
+    {
+      "name": "Single-instance coordinator",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Cross-platform single-instance lock and IPC listener that hands later launches' argv and working directory to the running instance over a Unix socket or Windows named pipe.",
+      "members": [
+        "webview/instance.py"
+      ],
+      "proof": [
+        {
+          "at": "webview/instance.py:529",
+          "has": "def claim() -> bool:"
+        },
+        {
+          "at": "webview/instance.py:253",
+          "has": "rf'\\\\.\\pipe\\pywebview-{key}'"
+        }
+      ]
+    },
+    {
+      "name": "Platform backends",
+      "type": "altro",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Native GUI and webview backend modules implementing the shared platform contract across macOS, Linux/BSD, Windows, and Android, plus bundled WebView2/Android binaries.",
+      "members": [
+        "webview/platforms",
+        "webview/lib"
+      ],
+      "proof": [
+        {
+          "at": "webview/guilib.py:23",
+          "has": "_BACKENDS: dict[str, tuple[str, tuple[type[Exception], ...]]] = {"
+        }
+      ]
+    },
+    {
+      "name": "Cocoa backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "macOS host"
+      ],
+      "what": "macOS AppKit and WKWebView backend using PyObjC.",
+      "members": [
+        "webview/platforms/cocoa.py"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/cocoa.py:94",
+          "has": "renderer = 'wkwebview'"
+        },
+        {
+          "at": "webview/platforms/cocoa.py:1728",
+          "has": "def create_window(window):"
+        }
+      ]
+    },
+    {
+      "name": "GTK backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "Linux/BSD host"
+      ],
+      "what": "Linux and BSD GTK 3 and WebKit2GTK backend using PyGObject.",
+      "members": [
+        "webview/platforms/gtk.py"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/gtk.py:61",
+          "has": "renderer = 'gtkwebkit2'"
+        },
+        {
+          "at": "webview/platforms/gtk.py:871",
+          "has": "def create_window(window):"
+        }
+      ]
+    },
+    {
+      "name": "Qt backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "Desktop host"
+      ],
+      "what": "Cross-platform Qt5/Qt6 QtWebEngine and QtWebKit backend using QtPy.",
+      "members": [
+        "webview/platforms/qt.py"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/qt.py:1127",
+          "has": "def create_window(window):"
+        },
+        {
+          "at": "webview/platforms/qt.py:1070",
+          "has": "inject_pywebview(renderer, self.js_bridge.window"
+        }
+      ]
+    },
+    {
+      "name": "WinForms EdgeChromium backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "Windows PC"
+      ],
+      "what": "Windows Forms host embedding Microsoft Edge WebView2 via pythonnet and bundled WebView2 .NET/native DLLs.",
+      "members": [
+        "webview/platforms/winforms.py",
+        "webview/platforms/edgechromium.py",
+        "webview/platforms/win32.py",
+        "webview/platforms/webview2core.py",
+        "webview/lib/pywebview-runtimeconfig.json"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/edgechromium.py:44",
+          "has": "renderer = 'edgechromium'"
+        },
+        {
+          "at": "webview/platforms/winforms.py:822",
+          "has": "def create_window(window):"
+        }
+      ]
+    },
+    {
+      "name": "WinUI 3 backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "Windows PC"
+      ],
+      "what": "Windows WinUI 3 and Windows App SDK host embedding WebView2 via PyWinRT.",
+      "members": [
+        "webview/platforms/winui3.py",
+        "webview/platforms/webview2core.py"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/winui3.py:145",
+          "has": "renderer = 'winui3'"
+        },
+        {
+          "at": "webview/platforms/winui3.py:1602",
+          "has": "def create_window(window: _Window):"
+        }
+      ]
+    },
+    {
+      "name": "Android backend",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "Platform backends",
+      "on": [
+        "Android device"
+      ],
+      "what": "Android WebView backend bridging Python and Android APIs via PyJNIus and bundled pywebview-android.jar.",
+      "members": [
+        "webview/platforms/android",
+        "webview/lib/pywebview-android.jar"
+      ],
+      "proof": [
+        {
+          "at": "webview/platforms/android/__init__.py:47",
+          "has": "renderer = 'android-webkit'"
+        },
+        {
+          "at": "webview/platforms/android/__init__.py:580",
+          "has": "def create_window(window):"
+        }
+      ]
+    },
+    {
+      "name": "Android Java interop",
+      "type": "funzionalità",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Android Gradle Java library (com.pywebview) providing WebViewClient, WebChromeClient, request interceptor, and JavascriptInterface wrappers compiled into webview/lib/pywebview-android.jar.",
+      "members": [
+        "interop/android"
+      ],
+      "proof": [
+        {
+          "at": "interop/android/build.gradle:29",
+          "has": "namespace \"com.pywebview\""
+        },
+        {
+          "at": "interop/android/lib/src/main/java/com/pywebview/PyJavascriptInterface.java:8",
+          "has": "public class PyJavascriptInterface {"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "pywebview",
+      "on": [
+        "Browser"
+      ],
+      "what": "VuePress 2 / Vite static documentation website publishing guide, API reference, blog, changelog, and auto-generated example pages.",
+      "members": [
+        "docs"
+      ],
+      "proof": [
+        {
+          "at": "docs/package.json:3",
+          "has": "\"docs:dev\": \"vuepress dev --debug .\""
+        },
+        {
+          "at": "docs/.vuepress/config.js:13",
+          "has": "export default defineUserConfig({"
+        }
+      ]
+    },
+    {
+      "name": "Documentation web pages",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Documentation site",
+      "on": [
+        "Browser"
+      ],
+      "what": "Interactive VuePress documentation pages and Vue components served on port 8082 in development and built to static HTML.",
+      "members": [
+        "docs/.vuepress/config.js",
+        "docs/.vuepress/client.js",
+        "docs/.vuepress/components",
+        "docs/README.md"
+      ],
+      "proof": [
+        {
+          "at": "docs/.vuepress/config.js:16",
+          "has": "port: 8082,"
+        },
+        {
+          "at": "docs/.vuepress/components/CurrentVersion.vue:3",
+          "has": "<p>Current Version: {{ version }}</p>"
+        }
+      ]
+    },
+    {
+      "name": "Smoke test app",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "pywebview",
+      "on": [
+        "Desktop host",
+        "Android device"
+      ],
+      "what": "Interactive Bottle-backed pywebview test application exercising JS API, state, DOM, cookies, request/response interception, and native dialogs.",
+      "members": [
+        "tests/smoke_test"
+      ],
+      "routes": [
+        "GET /",
+        "GET /smoke/<name>",
+        "GET /<filename:path>"
+      ],
+      "proof": [
+        {
+          "at": "tests/smoke_test/main.py:17",
+          "has": "app = Bottle()"
+        },
+        {
+          "at": "tests/smoke_test/main.py:694",
+          "has": "window = webview.create_window('pywebview', app, js_api=api, text_select=True)"
+        }
+      ]
+    },
+    {
+      "name": "Smoke test dashboard",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Smoke test app",
+      "on": [
+        "Desktop host",
+        "Android device"
+      ],
+      "what": "Webview UI running Mocha/Chai browser test suites, window/device inspector cards, a Python eval console drawer, and manual dialog check buttons.",
+      "members": [
+        "tests/smoke_test/index.html",
+        "tests/smoke_test/index.js",
+        "tests/smoke_test/tests"
+      ],
+      "proof": [
+        {
+          "at": "tests/smoke_test/index.html:6",
+          "has": "<title>pywebview smoke test</title>"
+        },
+        {
+          "at": "tests/smoke_test/index.html:1129",
+          "has": "window.addEventListener('pywebviewready', () => {"
+        }
+      ]
+    },
+    {
+      "name": "Flask example app",
+      "type": "applicazione",
+      "position": "internal",
+      "inside": "pywebview",
+      "on": [
+        "Desktop host"
+      ],
+      "what": "Reference Flask desktop application demonstrating WSGI integration with pywebview and CSRF token protection via webview.token.",
+      "members": [
+        "examples/flask_app"
+      ],
+      "routes": [
+        "GET /",
+        "POST /init",
+        "POST /choose/path",
+        "POST /fullscreen",
+        "POST /open-url",
+        "POST /do/stuff"
+      ],
+      "proof": [
+        {
+          "at": "examples/flask_app/src/backend/server.py:16",
+          "has": "server = Flask(__name__, static_folder=gui_dir, template_folder=gui_dir)"
+        },
+        {
+          "at": "examples/flask_app/src/backend/main.py:15",
+          "has": "window = webview.create_window('My first pywebview application', server)"
+        }
+      ]
+    },
+    {
+      "name": "Flask example UI",
+      "type": "schermata",
+      "position": "internal",
+      "inside": "Flask example app",
+      "on": [
+        "Desktop host"
+      ],
+      "what": "HTML/JS frontend template rendered by Flask that calls token-authenticated POST endpoints for initialization, folder picker, fullscreen, and external links.",
+      "members": [
+        "examples/flask_app/gui/index.html"
+      ],
+      "proof": [
+        {
+          "at": "examples/flask_app/gui/index.html:35",
+          "has": "window.token = '{{ token }}';"
+        },
+        {
+          "at": "examples/flask_app/gui/index.html:37",
+          "has": "doAjax(\"/init\", \"POST\");"
+        }
+      ]
+    },
+    {
+      "name": "Feature examples",
+      "type": "altro",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Collection of single-file runnable Python feature examples and the Todos serverless/Buildozer sample application, also converted into documentation pages.",
+      "members": [
+        "examples"
+      ],
+      "proof": [
+        {
+          "at": "examples/todos/main.py:27",
+          "has": "webview.create_window('Todos magnificos', 'assets/index.html', js_api=api, min_size=(600, 450))"
+        }
+      ]
+    },
+    {
+      "name": "Automated test suites",
+      "type": "altro",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "Desktop pytest integration suite opening real webview windows plus the Buildozer-packaged Android pytest runner and logcat CI harness.",
+      "members": [
+        "tests"
+      ],
+      "proof": [
+        {
+          "at": "tests/run.py:7",
+          "has": "exit_code = pytest.main(['-s'])"
+        },
+        {
+          "at": "tests/android/main.py:144",
+          "has": "pytest.main(test_args, plugins=[reporter])"
+        }
+      ]
+    },
+    {
+      "name": "CI and release automation",
+      "type": "altro",
+      "position": "internal",
+      "inside": "pywebview",
+      "what": "GitHub Actions workflows, pre-commit configuration, and Dependabot configuration for linting, Android JAR byte-parity checks, multi-OS testing, WebView2 updates, docs branch merges, and PyPI publishing.",
+      "members": [
+        ".github/workflows",
+        ".github/dependabot.yml",
+        ".pre-commit-config.yaml"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: Comprehensive CI"
+        },
+        {
+          "at": ".github/workflows/release.yml:1",
+          "has": "name: Publish to PyPI"
+        }
+      ]
+    },
+    {
+      "name": "Application user",
+      "type": "attore",
+      "position": "external",
+      "what": "Person interacting with a pywebview native desktop or mobile window, the smoke test app, or the Flask example app.",
+      "evidence": [
+        "webview/__init__.py:174",
+        "tests/smoke_test/index.html:750"
+      ],
+      "proof": [
+        {
+          "at": "webview/__init__.py:174",
+          "has": "def start("
+        }
+      ]
+    },
+    {
+      "name": "Documentation reader",
+      "type": "attore",
+      "position": "external",
+      "what": "Developer browsing the pywebview VuePress guide, API reference, and examples in a browser.",
+      "evidence": [
+        "docs/.vuepress/config.js:13"
+      ],
+      "proof": [
+        {
+          "at": "docs/.vuepress/config.js:14",
+          "has": "title: 'pywebview',"
+        }
+      ]
+    },
+    {
+      "name": "Library maintainer",
+      "type": "attore",
+      "position": "external",
+      "what": "Maintainer publishing GitHub releases and triggering manual workflow dispatches.",
+      "evidence": [
+        ".github/workflows/release.yml:3"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:5",
+          "has": "types: [published]"
+        }
+      ]
+    },
+    {
+      "name": "Desktop host",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Desktop computer running Windows, macOS, Linux, or OpenBSD where native pywebview windows execute.",
+      "evidence": [
+        "webview/guilib.py:93",
+        "webview/guilib.py:107",
+        "webview/guilib.py:118"
+      ],
+      "proof": [
+        {
+          "at": "pyproject.toml:16",
+          "has": "\"Operating System :: OS Independent\","
+        }
+      ]
+    },
+    {
+      "name": "Windows PC",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Windows desktop machine hosting WinForms EdgeChromium or WinUI 3 WebView2 windows.",
+      "evidence": [
+        "webview/guilib.py:118",
+        "pyproject.toml:18"
+      ],
+      "proof": [
+        {
+          "at": "webview/guilib.py:118",
+          "has": "elif platform.system() == 'Windows':"
+        }
+      ]
+    },
+    {
+      "name": "macOS host",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "macOS computer hosting Cocoa AppKit and WKWebView windows.",
+      "evidence": [
+        "webview/guilib.py:93",
+        "pyproject.toml:17"
+      ],
+      "proof": [
+        {
+          "at": "webview/guilib.py:93",
+          "has": "if platform.system() == 'Darwin':"
+        }
+      ]
+    },
+    {
+      "name": "Linux/BSD host",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Linux or OpenBSD desktop hosting GTK 3 WebKit2GTK or Qt WebEngine windows.",
+      "evidence": [
+        "webview/guilib.py:107",
+        "pyproject.toml:19"
+      ],
+      "proof": [
+        {
+          "at": "webview/guilib.py:107",
+          "has": "elif platform.system() == 'Linux' or platform.system() == 'OpenBSD':"
+        }
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Android device or emulator running Kivy/python-for-android APKs with Android WebView.",
+      "evidence": [
+        "webview/guilib.py:104",
+        "interop/android/build.gradle:6"
+      ],
+      "proof": [
+        {
+          "at": "webview/guilib.py:104",
+          "has": "elif hasattr(sys, 'getandroidapilevel'):"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Web browser displaying the VuePress documentation site.",
+      "evidence": [
+        "docs/.vuepress/config.js:13"
+      ],
+      "proof": [
+        {
+          "at": "docs/.vuepress/config.js:16",
+          "has": "port: 8082,"
+        }
+      ]
+    },
+    {
+      "name": "Local web assets",
+      "type": "filesystem",
+      "position": "external",
+      "what": "Local HTML, CSS, JavaScript, and media files on disk served by the built-in Bottle HTTP server.",
+      "evidence": [
+        "webview/http.py:134"
+      ],
+      "proof": [
+        {
+          "at": "webview/http.py:134",
+          "has": "response = bottle.static_file(file, root=server.root_path)"
+        }
+      ]
+    },
+    {
+      "name": "Browser storage directory",
+      "type": "filesystem",
+      "position": "external",
+      "what": "On-disk webview profile directory storing cookies, localStorage, and cache when private_mode is false or storage_path is configured.",
+      "evidence": [
+        "webview/__init__.py:273",
+        "webview/platforms/winui3.py:1556"
+      ],
+      "proof": [
+        {
+          "at": "webview/__init__.py:273",
+          "has": "os.makedirs(_state['storage_path'])"
+        }
+      ]
+    },
+    {
+      "name": "Temporary TLS certificate files",
+      "type": "filesystem",
+      "position": "external",
+      "what": "Ephemeral self-signed PEM key and certificate files generated in the temp directory for local HTTPS servers and unlinked on exit.",
+      "evidence": [
+        "webview/__init__.py:539",
+        "webview/__init__.py:551"
+      ],
+      "proof": [
+        {
+          "at": "webview/__init__.py:539",
+          "has": "with tempfile.NamedTemporaryFile(prefix='keyfile_', suffix='.pem', delete=False) as f:"
+        }
+      ]
+    },
+    {
+      "name": "Single-instance lock and socket",
+      "type": "filesystem",
+      "position": "external",
+      "what": "Per-user Unix domain socket and lock file under XDG_RUNTIME_DIR/tempdir (or Windows named pipe) coordinating single-instance hand-overs.",
+      "evidence": [
+        "webview/instance.py:218",
+        "webview/instance.py:272"
+      ],
+      "proof": [
+        {
+          "at": "webview/instance.py:272",
+          "has": "address = os.path.join(_socket_dir(), f'{key}.sock')"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, multi-platform testing, WebView2 updates, docs merging, and release publishing",
+      "mode": "GitHub Actions workflow pipelines",
+      "what": "GitHub Actions CI/CD platform running linting, multi-OS tests, WebView2 update cron jobs, docs branch merges, and PyPI publishing.",
+      "evidence": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: Comprehensive CI"
+        }
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated monthly GitHub Actions dependency updates",
+      "mode": "scheduled repository manifest checks",
+      "what": "GitHub Dependabot service opening monthly pull requests to update pinned GitHub Actions versions.",
+      "evidence": [
+        ".github/dependabot.yml:1"
+      ],
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:5",
+          "has": "- package-ecosystem: \"github-actions\""
+        }
+      ]
+    },
+    {
+      "name": "NuGet",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "nuget",
+      "family": "provider",
+      "role": "upstream Microsoft.Web.WebView2 package registry",
+      "mode": "weekly scheduled HTTP JSON index query and nupkg download",
+      "what": "NuGet package registry queried weekly by GitHub Actions to fetch the latest Microsoft.Web.WebView2 binaries.",
+      "evidence": [
+        ".github/workflows/update-webview2.yml:28",
+        ".github/workflows/update-webview2.yml:45"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/update-webview2.yml:28",
+          "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package distribution registry",
+      "mode": "trusted-publisher release upload from GitHub Actions",
+      "what": "Python Package Index hosting published pywebview sdist and wheel releases.",
+      "evidence": [
+        ".github/workflows/release.yml:59"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:60",
+          "has": "url: https://pypi.org/p/pywebview"
+        }
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Material Symbols Outlined icon font stylesheet for documentation",
+      "mode": "HTML stylesheet link fetched by browser",
+      "what": "Google Fonts stylesheet CDN loaded by the VuePress documentation site for Material Symbols icons.",
+      "evidence": [
+        "docs/.vuepress/config.js:22"
+      ],
+      "proof": [
+        {
+          "at": "docs/.vuepress/config.js:22",
+          "has": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+        }
+      ]
+    },
+    {
+      "name": "unpkg CDN",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Mocha and Chai browser test runner assets for the smoke test dashboard",
+      "mode": "HTML script and CSS stylesheet tags fetched by webview",
+      "what": "unpkg CDN delivering Mocha CSS/JS and Chai 4.5.0 to the interactive smoke test dashboard.",
+      "evidence": [
+        "tests/smoke_test/index.html:7",
+        "tests/smoke_test/index.html:826",
+        "tests/smoke_test/index.html:827"
+      ],
+      "proof": [
+        {
+          "at": "tests/smoke_test/index.html:826",
+          "has": "https://unpkg.com/mocha/mocha.js"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Create and display a native webview window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Python library",
+        "Platform backends",
+        "Browser storage directory",
+        "JS-Python bridge and DOM API",
+        "Injected JS runtime"
+      ],
+      "entries": [
+        {
+          "node": "Python library",
+          "kind": "comando",
+          "what": "Host Python application calls webview.create_window() and webview.start() on the main thread."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Platform backends",
+          "what": "Native OS window opens with the platform webview engine rendering the page."
+        },
+        {
+          "node": "Injected JS runtime",
+          "what": "window.pywebview is injected and fires pywebviewready once loaded."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Python library",
+          "data": "window creation options and startup request",
+          "kind": "attiva",
+          "cite": "webview/__init__.py:174",
+          "has": "def start("
+        },
+        {
+          "from": "Python library",
+          "to": "Browser storage directory",
+          "data": "persistent storage path creation",
+          "kind": "scrive",
+          "cite": "webview/__init__.py:273",
+          "has": "os.makedirs(_state['storage_path'])"
+        },
+        {
+          "from": "Python library",
+          "to": "Platform backends",
+          "data": "selected GUI backend initialization and native window creation",
+          "kind": "chiama",
+          "cite": "webview/__init__.py:378",
+          "has": "guilib.create_window(windows[0])"
+        },
+        {
+          "from": "Platform backends",
+          "to": "JS-Python bridge and DOM API",
+          "data": "page load notification and document URL",
+          "kind": "chiama",
+          "cite": "webview/platforms/cocoa.py:619",
+          "has": "inject_pywebview("
+        },
+        {
+          "from": "JS-Python bridge and DOM API",
+          "to": "Injected JS runtime",
+          "data": "serialized API stubs, session token, state, and finish script",
+          "kind": "scrive",
+          "cite": "webview/util.py:551",
+          "has": "def inject_pywebview("
+        }
+      ]
+    },
+    {
+      "name": "Serve local web assets over HTTP or TLS",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Python library",
+        "Temporary TLS certificate files",
+        "Built-in HTTP server",
+        "Local web assets",
+        "Platform backends"
+      ],
+      "entries": [
+        {
+          "node": "Built-in HTTP server",
+          "kind": "rotta",
+          "what": "Webview requests local assets over loopback HTTP or HTTPS from BottleServer."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Platform backends",
+          "what": "Webview renders local HTML, CSS, and JS with no-cache headers and Host validation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Python library",
+          "to": "Temporary TLS certificate files",
+          "data": "ephemeral self-signed PEM key and certificate",
+          "kind": "scrive",
+          "cite": "webview/__init__.py:539",
+          "has": "tempfile.NamedTemporaryFile(prefix='keyfile_'"
+        },
+        {
+          "from": "Python library",
+          "to": "Built-in HTTP server",
+          "data": "local URLs, port, and TLS certificate paths",
+          "kind": "chiama",
+          "cite": "webview/__init__.py:339",
+          "has": "http.start_global_server("
+        },
+        {
+          "from": "Temporary TLS certificate files",
+          "to": "Built-in HTTP server",
+          "data": "TLS server certificate chain and private key",
+          "kind": "legge",
+          "cite": "webview/http.py:147",
+          "has": "ssl_context.load_cert_chain(certfile, keyfile)"
+        },
+        {
+          "from": "Local web assets",
+          "to": "Built-in HTTP server",
+          "data": "static HTML, CSS, JavaScript, and media file bytes",
+          "kind": "legge",
+          "cite": "webview/http.py:134",
+          "has": "bottle.static_file(file, root=server.root_path)"
+        },
+        {
+          "from": "Platform backends",
+          "to": "Built-in HTTP server",
+          "data": "loopback HTTP GET requests for page and static files",
+          "kind": "chiama",
+          "cite": "webview/http.py:129",
+          "has": "@app.route('/<file:path>')"
+        }
+      ]
+    },
+    {
+      "name": "Invoke Python API from webview JavaScript",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Application user",
+        "Injected JS runtime",
+        "Platform backends",
+        "JS-Python bridge and DOM API",
+        "Python library"
+      ],
+      "entries": [
+        {
+          "node": "Injected JS runtime",
+          "kind": "controllo dell'interfaccia",
+          "what": "Page script invokes an exposed window.pywebview.api.<method>() Promise."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Injected JS runtime",
+          "what": "JavaScript Promise resolves with the JSON-serialized Python return value or rejects with error details."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Injected JS runtime",
+          "data": "UI action calling window.pywebview.api method",
+          "kind": "attiva",
+          "cite": "webview/js/api.js:70",
+          "has": "window.pywebview._jsApiCallback"
+        },
+        {
+          "from": "Injected JS runtime",
+          "to": "Platform backends",
+          "data": "function name, serialized arguments, callback id, and bridge token",
+          "kind": "chiama",
+          "cite": "webview/js/api.js:111",
+          "has": "window.webkit.messageHandlers.jsBridge.postMessage"
+        },
+        {
+          "from": "Platform backends",
+          "to": "JS-Python bridge and DOM API",
+          "data": "bridge message payload and document source URL",
+          "kind": "chiama",
+          "cite": "webview/platforms/cocoa.py:309",
+          "has": "js_bridge_call("
+        },
+        {
+          "from": "JS-Python bridge and DOM API",
+          "to": "Python library",
+          "data": "dispatched exposed Python sync or async callable",
+          "kind": "chiama",
+          "cite": "webview/util.py:940",
+          "has": "call_maybe_async(func, *param)"
+        },
+        {
+          "from": "JS-Python bridge and DOM API",
+          "to": "Injected JS runtime",
+          "data": "JSON return value or serialized exception callback",
+          "kind": "chiama",
+          "cite": "webview/util.py:948",
+          "has": "window.run_js("
+        }
+      ]
+    },
+    {
+      "name": "Synchronize window state between Python and JavaScript",
+      "area": "dati dell'utente",
+      "types": [
+        "dati",
+        "tecnico"
+      ],
+      "nodes": [
+        "Python library",
+        "Window state store",
+        "Injected JS runtime",
+        "JS-Python bridge and DOM API"
+      ],
+      "entries": [
+        {
+          "node": "Window state store",
+          "kind": "cambio di un dato",
+          "what": "Application code mutates window.state in Python or window.pywebview.state in JavaScript."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Window state store",
+          "what": "Both Python and JavaScript sides reflect the updated key-value state and emit change or delete events."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Python library",
+          "to": "Window state store",
+          "data": "Python state key assignment or deletion",
+          "kind": "scrive",
+          "cite": "webview/state.py:50",
+          "has": "super().__setitem__(key, value)"
+        },
+        {
+          "from": "Window state store",
+          "to": "Injected JS runtime",
+          "data": "mirrored per-window key-value state payload",
+          "kind": "stessa informazione",
+          "cite": "webview/state.py:58",
+          "has": "window.pywebview.state["
+        },
+        {
+          "from": "Injected JS runtime",
+          "to": "JS-Python bridge and DOM API",
+          "data": "pywebviewStateUpdate or pywebviewStateDelete bridge call",
+          "kind": "chiama",
+          "cite": "webview/js/state.js:43",
+          "has": "pywebviewStateUpdate"
+        },
+        {
+          "from": "JS-Python bridge and DOM API",
+          "to": "Window state store",
+          "data": "validated state mutation from page",
+          "kind": "scrive",
+          "cite": "webview/util.py:913",
+          "has": "window.state._set_state_value("
+        }
+      ]
+    },
+    {
+      "name": "Manipulate page DOM from Python",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Python library",
+        "JS-Python bridge and DOM API",
+        "Platform backends",
+        "Injected JS runtime"
+      ],
+      "entries": [
+        {
+          "node": "JS-Python bridge and DOM API",
+          "kind": "comando",
+          "what": "Python code queries, creates, or updates elements through window.dom."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Injected JS runtime",
+          "what": "Live webview document nodes are mutated and assigned data-pywebview-id handles."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Python library",
+          "to": "JS-Python bridge and DOM API",
+          "data": "DOM query or element creation call",
+          "kind": "chiama",
+          "cite": "webview/dom/dom.py:37",
+          "has": "def create_element("
+        },
+        {
+          "from": "JS-Python bridge and DOM API",
+          "to": "Platform backends",
+          "data": "generated JavaScript DOM manipulation snippet",
+          "kind": "chiama",
+          "cite": "webview/dom/dom.py:55",
+          "has": "self.__window.evaluate_js("
+        },
+        {
+          "from": "Platform backends",
+          "to": "Injected JS runtime",
+          "data": "DOM insertion and node id tagging helpers",
+          "kind": "chiama",
+          "cite": "webview/js/api.js:276",
+          "has": "_insertNode: function"
+        }
+      ]
+    },
+    {
+      "name": "Bridge Android WebView callbacks through Java interop",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Android backend",
+        "Android Java interop",
+        "Injected JS runtime",
+        "JS-Python bridge and DOM API"
+      ],
+      "entries": [
+        {
+          "node": "Android Java interop",
+          "kind": "messaggio",
+          "what": "Android WebView invokes @JavascriptInterface PyJavascriptInterface.call()."
+        }
+      ],
+      "effects": [
+        {
+          "node": "JS-Python bridge and DOM API",
+          "what": "Android page JS API call is routed through PyJNIus callback wrapper into Python."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Android backend",
+          "to": "Android Java interop",
+          "data": "PyJNIus WebView setup and callback wrapper registration",
+          "kind": "chiama",
+          "cite": "webview/platforms/android/__init__.py:183",
+          "has": "self._js_interface = js_interface = PyJavascriptInterface()"
+        },
+        {
+          "from": "Injected JS runtime",
+          "to": "Android Java interop",
+          "data": "window.external.call arguments and bridge token",
+          "kind": "chiama",
+          "cite": "webview/js/api.js:89",
+          "has": "window.external.call(funcName"
+        },
+        {
+          "from": "Android Java interop",
+          "to": "Android backend",
+          "data": "JsApiCallbackWrapper callback invocation across JNI",
+          "kind": "chiama",
+          "cite": "interop/android/lib/src/main/java/com/pywebview/PyJavascriptInterface.java:18",
+          "has": "this.callbackWrapper.callback(func, params, id, token);"
+        },
+        {
+          "from": "Android backend",
+          "to": "JS-Python bridge and DOM API",
+          "data": "dispatched bridge function call",
+          "kind": "chiama",
+          "cite": "webview/platforms/android/__init__.py:114",
+          "has": "js_bridge_call(*args)"
+        }
+      ]
+    },
+    {
+      "name": "Hand over a second launch in single-instance mode",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Application user",
+        "Python library",
+        "Single-instance coordinator",
+        "Single-instance lock and socket"
+      ],
+      "entries": [
+        {
+          "node": "Python library",
+          "kind": "avvio di un processo",
+          "what": "User launches a second process with webview.start(single_instance=True)."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Python library",
+          "what": "Running instance restores its window and fires webview.events.started with the second launch's argv and cwd."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Python library",
+          "data": "second process launch with command-line arguments",
+          "kind": "attiva",
+          "cite": "webview/__init__.py:287",
+          "has": "if single_instance:"
+        },
+        {
+          "from": "Python library",
+          "to": "Single-instance coordinator",
+          "data": "single-instance ownership check",
+          "kind": "chiama",
+          "cite": "webview/__init__.py:288",
+          "has": "if not instance.claim():"
+        },
+        {
+          "from": "Single-instance coordinator",
+          "to": "Single-instance lock and socket",
+          "data": "JSON argv and working directory hand-over message",
+          "kind": "scrive",
+          "cite": "webview/instance.py:464",
+          "has": "connection.send_bytes(message)"
+        },
+        {
+          "from": "Single-instance lock and socket",
+          "to": "Single-instance coordinator",
+          "data": "queued launch payload read by running listener",
+          "kind": "legge",
+          "cite": "webview/instance.py:485",
+          "has": "connection.recv_bytes(_MAX_MESSAGE_SIZE)"
+        },
+        {
+          "from": "Single-instance coordinator",
+          "to": "Python library",
+          "data": "window restore/show and started event delivery",
+          "kind": "chiama",
+          "cite": "webview/instance.py:158",
+          "has": "window.show()"
+        }
+      ]
+    },
+    {
+      "name": "Run interactive smoke test dashboard",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Smoke test app",
+        "Smoke test dashboard",
+        "unpkg CDN"
+      ],
+      "entries": [
+        {
+          "node": "Smoke test app",
+          "kind": "comando",
+          "what": "Developer runs python main.py in tests/smoke_test/."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Smoke test app",
+          "what": "Mocha/Chai suites validate pywebview features and report pass/fail totals to the UI and terminal."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Smoke test app",
+          "data": "launch of smoke test application",
+          "kind": "attiva",
+          "cite": "tests/smoke_test/main.py:694",
+          "has": "webview.create_window('pywebview', app"
+        },
+        {
+          "from": "Smoke test app",
+          "to": "Smoke test dashboard",
+          "data": "index.html with serverCookie and test scripts",
+          "kind": "chiama",
+          "cite": "tests/smoke_test/main.py:31",
+          "has": "static_file('index.html', root=get_app_root())"
+        },
+        {
+          "from": "unpkg CDN",
+          "to": "Smoke test dashboard",
+          "data": "Mocha CSS/JS and Chai 4.5.0 test libraries",
+          "kind": "legge",
+          "cite": "tests/smoke_test/index.html:826",
+          "has": "https://unpkg.com/mocha/mocha.js"
+        },
+        {
+          "from": "Smoke test dashboard",
+          "to": "Smoke test app",
+          "data": "HTTP fetch requests to /smoke/<name> and JS API summary report",
+          "kind": "chiama",
+          "cite": "tests/smoke_test/tests/test-events.js:101",
+          "has": "fetch('/smoke/data')"
+        }
+      ]
+    },
+    {
+      "name": "Interact with Flask example desktop app",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Flask example app",
+        "Flask example UI",
+        "Python library"
+      ],
+      "entries": [
+        {
+          "node": "Flask example UI",
+          "kind": "controllo dell'interfaccia",
+          "what": "User opens the Flask example window and clicks folder picker, fullscreen, or action buttons."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Python library",
+          "what": "Native folder dialog or fullscreen toggle executes after token verification."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Flask example app",
+          "data": "desktop app startup",
+          "kind": "attiva",
+          "cite": "examples/flask_app/src/backend/main.py:15",
+          "has": "webview.create_window('My first pywebview application', server)"
+        },
+        {
+          "from": "Flask example app",
+          "to": "Flask example UI",
+          "data": "rendered index.html embedding webview.token",
+          "kind": "chiama",
+          "cite": "examples/flask_app/src/backend/server.py:44",
+          "has": "render_template('index.html', token=webview.token)"
+        },
+        {
+          "from": "Flask example UI",
+          "to": "Flask example app",
+          "data": "token-authenticated JSON POST requests (/init, /choose/path, /fullscreen, /open-url, /do/stuff)",
+          "kind": "chiama",
+          "cite": "examples/flask_app/gui/index.html:69",
+          "has": "doAjax(\"/choose/path\", \"POST\", openFolderHandler);"
+        },
+        {
+          "from": "Flask example app",
+          "to": "Python library",
+          "data": "native file dialog and fullscreen window commands",
+          "kind": "chiama",
+          "cite": "examples/flask_app/src/backend/server.py:73",
+          "has": "webview.windows[0].create_file_dialog(webview.FileDialog.FOLDER)"
+        }
+      ]
+    },
+    {
+      "name": "Build and browse the VuePress documentation site",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "devops"
+      ],
+      "nodes": [
+        "Feature examples",
+        "Documentation site",
+        "Documentation reader",
+        "Documentation web pages",
+        "Google Fonts"
+      ],
+      "entries": [
+        {
+          "node": "Documentation site",
+          "kind": "comando",
+          "what": "VuePress loads config.js, generates example Markdown pages, and serves or builds the static site."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation web pages",
+          "what": "Browser displays guide, API reference, and generated example documentation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Feature examples",
+          "to": "Documentation site",
+          "data": "Python example scripts converted into docs/examples/*.md",
+          "kind": "legge",
+          "cite": "docs/.vuepress/config.js:10",
+          "has": "generateExamples(path.resolve(__dirname, '../../examples')"
+        },
+        {
+          "from": "Documentation site",
+          "to": "Documentation web pages",
+          "data": "VuePress Hope theme site pages and Vue components",
+          "kind": "scrive",
+          "cite": "docs/.vuepress/config.js:13",
+          "has": "export default defineUserConfig({"
+        },
+        {
+          "from": "Documentation reader",
+          "to": "Documentation web pages",
+          "data": "browser navigation across guide, API, examples, and changelog",
+          "kind": "attiva",
+          "cite": "docs/.vuepress/config.js:39",
+          "has": "navbar: ["
+        },
+        {
+          "from": "Google Fonts",
+          "to": "Documentation web pages",
+          "data": "Material Symbols Outlined font stylesheet",
+          "kind": "legge",
+          "cite": "docs/.vuepress/config.js:22",
+          "has": "https://fonts.googleapis.com/css2"
+        }
+      ]
+    },
+    {
+      "name": "Run CI checks, Android JAR verification, and multi-platform tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Dependabot",
+        "CI and release automation",
+        "Android Java interop",
+        "Automated test suites"
+      ],
+      "entries": [
+        {
+          "node": "CI and release automation",
+          "kind": "evento del repository",
+          "what": "Push or pull request triggers Comprehensive CI across Linux, Windows, macOS, and Android emulator."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Automated test suites",
+          "what": "Pre-commit, mypy, pip-audit, Android JAR byte-parity diff, and platform pytest suites report status."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "CI and release automation",
+          "data": "push and pull_request CI workflow trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:10",
+          "has": "code-quality:"
+        },
+        {
+          "from": "Dependabot",
+          "to": "CI and release automation",
+          "data": "monthly GitHub Actions version update PRs",
+          "kind": "attiva",
+          "cite": ".github/dependabot.yml:5",
+          "has": "- package-ecosystem: \"github-actions\""
+        },
+        {
+          "from": "CI and release automation",
+          "to": "Android Java interop",
+          "data": "javac --release 11 compile check against committed pywebview-android.jar",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:67",
+          "has": "javac -g --release 11 -classpath \"$platform\""
+        },
+        {
+          "from": "CI and release automation",
+          "to": "Automated test suites",
+          "data": "desktop pytest (run.py, run.ps1) and Android emulator ci_check.sh execution",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:264",
+          "has": "python run.py"
+        }
+      ]
+    },
+    {
+      "name": "Update bundled WebView2 binaries and publish PyPI releases",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Library maintainer",
+        "CI and release automation",
+        "NuGet",
+        "Platform backends",
+        "PyPI"
+      ],
+      "entries": [
+        {
+          "node": "CI and release automation",
+          "kind": "orario",
+          "what": "Weekly cron checks NuGet for new Microsoft.Web.WebView2 releases; published GitHub release builds and uploads wheels to PyPI."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Platform backends",
+          "what": "Bundled WebView2 DLLs in webview/lib/ are refreshed via PR."
+        },
+        {
+          "node": "PyPI",
+          "what": "sdist and wheel artifacts are published via OIDC trusted publisher."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "CI and release automation",
+          "data": "weekly Monday 03:00 UTC schedule",
+          "kind": "attiva",
+          "cite": ".github/workflows/update-webview2.yml:6",
+          "has": "cron: \"0 3 * * 1\""
+        },
+        {
+          "from": "NuGet",
+          "to": "CI and release automation",
+          "data": "latest stable Microsoft.Web.WebView2 version index and nupkg archive",
+          "kind": "legge",
+          "cite": ".github/workflows/update-webview2.yml:28",
+          "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
+        },
+        {
+          "from": "CI and release automation",
+          "to": "Platform backends",
+          "data": "extracted WebView2 .NET assemblies and native WebView2Loader.dll binaries",
+          "kind": "scrive",
+          "cite": ".github/workflows/update-webview2.yml:61",
+          "has": "cp \"${extracted}/lib_manual/netcoreapp3.0/${filename}\" \"${lib}/${filename}\""
+        },
+        {
+          "from": "Library maintainer",
+          "to": "CI and release automation",
+          "data": "GitHub release publication event",
+          "kind": "attiva",
+          "cite": ".github/workflows/release.yml:5",
+          "has": "types: [published]"
+        },
+        {
+          "from": "CI and release automation",
+          "to": "PyPI",
+          "data": "built sdist and wheel distributions via trusted publisher",
+          "kind": "scrive",
+          "cite": ".github/workflows/release.yml:59",
+          "has": "name: pypi"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-package"
+    },
+    {
+      "path": "docs",
+      "manifest": "docs/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "interop/android",
+      "manifest": "interop/android/build.gradle",
+      "kind": "gradle-project"
+    },
+    {
+      "path": "examples/flask_app",
+      "manifest": "examples/flask_app/requirements.txt",
+      "kind": "python-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "assets/ folder (banner.png, logo.png, logo-no-text.png, logo.pdf, logo.svg, testmuai.svg)",
+      "why": "Static brand and README media assets; not executable source code or runtime files."
+    },
+    {
+      "what": "VuePress documentation site deployment host (https://pywebview.flowrl.com/)",
+      "why": ".github/workflows/docs.yaml merges master into the docs branch on release, and docs/_redirects suggests static hosting, but the external hosting provider/pipeline is configured outside the repository."
+    },
+    {
+      "what": "Host OS web engines (Microsoft Edge WebView2 Runtime, Windows App Runtime, Apple WKWebView, WebKit2GTK, QtWebEngine, Android System WebView)",
+      "why": "Native OS runtimes bound dynamically at runtime rather than shipped as repository services; only the .NET/native WebView2 loader DLLs and Android Java interop JAR are committed under webview/lib/."
+    }
+  ]
+}

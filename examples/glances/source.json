@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/nicolargo/glances",
+  "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+  "licence": "LGPL-3.0-only",
+  "why": "Glances v5.0.0rc1 cross-platform system monitoring tool combining a Python asyncio collection engine, curses TUI and multi-server browser, FastAPI REST API v5 + MCP server, nested Vue 3 + Webpack 5 Web UI SPA (glances/outputs/static), 24 pluggable metric exporters, optional LLM health reporting, and Alpine/Ubuntu multi-stage Docker images."
+}

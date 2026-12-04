@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pyfa-org/Pyfa",
+  "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+  "licence": "GPL-3.0-or-later",
+  "why": "Cross-platform wxPython ship fitting simulator for EVE Online with local SQLite game and user data, fit comparison and import, and optional ESI integration."
+}

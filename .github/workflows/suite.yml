@@ -1,4 +1,4 @@
-# The update shared by the apps of the suite: the same file in Imago, Mukade, Xiox, Muro, Daodan and Chrysalis. It moves
+# The update shared by the apps of the suite: the same file in Imago, Mukade, Xiox, Muro, Daodan, Chrysalis and Shinatama. It moves
 # the pins of Sigrid and Imago to their latest releases on develop (.github/scripts/suite.mjs says how), runs what
 # .github/suite.json names under "after" when they changed (the build of committed pages, where a repository keeps them),
 # and then the checks of develop it names under "verify": a push made by this workflow starts no workflow by itself.
@@ -21,6 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

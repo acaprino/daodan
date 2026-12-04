@@ -1,0 +1,201 @@
+{
+  "languages": [
+    {
+      "path": "src/main.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/window/Screenshot/index.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src-tauri/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src-tauri/src/server.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/package.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README_EN.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "pot-webview",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main.jsx"
+        ]
+      }
+    },
+    {
+      "name": "pot-native",
+      "kind": "cargo-crate",
+      "root": "src-tauri",
+      "manifest": "src-tauri/Cargo.toml",
+      "source_roots": [
+        "src-tauri/src"
+      ],
+      "depends_on": [
+        "pot-webview"
+      ],
+      "config": {
+        "entry_files": [
+          "src-tauri/src/main.rs"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Node.js",
+      "version": "21",
+      "declared_in": ".node-version"
+    },
+    {
+      "tool": "Rust",
+      "version": ">=1.80.0",
+      "declared_in": "README_EN.md"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "pot-webview",
+      "name": "react",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-webview",
+      "name": "react-dom",
+      "declared": "^18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-webview",
+      "name": "@tauri-apps/api",
+      "declared": "^1.6.0",
+      "resolved": "1.6.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-webview",
+      "name": "tesseract.js",
+      "declared": "^5.1.1",
+      "resolved": "5.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-webview",
+      "name": "vite",
+      "declared": "^5.4.10",
+      "resolved": "5.4.10",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-webview",
+      "name": "@tauri-apps/cli",
+      "declared": "^1.6.3",
+      "resolved": "1.6.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "pot-native",
+      "name": "tauri",
+      "declared": "1.8",
+      "resolved": "1.8.1",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "pot-native",
+      "name": "tiny_http",
+      "declared": "0.12.0",
+      "resolved": "0.12.0",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "pot-native",
+      "name": "screenshots",
+      "declared": "=0.7.2",
+      "resolved": "0.7.2",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "pot-native",
+      "name": "arboard",
+      "declared": "3.4",
+      "resolved": "3.4.1",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "pot-native",
+      "name": "tauri-build",
+      "declared": "1.5",
+      "resolved": "1.5.5",
+      "scope": "build",
+      "declared_in": "src-tauri/Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "pot-webview",
+      "evidence": "package.json"
+    },
+    {
+      "name": "Vite",
+      "unit": "pot-webview",
+      "evidence": "vite.config.js"
+    },
+    {
+      "name": "Tauri",
+      "unit": "pot-native",
+      "evidence": "src-tauri/Cargo.toml"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "Port 1420 supplies frontend development assets. Port 60828 is the default configurable loopback integration endpoint.",
+    "The platform OCR adapter invokes native Rust code. Tesseract.js is a separate browser-side OCR option."
+  ]
+}

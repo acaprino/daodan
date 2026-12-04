@@ -657,6 +657,18 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
     assert all(execution_cache.finished(test) for test in tests)
 
 
+def test_a_suite_that_ran_to_its_end_with_a_failing_test_is_finished_and_an_interrupted_one_is_not():
+    """Only an interrupted run, or one a gap of the environment marked, runs again on the same snapshot: a suite
+    with a failing test would fail again, an hour at a time, into a new `retry-N` folder."""
+    from daodan.core.dynamic import execution_cache
+    ran = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 1}
+    assert execution_cache.finished(ran) and execution_cache.finished({**ran, "exit_code": 0})
+    assert not execution_cache.finished({**ran, "retried": True})
+    for state in ("timeout", "killed", "not_started"):
+        assert not execution_cache.finished({**ran, "state": state}), state
+    assert not execution_cache.finished(None)
+
+
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required"])
 def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
     """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
@@ -820,6 +832,29 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
     assert not [edge for edge in edges if edge["confidence"] == "observed"]
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
+
+
+def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
+    store = static_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _ = rx.read_edge_store(store, snap.store)
+        binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
+        rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
+    broken = fake({})
+    broken.observe = mock.Mock(side_effect=RuntimeError("the recorder's file is not what it wrote"))
+    other = fake({"state": "ran", "sites": [], "runs": [{"root": ".", "runner": "pytest", "state": "ran"}],
+                  "gaps": []}, "dynamic-fake-javascript")
+    other.LANGUAGES = ("javascript",)
+    other.observe = mock.Mock(wraps=other.observe)
+    with mock.patch.object(dynamic, "observers", return_value=[broken, other]):
+        result, seen, _asked = step(manifest)
+    assert broken.observe.call_count == other.observe.call_count == 1
+    [gap] = gaps(seen, "observer-failed")
+    assert "dynamic-fake-python" in gap["detail"] and "RuntimeError: the recorder's file" in gap["detail"]
+    assert result["languages"]["python"]["state"] == "failed"
+    assert "RuntimeError" in result["languages"]["python"]["reason"]
+    assert result["languages"]["javascript"]["state"] == "not-observed"
 
 
 def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):

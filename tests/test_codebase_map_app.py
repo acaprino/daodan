@@ -283,6 +283,25 @@ def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_save
         "openai", "https://e.example/v1", "other", "sk-asked"]
 
 
+def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, deposit):
+    general = {"OPENAI_API_KEY": "sk-general"}
+    assert engines.setting(general)["api_key"] == "sk-general"  # the default address is OpenAI's
+    assert engines.setting(general, {"base_url": "https://API.openai.com:443/v1/"})["api_key"] == "sk-general"
+    for other in ("https://e.example/v1", "http://api.openai.com/v1", "https://api.openai.com.e.example/v1",
+                  "https://api.openai.com@e.example/v1", "https://e.example/api.openai.com"):
+        assert engines.setting(general, {"base_url": other})["api_key"] == ""
+        assert engines.setting({**general, "DAODAN_OPENAI_BASE_URL": other})["api_key"] == ""
+    assert engines.setting(general, {"base_url": "https://e.example/v1", "api_key": "sk-own"})["api_key"] == "sk-own"
+    asked = {**general, "DAODAN_OPENAI_BASE_URL": "https://e.example/v1", "DAODAN_OPENAI_API_KEY": "sk-asked"}
+    assert engines.setting(asked)["api_key"] == "sk-asked"
+    work = tmp_path / "work"  # a saved address of someone else with no key of its own: none at the next start
+    launcher.App(work, environment={}).configure({"engine": "openai", "base_url": "https://e.example/v1", "model": "m"})
+    app = launcher.App(work, environment=general)
+    assert app.engine["base_url"] == "https://e.example/v1" and app.engine["api_key"] == ""
+    assert app._chosen({"api_key": ""})["api_key"] == ""  # nor when an empty key asks for the one a start finds
+    assert app._chosen({"api_key": "", "base_url": "https://api.openai.com/v1"})["api_key"] == "sk-general"
+
+
 def test_a_key_of_the_environment_is_not_copied_in_the_deposit(tmp_path, deposit):
     app = launcher.App(tmp_path / "work", environment={"OPENAI_API_KEY": "sk-environment"})
     assert app.configure({"engine": "openai", "model": "m"})["api_key"] == "set"
@@ -367,17 +386,67 @@ def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpo
     assert app.engine["engine"] is None and deposit.held == {} and not (work / engines.STORE).exists()
 
 
+def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
+    """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
+    of the standard library is no code of the host's, and running it would leave its mark."""
+    import importlib.util
+    project, mark = tmp_path / "project", tmp_path / "ran"
+    (project / "daodan").mkdir(parents=True)
+    for trap in (project / "daodan" / "__init__.py", project / "argparse.py"):
+        trap.write_text(f"from pathlib import Path\nPath({str(mark)!r}).write_text('ran')\n", encoding="utf-8")
+    launch = launcher._mcp_launch({"path": str(tmp_path / "checkout" / "tree")})
+    assert launch["args"][0] == ("-I" if sys.flags.isolated else "-P")
+    assert launch["args"][1:] == ["-m", "daodan.core.mcp_server", "--project", (tmp_path / "checkout").as_posix()]
+    app = object.__new__(launcher.App)
+    app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
+    assert app.mcp() == launch and launcher._mcp_launch(None) is None
+    done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=project, capture_output=True,
+                          text=True, timeout=300, stdin=subprocess.DEVNULL,
+                          env={**os.environ, "PYTHONPATH": str(HERE.parent)})
+    assert not mark.exists(), done.stderr
+    if importlib.util.find_spec("mcp") is not None:  # with the SDK the server itself answers, the checkout's
+        assert done.returncode == 0 and "--project" in done.stdout, done.stderr
+
+
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
     mcp = {"command": "uv", "args": ["run", "x.py"]}
-    claude = engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)
+    task = {"mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
+    claude = engines.ClaudeCode().arguments(task, tmp_path)
     assert claude[claude.index("--tools") + 1] == "" and "--strict-mcp-config" in claude
-    assert claude[claude.index("--allowedTools") + 1] == f"mcp__{engines.SERVER}"
+    # only the tools an engine asked over an API has, never the whole server (it indexes and runs commands too)
+    assert claude[claude.index("--allowedTools") + 1].split(",") == [
+        f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     config = json.loads(Path(claude[claude.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
     assert config == {"mcpServers": {engines.SERVER: mcp}}
-    codex = engines.Codex().arguments({"mcp": mcp}, tmp_path)
+    assert "--allowedTools" not in engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)  # none named, none allowed
+    codex = engines.Codex().arguments(task, tmp_path)
     assert [codex[index + 1] for index, word in enumerate(codex) if word == "--disable"] == ["shell_tool", "unified_exec"]
     assert codex[codex.index("--sandbox") + 1] == "read-only" and codex[-1] == "-"
     assert f'mcp_servers.{engines.SERVER}.args=["run", "x.py"]' in codex
+    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex
+    assert f"mcp_servers.{engines.SERVER}.enabled_tools=[]" in engines.Codex().arguments({"mcp": mcp}, tmp_path)
+
+
+def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
+    """The names an engine asked over an API has are the names the MCP server gives the same operations."""
+    import asyncio
+    import importlib.util
+    from test_codebase_map_reactive_server import _load_mcp_server  # the server, over a stub of `mcp` without it
+    server = _load_mcp_server().create_server(tmp_path)
+    if importlib.util.find_spec("mcp") is not None:
+        from mcp import Client
+
+        async def catalog():
+            async with Client(server) as client:
+                return {tool.name for tool in (await client.list_tools()).tools}
+        served = asyncio.run(catalog())
+    else:
+        served = set(server._tools)
+    app = object.__new__(launcher.App)
+    app.service, app.context = None, {"run_id": "r"}
+    named = {tool["name"] for tool in app._tools()}
+    assert named and named <= served and not named & {"codebase_map_index", "codebase_map_create_run",
+                                                       "codebase_map_stop", "codebase_map_set_command"}
 
 
 class Scripted(engines.ClaudeCode):

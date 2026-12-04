@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/Dimillian/IceCubesApp",
+ "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+ "licence": "AGPL-3.0-only",
+ "why": "Native SwiftUI Mastodon client for iPhone, iPad, Mac Catalyst and visionOS, built from one Xcode project with five targets (app and four extensions) over thirteen local Swift packages, with no back end of its own: the case proves reading Xcode targets and SwiftPM packages as units, a project-level Package.resolved, extensions sharing a keychain, and external services reached only from client code (the user's Mastodon server, an unseen push and AI relay, DeepL, RevenueCat, TelemetryDeck)."
+}

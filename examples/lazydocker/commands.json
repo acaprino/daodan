@@ -1,0 +1,586 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lazydocker",
+  "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "root": ".",
+      "argv": [
+        "go",
+        "install"
+      ],
+      "declared_in": "README.md:228",
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "source": "project",
+      "grade": "dichiarato",
+      "has": "go install",
+      "from_docs": true,
+      "what": "Installs the pinned local CLI in the Go binary directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "bash",
+        "./test.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run per-directory Go tests with the race detector and atomic coverage, using the checked-in vendor tree. The script selects gotest when installed and otherwise uses go test.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "bash ./test.sh",
+      "runner": "Go testing (gotest optional) and Go race detector",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.x used by GitHub Actions",
+            "at": ".github/workflows/ci.yml:30"
+          },
+          {
+            "name": "Bash and shell utilities used by the test wrapper",
+            "at": "test.sh:13"
+          },
+          {
+            "name": "Platform C compiler and cgo support for the Go race detector",
+            "at": "test.sh:15"
+          }
+        ]
+      },
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the verbose Go package suite from the CircleCI configuration.",
+      "in_daodan": "not measured",
+      "declared_in": ".circleci/config.yml:26",
+      "has": "go test -v ./...",
+      "runner": "Go testing",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain satisfying the manifest version",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the linux/amd64 binary on the Ubuntu CI runner using vendored dependencies.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/ci.yml:62",
+      "has": "GOOS=linux go build",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.x used by GitHub Actions",
+            "at": ".github/workflows/ci.yml:30"
+          }
+        ]
+      },
+      "env": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the windows/amd64 binary on the Ubuntu CI runner using vendored dependencies.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "GOOS=windows go build",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.x used by GitHub Actions",
+            "at": ".github/workflows/ci.yml:30"
+          }
+        ]
+      },
+      "env": {
+        "GOOS": "windows",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the darwin/amd64 binary on the Ubuntu CI runner using vendored dependencies.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/ci.yml:68",
+      "has": "GOOS=darwin go build",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.x used by GitHub Actions",
+            "at": ".github/workflows/ci.yml:30"
+          }
+        ]
+      },
+      "env": {
+        "GOOS": "darwin",
+        "GOARCH": "amd64",
+        "GOFLAGS": "-mod=vendor"
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "lazydocker"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Open the installed terminal program against the Docker endpoint selected by its configuration.",
+      "in_daodan": "not measured",
+      "declared_in": "main.go:48",
+      "has": "flaggy.SetName(\"lazydocker\")",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Authorized Docker Engine connection for resource views",
+            "at": "pkg/commands/docker.go:378"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose CLI for project and service views",
+            "at": "pkg/commands/docker.go:182"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "install"
+          ],
+          "declared_in": "README.md:228"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "lazydocker",
+        "--config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Print built-in config defaults and exit before creating a Docker connection.",
+      "in_daodan": "not measured",
+      "declared_in": "main.go:52",
+      "has": "\"config\", \"Print the current default config\"",
+      "also_in": [
+        "main.go:63",
+        "main.go:68"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "lazydocker",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the terminal UI and write application debug output to development.log inside the selected config directory.",
+      "in_daodan": "not measured",
+      "declared_in": "main.go:53",
+      "has": "flaggy.Bool(&debuggingFlag, \"d\", \"debug\"",
+      "also_in": [
+        "pkg/config/app_config.go:516",
+        "pkg/log/log.go:46"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Authorized Docker Engine connection for resource views",
+            "at": "pkg/commands/docker.go:378"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose CLI for project and service views",
+            "at": "pkg/commands/docker.go:182"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "test/docker-compose.yml",
+        "config",
+        "--services"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "List the service names in the checked-in sample Compose configuration without launching the fixture containers.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "test/docker-compose.yml:2",
+        "pkg/config/app_config.go:388",
+        "pkg/commands/docker.go:439"
+      ],
+      "why": "The app already probes Compose service names. The proposal applies the same inspection to the explicit local fixture.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose CLI for project and service views",
+            "at": "pkg/commands/docker.go:182"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "DOCKER_HOST",
+      "what": "Selects the managed Docker endpoint before context metadata and platform defaults.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:534"
+      ],
+      "default_in": "pkg/commands/docker.go:552",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "DOCKER_CONTEXT",
+      "what": "Selects a named Docker context if DOCKER_HOST is unset. Unset means consult the Docker CLI configuration.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:538"
+      ],
+      "default_in": "pkg/commands/docker.go:540",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "DOCKER_CERT_PATH",
+      "what": "Optional local certificate directory for the separately configured Docker TLS transport.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vendor/github.com/docker/docker/client/options.go:172"
+      ],
+      "default_in": "vendor/github.com/docker/docker/client/options.go:173",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "DOCKER_TLS_VERIFY",
+      "what": "Optional Docker SDK TLS verification setting when using certificate-based transport.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vendor/github.com/docker/docker/client/options.go:180"
+      ],
+      "default_in": "vendor/github.com/docker/docker/client/options.go:169",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "DOCKER_API_VERSION",
+      "what": "The test uses this to verify that the application client still negotiates the API version. The production client enables negotiation explicitly.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker_test.go:21"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "tests"
+      ]
+    },
+    {
+      "name": "CONFIG_DIR",
+      "what": "Overrides the per-user configuration directory.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:528"
+      ],
+      "default_in": "pkg/config/app_config.go:533",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "DEBUG",
+      "what": "The exact value TRUE enables debug logging. The CLI debug flag can also enable it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:516",
+        "pkg/log/log.go:16"
+      ],
+      "default_in": "pkg/log/log.go:19",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "LOG_LEVEL",
+      "what": "Chooses log verbosity for the development logger. Debug level is the fallback.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/log/log.go:35"
+      ],
+      "default_in": "pkg/log/log.go:38",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "GOFLAGS",
+      "what": "Forces vendored dependency lookup in the configured CI jobs, test wrapper and GoReleaser build.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "test.sh:6",
+        ".github/workflows/ci.yml:23",
+        ".goreleaser.yml:5"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:23"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test.sh:6"
+        }
+      ]
+    },
+    {
+      "name": "GOOS",
+      "what": "Selects the CI binary operating system for each cross-build command.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:62",
+        ".github/workflows/ci.yml:65",
+        ".github/workflows/ci.yml:68"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:62"
+        }
+      ]
+    },
+    {
+      "name": "GOARCH",
+      "what": "CI cross-builds target amd64. The Dockerfile also has its own architecture argument.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:45",
+        "Dockerfile:12"
+      ],
+      "default_in": "Dockerfile:6",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:45"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:6"
+        }
+      ]
+    },
+    {
+      "name": "CGO_ENABLED",
+      "what": "The Dockerfile and GoReleaser compile the distributable binary with cgo disabled. The race-enabled test wrapper has different compiler requirements.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:12",
+        ".goreleaser.yml:4"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:12"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".goreleaser.yml:4"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "what": "Docker daemon setup and access",
+      "why": "The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Container image packaging and tag publishing flow",
+      "why": "The Dockerfile and GoReleaser workflow define packaging. This command inventory documents local runtime and source build/test workflows."
+    },
+    {
+      "class": "no_ui_tests",
+      "what": "Dedicated end-to-end TUI test launcher",
+      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Linting is a separate CI diagnostics step.",
+      "why": ".github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests."
+    }
+  ]
+}

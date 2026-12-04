@@ -1,0 +1,587 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "k9s",
+  "commit": "a54dd89573168e82e0746048ffbce06221941f49",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Download Go dependencies as configured in the release hooks and Docker builder.",
+      "in_daodan": "not measured",
+      "declared_in": ".goreleaser.yml:7",
+      "has": "go mod download",
+      "also_in": [
+        "Dockerfile:12"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "generate",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the generation hook declared for the release pipeline.",
+      "in_daodan": "not measured",
+      "declared_in": ".goreleaser.yml:8",
+      "has": "go generate ./...",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": ".",
+          "declared_in": ".goreleaser.yml:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Clear the Go test cache and run all packages using the Go test runner. Representative context and cache tests use synthetic fixtures.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/test.yml:31",
+      "has": "run: make test",
+      "also_in": [
+        "Makefile:25"
+      ],
+      "runner": "Go testing (go test ./...)",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "go",
+            "env",
+            "-w",
+            "CGO_ENABLED=0"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:28"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run all Go package tests without the Make target’s separate cache-clear step.",
+      "in_daodan": "not measured",
+      "declared_in": "Makefile:25",
+      "has": "go test ./...",
+      "runner": "Go testing",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "cover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the Go test suite with coverage and render the HTML report from cov.out.",
+      "in_daodan": "not measured",
+      "declared_in": "Makefile:31",
+      "has": "cover:",
+      "runner": "Go testing and go tool cover",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Build execs/k9s by default, using netgo and embedded version, commit and date.",
+      "in_daodan": "not measured",
+      "declared_in": "Makefile:38",
+      "has": "-o ${OUTPUT_BIN} main.go",
+      "also_in": [
+        "Dockerfile:17"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.26.10 or compatible toolchain",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          },
+          {
+            "name": "Git for the default build commit value",
+            "at": "Makefile:8"
+          },
+          {
+            "name": "Date utility for default build timestamp",
+            "at": "Makefile:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "make",
+        "imgx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Request a Buildx image build through the declared Make target and load the result into the local image store.",
+      "in_daodan": "not measured",
+      "declared_in": "Makefile:44",
+      "has": "docker buildx build --platform",
+      "needs": {
+        "tools": [
+          {
+            "name": "Make and POSIX-compatible recipe shell",
+            "at": "Makefile:25"
+          },
+          {
+            "name": "Docker Buildx with a builder and image store supporting the selected platforms and --load",
+            "at": "Makefile:44"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Open the installed terminal application. The active authorized Kubernetes context determines which resource views can load.",
+      "in_daodan": "not measured",
+      "declared_in": "internal/config/files.go:27",
+      "has": "AppName = \"k9s\"",
+      "also_in": [
+        "main.go:44",
+        "Dockerfile:35"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "./execs/k9s",
+        "--readonly"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start the binary produced by Make in the declared read-only interface mode.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "cmd/root.go:269",
+        "Makefile:4",
+        "Makefile:38"
+      ],
+      "why": "Combine the default native build output with the read-only CLI flag for a local verification launch.",
+      "before": [
+        {
+          "argv": [
+            "make",
+            "build"
+          ],
+          "root": ".",
+          "declared_in": "Makefile:35"
+        }
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "info"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Print K9s file and configuration locations using its diagnostic subcommand.",
+      "in_daodan": "not measured",
+      "declared_in": "cmd/info.go:21",
+      "has": "Use:   \"info\""
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "--readonly",
+        "--logLevel",
+        "debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start the installed terminal application with debug detail written to the selected K9s log file.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "cmd/root.go:215",
+        "cmd/root.go:217",
+        "cmd/root.go:221",
+        "cmd/root.go:269"
+      ],
+      "why": "Cobra exposes both read-only mode and debug logging, which can be combined to inspect startup and refresh behavior.",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/derailed/k9s",
+      "root": ".",
+      "argv": [
+        "k9s",
+        "--readonly"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Opens the installed terminal application with cluster modification controls disabled.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:317",
+      "has": "k9s --readonly",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "internal/ui/app.go:36"
+          }
+        ],
+        "services": [
+          {
+            "name": "Reachable authorized Kubernetes API for a live resource view",
+            "at": "cmd/root.go:147"
+          }
+        ],
+        "files": [
+          {
+            "name": "Existing kubeconfig or equivalent configured client-go context for a live resource view",
+            "at": "internal/client/config.go:100"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Terminal display",
+      "from_docs": true
+    }
+  ],
+  "environment": [
+    {
+      "name": "K9S_CONFIG_DIR",
+      "what": "Overrides the local K9s settings directory.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/files.go:125"
+      ],
+      "default_in": "internal/config/files.go:169",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "K9S_LOGS_DIR",
+      "what": "Overrides the directory containing the K9s log.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/config/files.go:93"
+      ],
+      "default_in": "internal/config/files.go:92",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ]
+    },
+    {
+      "name": "K9S_SKIN",
+      "what": "Selects a named skin if the corresponding local skin file exists.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/ui/config.go:254"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "KUBECACHEDIR",
+      "what": "Overrides the Kubernetes discovery and HTTP cache base path.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/client/client.go:503"
+      ],
+      "default_in": "internal/client/client.go:505",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "KUBECONFIG",
+      "what": "Kubernetes configuration path from the environment, with the explicit CLI path taking precedence where K9s reads it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "internal/view/helpers.go:98",
+        "internal/client/config.go:100"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "CGO_ENABLED",
+      "what": "Native builds default to zero in Make. The test job and release config also set it to zero.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Makefile:36"
+      ],
+      "default_in": "Makefile:7",
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/test.yml:28"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": ".goreleaser.yml:14"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "what": "The CI workflow forwards its GitHub Actions token reference. No local test token requirement is declared.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:33",
+        ".github/workflows/lint.yml:23"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/derailed/k9s"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/test.yml:33"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/lint.yml:23"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "what": "Kubernetes account and live cluster setup",
+      "why": "Kubernetes identity and permissions come from the externally supplied context. The source fixture constructs a synthetic local configuration for tests."
+    },
+    {
+      "class": "not_established",
+      "what": "One default multi-platform Docker build working with every local image store",
+      "why": "The imgx target passes both BUILD_PLATFORMS and --load. The selected builder and image store determine which results can be loaded."
+    },
+    {
+      "class": "other_kind",
+      "what": "Cross-platform release invocation",
+      "why": "GoReleaser config declares preparation and target platforms. These references record the configured build inputs and the Make-based local command."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/derailed/k9s",
+      "what": "The Make lint target runs static diagnostics.",
+      "why": "Makefile:29 invokes golangci-lint separately from executable tests."
+    }
+  ]
+}

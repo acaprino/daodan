@@ -1,0 +1,225 @@
+{
+  "languages": [
+    { "path": "apps/studio/src-commercial/entrypoints/main.ts", "language": "TypeScript" },
+    { "path": "apps/studio/src-commercial/entrypoints/utility.ts", "language": "TypeScript" },
+    { "path": "apps/studio/src/App.vue", "language": "Vue" },
+    { "path": "apps/studio/src/components/TabQueryEditor.vue", "language": "Vue" },
+    { "path": "apps/ui-kit/lib/components/sql-text-editor/SqlTextEditor.vue", "language": "Vue" },
+    { "path": "apps/studio/esbuild.mjs", "language": "JavaScript" },
+    { "path": "apps/studio/electron-builder-config.js", "language": "JavaScript" },
+    { "path": "apps/studio/src/assets/styles/tokens/index.scss", "language": "SCSS" },
+    { "path": "apps/ui-kit/src/style.css", "language": "CSS" },
+    { "path": "apps/studio/index.html", "language": "HTML" },
+    { "path": "apps/ui-kit/examples/react/src/App.tsx", "language": "TSX" },
+    { "path": "bin/integration-tests.sh", "language": "Shell" },
+    { "path": "bin/mkdocs_hooks/check_site_links.py", "language": "Python" },
+    { "path": "package.json", "language": "JSON" },
+    { "path": "docker-compose.yml", "language": "YAML" },
+    { "path": "mise.toml", "language": "TOML" },
+    { "path": "apps/studio/default.config.ini", "language": "INI" },
+    { "path": "dev/docker_psql_init/1_schema.sql", "language": "SQL" },
+    { "path": "dev/docker_mongodb_kerberos/mongo/Dockerfile", "language": "Dockerfile" },
+    { "path": "README.md", "language": "Markdown" },
+    { "path": "apps/ui-kit/lib/assets/fonts/beekeeper/bk-icons.svg", "language": "SVG" }
+  ],
+  "excluded": [
+    { "path": "docs/", "why": "documentation" },
+    { "path": "apps/ui-kit/docs/", "why": "documentation" },
+    { "path": ".github/ISSUE_TEMPLATE/", "why": "documentation" },
+    { "path": "README.md", "why": "documentation" },
+    { "path": "README.pt-br.md", "why": "documentation" },
+    { "path": "README-de.md", "why": "documentation" },
+    { "path": "README-el.md", "why": "documentation" },
+    { "path": "README-es.md", "why": "documentation" },
+    { "path": "README-fr.md", "why": "documentation" },
+    { "path": "README-id.md", "why": "documentation" },
+    { "path": "README-it.md", "why": "documentation" },
+    { "path": "README-ja.md", "why": "documentation" },
+    { "path": "README-ko.md", "why": "documentation" },
+    { "path": "README-sw.md", "why": "documentation" },
+    { "path": "ATTRIBUTIONS.md", "why": "documentation" },
+    { "path": "CLAUDE.md", "why": "documentation" },
+    { "path": "CONTRIBUTING.md", "why": "documentation" },
+    { "path": "LICENSE.md", "why": "documentation" },
+    { "path": "LICENSE-COMMERCIAL.md", "why": "documentation" },
+    { "path": "SECURITY.md", "why": "documentation" },
+    { "path": "TODO.md", "why": "documentation" },
+    { "path": "code_of_conduct.md", "why": "documentation" },
+    { "path": "apps/ui-kit/README.md", "why": "documentation" },
+    { "path": "apps/ui-kit/LICENSE", "why": "documentation" },
+    { "path": "apps/studio/src/services/plugin/modules/README.md", "why": "documentation" },
+    { "path": "apps/studio/src/vendor/", "why": "vendored" },
+    { "path": "apps/studio/src/assets/styles/app/vendor/", "why": "vendored" },
+    { "path": "apps/studio/src/shared/lib/knex-bigquery/", "why": "vendored" },
+    { "path": "apps/ui-kit/lib/components/sql-text-editor/extensions/vendor/", "why": "vendored" },
+    { "path": "apps/studio/src/typings/bksConfig.d.ts", "why": "generated" },
+    { "path": "apps/studio/vendor/pagent.exe", "why": "binary" },
+    { "path": "apps/studio/extra_resources/demo.db", "why": "binary" },
+    { "path": "dev/sakila.db", "why": "binary" },
+    { "path": "apps/studio/public/icons/", "why": "binary" },
+    { "path": "apps/studio/screenshots/", "why": "binary" },
+    { "path": "apps/studio/src/assets/fonts/", "why": "binary" },
+    { "path": "apps/studio/src/assets/icons/", "why": "binary" },
+    { "path": "apps/studio/src/assets/images/", "why": "binary" },
+    { "path": "apps/studio/src/shared/assets/logo.png", "why": "binary" },
+    { "path": "apps/ui-kit/lib/assets/fonts/", "why": "binary" },
+    { "path": "dev/docker_mysql_init/images/", "why": "binary" }
+  ],
+  "units": [
+    {
+      "name": "bks-root",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [],
+      "depends_on": ["beekeeper-studio"],
+      "config": {}
+    },
+    {
+      "name": "beekeeper-studio",
+      "kind": "npm-package",
+      "root": "apps/studio",
+      "manifest": "apps/studio/package.json",
+      "source_roots": [
+        "apps/studio/src",
+        "apps/studio/src-commercial",
+        "apps/studio/tests",
+        "apps/studio/e2e"
+      ],
+      "depends_on": ["@beekeeperstudio/ui-kit"],
+      "config": {
+        "tsconfig": ["apps/studio/tsconfig.json"],
+        "paths": {
+          "@/*": ["apps/studio/src/*"],
+          "@shared/*": ["apps/studio/src/shared/*"],
+          "@commercial/*": ["apps/studio/src-commercial/*"],
+          "@tests/*": ["apps/studio/tests/*"],
+          "@beekeeperstudio/ui-kit": ["apps/ui-kit/dist"],
+          "@beekeeperstudio/ui-kit/*": ["apps/ui-kit/dist/*"]
+        },
+        "entry_files": [
+          "apps/studio/src-commercial/entrypoints/main.ts",
+          "apps/studio/src-commercial/entrypoints/preload.ts",
+          "apps/studio/src-commercial/entrypoints/utility.ts",
+          "apps/studio/src-commercial/entrypoints/renderer.ts",
+          "apps/studio/index.html"
+        ]
+      }
+    },
+    {
+      "name": "@beekeeperstudio/ui-kit",
+      "kind": "npm-package",
+      "root": "apps/ui-kit",
+      "manifest": "apps/ui-kit/package.json",
+      "source_roots": [
+        "apps/ui-kit/lib",
+        "apps/ui-kit/src",
+        "apps/ui-kit/tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": ["apps/ui-kit/tsconfig.json", "apps/ui-kit/tsconfig.types.json"],
+        "paths": {
+          "@/*": ["apps/ui-kit/lib/*"]
+        },
+        "entry_files": [
+          "apps/ui-kit/lib/index.ts",
+          "apps/ui-kit/src/index.html"
+        ]
+      }
+    },
+    {
+      "name": "html",
+      "kind": "npm-package",
+      "root": "apps/ui-kit/examples/html",
+      "manifest": "apps/ui-kit/examples/html/package.json",
+      "source_roots": ["apps/ui-kit/examples/html"],
+      "depends_on": ["@beekeeperstudio/ui-kit"],
+      "config": {
+        "entry_files": ["apps/ui-kit/examples/html/index.html"]
+      }
+    },
+    {
+      "name": "react",
+      "kind": "npm-package",
+      "root": "apps/ui-kit/examples/react",
+      "manifest": "apps/ui-kit/examples/react/package.json",
+      "source_roots": ["apps/ui-kit/examples/react/src"],
+      "depends_on": ["@beekeeperstudio/ui-kit"],
+      "config": {
+        "tsconfig": ["apps/ui-kit/examples/react/tsconfig.json"],
+        "entry_files": [
+          "apps/ui-kit/examples/react/index.html",
+          "apps/ui-kit/examples/react/src/main.tsx"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "members": ["apps/studio", "apps/ui-kit"]
+  },
+  "toolchains": [
+    { "tool": "pnpm", "version": "12.22.0", "declared_in": "package.json#packageManager" },
+    { "tool": "node", "version": "v24.21.0", "declared_in": ".nvmrc" },
+    { "tool": "node", "version": "24", "declared_in": "mise.toml#tools.node" },
+    { "tool": "pnpm", "version": "12", "declared_in": "mise.toml#tools.pnpm" },
+    { "tool": "python", "version": "3.12", "declared_in": "mise.toml#tools.python" },
+    { "tool": "jq", "version": "1.7", "declared_in": "mise.toml#tools.jq" }
+  ],
+  "dependencies": [],
+  "frameworks": [
+    { "name": "Electron", "unit": "beekeeper-studio", "evidence": "apps/studio/package.json#L215" },
+    { "name": "Vue.js", "unit": "beekeeper-studio", "evidence": "apps/studio/package.json#L168" },
+    { "name": "Vuex", "unit": "beekeeper-studio", "evidence": "apps/studio/package.json#L177" },
+    { "name": "TypeORM", "unit": "beekeeper-studio", "evidence": "apps/studio/package.json#L163" },
+    { "name": "Vite", "unit": "beekeeper-studio", "evidence": "apps/studio/vite.config.mjs#L1" },
+    { "name": "Vitest", "unit": "beekeeper-studio", "evidence": "apps/studio/vitest.config.mjs#L1" },
+    { "name": "Playwright", "unit": "beekeeper-studio", "evidence": "apps/studio/playwright.config.ts#L1" },
+    { "name": "Vue.js", "unit": "@beekeeperstudio/ui-kit", "evidence": "apps/ui-kit/package.json#L242" },
+    { "name": "Vite", "unit": "@beekeeperstudio/ui-kit", "evidence": "apps/ui-kit/vite.config.ts#L1" },
+    { "name": "Vitest", "unit": "@beekeeperstudio/ui-kit", "evidence": "apps/ui-kit/vitest.config.js#L1" },
+    { "name": "Vite", "unit": "html", "evidence": "apps/ui-kit/examples/html/vite.config.js#L1" },
+    { "name": "React", "unit": "react", "evidence": "apps/ui-kit/examples/react/package.json#L14" },
+    { "name": "Vite", "unit": "react", "evidence": "apps/ui-kit/examples/react/vite.config.ts#L1" }
+  ],
+  "services": [
+    { "name": "Beekeeper Studio Cloud", "kind": "api", "evidence": "apps/studio/src/lib/cloud/CloudClient.ts#L57" },
+    { "name": "GitHub", "kind": "api", "evidence": "apps/studio/src/services/extension/ExtensionRepositoryService.ts#L25" },
+    { "name": "SQLite", "kind": "database", "evidence": "apps/studio/src/common/appdb/Connection.ts#L71" },
+    { "name": "AWS", "kind": "cloud", "evidence": "apps/studio/src/lib/db/authentication/amazon-redshift.ts#L1" },
+    { "name": "Microsoft Entra ID", "kind": "auth", "evidence": "apps/studio/src/lib/db/authentication/azure.ts#L184" },
+    { "name": "Google BigQuery", "kind": "database", "evidence": "apps/studio/src/lib/db/clients/bigquery.ts#L123" },
+    { "name": "Oracle", "kind": "cdn", "evidence": "apps/studio/src/services/driverDeps/providers/OracleInstantClientProvider.ts#L19" }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Installing dependencies compiles native Node/Electron addons (better-sqlite3, oracledb, kerberos, msnodesqlv8, ssh2, sqlanywhere) via electron-builder install-app-deps; integration tests require Docker database containers and Playwright E2E tests require Chromium and Xvfb on Linux."
+  },
+  "unknown": ["dependencies"],
+  "traps": [
+    "root package.json declares license MIT and is a private pnpm workspace root (bks-root), whereas LICENSE.md licenses Community Edition under GPL-3.0-or-later, LICENSE-COMMERCIAL.md covers **/src-commercial under a commercial EULA, and apps/ui-kit/LICENSE dual-licenses the UI kit under AGPL-3.0-or-later or Commercial",
+    "apps/studio uses two bundlers for separate Electron processes: esbuild.mjs compiles main.ts, preload.ts, and utility.ts for Node/Electron, while vite.config.mjs bundles the Vue 2 renderer (index.html and renderer.ts) and serves it on port 3003 in development",
+    "apps/ui-kit/examples/html and apps/ui-kit/examples/react are standalone npm packages outside the pnpm-workspace.yaml apps/* glob that reference @beekeeperstudio/ui-kit via link:../..",
+    "apps/studio/.yarn/packages/empty-package/package.json is a dummy cpu-features shim from an earlier Yarn setup and is superseded by pnpm-workspace.yaml overrides",
+    "apps/studio/src/typings/bksConfig.d.ts is generated from apps/studio/default.config.ini by apps/studio/src/config/typesGenerator.ts (pnpm config:build)",
+    "root docker-compose.yml and dev/docker_* define database containers solely for local and CI integration and E2E testing, not runtime services required to launch the desktop app",
+    "root requirements.txt and mkdocs.yml build the MkDocs Material documentation site in docs/ with hook bin/mkdocs_hooks/check_site_links.py rather than a Python runtime module",
+    "root package.json test:unit calls pnpm -F ui-kit test, whereas apps/ui-kit/package.json names the package @beekeeperstudio/ui-kit (CI uses pnpm -F @beekeeperstudio/ui-kit run test)",
+    "direct dependencies across the five npm packages exceed 270 entries including git tarball pins and pnpm overrides, so the dependencies facet is marked unknown rather than partially enumerated"
+  ],
+  "cases": [
+    "needs-build",
+    "vendored-code",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "virtual-root",
+    "internal-link",
+    "locked-versions",
+    "version-disagree",
+    "dot-folder-facts",
+    "build-generates-code"
+  ]
+}

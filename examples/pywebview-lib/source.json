@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/r0x0r/pywebview",
+  "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+  "licence": "BSD-3-Clause",
+  "why": "Cross-platform Python native webview library with multi-platform GUI backends (Cocoa, GTK, Qt, WinForms/EdgeChromium, WinUI 3, Android), built-in Bottle HTTP server and JS-Python bridge, bundled WebView2 DLLs and Android JAR built from an independent Gradle module, a VuePress documentation site with npm lockfile, Buildozer Android test/smoke apps with symlinks, and a Flask example."
+}

@@ -1,0 +1,284 @@
+{
+  "languages": [
+    {
+      "path": "lib/application.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "lib/context.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "tests/unit/application/context.test.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/node.js.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "Readme.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "Readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "koa",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "lib",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "lib/application.js"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": ">=18",
+      "declared_in": "package.json#engines.node"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "koa",
+      "name": "accepts",
+      "declared": "^1.3.8",
+      "resolved": "1.3.8",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "content-disposition",
+      "declared": "~1.0.1",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "content-type",
+      "declared": "^1.0.5",
+      "resolved": "1.0.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "cookies",
+      "declared": "~0.9.1",
+      "resolved": "0.9.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "delegates",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "destroy",
+      "declared": "^1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "encodeurl",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "escape-html",
+      "declared": "^1.0.3",
+      "resolved": "1.0.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "fresh",
+      "declared": "~0.5.2",
+      "resolved": "0.5.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "http-assert",
+      "declared": "^1.5.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "http-errors",
+      "declared": "^2.0.0",
+      "resolved": "2.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "koa-compose",
+      "declared": "^4.1.0",
+      "resolved": "4.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "mime-types",
+      "declared": "^3.0.1",
+      "resolved": "3.0.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "on-finished",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "parseurl",
+      "declared": "^1.3.3",
+      "resolved": "1.3.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "statuses",
+      "declared": "^2.0.1",
+      "resolved": "2.0.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "type-is",
+      "declared": "^2.0.1",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "vary",
+      "declared": "^1.1.2",
+      "resolved": "1.1.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "ajv",
+      "declared": "^6.15.0",
+      "resolved": "6.15.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "c8",
+      "declared": "^12.0.0",
+      "resolved": "12.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "gen-esm-wrapper",
+      "declared": "^1.1.3",
+      "resolved": "1.1.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "snazzy",
+      "declared": "^9.0.0",
+      "resolved": "9.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "standard",
+      "declared": "^17.1.2",
+      "resolved": "17.1.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "supertest",
+      "declared": "^7.1.1",
+      "resolved": "7.2.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "koa",
+      "name": "tinybench",
+      "declared": "6.2.5",
+      "resolved": "6.2.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Koa",
+      "unit": "koa",
+      "evidence": "package.json#L2"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The framework does not specify a runtime server dependency. Tests construct local HTTP fixtures."
+  },
+  "traps": [
+    "The package root is a library, not the sample HTTP server in Readme.md.",
+    "The npm prepare lifecycle generates the exported ESM wrapper; CommonJS uses lib/application.js directly.",
+    "CI uses newer Node versions than the package's minimum runtime version.",
+    "The component benchmark jobs compare baselines and require extra harness setup beyond the unit test script."
+  ]
+}

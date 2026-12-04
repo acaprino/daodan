@@ -1,0 +1,122 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "fyne-lib",
+  "modules": [
+    {
+      "name": "fyne.io/fyne/v2",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "c",
+        "objective-c"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.22.0",
+          "declared_in": "go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "Fyne",
+        "GLFW",
+        "OpenGL",
+        "CGO"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Host desktop window system",
+      "type": "servizio o API",
+      "declared_in": "internal/driver/glfw/driver.go:31"
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/platform_tests.yml:1"
+    }
+  ],
+  "entry_points": {
+    "application": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "name": "Hello",
+        "at": "cmd/hello/main.go:10"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "name": "Fyne demo",
+        "at": "cmd/fyne_demo/main.go:25"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "name": "Fyne settings",
+        "at": "cmd/fyne_settings/main.go:10"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "name": "Fyne packaging CLI",
+        "at": "cmd/fyne/main.go:15"
+      }
+    ],
+    "test": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "at": "test/app.go:196",
+        "what": "Application constructor for in-memory tests."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "internal/driver/glfw/driver.go:128",
+      "to": "Host desktop window system",
+      "kind": "native graphics",
+      "what": "Runs the desktop driver event loop."
+    }
+  ],
+  "stores": {
+    "application preferences": {
+      "kind": "json",
+      "declared_in": "app/preferences.go:83",
+      "reads": [
+        "app/preferences.go:115"
+      ],
+      "writes": [
+        "app/preferences.go:89"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "go.mod:3",
+      "what": "Minimum Go version for the module."
+    },
+    {
+      "at": "go.sum",
+      "what": "Integrity checksums for module versions."
+    },
+    {
+      "at": "app/settings.go:148",
+      "what": "Optional FYNE_THEME environment override."
+    },
+    {
+      "at": ".github/workflows/platform_tests.yml:14",
+      "what": "Per-platform Go test flags and CI environments."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No root executable or application HTTP interface.",
+      "why": "The module provides GUI APIs and runnable packages in cmd/."
+    }
+  ]
+}

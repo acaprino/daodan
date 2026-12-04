@@ -1,0 +1,155 @@
+name: Verify
+
+# The checks of the app: every push to develop, every pull request into develop, and by hand. The pull request into main
+# is not run: it is the commit the push to develop has just verified.
+# What is checked is the app's own, in .github/verify.json; this file is the same in every app of the suite.
+#   jobs       one job each, side by side, by name:
+#     runner           the GitHub runner (default windows-latest)
+#     cargo-workspace  the folder of the Cargo workspace the checks compile: Rust's toolchain and the cache of its
+#                      compiled dependencies (not the app's own crates); none when not set
+#     cache            folders the checks fill and reuse (a browser Playwright downloads), kept between runs
+#     env              variables of the job
+#     prepare          commands run first, in order; the first that fails stops the job (npm ci)
+#     checks           the checks, in order: every one runs even after one fails, and the job fails when one did
+#     artifact         {name, path}: files kept 14 days, uploaded even when a check failed (screenshots, a program)
+# A check is the app's own code or one of the suite's tools (sigrid-check, imago-check): an app does not check the
+# source of Sigrid or Imago, whose rules their tools carry for every app.
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/verify.json
+          sparse-checkout-cone-mode: false
+      - id: plan
+        shell: node {0}
+        run: |
+          const { readFileSync, appendFileSync } = require('node:fs');
+          const { jobs } = JSON.parse(readFileSync('.github/verify.json', 'utf8'));
+          const include = Object.entries(jobs).map(([name, job]) => ({
+            name, runner: job.runner ?? 'windows-latest', workspace: job['cargo-workspace'] ?? '',
+            cache: (job.cache ?? []).join('\n'), config: JSON.stringify(job),
+            artifact: job.artifact?.name ?? '', paths: [job.artifact?.path ?? []].flat().join('\n'),
+          }));
+          if (!include.length) throw Error('.github/verify.json has no jobs');
+          appendFileSync(process.env.GITHUB_OUTPUT, `jobs=${JSON.stringify({ include })}\n`);
+
+  check:
+    needs: plan
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    env:
+      CARGO_TERM_COLOR: always
+      # No incremental state: the cache stays smaller, and the same for the same inputs.
+      CARGO_INCREMENTAL: '0'
+      GH_TOKEN: ${{ github.token }}
+      JOB: ${{ matrix.config }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # npm's downloads are kept between runs where the app commits a lockfile.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: ${{ hashFiles('**/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: '**/package-lock.json'
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
+      # cache reads the compiler's version.
+      - name: Rust toolchain
+        if: matrix.workspace != ''
+        working-directory: ${{ matrix.workspace }}
+        run: rustup show active-toolchain
+
+      # Only the compiled dependencies are kept, not the app's own crates; one cache for each job, which compile
+      # different things side by side.
+      - name: Rust dependencies
+        if: matrix.workspace != ''
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ${{ matrix.workspace }}
+          key: verify-${{ matrix.name }}
+
+      # The newest copy is restored, and a new one saved after every run.
+      - name: Cache folders
+        if: matrix.cache != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.cache }}
+          key: verify-${{ matrix.name }}-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: verify-${{ matrix.name }}-${{ runner.os }}-
+
+      # The variables of the job. On Windows also the rc.exe of the newest Windows SDK that has one, for the resources
+      # Tauri's build scripts compile (embed-resource): its own lookup can name one that is not there.
+      - name: Environment
+        run: |
+          $job = $env:JOB | ConvertFrom-Json
+          if ($job.env) { $job.env.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" >> $env:GITHUB_ENV } }
+          if ($IsWindows -and -not $env:RC_x86_64_pc_windows_msvc) {
+            $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\rc.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+            if ($rc) { "RC_x86_64_pc_windows_msvc=$($rc.FullName)" >> $env:GITHUB_ENV }
+          }
+
+      - name: Prepare
+        run: |
+          foreach ($command in @(($env:JOB | ConvertFrom-Json).prepare)) {
+            if (-not $command) { continue }
+            Write-Host "> $command"
+            if ($IsWindows) { cmd /c $command } else { bash -c $command }
+            if ($LASTEXITCODE) { exit 1 }
+          }
+
+      - name: Checks
+        run: |
+          $failed = @()
+          foreach ($command in @(($env:JOB | ConvertFrom-Json).checks)) {
+            if (-not $command) { continue }
+            Write-Host "::group::$command"
+            if ($IsWindows) { cmd /c $command } else { bash -c $command }
+            $code = $LASTEXITCODE
+            Write-Host '::endgroup::'
+            if ($code) { Write-Host "::error::$command exited with $code"; $failed += $command }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Artifact
+        if: ${{ !cancelled() && matrix.artifact != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.paths }}
+          if-no-files-found: warn
+          retention-days: 14

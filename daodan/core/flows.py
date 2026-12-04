@@ -91,10 +91,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import binder  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.link_types import ANY_METHOD, ANY_SERVICE, REST, join  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
-from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  # noqa: E402
 from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
@@ -1448,13 +1449,9 @@ def reached_symbols(entries, edges, *, kinds=("chiama", "attiva")) -> set[str]:
     for edge in edges:
         if edge["type"] in kinds and not edge_view.uncertainty(edge):
             outgoing[edge["from"]].add(edge["to"])
-    reached = {entry["symbol"] for entry in entries if not edge_view.uncertainty(entry)}
-    todo = list(reached)
-    while todo:
-        for target in outgoing.get(todo.pop(), ()):
-            if target not in reached:
-                reached.add(target)
-                todo.append(target)
+    reached = graph_algorithms.reachable(
+        (entry["symbol"] for entry in entries if not edge_view.uncertainty(entry)),
+        lambda node: outgoing.get(node, ()))
     return reached
 
 
@@ -1586,7 +1583,9 @@ def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[di
     handler implements), and the two are told apart by the function."""
     from daodan.core import observed_entries
     found: dict[str, dict] = {}
-    for row in observed_entries.rows(manifest, [], set(store.iter_paths())):  # no static row: the function is the identity, not the name
+    if not Path(manifest).with_name(observed_entries.FILE).is_file():  # no exploration: the snapshot's digest is not read
+        return []
+    for row in observed_entries.rows(manifest, [], set(store.iter_paths()), logical_digest(store)):  # no static row: the function is the identity, not the name
         at = row.get("at")
         if not at:
             continue
@@ -1636,9 +1635,10 @@ def _observed_route_calls(manifest: Path, store, facts, entries: list[dict], ask
     import posixpath
     from urllib.parse import urlsplit, urlunsplit
     from daodan.core import observed_entries
-    try:
-        apps = json.loads(Path(manifest).with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
-    except (OSError, ValueError, KeyError, TypeError):
+    if not Path(manifest).with_name(observed_entries.FILE).is_file():
+        return []
+    apps = observed_entries.apps(manifest, logical_digest(store))
+    if not apps:
         return []
     files = set(store.iter_paths())
     screen_entries: list[tuple[bool, tuple, dict]] = []
@@ -1909,7 +1909,7 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
             if symbol not in proven:
                 incomplete.append({"entry": symbol, "reason": "unproved entry binding"})
                 continue
-            flow = _trace_path(links, symbol, "from", boundary, max_edges, outgoing, incoming)
+            flow = _bfs_trace(links, symbol, "from", boundary, max_edges, outgoing, incoming)
             if start in flow["nodes"]:
                 hits.append(symbol)
             if not flow["complete"]:
@@ -1919,10 +1919,15 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
                 "entries": hits, "incomplete_entries": incomplete,
                 "stopped": None if links["entries"] else "no_entries",
                 "complete": bool(links["entries"]) and not incomplete}
-    return _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming)
+    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
 
 
-def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming):
+def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
+    """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
+
+    An uncertain edge is a barrier, a store read or write ends its path, an edge outside
+    the boundary is listed and not followed, and `max_edges` stops the search.
+    """
     def steps(node):
         if direction == "from":
             return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/console-rs/indicatif",
+  "commit": "e42a8031e837efa55642c410b20be83738d9f304",
+  "licence": "MIT",
+  "why": "Rust library for terminal progress bars and spinners. It separates progress state, draw targets and formatting, groups bars in MultiProgress, wraps iterators or optional async streams, and includes feature-gated in-memory rendering tests and runnable Cargo examples."
+}

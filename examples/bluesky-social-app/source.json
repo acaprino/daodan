@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/bluesky-social/social-app",
+ "commit": "b742690c4f83873a75f46b8f44c007ffae50ae61",
+ "licence": "MIT",
+ "why": "The Bluesky client: one Expo/React Native app for iOS, Android and the web, with its Go web and embed servers, a Node link-shortener with Postgres, a Node social-card renderer and an end-to-end mock server, so the case proves a large multi-ecosystem repository with independent pnpm projects, a Go module, generated code and many external services."
+}

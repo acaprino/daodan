@@ -1,0 +1,542 @@
+{
+  "case": "glow",
+  "root": "glow",
+  "scope": "sistema",
+  "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Glow",
+      "type": "applicazione",
+      "what": "Command-line and interactive terminal application.",
+      "proof": [
+        {
+          "at": "main.go:448",
+          "has": "rootCmd.Execute()"
+        }
+      ],
+      "members": [
+        "main.go",
+        "ui",
+        "utils"
+      ]
+    },
+    {
+      "name": "Source selection",
+      "type": "funzionalità",
+      "what": "Resolves stdin, files, directories, repository READMEs and HTTP(S) sources.",
+      "proof": [
+        {
+          "at": "main.go:84",
+          "has": "func sourceFromArg"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "main.go",
+        "url.go",
+        "github.go",
+        "gitlab.go"
+      ]
+    },
+    {
+      "name": "Markdown rendering",
+      "type": "funzionalità",
+      "what": "Renders Markdown with Glamour, width and style settings, and terminal image support.",
+      "proof": [
+        {
+          "at": "main.go:342",
+          "has": "glamour.NewTermRenderer"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "style.go",
+        "utils"
+      ]
+    },
+    {
+      "name": "Terminal browser and pager",
+      "type": "schermata",
+      "what": "Bubble Tea model for finding, filtering and reading Markdown documents.",
+      "proof": [
+        {
+          "at": "ui/ui.go:30",
+          "has": "func NewProgram"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "ui"
+      ]
+    },
+    {
+      "name": "Configuration",
+      "type": "funzionalità",
+      "what": "Loads Viper configuration and opens or creates a user YAML file.",
+      "proof": [
+        {
+          "at": "main.go:529",
+          "has": "viper.ReadInConfig()"
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "config_cmd.go"
+      ]
+    },
+    {
+      "name": "Build and test automation",
+      "type": "altro",
+      "what": "Go tests and coverage from the local Taskfile and GitHub workflow.",
+      "proof": [
+        {
+          "at": "Taskfile.yaml:14",
+          "has": "go test ./..."
+        }
+      ],
+      "inside": "Glow",
+      "members": [
+        "Taskfile.yaml",
+        ".github/workflows"
+      ]
+    },
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "what": "Invokes the tool and chooses a Markdown document.",
+      "proof": [
+        {
+          "at": "README.md:141",
+          "has": "glow README.md"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "what": "Consumes text or interactive TUI output.",
+      "proof": [
+        {
+          "at": "main.go:422",
+          "has": "prog.Run()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Local Markdown files",
+      "type": "filesystem",
+      "what": "Markdown files discovered in local paths.",
+      "proof": [
+        {
+          "at": "ui/stash.go:847",
+          "has": "os.ReadFile(md.localPath)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "YAML configuration",
+      "type": "filesystem",
+      "what": "User-supplied configuration file.",
+      "proof": [
+        {
+          "at": "main.go:541",
+          "has": "\"glow.yml\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "GitHub README API",
+      "type": "servizio o API",
+      "what": "Resolves and serves a requested GitHub repository README.",
+      "proof": [
+        {
+          "at": "github.go:28",
+          "has": "http.Get(apiURL)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Resolves and serves a requested GitHub repository README.",
+      "mode": "API or CI",
+      "registry": "github"
+    },
+    {
+      "name": "Gitlab README API",
+      "type": "servizio o API",
+      "what": "Resolves and serves a requested GitLab project README.",
+      "proof": [
+        {
+          "at": "gitlab.go:30",
+          "has": "http.Get(apiURL)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Resolves and serves a requested GitLab project README.",
+      "mode": "API or CI",
+      "registry": "gitlab"
+    },
+    {
+      "name": "Requested Markdown host",
+      "type": "servizio o API",
+      "what": "Serves the document at an explicitly supplied HTTP(S) URL.",
+      "proof": [
+        {
+          "at": "main.go:104",
+          "has": "http.Get(u.String())"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Serves the document at an explicitly supplied HTTP(S) URL.",
+      "mode": "API or CI"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs submitted build and coverage workflows.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:1",
+          "has": "name: coverage"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Runs submitted build and coverage workflows.",
+      "mode": "API or CI",
+      "registry": "github.actions"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Render a local Markdown file",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Source selection",
+        "Local Markdown files",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Passes a file or stdin to Glow."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Source selection",
+          "kind": "attiva",
+          "data": "Input argument",
+          "cite": "main.go:84",
+          "has": "func sourceFromArg"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Source selection",
+          "kind": "legge",
+          "data": "Local file reader",
+          "cite": "main.go:151",
+          "has": "os.Open(arg)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Requested document consumed by renderer",
+          "cite": "main.go:353",
+          "has": "r.Render(content)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted output",
+          "cite": "main.go:385",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Receives rendered terminal output."
+        }
+      ]
+    },
+    {
+      "name": "Browse Markdown files in the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal browser and pager",
+        "Local Markdown files",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Starts Glow without a document argument."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Terminal browser and pager",
+          "kind": "attiva",
+          "data": "Launches TUI",
+          "cite": "main.go:420",
+          "has": "ui.NewProgram(cfg, content)"
+        },
+        {
+          "from": "Local Markdown files",
+          "to": "Terminal browser and pager",
+          "kind": "legge",
+          "data": "Selected local Markdown bytes",
+          "cite": "ui/stash.go:847",
+          "has": "os.ReadFile(md.localPath)"
+        },
+        {
+          "from": "Terminal browser and pager",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Terminal application view",
+          "cite": "main.go:422",
+          "has": "prog.Run()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal browser and pager",
+          "what": "Shows the file browser and the interactive pager."
+        }
+      ]
+    },
+    {
+      "name": "Read a remote repository README",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Source selection",
+        "GitHub README API",
+        "Gitlab README API",
+        "Markdown rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Provides a GitHub or GitLab repository URL."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Source selection",
+          "kind": "attiva",
+          "data": "Repository URL",
+          "cite": "main.go:91",
+          "has": "readmeURL(arg)"
+        },
+        {
+          "from": "Source selection",
+          "to": "GitHub README API",
+          "kind": "chiama",
+          "data": "README discovery",
+          "cite": "github.go:28",
+          "has": "http.Get(apiURL)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Gitlab README API",
+          "kind": "chiama",
+          "data": "Project and README discovery",
+          "cite": "gitlab.go:30",
+          "has": "http.Get(apiURL)"
+        },
+        {
+          "from": "Source selection",
+          "to": "Markdown rendering",
+          "kind": "chiama",
+          "data": "Discovered README bytes",
+          "cite": "main.go:353",
+          "has": "r.Render(content)"
+        },
+        {
+          "from": "Markdown rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Formatted terminal text",
+          "cite": "main.go:385",
+          "has": "fmt.Fprint(w, out)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Receives the requested README as terminal text."
+        }
+      ]
+    },
+    {
+      "name": "Load or create the user configuration",
+      "area": "amministrazione",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Configuration",
+        "YAML configuration"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Invokes Glow or opens its config command."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Configuration",
+          "kind": "attiva",
+          "data": "Configuration command",
+          "cite": "README.md:221",
+          "has": "glow config"
+        },
+        {
+          "from": "YAML configuration",
+          "to": "Configuration",
+          "kind": "legge",
+          "data": "Existing user options",
+          "cite": "main.go:529",
+          "has": "viper.ReadInConfig()"
+        },
+        {
+          "from": "Configuration",
+          "to": "YAML configuration",
+          "kind": "scrive",
+          "data": "Initial YAML settings",
+          "cite": "config_cmd.go:86",
+          "has": "f.WriteString(defaultConfig)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "YAML configuration",
+          "what": "Creates a default config file only when it is missing."
+        }
+      ]
+    },
+    {
+      "name": "Run the Go test suite with coverage",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and test automation",
+        "Glow"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push or pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Coverage workflow run",
+          "cite": ".github/workflows/coverage.yml:2",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Glow",
+          "kind": "attiva",
+          "data": "Race tests and coverage profile",
+          "cite": ".github/workflows/coverage.yml:22",
+          "has": "go test -race -covermode atomic"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Glow",
+          "what": "Produces Go test results and a coverage report."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "charm.land/glow/v3",
+      "path": ".",
+      "manifest": "go.mod"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Terminal graphics support varies with runtime capabilities.",
+      "why": "Sixel and Kitty support, external pager behavior, and file discovery depend on the terminal and OS."
+    }
+  ]
+}

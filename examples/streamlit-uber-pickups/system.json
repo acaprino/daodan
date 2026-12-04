@@ -1,0 +1,356 @@
+{
+ "case": "streamlit-uber-pickups",
+ "root": "streamlit-uber-pickups",
+ "scope": "sistema",
+ "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "NYC Uber Pickups Demo",
+   "type": "altro",
+   "members": ["."],
+   "what": "The whole system: a single-page Streamlit web application for exploring September 2014 New York City Uber pickup locations and per-minute ride volume.",
+   "proof": [{"at": "streamlit_app.py:27", "has": "NYC Ridesharing Demo"}]
+  },
+  {
+   "name": "Visitor",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["streamlit_app.py:133"],
+   "what": "A person exploring NYC Uber pickup patterns in the browser by moving the hour slider or opening a shared URL.",
+   "proof": [{"at": "streamlit_app.py:133", "has": "Select hour of pickup"}]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["streamlit_app.py:27", "streamlit_app.py:117"],
+   "what": "The web browser that renders the Streamlit page, holds the URL query string, and displays the PyDeck 3D hexagon maps and Altair chart.",
+   "proof": [{"at": "streamlit_app.py:27", "has": "st.set_page_config"}]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": ["streamlit_app.py:35"],
+   "family": "provider",
+   "role": "fallback remote source of the Uber pickup dataset",
+   "mode": "HTTPS file download when the local archive is absent",
+   "what": "Hosts the raw uber-raw-data-sep14.csv.gz dataset file downloaded by pandas.read_csv when the archive is not present on local disk.",
+   "proof": [{"at": "streamlit_app.py:35", "has": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/"}]
+  },
+  {
+   "name": "Mapbox",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "mapbox",
+   "evidence": ["streamlit_app.py:59"],
+   "family": "provider",
+   "role": "basemap style and map tiles for the 3D hexagon maps",
+   "mode": "style URI loaded by PyDeck in the browser",
+   "what": "Provides the light-v9 map style referenced by all four PyDeck 3D hexagon maps.",
+   "proof": [{"at": "streamlit_app.py:59", "has": "mapbox://styles/mapbox/light-v9"}]
+  },
+  {
+   "name": "Web app",
+   "type": "applicazione",
+   "inside": "NYC Uber Pickups Demo",
+   "on": ["Browser"],
+   "members": ["streamlit_app.py"],
+   "what": "The Streamlit Python application serving the NYC Uber ridesharing dashboard, caching pickup data in memory, syncing the hour query parameter, and rendering maps and histogram.",
+   "proof": [{"at": "streamlit_app.py:131", "has": "NYC Uber Ridesharing Data"}]
+  },
+  {
+   "name": "Ridesharing dashboard",
+   "type": "schermata",
+   "inside": "Web app",
+   "on": ["Browser"],
+   "members": ["streamlit_app.py::map", "streamlit_app.py::update_query_params"],
+   "what": "The single Streamlit page presenting the 0-23 pickup hour slider, four PyDeck 3D hexagon maps (All NYC, La Guardia, JFK, Newark), and the per-minute Altair area chart.",
+   "proof": [
+    {"at": "streamlit_app.py:131", "has": "NYC Uber Ridesharing Data"},
+    {"at": "streamlit_app.py:182", "has": "st.altair_chart"}
+   ]
+  },
+  {
+   "name": "Dataset loader and analytics",
+   "type": "funzionalità",
+   "inside": "Web app",
+   "members": [
+    "streamlit_app.py::load_data",
+    "streamlit_app.py::filterdata",
+    "streamlit_app.py::mpoint",
+    "streamlit_app.py::histdata"
+   ],
+   "what": "Loads and caches the first 100,000 pickup records, calculates the NYC midpoint, filters pickups for the chosen hour, and builds the 60-minute pickup histogram.",
+   "proof": [
+    {"at": "streamlit_app.py:32", "has": "def load_data"},
+    {"at": "streamlit_app.py:96", "has": "def histdata"}
+   ]
+  },
+  {
+   "name": "Dataset archive",
+   "type": "filesystem",
+   "inside": "Web app",
+   "members": ["uber-raw-data-sep14.csv.gz", "store:files/uber-raw-data-sep14.csv.gz"],
+   "what": "The committed 6.8 MB gzipped CSV file uber-raw-data-sep14.csv.gz on local disk holding September 2014 NYC Uber pickup records.",
+   "proof": [{"at": "streamlit_app.py:33", "has": "uber-raw-data-sep14.csv.gz"}]
+  },
+  {
+   "name": "Uber pickups dataset",
+   "type": "entità",
+   "inside": "Web app",
+   "on": ["Dataset archive"],
+   "members": ["streamlit_app.py::load_data", "store:cache/load_data"],
+   "what": "The in-memory DataFrame of 100,000 parsed pickup records (date/time, lat, lon) held in Streamlit's @st.cache_resource cache.",
+   "proof": [
+    {"at": "streamlit_app.py:31", "has": "@st.cache_resource"},
+    {"at": "streamlit_app.py:40", "has": "names=["}
+   ]
+  },
+  {
+   "name": "Selected pickup hour",
+   "type": "entità",
+   "inside": "Web app",
+   "on": ["Browser"],
+   "members": [
+    "streamlit_app.py::update_query_params",
+    "store:streamlit/session_state/pickup_hour",
+    "store:browser/query_params/pickup_hour"
+   ],
+   "what": "The active hour of day (0-23) synchronized between Streamlit session_state (pickup_hour, url_synced) and the browser URL query parameter (?pickup_hour=).",
+   "proof": [
+    {"at": "streamlit_app.py:117", "has": "st.query_params[\"pickup_hour\"]"},
+    {"at": "streamlit_app.py:118", "has": "st.session_state[\"pickup_hour\"]"}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Pickup data loading",
+   "area": "integrazioni esterne",
+   "types": ["tecnico"],
+   "nodes": ["Dataset archive", "GitHub", "Dataset loader and analytics", "Uber pickups dataset"],
+   "arrows": [
+    {
+     "from": "Dataset archive",
+     "to": "Dataset loader and analytics",
+     "data": "local gzipped CSV archive",
+     "kind": "legge",
+     "cite": "streamlit_app.py:33",
+     "has": "uber-raw-data-sep14.csv.gz"
+    },
+    {
+     "from": "Dataset loader and analytics",
+     "to": "GitHub",
+     "data": "fallback HTTPS request when local archive is absent",
+     "kind": "chiama",
+     "cite": "streamlit_app.py:35",
+     "has": "https://github.com/streamlit/demo-uber-nyc-pickups/raw/main/"
+    },
+    {
+     "from": "GitHub",
+     "to": "Dataset loader and analytics",
+     "data": "remote gzipped CSV pickup rows",
+     "kind": "legge",
+     "cite": "streamlit_app.py:37",
+     "has": "pd.read_csv("
+    },
+    {
+     "from": "Dataset loader and analytics",
+     "to": "Uber pickups dataset",
+     "data": "cached DataFrame of 100,000 parsed pickup records",
+     "kind": "scrive",
+     "cite": "streamlit_app.py:31",
+     "has": "@st.cache_resource"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dataset loader and analytics",
+     "kind": "avvio di un processo",
+     "what": "top-level load_data() call when streamlit_app.py executes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Uber pickups dataset",
+     "what": "100,000 NYC Uber pickup records (date/time, lat, lon) are cached in memory for subsequent reruns"
+    }
+   ]
+  },
+  {
+   "name": "Pickup exploration by hour",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Visitor",
+    "Ridesharing dashboard",
+    "Selected pickup hour",
+    "Dataset loader and analytics",
+    "Uber pickups dataset",
+    "Mapbox"
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Ridesharing dashboard",
+     "data": "selected pickup hour (0 to 23)",
+     "kind": "attiva",
+     "cite": "streamlit_app.py:132",
+     "has": "st.slider("
+    },
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Selected pickup hour",
+     "data": "updated pickup_hour in session state and query params",
+     "kind": "scrive",
+     "cite": "streamlit_app.py:127",
+     "has": "st.query_params[\"pickup_hour\"] = hour_selected"
+    },
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Dataset loader and analytics",
+     "data": "selected hour for map filtering and minute histogram",
+     "kind": "chiama",
+     "cite": "streamlit_app.py:160",
+     "has": "filterdata(data, hour_selected)"
+    },
+    {
+     "from": "Uber pickups dataset",
+     "to": "Dataset loader and analytics",
+     "data": "cached pickup records for filtering, midpoint and histogram",
+     "kind": "legge",
+     "cite": "streamlit_app.py:85",
+     "has": "df[df[\"date/time\"].dt.hour == hour_selected]"
+    },
+    {
+     "from": "Dataset loader and analytics",
+     "to": "Ridesharing dashboard",
+     "data": "filtered pickup coordinates, NYC midpoint and per-minute counts",
+     "kind": "trasferisce",
+     "cite": "streamlit_app.py:175",
+     "has": "chart_data = histdata(data, hour_selected)"
+    },
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Mapbox",
+     "data": "light-v9 basemap style request for the four PyDeck hexagon maps",
+     "kind": "chiama",
+     "cite": "streamlit_app.py:59",
+     "has": "mapbox://styles/mapbox/light-v9"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Ridesharing dashboard",
+     "kind": "controllo dell'interfaccia",
+     "what": "Select hour of pickup slider (0-23)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Ridesharing dashboard",
+     "what": "All NYC, La Guardia, JFK and Newark 3D hexagon maps and the per-minute area chart render for the selected hour"
+    },
+    {
+     "node": "Selected pickup hour",
+     "what": "URL query parameter pickup_hour is updated to match the slider"
+    }
+   ]
+  },
+  {
+   "name": "URL hour state sync",
+   "area": "funzioni principali",
+   "types": ["funzionale", "dati"],
+   "nodes": ["Visitor", "Browser", "Ridesharing dashboard", "Selected pickup hour"],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Browser",
+     "data": "shared app URL carrying ?pickup_hour=<0-23>",
+     "kind": "attiva",
+     "cite": "streamlit_app.py:114",
+     "has": "?pickup_hour=2"
+    },
+    {
+     "from": "Browser",
+     "to": "Ridesharing dashboard",
+     "data": "initial pickup_hour URL query parameter",
+     "kind": "trasferisce",
+     "cite": "streamlit_app.py:117",
+     "has": "st.query_params[\"pickup_hour\"]"
+    },
+    {
+     "from": "Ridesharing dashboard",
+     "to": "Selected pickup hour",
+     "data": "initial pickup_hour and url_synced flag in session state",
+     "kind": "scrive",
+     "cite": "streamlit_app.py:118",
+     "has": "st.session_state[\"pickup_hour\"] = pickup_hour"
+    },
+    {
+     "from": "Selected pickup hour",
+     "to": "Ridesharing dashboard",
+     "data": "initial slider value bound to pickup_hour session state",
+     "kind": "legge",
+     "cite": "streamlit_app.py:133",
+     "has": "key=\"pickup_hour\""
+    },
+    {
+     "from": "Selected pickup hour",
+     "to": "Browser",
+     "data": "pickup_hour mirrored between Streamlit session state and browser URL query string",
+     "kind": "stessa informazione",
+     "cite": "streamlit_app.py:127",
+     "has": "st.query_params[\"pickup_hour\"] = hour_selected"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Ridesharing dashboard",
+     "kind": "rotta",
+     "what": "opening the Streamlit page with ?pickup_hour=<0-23>"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Selected pickup hour",
+     "what": "slider initializes to the URL hour once per session (url_synced=True) and stays mirrored in the browser URL"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": false}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "requirements.txt", "kind": "python-package"}
+ ],
+ "gaps": [
+  {
+   "what": "README.md, LICENSE, uber_demo.png, requirements.txt and .github/CODEOWNERS belong to no child node",
+   "why": "documentation, demo image, package manifest and GitHub code-ownership metadata; they are only under the whole-system node"
+  },
+  {
+   "what": "Mapbox tile requests and token handling",
+   "why": "streamlit_app.py:59 passes mapbox://styles/mapbox/light-v9 to pydeck.Deck, but actual tile HTTP requests and any Mapbox API token lookup happen inside PyDeck/deck.gl and Streamlit"
+  },
+  {
+   "what": "Streamlit Community Cloud hosting referenced in README.md:1 and streamlit_app.py:114",
+   "why": "only a README badge and a code comment mention share.streamlit.io; no deployment manifest exists in the repository"
+  },
+  {
+   "what": "HTTP routes and WebSocket protocol of the web UI",
+   "why": "Streamlit generates the HTTP server and WebSocket widget transport internally from streamlit_app.py without declared route handlers in project code"
+  }
+ ]
+}

@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import tempfile
 from pathlib import Path
 
@@ -105,8 +106,11 @@ def _text(data: bytes) -> str:
 
 
 def _read_source(path: Path, supplied: dict, metrics: dict):
-    """The stat, bytes and supplied parse of one walked file; None for a file above the size limit."""
+    """The stat, bytes and supplied parse of one walked file; None for a file above the size limit. Only a regular
+    file is read: a FIFO never answers its reader, so anything else is an `OSError`, like a file that cannot be read."""
     st = path.stat()
+    if not stat.S_ISREG(st.st_mode):
+        raise OSError("not a regular file")
     observed = supplied.get(path.resolve())
     if observed is None and st.st_size > MAX_FILE_BYTES:
         return None
@@ -121,6 +125,12 @@ def _read_source(path: Path, supplied: dict, metrics: dict):
     if len(data) > MAX_FILE_BYTES:
         return None
     return st, data, parsed
+
+
+def _shown(rel: str) -> str:
+    """`rel` as text a store and a report can hold: itself, unless its name is not UTF-8. Such a name reaches Python
+    with surrogates, which SQLite does not bind and UTF-8 does not write: each is spelled as its escape."""
+    return rel.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def _temporary_beside(out: Path) -> Path:
@@ -173,9 +183,15 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             gaps: list[dict] = []
             for path in iter_walked(target, perimeter, forbidden):
                 rel = relative_to_root(path, root)
-                walked.append(rel)
+                named = _shown(rel) == rel
+                if named:
+                    walked.append(rel)
                 if not is_inventory_path(path):
                     _count(counts, path)  # nothing of it is read
+                    continue
+                if not named:
+                    gaps.append({"kind": "file_name_not_utf8", "path": _shown(rel),
+                                 "detail": f"{_shown(rel)} is not named in UTF-8 and was not inventoried"})
                     continue
                 try:
                     read = _read_source(path, supplied, metrics)
@@ -199,13 +215,18 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                 if language is None:
                     _count(counts, path)
                 del data
+            for path in perimeter.unlisted_directories:
+                rel = _shown(relative_to_root(path, root))
+                gaps.append({"kind": "directory_unreadable", "path": rel,
+                             "detail": f"{rel} could not be listed: its files were not inventoried"})
             left_out, unknown = excluded(root, walked, [relative_to_root(path, root)
                                                         for path in perimeter.dependency_directories
                                                         if target.is_dir()],
                                          [relative_to_root(path, root) for path in forbidden])
             header = {"schema": SCHEMA, "target": relative_to_root(target, root) or ".", "root": root.as_posix(),
                       "scope": scope_record(perimeter, root), "git": git_info(root), "metrics": metrics,
-                      "unread": _unread(counts), "excluded": left_out,
+                      "unread": _unread(counts),
+                      "excluded": [{**entry, "path": _shown(entry["path"])} for entry in left_out],
                       **({"gaps": gaps} if gaps else {}),
                       **({"excluded_unknown": unknown} if unknown else {}), "reading": "not-started"}
             writer.finish(header)

@@ -1,0 +1,413 @@
+{
+  "case": "tqdm",
+  "root": "tqdm",
+  "scope": "sistema",
+  "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Developer",
+      "type": "attore",
+      "what": "Runs a pipeline or imports the progress library.",
+      "proof": [
+        {
+          "at": "README.rst:226",
+          "has": "python -m tqdm"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "tqdm stream filter",
+      "type": "applicazione",
+      "what": "Reads stdin and forwards it while consuming progress updates.",
+      "proof": [
+        {
+          "at": "tqdm/cli.py:309",
+          "has": "tqdm(stdin, **tqdm_args)"
+        },
+        {
+          "at": "tqdm/cli.py:310",
+          "has": "write(i)"
+        }
+      ],
+      "members": [
+        "tqdm/cli.py",
+        "tqdm/__main__.py"
+      ]
+    },
+    {
+      "name": "Progress meter",
+      "type": "funzionalità",
+      "what": "Wraps iteration, updates counts and renders at configured intervals.",
+      "proof": [
+        {
+          "at": "tqdm/std.py:1203",
+          "has": "def update(self, n=1)"
+        }
+      ],
+      "members": [
+        "tqdm/std.py"
+      ]
+    },
+    {
+      "name": "Terminal output",
+      "type": "dispositivo",
+      "what": "Displays the progress report on stderr in the default pipeline mode.",
+      "proof": [
+        {
+          "at": "tqdm/cli.py:156",
+          "has": "fp=sys.stderr"
+        },
+        {
+          "at": "tqdm/cli.py:224",
+          "has": "{'file': fp}"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Notebook progress widget",
+      "type": "schermata",
+      "what": "The IPython/Jupyter renderer creates an ipywidgets progress bar and updates its value.",
+      "proof": [
+        {
+          "at": "tqdm/notebook.py:112",
+          "has": "IProgress(min=0, max=total)"
+        },
+        {
+          "at": "tqdm/notebook.py:159",
+          "has": "pbar.value = self.n"
+        }
+      ],
+      "members": [
+        "tqdm/notebook.py"
+      ]
+    },
+    {
+      "name": "Pipeline stdin and stdout",
+      "type": "dispositivo",
+      "what": "Pipeline streams deliver stdin to tqdm and carry the unchanged default payload on stdout.",
+      "proof": [
+        {
+          "at": "tqdm/cli.py:259",
+          "has": "getattr(sys.stdin, 'buffer', sys.stdin)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Matplotlib progress window",
+      "type": "schermata",
+      "what": "The experimental Matplotlib renderer plots current and overall progress rates. It draws a percentage bar when total is known.",
+      "proof": [
+        {
+          "at": "tqdm/gui.py:49",
+          "has": "plt.subplots(figsize=(9, 2.2))"
+        }
+      ],
+      "members": [
+        "tqdm/gui.py"
+      ]
+    },
+    {
+      "name": "Tk progress window",
+      "type": "schermata",
+      "what": "The experimental Tk renderer uses a ttk progress bar and can provide a cancel button when the caller supplies a callback.",
+      "proof": [
+        {
+          "at": "tqdm/tk.py:88",
+          "has": "ttk.Progressbar("
+        }
+      ],
+      "members": [
+        "tqdm/tk.py"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Filter a stream with progress",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "tqdm stream filter",
+        "Progress meter",
+        "Terminal output",
+        "Pipeline stdin and stdout"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Places tqdm in a pipeline."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Pipeline stdin and stdout",
+          "what": "The pipeline receives each input item on stdout."
+        },
+        {
+          "node": "Terminal output",
+          "what": "The progress meter writes its report to stderr."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "tqdm stream filter",
+          "kind": "attiva",
+          "data": "Launch the documented module form",
+          "cite": "README.rst:226",
+          "has": "python -m tqdm"
+        },
+        {
+          "from": "Pipeline stdin and stdout",
+          "to": "tqdm stream filter",
+          "kind": "legge",
+          "data": "Read stdin from the pipeline",
+          "cite": "tqdm/cli.py:259",
+          "has": "getattr(sys.stdin, 'buffer', sys.stdin)"
+        },
+        {
+          "from": "tqdm stream filter",
+          "to": "Progress meter",
+          "kind": "chiama",
+          "data": "Update counts while consuming standard input",
+          "cite": "tqdm/cli.py:309",
+          "has": "tqdm(stdin, **tqdm_args)"
+        },
+        {
+          "from": "tqdm stream filter",
+          "to": "Pipeline stdin and stdout",
+          "kind": "scrive",
+          "data": "Send each default input item to stdout",
+          "cite": "tqdm/cli.py:310",
+          "has": "write(i)"
+        },
+        {
+          "from": "Progress meter",
+          "to": "Terminal output",
+          "kind": "scrive",
+          "data": "Send the progress bar to the stderr-backed file",
+          "cite": "tqdm/cli.py:224",
+          "has": "{'file': fp}"
+        }
+      ]
+    },
+    {
+      "name": "Display progress in a notebook",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Progress meter",
+        "Notebook progress widget"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "Runs a notebook cell with tqdm.notebook."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Notebook progress widget",
+          "what": "Shows a Jupyter progress widget."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Progress meter",
+          "kind": "attiva",
+          "data": "Wrap task iteration using the notebook subclass",
+          "cite": "tqdm/notebook.py:92",
+          "has": "class tqdm_notebook(std_tqdm)"
+        },
+        {
+          "from": "Progress meter",
+          "to": "Notebook progress widget",
+          "kind": "scrive",
+          "data": "Refresh the widget with the current iteration count",
+          "cite": "tqdm/notebook.py:159",
+          "has": "pbar.value = self.n"
+        }
+      ]
+    },
+    {
+      "name": "Plot progress with Matplotlib",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Progress meter",
+        "Matplotlib progress window"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "avvio di un processo",
+          "what": "The application instantiates the chosen GUI adapter."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Matplotlib progress window",
+          "what": "The plot updates its rate series as the shared meter advances."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Progress meter",
+          "kind": "attiva",
+          "data": "Use this renderer's progress-meter subclass",
+          "cite": "tqdm/gui.py:24",
+          "has": "class tqdm_gui(std_tqdm)"
+        },
+        {
+          "from": "Progress meter",
+          "to": "Matplotlib progress window",
+          "kind": "scrive",
+          "data": "Update the optional GUI renderer",
+          "cite": "tqdm/gui.py:150",
+          "has": "line1.set_data(xdata, ydata)"
+        }
+      ]
+    },
+    {
+      "name": "Display progress in a Tk window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Progress meter",
+        "Tk progress window"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "avvio di un processo",
+          "what": "The application instantiates the chosen GUI adapter."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tk progress window",
+          "what": "The widget reflects the iteration count in the Tk progress bar."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Progress meter",
+          "kind": "attiva",
+          "data": "Use this renderer's progress-meter subclass",
+          "cite": "tqdm/tk.py:22",
+          "has": "class tqdm_tk(std_tqdm)"
+        },
+        {
+          "from": "Progress meter",
+          "to": "Tk progress window",
+          "kind": "scrive",
+          "data": "Update the optional GUI renderer",
+          "cite": "tqdm/tk.py:131",
+          "has": "self._tk_n_var.set(self.n)"
+        }
+      ]
+    },
+    {
+      "name": "Run CLI tests",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "tqdm stream filter"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Starts the test suite."
+        }
+      ],
+      "effects": [
+        {
+          "node": "tqdm stream filter",
+          "what": "Exercises stream-filter and argument behavior."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "tqdm stream filter",
+          "kind": "attiva",
+          "data": "Run the repo's CLI pipeline test",
+          "cite": "tests/tests_main.py:20",
+          "has": "def test_pipes()"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Application server startup",
+      "why": "The project exposes a library, a command-line stream filter and optional notebook and desktop progress renderers."
+    }
+  ]
+}

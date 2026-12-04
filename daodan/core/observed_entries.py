@@ -13,7 +13,9 @@ The file is written beside the manifest by whoever ran the exploration.
 from __future__ import annotations
 
 import json
+import os
 import posixpath
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -23,16 +25,32 @@ CALLS = 10  # the project functions a row lists; the file keeps them all
 
 
 def write(manifest: Path, apps: list[dict]) -> None:
-    Path(manifest).with_name(FILE).write_text(json.dumps({"apps": apps}), encoding="utf-8")
-
-
-def rows(manifest: Path, static: list[dict], files: set[str]) -> list[dict]:
-    """The candidates of the file beside `manifest`; none when the exploration did not run."""
+    """The file beside `manifest`, whole or not at all: written apart and put in its place, so a reader, or a
+    process that ends while it writes, never leaves half of it."""
+    file = Path(manifest).with_name(FILE)
+    descriptor, name = tempfile.mkstemp(prefix=f".{FILE}.", suffix=".partial", dir=file.parent)
     try:
-        apps = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"apps": apps}))
+        os.replace(name, file)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def apps(manifest: Path, digest: str) -> list[dict]:
+    """The apps of the file beside `manifest` explored on the snapshot of `digest` (`snapshot_store.logical_digest`,
+    which `dynamic.app.record` writes on each); none when the exploration did not run. One of another snapshot names
+    lines that are now other code: it is dropped here, as `record` drops it at the next exploration."""
+    try:
+        held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
+        return [one for one in held if isinstance(one, dict) and one.get("digest") == digest]
     except (OSError, ValueError, KeyError, TypeError):
         return []
-    return candidates(apps, static, files)
+
+
+def rows(manifest: Path, static: list[dict], files: set[str], digest: str) -> list[dict]:
+    """The candidates of the file beside `manifest` for the snapshot of `digest` (`apps`)."""
+    return candidates(apps(manifest, digest), static, files)
 
 
 def _project(source: str | None, files: set[str], folder: str) -> str | None:

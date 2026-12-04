@@ -1,0 +1,2417 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "pocket-id",
+ "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Web interface",
+   "root": ".",
+   "argv": [
+    "docker",
+    "compose",
+    "up"
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "docker-compose.yml:2",
+   "has": "pocket-id:",
+   "port": 1411,
+   "port_in": "docker-compose.yml:7",
+   "surface": "web",
+   "needs": {
+    "files": [
+     {
+      "name": ".env",
+      "at": "docker-compose.yml:5"
+     }
+    ],
+    "env": [
+     {
+      "name": "APP_URL",
+      "at": ".env.example:4"
+     },
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": ".env.example:9"
+     }
+    ]
+   },
+   "what": "Starts the released pocketid/pocket-id image with its data and cache volumes",
+   "note": "The compose file pulls the published image; it does not build the checkout",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "vp",
+    "install",
+    "&&",
+    "cd",
+    "backend",
+    "&&",
+    "go",
+    "mod",
+    "download"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".devcontainer/devcontainer.json:24",
+   "has": "vp install && cd backend && go mod download",
+   "needs": {
+    "tools": [
+     {
+      "name": "vite-plus",
+      "at": ".devcontainer/devcontainer.json:3"
+     },
+     {
+      "name": "go",
+      "at": ".devcontainer/devcontainer.json:6"
+     }
+    ]
+   },
+   "what": "Dev container post-create step: installs the pnpm workspace and downloads the Go modules",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-repo",
+   "root": ".",
+   "argv": [
+    "vp",
+    "config",
+    "--no-agent"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:6",
+   "has": "vp config --no-agent",
+   "what": "Root prepare script run on install: writes the Vite+ configuration hooks",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocket-id-repo",
+   "interface": "Web interface",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "run",
+    "dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:7",
+   "has": "vp -C frontend run dev",
+   "port": 3000,
+   "port_in": "frontend/package.json:10",
+   "surface": "web",
+   "needs": {
+    "commands": [
+     {
+      "name": "backend start on port 1411",
+      "at": "frontend/vite.config.ts:52"
+     }
+    ]
+   },
+   "what": "Root wrapper that starts the SvelteKit dev server of the frontend",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id-repo",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "run",
+    "build"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:8",
+   "has": "vp -C frontend run build",
+   "what": "Root wrapper that builds the static frontend into backend/frontend/dist",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "pocket-id-repo",
+   "interface": "Web interface",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "packages/tests",
+    "run",
+    "test"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:9",
+   "has": "vp -C packages/tests run test",
+   "port": 1511,
+   "port_in": "packages/tests/playwright.config.ts:33",
+   "surface": "web",
+   "what": "Root wrapper that runs the Playwright end-to-end suite",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocket-id-frontend",
+   "interface": "Web interface",
+   "root": "frontend",
+   "argv": [
+    "vp",
+    "dev",
+    "--port",
+    "3000"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "frontend/package.json:10",
+   "has": "vp dev --port 3000",
+   "port": 3000,
+   "port_in": "frontend/package.json:10",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "DEVELOPMENT_BACKEND_URL",
+      "at": "frontend/vite.config.ts:52"
+     }
+    ]
+   },
+   "what": "SvelteKit dev server; /api and the OIDC paths are proxied to the back end",
+   "note": "DEVELOPMENT_BACKEND_URL is optional: the proxy falls back to http://localhost:1411",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id-frontend",
+   "root": "frontend",
+   "argv": [
+    "vp",
+    "build"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "frontend/package.json:11",
+   "has": "\"build\": \"vp build\"",
+   "what": "Builds the static SvelteKit site (adapter-static) into BUILD_OUTPUT_PATH or ../backend/frontend/dist",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocket-id-frontend",
+   "interface": "Web interface",
+   "root": "frontend",
+   "argv": [
+    "vp",
+    "preview",
+    "--port",
+    "3000"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "frontend/package.json:12",
+   "has": "vp preview --port 3000",
+   "port": 3000,
+   "port_in": "frontend/package.json:12",
+   "surface": "web",
+   "what": "Serves the built frontend for a preview",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "pocket-id-frontend",
+   "interface": "Web interface",
+   "root": "frontend",
+   "argv": [
+    "vp",
+    "run",
+    "dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".vscode/launch.json:18",
+   "has": "\"name\": \"Frontend\"",
+   "launcher": {
+    "tool": "vscode",
+    "type": "node",
+    "request": "launch",
+    "runtimeExecutable": "vp"
+   },
+   "surface": "web",
+   "port": 3000,
+   "port_in": "frontend/package.json:10",
+   "needs": {
+    "files": [
+     {
+      "name": "frontend/.env",
+      "at": ".vscode/launch.json:21"
+     }
+    ]
+   },
+   "what": "VS Code launch configuration that runs the frontend dev server under the Node debugger",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@pocket-id/ui",
+   "root": "packages/ui",
+   "argv": [
+    "svelte-package"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/ui/package.json:54",
+   "has": "\"prepack\": \"svelte-package\"",
+   "what": "Packages the Svelte component library into dist before packing",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "pocket-id-tests",
+   "interface": "Web interface",
+   "root": "packages/tests",
+   "argv": [
+    "playwright",
+    "test"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/tests/package.json:6",
+   "has": "\"test\": \"playwright test\"",
+   "port": 1511,
+   "port_in": "packages/tests/playwright.config.ts:33",
+   "surface": "web",
+   "needs": {
+    "services": [
+     {
+      "name": "pocket-id (e2etest build)",
+      "at": "packages/tests/setup/docker-compose.yml:17"
+     },
+     {
+      "name": "lldap",
+      "at": "packages/tests/setup/docker-compose.yml:3"
+     },
+     {
+      "name": "scim-test-server",
+      "at": "packages/tests/setup/docker-compose.yml:13"
+     }
+    ],
+    "env": [
+     {
+      "name": "APP_URL",
+      "at": "packages/tests/playwright.config.ts:33"
+     }
+    ]
+   },
+   "what": "Runs the 26 Playwright specs against a running e2e test build of the server",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id-tests",
+   "root": "packages/tests/setup",
+   "argv": [
+    "docker",
+    "compose",
+    "-f",
+    "$DOCKER_COMPOSE_FILE",
+    "build"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:343",
+   "has": "docker compose -f \"$DOCKER_COMPOSE_FILE\" build",
+   "what": "Builds the e2e images: the server with BUILD_TAGS=e2etest and the seeded LLDAP image",
+   "note": "DOCKER_COMPOSE_FILE is one of docker-compose.yml, -postgres, -s3 or -francis by matrix (ci.yml:324-331); each variant extends lldap, scim-test-server and pocket-id from docker-compose.yml and adds postgres:17 (docker-compose-postgres.yml:11-12), the standalone francis-runtime (docker-compose-francis.yml:12-15) or localstack-s3 (docker-compose-s3.yml:10-11), which pocket-id waits for",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocket-id-tests",
+   "interface": "Web interface",
+   "root": "packages/tests/setup",
+   "argv": [
+    "docker",
+    "compose",
+    "-f",
+    "$DOCKER_COMPOSE_FILE",
+    "up",
+    "-d",
+    "--no-build"
+   ],
+   "shell": true,
+   "env": {
+    "COMPOSE_PROJECT_NAME": "e2e-$shard",
+    "APP_PORT": "$((1510 + shard))",
+    "SCIM_PORT": "$((18200 + shard))"
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:444",
+   "has": "up -d --no-build",
+   "port": 1511,
+   "port_in": "packages/tests/setup/docker-compose.yml:22",
+   "surface": "web",
+   "what": "Starts one e2e stack per shard (server over HTTPS, LLDAP, SCIM test server)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-tests",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "packages/tests",
+    "install",
+    "--frozen-lockfile"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:424",
+   "has": "vp -C packages/tests install --frozen-lockfile",
+   "also_in": [
+    ".github/workflows/ci.yml:588"
+   ],
+   "what": "Installs the test package dependencies",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-tests",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "packages/tests",
+    "exec",
+    "playwright",
+    "install",
+    "--with-deps",
+    "chromium"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:428",
+   "has": "playwright install --with-deps chromium",
+   "also_in": [
+    ".github/workflows/ci.yml:592"
+   ],
+   "what": "Installs Chromium and its system libraries for Playwright",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "pocket-id-tests",
+   "interface": "Web interface",
+   "root": "packages/tests",
+   "argv": [
+    "vp",
+    "exec",
+    "playwright",
+    "test",
+    "--shard=$shard/$E2E_SHARDS"
+   ],
+   "shell": true,
+   "env": {
+    "E2E_SHARD": "$shard",
+    "APP_URL": "https://localhost:$APP_PORT"
+   },
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:481",
+   "has": "vp exec playwright test --shard",
+   "also_in": [
+    ".github/workflows/ci.yml:615"
+   ],
+   "port": 1511,
+   "port_in": "packages/tests/setup/docker-compose.yml:22",
+   "surface": "web",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "vp",
+      "-C",
+      "packages/tests",
+      "install",
+      "--frozen-lockfile"
+     ],
+     "declared_in": ".github/workflows/ci.yml:424"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "vp",
+      "-C",
+      "packages/tests",
+      "exec",
+      "playwright",
+      "install",
+      "--with-deps",
+      "chromium"
+     ],
+     "declared_in": ".github/workflows/ci.yml:428"
+    },
+    {
+     "root": "packages/tests/setup",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "$DOCKER_COMPOSE_FILE",
+      "up",
+      "-d",
+      "--no-build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:444"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "vite-plus",
+      "at": ".github/workflows/ci.yml:348"
+     }
+    ],
+    "env": [
+     {
+      "name": "APP_URL",
+      "at": ".github/workflows/ci.yml:480"
+     },
+     {
+      "name": "E2E_SHARD",
+      "at": ".github/workflows/ci.yml:479"
+     },
+     {
+      "name": "SCIM_SERVICE_PROVIDER_URL",
+      "at": ".github/workflows/ci.yml:480"
+     }
+    ]
+   },
+   "what": "Sharded Playwright run over six database, storage and Francis combinations",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-tests",
+   "root": "packages/tests/setup",
+   "argv": [
+    "./kubernetes/cluster.sh"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:569",
+   "has": "./kubernetes/cluster.sh",
+   "what": "Creates the kind cluster for the Helm chart e2e job",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocket-id",
+   "interface": "Web interface",
+   "root": "packages/tests/setup/kubernetes",
+   "argv": [
+    "./up.sh",
+    "$E2E_SHARDS"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:605",
+   "has": "./up.sh \"$E2E_SHARDS\"",
+   "surface": "web",
+   "what": "Installs the Helm chart in the kind cluster, one namespace per shard",
+   "in_daodan": "not measured",
+   "port": null
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id",
+   "root": ".",
+   "argv": [
+    "helm",
+    "template",
+    "pocket-id",
+    "charts/pocket-id",
+    "--values",
+    "$values"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:262",
+   "has": "helm template pocket-id charts/pocket-id",
+   "what": "Renders the chart with each values file of charts/pocket-id/ci",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocketid-email-templates",
+   "targets": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "root": "packages/email-templates",
+   "argv": [
+    "tsx",
+    "build.ts"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/email-templates/package.json:6",
+   "has": "\"build\": \"tsx build.ts\"",
+   "what": "Renders the React Email templates into Go templates under backend/resources/email-templates",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocketid-email-templates",
+   "targets": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "root": "packages/email-templates",
+   "argv": [
+    "tsx",
+    "watch",
+    "build.ts"
+   ],
+   "interactive": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/email-templates/package.json:7",
+   "has": "tsx watch build.ts",
+   "what": "Same template generation, rerun on every change",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "pocketid-email-templates",
+   "root": "packages/email-templates",
+   "argv": [
+    "email",
+    "dev",
+    "--port",
+    "3030"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/email-templates/package.json:8",
+   "has": "email dev --port 3030",
+   "port": 3030,
+   "port_in": "packages/email-templates/package.json:8",
+   "surface": "web",
+   "what": "React Email preview server for the templates",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocketid-email-templates",
+   "root": "packages/email-templates",
+   "argv": [
+    "email",
+    "export"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/email-templates/package.json:9",
+   "has": "\"export\": \"email export\"",
+   "what": "Exports the templates as static HTML",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "test",
+    "-tags",
+    "exclude_frontend,unit",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/Makefile:3",
+   "has": "go test -tags exclude_frontend,unit ./...",
+   "what": "Go unit tests without the embedded frontend",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "test",
+    "-race",
+    "-tags",
+    "exclude_frontend,unit",
+    "./..."
+   ],
+   "env": {
+    "CGO_ENABLED": "1"
+   },
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/Makefile:7",
+   "has": "CGO_ENABLED=1 go test -race",
+   "what": "Go unit tests with the race detector",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "mod",
+    "download"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:170",
+   "has": "run: go mod download",
+   "also_in": [
+    ".github/workflows/ci.yml:205"
+   ],
+   "what": "Downloads the Go modules",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "test",
+    "-tags=exclude_frontend,unit",
+    "-v",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:183",
+   "has": "go test \"-tags=exclude_frontend,unit\" -v ./...",
+   "before": [
+    {
+     "root": "backend",
+     "argv": [
+      "go",
+      "mod",
+      "download"
+     ],
+     "declared_in": ".github/workflows/ci.yml:170"
+    }
+   ],
+   "needs": {
+    "services": [
+     {
+      "name": "postgres (Linux runners only, for the SQLite/Postgres schema parity test)",
+      "at": ".github/workflows/ci.yml:176"
+     }
+    ],
+    "env": [
+     {
+      "name": "POCKET_ID_TEST_POSTGRES_URL",
+      "at": ".github/workflows/ci.yml:178"
+     },
+     {
+      "name": "POCKET_ID_TEST_POSTGRES_REQUIRED",
+      "at": ".github/workflows/ci.yml:179"
+     }
+    ],
+    "tools": [
+     {
+      "name": "go",
+      "at": ".github/workflows/ci.yml:165"
+     }
+    ]
+   },
+   "what": "Backend unit tests on Linux and Windows runners",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "test",
+    "-race",
+    "-tags=exclude_frontend,unit",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:209",
+   "has": "go test -race \"-tags=exclude_frontend,unit\" ./...",
+   "before": [
+    {
+     "root": "backend",
+     "argv": [
+      "go",
+      "mod",
+      "download"
+     ],
+     "declared_in": ".github/workflows/ci.yml:205"
+    }
+   ],
+   "what": "Backend unit tests with the race detector",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "backend",
+   "argv": [
+    "go",
+    "build",
+    "-o",
+    "./.bin/pocket-id",
+    "./cmd"
+   ],
+   "env": {
+    "CGO_ENABLED": "0"
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/.air.toml:6",
+   "has": "go build -o ./.bin/pocket-id ./cmd",
+   "what": "Build step of the air live-reload configuration",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "interface": "Web interface",
+   "root": "backend",
+   "argv": [
+    "air"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "backend/.air.toml:5",
+    "backend/.air.toml:6"
+   ],
+   "why": "The project ships an air configuration whose build and binary lines give the live-reload start; no script calls air",
+   "port": 1411,
+   "port_in": "backend/internal/common/env_config.go:204",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": "backend/internal/common/env_config.go:255"
+     }
+    ]
+   },
+   "what": "Live-reload start of the server with air",
+   "note": "air itself is not a dependency of the project; without the frontend build the binary needs -tags exclude_frontend",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "interface": "Web interface",
+   "root": "backend",
+   "argv": [],
+   "env": {
+    "APP_ENV": "development"
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".vscode/launch.json:5",
+   "has": "\"name\": \"Backend\"",
+   "launcher": {
+    "tool": "vscode",
+    "type": "go",
+    "request": "launch",
+    "mode": "debug",
+    "program": "${workspaceFolder}/backend/cmd/main.go",
+    "buildFlags": "-tags=exclude_frontend"
+   },
+   "port": 1411,
+   "port_in": "backend/internal/common/env_config.go:204",
+   "surface": "web",
+   "needs": {
+    "files": [
+     {
+      "name": "backend/.env",
+      "at": ".vscode/launch.json:8"
+     }
+    ],
+    "env": [
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": "backend/internal/common/env_config.go:255"
+     }
+    ]
+   },
+   "what": "VS Code Go debug launch of the server without the embedded frontend",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-frontend",
+   "root": "docker",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "install",
+    "--frozen-lockfile",
+    "--prefer-offline"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile:16",
+   "has": "vp -C frontend install --frozen-lockfile --prefer-offline",
+   "note": "Image stage frontend-builder, WORKDIR /app (docker/Dockerfile:11); the build context is the repository root",
+   "what": "Installs the frontend dependencies in the image build",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id-frontend",
+   "root": "docker",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "run",
+    "build"
+   ],
+   "env": {
+    "BUILD_OUTPUT_PATH": "dist"
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile:23",
+   "has": "BUILD_OUTPUT_PATH=dist vp -C frontend run build",
+   "note": "Image stage frontend-builder, WORKDIR /app (docker/Dockerfile:11)",
+   "what": "Builds the frontend into frontend/dist inside the image build",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "docker",
+   "argv": [
+    "go",
+    "mod",
+    "download"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile:31",
+   "has": "go mod download",
+   "note": "Image stage backend-builder, WORKDIR /build (docker/Dockerfile:28), holding backend/go.mod and go.sum",
+   "what": "Downloads the Go modules in the image build",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "root": "docker",
+   "note": "Image stage backend-builder, WORKDIR /build/cmd (docker/Dockerfile:37), the backend copied to /build; VERSION is read from .version (docker/Dockerfile:40)",
+   "argv": [
+    "go",
+    "build",
+    "-tags",
+    "${BUILD_TAGS}",
+    "-ldflags=-X github.com/pocket-id/pocket-id/backend/internal/version.Current=${VERSION} -buildid=${VERSION}",
+    "-trimpath",
+    "-o",
+    "/build/pocket-id",
+    "."
+   ],
+   "shell": true,
+   "env": {
+    "CGO_ENABLED": "0",
+    "GOOS": "linux"
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile:43",
+   "has": "go build",
+   "what": "Builds the static server binary with the frontend embedded",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "interface": "Web interface",
+   "root": "docker",
+   "note": "Final distroless image, WORKDIR /app (docker/Dockerfile:60)",
+   "argv": [
+    "/app/pocket-id"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile:67",
+   "has": "CMD [\"/app/pocket-id\"]",
+   "port": 1411,
+   "port_in": "docker/Dockerfile:62",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": "backend/internal/common/env_config.go:255"
+     }
+    ]
+   },
+   "what": "Container start of the server, which also serves the embedded web interface",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "interface": "Web interface",
+   "root": "docker",
+   "note": "Distroless image around the binary GoReleaser built (COPY at docker/Dockerfile-prebuilt:12), WORKDIR /app (:19)",
+   "argv": [
+    "/app/pocket-id"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile-prebuilt:26",
+   "has": "CMD [\"/app/pocket-id\"]",
+   "port": 1411,
+   "port_in": "docker/Dockerfile-prebuilt:21",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": "backend/internal/common/env_config.go:255"
+     }
+    ]
+   },
+   "what": "Container start of the prebuilt release binary, which also serves the embedded web interface",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "interface": "Web interface",
+   "root": "docker",
+   "note": "Debian slim image around the binary GoReleaser built (COPY at docker/Dockerfile-prebuilt-debian:19), WORKDIR /app (:26)",
+   "argv": [
+    "/app/pocket-id"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/Dockerfile-prebuilt-debian:33",
+   "has": "CMD [\"/app/pocket-id\"]",
+   "port": 1411,
+   "port_in": "docker/Dockerfile-prebuilt-debian:28",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "ENCRYPTION_KEY",
+      "at": "backend/internal/common/env_config.go:255"
+     }
+    ]
+   },
+   "what": "Container start of the prebuilt release binary on Debian, which also serves the embedded web interface",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "pocket-id-frontend",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "install",
+    "--frozen-lockfile"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:231",
+   "has": "vp -C frontend install --frozen-lockfile",
+   "what": "Installs the frontend dependencies before svelte-check",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "pocket-id-frontend",
+   "root": ".",
+   "argv": [
+    "vp",
+    "-C",
+    "frontend",
+    "run",
+    "build"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:234",
+   "has": "vp -C frontend run build",
+   "what": "Builds the frontend before svelte-check",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "goreleaser",
+    "release",
+    "--clean",
+    "--skip=validate",
+    "--parallelism=4"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:257",
+   "has": "args: release --clean --skip=validate --parallelism=4",
+   "needs": {
+    "tools": [
+     {
+      "name": "goreleaser",
+      "at": ".github/workflows/release.yml:253"
+     }
+    ]
+   },
+   "what": "Release build: frontend build hook, Go binaries for every platform, container images and the GitHub release",
+   "note": "Run through the GoReleaser action; its before hooks are .goreleaser.yaml:10-11",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "goreleaser",
+    "release",
+    "--clean",
+    "--skip=announce,validate",
+    "--parallelism=4"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/build-next.yml:77",
+   "has": "release --clean --skip=announce,validate --parallelism=4",
+   "what": "Build of the next images on every push to the main branch",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "APP_URL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend",
+    "pocket-id-tests"
+   ],
+   "used_for": [
+    "starts",
+    "tests",
+    "debug"
+   ],
+   "read_in": [
+    "backend/internal/common/env_config.go:67",
+    "packages/tests/playwright.config.ts:33"
+   ],
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:203",
+   "set_in": [
+    {
+     "where": "template",
+     "at": ".env.example:4",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:26",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:480",
+     "how": "reference"
+    },
+    {
+     "where": "template",
+     "at": "backend/.env.development-example:7",
+     "how": "literal"
+    }
+   ],
+   "what": "Public URL of the instance; the e2e suite also uses it as the base URL under test"
+  },
+  {
+   "name": "ENCRYPTION_KEY",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests",
+    "debug"
+   ],
+   "read_in": "backend/internal/common/env_config.go:66",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "template",
+     "at": ".env.example:9",
+     "how": "empty"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:30",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-francis.yml:32",
+     "how": "literal"
+    },
+    {
+     "where": "template",
+     "at": "backend/.env.development-example:12",
+     "how": "empty"
+    }
+   ],
+   "what": "Key that encrypts stored secrets; validation rejects it under 16 bytes (env_config.go:255); can be read from a file"
+  },
+  {
+   "name": "DB_CONNECTION_STRING",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": [
+    "backend/internal/common/env_config.go:69",
+    "backend/internal/common/env_config.go:345"
+   ],
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:345",
+   "set_in": [],
+   "what": "SQLite path or postgres:// URL of the database; empty uses the SQLite default; can be read from a file"
+  },
+  {
+   "name": "APP_ENV",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests",
+    "debug"
+   ],
+   "read_in": "backend/internal/common/env_config.go:65",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:196",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "docker/Dockerfile:63",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:24",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": ".vscode/launch.json:10",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-postgres.yml:27",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-francis.yml:31",
+     "how": "literal"
+    },
+    {
+     "where": "template",
+     "at": "backend/.env.development-example:4",
+     "how": "literal"
+    }
+   ],
+   "what": "Runtime environment (production, development or test)"
+  },
+  {
+   "name": "PORT",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:102",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:204",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:25",
+     "how": "reference"
+    },
+    {
+     "where": "template",
+     "at": "backend/.env.development-example:8",
+     "how": "literal"
+    },
+    {
+     "where": "template",
+     "at": "frontend/.env.development-example:3",
+     "how": "literal"
+    }
+   ],
+   "what": "HTTP port of the server"
+  },
+  {
+   "name": "HOST",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:103",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:205",
+   "set_in": [
+    {
+     "where": "script",
+     "at": ".devcontainer/devcontainer.json:21",
+     "how": "literal"
+    }
+   ],
+   "what": "Address the server listens on"
+  },
+  {
+   "name": "TRUST_PROXY",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:70",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "template",
+     "at": ".env.example:15",
+     "how": "literal"
+    }
+   ],
+   "what": "Whether the server trusts a reverse proxy in front of it"
+  },
+  {
+   "name": "AUDIT_LOG_RETENTION_DAYS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:73",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:201",
+   "set_in": [],
+   "what": "Days audit log entries are kept; validated to be above 0"
+  },
+  {
+   "name": "STATIC_API_KEY",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:81",
+   "required": false,
+   "feature": "static API key for the X-API-Key header",
+   "default_in": null,
+   "set_in": [],
+   "what": "Optional static API key, at least 16 characters when set; can be read from a file"
+  },
+  {
+   "name": "CACHE_PATH",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:90",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:200",
+   "set_in": [],
+   "what": "Folder of files Pocket ID can download or render again, such as the GeoLite database"
+  },
+  {
+   "name": "FILE_BACKEND",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:92",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:199",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:31",
+     "how": "reference"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-postgres.yml:29",
+     "how": "reference"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-francis.yml:33",
+     "how": "reference"
+    },
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-s3.yml:33",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:335",
+     "how": "variable"
+    }
+   ],
+   "what": "Storage backend for uploads: filesystem, s3 or database"
+  },
+  {
+   "name": "UPLOAD_PATH",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "backend/internal/common/env_config.go:93",
+    "backend/internal/common/env_config.go:599"
+   ],
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:599",
+   "set_in": [],
+   "what": "Folder of uploaded files for the filesystem backend"
+  },
+  {
+   "name": "MAXMIND_LICENSE_KEY",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:124",
+   "required": false,
+   "feature": "GeoLite2 IP geolocation of sign-ins",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "template",
+     "at": ".env.example:16",
+     "how": "empty"
+    },
+    {
+     "where": "template",
+     "at": "backend/.env.development-example:9",
+     "how": "literal"
+    }
+   ],
+   "what": "MaxMind licence key for the GeoLite2 download; can be read from a file"
+  },
+  {
+   "name": "GEOLITE_DB_URL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:126",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:209",
+   "set_in": [],
+   "what": "Download URL of the GeoLite2 City database"
+  },
+  {
+   "name": "CLOUDFLARE_LOCATION_HEADERS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:128",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Trusts location headers of a Cloudflare proxy instead of GeoLite"
+  },
+  {
+   "name": "ICON_LIBRARY_URL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:133",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:210",
+   "set_in": [],
+   "what": "Base URL of the icon collection for OIDC client logos; disabled turns it off"
+  },
+  {
+   "name": "FIDO_MDS_URL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:137",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:211",
+   "set_in": [],
+   "what": "URL of the FIDO metadata blob; disabled never downloads it"
+  },
+  {
+   "name": "FIDO_CMDS_URL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:141",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:212",
+   "set_in": [],
+   "what": "URL of the FIDO convenience metadata"
+  },
+  {
+   "name": "CLUSTER_PORT",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:144",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:206",
+   "set_in": [],
+   "what": "Port where this replica listens for the other replicas"
+  },
+  {
+   "name": "CLUSTER_ADDRESS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:145",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:207",
+   "set_in": [],
+   "what": "Address where this replica listens for the other replicas"
+  },
+  {
+   "name": "FRANCIS_RUNTIME_ADDRESS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:150",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:208",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-francis.yml:35",
+     "how": "literal"
+    }
+   ],
+   "what": "embedded runs the actor runtime in process; any other value is the address of a standalone Francis runtime"
+  },
+  {
+   "name": "FRANCIS_HOST_PSK",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:154",
+   "required": false,
+   "feature": "connection to a standalone Francis runtime",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose-francis.yml:37",
+     "how": "literal"
+    }
+   ],
+   "what": "Pre-shared key matching the runtime's bootstrap.hostPSK; one of it or FRANCIS_HOST_JWT_FILE is needed with a standalone runtime"
+  },
+  {
+   "name": "FRANCIS_HOST_JWT_FILE",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:158",
+   "required": false,
+   "feature": "connection to a standalone Francis runtime",
+   "default_in": null,
+   "set_in": [],
+   "what": "Path of the host JWT file, the alternative to FRANCIS_HOST_PSK"
+  },
+  {
+   "name": "FRANCIS_CA",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:161",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "PEM cluster CA of a standalone Francis runtime, pinned before the first connection"
+  },
+  {
+   "name": "HA_ENABLED",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:164",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "High-availability mode for several replicas on one database; requires PostgreSQL"
+  },
+  {
+   "name": "LOG_LEVEL",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:166",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:197",
+   "set_in": [],
+   "what": "Log level: debug, info, warn or error"
+  },
+  {
+   "name": "LOG_QUERY_ARGS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:171",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Includes SQL parameter values in traces and debug query logs"
+  },
+  {
+   "name": "DISMISS_SQLITE_STORAGE_WARNING",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/internal/common/env_config.go:175",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Dismisses the SQLite storage warning when set to the exact confirmation phrase"
+  },
+  {
+   "name": "OUTBOUND_ALLOWED_HOSTS_SCIM",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:113",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:214",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:33",
+     "how": "literal"
+    }
+   ],
+   "what": "Private or reserved destinations SCIM requests may reach"
+  },
+  {
+   "name": "OUTBOUND_ALLOWED_HOSTS_BACKCHANNEL_LOGOUT",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:114",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:215",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:32",
+     "how": "literal"
+    }
+   ],
+   "what": "Private or reserved destinations back-channel logout requests may reach"
+  },
+  {
+   "name": "OUTBOUND_ALLOWED_HOSTS_FEDERATED_JWKS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:115",
+   "required": false,
+   "default_in": "backend/internal/common/env_config.go:216",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:34",
+     "how": "literal"
+    }
+   ],
+   "what": "Private or reserved destinations federated JWKS requests may reach"
+  },
+  {
+   "name": "TLS_CERT_FILE",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/internal/common/env_config.go:121",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:27",
+     "how": "literal"
+    }
+   ],
+   "what": "Certificate file the e2e stack serves HTTPS with"
+  },
+  {
+   "name": "INTERNAL_BACKEND_URL",
+   "secret": false,
+   "units": [
+    "pocket-id-frontend"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "frontend/src/routes/healthz/+server.ts:5",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Back-end URL the frontend health route forwards /healthz to"
+  },
+  {
+   "name": "DEVELOPMENT_BACKEND_URL",
+   "secret": false,
+   "units": [
+    "pocket-id-frontend"
+   ],
+   "used_for": [
+    "starts",
+    "debug"
+   ],
+   "read_in": [
+    "frontend/vite.config.ts:52",
+    "frontend/src/lib/services/api-service.ts:17"
+   ],
+   "required": false,
+   "default_in": "frontend/vite.config.ts:52",
+   "set_in": [
+    {
+     "where": "template",
+     "at": "frontend/.env.development-example:2",
+     "how": "literal"
+    }
+   ],
+   "what": "Back end the dev server proxies to and the API client calls during server rendering"
+  },
+  {
+   "name": "BUILD_OUTPUT_PATH",
+   "secret": false,
+   "units": [
+    "pocket-id-frontend"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "frontend/vite.config.ts:29",
+   "required": false,
+   "default_in": "frontend/vite.config.ts:29",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "docker/Dockerfile:23",
+     "how": "literal"
+    }
+   ],
+   "what": "Output folder of the static frontend build"
+  },
+  {
+   "name": "E2E_SHARD",
+   "secret": false,
+   "units": [
+    "pocket-id-tests"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "packages/tests/playwright.config.ts:8",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:479",
+     "how": "reference"
+    }
+   ],
+   "what": "Shard number; selects the per-shard output folder and the blob reporter"
+  },
+  {
+   "name": "SCIM_SERVICE_PROVIDER_URL",
+   "secret": false,
+   "units": [
+    "pocket-id-tests"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "packages/tests/utils/cleanup.util.ts:24",
+   "required": false,
+   "feature": "reset of the SCIM test server between tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:480",
+     "how": "reference"
+    }
+   ],
+   "what": "URL of the SCIM test server the e2e cleanup resets"
+  },
+  {
+   "name": "APP_PORT",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "packages/tests/setup/docker-compose.yml:22",
+   "required": false,
+   "default_in": "packages/tests/setup/docker-compose.yml:22",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:443",
+     "how": "reference"
+    }
+   ],
+   "what": "Host port of one e2e stack"
+  },
+  {
+   "name": "SCIM_PORT",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "packages/tests/setup/docker-compose.yml:16",
+   "required": false,
+   "default_in": "packages/tests/setup/docker-compose.yml:16",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:443",
+     "how": "reference"
+    }
+   ],
+   "what": "Host port of the SCIM test server of one e2e stack"
+  },
+  {
+   "name": "POCKET_ID_TEST_POSTGRES_URL",
+   "secret": true,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "backend/internal/utils/testing/database.go:132"
+   ],
+   "required": false,
+   "feature": "SQLite/Postgres schema parity test",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:178",
+     "how": "literal"
+    }
+   ],
+   "what": "Address of the Postgres the backend unit tests compare the schema with"
+  },
+  {
+   "name": "POCKET_ID_TEST_POSTGRES_REQUIRED",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "backend/internal/utils/testing/database.go:134"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:179",
+     "how": "literal"
+    }
+   ],
+   "what": "Makes the schema parity test fail instead of skipping when Postgres is missing (ci.yml:173)"
+  },
+  {
+   "name": "BUILD_TAGS",
+   "secret": false,
+   "units": [
+    "github.com/pocket-id/pocket-id/backend"
+   ],
+   "used_for": [
+    "builds",
+    "tests"
+   ],
+   "read_in": [
+    "docker/Dockerfile:6",
+    "docker/Dockerfile:44"
+   ],
+   "required": false,
+   "default_in": "docker/Dockerfile:6",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "packages/tests/setup/docker-compose.yml:41",
+     "how": "literal"
+    }
+   ],
+   "what": "Go build tags of the image build; e2etest adds the test routes"
+  },
+  {
+   "name": "FRANCIS_VERSION",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yml:336",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:336",
+     "how": "reference"
+    }
+   ],
+   "what": "Francis runtime version written into the e2e .env from backend/go.mod"
+  },
+  {"name": "PROXY_PROTOCOL", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:71", "backend/internal/bootstrap/router_bootstrap.go:299"], "required": false, "default_in": null, "set_in": [], "what": "Trusted senders whose PROXY protocol header the TCP listener accepts; not used with a Unix socket"},
+  {"name": "TRUSTED_PLATFORM", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:72", "backend/internal/bootstrap/router_bootstrap.go:133"], "required": false, "default_in": null, "set_in": [], "what": "Platform header Gin takes the client IP from (r.TrustedPlatform)"},
+  {"name": "ANALYTICS_DISABLED", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:74", "backend/internal/analytics/job.go:75"], "required": false, "default_in": null, "set_in": [], "what": "Turns off the daily analytics heartbeat of production instances"},
+  {"name": "ALLOW_DOWNGRADE", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:75", "backend/internal/utils/db_migration_util.go:212"], "required": false, "default_in": null, "set_in": [], "what": "Rolls back database migrations of a newer version at start instead of keeping them"},
+  {"name": "ALLOW_INSECURE_CALLBACK_URLS", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:76", "backend/internal/oidc/provider.go:59"], "required": false, "default_in": "backend/internal/common/env_config.go:202", "set_in": [], "what": "Accepts non-HTTPS OIDC redirect URLs; true by default"},
+  {"name": "INTERNAL_APP_URL", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:77", "backend/internal/oidc/discovery_handler.go:55"], "required": false, "default_in": "backend/internal/common/env_config.go:546", "set_in": [], "what": "Base URL of the token, userinfo, introspection, JWKS and PAR endpoints in the OIDC discovery document; APP_URL when unset"},
+  {"name": "UI_CONFIG_DISABLED", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:78", "backend/internal/appconfig/service.go:48"], "required": false, "default_in": null, "set_in": [], "what": "The environment holds the whole application configuration, which the admin interface then cannot change"},
+  {"name": "DISABLE_RATE_LIMITING", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:79", "backend/internal/middleware/rate_limit.go:72"], "required": false, "default_in": null, "set_in": [], "what": "Turns off the request rate limits"},
+  {"name": "VERSION_CHECK_DISABLED", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:80", "backend/internal/environment/service.go:64"], "required": false, "default_in": null, "set_in": [], "what": "Turns off the check for a newer release"},
+  {"name": "ALLOWED_FRAME_ANCESTORS", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:85", "backend/internal/utils/csp.go:86"], "required": false, "default_in": null, "set_in": [], "what": "Origins allowed to embed Pocket ID in a frame (CSP frame-ancestors)"},
+  {"name": "S3_BUCKET", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:94", "backend/internal/bootstrap/bootstrap.go:245"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:34", "how": "literal"}], "what": "Bucket of the S3 file backend"},
+  {"name": "S3_REGION", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:95", "backend/internal/bootstrap/bootstrap.go:246"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:35", "how": "literal"}], "what": "Region of the S3 file backend"},
+  {"name": "S3_ENDPOINT", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:96", "backend/internal/bootstrap/bootstrap.go:247"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:36", "how": "literal"}], "what": "Endpoint of an S3-compatible store (LocalStack in the e2e S3 stack)"},
+  {"name": "S3_ACCESS_KEY_ID", "secret": true, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:97", "backend/internal/bootstrap/bootstrap.go:248"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:37", "how": "literal"}], "what": "Access key id of the S3 credentials"},
+  {"name": "S3_SECRET_ACCESS_KEY", "secret": true, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:98", "backend/internal/bootstrap/bootstrap.go:249"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:38", "how": "literal"}], "what": "Secret access key of the S3 credentials"},
+  {"name": "S3_FORCE_PATH_STYLE", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:99", "backend/internal/bootstrap/bootstrap.go:250"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose-s3.yml:39", "how": "literal"}], "what": "Path-style bucket addressing for the S3 client"},
+  {"name": "S3_DISABLE_DEFAULT_INTEGRITY_CHECKS", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:100", "backend/internal/bootstrap/bootstrap.go:251"], "required": false, "default_in": null, "set_in": [], "what": "Turns off the S3 client's default integrity checks"},
+  {"name": "UNIX_SOCKET", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:104", "backend/internal/bootstrap/router_bootstrap.go:283"], "required": false, "default_in": null, "set_in": [], "what": "Unix socket path the server listens on instead of TCP; exclusive with SYSTEMD_SOCKET and PROXY_PROTOCOL"},
+  {"name": "UNIX_SOCKET_MODE", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:105", "backend/internal/bootstrap/socket.go:34"], "required": false, "default_in": null, "set_in": [], "what": "Octal file mode of the Unix socket"},
+  {"name": "SYSTEMD_SOCKET", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:106", "backend/internal/bootstrap/router_bootstrap.go:281"], "required": false, "default_in": null, "set_in": [], "what": "Listens on the socket passed by systemd socket activation"},
+  {"name": "LOCAL_IPV6_RANGES", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:107", "backend/internal/iplocation/ip.go:81"], "required": false, "default_in": null, "set_in": [], "what": "Comma-separated IPv6 ranges treated as local network for IP location and outbound checks"},
+  {"name": "OUTBOUND_ALLOWED_HOSTS_CLIENT_LOGO", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:111", "backend/internal/outbound/clients.go:50"], "required": false, "default_in": null, "set_in": [], "what": "Private or reserved destinations client logo downloads may reach"},
+  {"name": "OUTBOUND_ALLOWED_HOSTS_CLIENT_METADATA", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:112", "backend/internal/outbound/clients.go:52"], "required": false, "default_in": null, "set_in": [], "what": "Private or reserved destinations client metadata fetches may reach"},
+  {"name": "OUTBOUND_ALLOWED_HOSTS_LDAP_PICTURE", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:116", "backend/internal/outbound/clients.go:60"], "required": false, "default_in": null, "set_in": [], "what": "Private or reserved destinations LDAP profile picture downloads may reach"},
+  {"name": "TLS_CERT", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:119", "backend/internal/bootstrap/router_bootstrap.go:353"], "required": false, "default_in": null, "set_in": [], "what": "TLS certificate given inline; any TLS variable turns on HTTPS"},
+  {"name": "TLS_KEY", "secret": true, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:120", "backend/internal/bootstrap/router_bootstrap.go:354"], "required": false, "default_in": null, "set_in": [], "what": "TLS private key given inline"},
+  {"name": "TLS_KEY_FILE", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend", "pocket-id-tests"], "used_for": ["starts", "tests"], "read_in": ["backend/internal/common/env_config.go:122", "backend/internal/bootstrap/router_bootstrap.go:356"], "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "packages/tests/setup/docker-compose.yml:28", "how": "literal"}], "what": "Path of the TLS private key file"},
+  {"name": "GEOLITE_DB_PATH", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:125", "backend/internal/bootstrap/services_bootstrap.go:396"], "required": false, "default_in": "backend/internal/common/env_config.go:309", "set_in": [], "what": "Path of the GeoLite2 City database; GeoLite2-City.mmdb in CACHE_PATH by default"},
+  {"name": "LOG_JSON", "secret": false, "units": ["github.com/pocket-id/pocket-id/backend"], "used_for": ["starts"], "read_in": ["backend/internal/common/env_config.go:167", "backend/internal/bootstrap/observability_boostrap.go:97"], "required": false, "default_in": null, "set_in": [], "what": "Writes logs as JSON"},
+  {"name": "SCIM_SERVICE_PROVIDER_URL_INTERNAL", "secret": false, "units": ["pocket-id-tests"], "used_for": ["tests"], "read_in": ["packages/tests/specs/scim.spec.ts:19", "packages/tests/specs/scim.spec.ts:104"], "required": false, "feature": "SCIM provisioning tests", "default_in": "packages/tests/specs/scim.spec.ts:19", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:480", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:614", "how": "literal"}], "what": "SCIM endpoint as Pocket ID reaches it inside the test stack, typed into the provider form; the tests that need it are skipped without it"},
+  {"name": "E2E_KUBERNETES_NAMESPACE", "secret": false, "units": ["pocket-id-tests"], "used_for": ["tests"], "read_in": ["packages/tests/specs/cli.spec.ts:17"], "required": false, "feature": "command line tests against the Helm chart stack", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:613", "how": "reference"}], "what": "Namespace of the chart stack; when set, the CLI tests run their commands with kubectl instead of Docker Compose"},
+  {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:259", ".github/workflows/build-next.yml:79", ".github/workflows/release.yml:121", ".github/workflows/release.yml:244", ".github/workflows/release.yml:355", ".github/workflows/build-next.yml:54"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:259", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:79", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:121", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:244", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:355", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:54", "how": "secret"}], "what": "Token of the workflow run, given to GoReleaser (release.yml:259, build-next.yml:79), to the version and changelog update step (release.yml:115), to the Publish step that pushes the Helm chart (release.yml:353) and as the password of the GitHub Container Registry login of each image push (release.yml:244, build-next.yml:54)"},
+  {"name": "GORELEASER_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:260", ".github/workflows/build-next.yml:82"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:260", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:82", "how": "secret"}], "what": "Licence key of GoReleaser Pro, the distribution both release steps run (distribution: goreleaser-pro)"},
+  {"name": "MACOS_SIGN_P12", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:261", ".github/workflows/build-next.yml:83", ".goreleaser.yaml:234", ".goreleaser.yaml:238"], "required": false, "feature": "macOS signing and notarization of the binaries", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:261", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:83", "how": "secret"}], "what": "Signing certificate of the macOS binaries; notarization runs only when it is set (.goreleaser.yaml:234)"},
+  {"name": "MACOS_SIGN_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:262", ".github/workflows/build-next.yml:84", ".goreleaser.yaml:239"], "required": false, "feature": "macOS signing and notarization of the binaries", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:262", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:84", "how": "secret"}], "what": "Password of the macOS signing certificate"},
+  {"name": "MACOS_NOTARY_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:263", ".github/workflows/build-next.yml:85", ".goreleaser.yaml:243"], "required": false, "feature": "macOS signing and notarization of the binaries", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:263", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:85", "how": "secret"}], "what": "Key of the notarization service account"},
+  {"name": "MACOS_NOTARY_KEY_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:264", ".github/workflows/build-next.yml:86", ".goreleaser.yaml:242"], "required": false, "feature": "macOS signing and notarization of the binaries", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:264", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:86", "how": "secret"}], "what": "Id of the notarization key"},
+  {"name": "MACOS_NOTARY_ISSUER_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:265", ".github/workflows/build-next.yml:87", ".goreleaser.yaml:241"], "required": false, "feature": "macOS signing and notarization of the binaries", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:265", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:87", "how": "secret"}], "what": "Issuer id of the notarization key"},
+  {"name": "DISCORD_WEBHOOK_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:266", ".goreleaser.yaml:251"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:266", "how": "secret"}], "what": "Id of the Discord webhook GoReleaser's enabled discord announcer posts the release to (build-next skips announce)"},
+  {"name": "DISCORD_WEBHOOK_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:267", ".goreleaser.yaml:251"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:267", "how": "secret"}], "what": "Token of that Discord webhook"},
+  {"name": "SKIP_RELEASE", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/build-next.yml:80", ".goreleaser.yaml:263"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build-next.yml:80", "how": "literal"}], "what": "When set, GoReleaser publishes no GitHub release (.goreleaser.yaml:263); the next build sets it"},
+  {"name": "SKIP_CHANGELOG", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/build-next.yml:81"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build-next.yml:81", "how": "literal"}], "what": "Set by the next build; no file of the repository reads it (.goreleaser.yaml:248 disables the changelog anyway)"},
+  {"name": "DOCKERHUB_USERNAME", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:249", ".github/workflows/build-next.yml:59"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:249", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:59", "how": "secret"}], "what": "Docker Hub user of the image push login"},
+  {"name": "DOCKERHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:250", ".github/workflows/build-next.yml:60"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:250", "how": "secret"}, {"where": "ci", "at": ".github/workflows/build-next.yml:60", "how": "secret"}], "what": "Docker Hub token of the image push login"},
+  {"name": "CROWDIN_PERSONAL_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ["crowdin.yml:2", ".github/workflows/crowdin-upload.yml:39", ".github/workflows/crowdin-download.yml:56", ".github/workflows/release.yml:32"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/crowdin-upload.yml:39", "how": "secret"}, {"where": "ci", "at": ".github/workflows/crowdin-download.yml:56", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:32", "how": "secret"}], "what": "Crowdin API token (crowdin.yml:2 names it) for uploading sources and downloading translations; the release first downloads translations"},
+  {"name": "BOT_APP_CLIENT_ID", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:138", ".github/workflows/release.yml:197", ".github/workflows/release.yml:289", ".github/workflows/crowdin-download.yml:62", ".github/workflows/pr-quality.yml:17"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:138", "how": "variable"}, {"where": "ci", "at": ".github/workflows/crowdin-download.yml:62", "how": "variable"}, {"where": "ci", "at": ".github/workflows/pr-quality.yml:17", "how": "variable"}], "what": "Client id of the GitHub App whose installation token the release, the translation download and the PR check use"},
+  {"name": "BOT_APP_PRIVATE_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:139", ".github/workflows/release.yml:198", ".github/workflows/release.yml:290", ".github/workflows/crowdin-download.yml:63", ".github/workflows/pr-quality.yml:18", ".github/workflows/release.yml:33"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:139", "how": "secret"}, {"where": "ci", "at": ".github/workflows/crowdin-download.yml:63", "how": "secret"}, {"where": "ci", "at": ".github/workflows/pr-quality.yml:18", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:33", "how": "secret"}], "what": "Private key of that GitHub App"},
+  {"name": "GH_TOKEN", "secret": true, "units": [], "used_for": ["tests", "release"], "read_in": [".github/workflows/ci.yml:36", ".github/workflows/crowdin-download.yml:69", ".github/workflows/release.yml:149", ".github/workflows/release.yml:203", ".github/workflows/release.yml:295"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:36", "how": "variable"}, {"where": "ci", "at": ".github/workflows/crowdin-download.yml:69", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:149", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:203", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:295", "how": "variable"}], "what": "Token of the gh command: the run token where CI lists the changed files (ci.yml:48, :52), the App token in the release and translation jobs"},
+  {"name": "APP_SLUG", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/crowdin-download.yml:73", ".github/workflows/release.yml:153"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/crowdin-download.yml:70", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:150", "how": "variable"}], "what": "Slug of the GitHub App, used to name the bot that commits"},
+  {"name": "BUMP", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:70"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:68", "how": "variable"}], "what": "Version bump chosen when the release is dispatched, passed to git cliff --bump"},
+  {"name": "VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:123", ".github/workflows/release.yml:125"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:118", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:146", "how": "variable"}], "what": "New version, written to .version and to the chart's version and appVersion"},
+  {"name": "UI_VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:126", ".github/workflows/release.yml:127"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:119", "how": "variable"}], "what": "New version of @pocket-id/ui, written to packages/ui/package.json when it is not empty"},
+  {"name": "RELEASE_TAG", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:131", ".github/workflows/release.yml:161", ".github/workflows/release.yml:206", ".github/workflows/release.yml:300"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:120", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:147", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:184", "how": "variable"}, {"where": "ci", "at": ".github/workflows/release.yml:297", "how": "variable"}], "what": "Tag of the release: changelog entry, git tag and the published draft"},
+  {"name": "UI_TAG", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:163", ".github/workflows/release.yml:164"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:148", "how": "variable"}], "what": "Tag of the @pocket-id/ui release, pushed when it is not empty"},
+  {"name": "GH_REPO", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:300"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:296", "how": "variable"}], "what": "Repository of the run, for gh and the link to the published release"},
+  {"name": "OWNER", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:360"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:356", "how": "variable"}], "what": "Repository owner, the namespace of the chart pushed to oci://ghcr.io/OWNER/charts"},
+  {"name": "REPO", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:48", ".github/workflows/ci.yml:52"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:37", "how": "variable"}], "what": "Repository whose changed files decide which CI jobs run"},
+  {"name": "EVENT_NAME", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:46", ".github/workflows/ci.yml:80"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:38", "how": "variable"}], "what": "Event of the run: pull request files or push comparison"},
+  {"name": "PR_NUMBER", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:48"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:39", "how": "variable"}], "what": "Pull request whose files are listed"},
+  {"name": "BEFORE", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:52"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:40", "how": "variable"}], "what": "Commit before the push, start of the compared range"},
+  {"name": "SHA", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:52"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:41", "how": "variable"}], "what": "Commit of the push, end of the compared range"},
+  {"name": "LOCALE_FILES", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:99"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:96", "how": "variable"}], "what": "Changed translated locale files, each rejected because translations are managed on Crowdin"},
+  {"name": "E2E_SHARDS", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:441", ".github/workflows/ci.yml:477", ".github/workflows/ci.yml:481"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:276", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:542", "how": "literal"}], "what": "Number of parallel end-to-end shards, each with its own stack and playwright --shard"},
+  {"name": "DOCKER_COMPOSE_FILE", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:343", ".github/workflows/ci.yml:444"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:332", "how": "variable"}], "what": "Compose file of the test stack, chosen by matrix (ci.yml:324-330) and exported to the later steps"},
+  {"name": "COMPOSE_PROJECT_NAME", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:444"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:443", "how": "variable"}, {"where": "ci", "at": ".github/workflows/ci.yml:479", "how": "variable"}], "what": "Compose project of each shard (e2e-N), read by docker compose so the shards' stacks stay apart"},
+  {"name": "RESULTS", "secret": false, "units": [], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:677"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:673", "how": "variable"}], "what": "Results of the needed jobs, checked by the final status job"},
+  {"name": "PLAYWRIGHT_HTML_OUTPUT_DIR", "secret": false, "units": ["pocket-id-tests"], "used_for": ["tests"], "read_in": [".github/workflows/ci.yml:501", ".github/workflows/ci.yml:643"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:501", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:643", "how": "literal"}], "what": "Folder of the merged Playwright HTML report"}
+ ],
+ "logins": [
+  {
+   "interface": "Web interface",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "certificate",
+   "at": "frontend/src/lib/services/webauthn-service.ts:20",
+   "has": "/webauthn/login/finish",
+   "checked_at": "backend/internal/webauthn/module.go:111",
+   "account": {
+    "from": "fixture",
+    "env": [],
+    "at": "backend/internal/e2etest/service.go:148",
+    "user": "tim"
+   },
+   "needed_for": [
+    "tests of pocket-id-tests",
+    "Passkey sign-in"
+   ],
+   "what": "Passkey (WebAuthn) sign-in; the e2e build seeds users with stored passkeys through POST /api/test/reset",
+   "note": "method certificate: the method list is closed and a passkey is a public-key credential"
+  },
+  {
+   "interface": "Web interface",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "certificate",
+   "at": "frontend/src/routes/signup/setup/+page.svelte:22",
+   "has": "userService.signupInitialUser(",
+   "checked_at": "backend/internal/usersignup/module.go:137",
+   "account": {
+    "from": "registration",
+    "env": []
+   },
+   "needed_for": [
+    "Account sign-up and initial setup",
+    "Passkey registration"
+   ],
+   "what": "On a fresh instance the first administrator registers through the initial setup and adds a passkey",
+   "note": "method certificate: the method list is closed and a passkey is a public-key credential"
+  },
+  {
+   "interface": "Web interface",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "token",
+   "at": "backend/internal/onetimeaccess/module.go:89",
+   "has": "\"/one-time-access-token\"",
+   "checked_at": "backend/internal/onetimeaccess/module.go:89",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "backend/internal/cmds/one_time_access_token.go:23"
+   },
+   "needed_for": [
+    "Login code sign-in"
+   ],
+   "what": "One-time access token, created by an administrator, by email, or by the one-time-access-token command for an existing user"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "api key",
+   "at": "backend/internal/authz/openapi.go:9",
+   "has": "X-API-Key",
+   "checked_at": "backend/internal/apikey/service.go:258",
+   "account": {
+    "from": "none",
+    "env": [
+     "STATIC_API_KEY"
+    ]
+   },
+   "needed_for": [],
+   "what": "API access with the static API key from STATIC_API_KEY in the X-API-Key header"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "api key",
+   "at": "backend/internal/authz/openapi.go:9",
+   "has": "X-API-Key",
+   "checked_at": "backend/internal/middleware/authenticator.go:140",
+   "account": {
+    "from": "registration",
+    "env": [],
+    "at": "backend/internal/apikey/module.go:79"
+   },
+   "needed_for": [
+    "API key lifecycle and expiry notice"
+   ],
+   "what": "Personal API key created by a signed-in user and sent in the X-API-Key header"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "basic",
+   "at": "backend/internal/oidc/module.go:252",
+   "has": "/oidc/token",
+   "checked_at": "backend/internal/oidc/client_secret_hasher.go:24",
+   "account": {
+    "from": "fixture",
+    "env": [],
+    "at": "backend/internal/e2etest/service.go:221",
+    "user": "3654a746-35d4-4321-ac61-0bdcff2b4055"
+   },
+   "needed_for": [
+    "Token issuance and user info",
+    "tests of pocket-id-tests"
+   ],
+   "what": "Confidential OIDC client authenticating to the token endpoint with its client secret (client_secret_basic or client_secret_post); the e2e build seeds client secrets, an administrator creates them otherwise"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "basic",
+   "at": "backend/internal/oidc/module.go:252",
+   "has": "/oidc/token",
+   "checked_at": "backend/internal/oidc/client_secret_hasher.go:24",
+   "account": {
+    "from": "registration",
+    "env": [],
+    "at": "frontend/src/routes/settings/admin/oidc-clients/[id]/secrets-section.svelte:75"
+   },
+   "needed_for": [
+    "OIDC client administration",
+    "Token issuance and user info"
+   ],
+   "what": "Client secret generated by an administrator for an OIDC client"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "token",
+   "at": "backend/internal/oidc/module.go:252",
+   "has": "/oidc/token",
+   "checked_at": "backend/internal/oidc/federated_client_auth.go:142",
+   "account": {
+    "from": "fixture",
+    "env": [],
+    "at": "backend/internal/e2etest/module.go:71"
+   },
+   "needed_for": [
+    "Token issuance and user info",
+    "tests of pocket-id-tests"
+   ],
+   "what": "OIDC client authenticating with a JWT client assertion signed by a federated identity provider; the e2e build signs assertions with POST /api/externalidp/sign"
+  },
+  {
+   "interface": null,
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "method": "token",
+   "at": "backend/internal/mcp/module.go:64",
+   "has": "r.Dispatch(method, authz.MCPPath, m.serve)",
+   "checked_at": "backend/internal/middleware/authenticator.go:204",
+   "account": {
+    "from": "fixture",
+    "env": [],
+    "at": "backend/internal/e2etest/module.go:67"
+   },
+   "needed_for": [
+    "MCP tool access",
+    "tests of pocket-id-tests"
+   ],
+   "what": "OAuth bearer access token issued by Pocket ID itself, accepted by the MCP endpoint and the REST API; the e2e build mints one with POST /api/test/accesstoken"
+  }
+ ],
+ "gaps": [
+  {
+   "class": "secret_in_source",
+   "unit": "pocket-id-tests",
+   "what": "packages/tests/setup/docker-compose.yml lines 9, 11 and 30 set LLDAP_JWT_SECRET, LLDAP_LDAP_USER_PASS and ENCRYPTION_KEY to literal values",
+   "why": "Test-only values written in the e2e compose file; the values were not read"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "what": ".github/workflows/ci.yml lines 176 and 178 write the CI Postgres password and the test Postgres URL as literals",
+   "why": "Throwaway database of the unit test job; the values were not read"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "pocket-id-tests",
+   "what": "packages/tests/setup/tls/key.pem is a committed private key of the e2e TLS certificate",
+   "why": "Test certificate for the HTTPS e2e stack; the file was not opened"
+  },
+  {
+   "class": "environment_file",
+   "unit": null,
+   "what": "docker-compose.yml (env_file .env) and .vscode/launch.json (backend/.env, frontend/.env) read .env files that are not committed",
+   "why": "Only the templates .env.example, backend/.env.development-example and frontend/.env.development-example are tracked; the values come from the person"
+  },
+  {
+   "class": "no_tests",
+   "unit": "pocketid-email-templates",
+   "what": "the email template package has no tests",
+   "why": "No test file or test script in packages/email-templates"
+  },
+  {
+   "class": "no_tests",
+   "unit": "@pocket-id/ui",
+   "what": "the UI component library has no tests of its own",
+   "why": "Its only scripts are prepack and svelte-check (packages/ui/package.json:54-55); it is exercised through the frontend e2e suite"
+  },
+  {
+   "class": "not_started",
+   "unit": "@pocket-id/ui",
+   "what": "the UI component library is a library",
+   "why": "Consumed by the frontend through workspace:* (frontend/package.json:25)"
+  },
+  {
+   "class": "no_unit_tests",
+   "unit": "pocket-id-frontend",
+   "what": "the frontend has no unit tests, only the Playwright suite of pocket-id-tests",
+   "why": "frontend/package.json declares no test script"
+  },
+  {
+   "class": "other_kind",
+   "unit": "pocket-id-frontend",
+   "what": "svelte-check (frontend/package.json:13, ci.yml:240), lint and format scripts",
+   "why": "Type checking and formatting are none of the five kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "what": "golangci-lint run -c .golangci.yml (backend/Makefile:11)",
+   "why": "Lint is none of the five kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "pocket-id",
+   "what": "helm lint charts/pocket-id --strict (ci.yml:261)",
+   "why": "Lint is none of the five kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "pocket-id-repo",
+   "what": "check, lint, format and format:check root scripts (package.json:10-13) and svelte-check of packages/ui (ci.yml:243)",
+   "why": "Checks and formatting are none of the five kinds"
+  },
+  {
+   "class": "no_debug",
+   "unit": "pocket-id-tests",
+   "what": "no debug configuration for the Playwright suite",
+   "why": "No launch configuration or debug script for packages/tests"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "what": "The <NAME>_FILE variants of the variables tagged options:\"file\" (DB_CONNECTION_STRING, ENCRYPTION_KEY, FRANCIS_HOST_PSK, FRANCIS_CA and others), resolved by resolveFileBasedEnvVariable (backend/internal/common/env_config.go:718), and the 51 env-tagged fields of backend/internal/appconfig/model.go that hold the whole application configuration when UI_CONFIG_DISABLED is set (backend/internal/appconfig/service.go:47-48)",
+   "why": "Generated per field by reflection rather than declared one by one; listing each would repeat the struct tags, so they are counted here, not listed"
+  },
+  {
+   "class": "not_established",
+   "unit": null,
+   "what": "PUID and PGID set in .env.example:17-18",
+   "why": "No tracked file reads them: the images run as USER 65532:65532 (docker/Dockerfile-prebuilt:15, docker/Dockerfile-prebuilt-debian:22) and docker-compose.yml does not pass them, so their effect cannot be established from the repository"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "pocket-id-tests",
+   "what": "packages/tests/setup/docker-compose-s3.yml lines 14, 15, 37 and 38 (LocalStack and S3 credentials), docker-compose-postgres.yml lines 15 and 28 (Postgres password and connection string), docker-compose-francis.yml lines 32 and 37 (ENCRYPTION_KEY, FRANCIS_HOST_PSK; francis-config.yaml, whose hostPSK must match, was not opened) and kubernetes/values.yaml lines 14 and 15 (ENCRYPTION_KEY, DB_CONNECTION_STRING) hold literal values",
+   "why": "Test-only values of the e2e stacks; the values were not read"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/pocket-id/pocket-id/backend",
+   "what": "backend/internal/e2etest/service.go holds literal fixture tokens and a session secret (lines 79, 80, 83, 85), literal client secrets of the seeded OIDC clients (lines 226, 239, 252, 272, 288, 302, 311), the seed the external IdP signing key is derived from (line 106) and the stored Key of the two seeded API keys (lines 537, 547: 64 hex characters, the SHA-256 form apikey/service.go:72 stores, so hashes rather than usable keys)",
+   "why": "Fixtures compiled only into the e2etest build; the values were not read"
+  },
+  {
+   "class": "no_tests",
+   "unit": "pocket-id",
+   "what": "the Helm chart has no tests of its own",
+   "why": "It is linted and rendered (ci.yml:261-262) and installed by the chart e2e job, whose tests are the Playwright suite"
+  },
+  {
+   "class": "no_debug",
+   "unit": "pocketid-email-templates",
+   "what": "no debug configuration for the email preview server",
+   "why": "No launch configuration or inspect flag for packages/email-templates"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "pocket-id",
+   "what": "the port of the chart e2e install started by ./up.sh $E2E_SHARDS",
+   "why": "It depends on the shard: up.sh gives stack N the port 1510+N (packages/tests/setup/kubernetes/up.sh:42) and 1511 when run without an argument (up.sh:34), matching APP_PORT of the Playwright step (ci.yml:613)"
+  },
+  {
+   "class": "not_established",
+   "unit": "pocket-id-tests",
+   "what": "packages/tests/setup/seed-lldap.sh (run by the ENTRYPOINT of packages/tests/setup/Dockerfile:9 to seed the test LLDAP), packages/tests/setup/kubernetes/services.yaml (the services up.sh deploys into the kind cluster) and packages/tests/setup/francis-config.yaml were not read",
+   "why": "They are seed and configuration files whose masked listing shows credential lines; the users, groups and services they create are not listed here"
+  },
+  {
+   "class": "other_kind",
+   "unit": null,
+   "what": "docker buildx build --push of the development image (scripts/development/deploy-development-image.sh:3), the SBOM script scripts/development/generate-binary-sbom.sh, the vp staged pre-commit hook (.vite-hooks/pre-commit:1) and the GoReleaser before hooks (.goreleaser.yaml:10-13)",
+   "why": "Publishing, SBOM generation and staged-file checks are none of the five kinds; the GoReleaser hooks repeat the install and frontend build already listed and run inside the release command"
+  }
+ ]
+}

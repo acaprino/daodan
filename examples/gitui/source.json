@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/gitui-org/gitui",
+ "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
+ "licence": "MIT",
+ "why": "Rust terminal Git interface with a Cargo workspace, Ratatui/Crossterm frontend, asynchronous Git status and index operations, a test-only path crate, native and cross-compiled builds, and Nextest on host and emulated targets."
+}

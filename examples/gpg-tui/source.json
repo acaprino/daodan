@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/orhun/gpg-tui",
+ "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
+ "licence": "MIT",
+ "why": "Rust Ratatui/Crossterm interface for local GnuPG key metadata via GPGME, with TOML settings, optional terminal and GPG integration tests, a separate shell-completion binary, and a native Linux build plus Docker distribution path."
+}

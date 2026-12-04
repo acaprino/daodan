@@ -101,6 +101,25 @@ def test_a_language_with_no_file_in_the_index_is_failed_with_the_commonest_reaso
     assert result["assemble_graph"]["languages"]["go"]["state"] == "failed"
 
 
+def test_a_language_without_a_fresh_graph_is_a_gap_of_the_union_and_the_report_says_how_the_run_ended(tmp_path):
+    """The union skips no language in silence: one whose analysis failed is its `no-graph` gap, with the state and the
+    cause `link_calls` left, and the report holds the steps that failed and the state of the module graph."""
+    import json
+    _project_dir, manifest = _project(tmp_path)
+    empty = tmp_path / "empty.scip"
+    empty.write_bytes(b"")
+    result, seen = _run(manifest, lambda project_dir, work_dir, files=None, **given:
+                        _contract(indexes=[[str(empty), ""]]))
+    [gap] = _gaps(seen, "assemble_graph", "no-graph")
+    assert (gap["language"], gap["state"]) == ("go", "failed") and "no document in the index" in gap["detail"]
+    [event] = [e for e in seen if e["kind"] == "gap" and e["data"]["gap"]["kind"] == "no-graph"]
+    assert event["data"]["language"] == "go" and event["message"] == gap["detail"]
+    assert result["assemble_graph"]["module_graph"] == "fresh"
+    report = json.loads(manifest.with_name(resolve_edges.REPORT_NAME).read_text(encoding="utf-8"))
+    assert report["languages"]["go"]["state"] == "failed"
+    assert (report["failed_steps"], report["module_graph"], report["pipeline_complete"]) == ({}, "fresh", True)
+
+
 def test_one_language_of_a_stage_without_a_file_indexed_is_failed_beside_the_fresh_one(tmp_path):
     """An analyzer of two languages whose index holds files of one only: that one is fresh, the other failed with
     its cause, and the stage says so on the bus."""

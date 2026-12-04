@@ -19,7 +19,7 @@ from daodan.core import mcp_service  # noqa: E402
 from daodan.core import node_model  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import visual  # noqa: E402
-from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
 
 DECLARED = {"schema": "daodan/declared-modules/v1", "modules": [
     {"name": "runner", "kind": "component", "location": "internal", "responsibility": "Runs the job",
@@ -611,7 +611,9 @@ def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_ar
         "stdout": json.dumps({"endpoints": [noir_route("/api/orders/:id", "POST", "src/server.ts", "createOrder", 1)]}),
         "stderr": "",
     }])
-    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [{
+    with open_snapshot(manifest) as store:
+        explored_on = logical_digest(store)
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "digest": explored_on, "pages": [{
         "url": "http://localhost:5173/checkout",
         "controls": [{
             "role": "button", "name": "Submit order", "url": None, "occurrence": 0, "state": "pressed",

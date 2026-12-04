@@ -1,0 +1,110 @@
+{
+  "languages": [
+    {
+      "path": "normcap/app.py",
+      "language": "Python"
+    },
+    {
+      "path": "normcap/gui/application.py",
+      "language": "Python"
+    },
+    {
+      "path": "normcap/detection/ocr/tesseract.py",
+      "language": "Python"
+    },
+    {
+      "path": ".github/workflows/cicd.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "normcap",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "normcap"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "normcap/__main__.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "version": ">=3.11",
+      "declared_in": "pyproject.toml",
+      "tool": "Python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "normcap",
+      "name": "shiboken6",
+      "declared": "==6.12.0",
+      "resolved": "6.12.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "normcap",
+      "name": "PySide6-Essentials",
+      "declared": "==6.12.0",
+      "resolved": "6.12.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "normcap",
+      "name": "jeepney",
+      "declared": "==0.9.0",
+      "resolved": "0.9.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "normcap",
+      "name": "zxing-cpp",
+      "declared": "==3.1.1",
+      "resolved": "3.1.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "PySide6",
+      "unit": "normcap",
+      "evidence": "pyproject.toml#L34"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The project declares native desktop tooling. Capturing a real desktop also requires a usable GUI session and permissions."
+  },
+  "traps": [
+    "The pinned pyproject requires Python 3.11 or newer. The README's prebuilt/PyPI instructions are separate.",
+    "Successful barcode detection short-circuits OCR.",
+    "CLI mode prints recognition results after graphical selection."
+  ]
+}

@@ -1,0 +1,1166 @@
+{
+  "case": "flow-launcher",
+  "root": "flow-launcher",
+  "scope": "sistema",
+  "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Flow Launcher",
+      "type": "applicazione",
+      "what": "Single-instance Windows launcher hosting its WPF UI and plugins.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/App.xaml.cs:154",
+          "has": "InitializeAsFirstInstance()"
+        }
+      ],
+      "members": [
+        "Flow.Launcher"
+      ]
+    },
+    {
+      "name": "Launcher window",
+      "type": "schermata",
+      "what": "WPF search, results, history and preview window.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/App.xaml.cs:225",
+          "has": "new MainWindow()"
+        },
+        {
+          "at": "Flow.Launcher/MainWindow.xaml.cs:1530",
+          "has": "_viewModel.Query"
+        }
+      ],
+      "members": [
+        "Flow.Launcher/MainWindow.xaml",
+        "Flow.Launcher/MainWindow.xaml.cs"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Query and result dispatch",
+      "type": "funzionalità",
+      "what": "Builds queries, dispatches valid plugins and opens selected results.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/ViewModel/MainViewModel.cs:1602",
+          "has": "ValidPluginsForQuery"
+        },
+        {
+          "at": "Flow.Launcher/ViewModel/MainViewModel.cs:600",
+          "has": "result.ExecuteAsync"
+        }
+      ],
+      "members": [
+        "Flow.Launcher/ViewModel/MainViewModel.cs",
+        "Flow.Launcher.Core/Plugin/QueryBuilder.cs"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Plugin discovery and execution",
+      "type": "funzionalità",
+      "what": "Discovers installed plugins, initializes their SDK interfaces and bridges external RPC plugins.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:203",
+          "has": "PluginConfig.Parse"
+        },
+        {
+          "at": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:101",
+          "has": "new JsonRpc"
+        }
+      ],
+      "members": [
+        "Flow.Launcher.Core/Plugin",
+        "Flow.Launcher.Plugin"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Explorer search plugin",
+      "type": "funzionalità",
+      "what": "File and folder search plugin with Windows Index or Everything backend.",
+      "proof": [
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Explorer/Main.cs:71",
+          "has": "searchManager.SearchAsync"
+        },
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
+          "has": "WindowsIndexSearchAsync"
+        },
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109",
+          "has": "Everything_QueryW"
+        }
+      ],
+      "members": [
+        "Plugins/Flow.Launcher.Plugin.Explorer"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Program and web plugins",
+      "type": "funzionalità",
+      "what": "Plugins surface indexed programs and provide browser search actions.",
+      "proof": [
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Program/Main.cs:206",
+          "has": "InitAsync"
+        },
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+          "has": "_context.API.OpenWebUrl"
+        }
+      ],
+      "members": [
+        "Plugins/Flow.Launcher.Plugin.Program",
+        "Plugins/Flow.Launcher.Plugin.WebSearch"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Settings and history storage",
+      "type": "funzionalità",
+      "what": "Loads and writes settings through JSON storage, with roaming or portable paths.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/App.xaml.cs:135",
+          "has": "storage.Load()"
+        },
+        {
+          "at": "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:221",
+          "has": "AtomicWriteSetting()"
+        },
+        {
+          "at": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:14",
+          "has": "PortableDataLocationInUse()"
+        }
+      ],
+      "members": [
+        "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs",
+        "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs",
+        "Flow.Launcher/Storage"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Global hotkeys",
+      "type": "funzionalità",
+      "what": "Maps configured global key combinations to launcher actions.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/App.xaml.cs:237",
+          "has": "HotKeyMapper.Initialize()"
+        },
+        {
+          "at": "Flow.Launcher/Helper/HotKeyMapper.cs:36",
+          "has": "ToggleFlowLauncher()"
+        }
+      ],
+      "members": [
+        "Flow.Launcher/Helper/HotKeyMapper.cs",
+        "Flow.Launcher.Infrastructure/Hotkey"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Plugin catalog and installer",
+      "type": "funzionalità",
+      "what": "Fetches the plugin manifest and installs selected plugin archives.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:37",
+          "has": "mainPluginStore.FetchAsync"
+        },
+        {
+          "at": "Flow.Launcher.Core/Plugin/PluginManager.cs:943",
+          "has": "ExtractToDirectory"
+        }
+      ],
+      "members": [
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs",
+        "Flow.Launcher.Core/ExternalPlugins/CommunityPluginSource.cs",
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Application updater",
+      "type": "funzionalità",
+      "what": "Checks GitHub releases and applies available app updates via Squirrel.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Updater.cs:50",
+          "has": "CheckForUpdate()"
+        },
+        {
+          "at": "Flow.Launcher.Core/Updater.cs:71",
+          "has": "ApplyReleases"
+        }
+      ],
+      "members": [
+        "Flow.Launcher.Core/Updater.cs"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Build and test automation",
+      "type": "altro",
+      "what": "Restores packages, builds, tests, and prepares Windows release artifacts.",
+      "proof": [
+        {
+          "at": ".github/workflows/dotnet.yml:46",
+          "has": "dotnet build"
+        },
+        {
+          "at": ".github/workflows/dotnet.yml:52",
+          "has": "dotnet test"
+        },
+        {
+          "at": "Scripts/post_build.ps1:131",
+          "has": "Pack-Squirrel-Installer"
+        }
+      ],
+      "members": [
+        "Flow.Launcher.sln",
+        ".github/workflows/dotnet.yml",
+        ".github/workflows/default_plugins.yml",
+        "Scripts",
+        "Flow.Launcher.Test"
+      ],
+      "inside": "Flow Launcher"
+    },
+    {
+      "name": "Windows user",
+      "type": "attore",
+      "what": "Opens the launcher, searches and chooses a result.",
+      "proof": [
+        {
+          "at": "Flow.Launcher/Helper/HotKeyMapper.cs:36",
+          "has": "ToggleFlowLauncher()"
+        },
+        {
+          "at": "Flow.Launcher/ViewModel/MainViewModel.cs:554",
+          "has": "OpenResultAsync"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher/Helper/HotKeyMapper.cs:36",
+        "Flow.Launcher/ViewModel/MainViewModel.cs:554"
+      ]
+    },
+    {
+      "name": "Windows hotkey API",
+      "type": "servizio o API",
+      "what": "Local Windows keyboard events and hotkey hooks.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Infrastructure/Hotkey/GlobalHotkey.cs:34",
+          "has": "SetWindowsHookEx"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Infrastructure/Hotkey/GlobalHotkey.cs:34"
+      ],
+      "family": "provider",
+      "role": "global desktop keyboard events",
+      "mode": "Windows API"
+    },
+    {
+      "name": "Windows Search",
+      "type": "servizio o API",
+      "what": "Local Windows Search indexing service used by Explorer.",
+      "proof": [
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
+          "has": "WindowsIndexSearchAsync"
+        },
+        {
+          "at": "Flow.Launcher.Test/Plugins/ExplorerTest.cs:19",
+          "has": "Windows Search service needs to be running"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
+        "Flow.Launcher.Test/Plugins/ExplorerTest.cs:19"
+      ],
+      "family": "provider",
+      "role": "file indexing and search",
+      "mode": "local Windows Search API"
+    },
+    {
+      "name": "Everything desktop index",
+      "type": "servizio o API",
+      "what": "Optional local Everything integration.",
+      "proof": [
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109",
+          "has": "Everything_QueryW"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109"
+      ],
+      "family": "provider",
+      "role": "fast file and folder lookup",
+      "mode": "local Everything SDK and IPC"
+    },
+    {
+      "name": "User data directory",
+      "type": "filesystem",
+      "what": "App settings, history, logs, caches and themes stored under roaming AppData or portable UserData.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:11",
+          "has": "Environment.SpecialFolder.ApplicationData"
+        },
+        {
+          "at": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:14",
+          "has": "PortableDataLocationInUse()"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:11",
+        "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:14"
+      ]
+    },
+    {
+      "name": "Installed plugin folders",
+      "type": "filesystem",
+      "what": "Built-in and user-installed plugin directories are scanned for plugin metadata.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Plugin/PluginConfig.cs:26",
+          "has": "Directory.EnumerateDirectories"
+        },
+        {
+          "at": "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:34",
+          "has": "PluginsDirectory"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Core/Plugin/PluginConfig.cs:26",
+        "Flow.Launcher.Infrastructure/UserSettings/DataLocation.cs:34"
+      ]
+    },
+    {
+      "name": "External JSON-RPC plugin process",
+      "type": "servizio o API",
+      "what": "Installed out-of-process extensions may handle queries through local JSON-RPC.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
+          "has": "(\"query\","
+        },
+        {
+          "at": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:110",
+          "has": "StartListening()"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
+        "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:110"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "out-of-process plugin execution",
+      "mode": "stream JSON-RPC over local transport"
+    },
+    {
+      "name": "Default or configured web browser",
+      "type": "servizio o API",
+      "what": "The user-configured browser receives result URLs.",
+      "proof": [
+        {
+          "at": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+          "has": "_context.API.OpenWebUrl"
+        },
+        {
+          "at": "Flow.Launcher/PublicAPIInstance.cs:499",
+          "has": "OpenUri(new Uri(url)"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+        "Flow.Launcher/PublicAPIInstance.cs:499"
+      ],
+      "family": "provider",
+      "role": "display web search results",
+      "mode": "open a URL via the desktop"
+    },
+    {
+      "name": "GitHub release and catalog hosting",
+      "type": "servizio o API",
+      "what": "Hosts the plugin catalog and application update metadata.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Updater.cs:134",
+          "has": "https://api.github.com/repos"
+        },
+        {
+          "at": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:15",
+          "has": "raw.githubusercontent.com"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Core/Updater.cs:134",
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:15"
+      ],
+      "family": "provider",
+      "role": "release and plugin catalogue hosting",
+      "mode": "HTTPS",
+      "registry": "github"
+    },
+    {
+      "name": "jsDelivr catalog mirrors",
+      "type": "servizio o API",
+      "what": "Fallback mirrors for the community plugin catalog.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:16",
+          "has": "fastly.jsdelivr.net"
+        },
+        {
+          "at": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:18",
+          "has": "cdn.jsdelivr.net"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:16",
+        "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:18"
+      ],
+      "family": "provider",
+      "role": "alternate plugin manifest delivery",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "Plugin download hosts",
+      "type": "servizio o API",
+      "what": "Remote hosting selected by individual plugin manifest download URLs.",
+      "proof": [
+        {
+          "at": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62",
+          "has": "newPlugin.UrlDownload"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62"
+      ],
+      "family": "provider",
+      "role": "community plugin artifacts",
+      "mode": "HTTPS or URL supplied by catalog metadata"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the Windows CI jobs and uploads build artifacts.",
+      "proof": [
+        {
+          "at": ".github/workflows/dotnet.yml:17",
+          "has": "runs-on: windows-latest"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        ".github/workflows/dotnet.yml:17"
+      ],
+      "family": "provider",
+      "role": "build and test runner",
+      "mode": "GitHub Actions workflow",
+      "registry": "github.actions"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Open the launcher with a global hotkey",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Windows user",
+        "Launcher window",
+        "Windows hotkey API",
+        "Global hotkeys"
+      ],
+      "entries": [
+        {
+          "node": "Windows user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the configured toggle hotkey."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Launcher window",
+          "what": "The launcher opens or hides."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Windows user",
+          "to": "Windows hotkey API",
+          "kind": "attiva",
+          "data": "global key combination",
+          "cite": "Flow.Launcher.Infrastructure/Hotkey/GlobalHotkey.cs:34",
+          "has": "SetWindowsHookEx"
+        },
+        {
+          "from": "Windows hotkey API",
+          "to": "Global hotkeys",
+          "kind": "attiva",
+          "data": "toggle hotkey callback",
+          "cite": "Flow.Launcher/Helper/HotKeyMapper.cs:55",
+          "has": "RegisterHotkey"
+        },
+        {
+          "from": "Global hotkeys",
+          "to": "Launcher window",
+          "kind": "chiama",
+          "data": "show or hide",
+          "cite": "Flow.Launcher/Helper/HotKeyMapper.cs:36",
+          "has": "ToggleFlowLauncher()"
+        }
+      ]
+    },
+    {
+      "name": "Dispatch a query and present results",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Windows user",
+        "Launcher window",
+        "Query and result dispatch",
+        "Plugin discovery and execution"
+      ],
+      "entries": [
+        {
+          "node": "Windows user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Types into the launcher."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Launcher window",
+          "what": "Plugin results appear in the WPF list."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Windows user",
+          "to": "Launcher window",
+          "kind": "attiva",
+          "data": "search input",
+          "cite": "Flow.Launcher/MainWindow.xaml.cs:1530",
+          "has": "_viewModel.Query"
+        },
+        {
+          "from": "Launcher window",
+          "to": "Query and result dispatch",
+          "kind": "chiama",
+          "data": "query text and shortcuts",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:1543",
+          "has": "ConstructQueryAsync(QueryText"
+        },
+        {
+          "from": "Query and result dispatch",
+          "to": "Plugin discovery and execution",
+          "kind": "chiama",
+          "data": "select and invoke active plugins",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:1742",
+          "has": "QueryForPluginAsync"
+        },
+        {
+          "from": "Plugin discovery and execution",
+          "to": "Query and result dispatch",
+          "kind": "trasferisce",
+          "data": "plugin results",
+          "cite": "Flow.Launcher.Core/Plugin/PluginManager.cs:448",
+          "has": "pair.Plugin.QueryAsync"
+        },
+        {
+          "from": "Query and result dispatch",
+          "to": "Launcher window",
+          "kind": "trasferisce",
+          "data": "updated results list",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:2536",
+          "has": "Results.AddResults"
+        }
+      ]
+    },
+    {
+      "name": "Search files with a Windows index",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Windows user",
+        "Launcher window",
+        "Explorer search plugin",
+        "Windows Search",
+        "Everything desktop index"
+      ],
+      "entries": [
+        {
+          "node": "Windows user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Enters an Explorer query."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Launcher window",
+          "what": "The chosen search backend contributes file and folder results."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Windows user",
+          "to": "Launcher window",
+          "kind": "attiva",
+          "data": "search input",
+          "cite": "Flow.Launcher/MainWindow.xaml.cs:1530",
+          "has": "_viewModel.Query"
+        },
+        {
+          "from": "Launcher window",
+          "to": "Explorer search plugin",
+          "kind": "chiama",
+          "data": "Explorer search",
+          "cite": "Plugins/Flow.Launcher.Plugin.Explorer/Main.cs:71",
+          "has": "searchManager.SearchAsync"
+        },
+        {
+          "from": "Explorer search plugin",
+          "to": "Windows Search",
+          "kind": "chiama",
+          "data": "Windows Search path",
+          "cite": "Plugins/Flow.Launcher.Plugin.Explorer/Search/WindowsIndex/WindowsIndexSearchManager.cs:52",
+          "has": "WindowsIndexSearchAsync"
+        },
+        {
+          "from": "Explorer search plugin",
+          "to": "Everything desktop index",
+          "kind": "chiama",
+          "data": "alternative Everything IPC path",
+          "cite": "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingAPI.cs:109",
+          "has": "Everything_QueryW"
+        },
+        {
+          "from": "Explorer search plugin",
+          "to": "Launcher window",
+          "kind": "trasferisce",
+          "data": "search results",
+          "cite": "Plugins/Flow.Launcher.Plugin.Explorer/Main.cs:71",
+          "has": "return await searchManager.SearchAsync"
+        }
+      ]
+    },
+    {
+      "name": "Execute a selected web search result",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Windows user",
+        "Default or configured web browser",
+        "Launcher window",
+        "Program and web plugins"
+      ],
+      "entries": [
+        {
+          "node": "Windows user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses a WebSearch result."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Default or configured web browser",
+          "what": "The browser opens the selected search URL."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Windows user",
+          "to": "Launcher window",
+          "kind": "attiva",
+          "data": "selected result",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:564",
+          "has": "SelectedItem?.Result"
+        },
+        {
+          "from": "Launcher window",
+          "to": "Program and web plugins",
+          "kind": "chiama",
+          "data": "run result action",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:600",
+          "has": "result.ExecuteAsync"
+        },
+        {
+          "from": "Program and web plugins",
+          "to": "Default or configured web browser",
+          "kind": "chiama",
+          "data": "web URL with escaped query",
+          "cite": "Plugins/Flow.Launcher.Plugin.WebSearch/Main.cs:74",
+          "has": "Uri.EscapeDataString(keyword)"
+        }
+      ]
+    },
+    {
+      "name": "Run an out-of-process plugin query",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Query and result dispatch",
+        "Launcher window",
+        "Plugin discovery and execution",
+        "External JSON-RPC plugin process"
+      ],
+      "entries": [
+        {
+          "node": "Query and result dispatch",
+          "kind": "messaggio",
+          "what": "Dispatches a query to a compatible external plugin."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Launcher window",
+          "what": "The host adds parsed query results to the result list."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Query and result dispatch",
+          "to": "Plugin discovery and execution",
+          "kind": "chiama",
+          "data": "dispatch query",
+          "cite": "Flow.Launcher.Core/Plugin/PluginManager.cs:448",
+          "has": "pair.Plugin.QueryAsync"
+        },
+        {
+          "from": "Plugin discovery and execution",
+          "to": "External JSON-RPC plugin process",
+          "kind": "chiama",
+          "data": "local query RPC request",
+          "cite": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:49",
+          "has": "(\"query\","
+        },
+        {
+          "from": "External JSON-RPC plugin process",
+          "to": "Plugin discovery and execution",
+          "kind": "trasferisce",
+          "data": "JSON-RPC response",
+          "cite": "Flow.Launcher.Core/Plugin/JsonRPCPluginV2.cs:53",
+          "has": "ParseResults(res)"
+        },
+        {
+          "from": "Plugin discovery and execution",
+          "to": "Launcher window",
+          "kind": "trasferisce",
+          "data": "renderable results",
+          "cite": "Flow.Launcher/ViewModel/MainViewModel.cs:2536",
+          "has": "Results.AddResults"
+        }
+      ]
+    },
+    {
+      "name": "Load and save launcher settings",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Flow Launcher",
+        "User data directory",
+        "Settings and history storage"
+      ],
+      "entries": [
+        {
+          "node": "Flow Launcher",
+          "kind": "avvio di un processo",
+          "what": "Loads settings on startup."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User data directory",
+          "what": "JSON settings are read and written in the selected portable or roaming location."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "User data directory",
+          "to": "Settings and history storage",
+          "kind": "legge",
+          "data": "settings JSON content",
+          "cite": "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:148",
+          "has": "File.ReadAllText(FilePath)"
+        },
+        {
+          "from": "Settings and history storage",
+          "to": "Flow Launcher",
+          "kind": "trasferisce",
+          "data": "loaded settings model",
+          "cite": "Flow.Launcher/App.xaml.cs:135",
+          "has": "_settings = storage.Load()"
+        },
+        {
+          "from": "Flow Launcher",
+          "to": "Settings and history storage",
+          "kind": "chiama",
+          "data": "save application settings",
+          "cite": "Flow.Launcher/App.xaml.cs:249",
+          "has": "SaveAppAllSettings()"
+        },
+        {
+          "from": "Settings and history storage",
+          "to": "User data directory",
+          "kind": "scrive",
+          "data": "write temporary JSON and replace the saved file",
+          "cite": "Flow.Launcher.Infrastructure/Storage/JsonStorage.cs:221",
+          "has": "AtomicWriteSetting()"
+        }
+      ]
+    },
+    {
+      "name": "Install a community plugin from the catalog",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Windows user",
+        "Installed plugin folders",
+        "Plugin catalog and installer",
+        "GitHub release and catalog hosting",
+        "jsDelivr catalog mirrors",
+        "Plugin download hosts",
+        "Plugin discovery and execution"
+      ],
+      "entries": [
+        {
+          "node": "Windows user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Selects a community plugin to install."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Installed plugin folders",
+          "what": "Plugin files are staged for runtime discovery."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Windows user",
+          "to": "Plugin catalog and installer",
+          "kind": "attiva",
+          "data": "selected plugin installation",
+          "cite": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:33",
+          "has": "InstallPluginAndCheckRestartAsync"
+        },
+        {
+          "from": "Plugin catalog and installer",
+          "to": "GitHub release and catalog hosting",
+          "kind": "chiama",
+          "data": "primary plugin manifest",
+          "cite": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:15",
+          "has": "raw.githubusercontent.com"
+        },
+        {
+          "from": "Plugin catalog and installer",
+          "to": "jsDelivr catalog mirrors",
+          "kind": "chiama",
+          "data": "fallback manifest",
+          "cite": "Flow.Launcher.Core/ExternalPlugins/PluginsManifest.cs:16",
+          "has": "fastly.jsdelivr.net"
+        },
+        {
+          "from": "Plugin catalog and installer",
+          "to": "Plugin download hosts",
+          "kind": "chiama",
+          "data": "download URL from manifest",
+          "cite": "Flow.Launcher.Core/Plugin/PluginInstaller.cs:62",
+          "has": "newPlugin.UrlDownload"
+        },
+        {
+          "from": "Plugin catalog and installer",
+          "to": "Installed plugin folders",
+          "kind": "scrive",
+          "data": "extract and stage downloaded plugin files",
+          "cite": "Flow.Launcher.Core/Plugin/PluginManager.cs:943",
+          "has": "ExtractToDirectory"
+        },
+        {
+          "from": "Installed plugin folders",
+          "to": "Plugin discovery and execution",
+          "kind": "legge",
+          "data": "enumerate plugin directories",
+          "cite": "Flow.Launcher.Core/Plugin/PluginConfig.cs:26",
+          "has": "Directory.EnumerateDirectories"
+        }
+      ]
+    },
+    {
+      "name": "Check and apply new launcher releases",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Flow Launcher",
+        "Application updater",
+        "GitHub release and catalog hosting"
+      ],
+      "entries": [
+        {
+          "node": "Flow Launcher",
+          "kind": "avvio di un processo",
+          "what": "Runs the configured update path after startup."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application updater",
+          "what": "The updater checks published releases and applies an available update."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Flow Launcher",
+          "to": "Application updater",
+          "kind": "chiama",
+          "data": "automatic update hook",
+          "cite": "Flow.Launcher/App.xaml.cs:247",
+          "has": "AutoUpdates()"
+        },
+        {
+          "from": "Application updater",
+          "to": "GitHub release and catalog hosting",
+          "kind": "chiama",
+          "data": "retrieve releases",
+          "cite": "Flow.Launcher.Core/Updater.cs:136",
+          "has": "Http.GetStreamAsync(api)"
+        },
+        {
+          "from": "Application updater",
+          "to": "Flow Launcher",
+          "kind": "scrive",
+          "data": "apply selected release",
+          "cite": "Flow.Launcher.Core/Updater.cs:71",
+          "has": "ApplyReleases"
+        }
+      ]
+    },
+    {
+      "name": "Build and test the Windows solution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and test automation",
+        "Windows Search",
+        "Flow Launcher"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on push, pull request or dispatch."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and test automation",
+          "what": "Windows CI runs NUnit and packages release outputs."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "build workflow",
+          "cite": ".github/workflows/dotnet.yml:17",
+          "has": "runs-on: windows-latest"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Windows Search",
+          "kind": "chiama",
+          "data": "start Windows Search for Explorer tests",
+          "cite": ".github/workflows/dotnet.yml:50",
+          "has": "net start WSearch"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "Flow Launcher",
+          "kind": "chiama",
+          "data": "compile the solution",
+          "cite": ".github/workflows/dotnet.yml:46",
+          "has": "dotnet build --no-restore"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "Flow.Launcher.Core",
+      "manifest": "Flow.Launcher.Core/Flow.Launcher.Core.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Flow.Launcher.Infrastructure",
+      "manifest": "Flow.Launcher.Infrastructure/Flow.Launcher.Infrastructure.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Flow.Launcher.Plugin",
+      "manifest": "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Flow.Launcher.Test",
+      "manifest": "Flow.Launcher.Test/Flow.Launcher.Test.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Flow.Launcher",
+      "manifest": "Flow.Launcher/Flow.Launcher.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.BrowserBookmark",
+      "manifest": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Calculator",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Explorer",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.PluginIndicator",
+      "manifest": "Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.PluginsManager",
+      "manifest": "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.ProcessKiller",
+      "manifest": "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Program",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Shell",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Sys",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.Url",
+      "manifest": "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.WebSearch",
+      "manifest": "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "Plugins/Flow.Launcher.Plugin.WindowsSettings",
+      "manifest": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj",
+      "kind": "dotnet-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Plugin coverage",
+      "why": "All bundled source projects are enumerated. The flows use representative Explorer and search examples rather than repeating the dispatch contract for every plugin."
+    },
+    {
+      "what": "Third-party plugin runtime behavior",
+      "why": "External plugin contents, interpreter versions and any services they call are not pinned in this checkout."
+    },
+    {
+      "what": "Installed OS versions and search indexes",
+      "why": "Windows services and indexed desktop content depend on installation and are only observed through repository code."
+    }
+  ]
+}

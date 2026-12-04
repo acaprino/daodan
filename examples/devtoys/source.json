@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/DevToys-app/DevToys",
+  "commit": "2dbbc8aa594978d11165a0e8112243c96a277dbc",
+  "licence": "MIT",
+  "why": "Cross-platform .NET 8 Blazor Hybrid desktop and CLI developer-tools host with three native OS shells (WPF/WebView2 on Windows, AppKit/WKWebView on macOS, GTK4/WebKitGTK on Linux), MEF plugin architecture, Central Package Management, Roslyn source generator, co-located npm/Gulp/TypeScript/Sass asset pipeline, and NUKE build automation."
+}

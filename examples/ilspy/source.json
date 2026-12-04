@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/icsharpcode/ILSpy",
+  "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
+  "licence": "MIT",
+  "why": "Cross-platform Avalonia desktop assembly browser, shared C# and BAML decompiler libraries, ilspycmd .NET tool and PowerShell bindings. The repository has an XML solution with desktop and cross-platform filters, central NuGet versions, NUnit on Microsoft.Testing.Platform, and separate Windows installer and Visual Studio extension solutions. Third-party notices are tracked separately."
+}

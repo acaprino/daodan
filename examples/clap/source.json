@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/clap-rs/clap",
+ "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+ "licence": "MIT OR Apache-2.0",
+ "why": "A Rust command-line argument parser in a Cargo workspace whose root is both the workspace and the facade package clap, with a builder crate, a proc-macro derive crate, a lexer, shell-completion and man-page generator crates and 58 feature-gated example CLIs verified by trycmd; the case proves a library map with runnable examples, a lockfile, feature-set Makefile pattern targets driven by a CI matrix, and release and template-sync devops flows."
+}

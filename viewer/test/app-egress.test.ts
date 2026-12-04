@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  askedTitle, groupKey, hostsOf, reachesNetwork, REPLIES, repliedWords, replyBody, requestFacts, waitingHosts, waits,
+  askedTitle, busyFor, groupKey, hostsOf, reachesNetwork, REPLIES, repliedWords, REPLY_SCOPES, replyBody, replyFor, requestFacts, waitingHosts, waits,
 } from '../app/egress.ts';
 import type { HostGroup, HostRequest } from '../app/server.ts';
 
@@ -16,6 +16,10 @@ test('an answer is for every host of the group, each once, and says what was ans
   assert.deepEqual(REPLIES.map(item => item.reply).sort(), ['always', 'block', 'no', 'once']);
   assert.equal(repliedWords('always', ['a.example', 'b.example']), 'Host approvati per questo progetto: a.example, b.example.');
   assert.equal(repliedWords('once', ['a.example']), 'Host approvati per questa analisi: a.example.');
+  assert.deepEqual(REPLY_SCOPES.map(s => s.id), ['once', 'always']);
+  assert.deepEqual([replyFor(true, 'once'), replyFor(true, 'always'), replyFor(false, 'once'), replyFor(false, 'always')], ['once', 'always', 'no', 'block']);
+  assert.deepEqual([busyFor(null, 'k'), busyFor({ key: 'other', reply: 'once' }, 'k'), busyFor({ key: 'k', reply: 'always' }, 'k'), busyFor({ key: 'k', reply: 'block' }, 'k')],
+    [null, null, 'allow', 'deny']);
 });
 
 test('a request says its port, its address and the files that declare it; the user network is marked', () => {

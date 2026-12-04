@@ -1,0 +1,479 @@
+{
+ "case": "ionic-react-conference",
+ "root": "ionic-react-conference",
+ "scope": "sistema",
+ "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Ionic conference app",
+   "type": "applicazione",
+   "members": [
+    "src/App.tsx",
+    "src/main.tsx",
+    "src/theme",
+    "capacitor.config.json"
+   ],
+   "what": "Ionic React application with browser-style routing and packaged web assets.",
+   "proof": [
+    {
+     "at": "src/main.tsx:7",
+     "has": "ReactDOM.createRoot"
+    }
+   ]
+  },
+  {
+   "name": "Schedule and speaker screens",
+   "type": "schermata",
+   "members": [
+    "src/pages/MainTabs.tsx",
+    "src/pages/SchedulePage.tsx",
+    "src/pages/SessionDetail.tsx",
+    "src/pages/SpeakerList.tsx",
+    "src/pages/SpeakerDetail.tsx"
+   ],
+   "what": "Lists the static conference schedule and linked session and speaker details.",
+   "proof": [
+    {
+     "at": "src/pages/MainTabs.tsx:24",
+     "has": "path=\"schedule\""
+    }
+   ]
+  },
+  {
+   "name": "Demo profile and tutorial",
+   "type": "schermata",
+   "members": [
+    "src/pages/Login.tsx",
+    "src/pages/Signup.tsx",
+    "src/pages/Account.tsx",
+    "src/pages/Tutorial.tsx"
+   ],
+   "what": "Tutorial and local demo profile with an in-app login flag rather than a remote account service.",
+   "proof": [
+    {
+     "at": "src/pages/Login.tsx:39",
+     "has": "setIsLoggedIn(true)"
+    }
+   ]
+  },
+  {
+   "name": "Conference data and preferences",
+   "type": "funzionalità",
+   "members": [
+    "src/data"
+   ],
+   "what": "Loads static JSON and reads or writes local Capacitor Preferences.",
+   "proof": [
+    {
+     "at": "src/data/dataApi.ts:19",
+     "has": "Promise.all([fetch(dataUrl), fetch(locationsUrl)])"
+    }
+   ]
+  },
+  {
+   "name": "Conference data files",
+   "type": "filesystem",
+   "members": [
+    "public/assets/data"
+   ],
+   "what": "Bundled JSON containing the fictional sessions, speakers and venues.",
+   "proof": [
+    {
+     "at": "src/data/dataApi.ts:9",
+     "has": "/assets/data/data.json"
+    }
+   ]
+  },
+  {
+   "name": "Venue map",
+   "type": "schermata",
+   "members": [
+    "src/pages/MapView.tsx"
+   ],
+   "what": "Leaflet venue map positioned from bundled locations and drawn with public tile requests.",
+   "proof": [
+    {
+     "at": "src/pages/MapView.tsx:61",
+     "has": "L.tileLayer"
+    }
+   ]
+  },
+  {
+   "name": "Capacitor native shells",
+   "type": "applicazione",
+   "members": [
+    "android",
+    "ios"
+   ],
+   "what": "Android BridgeActivity and iOS app delegate load the built web application.",
+   "proof": [
+    {
+     "at": "android/app/src/main/java/io/ionic/conference/react/MainActivity.java:5",
+     "has": "extends BridgeActivity"
+    }
+   ]
+  },
+  {
+   "name": "CI validation and sync",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "e2e",
+    "playwright.config.ts",
+    "vite.config.ts"
+   ],
+   "what": "Browser tests in CI and dependency-branch native project synchronization.",
+   "proof": [
+    {
+     "at": ".github/workflows/capacitor-sync.yml:38",
+     "has": "npx cap sync"
+    }
+   ]
+  },
+  {
+   "name": "Conference demo visitor",
+   "type": "attore",
+   "position": "external",
+   "what": "Browses the demo or uses the local profile controls.",
+   "proof": [
+    {
+     "at": "src/pages/SchedulePage.tsx:141",
+     "has": "<SessionList schedule={schedule}"
+    }
+   ]
+  },
+  {
+   "name": "Device preferences",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Browser storage or operating-system local Preferences backing store.",
+   "proof": [
+    {
+     "at": "src/data/dataApi.ts:1",
+     "has": "@capacitor/preferences"
+    }
+   ]
+  },
+  {
+   "name": "OpenStreetMap tiles",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Provides the map background raster tiles.",
+   "proof": [
+    {
+     "at": "src/pages/MapView.tsx:61",
+     "has": "tile.openstreetmap.org"
+    }
+   ],
+   "family": "provider",
+   "role": "Map tiles for Leaflet venue view",
+   "mode": "HTTPS image tiles"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs validation and Capacitor sync workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/CI.yml:5",
+     "has": "name: Install Dependencies, Lint, Build and Test"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "Build, browser test, and sync automation",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Browse the conference schedule",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Conference demo visitor",
+    "Ionic conference app",
+    "Conference data and preferences",
+    "Conference data files",
+    "Schedule and speaker screens"
+   ],
+   "arrows": [
+    {
+     "from": "Conference demo visitor",
+     "to": "Ionic conference app",
+     "kind": "attiva",
+     "data": "Open the React application",
+     "cite": "src/main.tsx:9",
+     "has": "<App />"
+    },
+    {
+     "from": "Ionic conference app",
+     "to": "Conference data and preferences",
+     "kind": "chiama",
+     "data": "Load conference data on startup",
+     "cite": "src/App.tsx:95",
+     "has": "loadConfData()"
+    },
+    {
+     "from": "Conference data files",
+     "to": "Conference data and preferences",
+     "kind": "legge",
+     "data": "Fetch the bundled schedule and locations JSON",
+     "cite": "src/data/dataApi.ts:19",
+     "has": "fetch(dataUrl), fetch(locationsUrl)"
+    },
+    {
+     "from": "Ionic conference app",
+     "to": "Schedule and speaker screens",
+     "kind": "chiama",
+     "data": "Route into the schedule tabs",
+     "cite": "src/pages/MainTabs.tsx:24",
+     "has": "<Route path=\"schedule\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conference demo visitor",
+     "kind": "avvio di un processo",
+     "what": "Open the conference app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Schedule and speaker screens",
+     "what": "Static schedule is available to browse"
+    }
+   ]
+  },
+  {
+   "name": "Update the local demo profile",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Conference demo visitor",
+    "Demo profile and tutorial",
+    "Conference data and preferences",
+    "Device preferences"
+   ],
+   "arrows": [
+    {
+     "from": "Conference demo visitor",
+     "to": "Demo profile and tutorial",
+     "kind": "attiva",
+     "data": "Submit the demo login form",
+     "cite": "src/pages/Login.tsx:34",
+     "has": "const onLogin"
+    },
+    {
+     "from": "Demo profile and tutorial",
+     "to": "Conference data and preferences",
+     "kind": "chiama",
+     "data": "Update the demo sign-in flag and username",
+     "cite": "src/pages/Login.tsx:40",
+     "has": "setUsernameAction(login.username)"
+    },
+    {
+     "from": "Conference data and preferences",
+     "to": "Device preferences",
+     "kind": "scrive",
+     "data": "Persist the local login flag",
+     "cite": "src/data/dataApi.ts:63",
+     "has": "Storage.set({ key: HAS_LOGGED_IN"
+    },
+    {
+     "from": "Conference data and preferences",
+     "to": "Device preferences",
+     "kind": "scrive",
+     "data": "Persist user display name",
+     "cite": "src/data/dataApi.ts:77",
+     "has": "Storage.set({ key: USERNAME"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conference demo visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Submit the local demo form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device preferences",
+     "what": "Demo login state and username can be restored locally"
+    }
+   ]
+  },
+  {
+   "name": "Load venue map tiles",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Conference demo visitor",
+    "Venue map",
+    "OpenStreetMap tiles"
+   ],
+   "arrows": [
+    {
+     "from": "Conference demo visitor",
+     "to": "Venue map",
+     "kind": "attiva",
+     "data": "Open the map tab",
+     "cite": "src/pages/MainTabs.tsx:29",
+     "has": "path=\"map\""
+    },
+    {
+     "from": "Venue map",
+     "to": "OpenStreetMap tiles",
+     "kind": "chiama",
+     "data": "Load tiles for visible map coordinates",
+     "cite": "src/pages/MapView.tsx:61",
+     "has": "tile.openstreetmap.org"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Conference demo visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open the venue map"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Venue map",
+     "what": "Map background and venue markers render"
+    }
+   ]
+  },
+  {
+   "name": "Validate and synchronize native app projects",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI validation and sync",
+    "Ionic conference app",
+    "Capacitor native shells"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI validation and sync",
+     "kind": "attiva",
+     "data": "Run workflow on Capacitor dependency branches",
+     "cite": ".github/workflows/capacitor-sync.yml:9",
+     "has": "renovate/**capacitor**"
+    },
+    {
+     "from": "CI validation and sync",
+     "to": "Ionic conference app",
+     "kind": "chiama",
+     "data": "Build the shared web bundle",
+     "cite": ".github/workflows/capacitor-sync.yml:36",
+     "has": "npm run build"
+    },
+    {
+     "from": "CI validation and sync",
+     "to": "Capacitor native shells",
+     "kind": "scrive",
+     "data": "Synchronize built assets and native settings",
+     "cite": ".github/workflows/capacitor-sync.yml:38",
+     "has": "npx cap sync"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Update Capacitor dependencies on a matching branch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Capacitor native shells",
+     "what": "Android and iOS projects synchronized"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "android",
+   "manifest": "android/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "android/app",
+   "manifest": "android/app/build.gradle",
+   "kind": "gradle-project"
+  },
+  {
+   "path": "ios/App",
+   "manifest": "ios/App/App.xcodeproj/project.pbxproj",
+   "kind": "xcode-target"
+  },
+  {
+   "path": "ios/App/CapApp-SPM",
+   "manifest": "ios/App/CapApp-SPM/Package.swift",
+   "kind": "swift-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Production account and push backend",
+   "why": "The app is a fictional conference demo. The profile uses local preferences; the native Gradle configuration conditionally enables Google Services if configured separately."
+  },
+  {
+   "what": "Native app test coverage",
+   "why": "Playwright runs browser simulations with Pixel and iPhone profiles. The Android instrumentation sample expects the template application ID rather than the configured app ID."
+  }
+ ]
+}

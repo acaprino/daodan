@@ -1,0 +1,1924 @@
+{
+  "case": "nx-examples",
+  "root": "nx-examples",
+  "scope": "sistema",
+  "commit": "5be502c280a451cf73b790da688442cf755cd372",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Nx Examples",
+      "type": "altro",
+      "members": [
+        "apps",
+        "libs",
+        "tools",
+        ".circleci",
+        ".nx",
+        "nx.json",
+        "package.json",
+        "mise.toml",
+        ".node-version",
+        ".yarnrc.yml",
+        "tsconfig.base.json",
+        "tsconfig.json",
+        "jest.config.ts",
+        "jest.preset.js",
+        "eslint.config.mjs"
+      ],
+      "what": "Nx monorepo e-commerce showcase (Nx Store) combining an Angular products storefront, a React and Rsbuild shopping cart app, an ASP.NET Core 10 products API with OpenAPI TypeScript code generation, shared state and Web Component libraries, Cypress E2E suites, and CircleCI/Nx Cloud/Netlify automation.",
+      "proof": [
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"nx-example\""
+        },
+        {
+          "at": "nx.json:79",
+          "has": "\"defaultProject\": \"products\""
+        }
+      ]
+    },
+    {
+      "name": "Shopper",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "libs/products/home-page/src/lib/home-page/home-page.component.html:4",
+        "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:110"
+      ],
+      "what": "End user browsing the book catalog, opening product details, and adjusting quantities in the shopping cart.",
+      "proof": [
+        {
+          "at": "libs/products/home-page/src/lib/home-page/home-page.component.html:4",
+          "has": "[routerLink]=\"['/product', product.id]\""
+        },
+        {
+          "at": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:113",
+          "has": "dispatch(new SetQuantity(item.productId, +event.target.value));"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "package.json:12",
+        "libs/shared/product/types/src/index.ts:2"
+      ],
+      "what": "Engineer running Nx build, test, serve, E2E, OpenAPI codegen, and deployment commands or pushing changes to CI.",
+      "proof": [
+        {
+          "at": "package.json:12",
+          "has": "\"start\": \"nx serve\""
+        },
+        {
+          "at": "libs/shared/product/types/src/index.ts:2",
+          "has": "Run `nx codegen shared-product-types`"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/products/src/index.html:1",
+        "apps/cart/src/index.html:1",
+        "apps/cart/rsbuild.config.ts:45"
+      ],
+      "what": "Web browser hosting the Angular Products storefront and React Cart micro-frontend as well as Cypress E2E runs.",
+      "proof": [
+        {
+          "at": "apps/products/src/main.ts:11",
+          "has": "platformBrowserDynamic()"
+        },
+        {
+          "at": "apps/cart/rsbuild.config.ts:45",
+          "has": "target: 'web'"
+        }
+      ]
+    },
+    {
+      "name": "Developer workstation",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "mise.toml:1",
+        ".node-version:1"
+      ],
+      "what": "Local or CI machine running Node.js, Yarn Berry, .NET 10 SDK, Nx CLI, Jest, Cypress, and deployment tooling.",
+      "proof": [
+        {
+          "at": "mise.toml:8",
+          "has": "dotnet = \"10\""
+        },
+        {
+          "at": ".node-version:1",
+          "has": "26.13.0"
+        }
+      ]
+    },
+    {
+      "name": "Netlify",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "netlify",
+      "family": "provider",
+      "role": "static site hosting and micro-frontend redirect routing",
+      "mode": "REST API deployment via netlify npm client and _redirects files",
+      "evidence": [
+        "tools/scripts/deploy.ts:3",
+        "apps/products/src/_redirects:1",
+        "apps/cart/src/_redirects:2"
+      ],
+      "what": "Hosts the separate nrwl-nx-examples-products and nrwl-nx-examples-cart static bundles and routes cross-app URLs via _redirects.",
+      "proof": [
+        {
+          "at": "tools/scripts/deploy.ts:26",
+          "has": "const deployResult = await netlifyClient.deploy(site.id, outDir);"
+        },
+        {
+          "at": "apps/products/src/_redirects:1",
+          "has": "/cart https://nrwl-nx-examples-cart.netlify.app/cart 301"
+        }
+      ]
+    },
+    {
+      "name": "NX Cloud",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "nxcloud",
+      "family": "provider",
+      "role": "remote build caching and distributed CI task execution",
+      "mode": "CLI integration via nxCloudId, nx-cloud start-ci-run, and agent templates",
+      "evidence": [
+        "nx.json:119",
+        ".circleci/config.yml:22",
+        ".nx/workflows/agents.yaml:8"
+      ],
+      "what": "Provides remote task caching (Ultracache) and distributes Nx affected tasks across linux-medium-js-dotnet agents.",
+      "proof": [
+        {
+          "at": "nx.json:119",
+          "has": "\"nxCloudId\":"
+        },
+        {
+          "at": ".circleci/config.yml:22",
+          "has": "npx nx-cloud start-ci-run --distribute-on=\"5 linux-medium-js-dotnet\""
+        }
+      ]
+    },
+    {
+      "name": "CircleCI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "circleci",
+      "family": "provider",
+      "role": "continuous integration runner and deployment orchestrator",
+      "mode": "YAML pipeline executed on CircleCI Docker executors",
+      "evidence": [
+        ".circleci/config.yml:1",
+        ".circleci/config.yml:13"
+      ],
+      "what": "Runs the main CI pipeline installing mise, Yarn dependencies, formatting/affected checks via Nx Cloud, and Netlify deployments.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:13",
+          "has": "- image: cimg/node:lts-browsers"
+        },
+        {
+          "at": ".circleci/config.yml:44",
+          "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t lint,test,build,typecheck,e2e-ci --parallel 4"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "source repository destination linked from the storefront header",
+      "mode": "outbound browser hyperlink",
+      "evidence": [
+        "libs/shared/header/src/lib/header/header.element.ts:60"
+      ],
+      "what": "External GitHub repository page for nrwl/nx-examples opened from the header icon.",
+      "proof": [
+        {
+          "at": "libs/shared/header/src/lib/header/header.element.ts:60",
+          "has": "githubLink.href = 'https://github.com/nrwl/nx-examples';"
+        }
+      ]
+    },
+    {
+      "name": "Products web application",
+      "type": "applicazione",
+      "inside": "Nx Examples",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/products",
+        "libs/products/home-page",
+        "libs/products/product-detail-page"
+      ],
+      "what": "Angular 21 storefront serving the book catalog home page and product detail view, lazy-loaded via Angular Router and NgRx.",
+      "proof": [
+        {
+          "at": "apps/products/project.json:2",
+          "has": "\"name\": \"products\""
+        },
+        {
+          "at": "apps/products/src/app/app.module.ts:12",
+          "has": "RouterModule.forRoot("
+        }
+      ]
+    },
+    {
+      "name": "Products shell and router",
+      "type": "schermata",
+      "inside": "Products web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/products/src/app",
+        "apps/products/src/main.ts",
+        "apps/products/src/index.html",
+        "apps/products/src/_redirects",
+        "apps/products/src/environments"
+      ],
+      "what": "Root Angular application shell hosting the shared header custom element, root NgRx store, lazy route definitions, and Netlify /cart redirect.",
+      "proof": [
+        {
+          "at": "apps/products/src/app/app.component.html:1",
+          "has": "<nx-example-header> </nx-example-header>"
+        },
+        {
+          "at": "apps/products/src/app/app.module.ts:32",
+          "has": "StoreModule.forRoot({})"
+        }
+      ]
+    },
+    {
+      "name": "Product catalog page",
+      "type": "schermata",
+      "inside": "Products web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "members": [
+        "libs/products/home-page/src"
+      ],
+      "what": "Angular feature screen at / rendering the list of books with images, titles, prices, and links to product detail pages.",
+      "proof": [
+        {
+          "at": "libs/products/home-page/src/lib/products-home-page.module.ts:18",
+          "has": "component: HomePageComponent"
+        },
+        {
+          "at": "libs/products/home-page/src/lib/home-page/home-page.component.html:4",
+          "has": "<a [routerLink]=\"['/product', product.id]\">"
+        }
+      ]
+    },
+    {
+      "name": "Product detail page",
+      "type": "schermata",
+      "inside": "Products web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /product/:productId"
+      ],
+      "members": [
+        "libs/products/product-detail-page/src"
+      ],
+      "what": "Angular feature screen at /product/:productId displaying the selected book's image, title, and formatted price.",
+      "proof": [
+        {
+          "at": "libs/products/product-detail-page/src/lib/products-product-detail-page.module.ts:15",
+          "has": "{ path: ':productId', component: ProductDetailPageComponent }"
+        },
+        {
+          "at": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts:27",
+          "has": "this.store.pipe(select(getProductsState), select(getProduct, productId))"
+        }
+      ]
+    },
+    {
+      "name": "Cart web application",
+      "type": "applicazione",
+      "inside": "Nx Examples",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/cart",
+        "libs/cart/cart-page"
+      ],
+      "what": "React 18 and Rsbuild shopping cart micro-frontend serving the /cart route with interactive item quantities and totals.",
+      "proof": [
+        {
+          "at": "apps/cart/project.json:2",
+          "has": "\"name\": \"cart\""
+        },
+        {
+          "at": "apps/cart/rsbuild.config.ts:33",
+          "has": "port: 4201"
+        }
+      ]
+    },
+    {
+      "name": "Cart shell and router",
+      "type": "schermata",
+      "inside": "Cart web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/cart/src/app",
+        "apps/cart/src/main.tsx",
+        "apps/cart/src/index.html",
+        "apps/cart/src/_redirects",
+        "apps/cart/src/environments",
+        "apps/cart/rsbuild.config.ts"
+      ],
+      "what": "Root React application shell rendering the shared header custom element, React Router /cart route, and Netlify redirects back to Products.",
+      "proof": [
+        {
+          "at": "apps/cart/src/app/app.tsx:12",
+          "has": "<Route path=\"/cart\" element={<CartCartPage />} />"
+        },
+        {
+          "at": "apps/cart/src/_redirects:2",
+          "has": "/          https://nrwl-nx-examples-products.netlify.app/ 301"
+        }
+      ]
+    },
+    {
+      "name": "Shopping cart page",
+      "type": "schermata",
+      "inside": "Cart web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /cart"
+      ],
+      "members": [
+        "libs/cart/cart-page/src"
+      ],
+      "what": "React feature screen at /cart displaying cart items with links to /product/:id, quantity dropdowns (0-4), line costs, and total cost.",
+      "proof": [
+        {
+          "at": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:86",
+          "has": "const [cartState, dispatch] = useReducer(cartReducer, {"
+        },
+        {
+          "at": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:133",
+          "has": "value={getTotalCost(cartState, productsState)}"
+        }
+      ]
+    },
+    {
+      "name": "Products API",
+      "type": "servizio o API",
+      "inside": "Nx Examples",
+      "on": [
+        "Developer workstation"
+      ],
+      "routes": [
+        "GET /products",
+        "GET /openapi/v1.json"
+      ],
+      "members": [
+        "apps/products-api"
+      ],
+      "what": "ASP.NET Core 10 Minimal API exposing GET /products and a development OpenAPI endpoint, and emitting obj/ProductsApi.json at build time for TypeScript codegen.",
+      "proof": [
+        {
+          "at": "apps/products-api/Program.cs:23",
+          "has": "app.MapGet(\"/products\", () => Products.All)"
+        },
+        {
+          "at": "apps/products-api/ProductsApi.csproj:4",
+          "has": "<TargetFramework>net10.0</TargetFramework>"
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI schema generator",
+      "type": "funzionalità",
+      "inside": "Products API",
+      "members": [
+        "apps/products-api/ProductsApi.csproj"
+      ],
+      "what": "Build-time ASP.NET Core OpenAPI document generation (Microsoft.AspNetCore.OpenApi and ApiDescription.Server) emitting obj/ProductsApi.json.",
+      "proof": [
+        {
+          "at": "apps/products-api/ProductsApi.csproj:11",
+          "has": "<PackageReference Include=\"Microsoft.AspNetCore.OpenApi\" Version=\"10.0.11\" />"
+        },
+        {
+          "at": "apps/products-api/Program.cs:20",
+          "has": "app.MapOpenApi();"
+        }
+      ]
+    },
+    {
+      "name": "Shared UI components and styles",
+      "type": "funzionalità",
+      "inside": "Nx Examples",
+      "members": [
+        "libs/shared/header",
+        "libs/shared/product/ui",
+        "libs/shared/jsxify",
+        "libs/shared/styles",
+        "libs/shared/assets"
+      ],
+      "what": "Framework-agnostic Web Components, JSX typing helper, SCSS stylesheets, and static book/icon assets shared across Angular and React apps.",
+      "proof": [
+        {
+          "at": "libs/shared/header/src/lib/header/header.element.ts:69",
+          "has": "customElements.define('nx-example-header', HeaderElement);"
+        },
+        {
+          "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.ts:39",
+          "has": "customElements.define('nx-example-product-price', ProductPriceElement);"
+        }
+      ]
+    },
+    {
+      "name": "Store header bar",
+      "type": "schermata",
+      "inside": "Shared UI components and styles",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "libs/shared/header/src",
+        "libs/shared/header/index.scss"
+      ],
+      "what": "Custom HTML element <nx-example-header> displaying the Nx Store home link (/) and the outbound GitHub repository icon link.",
+      "proof": [
+        {
+          "at": "libs/shared/header/src/lib/header/header.element.ts:47",
+          "has": "homeLinkText.textContent = 'Nx Store';"
+        },
+        {
+          "at": "libs/shared/header/src/lib/header/header.element.ts:60",
+          "has": "githubLink.href = 'https://github.com/nrwl/nx-examples';"
+        }
+      ]
+    },
+    {
+      "name": "Product price widget",
+      "type": "schermata",
+      "inside": "Shared UI components and styles",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "libs/shared/product/ui/src"
+      ],
+      "what": "Custom HTML element <nx-example-product-price> formatting integer cent prices as USD dollar strings ($100.00).",
+      "proof": [
+        {
+          "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.ts:20",
+          "has": "return '$' + (this.value / 100).toFixed(2);"
+        },
+        {
+          "at": "libs/shared/product/ui/src/lib/product-price/product-price.element.ts:39",
+          "has": "customElements.define('nx-example-product-price', ProductPriceElement);"
+        }
+      ]
+    },
+    {
+      "name": "Shared static assets and styles",
+      "type": "funzionalità",
+      "inside": "Shared UI components and styles",
+      "members": [
+        "libs/shared/assets/src",
+        "libs/shared/styles/src",
+        "libs/shared/jsxify/src"
+      ],
+      "what": "Book cover images, GitHub icon, favicon, global SCSS styles, and JSXify custom element TypeScript helper.",
+      "proof": [
+        {
+          "at": "libs/shared/styles/src/lib/global.scss:25",
+          "has": "background-image: url('/assets/icons/github.png');"
+        },
+        {
+          "at": "libs/shared/jsxify/src/lib/shared-jsxify.ts:2",
+          "has": "export type JSXify<T extends Element> = Partial<"
+        }
+      ]
+    },
+    {
+      "name": "Shared product and cart state",
+      "type": "funzionalità",
+      "inside": "Nx Examples",
+      "members": [
+        "libs/shared/product/data",
+        "libs/shared/product/state",
+        "libs/shared/cart/state"
+      ],
+      "what": "In-memory client state reducers, selectors, NgRx feature modules, and static book catalog consumed by both Angular and React apps.",
+      "proof": [
+        {
+          "at": "libs/shared/product/state/src/lib/+state/products.reducer.ts:6",
+          "has": "export const PRODUCTS_FEATURE_KEY = 'products';"
+        },
+        {
+          "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:3",
+          "has": "export const CART_FEATURE_KEY = 'cart';"
+        }
+      ]
+    },
+    {
+      "name": "Product catalog data",
+      "type": "funzionalità",
+      "inside": "Shared product and cart state",
+      "members": [
+        "libs/shared/product/data/src"
+      ],
+      "what": "Static TypeScript array of five A Song of Ice and Fire book products (and mock test products) typed against the generated Product contract.",
+      "proof": [
+        {
+          "at": "libs/shared/product/data/src/lib/shared-product-data.ts:3",
+          "has": "export const products: Product[] = ["
+        },
+        {
+          "at": "libs/shared/product/data/src/lib/product-data.mock.ts:1",
+          "has": "export const mockProducts = ["
+        }
+      ]
+    },
+    {
+      "name": "Products store",
+      "type": "funzionalità",
+      "inside": "Shared product and cart state",
+      "members": [
+        "libs/shared/product/state/src"
+      ],
+      "what": "Products reducer, selectors (getProducts, getProduct), and NgRx SharedProductStateModule providing catalog state to Angular and React.",
+      "proof": [
+        {
+          "at": "libs/shared/product/state/src/lib/+state/products.selectors.ts:3",
+          "has": "export const getProducts = ({ products }: ProductsState) => products;"
+        },
+        {
+          "at": "libs/shared/product/state/src/lib/shared-product-state.module.ts:15",
+          "has": "StoreModule.forFeature(PRODUCTS_FEATURE_KEY, productsReducer"
+        }
+      ]
+    },
+    {
+      "name": "Cart store",
+      "type": "funzionalità",
+      "inside": "Shared product and cart state",
+      "members": [
+        "libs/shared/cart/state/src"
+      ],
+      "what": "Cart reducer handling SetQuantity actions, item/total cost selectors, and NgRx SharedCartStateModule (with /react entrypoint).",
+      "proof": [
+        {
+          "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:24",
+          "has": "case CartActionTypes.SetQuantity: {"
+        },
+        {
+          "at": "libs/shared/cart/state/src/lib/+state/cart.selectors.ts:12",
+          "has": "export function getTotalCost(state: CartState, productsState: ProductsState)"
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "type": "entità",
+      "inside": "Shared product and cart state",
+      "on": [
+        "Products store",
+        "Products API"
+      ],
+      "members": [
+        "apps/products-api/Program.cs::Product",
+        "libs/shared/product/types/src/index.ts",
+        "libs/shared/product/data/src/lib/shared-product-data.ts",
+        "store:products_state/products"
+      ],
+      "what": "Book product record (id, name, price in cents, optional image path) defined in C# and generated into TypeScript for frontend state.",
+      "proof": [
+        {
+          "at": "apps/products-api/Program.cs:31",
+          "has": "public record Product("
+        },
+        {
+          "at": "libs/shared/product/data/src/lib/shared-product-data.ts:3",
+          "has": "export const products: Product[] = ["
+        }
+      ]
+    },
+    {
+      "name": "Cart item",
+      "type": "entità",
+      "inside": "Shared product and cart state",
+      "on": [
+        "Cart store"
+      ],
+      "members": [
+        "libs/shared/cart/state/src/lib/+state/cart.reducer.ts::CartItem",
+        "store:cart_state/items"
+      ],
+      "what": "Transient in-memory shopping cart line item pairing a productId with a selected quantity.",
+      "proof": [
+        {
+          "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:5",
+          "has": "export interface CartItem {"
+        },
+        {
+          "at": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:11",
+          "has": "items: CartItem[];"
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI contract codegen",
+      "type": "funzionalità",
+      "inside": "Nx Examples",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "libs/shared/product/types"
+      ],
+      "what": "Nx codegen target running @hey-api/openapi-ts to generate TypeScript types in src/generated from apps/products-api/obj/ProductsApi.json.",
+      "proof": [
+        {
+          "at": "libs/shared/product/types/package.json:14",
+          "has": "openapi-ts -i ../../../../apps/products-api/obj/ProductsApi.json -o src/generated -p @hey-api/typescript"
+        },
+        {
+          "at": "libs/shared/product/types/src/index.ts:4",
+          "has": "export * from './generated';"
+        }
+      ]
+    },
+    {
+      "name": "E2E test suites",
+      "type": "funzionalità",
+      "inside": "Nx Examples",
+      "on": [
+        "Browser",
+        "Developer workstation"
+      ],
+      "members": [
+        "apps/products-e2e",
+        "apps/cart-e2e",
+        "libs/shared/e2e-utils"
+      ],
+      "what": "Cypress end-to-end test projects and shared DOM helpers verifying the Products and Cart web applications.",
+      "proof": [
+        {
+          "at": "apps/products-e2e/cypress.config.ts:8",
+          "has": "default: 'nx serve products'"
+        },
+        {
+          "at": "apps/cart-e2e/cypress.config.ts:8",
+          "has": "default: 'nx serve cart'"
+        }
+      ]
+    },
+    {
+      "name": "Products Cypress suite",
+      "type": "funzionalità",
+      "inside": "E2E test suites",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/products-e2e/src",
+        "apps/products-e2e/cypress.config.ts"
+      ],
+      "what": "Cypress E2E tests visiting http://localhost:4200 to verify the header, five product items, and navigation to /product/1.",
+      "proof": [
+        {
+          "at": "apps/products-e2e/cypress.config.ts:15",
+          "has": "baseUrl: 'http://localhost:4200'"
+        },
+        {
+          "at": "apps/products-e2e/src/e2e/app.cy.ts:19",
+          "has": "cy.url().should('include', '/product/1');"
+        }
+      ]
+    },
+    {
+      "name": "Cart Cypress suite",
+      "type": "funzionalità",
+      "inside": "E2E test suites",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/cart-e2e/src",
+        "apps/cart-e2e/cypress.config.ts"
+      ],
+      "what": "Cypress E2E tests visiting http://localhost:4201/cart to verify the header, five cart items, initial $500.00 total, and $700.00 updated total.",
+      "proof": [
+        {
+          "at": "apps/cart-e2e/cypress.config.ts:15",
+          "has": "baseUrl: 'http://localhost:4201'"
+        },
+        {
+          "at": "apps/cart-e2e/src/e2e/app.cy.ts:26",
+          "has": ".contains('$700.00');"
+        }
+      ]
+    },
+    {
+      "name": "Shared E2E helpers",
+      "type": "funzionalità",
+      "inside": "E2E test suites",
+      "members": [
+        "libs/shared/e2e-utils/src"
+      ],
+      "what": "Shared Cypress selector helper getHeader() querying <nx-example-header>.",
+      "proof": [
+        {
+          "at": "libs/shared/e2e-utils/src/lib/shared-e2e-utils.ts:1",
+          "has": "export const getHeader = () => cy.get('nx-example-header');"
+        }
+      ]
+    },
+    {
+      "name": "Workspace orchestration and CI",
+      "type": "funzionalità",
+      "inside": "Nx Examples",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "nx.json",
+        "package.json",
+        ".circleci",
+        ".nx",
+        "mise.toml",
+        ".node-version",
+        ".yarnrc.yml",
+        "tools",
+        "jest.config.ts",
+        "jest.preset.js",
+        "eslint.config.mjs",
+        "tsconfig.base.json",
+        "tsconfig.json"
+      ],
+      "what": "Nx plugin graph, target dependency orchestration, mise toolchain pinning, CircleCI pipeline, Nx Cloud agent configs, and Netlify deployment tooling.",
+      "proof": [
+        {
+          "at": "nx.json:92",
+          "has": "\"build\": {"
+        },
+        {
+          "at": "nx.json:166",
+          "has": "\"@nx/dotnet\""
+        }
+      ]
+    },
+    {
+      "name": "CircleCI pipeline",
+      "type": "funzionalità",
+      "inside": "Workspace orchestration and CI",
+      "members": [
+        ".circleci/config.yml"
+      ],
+      "what": "CircleCI main job configuring mise, Corepack, Yarn install, Nx Cloud distributed run, affected checks, dotnet restore, and Netlify deploy.",
+      "proof": [
+        {
+          "at": ".circleci/config.yml:44",
+          "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t lint,test,build,typecheck,e2e-ci --parallel 4"
+        },
+        {
+          "at": ".circleci/config.yml:54",
+          "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t deploy --no-agents"
+        }
+      ]
+    },
+    {
+      "name": "Nx Cloud agent templates",
+      "type": "funzionalità",
+      "inside": "Workspace orchestration and CI",
+      "members": [
+        ".nx/workflows/agents.yaml",
+        ".nx/workflows/ultracache-config.yaml"
+      ],
+      "what": "Custom linux-medium-js-dotnet Nx Cloud agent launch template (with mise, .NET 10, Cypress cache, shared Xvfb :99) and Ultracache exclusion rules.",
+      "proof": [
+        {
+          "at": ".nx/workflows/agents.yaml:9",
+          "has": "linux-medium-js-dotnet:"
+        },
+        {
+          "at": ".nx/workflows/ultracache-config.yaml:1",
+          "has": "task-exclusions:"
+        }
+      ]
+    },
+    {
+      "name": "Netlify deploy script",
+      "type": "funzionalità",
+      "inside": "Workspace orchestration and CI",
+      "members": [
+        "tools/scripts/deploy.ts",
+        "tools/tsconfig.tools.json"
+      ],
+      "what": "TypeScript CLI script uploading built dist/apps/products or dist/apps/cart folders to Netlify using NETLIFY_AUTH_TOKEN.",
+      "proof": [
+        {
+          "at": "tools/scripts/deploy.ts:20",
+          "has": "const sites = await netlifyClient.listSites();"
+        },
+        {
+          "at": "tools/scripts/deploy.ts:26",
+          "has": "const deployResult = await netlifyClient.deploy(site.id, outDir);"
+        }
+      ]
+    },
+    {
+      "name": "Build and codegen artifacts",
+      "type": "filesystem",
+      "inside": "Nx Examples",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "apps/products/project.json",
+        "apps/cart/project.json",
+        "libs/shared/product/types/package.json"
+      ],
+      "what": "Disk artifacts written and read during builds, OpenAPI codegen, and deploys: apps/products-api/obj/ProductsApi.json, libs/shared/product/types/src/generated, dist/apps/products, dist/apps/cart, and dist/last-deploy.txt.",
+      "proof": [
+        {
+          "at": "libs/shared/product/types/package.json:41",
+          "has": "\"{projectRoot}/src/generated\""
+        },
+        {
+          "at": "apps/products/project.json:30",
+          "has": "\"base\": \"dist/apps/products\""
+        },
+        {
+          "at": ".circleci/config.yml:55",
+          "has": "git rev-parse HEAD > dist/last-deploy.txt"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Product catalog browsing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Products shell and router",
+        "Store header bar",
+        "Product catalog page",
+        "Products store",
+        "Product catalog data",
+        "Product",
+        "Product price widget"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Products shell and router",
+          "data": "HTTP navigation to /",
+          "kind": "attiva",
+          "cite": "apps/products/src/app/app.module.ts:15",
+          "has": "path: ''"
+        },
+        {
+          "from": "Products shell and router",
+          "to": "Store header bar",
+          "data": "custom element render of Nx Store header",
+          "kind": "chiama",
+          "cite": "apps/products/src/app/app.component.html:1",
+          "has": "<nx-example-header> </nx-example-header>"
+        },
+        {
+          "from": "Products shell and router",
+          "to": "Product catalog page",
+          "data": "lazy-loaded route activation for /",
+          "kind": "chiama",
+          "cite": "apps/products/src/app/app.module.ts:18",
+          "has": "import('@nx-example/products-home-page')"
+        },
+        {
+          "from": "Product catalog data",
+          "to": "Products store",
+          "data": "initial book list seeding NgRx feature state",
+          "kind": "legge",
+          "cite": "libs/shared/product/state/src/lib/+state/products.reducer.ts:17",
+          "has": "products: products"
+        },
+        {
+          "from": "Product",
+          "to": "Products store",
+          "data": "product records stored under products feature key",
+          "kind": "legge",
+          "cite": "libs/shared/product/state/src/lib/+state/products.selectors.ts:3",
+          "has": "export const getProducts = ({ products }: ProductsState) => products;"
+        },
+        {
+          "from": "Products store",
+          "to": "Product catalog page",
+          "data": "Observable<Product[]> selected via getProducts",
+          "kind": "legge",
+          "cite": "libs/products/home-page/src/lib/home-page/home-page.component.ts:25",
+          "has": "select(getProducts)"
+        },
+        {
+          "from": "Product catalog page",
+          "to": "Product price widget",
+          "data": "product.price in cents for formatted display",
+          "kind": "chiama",
+          "cite": "libs/products/home-page/src/lib/home-page/home-page.component.html:10",
+          "has": "<nx-example-product-price"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Products shell and router",
+          "kind": "rotta",
+          "what": "Browser opens / in Products web application"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Product catalog page",
+          "kind": "shown value",
+          "what": "List of five books rendered with cover images, titles, and formatted USD prices"
+        },
+        {
+          "node": "Store header bar",
+          "kind": "shown value",
+          "what": "Nx Store title link and GitHub repository link rendered"
+        }
+      ]
+    },
+    {
+      "name": "Product detail inspection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Product catalog page",
+        "Products shell and router",
+        "Product detail page",
+        "Products store",
+        "Product",
+        "Product price widget"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Product catalog page",
+          "data": "click on a book card link",
+          "kind": "attiva",
+          "cite": "libs/products/home-page/src/lib/home-page/home-page.component.html:4",
+          "has": "<a [routerLink]=\"['/product', product.id]\">"
+        },
+        {
+          "from": "Product catalog page",
+          "to": "Products shell and router",
+          "data": "Angular router navigation to /product/:productId",
+          "kind": "chiama",
+          "cite": "apps/products/src/app/app.module.ts:23",
+          "has": "path: 'product'"
+        },
+        {
+          "from": "Products shell and router",
+          "to": "Product detail page",
+          "data": "lazy-loaded route activation with productId param",
+          "kind": "chiama",
+          "cite": "apps/products/src/app/app.module.ts:25",
+          "has": "import('@nx-example/products-product-detail-page')"
+        },
+        {
+          "from": "Product",
+          "to": "Products store",
+          "data": "product lookup by productId",
+          "kind": "legge",
+          "cite": "libs/shared/product/state/src/lib/+state/products.selectors.ts:5",
+          "has": "export const getProduct = ({ products }: ProductsState, productId: string) =>"
+        },
+        {
+          "from": "Products store",
+          "to": "Product detail page",
+          "data": "selected Product observable",
+          "kind": "legge",
+          "cite": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.ts:27",
+          "has": "this.store.pipe(select(getProductsState), select(getProduct, productId))"
+        },
+        {
+          "from": "Product detail page",
+          "to": "Product price widget",
+          "data": "product.price in cents",
+          "kind": "chiama",
+          "cite": "libs/products/product-detail-page/src/lib/product-detail-page/product-detail-page.component.html:10",
+          "has": "<nx-example-product-price"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Product catalog page",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click on a product anchor navigating to /product/:productId"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Product detail page",
+          "kind": "shown value",
+          "what": "Selected book cover, heading, and formatted price rendered"
+        }
+      ]
+    },
+    {
+      "name": "Shopping cart quantity update and total calculation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Cart shell and router",
+        "Store header bar",
+        "Shopping cart page",
+        "Products store",
+        "Cart store",
+        "Cart item",
+        "Product price widget"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Cart shell and router",
+          "data": "HTTP navigation to /cart",
+          "kind": "attiva",
+          "cite": "apps/cart/src/app/app.tsx:12",
+          "has": "<Route path=\"/cart\" element={<CartCartPage />} />"
+        },
+        {
+          "from": "Cart shell and router",
+          "to": "Store header bar",
+          "data": "custom element render of Nx Store header",
+          "kind": "chiama",
+          "cite": "apps/cart/src/app/app.tsx:10",
+          "has": "<nx-example-header />"
+        },
+        {
+          "from": "Cart shell and router",
+          "to": "Shopping cart page",
+          "data": "React Router renders CartCartPage",
+          "kind": "chiama",
+          "cite": "apps/cart/src/app/app.tsx:12",
+          "has": "element={<CartCartPage />}"
+        },
+        {
+          "from": "Products store",
+          "to": "Shopping cart page",
+          "data": "catalog products from productsReducer initial state",
+          "kind": "legge",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:84",
+          "has": "const [productsState] = useReducer(productsReducer, initialState);"
+        },
+        {
+          "from": "Shopper",
+          "to": "Shopping cart page",
+          "data": "quantity dropdown change (0 to 4)",
+          "kind": "attiva",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:112",
+          "has": "onChange={(event) => {"
+        },
+        {
+          "from": "Shopping cart page",
+          "to": "Cart store",
+          "data": "SetQuantity(productId, quantity) action dispatched",
+          "kind": "chiama",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:113",
+          "has": "dispatch(new SetQuantity(item.productId, +event.target.value));"
+        },
+        {
+          "from": "Cart store",
+          "to": "Cart item",
+          "data": "updated item quantity in React reducer state",
+          "kind": "scrive",
+          "cite": "libs/shared/cart/state/src/lib/+state/cart.reducer.ts:34",
+          "has": "quantity: action.quantity"
+        },
+        {
+          "from": "Products store",
+          "to": "Cart store",
+          "data": "unit product price looked up by productId",
+          "kind": "legge",
+          "cite": "libs/shared/cart/state/src/lib/+state/cart.selectors.ts:9",
+          "has": "return getProduct(productsState, item.productId).price * item.quantity;"
+        },
+        {
+          "from": "Cart item",
+          "to": "Cart store",
+          "data": "cart items summed by getTotalCost",
+          "kind": "legge",
+          "cite": "libs/shared/cart/state/src/lib/+state/cart.selectors.ts:12",
+          "has": "export function getTotalCost(state: CartState, productsState: ProductsState)"
+        },
+        {
+          "from": "Cart store",
+          "to": "Shopping cart page",
+          "data": "recomputed line cost and total cost in cents",
+          "kind": "legge",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:133",
+          "has": "value={getTotalCost(cartState, productsState)}"
+        },
+        {
+          "from": "Shopping cart page",
+          "to": "Product price widget",
+          "data": "item unit price, line subtotal, and cart total in cents",
+          "kind": "chiama",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:132",
+          "has": "<nx-example-product-price"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Cart shell and router",
+          "kind": "rotta",
+          "what": "Browser opens /cart in Cart web application"
+        },
+        {
+          "node": "Shopping cart page",
+          "kind": "controllo dell'interfaccia",
+          "what": "User changes the quantity <select> control on a cart row"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cart item",
+          "kind": "state change",
+          "what": "In-memory CartState item quantity updated"
+        },
+        {
+          "node": "Product price widget",
+          "kind": "shown value",
+          "what": "Updated line item cost and cart total rendered in USD"
+        }
+      ]
+    },
+    {
+      "name": "Cross-app micro-frontend redirect routing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Shopper",
+        "Shopping cart page",
+        "Cart shell and router",
+        "Netlify",
+        "Products shell and router"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Shopping cart page",
+          "data": "click on product link /product/:productId inside Cart app",
+          "kind": "attiva",
+          "cite": "libs/cart/cart-page/src/lib/cart-cart-page/cart-cart-page.tsx:102",
+          "has": "<a href={`/product/${item.productId}`} className=\"title\">"
+        },
+        {
+          "from": "Shopping cart page",
+          "to": "Cart shell and router",
+          "data": "full-page browser request outside /cart/*",
+          "kind": "chiama",
+          "cite": "apps/cart/src/_redirects:3",
+          "has": "*          https://nrwl-nx-examples-products.netlify.app/:splat 301"
+        },
+        {
+          "from": "Cart shell and router",
+          "to": "Netlify",
+          "data": "301 redirect rule forwarding non-cart paths to products site",
+          "kind": "trasferisce",
+          "cite": "apps/cart/src/_redirects:2",
+          "has": "/          https://nrwl-nx-examples-products.netlify.app/ 301"
+        },
+        {
+          "from": "Netlify",
+          "to": "Products shell and router",
+          "data": "redirected browser load on nrwl-nx-examples-products.netlify.app",
+          "kind": "chiama",
+          "cite": "apps/products/src/_redirects:2",
+          "has": "/*    /index.html   200"
+        },
+        {
+          "from": "Products shell and router",
+          "to": "Netlify",
+          "data": "301 redirect rule forwarding /cart to cart site",
+          "kind": "trasferisce",
+          "cite": "apps/products/src/_redirects:1",
+          "has": "/cart https://nrwl-nx-examples-cart.netlify.app/cart 301"
+        },
+        {
+          "from": "Netlify",
+          "to": "Cart shell and router",
+          "data": "redirected browser load on nrwl-nx-examples-cart.netlify.app/cart",
+          "kind": "chiama",
+          "cite": "apps/cart/src/_redirects:1",
+          "has": "/cart/*    /index.html   200"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shopping cart page",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click on product link or header home link pointing to / or /product/:id"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Products shell and router",
+          "kind": "shown value",
+          "what": "Browser redirected to the Products micro-frontend hosted on Netlify"
+        },
+        {
+          "node": "Cart shell and router",
+          "kind": "shown value",
+          "what": "Browser redirected from Products /cart to the Cart micro-frontend hosted on Netlify"
+        }
+      ]
+    },
+    {
+      "name": "External GitHub repository navigation",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Store header bar",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Store header bar",
+          "data": "click on GitHub icon in header bar",
+          "kind": "attiva",
+          "cite": "libs/shared/header/src/lib/header/header.element.ts:57",
+          "has": "const githubLink = document.createElement('a');"
+        },
+        {
+          "from": "Store header bar",
+          "to": "GitHub",
+          "data": "browser navigation to https://github.com/nrwl/nx-examples",
+          "kind": "chiama",
+          "cite": "libs/shared/header/src/lib/header/header.element.ts:60",
+          "has": "githubLink.href = 'https://github.com/nrwl/nx-examples';"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Store header bar",
+          "kind": "controllo dell'interfaccia",
+          "what": "Click on GitHub repository anchor in <nx-example-header>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "Browser opens the nrwl/nx-examples repository on GitHub"
+        }
+      ]
+    },
+    {
+      "name": "Products API catalog query",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Shopper",
+        "Products API",
+        "Product"
+      ],
+      "arrows": [
+        {
+          "from": "Shopper",
+          "to": "Products API",
+          "data": "HTTP GET /products request",
+          "kind": "attiva",
+          "cite": "apps/products-api/Program.cs:23",
+          "has": "app.MapGet(\"/products\", () => Products.All)"
+        },
+        {
+          "from": "Product",
+          "to": "Products API",
+          "data": "in-memory Products.All list serialized with strict JSON numbers",
+          "kind": "legge",
+          "cite": "apps/products-api/Program.cs:39",
+          "has": "public static readonly IReadOnlyList<Product> All ="
+        }
+      ],
+      "entries": [
+        {
+          "node": "Products API",
+          "kind": "rotta",
+          "what": "HTTP GET /products handled by ASP.NET Core Minimal API"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Products API",
+          "kind": "shown value",
+          "what": "JSON array of Product records returned to the caller"
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI TypeScript contract generation",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "dati"
+      ],
+      "nodes": [
+        "Developer",
+        "Workspace orchestration and CI",
+        "Products API",
+        "OpenAPI schema generator",
+        "Build and codegen artifacts",
+        "OpenAPI contract codegen",
+        "Product",
+        "Product catalog data"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Workspace orchestration and CI",
+          "data": "nx codegen shared-product-types or build/serve invocation",
+          "kind": "attiva",
+          "cite": "nx.json:93",
+          "has": "\"dependsOn\": [\"...\", \"^codegen\"]"
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "Products API",
+          "data": "upstream ^build dependency triggers dotnet build on ProductsApi",
+          "kind": "chiama",
+          "cite": "libs/shared/product/types/package.json:26",
+          "has": "\"ProductsApi\""
+        },
+        {
+          "from": "Products API",
+          "to": "OpenAPI schema generator",
+          "data": "ASP.NET Core OpenAPI document build step",
+          "kind": "chiama",
+          "cite": "apps/products-api/ProductsApi.csproj:12",
+          "has": "<PackageReference Include=\"Microsoft.Extensions.ApiDescription.Server\""
+        },
+        {
+          "from": "OpenAPI schema generator",
+          "to": "Build and codegen artifacts",
+          "data": "OpenAPI schema written to apps/products-api/obj/ProductsApi.json",
+          "kind": "scrive",
+          "cite": "libs/shared/product/types/package.json:35",
+          "has": "\"dependentTasksOutputFiles\": \"**/obj/ProductsApi.json\""
+        },
+        {
+          "from": "Build and codegen artifacts",
+          "to": "OpenAPI contract codegen",
+          "data": "ProductsApi.json OpenAPI specification input",
+          "kind": "legge",
+          "cite": "libs/shared/product/types/package.json:14",
+          "has": "openapi-ts -i ../../../../apps/products-api/obj/ProductsApi.json -o src/generated -p @hey-api/typescript"
+        },
+        {
+          "from": "OpenAPI contract codegen",
+          "to": "Build and codegen artifacts",
+          "data": "generated TypeScript interfaces in libs/shared/product/types/src/generated",
+          "kind": "scrive",
+          "cite": "libs/shared/product/types/package.json:41",
+          "has": "\"{projectRoot}/src/generated\""
+        },
+        {
+          "from": "OpenAPI contract codegen",
+          "to": "Product",
+          "data": "re-exported TypeScript Product type matching C# Product record",
+          "kind": "stessa informazione",
+          "cite": "libs/shared/product/types/src/index.ts:4",
+          "has": "export * from './generated';"
+        },
+        {
+          "from": "Product",
+          "to": "Product catalog data",
+          "data": "Product interface imported to type static catalog entries",
+          "kind": "legge",
+          "cite": "libs/shared/product/data/src/lib/shared-product-data.ts:1",
+          "has": "import { Product } from '@nx-example/shared-product-types';"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Workspace orchestration and CI",
+          "kind": "comando",
+          "what": "nx codegen shared-product-types (or any build/serve/typecheck triggering ^codegen)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and codegen artifacts",
+          "kind": "state change",
+          "what": "apps/products-api/obj/ProductsApi.json and libs/shared/product/types/src/generated written on disk"
+        },
+        {
+          "node": "Product catalog data",
+          "kind": "state change",
+          "what": "TypeScript catalog compiled against C# Product schema"
+        }
+      ]
+    },
+    {
+      "name": "Products E2E browser verification",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Products Cypress suite",
+        "Shared E2E helpers",
+        "Products web application",
+        "Store header bar",
+        "Product catalog page",
+        "Product detail page"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Products Cypress suite",
+          "data": "nx e2e products-e2e invocation",
+          "kind": "attiva",
+          "cite": "apps/products-e2e/cypress.config.ts:8",
+          "has": "default: 'nx serve products'"
+        },
+        {
+          "from": "Products Cypress suite",
+          "to": "Products web application",
+          "data": "starts dev server on port 4200 and visits /",
+          "kind": "chiama",
+          "cite": "apps/products-e2e/cypress.config.ts:15",
+          "has": "baseUrl: 'http://localhost:4200'"
+        },
+        {
+          "from": "Products Cypress suite",
+          "to": "Shared E2E helpers",
+          "data": "calls getHeader() selector",
+          "kind": "chiama",
+          "cite": "apps/products-e2e/src/e2e/app.cy.ts:9",
+          "has": "getHeader().should('exist');"
+        },
+        {
+          "from": "Shared E2E helpers",
+          "to": "Store header bar",
+          "data": "queries <nx-example-header> in DOM",
+          "kind": "chiama",
+          "cite": "libs/shared/e2e-utils/src/lib/shared-e2e-utils.ts:1",
+          "has": "export const getHeader = () => cy.get('nx-example-header');"
+        },
+        {
+          "from": "Products Cypress suite",
+          "to": "Product catalog page",
+          "data": "asserts 5 product items and clicks first book link",
+          "kind": "chiama",
+          "cite": "apps/products-e2e/src/e2e/app.cy.ts:17",
+          "has": "getPage().get('li a').first().click();"
+        },
+        {
+          "from": "Product catalog page",
+          "to": "Product detail page",
+          "data": "navigates browser URL to /product/1",
+          "kind": "chiama",
+          "cite": "apps/products-e2e/src/e2e/app.cy.ts:19",
+          "has": "cy.url().should('include', '/product/1');"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Products Cypress suite",
+          "kind": "comando",
+          "what": "Cypress E2E run against http://localhost:4200"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Product detail page",
+          "kind": "shown value",
+          "what": "Header, catalog list, and /product/1 route verified in browser"
+        }
+      ]
+    },
+    {
+      "name": "Cart E2E browser verification",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Cart Cypress suite",
+        "Shared E2E helpers",
+        "Cart web application",
+        "Store header bar",
+        "Shopping cart page",
+        "Product price widget"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Cart Cypress suite",
+          "data": "nx e2e cart-e2e invocation",
+          "kind": "attiva",
+          "cite": "apps/cart-e2e/cypress.config.ts:8",
+          "has": "default: 'nx serve cart'"
+        },
+        {
+          "from": "Cart Cypress suite",
+          "to": "Cart web application",
+          "data": "starts Rsbuild dev server on port 4201 and visits /cart",
+          "kind": "chiama",
+          "cite": "apps/cart-e2e/cypress.config.ts:15",
+          "has": "baseUrl: 'http://localhost:4201'"
+        },
+        {
+          "from": "Cart Cypress suite",
+          "to": "Shared E2E helpers",
+          "data": "calls getHeader() selector",
+          "kind": "chiama",
+          "cite": "apps/cart-e2e/src/e2e/app.cy.ts:9",
+          "has": "getHeader().should('exist');"
+        },
+        {
+          "from": "Shared E2E helpers",
+          "to": "Store header bar",
+          "data": "queries <nx-example-header> in DOM",
+          "kind": "chiama",
+          "cite": "libs/shared/e2e-utils/src/lib/shared-e2e-utils.ts:1",
+          "has": "export const getHeader = () => cy.get('nx-example-header');"
+        },
+        {
+          "from": "Cart Cypress suite",
+          "to": "Shopping cart page",
+          "data": "selects quantity 3 on first cart item",
+          "kind": "chiama",
+          "cite": "apps/cart-e2e/src/e2e/app.cy.ts:23",
+          "has": "getPage().get('li select').first().select('3');"
+        },
+        {
+          "from": "Shopping cart page",
+          "to": "Product price widget",
+          "data": "asserts updated total $700.00 rendered in last price widget",
+          "kind": "chiama",
+          "cite": "apps/cart-e2e/src/e2e/app.cy.ts:26",
+          "has": ".contains('$700.00');"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Cart Cypress suite",
+          "kind": "comando",
+          "what": "Cypress E2E run against http://localhost:4201/cart"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Product price widget",
+          "kind": "shown value",
+          "what": "Cart item count, initial $500.00 total, and updated $700.00 total verified"
+        }
+      ]
+    },
+    {
+      "name": "Distributed CI verification on CircleCI and NX Cloud",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "CircleCI",
+        "CircleCI pipeline",
+        "NX Cloud",
+        "Nx Cloud agent templates",
+        "Workspace orchestration and CI",
+        "Products API"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "CircleCI",
+          "data": "git push triggering ci workflow",
+          "kind": "attiva",
+          "cite": ".circleci/config.yml:64",
+          "has": "ci:"
+        },
+        {
+          "from": "CircleCI",
+          "to": "CircleCI pipeline",
+          "data": "executes main job in cimg/node:lts-browsers container",
+          "kind": "chiama",
+          "cite": ".circleci/config.yml:11",
+          "has": "main:"
+        },
+        {
+          "from": "CircleCI pipeline",
+          "to": "NX Cloud",
+          "data": "starts distributed CI run requesting 5 linux-medium-js-dotnet agents",
+          "kind": "chiama",
+          "cite": ".circleci/config.yml:22",
+          "has": "npx nx-cloud start-ci-run --distribute-on=\"5 linux-medium-js-dotnet\""
+        },
+        {
+          "from": "NX Cloud",
+          "to": "Nx Cloud agent templates",
+          "data": "provisions agents with mise Node/.NET toolchain and shared Xvfb :99",
+          "kind": "chiama",
+          "cite": ".nx/workflows/agents.yaml:9",
+          "has": "linux-medium-js-dotnet:"
+        },
+        {
+          "from": "Nx Cloud agent templates",
+          "to": "Products API",
+          "data": "restores NuGet packages for ProductsApi.csproj",
+          "kind": "chiama",
+          "cite": ".nx/workflows/agents.yaml:67",
+          "has": "dotnet restore apps/products-api/ProductsApi.csproj"
+        },
+        {
+          "from": "CircleCI pipeline",
+          "to": "Workspace orchestration and CI",
+          "data": "runs nx format:check and nx affected -t lint,test,build,typecheck,e2e-ci",
+          "kind": "chiama",
+          "cite": ".circleci/config.yml:44",
+          "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t lint,test,build,typecheck,e2e-ci --parallel 4"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CircleCI pipeline",
+          "kind": "evento del repository",
+          "what": "CircleCI ci workflow triggered on repository push or PR"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workspace orchestration and CI",
+          "kind": "state change",
+          "what": "Affected lint, unit tests, builds, typechecks, and Cypress e2e-ci suites verified and cached in NX Cloud"
+        }
+      ]
+    },
+    {
+      "name": "Static micro-frontend deployment to Netlify",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "CircleCI pipeline",
+        "Workspace orchestration and CI",
+        "Build and codegen artifacts",
+        "Netlify deploy script",
+        "Netlify"
+      ],
+      "arrows": [
+        {
+          "from": "CircleCI pipeline",
+          "to": "Workspace orchestration and CI",
+          "data": "runs nx affected -t deploy --no-agents after restoring .NET project",
+          "kind": "chiama",
+          "cite": ".circleci/config.yml:54",
+          "has": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t deploy --no-agents"
+        },
+        {
+          "from": "Workspace orchestration and CI",
+          "to": "Netlify deploy script",
+          "data": "invokes deploy.ts with --siteName and --outputPath for products and cart",
+          "kind": "chiama",
+          "cite": "apps/products/project.json:110",
+          "has": "npx ts-node --project tools/tsconfig.tools.json tools/scripts/deploy --siteName nrwl-nx-examples-products --outputPath dist/apps/products"
+        },
+        {
+          "from": "Build and codegen artifacts",
+          "to": "Netlify deploy script",
+          "data": "built dist/apps/products and dist/apps/cart static output folders",
+          "kind": "legge",
+          "cite": "tools/scripts/deploy.ts:14",
+          "has": "if (!existsSync(outDir)) {"
+        },
+        {
+          "from": "Netlify deploy script",
+          "to": "Netlify",
+          "data": "site lookup and bundle upload authenticated via NETLIFY_AUTH_TOKEN",
+          "kind": "chiama",
+          "cite": "tools/scripts/deploy.ts:26",
+          "has": "const deployResult = await netlifyClient.deploy(site.id, outDir);"
+        },
+        {
+          "from": "CircleCI pipeline",
+          "to": "Build and codegen artifacts",
+          "data": "records deployed commit SHA to dist/last-deploy.txt for CircleCI cache",
+          "kind": "scrive",
+          "cite": ".circleci/config.yml:55",
+          "has": "git rev-parse HEAD > dist/last-deploy.txt"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CircleCI pipeline",
+          "kind": "comando",
+          "what": "yarn nx affected --base=$NX_BASE --head=$NX_HEAD -t deploy --no-agents"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Netlify",
+          "kind": "external message",
+          "what": "Updated Products and Cart static sites published to Netlify"
+        },
+        {
+          "node": "Build and codegen artifacts",
+          "kind": "state change",
+          "what": "dist/last-deploy.txt updated with deployed git HEAD SHA"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/products",
+      "manifest": "apps/products/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/products-e2e",
+      "manifest": "apps/products-e2e/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/cart",
+      "manifest": "apps/cart/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/cart-e2e",
+      "manifest": "apps/cart-e2e/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/products-api",
+      "manifest": "apps/products-api/ProductsApi.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "libs/cart/cart-page",
+      "manifest": "libs/cart/cart-page/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/products/home-page",
+      "manifest": "libs/products/home-page/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/products/product-detail-page",
+      "manifest": "libs/products/product-detail-page/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/assets",
+      "manifest": "libs/shared/assets/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/cart/state",
+      "manifest": "libs/shared/cart/state/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/e2e-utils",
+      "manifest": "libs/shared/e2e-utils/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/header",
+      "manifest": "libs/shared/header/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/jsxify",
+      "manifest": "libs/shared/jsxify/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/product/data",
+      "manifest": "libs/shared/product/data/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/product/state",
+      "manifest": "libs/shared/product/state/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/product/types",
+      "manifest": "libs/shared/product/types/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/product/ui",
+      "manifest": "libs/shared/product/ui/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "libs/shared/styles",
+      "manifest": "libs/shared/styles/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, editor, formatter, and lockfile files (README.md, CLAUDE.md, .claude/settings.json, .vscode/extensions.json, .editorconfig, .gitignore, .prettierignore, .prettierrc, yarn.lock) are not runtime node members",
+      "why": "Documentation, IDE/assistant hints, code-style configuration, and Yarn lockfile metadata rather than executable system parts."
+    },
+    {
+      "what": "No runtime HTTP call connects Products web application or Cart web application to Products API",
+      "why": "Frontend apps read static book data from libs/shared/product/data/src/lib/shared-product-data.ts; Products API currently connects to the frontend only at build time via OpenAPI schema emission and openapi-ts type generation."
+    },
+    {
+      "what": "Generated TypeScript contract files under libs/shared/product/types/src/generated are absent from the git checkout",
+      "why": "libs/shared/product/types/src/index.ts exports './generated', which is only produced when dotnet build on apps/products-api and nx codegen shared-product-types run."
+    }
+  ]
+}

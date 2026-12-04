@@ -182,6 +182,25 @@ def test_without_the_recorders_files_nothing_is_read(tmp_path):
     assert observer.read(tmp_path) == ([], {})
 
 
+def test_what_a_project_process_forged_in_the_table_or_the_calls_is_counted_and_never_placed(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: the two files are not always the recorder's."""
+    forged = len(TABLE["functions"])
+    table = {**TABLE, "functions": [*TABLE["functions"], [GO, "3", 1, "Forged"], "f"],
+             "files": {**TABLE["files"], "bad.go": {"lines": "none", "calls": 3},
+                       "odd.go": {"lines": 0, "calls": [[1, 2]]}},
+             "skipped": {GO_TEST: ["no reason"]}}
+    calls = [*CALLS, (forged, f"/work/{GO}", 27), (forged + 1, f"/work/{GO}", 27), (AREA, "/work/bad.go", 1),
+             (AREA, "/work/odd.go", 1), (AREA, f"/work/{GO}", "9" * 5000)]
+    sites, facts = observer.read(observation(tmp_path / "forged", table, calls))
+    assert sites == observer.read(observation(tmp_path / "plain"))[0]
+    assert facts["unplaced"][observer.MALFORMED] == 5 and facts["skipped"] == {}
+    for whole in ([], {**TABLE, "modules": []}, {**TABLE, "modules": {".": 1}}, {**TABLE, "functions": {}},
+                  {key: value for key, value in TABLE.items() if key != "files"}):
+        assert observer.read(observation(tmp_path / "whole", whole)) == ([], {})
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 64)  # a file above the cap is not read
+    assert observer.read(tmp_path / "plain") == ([], {})
+
+
 # ------------------------------------------------------------------ the join
 
 def test_the_sites_join_the_snapshots_references_and_close_what_only_a_run_shows(tmp_path):

@@ -9,6 +9,7 @@ import hashlib
 import math
 import os
 import re
+from stat import S_ISREG
 import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
@@ -104,6 +105,8 @@ def is_forbidden(name: str, path: Path | None = None) -> bool:
         stat = path.stat()
     except OSError:
         return False
+    if not S_ISREG(stat.st_mode):  # a FIFO never answers its reader, and no reader opens it (`file_inventory`)
+        return False
     return _holds_generated_value(str(path), stat.st_mtime_ns, stat.st_size)
 
 
@@ -195,14 +198,14 @@ def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[
     declared = any(PurePath(rel).name == ".gitattributes" for rel in paths)
     if top is None:
         return {}, NO_ATTRIBUTES if declared else None
-    said = _git(git, root, "check-attr", "--stdin", "-z", *names, given=b"".join(p.encode() + b"\0" for p in paths))
+    said = _git(git, root, "check-attr", "--stdin", "-z", *names, given=b"".join(os.fsencode(p) + b"\0" for p in paths))
     if said is None:
         return {}, "git check-attr did not answer" if declared else None
     found: dict[str, dict[str, str]] = {}
     fields = said.split(b"\0")
     for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3]):
         if value != b"unspecified":
-            found.setdefault(path.decode("utf-8", "replace"), {})[
+            found.setdefault(path.decode("utf-8", errors="surrogateescape"), {})[
                 name.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
     return found, None
 

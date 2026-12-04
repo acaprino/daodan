@@ -1,0 +1,707 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "spring-boot-admin",
+  "modules": [
+    {
+      "name": "de.codecentric:spring-boot-admin",
+      "root": ".",
+      "tool": "maven",
+      "manifest": "pom.xml",
+      "lockfile": null,
+      "languages": ["xml", "shell", "batchfile", "yaml", "markdown", "json"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "pom.xml"},
+        {"tool": "maven", "version": "3.9", "declared_in": "pom.xml"},
+        {"tool": "maven", "version": "3.10.2", "declared_in": ".mvn/wrapper/maven-wrapper.properties"},
+        {"tool": "node", "version": "v26.13.1", "declared_in": "pom.xml"},
+        {"tool": "npm", "version": "12.2.3", "declared_in": "pom.xml"}
+      ],
+      "technologies": ["maven", "maven-wrapper", "checkstyle", "spring-javaformat", "jacoco", "frontend-maven-plugin", "flatten-maven-plugin"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-build",
+      "root": "spring-boot-admin-build",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-build/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven", "spring-boot", "spring-cloud"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-dependencies",
+      "root": "spring-boot-admin-dependencies",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-dependencies/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven", "bom"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-server",
+      "root": "spring-boot-admin-server",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-server/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "html", "json", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webflux", "spring-webmvc", "spring-actuator", "thymeleaf", "project-reactor", "hazelcast", "spring-mail", "httpclient5", "lombok", "junit5", "wiremock", "testcontainers"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-server-ui/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "xml", "yaml", "html"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "pom.xml"},
+        {"tool": "node", "version": "v26.13.1", "declared_in": "pom.xml"},
+        {"tool": "npm", "version": "12.2.3", "declared_in": "pom.xml"}
+      ],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-webflux", "thymeleaf", "frontend-maven-plugin", "lombok", "junit5"]
+    },
+    {
+      "name": "spring-boot-admin-server-ui",
+      "root": "spring-boot-admin-server-ui",
+      "tool": "npm",
+      "manifest": "spring-boot-admin-server-ui/package.json",
+      "lockfile": "spring-boot-admin-server-ui/package-lock.json",
+      "languages": ["typescript", "vue", "javascript", "css", "html", "json", "tsx", "jsx"],
+      "toolchains": [
+        {"tool": "node", "version": "26.13.1", "declared_in": "spring-boot-admin-server-ui/.nvmrc"},
+        {"tool": "node", "version": "26.13.1", "declared_in": "spring-boot-admin-server-ui/package.json"},
+        {"tool": "npm", "version": "12.2.3", "declared_in": "spring-boot-admin-server-ui/package.json"}
+      ],
+      "technologies": ["typescript", "vue3", "vue-router", "vue-i18n", "vite", "vitest", "primevue", "tailwindcss", "rxjs", "axios", "d3", "chart.js", "storybook", "msw", "eslint", "prettier"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-server-cloud",
+      "root": "spring-boot-admin-server-cloud",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-server-cloud/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "json", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-cloud", "spring-cloud-netflix-eureka", "spring-cloud-kubernetes", "project-reactor", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-server-mcp",
+      "root": "spring-boot-admin-server-mcp",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-server-mcp/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-ai", "mcp", "spring-webflux", "project-reactor", "lombok", "junit5", "wiremock"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-client",
+      "root": "spring-boot-admin-client",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-client/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "json", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-actuator", "spring-restclient", "spring-webmvc", "spring-webflux", "lombok", "junit5", "wiremock"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-starter-server",
+      "root": "spring-boot-admin-starter-server",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-starter-server/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven", "spring-boot-starter"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-starter-server-mcp",
+      "root": "spring-boot-admin-starter-server-mcp",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-starter-server-mcp/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven", "spring-boot-starter", "spring-ai", "mcp"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-starter-client",
+      "root": "spring-boot-admin-starter-client",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-starter-client/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven", "spring-boot-starter"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-docs",
+      "root": "spring-boot-admin-docs",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-docs/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "pom.xml"},
+        {"tool": "node", "version": "v26.13.1", "declared_in": "pom.xml"},
+        {"tool": "npm", "version": "12.2.3", "declared_in": "pom.xml"}
+      ],
+      "technologies": ["maven", "frontend-maven-plugin", "spring-configuration-property-documenter"]
+    },
+    {
+      "name": "site",
+      "root": "spring-boot-admin-docs/src/site",
+      "tool": "npm",
+      "manifest": "spring-boot-admin-docs/src/site/package.json",
+      "lockfile": "spring-boot-admin-docs/src/site/package-lock.json",
+      "languages": ["typescript", "tsx", "javascript", "css", "markdown", "mdx", "html", "json"],
+      "toolchains": [],
+      "technologies": ["docusaurus", "react", "typescript", "mdx", "mermaid", "dotenv"]
+    },
+    {
+      "name": "spring-boot-admin-e2e",
+      "root": "spring-boot-admin-e2e",
+      "tool": "npm",
+      "manifest": "spring-boot-admin-e2e/package.json",
+      "lockfile": "spring-boot-admin-e2e/package-lock.json",
+      "languages": ["typescript", "json", "markdown"],
+      "toolchains": [],
+      "technologies": ["playwright", "typescript", "prettier"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-samples",
+      "root": "spring-boot-admin-samples",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["maven"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-custom-ui",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml",
+      "lockfile": null,
+      "languages": ["xml"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "pom.xml"},
+        {"tool": "node", "version": "v26.13.1", "declared_in": "pom.xml"},
+        {"tool": "npm", "version": "12.2.3", "declared_in": "pom.xml"}
+      ],
+      "technologies": ["maven", "frontend-maven-plugin"]
+    },
+    {
+      "name": "spring-boot-admin-sample-custom-ui",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui",
+      "tool": "npm",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json",
+      "lockfile": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package-lock.json",
+      "languages": ["vue", "javascript", "css", "json"],
+      "toolchains": [],
+      "technologies": ["vue3", "vite"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-servlet",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "spring-session-jdbc", "spring-cloud-config", "spring-mail", "quartz", "hsqldb", "jolokia", "cyclonedx", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-reactive",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-reactive",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webflux", "spring-security", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-war",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-war",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "tomcat", "war"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-hazelcast",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "hazelcast", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-mcp",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-mcp",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-ai", "mcp", "spring-cloud"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-eureka",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-eureka",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml", "dockerfile"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "pom.xml"},
+        {"tool": "java", "version": "25", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/docker/Dockerfile"}
+      ],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "spring-cloud-netflix-eureka", "docker", "docker-compose", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-consul",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-consul",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "spring-cloud-consul", "docker-compose", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-zookeeper",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "spring-webmvc", "spring-security", "spring-cloud-zookeeper", "docker-compose", "junit5"]
+    },
+    {
+      "name": "de.codecentric:spring-boot-admin-sample-servlet-graalvm",
+      "root": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm",
+      "tool": "maven",
+      "manifest": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml",
+      "lockfile": null,
+      "languages": ["java", "yaml", "xml"],
+      "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}],
+      "technologies": ["java", "maven", "spring-boot", "graalvm-native-image", "lombok"]
+    }
+  ],
+  "module_edges": [
+    {"from": "de.codecentric:spring-boot-admin-dependencies", "to": "de.codecentric:spring-boot-admin", "kind": "maven-parent", "declared_in": "spring-boot-admin-dependencies/pom.xml:29"},
+    {"from": "de.codecentric:spring-boot-admin-build", "to": "de.codecentric:spring-boot-admin-dependencies", "kind": "maven-parent", "declared_in": "spring-boot-admin-build/pom.xml:29"},
+    {"from": "de.codecentric:spring-boot-admin-server", "to": "de.codecentric:spring-boot-admin-build", "kind": "maven-parent", "declared_in": "spring-boot-admin-server/pom.xml:27"},
+    {"from": "de.codecentric:spring-boot-admin-server-ui", "to": "de.codecentric:spring-boot-admin-build", "kind": "maven-parent", "declared_in": "spring-boot-admin-server-ui/pom.xml:27"},
+    {"from": "de.codecentric:spring-boot-admin-server-ui", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-server-ui/pom.xml:48"},
+    {"from": "de.codecentric:spring-boot-admin-server-ui", "to": "spring-boot-admin-server-ui", "kind": "frontend-maven-plugin-build", "declared_in": "spring-boot-admin-server-ui/pom.xml:224"},
+    {"from": "de.codecentric:spring-boot-admin-server-cloud", "to": "de.codecentric:spring-boot-admin-build", "kind": "maven-parent", "declared_in": "spring-boot-admin-server-cloud/pom.xml:27"},
+    {"from": "de.codecentric:spring-boot-admin-server-cloud", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-server-cloud/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-server-mcp", "to": "de.codecentric:spring-boot-admin-build", "kind": "maven-parent", "declared_in": "spring-boot-admin-server-mcp/pom.xml:27"},
+    {"from": "de.codecentric:spring-boot-admin-server-mcp", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-server-mcp/pom.xml:49"},
+    {"from": "de.codecentric:spring-boot-admin-client", "to": "de.codecentric:spring-boot-admin-build", "kind": "maven-parent", "declared_in": "spring-boot-admin-client/pom.xml:27"},
+    {"from": "de.codecentric:spring-boot-admin-starter-server", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-starter-server/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-starter-server", "to": "de.codecentric:spring-boot-admin-server-ui", "kind": "maven-dependency", "declared_in": "spring-boot-admin-starter-server/pom.xml:41"},
+    {"from": "de.codecentric:spring-boot-admin-starter-server", "to": "de.codecentric:spring-boot-admin-server-cloud", "kind": "maven-profile-dependency", "declared_in": "spring-boot-admin-starter-server/pom.xml:56"},
+    {"from": "de.codecentric:spring-boot-admin-starter-server-mcp", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-starter-server-mcp", "to": "de.codecentric:spring-boot-admin-server-mcp", "kind": "maven-dependency", "declared_in": "spring-boot-admin-starter-server-mcp/pom.xml:41"},
+    {"from": "de.codecentric:spring-boot-admin-starter-client", "to": "de.codecentric:spring-boot-admin-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-starter-client/pom.xml:36"},
+    {"from": "de.codecentric:spring-boot-admin-docs", "to": "site", "kind": "frontend-maven-plugin-build", "declared_in": "spring-boot-admin-docs/pom.xml:42"},
+    {"from": "de.codecentric:spring-boot-admin-sample-custom-ui", "to": "spring-boot-admin-sample-custom-ui", "kind": "frontend-maven-plugin-build", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:41"},
+    {"from": "de.codecentric:spring-boot-admin-sample-servlet", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:41"},
+    {"from": "de.codecentric:spring-boot-admin-sample-servlet", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:61"},
+    {"from": "de.codecentric:spring-boot-admin-sample-servlet", "to": "de.codecentric:spring-boot-admin-sample-custom-ui", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-sample-reactive", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-sample-reactive", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/pom.xml:45"},
+    {"from": "de.codecentric:spring-boot-admin-sample-war", "to": "de.codecentric:spring-boot-admin-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:56"},
+    {"from": "de.codecentric:spring-boot-admin-sample-war", "to": "de.codecentric:spring-boot-admin-server-ui", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:60"},
+    {"from": "de.codecentric:spring-boot-admin-sample-war", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-war/pom.xml:52"},
+    {"from": "de.codecentric:spring-boot-admin-sample-hazelcast", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:45"},
+    {"from": "de.codecentric:spring-boot-admin-sample-hazelcast", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:49"},
+    {"from": "de.codecentric:spring-boot-admin-sample-mcp", "to": "de.codecentric:spring-boot-admin-starter-server-mcp", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:50"},
+    {"from": "de.codecentric:spring-boot-admin-sample-mcp", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:55"},
+    {"from": "de.codecentric:spring-boot-admin-sample-mcp", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/pom.xml:60"},
+    {"from": "de.codecentric:spring-boot-admin-sample-eureka", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/pom.xml:37"},
+    {"from": "de.codecentric:spring-boot-admin-sample-consul", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:45"},
+    {"from": "de.codecentric:spring-boot-admin-sample-zookeeper", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:44"},
+    {"from": "de.codecentric:spring-boot-admin-sample-servlet-graalvm", "to": "de.codecentric:spring-boot-admin-starter-server", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:44"},
+    {"from": "de.codecentric:spring-boot-admin-sample-servlet-graalvm", "to": "de.codecentric:spring-boot-admin-starter-client", "kind": "maven-dependency", "declared_in": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/pom.xml:48"},
+    {"from": "spring-boot-admin-e2e", "to": "de.codecentric:spring-boot-admin-sample-servlet", "kind": "e2e-target", "declared_in": "spring-boot-admin-e2e/playwright.config.ts:11"}
+  ],
+  "externals": [
+    {"registry": "hazelcast-imdg", "type": "database", "declared_in": ["spring-boot-admin-server/pom.xml:87", "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/pom.xml:57"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/HazelcastEventStore.java::HazelcastEventStore", "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java::AdminServerHazelcastAutoConfiguration"]},
+    {"registry": "slack", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:221"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/SlackNotifier.java::SlackNotifier"]},
+    {"registry": "discord", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:332"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DiscordNotifier.java::DiscordNotifier"]},
+    {"registry": "telegram", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:316"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/TelegramNotifier.java::TelegramNotifier"]},
+    {"registry": "pagerduty", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:268"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/PagerdutyNotifier.java::PagerdutyNotifier"]},
+    {"registry": "opsgenie", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:284"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifier.java::OpsGenieNotifier"]},
+    {"registry": "mattermost", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:236"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MattermostNotifier.java::MattermostNotifier"]},
+    {"registry": "rocket-chat", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:363"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/RocketChatNotifier.java::RocketChatNotifier"]},
+    {"registry": "webex", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerNotifierAutoConfiguration.java:394"], "used_by": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/WebexNotifier.java::WebexNotifier"]},
+    {"registry": "netflix-eureka", "type": "servizio o API", "declared_in": ["spring-boot-admin-server-cloud/pom.xml:48", "spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:6"], "used_by": ["spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/EurekaServiceInstanceConverter.java::EurekaServiceInstanceConverter"]},
+    {"registry": "consul", "type": "servizio o API", "declared_in": ["spring-boot-admin-samples/spring-boot-admin-sample-consul/pom.xml:49", "spring-boot-admin-samples/spring-boot-admin-sample-consul/docker-compose.yml:3"], "used_by": ["spring-boot-admin-samples/spring-boot-admin-sample-consul/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplication.java::SpringBootAdminConsulApplication"]},
+    {"registry": "apache-zookeeper", "type": "servizio o API", "declared_in": ["spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/pom.xml:48", "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/docker-compose.yml:3"], "used_by": ["spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplication.java::SpringBootAdminZookeeperApplication"]},
+    {"registry": "cloud-foundry-application-runtime", "type": "servizio o API", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerCloudFoundryAutoConfiguration.java:36"], "used_by": ["spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java::CloudFoundryApplicationProperties"]},
+    {"registry": "hsqldb", "type": "database", "declared_in": ["spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:77"], "used_by": ["spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml"]},
+    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/build-feature.yml:1"], "used_by": [".github/workflows/build-feature.yml", ".github/workflows/build-main.yml", ".github/workflows/e2e.yml", ".github/workflows/release-to-maven-central.yml"]},
+    {"registry": "github", "type": "servizio o API", "declared_in": ["pom.xml:616"], "used_by": [".github/workflows/build-main.yml", ".github/workflows/release-to-maven-central.yml"]},
+    {"registry": "github.pages", "type": "servizio o API", "declared_in": [".github/workflows/build-main.yml:104"], "used_by": [".github/workflows/build-main.yml", ".github/workflows/deploy-documentation.yml"]},
+    {"registry": "sonatype", "type": "servizio o API", "declared_in": ["pom.xml:532"], "used_by": [".github/workflows/release-to-maven-central.yml"]},
+    {"registry": "codecov", "type": "servizio o API", "declared_in": [".github/workflows/build-main.yml:56"], "used_by": [".github/workflows/build-main.yml"]}
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.register", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:82"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.instances", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:98"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.instances", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:107"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.instance", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:118"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.instanceStream", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:179"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{id}/health-groups", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.healthGroups", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:132"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.unregister", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:145"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/events", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.events", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:158"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/events", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.eventStream", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java:168"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.applications", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:62"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.refreshApplications", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:67"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.application", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:72"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.applicationsStream", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:77"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/applications/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.unregister", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java:84"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/notifications/filters", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.getFilters", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:56"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/notifications/filters", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.addFilter", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:61"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/notifications/filters/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.deleteFilter", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java:75"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "*", "path": "/instances/{instanceId}/actuator/**", "literal": "INSTANCE_MAPPED_PATH", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:86"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "*", "path": "/applications/{applicationName}/actuator/**", "literal": "APPLICATION_MAPPED_PATH", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java:135"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "*", "path": "/instances/{instanceId}/actuator/**", "literal": "INSTANCE_MAPPED_PATH", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/reactive/InstancesProxyController.java::InstancesProxyController.endpointProxy", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/reactive/InstancesProxyController.java:78"},
+      {"module": "de.codecentric:spring-boot-admin-server", "method": "*", "path": "/applications/{applicationName}/actuator/**", "literal": "APPLICATION_MAPPED_PATH", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/reactive/InstancesProxyController.java::InstancesProxyController.endpointProxy", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/reactive/InstancesProxyController.java:95"},
+      {"module": "de.codecentric:spring-boot-admin-server-ui", "method": "GET", "path": "/", "handler": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java::UiController.index", "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:112"},
+      {"module": "de.codecentric:spring-boot-admin-server-ui", "method": "GET", "path": "/sba-settings.js", "handler": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java::UiController.sbaSettings", "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:118"},
+      {"module": "de.codecentric:spring-boot-admin-server-ui", "method": "GET", "path": "/variables.css", "handler": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java::UiController.variablesCss", "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:123"},
+      {"module": "de.codecentric:spring-boot-admin-server-ui", "method": "GET", "path": "/login", "handler": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java::UiController.login", "at": "spring-boot-admin-server-ui/src/main/java/de/codecentric/boot/admin/server/ui/web/UiController.java:133"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "method": "POST", "path": "/mcp", "literal": "streamable", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java::McpAutoConfiguration", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpServerDefaultsEnvironmentPostProcessor.java:112"},
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "method": "POST", "path": "/login", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:80"},
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "method": "POST", "path": "/logout", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java:81"}
+    ],
+    "mcp_tool": [
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-applications", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ApplicationTools.java::ApplicationTools.listApplications", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ApplicationTools.java:55"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-health", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HealthTools.java::HealthTools.getHealth", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HealthTools.java:63"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-status", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HealthTools.java::HealthTools.getStatus", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HealthTools.java:82"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-metrics", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/MetricsTools.java::MetricsTools.listMetrics", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/MetricsTools.java:54"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-metrics", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/MetricsTools.java::MetricsTools.getMetrics", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/MetricsTools.java:69"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-env", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/EnvTools.java::EnvTools.getEnv", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/EnvTools.java:60"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-env", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/EnvTools.java::EnvTools.listEnv", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/EnvTools.java:87"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-logs", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LogsTools.java::LogsTools.getLogs", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LogsTools.java:61"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-beans", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/BeansTools.java::BeansTools.listBeans", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/BeansTools.java:58"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-caches", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/CachesTools.java::CachesTools.listCaches", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/CachesTools.java:52"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-http-exchanges", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HttpExchangesTools.java::HttpExchangesTools.getHttpExchanges", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/HttpExchangesTools.java:58"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-scheduled-tasks", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ScheduledTasksTools.java::ScheduledTasksTools.getScheduledTasks", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ScheduledTasksTools.java:54"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-thread-dump", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ThreadDumpTools.java::ThreadDumpTools.getThreadDump", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ThreadDumpTools.java:64"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "list-loggers", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java::LoggersTools.listLoggers", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java:66"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "get-logger", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java::LoggersTools.getLogger", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java:87"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "set-logger-level", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java::LoggersTools.setLoggerLevel", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/LoggersTools.java:112"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "restart-application", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java::OperationsTools.restartApplication", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java:56"},
+      {"module": "de.codecentric:spring-boot-admin-server-mcp", "name": "refresh-configuration", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java::OperationsTools.refreshConfiguration", "at": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/OperationsTools.java:81"}
+    ],
+    "page": [
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/index.html", "route": "/", "at": "spring-boot-admin-server-ui/src/main/frontend/index.ts:97"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/login.html", "route": "/login", "at": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:2"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue", "route": "/applications/:selected?", "at": "spring-boot-admin-server-ui/src/main/frontend/views/applications/index.vue:494"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/wallboard/index.vue", "route": "/wallboard", "at": "spring-boot-admin-server-ui/src/main/frontend/views/wallboard/index.vue:233"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue", "route": "/journal", "at": "spring-boot-admin-server-ui/src/main/frontend/views/journal/index.vue:186"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/McpView.vue", "route": "/mcp", "at": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/index.ts:10"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/about/index.vue", "route": "/about", "at": "spring-boot-admin-server-ui/src/main/frontend/views/about/index.vue:140"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/shell/index.ts", "route": "/instances/:instanceId", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/shell/index.ts:7"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/details/index.vue", "route": "/instances/:instanceId/details", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/details/index.vue:192"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/metrics/index.vue", "route": "/instances/:instanceId/metrics", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/metrics/index.vue:263"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/env/index.vue", "route": "/instances/:instanceId/env", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/env/index.vue:210"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/loggers/index.vue", "route": "/instances/:instanceId/loggers", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/loggers/index.vue:69"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/logfile/index.vue", "route": "/instances/:instanceId/logfile", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/logfile/index.vue:830"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/threaddump/index.vue", "route": "/instances/:instanceId/threaddump", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/threaddump/index.vue:159"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/heapdump/index.vue", "route": "/instances/:instanceId/heapdump", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/heapdump/index.vue:79"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/beans/index.vue", "route": "/instances/:instanceId/beans", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/beans/index.vue:145"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/caches/index.vue", "route": "/instances/:instanceId/caches", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/caches/index.vue:169"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/conditions/index.vue", "route": "/instances/:instanceId/conditions", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/conditions/index.vue:210"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/configprops/index.vue", "route": "/instances/:instanceId/configprops", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/configprops/index.vue:175"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/mappings/index.vue", "route": "/instances/:instanceId/mappings", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/mappings/index.vue:131"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/httpexchanges/index.vue", "route": "/instances/:instanceId/httpexchanges", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/httpexchanges/index.vue:283"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/httptrace/index.vue", "route": "/instances/:instanceId/httptrace", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/httptrace/index.vue:337"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/auditevents/index.vue", "route": "/instances/:instanceId/auditevents", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/auditevents/index.vue:201"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/jolokia/index.vue", "route": "/instances/:instanceId/jolokia", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/jolokia/index.vue:245"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/sessions/index.vue", "route": "/instances/:instanceId/sessions", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/sessions/index.vue:204"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/scheduledtasks/index.vue", "route": "/instances/:instanceId/scheduledtasks", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/scheduledtasks/index.vue:274"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/quartz/index.vue", "route": "/instances/:instanceId/quartz", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/quartz/index.vue:108"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/gateway/index.vue", "route": "/instances/:instanceId/gateway", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/gateway/index.vue:45"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/flyway/index.vue", "route": "/instances/:instanceId/flyway", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/flyway/index.vue:132"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/liquibase/index.vue", "route": "/instances/:instanceId/liquibase", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/liquibase/index.vue:177"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/startup/index.vue", "route": "/instances/:instanceId/startup", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/startup/index.vue:178"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/dependencies/index.vue", "route": "/instances/:instanceId/dependencies", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/dependencies/index.vue:78"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/sbomdependencytrees/index.vue", "route": "/instances/:instanceId/sbom", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/sbomdependencytrees/index.vue:108"},
+      {"module": "spring-boot-admin-server-ui", "template": "spring-boot-admin-server-ui/src/main/frontend/views/instances/iframe/index.ts", "route": "/instances/:instanceId/custom-link/:url", "at": "spring-boot-admin-server-ui/src/main/frontend/views/instances/iframe/index.ts:8"},
+      {"module": "site", "template": "spring-boot-admin-docs/src/site/src/pages/index.tsx", "route": "/", "at": "spring-boot-admin-docs/src/site/src/pages/index.tsx:1"}
+    ],
+    "main": [
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java::SpringBootAdminServletApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:52"},
+      {"module": "de.codecentric:spring-boot-admin-sample-reactive", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplication.java::SpringBootAdminReactiveApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplication.java:48"},
+      {"module": "de.codecentric:spring-boot-admin-sample-war", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-war/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminWarApplication.java::SpringBootAdminWarApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-war/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminWarApplication.java:43"},
+      {"module": "de.codecentric:spring-boot-admin-sample-hazelcast", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplication.java::SpringBootAdminHazelcastApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplication.java:60"},
+      {"module": "de.codecentric:spring-boot-admin-sample-mcp", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/java/de/codecentric/boot/admin/sample/mcp/SpringBootAdminMcpApplication.java::SpringBootAdminMcpApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/java/de/codecentric/boot/admin/sample/mcp/SpringBootAdminMcpApplication.java:28"},
+      {"module": "de.codecentric:spring-boot-admin-sample-eureka", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplication.java::SpringBootAdminEurekaApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplication.java:50"},
+      {"module": "de.codecentric:spring-boot-admin-sample-consul", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-consul/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplication.java::SpringBootAdminConsulApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplication.java:43"},
+      {"module": "de.codecentric:spring-boot-admin-sample-zookeeper", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplication.java::SpringBootAdminZookeeperApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplication.java:43"},
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet-graalvm", "symbol": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java::SpringBootAdminServletApplication.main", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet-graalvm/src/main/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplication.java:28"}
+    ],
+    "scheduled": [
+      {"module": "de.codecentric:spring-boot-admin-client", "handler": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java::RegistrationApplicationListener.startRegisterTask", "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java:99", "schedule": "every 10s (registerPeriod)"},
+      {"module": "de.codecentric:spring-boot-admin-server", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdateTrigger.java::StatusUpdateTrigger", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdateTrigger.java:58", "schedule": "IntervalCheck status polling"},
+      {"module": "de.codecentric:spring-boot-admin-server", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java::InfoUpdateTrigger", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdateTrigger.java:38", "schedule": "IntervalCheck info polling"},
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/QuartzJobsConfiguration.java::QuartzJobsConfiguration", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/QuartzJobsConfiguration.java:76", "schedule": "Quartz 10s, hourly, and 0 0 3 * * ? UTC triggers"}
+    ],
+    "event": [
+      {"module": "de.codecentric:spring-boot-admin-server-cloud", "handler": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java::InstanceDiscoveryListener.onApplicationReady", "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:100"},
+      {"module": "de.codecentric:spring-boot-admin-server-cloud", "handler": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java::InstanceDiscoveryListener.onApplicationEvent", "at": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:120"},
+      {"module": "de.codecentric:spring-boot-admin-client", "handler": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java::RegistrationApplicationListener.onApplicationReady", "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java:75"},
+      {"module": "de.codecentric:spring-boot-admin-client", "handler": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java::RegistrationApplicationListener.onClosedContext", "at": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RegistrationApplicationListener.java:83"},
+      {"module": "de.codecentric:spring-boot-admin-server", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java::EndpointDetectionTrigger", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/EndpointDetectionTrigger.java:30"},
+      {"module": "de.codecentric:spring-boot-admin-server", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/NotificationTrigger.java::NotificationTrigger.sendNotifications", "at": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/NotificationTrigger.java:44"}
+    ],
+    "actuator_endpoint": [
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "name": "custom", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/CustomEndpoint.java::CustomEndpoint", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/CustomEndpoint.java:22"}
+    ],
+    "test": [
+      {"module": "spring-boot-admin-e2e", "at": "spring-boot-admin-e2e/tests/shell.spec.ts:1", "runner": "playwright"},
+      {"module": "spring-boot-admin-e2e", "at": "spring-boot-admin-e2e/tests/instance-views.spec.ts:1", "runner": "playwright"},
+      {"module": "spring-boot-admin-e2e", "at": "spring-boot-admin-e2e/tests/security.spec.ts:1", "runner": "playwright"},
+      {"module": "spring-boot-admin-e2e", "at": "spring-boot-admin-e2e/tests/extensions.spec.ts:1", "runner": "playwright"},
+      {"module": "de.codecentric:spring-boot-admin-sample-servlet", "at": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminServletApplicationTest.java:1", "runner": "junit5"},
+      {"module": "de.codecentric:spring-boot-admin-sample-reactive", "at": "spring-boot-admin-samples/spring-boot-admin-sample-reactive/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminReactiveApplicationTest.java:1", "runner": "junit5"},
+      {"module": "de.codecentric:spring-boot-admin-sample-hazelcast", "at": "spring-boot-admin-samples/spring-boot-admin-sample-hazelcast/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminHazelcastApplicationTest.java:1", "runner": "junit5"},
+      {"module": "de.codecentric:spring-boot-admin-sample-eureka", "at": "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/test/java/de/codecentric/boot/admin/SpringBootAdminEurekaApplicationTest.java:1", "runner": "junit5"},
+      {"module": "de.codecentric:spring-boot-admin-sample-consul", "at": "spring-boot-admin-samples/spring-boot-admin-sample-consul/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminConsulApplicationTest.java:1", "runner": "junit5"},
+      {"module": "de.codecentric:spring-boot-admin-sample-zookeeper", "at": "spring-boot-admin-samples/spring-boot-admin-sample-zookeeper/src/test/java/de/codecentric/boot/admin/sample/SpringBootAdminZookeeperApplicationTest.java:1", "runner": "junit5"}
+    ]
+  },
+  "routes": [
+    {"caller": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RestClientRegistrationClient.java:40", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.register"},
+    {"caller": "spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/registration/RestClientRegistrationClient.java:51", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.unregister"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:171", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.unregister"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:118", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.instance"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:237", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{id}/health-groups", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.healthGroups"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:92", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/events", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.events"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:102", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/events", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.eventStream"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:136", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.applications"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:147", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.applicationsStream"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:132", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.refreshApplications"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:189", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/applications/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/ApplicationsController.java::ApplicationsController.unregister"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/notification-filter.ts:66", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/notifications/filters", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.getFilters"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/notification-filter.ts:78", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/notifications/filters", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.addFilter"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/notification-filter.ts:58", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/notifications/filters/{id}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.deleteFilter"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:177", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/info", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:181", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/metrics", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:224", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/metrics/{metric}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:231", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/health", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:241", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/health/{groupName}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:247", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/env/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:266", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/env", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:262", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{instanceId}/actuator/env", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:276", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/refresh", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:280", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/busrefresh", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:314", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/caches", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:318", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{instanceId}/actuator/caches", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:332", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/loggers", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:336", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/loggers/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:350", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/httpexchanges", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:354", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/beans", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:362", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/threaddump", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:392", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/sessions", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:404", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/instances/{instanceId}/actuator/sessions/{sessionId}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:431", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/logfile", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:451", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/jolokia/list", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:464", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/jolokia", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:517", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/instances/{instanceId}/actuator/sbom", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:529", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/shutdown", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/instance.ts:533", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/instances/{instanceId}/actuator/restart", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.instanceProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:197", "module": "de.codecentric:spring-boot-admin-server", "method": "GET", "path": "/applications/{applicationName}/actuator/loggers", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:207", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications/{applicationName}/actuator/loggers/{name}", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:217", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications/{applicationName}/actuator/env", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:235", "module": "de.codecentric:spring-boot-admin-server", "method": "DELETE", "path": "/applications/{applicationName}/actuator/caches", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:245", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications/{applicationName}/actuator/shutdown", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/services/application.ts:249", "module": "de.codecentric:spring-boot-admin-server", "method": "POST", "path": "/applications/{applicationName}/actuator/restart", "handler": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/servlet/InstancesProxyController.java::InstancesProxyController.endpointProxy"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/mcp.service.ts:60", "module": "de.codecentric:spring-boot-admin-server-mcp", "method": "POST", "path": "/mcp", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java::McpAutoConfiguration"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/views/mcp/mcp.service.ts:81", "module": "de.codecentric:spring-boot-admin-server-mcp", "method": "POST", "path": "/mcp", "handler": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java::McpAutoConfiguration"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/login/login.vue:2", "module": "de.codecentric:spring-boot-admin-sample-servlet", "method": "POST", "path": "/login", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain"},
+    {"caller": "spring-boot-admin-server-ui/src/main/frontend/shell/sba-dropdown-logout-item.vue:2", "module": "de.codecentric:spring-boot-admin-sample-servlet", "method": "POST", "path": "/logout", "handler": "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain"}
+  ],
+  "external_calls": [
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:74", "to": "hazelcast-imdg", "what": "Obtain distributed IMap for InstanceEventStore"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:108", "to": "hazelcast-imdg", "what": "Obtain distributed IMap for sent notification deduplication"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:134", "to": "hazelcast-imdg", "what": "Obtain distributed IMap for shared notification filters"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MailNotifier.java:104", "to": "SMTP Mail Server", "what": "Send HTML status-changed email via JavaMailSender"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/SlackNotifier.java:80", "to": "slack", "what": "POST status change alert to Slack webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DiscordNotifier.java:80", "to": "discord", "what": "POST status change alert to Discord webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/TelegramNotifier.java:81", "to": "telegram", "what": "GET Telegram Bot API sendMessage endpoint"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/PagerdutyNotifier.java:93", "to": "pagerduty", "what": "POST trigger/resolve incident event to PagerDuty"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/OpsGenieNotifier.java:110", "to": "opsgenie", "what": "POST create/close alert to OpsGenie API"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MattermostNotifier.java:74", "to": "mattermost", "what": "POST status alert to Mattermost webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/RocketChatNotifier.java:78", "to": "rocket-chat", "what": "POST chat message to Rocket.Chat REST API"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/WebexNotifier.java:100", "to": "webex", "what": "POST status alert to Cisco Webex API"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/MicrosoftTeamsNotifier.java:168", "to": "Microsoft Teams", "what": "POST status alert card to Microsoft Teams webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/DingTalkNotifier.java:71", "to": "Additional Chat Webhook Providers", "what": "POST status alert to DingTalk webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/FeiShuNotifier.java:97", "to": "Additional Chat Webhook Providers", "what": "POST status alert to FeiShu webhook"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HipchatNotifier.java:76", "to": "Additional Chat Webhook Providers", "what": "POST status alert to HipChat API"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/LetsChatNotifier.java:83", "to": "Additional Chat Webhook Providers", "what": "POST status alert to Let's Chat API"},
+    {"caller": "spring-boot-admin-server-cloud/src/main/java/de/codecentric/boot/admin/server/cloud/discovery/InstanceDiscoveryListener.java:132", "to": "netflix-eureka", "what": "Poll DiscoveryClient services and instances (Eureka, Consul, ZooKeeper, Kubernetes)"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/StatusUpdater.java:94", "to": "Monitored Spring Boot Application", "what": "GET instance Actuator /health endpoint"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InfoUpdater.java:77", "to": "Monitored Spring Boot Application", "what": "GET instance Actuator /info endpoint"},
+    {"caller": "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstanceWebProxy.java:118", "to": "Monitored Spring Boot Application", "what": "Proxy HTTP requests to monitored instance Actuator endpoints"},
+    {"caller": "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ActuatorClient.java:113", "to": "Monitored Spring Boot Application", "what": "Execute MCP tool GET/POST requests against monitored instance Actuator endpoints"}
+  ],
+  "stores": {
+    "event_store/spring-boot-admin-event-store": {
+      "node_type": "entità",
+      "kind": "ConcurrentMap / Hazelcast IMap",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/eventstore/ConcurrentMapEventStore.java:88",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:54"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/EventsourcingInstanceRepository.java::EventsourcingInstanceRepository.save"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/EventsourcingInstanceRepository.java::EventsourcingInstanceRepository.findAll",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.events",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.eventStream",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java::SnapshottingInstanceRepository.start"
+      ]
+    },
+    "memory/instance_snapshots": {
+      "node_type": "entità",
+      "kind": "ConcurrentHashMap",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java:48"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java::SnapshottingInstanceRepository.updateSnapshot"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java::SnapshottingInstanceRepository.findAll",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/domain/entities/SnapshottingInstanceRepository.java::SnapshottingInstanceRepository.find",
+        "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ApplicationTools.java::ApplicationTools.listApplications",
+        "spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/tools/ActuatorClient.java::ActuatorClient.withInstance"
+      ]
+    },
+    "notification_filters/spring-boot-admin-notification-filters": {
+      "node_type": "entità",
+      "kind": "ConcurrentMap / Hazelcast IMap",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java:49",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:58"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java::FilteringNotifier.addFilter",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java::FilteringNotifier.removeFilter"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/FilteringNotifier.java::FilteringNotifier.getNotificationFilters",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/filter/web/NotificationFilterController.java::NotificationFilterController.getFilters"
+      ]
+    },
+    "sent_notifications/spring-boot-admin-sent-notifications": {
+      "node_type": "entità",
+      "kind": "Hazelcast IMap",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java:33",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerHazelcastAutoConfiguration.java:56"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java::HazelcastNotificationTrigger.sendNotifications"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/notify/HazelcastNotificationTrigger.java::HazelcastNotificationTrigger.sendNotifications"
+      ]
+    },
+    "memory/health_groups_cache": {
+      "node_type": "entità",
+      "kind": "ConcurrentHashMap",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java:29"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java::InMemoryHealthGroupsCache.updateGroups",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java::InMemoryHealthGroupsCache.remove"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/services/InMemoryHealthGroupsCache.java::InMemoryHealthGroupsCache.getGroups",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/InstancesController.java::InstancesController.healthGroups"
+      ]
+    },
+    "memory/per_instance_cookies": {
+      "node_type": "entità",
+      "kind": "ConcurrentHashMap of CookieManager",
+      "declared_in": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java:49"
+      ],
+      "writes": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java::JdkPerInstanceCookieStore.put",
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java::JdkPerInstanceCookieStore.cleanupInstance"
+      ],
+      "reads": [
+        "spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/web/client/cookies/JdkPerInstanceCookieStore.java::JdkPerInstanceCookieStore.get"
+      ]
+    },
+    "browser/application_store": {
+      "node_type": "funzionalità",
+      "kind": "In-browser RxJS Map store",
+      "declared_in": [
+        "spring-boot-admin-server-ui/src/main/frontend/store.ts:59"
+      ],
+      "writes": [
+        "spring-boot-admin-server-ui/src/main/frontend/store.ts::ApplicationStore.updateApplications"
+      ],
+      "reads": [
+        "spring-boot-admin-server-ui/src/main/frontend/composables/useApplicationStore.ts::useApplicationStore"
+      ]
+    },
+    "hsqldb/spring_session": {
+      "node_type": "database",
+      "kind": "Embedded HSQLDB JDBC session table (sample)",
+      "declared_in": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:69",
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet/pom.xml:77"
+      ],
+      "writes": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain"
+      ],
+      "reads": [
+        "spring-boot-admin-samples/spring-boot-admin-sample-servlet/src/main/java/de/codecentric/boot/admin/sample/SecuritySecureConfig.java::SecuritySecureConfig.filterChain"
+      ]
+    }
+  },
+  "config": [
+    {"key": "PROJECT_VERSION", "declared_in": ["spring-boot-admin-server-ui/pom.xml:253", "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/pom.xml:70"], "reads": ["spring-boot-admin-server-ui/vite.config.mts:24"]},
+    {"key": "NODE_ENV", "declared_in": ["spring-boot-admin-docs/pom.xml:44", "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/package.json:8"], "reads": ["spring-boot-admin-server-ui/vite.config.mts:16", "spring-boot-admin-samples/spring-boot-admin-sample-custom-ui/vite.config.js:30"]},
+    {"key": "TEST", "declared_in": ["spring-boot-admin-server-ui/vite.config.mts:17"], "reads": ["spring-boot-admin-server-ui/vite.config.mts:17"]},
+    {"key": "VERSION", "declared_in": ["spring-boot-admin-docs/pom.xml:45", ".github/workflows/deploy-documentation.yml:17", ".github/workflows/release-to-maven-central.yml:16"], "reads": ["spring-boot-admin-docs/src/site/docusaurus.config.ts:8", "spring-boot-admin-docs/src/site/package.json:9"]},
+    {"key": "SBA_SAMPLE_JAR", "declared_in": ["spring-boot-admin-e2e/playwright.config.ts:10", "spring-boot-admin-e2e/README.md:65"], "reads": ["spring-boot-admin-e2e/playwright.config.ts:10"]},
+    {"key": "EUREKA_SERVICE_URL", "declared_in": ["spring-boot-admin-samples/spring-boot-admin-sample-eureka/docker-compose.yml:27", "spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/resources/application.yml:19"], "reads": ["spring-boot-admin-samples/spring-boot-admin-sample-eureka/src/main/resources/application.yml:19"]},
+    {"key": "VCAP_APPLICATION", "declared_in": ["spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26"], "reads": ["spring-boot-admin-client/src/main/java/de/codecentric/boot/admin/client/config/CloudFoundryApplicationProperties.java:26"]},
+    {"key": "MAVEN_USERNAME", "declared_in": [".settings.xml:8", ".github/workflows/release-to-maven-central.yml:75"], "reads": [".settings.xml:8"]},
+    {"key": "MAVEN_PASSWORD", "declared_in": [".settings.xml:9", ".github/workflows/release-to-maven-central.yml:76"], "reads": [".settings.xml:9"]},
+    {"key": "MAVEN_GPG_PASSPHRASE", "declared_in": [".settings.xml:16", ".github/workflows/release-to-maven-central.yml:55"], "reads": [".settings.xml:16"]},
+    {"key": "spring.boot.admin.mcp.enabled", "declared_in": ["spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:50", "spring-boot-admin-samples/spring-boot-admin-sample-mcp/src/main/resources/application.yml:11"], "reads": ["spring-boot-admin-server-mcp/src/main/java/de/codecentric/boot/admin/server/mcp/config/McpAutoConfiguration.java:50"]},
+    {"key": "spring.boot.admin.ssrf-protection.enabled", "declared_in": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java:95"], "reads": ["spring-boot-admin-server/src/main/java/de/codecentric/boot/admin/server/config/AdminServerAutoConfiguration.java:95"]}
+  ],
+  "gaps": [
+    {"what": "255 JUnit 5 and Vitest test files (97 in spring-boot-admin-server, 118 in spring-boot-admin-server-ui [15 JUnit 5 and 103 Vitest], 20 in spring-boot-admin-client, 14 in spring-boot-admin-server-mcp, and 6 in spring-boot-admin-server-cloud) were not individually enumerated under entry_points.test (the 4 Playwright E2E specs and 6 sample JUnit 5 tests are enumerated)", "class": "large_surface_not_enumerated"},
+    {"what": "Proxy routes /instances/{instanceId}/actuator/** and /applications/{applicationName}/actuator/** forward dynamically to 25+ Spring Boot Actuator sub-endpoints; representative UI callers in services/instance.ts and services/application.ts are joined to the servlet proxy handler (the reactive proxy handler mirrors the exact same paths when running on WebFlux)", "class": "dynamic_proxy_routing"},
+    {"what": "Spring Boot Admin server exposes routes under an optional configurable spring.boot.admin.context-path prefix (via AdminControllerHandlerMapping); routes are listed without a context-path prefix", "class": "framework_routing"},
+    {"what": "Vue UI views under spring-boot-admin-server-ui/src/main/frontend/views/ are discovered dynamically at build time via Vite import.meta.glob (views/index.ts:23) and registered at runtime into ViewRegistry alongside classpath custom UI extensions", "class": "dynamic_view_registration"}
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "koa",
+  "modules": [
+    {
+      "name": "koa",
+      "root": ".",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "tool": "npm",
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=18",
+          "declared_in": "package.json:69"
+        }
+      ],
+      "technologies": [
+        "Node.js",
+        "Koa",
+        "koa-compose",
+        "gen-esm-wrapper",
+        "node:test",
+        "c8"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/node.js.yml:1"
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "registry": "codecov",
+      "declared_in": ".github/workflows/node.js.yml:41"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "koa",
+        "symbol": "lib/application.js",
+        "at": "package.json:5",
+        "what": "CommonJS application export."
+      },
+      {
+        "module": "koa",
+        "at": "package.json:25",
+        "what": "Build produces the ESM wrapper named by package.json exports."
+      }
+    ],
+    "runtime API": [
+      {
+        "module": "koa",
+        "symbol": "lib/application.js::listen",
+        "at": "lib/application.js:134"
+      },
+      {
+        "module": "koa",
+        "symbol": "lib/application.js::callback",
+        "at": "lib/application.js:188"
+      }
+    ],
+    "test": [
+      {
+        "module": "koa",
+        "at": "tests/unit/application/context.test.js",
+        "what": "Node test-runner fixture."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/node.js.yml:41",
+      "to": "Codecov",
+      "kind": "CI action",
+      "what": "Uploads coverage from the CI test leg."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "package.json:25",
+      "what": "Generates the ESM bridge."
+    },
+    {
+      "at": "package.json:26",
+      "what": "npm prepare runs the build."
+    },
+    {
+      "at": ".github/workflows/node.js.yml:18",
+      "what": "Tests a 22.x, 24.x and 26.x Node matrix."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No fixed framework routes.",
+      "why": "Consumers choose middleware and routing at runtime."
+    }
+  ]
+}

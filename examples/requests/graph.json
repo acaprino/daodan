@@ -1,0 +1,103 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "requests",
+  "modules": [
+    {
+      "name": "requests",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "setuptools",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "pyproject.toml:17"
+        }
+      ],
+      "technologies": [
+        "Python",
+        "setuptools",
+        "urllib3",
+        "pytest"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "urllib3 transport",
+      "type": "servizio o API",
+      "declared_in": "pyproject.toml:21"
+    },
+    {
+      "name": "Caller-selected HTTP server",
+      "type": "servizio o API",
+      "declared_in": "docs/user/quickstart.rst:66"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/run-tests.yml:39",
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::get",
+        "at": "src/requests/api.py:74"
+      },
+      {
+        "module": "requests",
+        "symbol": "src/requests/api.py::request",
+        "at": "src/requests/api.py:24"
+      }
+    ],
+    "test": [
+      {
+        "module": "requests",
+        "symbol": "tests/test_adapters.py::test_request_url_handles_leading_path_separators",
+        "at": "tests/test_adapters.py:4"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "src/requests/adapters.py:634",
+      "at": "src/requests/adapters.py:696",
+      "to": "urllib3 transport",
+      "kind": "Python library call",
+      "what": "Dispatches the prepared request through urllib3."
+    },
+    {
+      "caller": "src/requests/adapters.py:696",
+      "at": "src/requests/adapters.py:696",
+      "to": "Caller-selected HTTP server",
+      "kind": "HTTP client",
+      "what": "Sends an outbound request to the URL provided by the caller."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "pyproject.toml:3",
+      "what": "Setuptools PEP 517 build backend."
+    },
+    {
+      "at": "pyproject.toml:111",
+      "what": "Pytest options and test discovery."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative ordinary HTTP GET",
+      "why": "Requests also supports other methods and session options. The library does not own the server to which the caller sends requests."
+    }
+  ]
+}

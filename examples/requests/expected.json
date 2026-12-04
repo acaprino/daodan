@@ -1,0 +1,236 @@
+{
+  "languages": [
+    {
+      "path": "src/requests/api.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/requests/sessions.py",
+      "language": "Python"
+    },
+    {
+      "path": "tests/test_adapters.py",
+      "language": "Python"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/run-tests.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "requests",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "src/requests",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.10",
+      "declared_in": "pyproject.toml#project.requires-python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "requests",
+      "name": "charset_normalizer",
+      "declared": ">=2,<4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "idna",
+      "declared": ">=2.5,<4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "urllib3",
+      "declared": ">=1.26,<3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "certifi",
+      "declared": ">=2023.5.7",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "setuptools",
+      "declared": ">=61.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pytest-httpbin",
+      "declared": "==2.1.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "httpbin",
+      "declared": "~=0.10.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pytest-cov",
+      "declared": "*",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pytest-mock",
+      "declared": "*",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pytest-xdist",
+      "declared": "*",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pytest",
+      "declared": ">=3",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "trustme",
+      "declared": "*",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "pyright",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "typing_extensions",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "chardet",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "cryptography",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "PyOpenSSL",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "PySocks",
+      "declared": ">=1.5.6, !=1.5.7",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "requests",
+      "name": "chardet",
+      "declared": ">=3.0.2,<8",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "urllib3",
+      "unit": "requests",
+      "evidence": "pyproject.toml#L21"
+    },
+    {
+      "name": "pytest",
+      "unit": "requests",
+      "evidence": "pyproject.toml#L111"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "Applications import the Python package and choose their own HTTP endpoints. The integration suite provisions local fixtures."
+  },
+  "traps": [
+    "The library has no standalone server or CLI start.",
+    "CI uses requirements-dev.txt through Make, while pyproject.toml separately declares dependency groups.",
+    "The checkout has no dependency lockfile."
+  ]
+}

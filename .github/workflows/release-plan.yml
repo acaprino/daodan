@@ -1,0 +1,122 @@
+name: Release plan
+
+# The first job of release.yml: what this run is, and what it will publish.
+# The run is one of three, read from the event and the branch:
+#   develop       started by hand on develop: the pre-release dev-<commit>, with the version the files hold. A push to
+#                 develop builds nothing.
+#   pull-request  the pull request into main: it comes from develop, has a body, its version is above the latest
+#                 release and has no tag yet, and CHANGELOG.md has a section for it. The job is then the required check
+#                 "version and changelog", and nothing is built.
+#   main          the merge into main: the release <tagPrefix><version>, with the CHANGELOG.md section as its notes.
+# Outputs: mode, for the app's build jobs (they are skipped on a pull request); runner, the runner of release.json
+# for the builds; and release, the tag, title, notes and kind of the release as one JSON text, which release.yml hands
+# to release-publish.yml as it is.
+# What is this app's own is in .github/release.json, read by .github/scripts/release.mjs. This file is the same in
+# every app of the suite.
+
+on:
+  workflow_call:
+    outputs:
+      mode:
+        description: develop, pull-request or main
+        value: ${{ jobs.plan.outputs.mode }}
+      runner:
+        description: The GitHub runner of the app's builds (release.json runner, default windows-latest)
+        value: ${{ jobs.plan.outputs.runner }}
+      release:
+        description: 'The release to publish, as JSON: tag, title, notes, prerelease. Empty on a pull request.'
+        value: ${{ jobs.plan.outputs.release }}
+
+jobs:
+  plan:
+    name: ${{ github.event_name == 'pull_request' && 'version and changelog' || 'plan' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      runner: ${{ steps.plan.outputs.runner }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      # The pull request is checked on its own last commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # release.mjs needs no particular Node: the image's own is used, with no setup step.
+      - id: plan
+        shell: pwsh
+        env:
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          function Fail([string] $message) { Write-Host "::error::$message"; exit 1 }
+          function Release { $value = node .github/scripts/release.mjs @args; if ($LASTEXITCODE) { exit 1 }; $value }
+          # The text under "## <version>" (or "## [<version>]") of CHANGELOG.md, up to the next "## " heading. A
+          # handful of lines on a fixed heading: an action from the Marketplace for it would get this job's token.
+          function Notes([string] $version) {
+            if (-not (Test-Path CHANGELOG.md)) { return '' }
+            $section = @(); $inside = $false
+            foreach ($line in Get-Content CHANGELOG.md) {
+              if ($line -match '^## ') {
+                if ($inside) { break }
+                $inside = $line -match ('^## \[?' + [regex]::Escape($version) + '\]?(\s|$)')
+              } elseif ($inside) { $section += $line }
+            }
+            ($section -join "`n").Trim()
+          }
+          # The version of the latest release (pre-releases are never the latest), or nothing before the first one.
+          function Latest([string] $prefix) {
+            $tag = gh api "repos/$repo/releases/latest" --jq .tag_name 2>&1
+            if ($LASTEXITCODE) { if ("$tag" -match 'Not Found') { return $null }; Fail "the latest release could not be read: $tag" }
+            if ($tag.StartsWith($prefix)) { $tag.Substring($prefix.Length) } else { $tag }
+          }
+
+          $mode = if ($env:EVENT -eq 'pull_request') { 'pull-request' } elseif ($env:BRANCH -in 'develop', 'main') { $env:BRANCH }
+          if (-not $mode) { Fail "a release is built from develop or from main, not from $($env:BRANCH)" }
+          $app = Release config app
+          $prefix = Release config tagPrefix
+          $version = Release current
+          "mode=$mode" >> $env:GITHUB_OUTPUT
+          "runner=$(Release config runner)" >> $env:GITHUB_OUTPUT
+          # A tag that exists is a version published before, even a withdrawn one: it is never published again.
+          function Published([string] $tag) { gh api "repos/$repo/git/ref/tags/$tag" *> $null; $LASTEXITCODE -eq 0 }
+
+          if ($mode -eq 'pull-request') {
+            $problems = @()
+            if ($env:HEAD_REF -ne 'develop') { $problems += "the pull request comes from $($env:HEAD_REF): only develop is merged into main" }
+            $body = "$env:BODY" -replace '(?s)<!--.*?-->', ''
+            if (-not ($body -split "`n" | Where-Object { $_.Trim() -and $_ -notmatch '^\s*#' })) {
+              $problems += 'the pull request has no body: say what it changes and how it was verified'
+            }
+            $latest = Latest $prefix
+            try { $raised = (-not $latest) -or ([version]$version -gt [version]$latest) } catch { $raised = $false }
+            if (-not $raised) { $problems += "the version is $version and the latest release is $($latest): raise it on develop with node .github/scripts/release.mjs bump <patch|minor|major>" }
+            if (Published "$prefix$version") { $problems += "$prefix$version is already a tag: raise the version on develop" }
+            if (-not (Notes $version)) { $problems += "CHANGELOG.md has no section ## $version, or it is empty" }
+            if ($problems) { $problems | ForEach-Object { Write-Host "::error::$_" }; exit 1 }
+            Write-Host "$app $version (latest release: $($latest ?? 'none')), with its section in CHANGELOG.md"
+            exit 0
+          }
+
+          if ($mode -eq 'develop') {
+            $short = $env:GITHUB_SHA.Substring(0, 7)
+            $release = @{
+              tag = "dev-$short"; title = "$app $version (develop $short)"; prerelease = $true
+              notes = "Built on develop from $env:GITHUB_SERVER_URL/$repo/commit/$($env:GITHUB_SHA): $(git log -1 --format=%s)"
+            }
+          } else {
+            $tag = "$prefix$version"
+            if (Published $tag) { Fail "$tag is already published: a version is published once, raise it on develop" }
+            $notes = Notes $version
+            if (-not $notes) { Fail "CHANGELOG.md has no section ## $version" }
+            $release = @{ tag = $tag; title = "$app $version"; prerelease = $false; notes = $notes }
+          }
+          "release=$($release | ConvertTo-Json -Compress)" >> $env:GITHUB_OUTPUT
+          Write-Host "$($release.title), $($release.tag)"
+          # The step ends with the exit code of the last command: gh's 404 means a free tag, not a failure.
+          exit 0

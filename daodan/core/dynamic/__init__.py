@@ -35,8 +35,9 @@ source: a sampling profiler's stacks name no call site (each observer says why i
 and `code_graph.write_observed` saves the rows. An observed end holds for the run that produced it: it proves that
 a call can arrive there, not that it arrives only there, and a call no test executed stays as the static steps
 left it. A language with no observer, a project with no declared test command, a run
-with no container engine are gaps, never silence; so are a result that breaks this contract (`observer-malformed`,
-`failed`), a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
+with no container engine are gaps, never silence; so are an observer that raised (`observer-failed`,
+`failed`: the other observers run all the same), a result that breaks this contract (`observer-malformed`, `failed`),
+a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
 analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
 the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
@@ -132,6 +133,51 @@ def malformed(result) -> str | None:
             return f"an entry of its {key} has no {', '.join(short)}"
     states = sorted({str(test["state"]) for test in result["runs"]} - set(TESTS))
     return f"a run's state is {', '.join(states)}, none of {', '.join(TESTS)}" if states else None
+
+
+RECORD_BYTES = 256 * 2**20  # the most a recorder's file is read at: the project's processes write there too
+
+
+def recorded(path: Path, errors: str = "strict") -> str:
+    """The text of a file a recorder left in a run's output folder. The analysed project's own processes write
+    in that folder, so the file is untrusted: one above `RECORD_BYTES` is a ValueError, as one that does not
+    decode is, and a reader refuses both the same way."""
+    with open(path, "rb") as file:
+        data = file.read(RECORD_BYTES + 1)
+    if len(data) > RECORD_BYTES:
+        raise ValueError(f"{path} is larger than {RECORD_BYTES} bytes")
+    return data.decode("utf-8", errors)
+
+
+def decoded(text: str):
+    """The JSON value of a recorder's text, a ValueError where it is none: one nested past what the parser
+    descends is no recorder's either."""
+    try:
+        return json.loads(text)
+    except RecursionError as error:
+        raise ValueError("JSON nested too deep") from error
+
+
+def _callee_formed(callee) -> bool:
+    while True:
+        if not (isinstance(callee, dict) and isinstance(callee.get("kind"), str) and isinstance(callee.get("name"), str)
+                and all(isinstance(callee.get(key), (str, type(None))) for key in ("module", "package", "version"))):
+            return False
+        if callee["kind"] == "project" and not (
+                isinstance(callee.get("file"), str) and type(callee.get("line")) is int
+                and isinstance(callee.get("type"), str) and type(callee.get("column")) in (int, type(None))):
+            return False
+        if not callee.get("wraps"):
+            return True
+        callee = callee["wraps"]
+
+
+def well_formed(site) -> bool:
+    """Whether a site read from a recorder's file has the contract's shape (the module's docstring), with the
+    types `join` relies on: one that has not is no observation, whoever wrote it."""
+    return (isinstance(site, dict) and all(isinstance(site.get(key), str) for key in ("file", "name", "role"))
+            and all(type(site.get(key)) is int for key in ("line", "column"))
+            and isinstance(site.get("callees"), list) and all(_callee_formed(callee) for callee in site["callees"]))
 
 
 PRECEDENCE = ("user", "assistant", "ci")  # who states a command (its `by`, else its `source`), the first wins
@@ -1173,6 +1219,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                         # Preserve the first attempt's raw per-process files and logs for audit.
                         output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                         result = module.observe(snapshot.root, planned, output, engine_for_run)
+                except Exception as error:  # noqa: BLE001 - one observer is one part of the step: the others stay
+                    cause = f"{type(error).__name__}: {error}"
+                    result = {"state": "failed", "cause": cause, "remedy": "analyze again",
+                              "gaps": [{"kind": "observer-failed", "detail": f"{entry} could not observe: {cause}"}]}
                 finally:
                     if engine_for_run is not None:
                         engine_for_run.stop()

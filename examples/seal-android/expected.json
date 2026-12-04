@@ -1,0 +1,887 @@
+{
+  "languages": [
+    {
+      "path": "app/src/main/java/com/junkfood/seal/MainActivity.kt",
+      "language": "Kotlin"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "language": "Kotlin"
+    },
+    {
+      "path": "buildSrc/src/main/kotlin/Version.kt",
+      "language": "Kotlin"
+    },
+    {
+      "path": "color/src/main/java/com/kyant/monet/Monet.kt",
+      "language": "Kotlin"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "language": "XML"
+    },
+    {
+      "path": "app/schemas/com.junkfood.seal.database.AppDatabase/5.json",
+      "language": "JSON"
+    },
+    {
+      "path": "gradle/libs.versions.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/android_ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "gradlew",
+      "language": "Shell"
+    },
+    {
+      "path": "gradlew.bat",
+      "language": "Batchfile"
+    },
+    {
+      "path": "gradle.properties",
+      "language": "Java Properties"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "translations/",
+      "why": "documentation"
+    },
+    {
+      "path": "fastlane/",
+      "why": "documentation"
+    },
+    {
+      "path": "app/schemas/",
+      "why": "generated"
+    },
+    {
+      "path": "color/src/main/java/io/material/",
+      "why": "vendored"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "why": "binary"
+    },
+    {
+      "path": ".idea/icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable/sample.webp",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable/sample1.webp",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable/sample2.webp",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable/sample3.webp",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable-hdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable-mdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable-xhdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/drawable-xxhdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/",
+      "why": "binary"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": ".",
+      "manifest": "build.gradle.kts",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":app",
+      "kind": "gradle-project",
+      "root": "app",
+      "manifest": "app/build.gradle.kts",
+      "source_roots": [
+        "app/src/main/java",
+        "app/src/test/java",
+        "app/src/androidTest/java"
+      ],
+      "depends_on": [
+        ":color",
+        ":buildSrc"
+      ],
+      "config": {
+        "entry_files": [
+          "app/src/main/AndroidManifest.xml",
+          "app/src/main/java/com/junkfood/seal/App.kt",
+          "app/src/main/java/com/junkfood/seal/MainActivity.kt",
+          "app/src/main/java/com/junkfood/seal/QuickDownloadActivity.kt",
+          "app/src/main/java/com/junkfood/seal/CrashReportActivity.kt",
+          "app/src/main/java/com/junkfood/seal/DownloadService.kt",
+          "app/src/main/java/com/junkfood/seal/NotificationActionReceiver.kt"
+        ],
+        "source_sets": {
+          "main": [
+            "app/src/main/java"
+          ],
+          "test": [
+            "app/src/test/java"
+          ],
+          "androidTest": [
+            "app/src/androidTest/java"
+          ]
+        },
+        "build_tags": [
+          "generic",
+          "githubPreview",
+          "fdroid",
+          "debug",
+          "release"
+        ]
+      }
+    },
+    {
+      "name": ":color",
+      "kind": "gradle-project",
+      "root": "color",
+      "manifest": "color/build.gradle.kts",
+      "source_roots": [
+        "color/src/main/java"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":buildSrc",
+      "kind": "gradle-project",
+      "root": "buildSrc",
+      "manifest": "buildSrc/build.gradle.kts",
+      "source_roots": [
+        "buildSrc/src/main/kotlin"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "gradle",
+    "root": ".",
+    "members": [
+      "app",
+      "color",
+      "buildSrc"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "gradle",
+      "version": "8.10.2",
+      "declared_in": "gradle/wrapper/gradle-wrapper.properties"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": "app/build.gradle.kts#kotlin.jvmToolchain"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": "color/build.gradle.kts#kotlin.jvmToolchain"
+    },
+    {
+      "tool": "java",
+      "version": "1.8",
+      "declared_in": "color/build.gradle.kts#java.sourceCompatibility"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": "buildSrc/build.gradle.kts#kotlin.jvmToolchain"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/android_ci.yml#setup-java"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/android.yml#setup-java"
+    },
+    {
+      "tool": "kotlin",
+      "version": "2.0.20",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "tool": "android-sdk",
+      "version": "35",
+      "declared_in": "app/build.gradle.kts#android.compileSdk"
+    },
+    {
+      "tool": "android-sdk",
+      "version": "34",
+      "declared_in": "color/build.gradle.kts#android.compileSdk"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ":",
+      "name": "org.gradle.toolchains.foojay-resolver-convention",
+      "declared": "0.4.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "settings.gradle.kts"
+    },
+    {
+      "unit": ":",
+      "name": "com.android.application",
+      "declared": "8.7.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"
+    },
+    {
+      "unit": ":",
+      "name": "com.android.library",
+      "declared": "8.7.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"
+    },
+    {
+      "unit": ":",
+      "name": "org.jetbrains.kotlin.android",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":",
+      "name": "org.jetbrains.kotlin.plugin.serialization",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":",
+      "name": "com.google.devtools.ksp",
+      "declared": "2.0.20-1.0.25",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.ksp"
+    },
+    {
+      "unit": ":",
+      "name": "org.jetbrains.kotlin.plugin.compose",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":",
+      "name": "androidx.room",
+      "declared": "2.6.1",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.room"
+    },
+    {
+      "unit": ":app",
+      "name": "com.android.application",
+      "declared": "8.7.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"
+    },
+    {
+      "unit": ":app",
+      "name": "org.jetbrains.kotlin.android",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":app",
+      "name": "org.jetbrains.kotlin.plugin.serialization",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":app",
+      "name": "com.google.devtools.ksp",
+      "declared": "2.0.20-1.0.25",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.ksp"
+    },
+    {
+      "unit": ":app",
+      "name": "org.jetbrains.kotlin.plugin.compose",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.room",
+      "declared": "2.6.1",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.room"
+    },
+    {
+      "unit": ":app",
+      "name": "com.ncorti.ktfmt.gradle",
+      "declared": "0.20.1",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.ktfmt"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose:compose-bom-alpha",
+      "declared": "2025.03.01",
+      "resolved": null,
+      "scope": "bom",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxComposeBom"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.activity:activity-compose",
+      "declared": "1.10.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxActivity"
+    },
+    {
+      "unit": ":app",
+      "name": "com.google.android.material:material",
+      "declared": "1.12.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidMaterial"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.appcompat:appcompat",
+      "declared": "1.7.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxAppCompat"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.core:core-ktx",
+      "declared": "1.15.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxCore"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.lifecycle:lifecycle-runtime-compose",
+      "declared": "2.8.7",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxLifecycle"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.ui:ui",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.ui:ui-tooling-preview",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.material:material-icons-extended",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.material3:material3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.material3:material3-window-size-class",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.foundation:foundation",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.navigation:navigation-compose",
+      "declared": "2.8.9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxNavigation"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.animation:animation",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.constraintlayout:constraintlayout-compose",
+      "declared": "1.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.constraintLayout"
+    },
+    {
+      "unit": ":app",
+      "name": "com.google.accompanist:accompanist-permissions",
+      "declared": "0.34.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.accompanist"
+    },
+    {
+      "unit": ":app",
+      "name": "com.google.accompanist:accompanist-webview",
+      "declared": "0.34.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.accompanist"
+    },
+    {
+      "unit": ":app",
+      "name": "com.google.accompanist:accompanist-pager-indicators",
+      "declared": "0.34.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.accompanist"
+    },
+    {
+      "unit": ":app",
+      "name": "io.coil-kt:coil-compose",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.coil"
+    },
+    {
+      "unit": ":app",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+      "declared": "1.7.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.serialization"
+    },
+    {
+      "unit": ":app",
+      "name": "io.insert-koin:koin-android",
+      "declared": "4.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.koin"
+    },
+    {
+      "unit": ":app",
+      "name": "io.insert-koin:koin-androidx-compose",
+      "declared": "4.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.koin"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.room:room-runtime",
+      "declared": "2.6.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.room"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.room:room-ktx",
+      "declared": "2.6.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.room"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.room:room-compiler",
+      "declared": "2.6.1",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.room"
+    },
+    {
+      "unit": ":app",
+      "name": "com.squareup.okhttp3:okhttp",
+      "declared": "5.0.0-alpha.10",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.okhttp"
+    },
+    {
+      "unit": ":app",
+      "name": "io.github.junkfood02.youtubedl-android:library",
+      "declared": "0.17.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.youtubedlAndroid"
+    },
+    {
+      "unit": ":app",
+      "name": "io.github.junkfood02.youtubedl-android:ffmpeg",
+      "declared": "0.17.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.youtubedlAndroid"
+    },
+    {
+      "unit": ":app",
+      "name": "io.github.junkfood02.youtubedl-android:aria2c",
+      "declared": "0.17.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.youtubedlAndroid"
+    },
+    {
+      "unit": ":app",
+      "name": "com.tencent:mmkv",
+      "declared": "1.3.12",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.mmkv"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.compose.ui:ui-tooling",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "app/build.gradle.kts"
+    },
+    {
+      "unit": ":app",
+      "name": "junit:junit",
+      "declared": "4.13.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "gradle/libs.versions.toml#versions.junit4"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.test.ext:junit-ktx",
+      "declared": "1.1.4",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxTestExt"
+    },
+    {
+      "unit": ":app",
+      "name": "androidx.test.espresso:espresso-core",
+      "declared": "3.5.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"
+    },
+    {
+      "unit": ":color",
+      "name": "com.android.library",
+      "declared": "8.7.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"
+    },
+    {
+      "unit": ":color",
+      "name": "org.jetbrains.kotlin.android",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":color",
+      "name": "org.jetbrains.kotlin.plugin.compose",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "gradle/libs.versions.toml#versions.kotlin"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.compose:compose-bom-alpha",
+      "declared": "2025.03.01",
+      "resolved": null,
+      "scope": "bom",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxComposeBom"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.compose.ui:ui",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "color/build.gradle.kts"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.compose.runtime:runtime",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "color/build.gradle.kts"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.core:core-ktx",
+      "declared": "1.15.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "gradle/libs.versions.toml#versions.androidxCore"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.compose.foundation:foundation",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "color/build.gradle.kts"
+    },
+    {
+      "unit": ":color",
+      "name": "androidx.compose.material3:material3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "color/build.gradle.kts"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Android",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L8"
+    },
+    {
+      "name": "Jetpack Compose",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L12"
+    },
+    {
+      "name": "Material 3",
+      "unit": ":app",
+      "evidence": "gradle/libs.versions.toml#L66"
+    },
+    {
+      "name": "Room",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L13"
+    },
+    {
+      "name": "Koin",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L176"
+    },
+    {
+      "name": "OkHttp",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L183"
+    },
+    {
+      "name": "Coil",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L172"
+    },
+    {
+      "name": "Accompanist",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L170"
+    },
+    {
+      "name": "MMKV",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L187"
+    },
+    {
+      "name": "youtubedl-android",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L185"
+    },
+    {
+      "name": "JUnit",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L189"
+    },
+    {
+      "name": "Espresso",
+      "unit": ":app",
+      "evidence": "app/build.gradle.kts#L191"
+    },
+    {
+      "name": "Android",
+      "unit": ":color",
+      "evidence": "color/build.gradle.kts#L2"
+    },
+    {
+      "name": "Jetpack Compose",
+      "unit": ":color",
+      "evidence": "color/build.gradle.kts#L4"
+    },
+    {
+      "name": "Material 3",
+      "unit": ":color",
+      "evidence": "color/build.gradle.kts#L39"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "app/src/main/java/com/junkfood/seal/database/AppDatabase.kt#L11"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt#L49"
+    },
+    {
+      "name": "SponsorBlock",
+      "kind": "api",
+      "evidence": "app/src/main/java/com/junkfood/seal/util/DownloadUtil.kt#L752"
+    },
+    {
+      "name": "GitHub Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/android_ci.yml#L1"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Full Gradle model resolution, KSP Room DAO generation, Compose BOM version resolution, and Android SDK 34/35 compilation require running Gradle with Android SDK in a container."
+  },
+  "traps": [
+    "Multi-module Gradle build combines included projects (:app, :color) with Gradle's implicit :buildSrc kotlin-dsl module (buildSrc/src/main/kotlin/Version.kt computes versionCode and versionName validated by check(versionCode == currentVersionCode) in app/build.gradle.kts:51).",
+    "Most dependency coordinates and versions are declared indirectly via gradle/libs.versions.toml catalog aliases and bundles (libs.bundles.core, libs.bundles.androidxCompose, libs.bundles.accompanist, libs.bundles.youtubedlAndroid), and Compose artifacts take their versions from platform(libs.androidx.compose.bom) (compose-bom-alpha 2025.03.01) with no gradle.lockfile.",
+    "color/src/main/java/io/material/ contains vendored Apache-2.0 Google Material Color Utilities sources alongside com.kyant.monet in the GPL-3.0-only repository.",
+    "Toolchain versions disagree across modules: :app sets compileSdk = 35 while :color sets compileSdk = 34; :color declares both jvmToolchain(21) and JavaVersion.VERSION_1_8 sourceCompatibility/targetCompatibility.",
+    "app/build.gradle.kts defines three publishChannel product flavors (generic default, githubPreview, fdroid), two buildTypes (debug, release), and dynamic per-ABI APK splits toggled by -PnoSplits and gradle.properties ABI_FILTERS.",
+    "app/schemas/com.junkfood.seal.database.AppDatabase/{1..5}.json are Room KSP-generated schema exports committed for AutoMigration verification, not hand-written source files.",
+    "app/build.gradle.kts:192 declares androidx.compose.ui:ui-tooling with implementation (runtime scope) rather than debugImplementation.",
+    "gradle/libs.versions.toml defines unused library/plugin entries (androidx-graphics-shapes, androidx-compose-material, androidx-compose-ui-test, kotlinx-coroutines-android, kotlinx-datetime, android-test) that neither :app nor :color references in build.gradle.kts."
+  ],
+  "cases": [
+    "source-sets",
+    "build-variants",
+    "version-disagree",
+    "version-in-wrapper",
+    "platform-sdk",
+    "no-lockfile",
+    "version-from-bom",
+    "version-indirect",
+    "internal-link",
+    "scope-from-groups",
+    "build-only-dependency",
+    "shebang-only",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "needs-build",
+    "build-generates-code",
+    "framework-through-plugin",
+    "framework-per-unit",
+    "test-only-framework"
+  ]
+}

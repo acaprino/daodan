@@ -161,7 +161,7 @@ class Perimeter:
 
     `walk` yields it; `covers` answers for a path found some other way, by a
     glob or by a search tool. `dot_directories`, `dependency_directories`,
-    `links` and `git_ignored` say what a walk left out, so that a run can declare it: an exclusion nobody
+    `links`, `git_ignored` and `unlisted_directories` say what a walk left out, so that a run can declare it: an exclusion nobody
     reported is how a stylesheet once went missing from every inventory.
     """
 
@@ -178,6 +178,7 @@ class Perimeter:
         self._dependency: set[Path] = set()
         self._links: set[Path] = set()
         self._ignored_seen: set[Path] = set()
+        self._unlisted: set[Path] = set()
 
     def _ask_git(self) -> tuple[frozenset[str], frozenset[str], str]:
         """
@@ -253,7 +254,8 @@ class Perimeter:
 
     def walk(self) -> Iterator[tuple[Path, list[str]]]:
         """Each directory inside the perimeter with its file names, in a stable order."""
-        for dirpath, dirnames, filenames in os.walk(self.base):
+        for dirpath, dirnames, filenames in os.walk(
+                self.base, onerror=lambda error: self._unlisted.add(Path(error.filename))):
             here = Path(dirpath)
             prefix = here.relative_to(self.base).as_posix()
             prefix = "" if prefix == "." else prefix + "/"
@@ -303,6 +305,11 @@ class Perimeter:
     def links(self) -> list[Path]:
         """The links the walk left out, as they stand in the tree, in a stable order."""
         return sorted(self._links)
+
+    @property
+    def unlisted_directories(self) -> list[Path]:
+        """The directories the walk could not list (no permission, gone meanwhile), in a stable order."""
+        return sorted(self._unlisted)
 
     @property
     def git_ignored(self) -> int:

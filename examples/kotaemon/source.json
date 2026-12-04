@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/Cinnamon/kotaemon",
+ "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+ "licence": "Apache-2.0",
+ "why": "Python uv workspace for a Gradio document-chat app, with core retrieval and model components, a ktem UI package, local SQLite, LanceDB and Chroma stores, and native Python installation plus optional Docker variants."
+}

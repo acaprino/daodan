@@ -532,6 +532,22 @@ def test_the_sites_of_every_process_are_one_observation(tmp_path):
     assert result["runs"][0]["processes"] == 3
 
 
+def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: a file there is not always the recorder's."""
+    good = site("a.js", 1, 2, "f", FIRST)
+    forged = [site("a.js", "1", 2, "f", FIRST), site(["a.js"], 1, 2, "f", FIRST), site("a.js", 1, 2, "f", "first"),
+              site("a.js", 1, 2, "f", {"kind": "package", "module": ["lodash"], "name": "head"}),
+              site("a.js", 1, 2, "f", {**FIRST, "line": None}), {"file": "a.js"}, "site", None]
+    played = Played({
+        "observed-0-7-0.json": json.dumps({"node": {"v": 24}, "unobserved": {"b.js": 1}, "sites": [good, *forged]}),
+        "observed-0-8-0.json": json.dumps([good]), "observed-0-9-0.json": json.dumps({"sites": {"a.js": good}}),
+    }, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 9\n"})
+    result = observe(tmp_path, played)
+    assert result["state"] == "ran" and result["sites"] == [{**good, "role": "call"}]
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 16)  # a file above the cap is not read
+    assert observe(tmp_path / "capped", played)["sites"] == []
+
+
 @pytest.mark.parametrize("mark, files, kind, state, said", [
     ("exit 1 4", {"tests-0.log": "sh: 1: jest: not found\n"}, "tests_not_started", "not_started", "jest: not found"),
     ("exit 1 4", {"tests-0.log": "1 failing\n", "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},

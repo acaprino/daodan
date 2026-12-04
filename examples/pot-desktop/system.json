@@ -1,0 +1,400 @@
+{
+  "case": "pot-desktop",
+  "root": "pot-desktop",
+  "scope": "sistema",
+  "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Pot desktop",
+      "type": "applicazione",
+      "what": "Hosts React windows, native integrations and the loopback API.",
+      "proof": [
+        {
+          "at": "src-tauri/src/main.rs:44",
+          "has": "fn main()"
+        }
+      ],
+      "members": [
+        "src",
+        "src-tauri/src"
+      ]
+    },
+    {
+      "name": "Translation window",
+      "type": "schermata",
+      "what": "Renders translation controls, service results and window settings.",
+      "proof": [
+        {
+          "at": "src/window/Translate/index.jsx:303",
+          "has": "translateServiceInstanceList.map("
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Translate"
+      ]
+    },
+    {
+      "name": "Screenshot overlay",
+      "type": "schermata",
+      "what": "Collects a rectangle and sends the coordinates to the Rust host.",
+      "proof": [
+        {
+          "at": "src/window/Screenshot/index.jsx:92",
+          "has": "invoke('cut_image'"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Screenshot"
+      ]
+    },
+    {
+      "name": "Native commands",
+      "type": "funzionalità",
+      "what": "Tauri command handlers for screenshot and operating system integrations.",
+      "proof": [
+        {
+          "at": "src-tauri/src/main.rs:130",
+          "has": "tauri::generate_handler!"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/cmd.rs",
+        "src-tauri/src/screenshot.rs",
+        "src-tauri/src/system_ocr.rs"
+      ]
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "what": "Starts the utility, selects content or invokes a shortcut.",
+      "proof": [
+        {
+          "at": "README_EN.md:450",
+          "has": "pnpm tauri dev"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Local integration client",
+      "type": "attore",
+      "what": "Calls the documented interface from the same machine.",
+      "proof": [
+        {
+          "at": "README_EN.md:317",
+          "has": "/selection_translate"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Local integration endpoint",
+      "type": "funzionalità",
+      "what": "Dispatches local requests to the native window functions.",
+      "proof": [
+        {
+          "at": "src-tauri/src/server.rs:17",
+          "has": "127.0.0.1:{port}"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/server.rs"
+      ]
+    },
+    {
+      "name": "Lingva translation",
+      "type": "servizio o API",
+      "what": "Optional remote translation backend selected in the UI.",
+      "proof": [
+        {
+          "at": "src/services/translate/lingva/index.jsx:6",
+          "has": "await fetch("
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "System OCR engine",
+      "type": "servizio o API",
+      "what": "Native or OS-provided OCR through platform adapters.",
+      "proof": [
+        {
+          "at": "src-tauri/src/system_ocr.rs:46",
+          "has": "RecognizeAsync"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "native OCR",
+      "mode": "platform API"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start development desktop",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Pot desktop",
+        "Local integration endpoint"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Runs the documented Tauri dev command."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local integration endpoint",
+          "what": "Starts the configurable loopback integration listener."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "Launch the native program with Vite assets",
+          "cite": "README_EN.md:450",
+          "has": "pnpm tauri dev"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Local integration endpoint",
+          "kind": "attiva",
+          "data": "Start the local HTTP server",
+          "cite": "src-tauri/src/main.rs:91",
+          "has": "start_server()"
+        }
+      ]
+    },
+    {
+      "name": "Crop a screen selection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Screenshot overlay",
+        "Native commands"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Finishes choosing the capture region."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Native commands",
+          "what": "Native handler receives crop coordinates."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Screenshot overlay",
+          "kind": "attiva",
+          "data": "Selection delivers crop dimensions",
+          "cite": "src/window/Screenshot/index.jsx:92",
+          "has": "{ left, top, width, height }"
+        },
+        {
+          "from": "Screenshot overlay",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request the Tauri crop operation",
+          "cite": "src/window/Screenshot/index.jsx:92",
+          "has": "invoke('cut_image'"
+        }
+      ]
+    },
+    {
+      "name": "Recognize text with system OCR",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Native commands",
+        "System OCR engine"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Runs the selected system recognition provider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "System OCR engine",
+          "what": "Runs the selected platform's local OCR implementation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Forward to native system OCR with a platform language tag",
+          "cite": "src/services/recognize/system/index.jsx:98",
+          "has": "invoke('system_ocr'"
+        },
+        {
+          "from": "Native commands",
+          "to": "System OCR engine",
+          "kind": "chiama",
+          "data": "On Windows, recognize the cached cropped bitmap",
+          "cite": "src-tauri/src/system_ocr.rs:46",
+          "has": "RecognizeAsync(&bitmap)"
+        }
+      ]
+    },
+    {
+      "name": "Open translation from a local integration",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Local integration client",
+        "Local integration endpoint",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Local integration client",
+          "kind": "rotta",
+          "what": "A local program requests translation of the selected text."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Opens the translation window with the selected input."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Local integration client",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Dispatch the documented local route",
+          "cite": "src-tauri/src/server.rs:40",
+          "has": "/selection_translate"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Translation window",
+          "kind": "attiva",
+          "data": "Open selection translation",
+          "cite": "src-tauri/src/server.rs:65",
+          "has": "selection_translate()"
+        }
+      ]
+    },
+    {
+      "name": "Translate with the Lingva adapter",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Lingva translation"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Invokes the selected Lingva translation provider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Lingva translation",
+          "what": "Submits input text and language codes through the provider adapter."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Lingva translation",
+          "kind": "chiama",
+          "data": "Request translation using the encoded text",
+          "cite": "src/services/translate/lingva/index.jsx:6",
+          "has": "await fetch("
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "src-tauri",
+      "manifest": "src-tauri/Cargo.toml",
+      "kind": "cargo-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Native desktop prerequisites",
+      "why": "The Vite frontend is loaded by a Tauri webview. OCR availability, selection capture and system shortcut behavior depend on the platform."
+    }
+  ]
+}

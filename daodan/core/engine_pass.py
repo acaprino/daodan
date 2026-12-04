@@ -133,10 +133,51 @@ def _process_alive(pid: int) -> bool:
     return True
 
 
+def _process_started(pid: int) -> str | None:
+    """When the system says the process `pid` started, in the system's own words, which tell it from a later process
+    given the same number: on Linux the boot and the start in its clock ticks (`/proc/<pid>/stat`, field 22), on
+    Windows the creation time. None for no process, and where the system gives it through no file or call of its own
+    (macOS): `psutil.Process.create_time` reads it everywhere, and is no dependency of Daodan's."""
+    if type(pid) is not int or pid <= 0:
+        return None
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return None
+        try:
+            created, *others = (wintypes.FILETIME() for _ in range(4))
+            if not kernel32.GetProcessTimes(handle, ctypes.byref(created), *map(ctypes.byref, others)):
+                return None
+            return str(created.dwHighDateTime << 32 | created.dwLowDateTime)
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        # After the name, which may hold spaces and parentheses, every field is a number: the start is the 20th.
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        return f"{boot}:{stat.rpartition(')')[2].split()[19]}"
+    except (OSError, IndexError):
+        return None
+
+
+def _pass_alive(marker: dict) -> bool:
+    """Whether the process a running record names is the pass it recorded: it lives, and it started when the record
+    says (`process_started`), where the record and the system both say when. A record with an exit code is of a pass
+    that ended, whatever process has its number now: after a restart, or once the number is given again."""
+    pid = marker.get("pid")
+    if type(marker.get("exit_code")) is int or not _process_alive(pid):
+        return False
+    recorded = marker.get("process_started")
+    return recorded is None or _process_started(pid) in (None, recorded)
+
+
 def pass_state(manifest: Path) -> dict | None:
     """The pass in flight or the last one finished beside the manifest, without opening it.
 
-    `running` while the recorded process lives; `finished` after a pass that
+    `running` while the recorded process lives (`_pass_alive`); `finished` after a pass that
     reported, with its per-language outcomes; `stopped` after `stop_pass`;
     `failed` when it ended without a report. None when no pass ever started.
     """
@@ -151,7 +192,7 @@ def pass_state(manifest: Path) -> dict | None:
                 marker = {}
         except (OSError, ValueError):
             marker = {}
-        if _process_alive(marker.get("pid")):
+        if _pass_alive(marker):
             return {"state": "running", "pid": marker.get("pid"), "started_at": marker.get("started_at")}
     if report.is_file():
         try:
@@ -174,7 +215,8 @@ def pass_state(manifest: Path) -> dict | None:
         if complete is False or legacy_partial or (type(code) is int and code != 0 and not unavailable_exit):
             return {"state": "failed", "languages": outcomes, "reason": "the engine pass did not finish the pipeline"
                     + (f" (exit code {code})" if type(code) is int else "") + "; see " + LOG_NAME}
-        return {"state": "finished", "languages": last.get("languages") or {}}
+        return {"state": "finished", "languages": last.get("languages") or {},
+                **{key: last[key] for key in ("complete", "failed_steps", "module_graph") if key in last}}
     if running.is_file():
         code = marker.get("exit_code")
         return {"state": "failed", "reason": "the engine pass ended without a report"
@@ -870,7 +912,10 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
                                         "engines": {}})
             return {**edge_state(manifest), "action": "none"}
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    running_path.write_text(json.dumps({"pid": child.pid, "started_at": started}) + "\n", encoding="utf-8")
+    identity = _process_started(child.pid)  # what tells the pass from a later process with its number
+    running_path.write_text(json.dumps({"pid": child.pid, "started_at": started,
+                                        **({"process_started": identity} if identity else {})}) + "\n",
+                            encoding="utf-8")
     threading.Thread(target=_note_exit, args=(child, running_path), daemon=True).start()
     return {**edge_state(manifest), "action": "started"}
 

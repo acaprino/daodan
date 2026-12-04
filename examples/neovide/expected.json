@@ -1,0 +1,815 @@
+{
+  "languages": [
+    {
+      "path": "src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src/bridge/session.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "neovide-derive/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "neovide",
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [
+        "neovide-derive"
+      ],
+      "config": {
+        "entry_files": [
+          "src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "neovide-derive",
+      "kind": "cargo-crate",
+      "root": "neovide-derive",
+      "manifest": "neovide-derive/Cargo.toml",
+      "source_roots": [
+        "neovide-derive/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "cargo",
+    "root": ".",
+    "manifest": "Cargo.toml",
+    "members": [
+      "neovide-derive"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "nightly-2026-10-18",
+      "declared_in": "rust-toolchain.toml#toolchain.channel"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/build.yml#L161"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly",
+      "declared_in": ".github/workflows/build.yml#L42"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "neovide",
+      "name": "anyhow",
+      "declared": "1.0.95",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.0.100",
+      "features": [
+        "backtrace"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "approx",
+      "declared": "0.5.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.5.1"
+    },
+    {
+      "unit": "neovide",
+      "name": "backtrace",
+      "declared": "0.3.74",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.76"
+    },
+    {
+      "unit": "neovide",
+      "name": "clap",
+      "declared": "4.5.23",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "4.5.53",
+      "features": [
+        "cargo",
+        "color",
+        "derive",
+        "env"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "copypasta",
+      "declared": "0.10.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.10.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "dirs",
+      "declared": "6.0.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "6.0.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "flexi_logger",
+      "declared": "0.31.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.31.7"
+    },
+    {
+      "unit": "neovide",
+      "name": "futures",
+      "declared": "0.3.31",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.31"
+    },
+    {
+      "unit": "neovide",
+      "name": "gl",
+      "declared": "0.14.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.14.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "glamour",
+      "declared": "0.18.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.18.0",
+      "features": [
+        "serde"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "glutin",
+      "declared": "0.32.3",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.32.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "glutin-winit",
+      "declared": "0.5.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.5.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "image",
+      "declared": "0.25.5",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.25.9",
+      "features": [
+        "ico"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "indoc",
+      "declared": "2.0.5",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "2.0.7"
+    },
+    {
+      "unit": "neovide",
+      "name": "itertools",
+      "declared": "0.14.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.14.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "log",
+      "declared": "0.4.22",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.4.28"
+    },
+    {
+      "unit": "neovide",
+      "name": "lru",
+      "declared": "0.16.3",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.16.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "mundy",
+      "declared": "0.2.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.2.2",
+      "features": [
+        "color-scheme",
+        "tokio"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "notify-debouncer-full",
+      "declared": "0.6.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.6.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "num",
+      "declared": "0.4.3",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.4.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "nvim-rs",
+      "declared": "0.10.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.10.0",
+      "features": [
+        "use_tokio"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "parking_lot",
+      "declared": "0.12.3",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.12.5"
+    },
+    {
+      "unit": "neovide",
+      "name": "rand",
+      "declared": "0.9.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.9.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "raw-window-handle",
+      "declared": "0.6.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.6.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "rmpv",
+      "declared": "1.3.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.3.1"
+    },
+    {
+      "unit": "neovide",
+      "name": "rustc-hash",
+      "declared": "2.0.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "2.1.1"
+    },
+    {
+      "unit": "neovide",
+      "name": "serde",
+      "declared": "1.0.216",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.0.228",
+      "features": [
+        "derive"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "serde_json",
+      "declared": "1.0.134",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.0.145"
+    },
+    {
+      "unit": "neovide",
+      "name": "spin_sleep",
+      "declared": "1.3.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.3.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "strum",
+      "declared": "0.27.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.27.2",
+      "features": [
+        "derive"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "swash",
+      "declared": "0.2.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.2.6",
+      "features": [
+        "std"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "time",
+      "declared": "0.3.47",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.47",
+      "features": [
+        "formatting",
+        "macros"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "tokio",
+      "declared": "1.49.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.54.1",
+      "features": [
+        "full"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "tokio-util",
+      "declared": "0.7.18",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.7.20",
+      "features": [
+        "compat"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "toml",
+      "declared": "0.9.5",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.9.8"
+    },
+    {
+      "unit": "neovide",
+      "name": "tracy-client-sys",
+      "declared": "0.28.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.28.0",
+      "optional": true,
+      "features": [
+        "broadcast",
+        "delayed-init",
+        "enable",
+        "fibers",
+        "manual-lifetime"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "winit",
+      "declared": "=0.30.13",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.30.13",
+      "features": [
+        "serde"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "font-test-data",
+      "declared": "0.7.0",
+      "declared_in": "Cargo.toml",
+      "scope": "test",
+      "resolved": "0.7.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "scoped-env",
+      "declared": "2.1.0",
+      "declared_in": "Cargo.toml",
+      "scope": "test",
+      "resolved": "2.1.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "serial_test",
+      "declared": "3.2.0",
+      "declared_in": "Cargo.toml",
+      "scope": "test",
+      "resolved": "3.2.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "shlex",
+      "declared": "1.3.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.3.0",
+      "target": "cfg(any(target_os = \"windows\", target_os = \"macos\"))"
+    },
+    {
+      "unit": "neovide",
+      "name": "fork",
+      "declared": "0.4.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.4.0",
+      "target": "cfg(not(target_os = \"windows\"))"
+    },
+    {
+      "unit": "neovide",
+      "name": "rustix",
+      "declared": "1.0.8",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(not(target_os = \"windows\"))",
+      "features": [
+        "fs",
+        "process"
+      ],
+      "resolved": "1.1.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "xdg",
+      "declared": "3.0.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "3.0.0",
+      "target": "cfg(not(target_os = \"windows\"))"
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2",
+      "declared": "0.6.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(target_os = \"macos\")",
+      "resolved": "0.6.3"
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-app-kit",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "NSAccessibility",
+        "NSApplication",
+        "NSAppearance",
+        "NSAttributedString",
+        "NSBezierPath",
+        "NSButton",
+        "NSButtonCell",
+        "NSCell",
+        "NSColor",
+        "NSColorSpace",
+        "NSControl",
+        "NSEvent",
+        "NSFont",
+        "NSFontDescriptor",
+        "NSGlassEffectView",
+        "NSGraphics",
+        "NSImage",
+        "NSImageCell",
+        "NSImageView",
+        "NSLayoutAnchor",
+        "NSLayoutConstraint",
+        "NSMenu",
+        "NSMenuItem",
+        "NSResponder",
+        "NSScroller",
+        "NSScrollView",
+        "NSScreen",
+        "NSText",
+        "NSTextField",
+        "NSTextView",
+        "NSTitlebarAccessoryViewController",
+        "NSToolbar",
+        "NSView",
+        "NSViewController",
+        "NSWindow",
+        "NSWindowTabGroup",
+        "NSWorkspace",
+        "block2",
+        "objc2-core-foundation",
+        "objc2-quartz-core",
+        "std"
+      ],
+      "resolved": "0.3.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-core-foundation",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.2",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "CFCGTypes"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-core-graphics",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.2",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "CGColor",
+        "CGDirectDisplay"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-core-video",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.3.2",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "CVBase",
+        "CVDisplayLink",
+        "CVReturn",
+        "objc2-core-graphics"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-foundation",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "NSArray",
+        "NSAttributedString",
+        "NSDate",
+        "NSDictionary",
+        "NSObjCRuntime",
+        "NSProcessInfo",
+        "NSString",
+        "NSRunLoop",
+        "NSTimer",
+        "NSURL",
+        "NSUserDefaults",
+        "std"
+      ],
+      "resolved": "0.3.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-metal",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "MTLCommandBuffer",
+        "MTLCommandQueue",
+        "std"
+      ],
+      "resolved": "0.3.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "objc2-quartz-core",
+      "declared": "0.3.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "target": "cfg(target_os = \"macos\")",
+      "features": [
+        "CALayer",
+        "CAMetalLayer",
+        "CATransaction",
+        "objc2-core-foundation",
+        "objc2-core-graphics",
+        "objc2-metal",
+        "std"
+      ],
+      "resolved": "0.3.2"
+    },
+    {
+      "unit": "neovide",
+      "name": "uzers",
+      "declared": "0.12.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.12.1",
+      "target": "cfg(target_os = \"macos\")"
+    },
+    {
+      "unit": "neovide",
+      "name": "csscolorparser",
+      "declared": "0.7.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.7.2",
+      "target": "cfg(target_os = \"windows\")"
+    },
+    {
+      "unit": "neovide",
+      "name": "windows",
+      "declared": "0.62.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.62.2",
+      "target": "cfg(target_os = \"windows\")",
+      "features": [
+        "Win32_Graphics_Direct3D",
+        "Win32_Graphics_Direct3D12",
+        "Win32_Graphics_DirectComposition",
+        "Win32_Graphics_Dwm",
+        "Win32_Graphics_Dxgi",
+        "Win32_Graphics_Dxgi_Common",
+        "Win32_Security",
+        "Win32_System_Console",
+        "Win32_System_Performance",
+        "Win32_System_Threading",
+        "Win32_UI_HiDpi"
+      ]
+    },
+    {
+      "unit": "neovide",
+      "name": "windows-registry",
+      "declared": "0.6.1",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.6.1",
+      "target": "cfg(target_os = \"windows\")"
+    },
+    {
+      "unit": "neovide",
+      "name": "wslpath-rs",
+      "declared": "0.2",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.2.0",
+      "target": "cfg(target_os = \"windows\")"
+    },
+    {
+      "unit": "neovide",
+      "name": "winres",
+      "declared": "0.1.12",
+      "declared_in": "Cargo.toml",
+      "scope": "build",
+      "resolved": "0.1.12",
+      "target": "cfg(target_os = \"windows\")"
+    },
+    {
+      "unit": "neovide-derive",
+      "name": "syn",
+      "declared": "2.0",
+      "declared_in": "neovide-derive/Cargo.toml",
+      "scope": "runtime",
+      "resolved": "2.0.111"
+    },
+    {
+      "unit": "neovide-derive",
+      "name": "quote",
+      "declared": "1.0",
+      "declared_in": "neovide-derive/Cargo.toml",
+      "scope": "runtime",
+      "resolved": "1.0.42"
+    },
+    {
+      "unit": "neovide-derive",
+      "name": "convert_case",
+      "declared": "0.8.0",
+      "declared_in": "neovide-derive/Cargo.toml",
+      "scope": "runtime",
+      "resolved": "0.8.0"
+    },
+    {
+      "unit": "neovide",
+      "name": "skia-safe",
+      "declared": "=0.158.0",
+      "resolved": "0.158.0",
+      "declared_in": "Cargo.toml",
+      "scope": "runtime",
+      "targets": [
+        {
+          "target": "cfg(not(any(target_os = \"windows\", target_os = \"macos\")))",
+          "features": [
+            "embed-freetype",
+            "gl",
+            "textlayout"
+          ]
+        },
+        {
+          "target": "cfg(target_os = \"macos\")",
+          "features": [
+            "gl",
+            "metal",
+            "textlayout"
+          ]
+        },
+        {
+          "target": "cfg(target_os = \"windows\")",
+          "features": [
+            "d3d",
+            "gl",
+            "textlayout"
+          ]
+        }
+      ]
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "winit",
+      "unit": "neovide",
+      "evidence": "Cargo.toml"
+    },
+    {
+      "name": "Skia",
+      "unit": "neovide",
+      "evidence": "Cargo.toml"
+    },
+    {
+      "name": "nvim-rs",
+      "unit": "neovide",
+      "evidence": "Cargo.toml"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The desktop program needs a graphical session and a compatible Neovim core."
+  },
+  "traps": [
+    "The local rust-toolchain file pins a nightly toolchain. CI tests stable and nightly and builds releases with stable.",
+    "CI starts a real Neovim core for some tests and installs Neovim v0.12.0.",
+    "The release job builds two Apple targets for the universal macOS package."
+  ]
+}

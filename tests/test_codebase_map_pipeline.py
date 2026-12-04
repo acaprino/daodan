@@ -295,6 +295,54 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
 
 
+def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fresh(tmp_path):
+    """The report of a run that reached the union says which steps failed and the state of the module graph, and
+    `complete` is true only with none failed and the graph fresh; the pass is finished all the same (`pipeline_complete`),
+    so a step that fails the same way is not started again on every `ensure_edges`, and its state says the verdict."""
+    import json
+    from daodan.core import dynamic
+    from daodan.core import modules
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    snapshot.read_project(tmp_path / "p", manifest)
+
+    def report(**patched) -> dict:
+        with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {"pass": True, "languages": {}}), \
+                mock.patch.object(dynamic, "run", **patched.get("dynamic", {"return_value": {"languages": {}}})), \
+                mock.patch.object(modules, "ensure_graph", **patched.get("graph", {"wraps": modules.ensure_graph})):
+            pipeline.run(manifest, start="link_calls")
+        return json.loads(manifest.with_name(resolve_edges.REPORT_NAME).read_text(encoding="utf-8"))
+
+    broken = report(dynamic={"side_effect": RuntimeError("the recorder's file is gone")})
+    assert broken["complete"] is False and broken["pipeline_complete"] is True and broken["module_graph"] == "fresh"
+    assert broken["failed_steps"] == {"run_and_observe": "RuntimeError: the recorder's file is gone"}
+    state = resolve_edges.pass_state(manifest)
+    assert (state["state"], state["complete"], state["failed_steps"]) == ("finished", False, broken["failed_steps"])
+    unwritten = report(graph={"return_value": {"state": "failed", "reason": "the snapshot changed", "action": "none"}})
+    assert (unwritten["complete"], unwritten["failed_steps"], unwritten["module_graph"]) == (False, {}, "failed")
+    whole = report()
+    assert (whole["complete"], whole["failed_steps"], whole["module_graph"]) == (True, {}, "fresh")
+    assert resolve_edges.pass_state(manifest)["complete"] is True
+
+
+def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):
+    """The stack step says the gaps of its record as `find_modules` and `find_entry_points` say theirs: a stack-analyser
+    that failed is `checker_failed` on the bus, with its cause, and the step ends as one that ran."""
+    from daodan.core import stack_analyser
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    snapshot.read_project(tmp_path / "p", manifest)
+    seen = []
+    with mock.patch.object(stack_analyser, "run", side_effect=RuntimeError("no Node")):
+        result = pipeline.run(manifest, listeners=[seen.append], stop="recognize_stack")
+    assert "failed" not in result["recognize_stack"]
+    said = [e for e in seen if e["kind"] == "gap" and e["step"] == "recognize_stack"
+            and e["data"]["gap"]["kind"] == "checker_failed"]
+    assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError: no Node", "stack-analyser")]
+
+
 def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_shows_them(tmp_path):
     """Off by default (`run_commands="none"`), the dynamic step starts, runs nothing and ends `step.skipped` with the
     cause and the remedy its result gives; the plan's step carries them, and began when it started."""

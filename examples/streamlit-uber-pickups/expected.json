@@ -1,0 +1,95 @@
+{
+ "languages": [
+  {
+   "path": "streamlit_app.py",
+   "language": "Python"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "uber_demo.png",
+   "why": "binary"
+  },
+  {
+   "path": "uber-raw-data-sep14.csv.gz",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "requirements.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "streamlit_app.py"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [],
+ "dependencies": [
+  {
+   "unit": ".",
+   "name": "streamlit",
+   "declared": "==1.40.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Streamlit",
+   "unit": ".",
+   "evidence": "streamlit_app.py#L24"
+  }
+ ],
+ "services": [
+  {
+   "name": "GitHub",
+   "kind": "storage",
+   "evidence": "streamlit_app.py#L35"
+  },
+  {
+   "name": "Mapbox",
+   "kind": "maps",
+   "evidence": "streamlit_app.py#L59"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "the only manifest is requirements.txt with a single pinned package (streamlit==1.40.0) and no project name: the unit has name null and is referenced by its root '.', and no lockfile exists so resolved stays null",
+  "streamlit_app.py imports altair, numpy, pandas and pydeck directly (lines 20-23) without declaring them in requirements.txt, relying on them being installed transitively by streamlit",
+  "no file declares a Python version: there is no pyproject.toml, .python-version, runtime.txt, Dockerfile or CI workflow",
+  "uber-raw-data-sep14.csv.gz is a 6.8 MB binary gzipped dataset committed in the repository root and read at runtime by load_data(), with an HTTPS fallback to GitHub raw content when the local file is absent (streamlit_app.py:33-35)",
+  "map() sets map_style='mapbox://styles/mapbox/light-v9' via PyDeck (streamlit_app.py:59), binding the browser maps to Mapbox even though no Mapbox SDK is listed in requirements.txt and no MAPBOX_API_KEY variable is read in project code",
+  "README.md line 11 documents running the remote GitHub raw URL with streamlit run rather than the local streamlit_app.py file, and line 1 plus a comment at streamlit_app.py:114 link to share.streamlit.io without any deployment configuration in the repository"
+ ],
+ "cases": [
+  "unit-no-name",
+  "version-absent",
+  "no-lockfile",
+  "undeclared-imports",
+  "documentation-tree",
+  "binary-file",
+  "saas-service"
+ ]
+}

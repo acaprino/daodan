@@ -1,0 +1,101 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "normcap",
+  "modules": [
+    {
+      "name": "normcap",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "PySide6",
+        "Tesseract",
+        "ZXing-C++",
+        "uv",
+        "Poethepoet",
+        "Briefcase"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Tesseract OCR",
+      "type": "servizio o API",
+      "used_by": [
+        "normcap/detection/ocr/tesseract.py:66"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "used_by": [
+        "normcap/clipboard/handlers/qtclipboard.py:25"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "normcap",
+        "at": "normcap/__main__.py:6",
+        "name": "Python module",
+        "symbol": "normcap/app.py::run"
+      },
+      {
+        "module": "normcap",
+        "at": "pyproject.toml:51",
+        "name": "Installed normcap console script"
+      }
+    ],
+    "test": [
+      {
+        "module": "normcap",
+        "at": "tests/test_app.py:10",
+        "name": "Version smoke test"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "normcap/detection/ocr/tesseract.py:66",
+      "to": "Tesseract OCR",
+      "kind": "subprocess",
+      "what": "Perform local OCR with the selected language models.",
+      "at": "normcap/detection/ocr/tesseract.py:66"
+    },
+    {
+      "caller": "normcap/clipboard/handlers/qtclipboard.py:25",
+      "to": "System clipboard",
+      "kind": "desktop clipboard",
+      "what": "Publish recognized text through the Qt clipboard handler.",
+      "at": "normcap/clipboard/handlers/qtclipboard.py:25"
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "name": "Tessdata path override",
+      "at": "normcap/system/info.py:203"
+    },
+    {
+      "name": "Recognition toggles",
+      "at": "normcap/gui/application.py:341"
+    },
+    {
+      "name": "Input and output options",
+      "at": "normcap/argparser.py:96"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Capture and clipboard behavior depend on the desktop session.",
+      "why": "Screen-capture and clipboard handlers are chosen per platform. Screen-recording permissions and language data are external prerequisites."
+    }
+  ]
+}

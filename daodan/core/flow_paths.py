@@ -103,7 +103,7 @@ def _deck(manifest, rules):
 
 def _detail(manifest, links, card, revision):
     def build():
-        return _steps(_graph(links, revision), card)
+        return _bfs_steps(_graph(links, revision), card)
     return _saved(manifest, revision + ":" + card["card_id"], build) if revision else build()
 
 
@@ -144,12 +144,13 @@ class _PathGraph:
             for rows in index.values():
                 rows.sort(key=_digest)
 
-        components = semantic_store._scc_components(nodes, calls)
+        components = semantic_store._tarjan_scc(nodes, calls)
         self.owner = {node: i for i, group in enumerate(components) for node in group["symbols"]}
         downstream = [set() for group in components]
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
+        # Topological order of the condensation (the DAG of components), by graphlib.
         order = tuple(TopologicalSorter(dict(enumerate(downstream))).static_order())
         masks = [0] * len(components)
         for i, entry in enumerate(entries):
@@ -201,8 +202,11 @@ def _graph(links, revision):
     return built
 
 
-def _steps(graph, card):
-    """Walk only the reachable, indexed edges of this handler in distance order."""
+def _bfs_steps(graph, card):
+    """Walk only the reachable, indexed edges of this handler in distance order.
+
+    Breadth-first search (BFS) from the handler; a gap or an effect ends its path.
+    """
     start = card["handler"]
     seen, seen_files, steps = {start}, set(), []
     queue = deque([(start, None, card["site"])])
@@ -488,7 +492,7 @@ def _legacy_reviews(manifest, links, cards, revision, missing):
             old = json.loads(raw)
             for card in candidates[old["site"], old["handler"]]:
                 entry = links["entries"][card["row"]]
-                if _digest([old_key, entry]) == ident and json.loads(detail) == _steps(_graph(links, revision), card):
+                if _digest([old_key, entry]) == ident and json.loads(detail) == _bfs_steps(_graph(links, revision), card):
                     matched[ident] = card["card_id"]
     return matched
 

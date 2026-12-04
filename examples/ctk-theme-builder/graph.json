@@ -1,0 +1,1122 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "ctk-theme-builder",
+ "modules": [
+  {
+   "name": "ctk-theme-builder",
+   "root": ".",
+   "tool": "poetry",
+   "manifest": "pyproject.toml",
+   "lockfile": "poetry.lock",
+   "languages": [
+    "python",
+    "shell",
+    "batchfile",
+    "json",
+    "toml",
+    "ini",
+    "markdown",
+    "html"
+   ],
+   "toolchains": [
+    {
+     "tool": "python",
+     "version": ">=3.10,<3.14",
+     "declared_in": "pyproject.toml:6"
+    }
+   ],
+   "technologies": [
+    "python",
+    "tkinter",
+    "customtkinter",
+    "ctkmessagebox",
+    "ctktooltip",
+    "ctkfontawesome",
+    "colorharmonies",
+    "colour",
+    "matplotlib",
+    "pillow",
+    "pyperclip",
+    "loguru",
+    "packaging",
+    "sqlite",
+    "poetry",
+    "poetry-core",
+    "poetry-plugin-export",
+    "pytest",
+    "bump2version",
+    "twine",
+    "pip",
+    "pyenv",
+    "bash",
+    "batch"
+   ],
+   "start": {
+    "command": "ctk-theme-builder",
+    "declared_in": "pyproject.toml:64",
+    "surface": "desktop"
+   },
+   "test": {
+    "command": "poetry run pytest",
+    "declared_in": "AGENT_CONTEXT.md:104"
+   },
+   "note": "One flat-layout Poetry project (package ctk_tb at the root) that runs as four desktop processes: Control Panel, Preview Panel, QA app and Icon Browser."
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "registry": "sqlite",
+   "type": "database",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:13",
+    "ctk_tb/model/preferences.py:7"
+   ],
+   "used_by": [
+    "ctk_tb/runtime_init.py::create_database",
+    "ctk_tb/runtime_init.py::apply_repo_updates",
+    "ctk_tb/model/preferences.py::upsert_preference",
+    "ctk_tb/model/preferences.py::preference_setting",
+    "ctk_tb/model/ctk_theme_builder.py::update_preference_value",
+    "ctk_tb/controller/migrate_assets.py::preference_value",
+    "theme_builder_setup.py::initialise_database"
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "declared_in": [
+    "ctk_tb/utils/update_check.py:18",
+    "utils/publish.sh:233"
+   ],
+   "used_by": [
+    "ctk_tb/utils/update_check.py::fetch_update_status",
+    "utils/publish.sh",
+    "build_app.sh",
+    "ctk_tb/utils/upgrade_script_generator.py::_linux_upgrade_text"
+   ]
+  },
+  {
+   "name": "TestPyPI",
+   "type": "servizio o API",
+   "declared_in": [
+    "utils/publish.sh:235"
+   ],
+   "used_by": [
+    "utils/publish.sh"
+   ]
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctk-theme-builder",
+    "kind": "console_script",
+    "at": "pyproject.toml:64",
+    "handler": "ctk_tb/controller/ctk_theme_builder.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctktb-migrate-assets",
+    "kind": "console_script",
+    "at": "pyproject.toml:65",
+    "handler": "ctk_tb/controller/migrate_assets.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "python -m ctk_tb",
+    "kind": "module_main",
+    "at": "ctk_tb/__main__.py:4",
+    "handler": "ctk_tb/controller/ctk_theme_builder.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "python -m ctk_tb.utils.ctk_theme_builder_qa_app",
+    "kind": "module_main",
+    "at": "ctk_tb/utils/ctk_theme_builder_qa_app.py:281",
+    "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "python -m ctk_tb.view.ctk_fa_browser",
+    "kind": "module_main",
+    "at": "ctk_tb/view/ctk_fa_browser.py:711",
+    "handler": "ctk_tb/view/ctk_fa_browser.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctk_theme_migrate.py",
+    "kind": "script",
+    "at": "ctk_tb/utils/ctk_theme_migrate.py:212",
+    "handler": "ctk_tb/utils/ctk_theme_migrate.py::ThemeConverter"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "theme_builder_setup.py",
+    "kind": "script",
+    "at": "theme_builder_setup.py:467",
+    "handler": "theme_builder_setup.py::unpack_package"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctk_theme_builder.sh",
+    "kind": "shell_launcher",
+    "at": "ctk_theme_builder.sh:54",
+    "handler": "ctk_tb/controller/ctk_theme_builder.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctk_theme_builder.bat",
+    "kind": "shell_launcher",
+    "at": "ctk_theme_builder.bat:17",
+    "handler": "ctk_tb/controller/ctk_theme_builder.py::main"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "ctk_theme_builder_qa_app.sh",
+    "kind": "shell_launcher",
+    "at": "ctk_tb/utils/ctk_theme_builder_qa_app.sh:48",
+    "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App"
+   }
+  ],
+  "screen": [
+   {
+    "module": "ctk-theme-builder",
+    "name": "Control Panel",
+    "at": "ctk_tb/view/control_panel.py:319",
+    "symbol": "ctk_tb/view/control_panel.py::ControlPanel"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Preview Panel",
+    "at": "ctk_tb/view/ctk_theme_preview.py:75",
+    "symbol": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "QA Application",
+    "at": "ctk_tb/utils/ctk_theme_builder_qa_app.py:38",
+    "symbol": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Icon Browser",
+    "at": "ctk_tb/view/ctk_fa_browser.py:93",
+    "symbol": "ctk_tb/view/ctk_fa_browser.py::IconBrowser"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Preferences",
+    "at": "ctk_tb/view/preferences.py:132",
+    "symbol": "ctk_tb/view/preferences.py::PreferencesDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Runtime Log Viewer",
+    "at": "ctk_tb/view/preferences.py:37",
+    "symbol": "ctk_tb/view/preferences.py::LogViewerDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Colour Harmonics",
+    "at": "ctk_tb/view/harmonics_dialog.py:32",
+    "symbol": "ctk_tb/view/harmonics_dialog.py::HarmonicsDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Merge Themes",
+    "at": "ctk_tb/view/theme_merger.py:18",
+    "symbol": "ctk_tb/view/theme_merger.py::ThemeMerger"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Widget Geometry",
+    "at": "ctk_tb/view/geometry_dialog.py:19",
+    "symbol": "ctk_tb/view/geometry_dialog.py::GeometryDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Export Theme",
+    "at": "ctk_tb/view/export_import.py:24",
+    "symbol": "ctk_tb/view/export_import.py::Exporter"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Import Theme",
+    "at": "ctk_tb/view/export_import.py:162",
+    "symbol": "ctk_tb/view/export_import.py::Importer"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Provenance",
+    "at": "ctk_tb/view/provenance_dialog.py:21",
+    "symbol": "ctk_tb/view/provenance_dialog.py::ProvenanceDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "About",
+    "at": "ctk_tb/view/about.py:22",
+    "symbol": "ctk_tb/view/about.py::About"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Launcher Generator",
+    "at": "ctk_tb/view/control_panel.py:81",
+    "symbol": "ctk_tb/view/control_panel.py::LauncherGeneratorDialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Upgrade Script",
+    "at": "ctk_tb/view/control_panel.py:227",
+    "symbol": "ctk_tb/view/control_panel.py::UpgradeScriptDialog"
+   }
+  ],
+  "action": [
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Refresh Preview",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:891",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.reload_preview"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Undo",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:893",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.undo_change"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Redo",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:894",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.redo_change"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Reset",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:895",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.reset_theme"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: New Theme",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:897",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.create_theme"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Sync Modes",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:898",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.sync_appearance_mode"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Flip Modes",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:899",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.flip_appearance_modes"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Sync Palette",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:900",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.sync_theme_palette"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Save",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:902",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.save_theme"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Save As",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:903",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.save_theme_as"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Delete",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:906",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.delete_theme"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Provenance",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:908",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_provenance_dialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Launch QA App",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:910",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_qa_app"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Export Theme",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:912",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_export_dialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Import Theme",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:913",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_import_dialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Quit",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:915",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.close_panels"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Preferences",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:920",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_preferences_dialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Colour Harmonics",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:921",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_harmony_dialog"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Merge Themes",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:922",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_theme_merger"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Browse Icons",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:923",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.launch_icon_browser"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Generate Launcher",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:924",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.generate_launcher"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: Generate Upgrade Script",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:925",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.generate_upgrade_script"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: View Runtime Log",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:926",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.view_runtime_log"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "Menu: About",
+    "kind": "menu_command",
+    "at": "ctk_tb/view/control_panel.py:927",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.about"
+   }
+  ],
+  "route": [
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "quit",
+    "at": "ctk_tb/view/ctk_theme_preview.py:641",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "refresh",
+    "at": "ctk_tb/view/ctk_theme_preview.py:647",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "set_appearance_mode",
+    "at": "ctk_tb/view/ctk_theme_preview.py:660",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "set_widget_scaling",
+    "at": "ctk_tb/view/ctk_theme_preview.py:666",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "render_preview_disabled",
+    "at": "ctk_tb/view/ctk_theme_preview.py:680",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "render_preview_enabled",
+    "at": "ctk_tb/view/ctk_theme_preview.py:684",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "render_top_frame",
+    "at": "ctk_tb/view/ctk_theme_preview.py:688",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "render_base_frame",
+    "at": "ctk_tb/view/ctk_theme_preview.py:692",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "update_widget_colour",
+    "at": "ctk_tb/view/ctk_theme_preview.py:701",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "method": "RPC",
+    "path": "update_widget_geometry",
+    "at": "ctk_tb/view/ctk_theme_preview.py:718",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
+   }
+  ],
+  "ipc": [
+   {
+    "module": "ctk-theme-builder",
+    "kind": "tcp_socket",
+    "protocol": "64-byte ASCII length header, then JSON {command_type, command, parameters}; !DISCONNECT ends the session",
+    "at": "ctk_tb/view/ctk_theme_preview.py:849",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._handle_client",
+    "caller": "ctk_tb/model/ctk_theme_builder.py::send_message"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "kind": "subprocess",
+    "protocol": "Popen of python -m ctk_tb -a MODE -t WIP_THEME",
+    "at": "ctk_tb/view/control_panel.py:3043",
+    "handler": "ctk_tb/controller/ctk_theme_builder.py::run_preview_panel",
+    "caller": "ctk_tb/view/control_panel.py::ControlPanel.launch_preview"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "kind": "subprocess",
+    "protocol": "Popen of python -m ctk_tb.utils.ctk_theme_builder_qa_app -a MODE -t WIP_THEME",
+    "at": "ctk_tb/view/control_panel.py:1132",
+    "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App",
+    "caller": "ctk_tb/view/control_panel.py::ControlPanel.launch_qa_app"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "kind": "subprocess",
+    "protocol": "Popen of python -m ctk_tb.view.ctk_fa_browser",
+    "at": "ctk_tb/view/control_panel.py:1008",
+    "handler": "ctk_tb/view/ctk_fa_browser.py::main",
+    "caller": "ctk_tb/view/control_panel.py::ControlPanel.launch_icon_browser"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "kind": "marker_file",
+    "protocol": "qa_application.stop file polled every 0.1 s",
+    "at": "ctk_tb/model/ctk_theme_builder.py:335",
+    "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App.listen_for_close",
+    "caller": "ctk_tb/model/ctk_theme_builder.py::request_close_qa_app"
+   }
+  ],
+  "event": [
+   {
+    "module": "ctk-theme-builder",
+    "name": "<<exec_widget_command>>",
+    "kind": "tk_virtual_event",
+    "at": "ctk_tb/view/ctk_theme_preview.py:148",
+    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_client_command"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "delayed update check",
+    "kind": "tk_after",
+    "at": "ctk_tb/view/control_panel.py:559",
+    "handler": "ctk_tb/view/control_panel.py::ControlPanel.start_update_check"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "About update check",
+    "kind": "dialog_open",
+    "at": "ctk_tb/view/about.py:108",
+    "handler": "ctk_tb/view/about.py::About._start_update_check"
+   }
+  ],
+  "test": [
+   {
+    "module": "ctk-theme-builder",
+    "name": "test_utilities",
+    "runner": "pytest",
+    "at": "tests/test_utilities.py:14"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "test_preferences",
+    "runner": "pytest",
+    "at": "tests/test_preferences.py:28"
+   },
+   {
+    "module": "ctk-theme-builder",
+    "name": "test_icon_browser",
+    "runner": "pytest",
+    "at": "tests/test_icon_browser.py:10"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "caller": "ctk_tb/view/control_panel.py:1140",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "quit",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:2962",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "refresh",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1685",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1683",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1930",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1966",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:2967",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_widget_scaling",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:3089",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_widget_scaling",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/preferences.py:811",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_widget_scaling",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1895",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_preview_disabled",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:2980",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_preview_disabled",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1897",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_preview_enabled",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:2984",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_preview_enabled",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1884",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_top_frame",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1888",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_base_frame",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:2990",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "render_base_frame",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:868",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_colour",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1930",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_colour",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1966",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_colour",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
+  },
+  {
+   "caller": "ctk_tb/view/geometry_dialog.py:493",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_geometry",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1930",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_geometry",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1966",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "update_widget_geometry",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "ctk_tb/utils/update_check.py:40",
+   "to": "PyPI",
+   "what": "GET the project JSON and read info.version, 2.5 s timeout"
+  },
+  {
+   "caller": "utils/publish.sh:233",
+   "to": "PyPI",
+   "what": "twine upload of wheel and sdist"
+  },
+  {
+   "caller": "utils/publish.sh:235",
+   "to": "TestPyPI",
+   "what": "twine upload --repository testpypi"
+  },
+  {
+   "caller": "build_app.sh:79",
+   "to": "PyPI",
+   "what": "pip install -r requirements.txt into .venv"
+  },
+  {
+   "caller": "ctk_tb/utils/upgrade_script_generator.py:132",
+   "to": "PyPI",
+   "what": "generated upgrade script runs pip install --upgrade ctk-theme-builder"
+  },
+  {
+   "caller": "ctk_tb/runtime_init.py:47",
+   "to": "sqlite",
+   "what": "create the preferences database tables"
+  },
+  {
+   "caller": "ctk_tb/model/preferences.py:143",
+   "to": "sqlite",
+   "what": "read one preference"
+  },
+  {
+   "caller": "ctk_tb/model/preferences.py:269",
+   "to": "sqlite",
+   "what": "insert or update one preference"
+  },
+  {
+   "caller": "ctk_tb/model/ctk_theme_builder.py:737",
+   "to": "sqlite",
+   "what": "update one preference value"
+  },
+  {
+   "caller": "ctk_tb/model/ctk_theme_builder.py:757",
+   "to": "sqlite",
+   "what": "read palette tile entries"
+  }
+ ],
+ "stores": {
+  "ctk_theme_builder.db/preferences": {
+   "node_type": "entità",
+   "kind": "SQLite table in ~/CTkThemeBuilder/state/ctk_theme_builder.db",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:51"
+   ],
+   "writes": [
+    "ctk_tb/model/preferences.py::upsert_preference",
+    "ctk_tb/model/preferences.py::update_preference_value",
+    "ctk_tb/model/ctk_theme_builder.py::update_preference_value",
+    "ctk_tb/runtime_init.py::apply_repo_updates",
+    "ctk_tb/runtime_init.py::ensure_theme_dir_preference"
+   ],
+   "reads": [
+    "ctk_tb/model/preferences.py::preference_setting",
+    "ctk_tb/model/preferences.py::preference_row",
+    "ctk_tb/model/preferences.py::preferences_dict_list",
+    "ctk_tb/controller/migrate_assets.py::preference_value",
+    "ctk_tb/utils/loggerutl.py::_safe_preference_setting"
+   ]
+  },
+  "ctk_theme_builder.db/application_control": {
+   "node_type": "entità",
+   "kind": "SQLite table with one row of current and previous app versions",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:65"
+   ],
+   "writes": [
+    "ctk_tb/runtime_init.py::create_database",
+    "ctk_tb/runtime_init.py::update_app_version"
+   ],
+   "reads": [
+    "ctk_tb/runtime_init.py::app_versions"
+   ]
+  },
+  "ctk_theme_builder.db/colour_palette_entries": {
+   "node_type": "entità",
+   "kind": "SQLite table of palette tile positions and labels",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:78"
+   ],
+   "writes": [
+    "ctk_tb/runtime_init.py::apply_repo_updates"
+   ],
+   "reads": [
+    "ctk_tb/model/ctk_theme_builder.py::colour_palette_entries"
+   ]
+  },
+  "ctk_theme_builder.db/colour_cascade_properties": {
+   "node_type": "entità",
+   "kind": "SQLite table mapping palette tiles to widget properties",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:88"
+   ],
+   "writes": [
+    "ctk_tb/runtime_init.py::apply_repo_updates",
+    "ctk_tb/runtime_init.py::ensure_text_disabled_cascade_metadata"
+   ],
+   "reads": [
+    "ctk_tb/model/ctk_theme_builder.py::cascade_dict",
+    "ctk_tb/model/ctk_theme_builder.py::cascade_enabled"
+   ]
+  },
+  "files/themes": {
+   "node_type": "filesystem",
+   "kind": "theme JSON files in ~/CTkThemeBuilder/themes",
+   "declared_in": [
+    "ctk_tb/paths.py:23"
+   ],
+   "writes": [
+    "ctk_tb/view/control_panel.py::ControlPanel.save_theme",
+    "ctk_tb/view/control_panel.py::ControlPanel.create_theme",
+    "ctk_tb/view/control_panel.py::ControlPanel.save_theme_as",
+    "ctk_tb/view/control_panel.py::ControlPanel.delete_theme",
+    "ctk_tb/model/ctk_theme_builder.py::merge_themes",
+    "ctk_tb/view/export_import.py::Importer.import_theme",
+    "ctk_tb/runtime_init.py::migrate_legacy_user_files",
+    "ctk_tb/controller/migrate_assets.py::migrate_assets"
+   ],
+   "reads": [
+    "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
+    "ctk_tb/model/ctk_theme_builder.py::user_themes_list",
+    "ctk_tb/model/ctk_theme_builder.py::merge_themes",
+    "ctk_tb/view/export_import.py::Exporter.export_theme"
+   ]
+  },
+  "files/palettes": {
+   "node_type": "filesystem",
+   "kind": "palette JSON files in ~/CTkThemeBuilder/palettes",
+   "declared_in": [
+    "ctk_tb/paths.py:24"
+   ],
+   "writes": [
+    "ctk_tb/view/control_panel.py::ControlPanel.create_theme_palette",
+    "ctk_tb/view/control_panel.py::ControlPanel.save_theme_palette",
+    "ctk_tb/view/control_panel.py::ControlPanel.delete_theme",
+    "ctk_tb/runtime_init.py::migrate_legacy_user_files",
+    "ctk_tb/controller/migrate_assets.py::migrate_assets"
+   ],
+   "reads": [
+    "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
+    "ctk_tb/view/control_panel.py::ControlPanel.load_theme_palette"
+   ]
+  },
+  "files/work_in_progress": {
+   "node_type": "filesystem",
+   "kind": "working theme JSON and palette .tmpl in ~/CTkThemeBuilder/tmp",
+   "declared_in": [
+    "ctk_tb/paths.py:26",
+    "ctk_tb/view/control_panel.py:2036"
+   ],
+   "writes": [
+    "ctk_tb/view/control_panel.py::ControlPanel.update_wip_file",
+    "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
+    "ctk_tb/view/geometry_dialog.py::GeometryDialog.save_geometry_edits"
+   ],
+   "reads": [
+    "ctk_tb/view/ctk_theme_preview.py::PreviewPanel",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.py::App",
+    "ctk_tb/view/control_panel.py::ControlPanel.save_theme"
+   ]
+  },
+  "files/qa_markers": {
+   "node_type": "filesystem",
+   "kind": "qa_application.started and qa_application.stop in ~/CTkThemeBuilder/tmp",
+   "declared_in": [
+    "ctk_tb/paths.py:33",
+    "ctk_tb/paths.py:34"
+   ],
+   "writes": [
+    "ctk_tb/model/ctk_theme_builder.py::qa_app_started",
+    "ctk_tb/model/ctk_theme_builder.py::request_close_qa_app",
+    "ctk_tb/model/ctk_theme_builder.py::remove_qa_status_files"
+   ],
+   "reads": [
+    "ctk_tb/model/ctk_theme_builder.py::close_qa_app_requested"
+   ]
+  },
+  "files/state_markers": {
+   "node_type": "filesystem",
+   "kind": "deleted_seed_themes.json and runtime_layout_version.json in ~/CTkThemeBuilder/state",
+   "declared_in": [
+    "ctk_tb/paths.py:36",
+    "ctk_tb/runtime_init.py:19"
+   ],
+   "writes": [
+    "ctk_tb/paths.py::save_deleted_seed_themes",
+    "ctk_tb/runtime_init.py::write_runtime_layout_version"
+   ],
+   "reads": [
+    "ctk_tb/paths.py::deleted_seed_themes",
+    "ctk_tb/runtime_init.py::read_runtime_layout_version"
+   ]
+  },
+  "files/runtime_log": {
+   "node_type": "filesystem",
+   "kind": "Loguru log ~/CTkThemeBuilder/logs/runtime.log",
+   "declared_in": [
+    "ctk_tb/utils/loggerutl.py:37"
+   ],
+   "writes": [
+    "ctk_tb/utils/loggerutl.py::truncate_log"
+   ],
+   "reads": [
+    "ctk_tb/view/preferences.py::LogViewerDialog._load_log_contents",
+    "ctk_tb/utils/loggerutl.py::logfile_size"
+   ]
+  },
+  "files/launchers": {
+   "node_type": "filesystem",
+   "kind": "generated launchers in ~/CTkThemeBuilder/launchers",
+   "declared_in": [
+    "ctk_tb/paths.py:29"
+   ],
+   "writes": [
+    "ctk_tb/utils/launcher_generator.py::generate_platform_launcher"
+   ],
+   "reads": [
+    "ctk_tb/utils/launcher_generator.py::install_to_applications_menu",
+    "ctk_tb/utils/launcher_generator.py::create_desktop_shortcut"
+   ]
+  },
+  "files/upgrades": {
+   "node_type": "filesystem",
+   "kind": "generated upgrade scripts in ~/CTkThemeBuilder/upgrades",
+   "declared_in": [
+    "ctk_tb/paths.py:30"
+   ],
+   "writes": [
+    "ctk_tb/utils/upgrade_script_generator.py::generate_upgrade_script"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "key": "listener_port",
+   "declared_in": [
+    "assets/config/repo_updates.json:510"
+   ],
+   "reads": [
+    "ctk_tb/model/ctk_theme_builder.py:639",
+    "ctk_tb/view/ctk_theme_preview.py:40"
+   ],
+   "note": "Preference user_preference/listener_port, 5051 by default, 5051-5055 selectable in Preferences; the preview binds 127.0.0.1 on it."
+  },
+  {
+   "key": "theme_json_dir",
+   "declared_in": [
+    "ctk_tb/runtime_init.py:270"
+   ],
+   "reads": [
+    "ctk_tb/model/ctk_theme_builder.py:623",
+    "ctk_tb/model/ctk_theme_builder.py:553",
+    "ctk_tb/controller/migrate_assets.py:65"
+   ],
+   "note": "Preference forced to ~/CTkThemeBuilder/themes at every start."
+  },
+  {
+   "key": "log_level",
+   "declared_in": [
+    "ctk_tb/view/preferences.py:839"
+   ],
+   "reads": [
+    "ctk_tb/utils/loggerutl.py:62"
+   ],
+   "note": "Logger preferences (log_level, log_filename) read at import time with defaults."
+  },
+  {
+   "key": "APPDATA",
+   "declared_in": [
+    "ctk_tb/utils/launcher_generator.py:92"
+   ],
+   "reads": [
+    "ctk_tb/utils/launcher_generator.py:92"
+   ],
+   "note": "Windows Start Menu location; falls back to ~/AppData/Roaming."
+  },
+  {
+   "key": "USERPROFILE",
+   "declared_in": [
+    "ctk_tb/utils/launcher_generator.py:101"
+   ],
+   "reads": [
+    "ctk_tb/utils/launcher_generator.py:101",
+    "ctk_tb/view/export_import.py:135",
+    "ctk_tb/view/preferences.py:222",
+    "ctk_tb/view/ctk_theme_preview.py:105"
+   ],
+   "note": "Windows desktop and home folder."
+  },
+  {
+   "key": "HOMEPATH",
+   "declared_in": [
+    "ctk_tb/view/export_import.py:133"
+   ],
+   "reads": [
+    "ctk_tb/view/export_import.py:133",
+    "ctk_tb/view/export_import.py:317"
+   ],
+   "note": "Windows default export and import folder."
+  },
+  {
+   "key": "LOGNAME",
+   "declared_in": [
+    "ctk_tb/view/preferences.py:223"
+   ],
+   "reads": [
+    "ctk_tb/view/preferences.py:223",
+    "theme_builder_setup.py:41"
+   ],
+   "note": "User name shown as default theme author."
+  },
+  {
+   "key": "tool.pytest.ini_options.testpaths",
+   "declared_in": [
+    "pyproject.toml:82"
+   ],
+   "reads": [
+    "pyproject.toml:82"
+   ],
+   "note": "pytest collects tests/; tests/conftest.py points HOME at a temporary folder."
+  }
+ ],
+ "gaps": [
+  {
+   "what": "No HTTP server or web route: the only request channel is the Preview Panel's TCP command listener on 127.0.0.1, modelled as RPC routes named by the command string each handler compares (command_type 'program', 'colour' or 'geometry' picks the handler in PreviewPanel._exec_client_command)",
+   "class": "no_http_routes"
+  },
+  {
+   "what": "The preview dispatches commands by comparing strings in exec_program_command, _exec_colour_command and _exec_geometry_command; palette_colour vectors with command 'null' are also sent by CommandStack.exec_command and ignored by the preview",
+   "class": "dynamic_dispatch"
+  },
+  {
+   "what": "Undo and redo (ControlPanel.undo_change, redo_change) replay any stored vector through CommandStack.do_command, so their route callers depend on the stack content",
+   "class": "dynamic_dispatch"
+  },
+  {
+   "what": "ctk_tb/utils/ctk_theme_migrate.py loads its skeleton from ctk_tb/utils/assets/etc/theme_skeleton.json, which does not exist; ctk_tb/utils/package.sh copies ctk_tb/utils/bom.lst entries relative to ctk_tb/, where they no longer exist",
+   "class": "not_runnable_at_commit"
+  },
+  {
+   "what": "Widget properties are edited through about 200 per-widget buttons and colour tiles created in loops; only the File and Tools menu commands are listed under entry_points.action",
+   "class": "not_fully_enumerated"
+  },
+  {
+   "what": "The repository has no CI configuration",
+   "class": "no_ci"
+  }
+ ]
+}

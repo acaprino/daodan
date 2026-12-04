@@ -1,0 +1,202 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "eartrumpet",
+ "modules": [
+  {
+   "name": "EarTrumpet",
+   "root": "EarTrumpet",
+   "manifest": "EarTrumpet/EarTrumpet.csproj",
+   "tool": "msbuild",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "technologies": [
+    "wpf",
+    ".NET Framework",
+    "nuget",
+    "Core Audio",
+    "Bugsnag",
+    "Newtonsoft.Json",
+    "XamlAnimatedGif",
+    "GitVersionTask"
+   ]
+  },
+  {
+   "name": "EarTrumpet.ColorTool",
+   "root": "EarTrumpet.ColorTool",
+   "manifest": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj",
+   "tool": "msbuild",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "technologies": [
+    "wpf",
+    ".NET Framework"
+   ]
+  },
+  {
+   "name": "EarTrumpet.Package",
+   "root": "EarTrumpet.Package",
+   "manifest": "EarTrumpet.Package/EarTrumpet.Package.wapproj",
+   "tool": "msbuild",
+   "lockfile": null,
+   "languages": [
+    "xml"
+   ],
+   "technologies": [
+    "msbuild",
+    "desktop-bridge",
+    "windows-sdk"
+   ]
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "EarTrumpet.ColorTool",
+   "to": "EarTrumpet",
+   "kind": "project-reference",
+   "at": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:77"
+  },
+  {
+   "from": "EarTrumpet.Package",
+   "to": "EarTrumpet",
+   "kind": "project-reference",
+   "at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47"
+  }
+ ],
+ "externals": [
+  {
+   "name": "Windows Core Audio",
+   "type": "servizio o API",
+   "used_by": [
+    "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+    "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131"
+   ]
+  },
+  {
+   "name": "Bugsnag",
+   "registry": "bugsnag",
+   "type": "servizio o API",
+   "used_by": [
+    "EarTrumpet/Diagnosis/ErrorReporter.cs:48"
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "used_by": [
+    ".github/workflows/main.yml:1"
+   ]
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "EarTrumpet",
+    "at": "EarTrumpet/App.xaml.cs:45",
+    "symbol": "EarTrumpet/App.xaml.cs::OnAppStartup"
+   },
+   {
+    "module": "EarTrumpet.ColorTool",
+    "at": "EarTrumpet.ColorTool/App.xaml:5"
+   },
+   {
+    "module": "EarTrumpet.Package",
+    "at": "EarTrumpet.Package/Package.appxmanifest:30"
+   }
+  ],
+  "page": [
+   {
+    "module": "EarTrumpet",
+    "name": "Tray volume flyout",
+    "at": "EarTrumpet/App.xaml.cs:91"
+   },
+   {
+    "module": "EarTrumpet",
+    "name": "Full mixer",
+    "at": "EarTrumpet/App.xaml.cs:278"
+   },
+   {
+    "module": "EarTrumpet",
+    "name": "Settings",
+    "at": "EarTrumpet/App.xaml.cs:263"
+   }
+  ]
+ },
+ "routes": [],
+ "external_calls": [
+  {
+   "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+   "to": "Windows Core Audio",
+   "kind": "COM interop",
+   "operation": "ISimpleAudioVolume.SetMasterVolume"
+  },
+  {
+   "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131",
+   "to": "Windows Core Audio",
+   "kind": "COM interop",
+   "operation": "IPolicyConfig.SetDefaultEndpoint"
+  },
+  {
+   "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+   "to": "Windows Core Audio",
+   "kind": "COM interop",
+   "operation": "SetPersistedDefaultAudioEndpoint"
+  },
+  {
+   "caller": "EarTrumpet/Diagnosis/ErrorReporter.cs:48",
+   "to": "bugsnag",
+   "kind": "SDK",
+   "operation": "Notify",
+   "note": "SDK notification call; the checkout does not set the endpoint here."
+  }
+ ],
+ "stores": {
+  "settings": {
+   "kind": "Windows app settings",
+   "declared_in": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
+   "reads": [
+    "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:59",
+    "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:69"
+   ],
+   "writes": [
+    "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
+    "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82"
+   ],
+   "note": "Packaged builds use Windows package-local storage, while unpackaged builds use HKCU."
+  }
+ },
+ "config": [
+  {
+   "name": "x86 Debug, VSDebug and Release",
+   "at": "EarTrumpet/EarTrumpet.csproj:29"
+  },
+  {
+   "name": "Package identity and startup task",
+   "at": "EarTrumpet.Package/Package.appxmanifest:30"
+  },
+  {
+   "name": "Release channel matrix",
+   "at": ".github/workflows/main.yml:34"
+  },
+  {
+   "name": "Build-time package version from GitVersionTask",
+   "at": "EarTrumpet/EarTrumpet.csproj:522"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "No network server routes",
+   "why": "The application is a Windows desktop utility with native API calls and shell interaction."
+  },
+  {
+   "what": "Release signing setup",
+   "why": "CI workflows declare the release phases and reference externally managed authorization."
+  }
+ ]
+}

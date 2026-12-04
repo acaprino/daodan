@@ -1,0 +1,1042 @@
+{
+  "case": "asynqmon",
+  "root": "asynqmon",
+  "scope": "sistema",
+  "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Asynqmon",
+      "type": "altro",
+      "members": ["handler.go", "static.go", "conversion_helpers.go", "queue_handlers.go", "task_handlers.go", "group_handlers.go", "server_handlers.go", "scheduler_entry_handlers.go", "redis_info_handlers.go", "metrics_handler.go", "example_test.go", "go.mod", "go.sum", "cmd", "ui", "Makefile", "Dockerfile", ".dockerignore", ".github"],
+      "what": "Web console for monitoring and administering Asynq Redis task queues: a Go net/http handler library with an embedded React single-page app, a standalone command-line server with an optional Prometheus metrics exporter, and a Prometheus-backed metrics view.",
+      "proof": [
+        {"at": "README.md:3", "has": "Web UI for monitoring & administering"},
+        {"at": "go.mod:1", "has": "module github.com/hibiken/asynqmon"}
+      ]
+    },
+    {
+      "name": "Web console",
+      "type": "applicazione",
+      "inside": "Asynqmon",
+      "on": ["Browser"],
+      "members": ["ui"],
+      "what": "React 16, Redux Toolkit and Material-UI single-page app (Create React App) with the queues, queue tasks, task info, servers, schedulers, Redis, metrics and settings screens; its compiled build in ui/build is checked in and embedded in the Go handler.",
+      "proof": [
+        {"at": "ui/package.json:2", "has": "\"name\": \"ui\""},
+        {"at": "ui/src/index.tsx:25", "has": "ReactDOM.render("}
+      ]
+    },
+    {
+      "name": "Monitoring HTTP handler",
+      "type": "servizio o API",
+      "inside": "Asynqmon",
+      "members": ["handler.go", "static.go", "conversion_helpers.go", "queue_handlers.go", "task_handlers.go", "group_handlers.go", "server_handlers.go", "scheduler_entry_handlers.go", "redis_info_handlers.go", "metrics_handler.go", "example_test.go"],
+      "what": "Importable Go package asynqmon: New(Options) builds a gorilla/mux router under an optional RootPath with the /api JSON routes over the Asynq inspector and Redis, an optional read-only guard, and a fallback that serves the embedded web console.",
+      "proof": [
+        {"at": "handler.go:59", "has": "func New(opts Options) *HTTPHandler"},
+        {"at": "handler.go:103", "has": "mux.NewRouter().PathPrefix(opts.RootPath).Subrouter()"}
+      ]
+    },
+    {
+      "name": "Standalone server",
+      "type": "servizio o API",
+      "inside": "Asynqmon",
+      "members": ["cmd/asynqmon"],
+      "what": "Command-line program cmd/asynqmon: reads flags and environment variables, connects to Redis, mounts the monitoring handler behind CORS on an http.Server (port 8080 by default) and optionally exposes Prometheus metrics on /metrics.",
+      "proof": [
+        {"at": "cmd/asynqmon/main.go:179", "has": "srv := &http.Server{"},
+        {"at": "cmd/asynqmon/main.go:186", "has": "Asynq Monitoring WebUI server is listening on port"}
+      ]
+    },
+    {
+      "name": "Asynq queue store",
+      "type": "database",
+      "inside": "Asynqmon",
+      "on": ["Redis"],
+      "members": ["handler.go::New", "cmd/asynqmon/main.go::makeRedisConnOpt", "conversion_helpers.go"],
+      "what": "The Redis data of the monitored Asynq deployment (queues, tasks in every state, groups, servers, scheduler entries and daily statistics), reached through a go-redis client and the Asynq inspector; its key layout is defined by the asynq library.",
+      "proof": [
+        {"at": "handler.go:67", "has": "asynq.NewInspector(opts.RedisConnOpt)"},
+        {"at": "cmd/asynqmon/main.go:94", "has": "func makeRedisConnOpt(cfg *Config)"}
+      ]
+    },
+    {
+      "name": "Build and release",
+      "type": "altro",
+      "inside": "Asynqmon",
+      "members": ["Makefile", "Dockerfile", ".dockerignore", ".github"],
+      "what": "Makefile targets, the multi-stage Dockerfile and the GitHub Actions workflows that build the console, the Go binary and the container image and publish them.",
+      "proof": [
+        {"at": "Makefile:14", "has": "build: assets"},
+        {"at": "Dockerfile:60", "has": "ENTRYPOINT [\"/asynqmon\"]"}
+      ]
+    },
+
+    {
+      "name": "Queues",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/DashboardView.tsx", "ui/src/components/QueuesOverviewTable.tsx", "ui/src/components/DeleteQueueConfirmationDialog.tsx", "ui/src/components/QueueSizeChart.tsx", "ui/src/components/ProcessedTasksChart.tsx", "ui/src/components/DailyStatsChart.tsx"],
+      "what": "Home screen: queue size and tasks processed charts, daily statistics, and the queues table with pause, resume and delete actions.",
+      "proof": [
+        {"at": "ui/src/App.tsx:226", "has": "primary=\"Queues\""},
+        {"at": "ui/src/App.tsx:295", "has": "<Route exact path={paths.HOME}>"}
+      ]
+    },
+    {
+      "name": "Queue tasks",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/TasksView.tsx", "ui/src/components/TasksTableContainer.tsx", "ui/src/components/TasksTable.tsx", "ui/src/components/ActiveTasksTable.tsx", "ui/src/components/PendingTasksTable.tsx", "ui/src/components/AggregatingTasksTable.tsx", "ui/src/components/AggregatingTasksTableContainer.tsx", "ui/src/components/GroupSelect.tsx", "ui/src/components/ScheduledTasksTable.tsx", "ui/src/components/RetryTasksTable.tsx", "ui/src/components/ArchivedTasksTable.tsx", "ui/src/components/CompletedTasksTable.tsx", "ui/src/components/QueueBreadcrumb.tsx", "ui/src/components/QueueInfoBanner.tsx", "ui/src/components/TableActions.tsx", "ui/src/components/TablePaginationActions.tsx"],
+      "what": "Queue page with one tab per task state (active, pending, aggregating, scheduled, retry, archived, completed): paginated task tables, task ID search, and single, batch and bulk run, archive, delete and cancel actions.",
+      "proof": [
+        {"at": "ui/src/App.tsx:280", "has": "<Route exact path={paths.QUEUE_DETAILS}>"},
+        {"at": "ui/src/paths.ts:6", "has": "QUEUE_DETAILS: `${window.ROOT_PATH}/queues/:qname`"}
+      ]
+    },
+    {
+      "name": "Task info",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/TaskDetailsView.tsx"],
+      "what": "Details of one task: state, type, payload, result, retries, errors and deadlines.",
+      "proof": [
+        {"at": "ui/src/views/TaskDetailsView.tsx:109", "has": "Task Info"},
+        {"at": "ui/src/App.tsx:277", "has": "<Route exact path={paths.TASK_DETAILS}>"}
+      ]
+    },
+    {
+      "name": "Servers",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/ServersView.tsx", "ui/src/components/ServersTable.tsx"],
+      "what": "List of the running Asynq worker servers with their queues, concurrency and active workers.",
+      "proof": [
+        {"at": "ui/src/App.tsx:231", "has": "primary=\"Servers\""},
+        {"at": "ui/src/App.tsx:286", "has": "<Route exact path={paths.SERVERS}>"}
+      ]
+    },
+    {
+      "name": "Schedulers",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/SchedulersView.tsx", "ui/src/components/SchedulerEntriesTable.tsx", "ui/src/components/SchedulerEnqueueEventsTable.tsx"],
+      "what": "List of periodic scheduler entries with a history dialog of their enqueue events.",
+      "proof": [
+        {"at": "ui/src/App.tsx:236", "has": "primary=\"Schedulers\""},
+        {"at": "ui/src/App.tsx:283", "has": "<Route exact path={paths.SCHEDULERS}>"}
+      ]
+    },
+    {
+      "name": "Redis info",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/RedisInfoView.tsx", "ui/src/components/QueueLocationTable.tsx"],
+      "what": "Redis server information (version, uptime, memory, clients, persistence) and, for a cluster, the cluster nodes and the key slot of each queue.",
+      "proof": [
+        {"at": "ui/src/App.tsx:241", "has": "primary=\"Redis\""},
+        {"at": "ui/src/App.tsx:289", "has": "<Route exact path={paths.REDIS}>"}
+      ]
+    },
+    {
+      "name": "Metrics",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/MetricsView.tsx", "ui/src/components/MetricsFetchControls.tsx", "ui/src/components/QueueMetricsChart.tsx"],
+      "what": "Time-series charts of tasks processed and failed, error rate, queue size, latency, memory and task counts by state, shown in the menu only when a Prometheus address is configured.",
+      "proof": [
+        {"at": "ui/src/App.tsx:244", "has": "window.PROMETHEUS_SERVER_ADDRESS &&"},
+        {"at": "ui/src/App.tsx:298", "has": "<Route exact path={paths.QUEUE_METRICS}>"}
+      ]
+    },
+    {
+      "name": "Settings",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/SettingsView.tsx"],
+      "what": "Polling interval slider and theme selection (light, dark, system default).",
+      "proof": [
+        {"at": "ui/src/App.tsx:256", "has": "primary=\"Settings\""},
+        {"at": "ui/src/views/SettingsView.tsx:84", "has": "Polling Interval"}
+      ]
+    },
+    {
+      "name": "Page not found",
+      "type": "schermata",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/views/PageNotFoundView.tsx"],
+      "what": "Fallback screen for an unknown console path.",
+      "proof": [
+        {"at": "ui/src/App.tsx:301", "has": "<Route path=\"*\">"}
+      ]
+    },
+    {
+      "name": "Application state store",
+      "type": "funzionalità",
+      "inside": "Web console",
+      "members": ["ui/src/store.ts", "ui/src/actions", "ui/src/reducers", "ui/src/hooks/index.tsx"],
+      "what": "Redux Toolkit store with one slice per resource (settings, queues, tasks, groups, servers, scheduler entries, snackbar, queue stats, Redis, metrics), thunk actions that call the API client, and the polling hook.",
+      "proof": [
+        {"at": "ui/src/store.ts:14", "has": "const rootReducer = combineReducers({"},
+        {"at": "ui/src/hooks/index.tsx:6", "has": "export function usePolling"}
+      ]
+    },
+    {
+      "name": "API client",
+      "type": "funzionalità",
+      "inside": "Web console",
+      "members": ["ui/src/api.ts"],
+      "what": "Axios functions for every /api route; the base URL is ROOT_PATH/api in a production build and http://localhost:8080 plus ROOT_PATH/api in development.",
+      "proof": [
+        {"at": "ui/src/api.ts:7", "has": "const getBaseUrl = () =>"},
+        {"at": "ui/src/api.ts:10", "has": "http://localhost:8080${window.ROOT_PATH}/api"}
+      ]
+    },
+    {
+      "name": "Server flags loader",
+      "type": "funzionalità",
+      "inside": "Web console",
+      "members": ["ui/src/parseFlags.ts", "ui/public/index.html", "ui/src/global.d.ts"],
+      "what": "Reads the root path, Prometheus address and read-only flag that the Go server writes into index.html through /[[ ]] template actions, with fallbacks when the page was not rendered by the server.",
+      "proof": [
+        {"at": "ui/public/index.html:54", "has": "window.FLAG_PROMETHEUS_SERVER_ADDRESS = \"/[[.PrometheusAddr]]\""},
+        {"at": "ui/src/parseFlags.ts:6", "has": "export default function parseFlagsUnderWindow()"}
+      ]
+    },
+    {
+      "name": "Saved UI settings",
+      "type": "entità",
+      "inside": "Web console",
+      "on": ["Browser"],
+      "members": ["ui/src/localStorage.ts", "store:localStorage/asynqmon:state"],
+      "what": "The settings slice (polling interval, theme, drawer, rows per page, daily stats chart) saved as JSON under the asynqmon:state key of the browser's localStorage and loaded at start.",
+      "proof": [
+        {"at": "ui/src/localStorage.ts:4", "has": "const LOCAL_STORAGE_KEY = \"asynqmon:state\""},
+        {"at": "ui/src/localStorage.ts:28", "has": "localStorage.setItem(LOCAL_STORAGE_KEY, serializedState)"}
+      ]
+    },
+
+    {
+      "name": "Queue routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["queue_handlers.go"],
+      "routes": ["GET /api/queues", "GET /api/queues/{qname}", "DELETE /api/queues/{qname}", "POST /api/queues/{qname}:pause", "POST /api/queues/{qname}:resume", "GET /api/queue_stats"],
+      "what": "List, inspect, delete, pause and resume queues, and return 90 days of daily processed and failed counts per queue.",
+      "proof": [
+        {"at": "handler.go:118", "has": "api.HandleFunc(\"/queues\", newListQueuesHandlerFunc(inspector))"},
+        {"at": "handler.go:125", "has": "api.HandleFunc(\"/queue_stats\""}
+      ]
+    },
+    {
+      "name": "Task routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["task_handlers.go"],
+      "routes": ["GET /api/queues/{qname}/active_tasks", "POST /api/queues/{qname}/active_tasks/{task_id}:cancel", "GET /api/queues/{qname}/pending_tasks", "GET /api/queues/{qname}/scheduled_tasks", "GET /api/queues/{qname}/retry_tasks", "GET /api/queues/{qname}/archived_tasks", "GET /api/queues/{qname}/completed_tasks", "GET /api/queues/{qname}/groups/{gname}/aggregating_tasks", "GET /api/queues/{qname}/tasks/{task_id}"],
+      "what": "List tasks by state with pagination, read one task, and cancel, run, archive or delete tasks one by one, by batch of IDs or all at once (53 routes in all).",
+      "proof": [
+        {"at": "handler.go:128", "has": "\"/queues/{qname}/active_tasks\""},
+        {"at": "handler.go:187", "has": "\"/queues/{qname}/tasks/{task_id}\""}
+      ]
+    },
+    {
+      "name": "Group routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["group_handlers.go"],
+      "routes": ["GET /api/queues/{qname}/groups"],
+      "what": "List the aggregation groups of a queue with their sizes.",
+      "proof": [
+        {"at": "handler.go:190", "has": "api.HandleFunc(\"/queues/{qname}/groups\", newListGroupsHandlerFunc(inspector))"}
+      ]
+    },
+    {
+      "name": "Server routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["server_handlers.go"],
+      "routes": ["GET /api/servers"],
+      "what": "List the Asynq worker servers and their active workers.",
+      "proof": [
+        {"at": "handler.go:193", "has": "api.HandleFunc(\"/servers\""}
+      ]
+    },
+    {
+      "name": "Scheduler entry routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["scheduler_entry_handlers.go"],
+      "routes": ["GET /api/scheduler_entries", "GET /api/scheduler_entries/{entry_id}/enqueue_events"],
+      "what": "List the periodic scheduler entries and the enqueue events of one entry.",
+      "proof": [
+        {"at": "handler.go:196", "has": "api.HandleFunc(\"/scheduler_entries\""},
+        {"at": "handler.go:197", "has": "/scheduler_entries/{entry_id}/enqueue_events"}
+      ]
+    },
+    {
+      "name": "Redis info routes",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["redis_info_handlers.go"],
+      "routes": ["GET /api/redis_info"],
+      "what": "Return the parsed INFO of a single Redis server, or CLUSTER INFO, CLUSTER NODES and the key slot and nodes of each queue for a Redis cluster.",
+      "proof": [
+        {"at": "handler.go:202", "has": "newRedisClusterInfoHandlerFunc(c, inspector)"},
+        {"at": "handler.go:204", "has": "newRedisInfoHandlerFunc(c)"}
+      ]
+    },
+    {
+      "name": "Metrics query route",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["metrics_handler.go"],
+      "routes": ["GET /api/metrics"],
+      "what": "Send nine PromQL range queries over asynq_* metrics to the configured Prometheus server concurrently and return the raw results together.",
+      "proof": [
+        {"at": "handler.go:208", "has": "newGetMetricsHandlerFunc(http.DefaultClient, opts.PrometheusAddress)"},
+        {"at": "metrics_handler.go:134", "has": "const prometheusAPIPath = \"/api/v1/query_range\""}
+      ]
+    },
+    {
+      "name": "Web console asset handler",
+      "type": "servizio o API",
+      "inside": "Monitoring HTTP handler",
+      "members": ["static.go", "ui/build"],
+      "routes": ["GET /"],
+      "what": "Fallback of the router: serves the files of ui/build embedded with go:embed and renders index.html as a Go template (delimiters /[[ ]]) with the root path, Prometheus address and read-only flag, also for unknown paths.",
+      "proof": [
+        {"at": "handler.go:99", "has": "//go:embed ui/build/*"},
+        {"at": "static.go:59", "has": "Delims(\"/[[\", \"]]\")"}
+      ]
+    },
+    {
+      "name": "Read-only guard",
+      "type": "funzionalità",
+      "inside": "Monitoring HTTP handler",
+      "members": ["handler.go::restrictToReadOnly"],
+      "what": "Middleware on the /api subrouter, active when ReadOnly is set, that refuses every non-GET request with 405.",
+      "proof": [
+        {"at": "handler.go:212", "has": "api.Use(restrictToReadOnly)"},
+        {"at": "handler.go:232", "has": "API Server is running in read-only mode"}
+      ]
+    },
+    {
+      "name": "Payload and result formatters",
+      "type": "funzionalità",
+      "inside": "Monitoring HTTP handler",
+      "members": ["conversion_helpers.go::DefaultPayloadFormatter", "conversion_helpers.go::DefaultResultFormatter"],
+      "what": "Turn task payload and result bytes into the text shown in the console (non-printable bytes are replaced by a notice); replaceable through Options.",
+      "proof": [
+        {"at": "conversion_helpers.go:44", "has": "var DefaultPayloadFormatter = PayloadFormatterFunc("},
+        {"at": "conversion_helpers.go:54", "has": "var DefaultResultFormatter = ResultFormatterFunc("}
+      ]
+    },
+
+    {
+      "name": "Command-line configuration",
+      "type": "funzionalità",
+      "inside": "Standalone server",
+      "members": ["cmd/asynqmon/main.go::parseFlags"],
+      "what": "Flags with environment-variable defaults for the port, the Redis connection (address, DB, password, URL, TLS, cluster nodes), payload and result lengths, the metrics exporter, the Prometheus address and read-only mode.",
+      "proof": [
+        {"at": "cmd/asynqmon/main.go:56", "has": "func parseFlags(progname string, args []string)"},
+        {"at": "cmd/asynqmon/main.go:62", "has": "getEnvOrDefaultInt(\"PORT\", 8080)"}
+      ]
+    },
+    {
+      "name": "Prometheus metrics exporter",
+      "type": "servizio o API",
+      "inside": "Standalone server",
+      "members": ["cmd/asynqmon/main.go::main"],
+      "routes": ["GET /metrics"],
+      "what": "Optional /metrics endpoint (enable-metrics-exporter) exposing the Asynq queue metrics collector and the process and Go collectors in the Prometheus format.",
+      "proof": [
+        {"at": "cmd/asynqmon/main.go:171", "has": "metrics.NewQueueMetricsCollector(inspector)"},
+        {"at": "cmd/asynqmon/main.go:176", "has": "mux.Handle(\"/metrics\""}
+      ]
+    },
+
+    {
+      "name": "Queue",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::queueStateSnapshot", "store:redis/queues"],
+      "what": "An Asynq queue with its size, memory usage, latency, counts by task state, processed and failed totals and paused flag.",
+      "proof": [
+        {"at": "conversion_helpers.go:78", "has": "type queueStateSnapshot struct"},
+        {"at": "queue_handlers.go:27", "has": "inspector.GetQueueInfo(qname)"}
+      ]
+    },
+    {
+      "name": "Task",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::taskInfo", "conversion_helpers.go::baseTask", "store:redis/tasks"],
+      "what": "An Asynq task in one of the states active, pending, aggregating, scheduled, retry, archived or completed, with type, payload, result and retry data.",
+      "proof": [
+        {"at": "conversion_helpers.go:163", "has": "type taskInfo struct"},
+        {"at": "task_handlers.go:735", "has": "inspector.GetTaskInfo(qname, taskid)"}
+      ]
+    },
+    {
+      "name": "Aggregation group",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::groupInfo", "store:redis/groups"],
+      "what": "A group of tasks of a queue waiting to be aggregated, with its size.",
+      "proof": [
+        {"at": "conversion_helpers.go:466", "has": "type groupInfo struct"},
+        {"at": "group_handlers.go:20", "has": "inspector.Groups(qname)"}
+      ]
+    },
+    {
+      "name": "Worker server",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::serverInfo", "conversion_helpers.go::workerInfo", "store:redis/servers"],
+      "what": "A running Asynq server process with its host, PID, concurrency, queue priorities, status and active workers.",
+      "proof": [
+        {"at": "conversion_helpers.go:545", "has": "type serverInfo struct"},
+        {"at": "server_handlers.go:21", "has": "inspector.Servers()"}
+      ]
+    },
+    {
+      "name": "Scheduler entry",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::schedulerEntry", "store:redis/scheduler_entries"],
+      "what": "A periodic task registered by an Asynq scheduler, with its spec, task type, payload and next and previous enqueue times.",
+      "proof": [
+        {"at": "conversion_helpers.go:486", "has": "type schedulerEntry struct"},
+        {"at": "scheduler_entry_handlers.go:19", "has": "inspector.SchedulerEntries()"}
+      ]
+    },
+    {
+      "name": "Scheduler enqueue event",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::schedulerEnqueueEvent", "store:redis/scheduler_enqueue_events"],
+      "what": "One enqueue of a scheduler entry: the task ID and the time it was enqueued.",
+      "proof": [
+        {"at": "conversion_helpers.go:525", "has": "type schedulerEnqueueEvent struct"},
+        {"at": "scheduler_entry_handlers.go:46", "has": "inspector.ListSchedulerEnqueueEvents("}
+      ]
+    },
+    {
+      "name": "Daily queue statistics",
+      "type": "entità",
+      "inside": "Asynq queue store",
+      "on": ["Asynq queue store"],
+      "members": ["conversion_helpers.go::dailyStats", "store:redis/queue_daily_stats"],
+      "what": "Per-queue, per-day counts of processed and failed tasks.",
+      "proof": [
+        {"at": "conversion_helpers.go:137", "has": "type dailyStats struct"},
+        {"at": "queue_handlers.go:126", "has": "inspector.History(qname, numdays)"}
+      ]
+    },
+
+    {
+      "name": "Build scripts and container image",
+      "type": "altro",
+      "inside": "Build and release",
+      "members": ["Makefile", "Dockerfile", ".dockerignore"],
+      "what": "Makefile targets assets, api, build and docker, and a three-stage Dockerfile (Node frontend build, Go 1.18 backend build, scratch image with the asynqmon binary as entry point).",
+      "proof": [
+        {"at": "Makefile:4", "has": "assets:"},
+        {"at": "Dockerfile:28", "has": "FROM golang:1.18-alpine AS backend"}
+      ]
+    },
+    {
+      "name": "CI workflows",
+      "type": "altro",
+      "inside": "Build and release",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/release.yml", ".github/workflows/docker-image-publish.yml", ".github/workflows/codeql-analysis.yml", ".github/dependabot.yml", ".github/FUNDING.yml"],
+      "what": "GitHub Actions workflows for release binaries, the Docker Hub image and CodeQL analysis, plus the Dependabot configuration for ui.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:1", "has": "name: Release"},
+        {"at": ".github/workflows/docker-image-publish.yml:1", "has": "name: Publish Docker image"}
+      ]
+    },
+
+    {
+      "name": "Operator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["ui/src/App.tsx:226", "README.md:72"],
+      "what": "Person who runs asynqmon and uses the console to watch and administer queues, tasks, servers and schedulers.",
+      "proof": [{"at": "README.md:72", "has": "To use the defaults, simply run and open http://localhost:8080."}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Makefile:10", ".github/workflows/release.yml:4"],
+      "what": "Person who builds, releases and publishes asynqmon.",
+      "proof": [{"at": "Makefile:8", "has": "This target skips the overhead of building UI assets."}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["ui/package.json:46", "ui/public/index.html:57"],
+      "what": "Web browser that loads the console, runs the React app and keeps its settings in localStorage.",
+      "proof": [{"at": "ui/package.json:46", "has": "\"browserslist\": {"}]
+    },
+    {
+      "name": "Redis",
+      "type": "database",
+      "position": "external",
+      "registry": "redis",
+      "family": "provider",
+      "role": "store of the monitored Asynq queues and tasks",
+      "mode": "Redis protocol through go-redis and the Asynq inspector, to a single server, a sentinel failover group or a cluster",
+      "evidence": ["cmd/asynqmon/main.go:63", "handler.go:63", "redis_info_handlers.go:37"],
+      "what": "Redis server, sentinel group or cluster holding the Asynq data; 127.0.0.1:6379 by default.",
+      "proof": [{"at": "cmd/asynqmon/main.go:63", "has": "getEnvDefaultString(\"REDIS_ADDR\", \"127.0.0.1:6379\")"}]
+    },
+    {
+      "name": "Prometheus",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "prometheus",
+      "family": "provider",
+      "role": "time-series backend of the metrics view and scraper of the exported queue metrics",
+      "mode": "HTTP range queries to /api/v1/query_range; scrapes /metrics when the exporter is enabled",
+      "evidence": ["metrics_handler.go:134", "metrics_handler.go:193", "cmd/asynqmon/main.go:73", "cmd/asynqmon/main.go:176"],
+      "what": "Optional Prometheus server whose address is set with prometheus-addr.",
+      "proof": [{"at": "cmd/asynqmon/main.go:73", "has": "getEnvDefaultString(\"PROMETHEUS_ADDR\", \"\")"}]
+    },
+    {
+      "name": "Asynq worker servers",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "the monitored Asynq servers and schedulers that produce the queue data and run the tasks",
+      "mode": "shared Redis data read and changed through the Asynq inspector",
+      "evidence": ["handler.go:67", "server_handlers.go:21", "task_handlers.go:81"],
+      "what": "The applications built with the asynq library whose task processing asynqmon monitors; they are not part of this repository.",
+      "proof": [{"at": "task_handlers.go:81", "has": "inspector.CancelProcessing(id)"}]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google",
+      "family": "provider",
+      "role": "Roboto web font and Material Icons",
+      "mode": "stylesheet links loaded by the browser",
+      "evidence": ["ui/public/index.html:46", "ui/public/index.html:50"],
+      "what": "Google Fonts stylesheets linked from the console's index.html.",
+      "proof": [{"at": "ui/public/index.html:46", "has": "https://fonts.googleapis.com/css?family=Roboto"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "registry of the published hibiken/asynqmon image and source of the base images",
+      "mode": "docker login and Buildx push from CI; base image pulls in the Dockerfile",
+      "evidence": [".github/workflows/docker-image-publish.yml:24", ".github/workflows/docker-image-publish.yml:31", "Dockerfile:6"],
+      "what": "Docker Hub repository hibiken/asynqmon.",
+      "proof": [{"at": ".github/workflows/docker-image-publish.yml:24", "has": "images: hibiken/asynqmon"}]
+    },
+    {
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "host of the release binaries",
+      "mode": "release asset upload from the release workflow",
+      "evidence": [".github/workflows/release.yml:47", ".github/workflows/release.yml:32"],
+      "what": "GitHub release of the repository to which the darwin, linux and windows archives are uploaded.",
+      "proof": [{"at": ".github/workflows/release.yml:47", "has": "actions/upload-release-asset@v1"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI runner",
+      "mode": "workflow files in .github/workflows",
+      "evidence": [".github/workflows/release.yml:10", ".github/workflows/docker-image-publish.yml:14", ".github/workflows/codeql-analysis.yml:19"],
+      "what": "GitHub-hosted ubuntu-latest runners that run the three workflows.",
+      "proof": [{"at": ".github/workflows/release.yml:10", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.codeql",
+      "family": "provider",
+      "role": "static security analysis of the Go and JavaScript code",
+      "mode": "CodeQL init, autobuild and analyze actions",
+      "evidence": [".github/workflows/codeql-analysis.yml:35", ".github/workflows/codeql-analysis.yml:60"],
+      "what": "GitHub code scanning with CodeQL for go and javascript.",
+      "proof": [{"at": ".github/workflows/codeql-analysis.yml:24", "has": "language: [\"go\", \"javascript\"]"}]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "daily npm dependency updates of the console",
+      "mode": "dependabot.yml version-update configuration",
+      "evidence": [".github/dependabot.yml:8"],
+      "what": "GitHub Dependabot watching the npm manifest in /ui (the Go module is not watched).",
+      "proof": [{"at": ".github/dependabot.yml:9", "has": "directory: \"/ui\""}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Queue overview",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queues", "Application state store", "API client", "Queue routes", "Queue"],
+      "arrows": [
+        {"from": "Operator", "to": "Queues", "data": "opening the Queues page", "kind": "attiva", "cite": "ui/src/App.tsx:225", "has": "to={paths.HOME}"},
+        {"from": "Queues", "to": "Application state store", "data": "queue list request repeated every polling interval", "kind": "chiama", "cite": "ui/src/views/DashboardView.tsx:106", "has": "usePolling(listQueuesAsync, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "list queues call", "kind": "chiama", "cite": "ui/src/actions/queuesActions.ts:106", "has": "await listQueues()"},
+        {"from": "API client", "to": "Queue routes", "data": "GET /api/queues", "kind": "chiama", "cite": "ui/src/api.ts:370", "has": "getBaseUrl()}/queues`"},
+        {"from": "Queue", "to": "Queue routes", "data": "queue names and queue info (size, counts by state, memory, latency, paused flag)", "kind": "legge", "cite": "queue_handlers.go:27", "has": "inspector.GetQueueInfo(qname)"},
+        {"from": "Queue routes", "to": "Application state store", "data": "queue state snapshots as JSON", "kind": "trasferisce", "cite": "ui/src/actions/queuesActions.ts:108", "has": "LIST_QUEUES_SUCCESS"},
+        {"from": "Application state store", "to": "Queues", "data": "queue list", "kind": "legge", "cite": "ui/src/views/DashboardView.tsx:69", "has": "state.queues.data.map"}
+      ],
+      "entries": [{"node": "Queues", "kind": "controllo dell'interfaccia", "what": "Queues link of the side menu, then polling every pollInterval seconds"}],
+      "effects": [{"node": "Queues", "kind": "shown value", "what": "queues table and queue size chart refreshed"}]
+    },
+    {
+      "name": "Daily queue statistics",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Queues", "Application state store", "API client", "Queue routes", "Daily queue statistics"],
+      "arrows": [
+        {"from": "Queues", "to": "Application state store", "data": "queue statistics request on page load", "kind": "chiama", "cite": "ui/src/views/DashboardView.tsx:115", "has": "listQueueStatsAsync()"},
+        {"from": "Application state store", "to": "API client", "data": "list queue stats call", "kind": "chiama", "cite": "ui/src/actions/queueStatsActions.ts:33", "has": "await listQueueStats()"},
+        {"from": "API client", "to": "Queue routes", "data": "GET /api/queue_stats", "kind": "chiama", "cite": "ui/src/api.ts:399", "has": "getBaseUrl()}/queue_stats`"},
+        {"from": "Daily queue statistics", "to": "Queue routes", "data": "90 days of processed and failed counts per queue", "kind": "legge", "cite": "queue_handlers.go:126", "has": "inspector.History(qname, numdays)"},
+        {"from": "Queue routes", "to": "Application state store", "data": "daily statistics by queue as JSON", "kind": "trasferisce", "cite": "ui/src/actions/queueStatsActions.ts:35", "has": "LIST_QUEUE_STATS_SUCCESS"},
+        {"from": "Application state store", "to": "Queues", "data": "daily statistics", "kind": "legge", "cite": "ui/src/views/DashboardView.tsx:75", "has": "state.queueStats.data"}
+      ],
+      "entries": [{"node": "Queues", "kind": "controllo dell'interfaccia", "what": "opening the Queues page"}],
+      "effects": [{"node": "Queues", "kind": "shown value", "what": "daily processed and failed chart"}]
+    },
+    {
+      "name": "Queue pause and resume",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queues", "Application state store", "API client", "Queue routes", "Queue"],
+      "arrows": [
+        {"from": "Operator", "to": "Queues", "data": "pause or resume button of a queue row", "kind": "attiva", "cite": "ui/src/components/QueuesOverviewTable.tsx:330", "has": "onClick={props.onPauseClick}"},
+        {"from": "Queues", "to": "Application state store", "data": "pause or resume action for the queue", "kind": "chiama", "cite": "ui/src/views/DashboardView.tsx:242", "has": "onPauseClick={props.pauseQueueAsync}"},
+        {"from": "Application state store", "to": "API client", "data": "pause or resume call", "kind": "chiama", "cite": "ui/src/actions/queuesActions.ts:149", "has": "await pauseQueue(qname)"},
+        {"from": "API client", "to": "Queue routes", "data": "POST /api/queues/{qname}:pause or :resume", "kind": "chiama", "cite": "ui/src/api.ts:385", "has": "/queues/${qname}:pause`"},
+        {"from": "Queue routes", "to": "Queue", "data": "paused flag set or cleared", "kind": "scrive", "cite": "queue_handlers.go:92", "has": "inspector.PauseQueue(qname)"},
+        {"from": "Queue routes", "to": "Application state store", "data": "success status", "kind": "trasferisce", "cite": "ui/src/actions/queuesActions.ts:150", "has": "PAUSE_QUEUE_SUCCESS"},
+        {"from": "Application state store", "to": "Queues", "data": "queue paused state", "kind": "legge", "cite": "ui/src/views/DashboardView.tsx:69", "has": "state.queues.data.map"}
+      ],
+      "entries": [{"node": "Queues", "kind": "controllo dell'interfaccia", "what": "pause or resume button"}],
+      "effects": [
+        {"node": "Queue", "kind": "state change", "what": "queue paused or resumed for every worker server"},
+        {"node": "Queues", "kind": "shown value", "what": "paused status in the queues table"}
+      ]
+    },
+    {
+      "name": "Queue deletion",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queues", "Application state store", "API client", "Queue routes", "Queue"],
+      "arrows": [
+        {"from": "Operator", "to": "Queues", "data": "delete button of the confirmation dialog", "kind": "attiva", "cite": "ui/src/components/DeleteQueueConfirmationDialog.tsx:87", "has": "onClick={handleDeleteClick}"},
+        {"from": "Queues", "to": "Application state store", "data": "delete queue action", "kind": "chiama", "cite": "ui/src/components/DeleteQueueConfirmationDialog.tsx:40", "has": "props.deleteQueueAsync(props.queue.queue)"},
+        {"from": "Application state store", "to": "API client", "data": "delete queue call", "kind": "chiama", "cite": "ui/src/actions/queuesActions.ts:128", "has": "await deleteQueue(qname)"},
+        {"from": "API client", "to": "Queue routes", "data": "DELETE /api/queues/{qname}", "kind": "chiama", "cite": "ui/src/api.ts:378", "has": "getBaseUrl()}/queues/${qname}`"},
+        {"from": "Queue routes", "to": "Queue", "data": "removal of the queue, refused with 400 while it still holds tasks", "kind": "scrive", "cite": "queue_handlers.go:72", "has": "inspector.DeleteQueue(qname, false)"},
+        {"from": "Queue routes", "to": "Application state store", "data": "204 status", "kind": "trasferisce", "cite": "ui/src/actions/queuesActions.ts:131", "has": "DELETE_QUEUE_SUCCESS"},
+        {"from": "Application state store", "to": "Queues", "data": "queue list without the deleted queue", "kind": "legge", "cite": "ui/src/views/DashboardView.tsx:69", "has": "state.queues.data.map"}
+      ],
+      "entries": [{"node": "Queues", "kind": "controllo dell'interfaccia", "what": "delete icon of a queue row and confirmation"}],
+      "effects": [
+        {"node": "Queue", "kind": "state change", "what": "empty queue removed"},
+        {"node": "Queues", "kind": "shown value", "what": "queue gone from the table"}
+      ]
+    },
+    {
+      "name": "Task list by state",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queue tasks", "Application state store", "API client", "Task routes", "Task", "Queue", "Payload and result formatters"],
+      "arrows": [
+        {"from": "Operator", "to": "Queue tasks", "data": "choice of a queue and a task state tab", "kind": "attiva", "cite": "ui/src/components/TasksTableContainer.tsx:186", "has": "history.push(queueDetailsPath(props.queue, c.key))"},
+        {"from": "Queue tasks", "to": "Application state store", "data": "page of tasks request repeated every polling interval", "kind": "chiama", "cite": "ui/src/components/TasksTable.tsx:191", "has": "listTasks(queue, pageOpts)"},
+        {"from": "Application state store", "to": "API client", "data": "list tasks call for one state (retry shown; active, pending, aggregating, scheduled, archived and completed alike)", "kind": "chiama", "cite": "ui/src/actions/tasksActions.ts:1537", "has": "await listRetryTasks(qname, pageOpts)"},
+        {"from": "API client", "to": "Task routes", "data": "GET /api/queues/{qname}/retry_tasks with page and size", "kind": "chiama", "cite": "ui/src/api.ts:504", "has": "/queues/${qname}/retry_tasks`"},
+        {"from": "Task", "to": "Task routes", "data": "page of task records of the state", "kind": "legge", "cite": "task_handlers.go:214", "has": "inspector.ListRetryTasks("},
+        {"from": "Queue", "to": "Task routes", "data": "queue info returned as the stats beside the tasks", "kind": "legge", "cite": "task_handlers.go:220", "has": "inspector.GetQueueInfo(qname)"},
+        {"from": "Task routes", "to": "Payload and result formatters", "data": "task payload bytes", "kind": "chiama", "cite": "task_handlers.go:230", "has": "toRetryTasks(tasks, pf)"},
+        {"from": "Payload and result formatters", "to": "Task routes", "data": "printable payload text", "kind": "trasferisce", "cite": "conversion_helpers.go:44", "has": "DefaultPayloadFormatter"},
+        {"from": "Task routes", "to": "Application state store", "data": "tasks and queue stats as JSON", "kind": "trasferisce", "cite": "ui/src/actions/tasksActions.ts:1539", "has": "LIST_RETRY_TASKS_SUCCESS"},
+        {"from": "Application state store", "to": "Queue tasks", "data": "tasks of the selected state", "kind": "legge", "cite": "ui/src/components/RetryTasksTable.tsx:38", "has": "state.tasks.retryTasks.data"}
+      ],
+      "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "task state tab of a queue, then polling"}],
+      "effects": [{"node": "Queue tasks", "kind": "shown value", "what": "paginated task table of the state"}]
+    },
+    {
+      "name": "Task run, archive and deletion",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queue tasks", "Application state store", "API client", "Task routes", "Task"],
+      "arrows": [
+        {"from": "Operator", "to": "Queue tasks", "data": "run, archive or delete button of a row, a selection or a whole state", "kind": "attiva", "cite": "ui/src/components/TasksTable.tsx:284", "has": "onRunClick: props.runTask"},
+        {"from": "Queue tasks", "to": "Application state store", "data": "run task action (retry tasks shown)", "kind": "chiama", "cite": "ui/src/components/RetryTasksTable.tsx:55", "has": "runTask: runRetryTaskAsync"},
+        {"from": "Application state store", "to": "API client", "data": "run task call", "kind": "chiama", "cite": "ui/src/actions/tasksActions.ts:1736", "has": "await runRetryTask(queue, taskId)"},
+        {"from": "API client", "to": "Task routes", "data": "POST /api/queues/{qname}/retry_tasks/{task_id}:run (and the :archive, DELETE, :batch_* and :*_all variants)", "kind": "chiama", "cite": "ui/src/api.ts:839", "has": "/retry_tasks/${taskId}:run`"},
+        {"from": "Task routes", "to": "Task", "data": "task moved to pending, archived or deleted", "kind": "scrive", "cite": "task_handlers.go:352", "has": "inspector.RunTask(qname, taskid)"},
+        {"from": "Task routes", "to": "Application state store", "data": "success status", "kind": "trasferisce", "cite": "ui/src/actions/tasksActions.ts:1737", "has": "RUN_RETRY_TASK_SUCCESS"},
+        {"from": "Application state store", "to": "Queue tasks", "data": "updated task list", "kind": "legge", "cite": "ui/src/components/RetryTasksTable.tsx:38", "has": "state.tasks.retryTasks.data"}
+      ],
+      "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "row, batch or bulk action button"}],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "task state changed or task removed"},
+        {"node": "Queue tasks", "kind": "shown value", "what": "task leaves the table and a snackbar confirms"}
+      ]
+    },
+    {
+      "name": "Active task cancellation",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queue tasks", "Application state store", "API client", "Task routes", "Asynq worker servers"],
+      "arrows": [
+        {"from": "Operator", "to": "Queue tasks", "data": "cancel button of an active task", "kind": "attiva", "cite": "ui/src/components/TasksTable.tsx:293", "has": "onCancelClick: props.cancelTask"},
+        {"from": "Queue tasks", "to": "Application state store", "data": "cancel action", "kind": "chiama", "cite": "ui/src/components/ActiveTasksTable.tsx:40", "has": "cancelTask: cancelActiveTaskAsync"},
+        {"from": "Application state store", "to": "API client", "data": "cancel task call", "kind": "chiama", "cite": "ui/src/actions/tasksActions.ts:1649", "has": "await cancelActiveTask(queue, taskId)"},
+        {"from": "API client", "to": "Task routes", "data": "POST /api/queues/{qname}/active_tasks/{task_id}:cancel", "kind": "chiama", "cite": "ui/src/api.ts:445", "has": "active_tasks/${taskId}:cancel`"},
+        {"from": "Task routes", "to": "Asynq worker servers", "data": "cancellation signal for the in-progress task, sent by the Asynq inspector", "kind": "chiama", "cite": "task_handlers.go:81", "has": "inspector.CancelProcessing(id)"},
+        {"from": "Task routes", "to": "Application state store", "data": "success status", "kind": "trasferisce", "cite": "ui/src/actions/tasksActions.ts:1650", "has": "CANCEL_ACTIVE_TASK_SUCCESS"},
+        {"from": "Application state store", "to": "Queue tasks", "data": "active task marked as canceling", "kind": "legge", "cite": "ui/src/components/ActiveTasksTable.tsx:30", "has": "state.tasks.activeTasks.data"}
+      ],
+      "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "cancel button on the Active tab"}],
+      "effects": [
+        {"node": "Asynq worker servers", "kind": "external message", "what": "cancellation request delivered to the processing server"},
+        {"node": "Queue tasks", "kind": "shown value", "what": "task shown as canceling"}
+      ]
+    },
+    {
+      "name": "Aggregation group list",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Queue tasks", "Application state store", "API client", "Group routes", "Aggregation group", "Queue"],
+      "arrows": [
+        {"from": "Queue tasks", "to": "Application state store", "data": "groups request repeated every polling interval", "kind": "chiama", "cite": "ui/src/components/AggregatingTasksTableContainer.tsx:55", "has": "usePolling(fetchGroups, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "list groups call", "kind": "chiama", "cite": "ui/src/actions/groupsActions.ts:37", "has": "await listGroups(qname)"},
+        {"from": "API client", "to": "Group routes", "data": "GET /api/queues/{qname}/groups", "kind": "chiama", "cite": "ui/src/api.ts:407", "has": "/queues/${qname}/groups`"},
+        {"from": "Aggregation group", "to": "Group routes", "data": "group names and sizes", "kind": "legge", "cite": "group_handlers.go:20", "has": "inspector.Groups(qname)"},
+        {"from": "Queue", "to": "Group routes", "data": "queue info returned beside the groups", "kind": "legge", "cite": "group_handlers.go:25", "has": "inspector.GetQueueInfo(qname)"},
+        {"from": "Group routes", "to": "Application state store", "data": "groups and queue stats as JSON", "kind": "trasferisce", "cite": "ui/src/actions/groupsActions.ts:39", "has": "LIST_GROUPS_SUCCESS"},
+        {"from": "Application state store", "to": "Queue tasks", "data": "groups of the queue", "kind": "legge", "cite": "ui/src/components/AggregatingTasksTableContainer.tsx:28", "has": "state.groups.data"}
+      ],
+      "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "Aggregating tab of a queue"}],
+      "effects": [{"node": "Queue tasks", "kind": "shown value", "what": "group selector with sizes"}]
+    },
+    {
+      "name": "Task info lookup",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Queue tasks", "Task info", "Application state store", "API client", "Task routes", "Task", "Payload and result formatters"],
+      "arrows": [
+        {"from": "Operator", "to": "Queue tasks", "data": "task ID search or row click", "kind": "attiva", "cite": "ui/src/components/TasksTableContainer.tsx:210", "has": "taskDetailsPath(props.queue, searchQuery.trim())"},
+        {"from": "Queue tasks", "to": "Task info", "data": "navigation to the task page", "kind": "attiva", "cite": "ui/src/components/RetryTasksTable.tsx:90", "has": "history.push(taskDetailsPath(task.queue, task.id))"},
+        {"from": "Task info", "to": "Application state store", "data": "task info request repeated every polling interval", "kind": "chiama", "cite": "ui/src/views/TaskDetailsView.tsx:84", "has": "usePolling(fetchTaskInfo, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "get task info call", "kind": "chiama", "cite": "ui/src/actions/tasksActions.ts:1434", "has": "await getTaskInfo(qname, id)"},
+        {"from": "API client", "to": "Task routes", "data": "GET /api/queues/{qname}/tasks/{task_id}", "kind": "chiama", "cite": "ui/src/api.ts:416", "has": "/queues/${qname}/tasks/${id}`"},
+        {"from": "Task", "to": "Task routes", "data": "task record in any state", "kind": "legge", "cite": "task_handlers.go:735", "has": "inspector.GetTaskInfo(qname, taskid)"},
+        {"from": "Task routes", "to": "Payload and result formatters", "data": "payload and result bytes", "kind": "chiama", "cite": "task_handlers.go:745", "has": "toTaskInfo(info, pf, rf)"},
+        {"from": "Payload and result formatters", "to": "Task routes", "data": "printable payload and result text", "kind": "trasferisce", "cite": "conversion_helpers.go:54", "has": "DefaultResultFormatter"},
+        {"from": "Task routes", "to": "Application state store", "data": "task info as JSON, or 404 when queue or task is unknown", "kind": "trasferisce", "cite": "ui/src/actions/tasksActions.ts:1436", "has": "GET_TASK_INFO_SUCCESS"},
+        {"from": "Application state store", "to": "Task info", "data": "task info", "kind": "legge", "cite": "ui/src/views/TaskDetailsView.tsx:27", "has": "state.tasks.taskInfo.data"}
+      ],
+      "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "task ID search field or task row"}],
+      "effects": [{"node": "Task info", "kind": "shown value", "what": "task details page"}]
+    },
+    {
+      "name": "Worker server list",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Servers", "Application state store", "API client", "Server routes", "Worker server"],
+      "arrows": [
+        {"from": "Operator", "to": "Servers", "data": "opening the Servers page", "kind": "attiva", "cite": "ui/src/App.tsx:230", "has": "to={paths.SERVERS}"},
+        {"from": "Servers", "to": "Application state store", "data": "servers request repeated every polling interval", "kind": "chiama", "cite": "ui/src/views/ServersView.tsx:49", "has": "usePolling(listServersAsync, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "list servers call", "kind": "chiama", "cite": "ui/src/actions/serversActions.ts:32", "has": "await listServers()"},
+        {"from": "API client", "to": "Server routes", "data": "GET /api/servers", "kind": "chiama", "cite": "ui/src/api.ts:1031", "has": "getBaseUrl()}/servers`"},
+        {"from": "Worker server", "to": "Server routes", "data": "server records with their active workers", "kind": "legge", "cite": "server_handlers.go:21", "has": "inspector.Servers()"},
+        {"from": "Server routes", "to": "Application state store", "data": "servers as JSON", "kind": "trasferisce", "cite": "ui/src/actions/serversActions.ts:34", "has": "LIST_SERVERS_SUCCESS"},
+        {"from": "Application state store", "to": "Servers", "data": "server list", "kind": "legge", "cite": "ui/src/views/ServersView.tsx:36", "has": "state.servers.data"}
+      ],
+      "entries": [{"node": "Servers", "kind": "controllo dell'interfaccia", "what": "Servers link of the side menu"}],
+      "effects": [{"node": "Servers", "kind": "shown value", "what": "servers table"}]
+    },
+    {
+      "name": "Scheduler entry list",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Schedulers", "Application state store", "API client", "Scheduler entry routes", "Scheduler entry"],
+      "arrows": [
+        {"from": "Operator", "to": "Schedulers", "data": "opening the Schedulers page", "kind": "attiva", "cite": "ui/src/App.tsx:235", "has": "to={paths.SCHEDULERS}"},
+        {"from": "Schedulers", "to": "Application state store", "data": "entries request repeated every polling interval", "kind": "chiama", "cite": "ui/src/views/SchedulersView.tsx:49", "has": "usePolling(listSchedulerEntriesAsync, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "list scheduler entries call", "kind": "chiama", "cite": "ui/src/actions/schedulerEntriesActions.ts:65", "has": "await listSchedulerEntries()"},
+        {"from": "API client", "to": "Scheduler entry routes", "data": "GET /api/scheduler_entries", "kind": "chiama", "cite": "ui/src/api.ts:1039", "has": "getBaseUrl()}/scheduler_entries`"},
+        {"from": "Scheduler entry", "to": "Scheduler entry routes", "data": "registered periodic entries", "kind": "legge", "cite": "scheduler_entry_handlers.go:19", "has": "inspector.SchedulerEntries()"},
+        {"from": "Scheduler entry routes", "to": "Application state store", "data": "entries as JSON", "kind": "trasferisce", "cite": "ui/src/actions/schedulerEntriesActions.ts:67", "has": "LIST_SCHEDULER_ENTRIES_SUCCESS"},
+        {"from": "Application state store", "to": "Schedulers", "data": "scheduler entries", "kind": "legge", "cite": "ui/src/views/SchedulersView.tsx:36", "has": "state.schedulerEntries.data"}
+      ],
+      "entries": [{"node": "Schedulers", "kind": "controllo dell'interfaccia", "what": "Schedulers link of the side menu"}],
+      "effects": [{"node": "Schedulers", "kind": "shown value", "what": "scheduler entries table"}]
+    },
+    {
+      "name": "Scheduler enqueue history",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Schedulers", "Application state store", "API client", "Scheduler entry routes", "Scheduler enqueue event"],
+      "arrows": [
+        {"from": "Operator", "to": "Schedulers", "data": "history button of an entry", "kind": "attiva", "cite": "ui/src/components/SchedulerEntriesTable.tsx:310", "has": "onClick={props.onShowHistoryClick}"},
+        {"from": "Schedulers", "to": "Application state store", "data": "enqueue events request for the entry", "kind": "chiama", "cite": "ui/src/components/SchedulerEnqueueEventsTable.tsx:43", "has": "listSchedulerEnqueueEventsAsync(entryId)"},
+        {"from": "Application state store", "to": "API client", "data": "list enqueue events call", "kind": "chiama", "cite": "ui/src/actions/schedulerEntriesActions.ts:86", "has": "await listSchedulerEnqueueEvents(entryId)"},
+        {"from": "API client", "to": "Scheduler entry routes", "data": "GET /api/scheduler_entries/{entry_id}/enqueue_events", "kind": "chiama", "cite": "ui/src/api.ts:1049", "has": "/scheduler_entries/${entryId}/enqueue_events`"},
+        {"from": "Scheduler enqueue event", "to": "Scheduler entry routes", "data": "task IDs and enqueue times of the entry", "kind": "legge", "cite": "scheduler_entry_handlers.go:46", "has": "inspector.ListSchedulerEnqueueEvents("},
+        {"from": "Scheduler entry routes", "to": "Application state store", "data": "enqueue events as JSON", "kind": "trasferisce", "cite": "ui/src/actions/schedulerEntriesActions.ts:88", "has": "LIST_SCHEDULER_ENQUEUE_EVENTS_SUCCESS"},
+        {"from": "Application state store", "to": "Schedulers", "data": "enqueue events of the entry", "kind": "legge", "cite": "ui/src/components/SchedulerEnqueueEventsTable.tsx:26", "has": "getEnqueueEventsEntry(state.schedulerEntries, ownProps.entryId)"}
+      ],
+      "entries": [{"node": "Schedulers", "kind": "controllo dell'interfaccia", "what": "history button of a scheduler entry"}],
+      "effects": [{"node": "Schedulers", "kind": "shown value", "what": "enqueue history dialog"}]
+    },
+    {
+      "name": "Redis server information",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Redis info", "Application state store", "API client", "Redis info routes", "Redis", "Queue"],
+      "arrows": [
+        {"from": "Operator", "to": "Redis info", "data": "opening the Redis page", "kind": "attiva", "cite": "ui/src/App.tsx:240", "has": "to={paths.REDIS}"},
+        {"from": "Redis info", "to": "Application state store", "data": "Redis info request repeated every polling interval", "kind": "chiama", "cite": "ui/src/views/RedisInfoView.tsx:56", "has": "usePolling(getRedisInfoAsync, pollInterval)"},
+        {"from": "Application state store", "to": "API client", "data": "get Redis info call", "kind": "chiama", "cite": "ui/src/actions/redisInfoActions.ts:34", "has": "await getRedisInfo()"},
+        {"from": "API client", "to": "Redis info routes", "data": "GET /api/redis_info", "kind": "chiama", "cite": "ui/src/api.ts:1057", "has": "getBaseUrl()}/redis_info`"},
+        {"from": "Redis", "to": "Redis info routes", "data": "INFO output, or CLUSTER INFO and CLUSTER NODES for a cluster", "kind": "legge", "cite": "redis_info_handlers.go:37", "has": "client.Info(context.Background())"},
+        {"from": "Queue", "to": "Redis info routes", "data": "key slot and cluster nodes of each queue (cluster only)", "kind": "legge", "cite": "redis_info_handlers.go:78", "has": "inspector.ClusterKeySlot(qname)"},
+        {"from": "Redis info routes", "to": "Application state store", "data": "parsed and raw server information as JSON", "kind": "trasferisce", "cite": "ui/src/actions/redisInfoActions.ts:35", "has": "GET_REDIS_INFO_SUCCESS"},
+        {"from": "Application state store", "to": "Redis info", "data": "Redis information", "kind": "legge", "cite": "ui/src/views/RedisInfoView.tsx:31", "has": "state.redis.data"}
+      ],
+      "entries": [{"node": "Redis info", "kind": "controllo dell'interfaccia", "what": "Redis link of the side menu"}],
+      "effects": [{"node": "Redis info", "kind": "shown value", "what": "Redis metric cards, raw INFO and queue locations"}]
+    },
+    {
+      "name": "Queue metrics charts",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Metrics", "Application state store", "API client", "Metrics query route", "Prometheus"],
+      "arrows": [
+        {"from": "Operator", "to": "Metrics", "data": "opening the Metrics page and choosing range and queues", "kind": "attiva", "cite": "ui/src/App.tsx:246", "has": "to={paths.QUEUE_METRICS}"},
+        {"from": "Metrics", "to": "Application state store", "data": "metrics request with end time, duration and queues", "kind": "chiama", "cite": "ui/src/views/MetricsView.tsx:153", "has": "getMetricsAsync(endTimeSec, durationSec, selectedQueues)"},
+        {"from": "Application state store", "to": "API client", "data": "get metrics call", "kind": "chiama", "cite": "ui/src/actions/metricsActions.ts:38", "has": "await getMetrics(endTime, duration, queues)"},
+        {"from": "API client", "to": "Metrics query route", "data": "GET /api/metrics with endtime, duration and queues", "kind": "chiama", "cite": "ui/src/api.ts:1082", "has": "/metrics?${queryString.stringify(params)}`"},
+        {"from": "Metrics query route", "to": "Prometheus", "data": "nine PromQL range queries on /api/v1/query_range", "kind": "chiama", "cite": "metrics_handler.go:193", "has": "client.Get(url)"},
+        {"from": "Prometheus", "to": "Metrics query route", "data": "time-series results as JSON", "kind": "legge", "cite": "metrics_handler.go:198", "has": "io.ReadAll(resp.Body)"},
+        {"from": "Metrics query route", "to": "Application state store", "data": "combined metrics response", "kind": "trasferisce", "cite": "ui/src/actions/metricsActions.ts:39", "has": "GET_METRICS_SUCCESS"},
+        {"from": "Application state store", "to": "Metrics", "data": "metrics series", "kind": "legge", "cite": "ui/src/views/MetricsView.tsx:64", "has": "state.metrics.data"}
+      ],
+      "entries": [{"node": "Metrics", "kind": "controllo dell'interfaccia", "what": "Metrics link and fetch controls"}],
+      "effects": [{"node": "Metrics", "kind": "shown value", "what": "nine queue metrics charts"}]
+    },
+    {
+      "name": "Queue metrics export",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["Command-line configuration", "Prometheus metrics exporter", "Prometheus", "Queue"],
+      "arrows": [
+        {"from": "Command-line configuration", "to": "Prometheus metrics exporter", "data": "enable-metrics-exporter flag", "kind": "attiva", "cite": "cmd/asynqmon/main.go:164", "has": "if cfg.EnableMetricsExporter"},
+        {"from": "Prometheus", "to": "Prometheus metrics exporter", "data": "scrape request GET /metrics", "kind": "chiama", "cite": "cmd/asynqmon/main.go:176", "has": "mux.Handle(\"/metrics\""},
+        {"from": "Queue", "to": "Prometheus metrics exporter", "data": "queue sizes, latency, memory and task counts read by the Asynq queue metrics collector", "kind": "legge", "cite": "cmd/asynqmon/main.go:171", "has": "metrics.NewQueueMetricsCollector(inspector)"},
+        {"from": "Prometheus metrics exporter", "to": "Prometheus", "data": "queue, process and Go metrics in the Prometheus format", "kind": "trasferisce", "cite": "cmd/asynqmon/main.go:176", "has": "promhttp.HandlerFor(reg, promhttp.HandlerOpts{})"}
+      ],
+      "entries": [{"node": "Prometheus", "kind": "rotta", "what": "GET /metrics scrape"}],
+      "effects": [{"node": "Prometheus", "kind": "external message", "what": "asynq_* queue metrics scraped"}]
+    },
+    {
+      "name": "Display settings persistence",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Operator", "Settings", "Application state store", "Saved UI settings"],
+      "arrows": [
+        {"from": "Operator", "to": "Settings", "data": "polling interval slider or theme choice", "kind": "attiva", "cite": "ui/src/views/SettingsView.tsx:94", "has": "onChange={handleSliderValueChange}"},
+        {"from": "Settings", "to": "Application state store", "data": "settings change action", "kind": "chiama", "cite": "ui/src/views/SettingsView.tsx:64", "has": "props.pollIntervalChange(val as number)"},
+        {"from": "Application state store", "to": "Saved UI settings", "data": "settings slice serialised as JSON", "kind": "scrive", "cite": "ui/src/localStorage.ts:28", "has": "localStorage.setItem(LOCAL_STORAGE_KEY, serializedState)"},
+        {"from": "Saved UI settings", "to": "Application state store", "data": "saved settings loaded as the initial state", "kind": "legge", "cite": "ui/src/store.ts:27", "has": "const preloadedState = loadState()"},
+        {"from": "Application state store", "to": "Settings", "data": "current polling interval and theme", "kind": "legge", "cite": "ui/src/views/SettingsView.tsx:44", "has": "state.settings.pollInterval"}
+      ],
+      "entries": [{"node": "Settings", "kind": "controllo dell'interfaccia", "what": "polling interval slider and theme select"}],
+      "effects": [
+        {"node": "Saved UI settings", "kind": "state change", "what": "asynqmon:state key updated in localStorage"},
+        {"node": "Settings", "kind": "shown value", "what": "new interval and theme applied"}
+      ]
+    },
+    {
+      "name": "Console page delivery",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "Web console asset handler", "Command-line configuration", "Server flags loader", "API client", "Web console", "Google Fonts"],
+      "arrows": [
+        {"from": "Browser", "to": "Web console asset handler", "data": "GET of a console path not under /api", "kind": "chiama", "cite": "handler.go:216", "has": "router.NotFoundHandler = &uiAssetsHandler{"},
+        {"from": "Command-line configuration", "to": "Web console asset handler", "data": "Prometheus address and read-only option", "kind": "trasferisce", "cite": "cmd/asynqmon/main.go:154", "has": "PrometheusAddress: cfg.PrometheusServerAddr"},
+        {"from": "Web console asset handler", "to": "Server flags loader", "data": "index.html rendered with RootPath, PrometheusAddr and ReadOnly", "kind": "trasferisce", "cite": "static.go:72", "has": "tmpl.Execute(w, data)"},
+        {"from": "Server flags loader", "to": "API client", "data": "root path used in the API base URL", "kind": "legge", "cite": "ui/src/api.ts:9", "has": "`${window.ROOT_PATH}/api`"},
+        {"from": "Web console", "to": "Google Fonts", "data": "Roboto and Material Icons stylesheet requests", "kind": "chiama", "cite": "ui/public/index.html:46", "has": "https://fonts.googleapis.com/css?family=Roboto"},
+        {"from": "Google Fonts", "to": "Web console", "data": "font and icon stylesheets", "kind": "trasferisce", "cite": "ui/public/index.html:50", "has": "https://fonts.googleapis.com/icon?family=Material+Icons"},
+        {"from": "Web console asset handler", "to": "Web console", "data": "embedded JavaScript bundles and static files", "kind": "trasferisce", "cite": "static.go:89", "has": "h.contents.ReadFile(path)"}
+      ],
+      "entries": [{"node": "Browser", "kind": "rotta", "what": "GET / or any unknown path under the root path"}],
+      "effects": [
+        {"node": "Server flags loader", "kind": "state change", "what": "window.ROOT_PATH, PROMETHEUS_SERVER_ADDRESS and READ_ONLY set"},
+        {"node": "Web console", "kind": "shown value", "what": "console loaded in the browser"}
+      ]
+    },
+    {
+      "name": "Read-only mode",
+      "area": "amministrazione",
+      "types": ["tecnico"],
+      "nodes": ["Operator", "Command-line configuration", "Read-only guard", "API client", "Web console asset handler", "Server flags loader", "Queue tasks"],
+      "arrows": [
+        {"from": "Operator", "to": "Command-line configuration", "data": "read-only flag or READ_ONLY variable", "kind": "attiva", "cite": "cmd/asynqmon/main.go:74", "has": "getEnvOrDefaultBool(\"READ_ONLY\", false)"},
+        {"from": "Command-line configuration", "to": "Read-only guard", "data": "ReadOnly option", "kind": "attiva", "cite": "handler.go:211", "has": "if opts.ReadOnly"},
+        {"from": "API client", "to": "Read-only guard", "data": "POST or DELETE API request", "kind": "chiama", "cite": "handler.go:212", "has": "api.Use(restrictToReadOnly)"},
+        {"from": "Read-only guard", "to": "API client", "data": "405 Method Not Allowed", "kind": "trasferisce", "cite": "handler.go:232", "has": "http.StatusMethodNotAllowed"},
+        {"from": "Command-line configuration", "to": "Web console asset handler", "data": "read-only flag for the page template", "kind": "trasferisce", "cite": "static.go:70", "has": "ReadOnly:       h.readOnly"},
+        {"from": "Web console asset handler", "to": "Server flags loader", "data": "FLAG_READ_ONLY written into index.html", "kind": "trasferisce", "cite": "ui/public/index.html:55", "has": "window.FLAG_READ_ONLY = \"/[[.ReadOnly]]\""},
+        {"from": "Server flags loader", "to": "Queue tasks", "data": "READ_ONLY flag that hides the action buttons", "kind": "legge", "cite": "ui/src/components/ActiveTasksTable.tsx:76", "has": "!window.READ_ONLY"}
+      ],
+      "entries": [{"node": "Command-line configuration", "kind": "avvio di un processo", "what": "server started with --read-only or READ_ONLY=true"}],
+      "effects": [
+        {"node": "API client", "kind": "returned value", "what": "mutating API requests refused with 405"},
+        {"node": "Queue tasks", "kind": "shown value", "what": "task action buttons hidden"}
+      ]
+    },
+    {
+      "name": "Server start and Redis connection",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Operator", "Command-line configuration", "Asynq queue store", "Redis", "Monitoring HTTP handler", "Standalone server"],
+      "arrows": [
+        {"from": "Operator", "to": "Command-line configuration", "data": "asynqmon command line with flags and environment variables", "kind": "attiva", "cite": "cmd/asynqmon/main.go:135", "has": "parseFlags(os.Args[0], os.Args[1:])"},
+        {"from": "Command-line configuration", "to": "Asynq queue store", "data": "Redis connection options (single server, sentinel URL or cluster nodes, TLS)", "kind": "chiama", "cite": "cmd/asynqmon/main.go:145", "has": "makeRedisConnOpt(cfg)"},
+        {"from": "Asynq queue store", "to": "Redis", "data": "go-redis client and Asynq inspector connections", "kind": "chiama", "cite": "handler.go:63", "has": "opts.RedisConnOpt.MakeRedisClient()"},
+        {"from": "Command-line configuration", "to": "Monitoring HTTP handler", "data": "handler options (Redis connection, formatters, Prometheus address, read-only)", "kind": "chiama", "cite": "cmd/asynqmon/main.go:150", "has": "asynqmon.New(asynqmon.Options{"},
+        {"from": "Command-line configuration", "to": "Standalone server", "data": "listening port", "kind": "attiva", "cite": "cmd/asynqmon/main.go:181", "has": "fmt.Sprintf(\":%d\", cfg.Port)"},
+        {"from": "Standalone server", "to": "Monitoring HTTP handler", "data": "handler mounted at / behind CORS for GET, POST and DELETE", "kind": "usa", "cite": "cmd/asynqmon/main.go:163", "has": "mux.Handle(\"/\", c.Handler(h))"}
+      ],
+      "entries": [{"node": "Command-line configuration", "kind": "avvio di un processo", "what": "asynqmon binary or container started"}],
+      "effects": [{"node": "Standalone server", "kind": "state change", "what": "HTTP server listening on the configured port, 8080 by default"}]
+    },
+    {
+      "name": "Release binary publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "CI workflows", "Build scripts and container image", "Web console", "Monitoring HTTP handler", "Standalone server", "GitHub Releases"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "GitHub release created", "kind": "attiva", "cite": ".github/workflows/release.yml:4", "has": "release:"},
+        {"from": "Github Actions", "to": "CI workflows", "data": "release job for darwin, linux and windows", "kind": "attiva", "cite": ".github/workflows/release.yml:13", "has": "goos: [darwin, linux, windows]"},
+        {"from": "CI workflows", "to": "Build scripts and container image", "data": "make build with GOOS and GOARCH", "kind": "chiama", "cite": ".github/workflows/release.yml:41", "has": "GOARCH=amd64 make build"},
+        {"from": "Build scripts and container image", "to": "Web console", "data": "yarn build of the React app into ui/build", "kind": "chiama", "cite": "Makefile:6", "has": "yarn build --modules-folder $(NODE_PATH)"},
+        {"from": "Web console", "to": "Monitoring HTTP handler", "data": "compiled console embedded with go:embed", "kind": "trasferisce", "cite": "handler.go:99", "has": "//go:embed ui/build/*"},
+        {"from": "Build scripts and container image", "to": "Standalone server", "data": "go build of cmd/asynqmon", "kind": "chiama", "cite": "Makefile:15", "has": "go build -o asynqmon ./cmd/asynqmon"},
+        {"from": "Monitoring HTTP handler", "to": "Standalone server", "data": "imported handler package", "kind": "usa", "cite": "cmd/asynqmon/main.go:17", "has": "\"github.com/hibiken/asynqmon\""},
+        {"from": "CI workflows", "to": "GitHub Releases", "data": "asynqmon tar.gz archive per operating system", "kind": "scrive", "cite": ".github/workflows/release.yml:47", "has": "actions/upload-release-asset@v1"}
+      ],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "release created"}],
+      "effects": [
+        {"node": "GitHub Releases", "kind": "state change", "what": "release archives for darwin, linux and windows uploaded"},
+        {"node": "Standalone server", "kind": "state change", "what": "asynqmon binary built with the embedded console"}
+      ]
+    },
+    {
+      "name": "Container image publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "CI workflows", "Build scripts and container image", "Docker Hub"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to master, v* tag or pull request to master", "kind": "attiva", "cite": ".github/workflows/docker-image-publish.yml:3", "has": "push:"},
+        {"from": "Github Actions", "to": "CI workflows", "data": "push_to_registry job", "kind": "attiva", "cite": ".github/workflows/docker-image-publish.yml:14", "has": "runs-on: ubuntu-latest"},
+        {"from": "CI workflows", "to": "Build scripts and container image", "data": "Buildx build of the multi-stage Dockerfile", "kind": "chiama", "cite": ".github/workflows/docker-image-publish.yml:37", "has": "docker/build-push-action@v2"},
+        {"from": "Docker Hub", "to": "Build scripts and container image", "data": "alpine:3.17 and golang:1.18-alpine base images", "kind": "legge", "cite": "Dockerfile:6", "has": "FROM alpine:3.17 AS frontend"},
+        {"from": "CI workflows", "to": "Docker Hub", "data": "hibiken/asynqmon image tags, not pushed for pull requests", "kind": "scrive", "cite": ".github/workflows/docker-image-publish.yml:40", "has": "push: ${{ github.event_name != 'pull_request' }}"},
+        {"from": "Build scripts and container image", "to": "CI workflows", "data": "built image with the asynqmon entry point", "kind": "trasferisce", "cite": "Dockerfile:60", "has": "ENTRYPOINT [\"/asynqmon\"]"}
+      ],
+      "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request on master, or a v* tag"}],
+      "effects": [{"node": "Docker Hub", "kind": "state change", "what": "hibiken/asynqmon image published"}]
+    },
+    {
+      "name": "Code scanning",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Github Actions", "CI workflows", "GitHub CodeQL"],
+      "arrows": [
+        {"from": "Github Actions", "to": "CI workflows", "data": "push, pull request or weekly schedule", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:14", "has": "cron: \"24 0 * * 6\""},
+        {"from": "CI workflows", "to": "GitHub CodeQL", "data": "analysis of the go and javascript code, ui/build ignored", "kind": "chiama", "cite": ".github/workflows/codeql-analysis.yml:35", "has": "github/codeql-action/init@v1"}
+      ],
+      "entries": [{"node": "Github Actions", "kind": "orario", "what": "Saturday 00:24 schedule, push or pull request on master"}],
+      "effects": [{"node": "GitHub CodeQL", "kind": "state change", "what": "code scanning results"}]
+    },
+    {
+      "name": "Console dependency updates",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Dependabot", "Web console"],
+      "arrows": [
+        {"from": "Dependabot", "to": "Web console", "data": "daily npm update pull requests for /ui", "kind": "chiama", "cite": ".github/dependabot.yml:9", "has": "directory: \"/ui\""}
+      ],
+      "entries": [{"node": "Dependabot", "kind": "orario", "what": "daily check"}],
+      "effects": [{"node": "Web console", "kind": "state change", "what": "update pull request for ui/package.json"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+    {"path": "ui", "manifest": "ui/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {"what": "Physical Redis key layout of the Queue, Task, Aggregation group, Worker server, Scheduler entry, Scheduler enqueue event and Daily queue statistics entities", "why": "The keys are defined and read inside the github.com/hibiken/asynq library (outside the checkout); this repository reaches them only through asynq.Inspector calls, so the store: members are logical names, not Redis keys."},
+    {"what": "How a cancellation reaches the worker that processes a task", "why": "inspector.CancelProcessing (task_handlers.go:81) delegates the delivery to the asynq library, outside the checkout."},
+    {"what": "How the Asynq worker servers and schedulers write servers, scheduler entries, enqueue events and statistics into Redis", "why": "That code belongs to the applications built with asynq, not to this repository; no arrow from them into the store is drawn."},
+    {"what": "cmd/asynqmon/middlewares.go (loggingMiddleware)", "why": "Defined but never called: main.go mounts the handler without it, so no flow passes through it."},
+    {"what": "Embedding the handler in another Go program (README.md:190, example_test.go:11)", "why": "The host program is outside the repository; it is covered by the Monitoring HTTP handler node, not by a separate node or flow."},
+    {"what": "ui/build/ compiled console checked into the repository", "why": "Generated by react-scripts build and embedded with go:embed at compile time; owned as code by the Web console asset handler, not a filesystem node."},
+    {"what": "Documentation and project files README.md, CHANGELOG.md, LICENSE, ui/README.md, .gitignore, ui/.gitignore", "why": "Documentation and repository settings, not run by the system."},
+    {"what": "Send Feedback menu link and the unregistered service worker", "why": "App.tsx:263 only opens the GitHub issues page in a new tab; ui/src/serviceWorker.ts is unregistered at index.tsx:39; neither carries data of the system."}
+  ]
+}

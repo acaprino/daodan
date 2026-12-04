@@ -1,0 +1,496 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "bandwhich",
+  "commit": "1899870cea8bb377948f05cfea64733ec6ea2cd6",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["${{ matrix.cargo }}", "test", "--all-targets", "--target", "${{ matrix.target }}"],
+      "shell": true,
+      "env": { "INSTA_UPDATE": "new" },
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:181",
+      "has": "test --all-targets --target",
+      "before": [
+        { "root": ".", "argv": ["${{ matrix.cargo }}", "build", "--verbose", "--target", "${{ matrix.target }}"], "declared_in": ".github/workflows/ci.yaml:144" },
+        { "root": ".", "argv": ["${{ matrix.cargo }}", "clippy", "--all-targets", "--target", "${{ matrix.target }}", "--", "-D", "warnings"], "declared_in": ".github/workflows/ci.yaml:160" }
+      ],
+      "needs": {
+        "env": [
+          { "name": "RUST_BACKTRACE", "at": ".github/workflows/ci.yaml:59" },
+          { "name": "SCCACHE_GHA_ENABLED", "at": ".github/workflows/ci.yaml:56" },
+          { "name": "RUSTC_WRAPPER", "at": ".github/workflows/ci.yaml:57" }
+        ],
+        "tools": [
+          { "name": "Rust toolchain (MSRV 1.88.0, stable, or nightly)", "at": ".github/workflows/ci.yaml:117" },
+          { "name": "cross (for Android and Linux aarch64/armv7 targets)", "at": ".github/workflows/ci.yaml:136" },
+          { "name": "Npcap (on Windows runners)", "at": ".github/workflows/ci.yaml:168" }
+        ]
+      },
+      "what": "Runs the default Cargo test suite across the 10-target CI matrix using cargo or cross.",
+      "note": "Runs display_bandwidth (1), raw_mode (13), and on macOS/FreeBSD lsof_utils (10); does not enable --features ui_test. On Windows, CI first installs Npcap OEM silently.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:61",
+      "declared_in": "CONTRIBUTING.md:7",
+      "has": "To run tests: `cargo test`",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20" }
+        ]
+      },
+      "what": "Runs the default unit and raw-mode snapshot tests locally.",
+      "note": "UI snapshot tests in src/tests/cases/ui.rs are disabled unless --features ui_test is passed (Cargo.toml:26).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": ["cargo", "test", "--features", "ui_test"],
+      "runner": "cargo test",
+      "scope": "ui",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["Cargo.toml:26", "src/tests/cases/mod.rs:3", "src/tests/cases/ui.rs:29"],
+      "why": "The 30 ratatui TUI snapshot tests in src/tests/cases/ui.rs are gated behind the opt-in ui_test Cargo feature and no CI workflow or doc command enables it.",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20" }
+        ]
+      },
+      "what": "Runs the 30 ratatui TUI snapshot tests against TestBackend alongside the default test suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": ["cargo", "run"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:2",
+      "declared_in": "CONTRIBUTING.md:5",
+      "has": "`cargo run`",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20" },
+          { "name": "elevated packet-capture privileges (sudo/capabilities on Linux, sudo on macOS/FreeBSD, Administrator + Npcap on Windows)", "at": "README.md:124" }
+        ]
+      },
+      "what": "Compiles and launches the interactive bandwhich TUI monitoring network utilization across active interfaces.",
+      "note": "Terminal TUI application listening on no port; CONTRIBUTING.md:5 also notes passing -- -i <interface> and running with sudo when needed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": ["sudo", "bandwhich"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:151",
+      "has": "sudo bandwhich",
+      "needs": {
+        "commands": [
+          { "name": "cargo build --release", "at": "README.md:99" }
+        ],
+        "tools": [
+          { "name": "sudo", "at": "README.md:151" }
+        ]
+      },
+      "what": "Starts the installed bandwhich TUI with root privileges to sniff packets and inspect all process sockets.",
+      "note": "Terminal TUI listening on no port; README.md:161-162 note preserving PATH or passing $(command -v bandwhich) when installed in a user home directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": ["bandwhich"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:138",
+      "has": "bandwhich",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["sudo", "setcap", "cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep", "$(command -v bandwhich)"],
+          "declared_in": "README.md:136"
+        }
+      ],
+      "needs": {
+        "commands": [
+          { "name": "cargo build --release", "at": "README.md:99" }
+        ]
+      },
+      "what": "Starts the bandwhich TUI as an unprivileged user after assigning Linux capabilities with setcap.",
+      "note": "Terminal TUI listening on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Raw text output",
+      "root": ".",
+      "argv": ["cargo", "run", "--", "--raw"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/cli.rs:17", "src/main.rs:58", "CONTRIBUTING.md:5"],
+      "why": "CONTRIBUTING.md documents cargo run for development and src/cli.rs:17 defines --raw for non-interactive pipeable output, but no file writes the combined invocation.",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20" },
+          { "name": "elevated packet-capture privileges", "at": "README.md:124" }
+        ]
+      },
+      "what": "Runs bandwhich in non-interactive --raw mode printing timestamped process, connection, and remote-address bandwidth lines to stdout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["${{ matrix.cargo }}", "build", "--verbose", "--target", "${{ matrix.target }}"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:144",
+      "has": "build --verbose --target",
+      "needs": {
+        "env": [
+          { "name": "RUST_BACKTRACE", "at": ".github/workflows/ci.yaml:59" },
+          { "name": "SCCACHE_GHA_ENABLED", "at": ".github/workflows/ci.yaml:56" },
+          { "name": "RUSTC_WRAPPER", "at": ".github/workflows/ci.yaml:57" }
+        ],
+        "tools": [
+          { "name": "Rust toolchain (MSRV 1.88.0, stable, or nightly)", "at": ".github/workflows/ci.yaml:117" },
+          { "name": "cross (for Android and Linux aarch64/armv7 targets)", "at": ".github/workflows/ci.yaml:136" }
+        ]
+      },
+      "what": "Builds the debug bandwhich binary and runs build.rs across the 10-target CI matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["${{ matrix.cargo }}", "build", "--verbose", "--release", "--target", "${{ matrix.target }}"],
+      "shell": true,
+      "env": { "RUSTFLAGS": "-C strip=symbols" },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:128",
+      "has": "build --verbose --release --target",
+      "before": [
+        { "root": ".", "argv": ["mkdir", "-p", "\"$BANDWHICH_GEN_DIR\""], "declared_in": ".github/workflows/release.yaml:127" }
+      ],
+      "needs": {
+        "env": [
+          { "name": "BANDWHICH_GEN_DIR", "at": ".github/workflows/release.yaml:50" },
+          { "name": "RUST_BACKTRACE", "at": ".github/workflows/release.yaml:49" }
+        ],
+        "tools": [
+          { "name": "Rust stable toolchain", "at": ".github/workflows/release.yaml:104" },
+          { "name": "cross (for Android and Linux aarch64/armv7 targets)", "at": ".github/workflows/release.yaml:116" }
+        ]
+      },
+      "what": "Builds the stripped release binary and generates shell completions and bandwhich.1 into BANDWHICH_GEN_DIR for release packaging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["cargo", "build", "--release"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:81",
+      "declared_in": "README.md:99",
+      "has": "cargo build --release",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo (rust-version 1.88.0)", "at": "Cargo.toml:20" }
+        ]
+      },
+      "what": "Builds the optimized release binary target/release/bandwhich(.exe) and runs build.rs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["cross", "build", "--release", "--target", "aarch64-linux-android"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cross.toml:1",
+      "declared_in": "README.md:119",
+      "has": "cross build --release --target aarch64-linux-android",
+      "before": [
+        { "root": ".", "argv": ["cargo", "install", "--git", "https://github.com/cross-rs/cross.git", "cross"], "declared_in": "README.md:118" }
+      ],
+      "needs": {
+        "tools": [
+          { "name": "cross", "at": "README.md:118" }
+        ]
+      },
+      "what": "Cross-compiles the release binary for aarch64 Android using cross.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["Invoke-WebRequest", "-Uri", "\"$env:NPCAP_OEM_URL\"", "-OutFile", "\"$env:TEMP/npcap-oem.exe\"", ";", "&", "\"$env:TEMP/npcap-oem.exe\"", "/S"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:168",
+      "has": "Invoke-WebRequest -Uri",
+      "needs": {
+        "env": [
+          { "name": "NPCAP_OEM_URL", "at": ".github/workflows/ci.yaml:166" }
+        ]
+      },
+      "what": "Downloads and silently installs Npcap OEM on Windows CI runners before running cargo test.",
+      "note": "The silent install line is .github/workflows/ci.yaml:171; skipped on forked pull requests that lack the repository secret.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["cargo", "install", "--git", "https://github.com/cross-rs/cross.git", "cross"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:118",
+      "has": "cargo install --git https://github.com/cross-rs/cross.git cross",
+      "needs": {
+        "tools": [
+          { "name": "Rust toolchain with Cargo", "at": "Cargo.toml:20" }
+        ]
+      },
+      "what": "Installs cross from git HEAD for cross-compiling targets such as aarch64-linux-android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": ["sudo", "setcap", "cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep", "$(command -v bandwhich)"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:136",
+      "has": "sudo setcap cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep",
+      "needs": {
+        "commands": [
+          { "name": "cargo build --release", "at": "README.md:99" }
+        ],
+        "tools": [
+          { "name": "setcap and sudo on Linux", "at": "README.md:136" }
+        ]
+      },
+      "what": "Assigns Linux capabilities to the installed bandwhich binary so unprivileged users can sniff packets and read /proc sockets.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "BANDWHICH_GEN_DIR",
+      "secret": false,
+      "units": ["bandwhich"],
+      "used_for": ["builds", "release"],
+      "read_in": ["build.rs:21", "Cross.toml:2", ".github/workflows/release.yaml:127"],
+      "required": false,
+      "default_in": "build.rs:22",
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/release.yaml:50", "how": "literal" }
+      ],
+      "feature": "custom output directory for generated shell completions and bandwhich.1 man page",
+      "what": "Directory where build.rs writes generated shell completions and bandwhich.1 instead of Cargo OUT_DIR."
+    },
+    {
+      "name": "INSTA_UPDATE",
+      "secret": false,
+      "units": ["bandwhich"],
+      "used_for": ["tests"],
+      "read_in": ".github/workflows/ci.yaml:180",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/ci.yaml:180", "how": "literal" }
+      ],
+      "feature": "writing .snap.new files on snapshot mismatch in CI",
+      "what": "Configures insta to emit .snap.new files for failed snapshot tests so CI can upload them as artifacts."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": ["bandwhich"],
+      "used_for": ["tests", "builds", "release"],
+      "read_in": [".github/workflows/ci.yaml:59", ".github/workflows/release.yaml:49"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/ci.yaml:59", "how": "literal" },
+        { "where": "ci", "at": ".github/workflows/release.yaml:49", "how": "literal" }
+      ],
+      "feature": "panic backtraces in CI logs",
+      "what": "Enables Rust stack backtraces on panics in CI test and release jobs."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": ["bandwhich"],
+      "used_for": ["builds", "release"],
+      "read_in": ".github/workflows/release.yaml:125",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/release.yaml:125", "how": "literal" }
+      ],
+      "feature": "stripping debug symbols in release builds",
+      "what": "Passes -C strip=symbols to rustc during release builds."
+    },
+    {
+      "name": "SCCACHE_GHA_ENABLED",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests", "builds"],
+      "read_in": ".github/workflows/ci.yaml:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/ci.yaml:56", "how": "literal" }
+      ],
+      "feature": "GitHub Actions sccache backend",
+      "what": "Enables sccache GitHub Actions caching on native cargo CI jobs."
+    },
+    {
+      "name": "RUSTC_WRAPPER",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests", "builds"],
+      "read_in": ".github/workflows/ci.yaml:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/ci.yaml:57", "how": "literal" }
+      ],
+      "feature": "sccache build caching in CI",
+      "what": "Sets sccache as Cargo's rustc wrapper on non-cross CI jobs."
+    },
+    {
+      "name": "NPCAP_OEM_URL",
+      "secret": true,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": ".github/workflows/ci.yaml:168",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/ci.yaml:166", "how": "secret" }
+      ],
+      "feature": "unattended Npcap installation on Windows CI runners",
+      "what": "Secret URL of the silent-installable Npcap OEM executable required to run tests on Windows CI runners."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/release.yaml:35", ".github/workflows/release.yaml:152"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/release.yaml:35", "how": "secret" },
+        { "where": "ci", "at": ".github/workflows/release.yaml:152", "how": "secret" }
+      ],
+      "what": "GitHub token used by release.yaml to create draft GitHub releases and upload release archives."
+    },
+    {
+      "name": "CARGO_REGISTRY_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/publish-crate.yaml:30",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        { "where": "ci", "at": ".github/workflows/publish-crate.yaml:30", "how": "secret" }
+      ],
+      "what": "crates.io API token passed as registry-token to katyo/publish-crates@v2 when publishing a release."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "bandwhich has no user login or authentication",
+      "why": "A local terminal network monitor; elevated OS privileges (sudo, Linux capabilities, or Administrator rights) are needed for packet capture, and credentials exist only as CI workflow secrets."
+    },
+    {
+      "class": "no_debug",
+      "unit": "bandwhich",
+      "what": "no debug command or configuration",
+      "why": "No .vscode or debugger launch configuration exists, and Rust has no runtime attach convention like node --inspect; --log-to with -v only writes log files."
+    },
+    {
+      "class": "other_kind",
+      "unit": "bandwhich",
+      "what": "format, lint, crate release, PR changelog check, and downstream install commands",
+      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; ${{ matrix.cargo }} clippy --all-targets --target ${{ matrix.target }} -- -D warnings (.github/workflows/ci.yaml:160) runs lint; katyo/publish-crates@v2 (.github/workflows/publish-crate.yaml:28) publishes to crates.io; .github/workflows/require-changelog-for-PRs.yml validates CHANGELOG.md; INSTALL.md lists downstream package-manager installs (pacman, cave, nix-env, xbps-install, dnf, brew, port, pkg, cargo install bandwhich)."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "no separate whole-system start beyond the bandwhich crate",
+      "why": "The system is a single Rust binary; starting bandwhich (cargo run, sudo bandwhich, or bandwhich) starts the whole system."
+    },
+    {
+      "class": "not_established",
+      "unit": "bandwhich",
+      "what": "Cargo-supplied build variables and OS TEMP are omitted from environment",
+      "why": "OUT_DIR (build.rs:22, build.rs:95), CARGO_MANIFEST_DIR (build.rs:55), and Windows TEMP (.github/workflows/ci.yaml:168) are provided by Cargo or the OS rather than set by a user."
+    }
+  ]
+}

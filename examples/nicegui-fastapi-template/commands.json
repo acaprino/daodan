@@ -1,0 +1,331 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "nicegui-fastapi-template",
+  "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "uv",
+        "venv",
+        "venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:78",
+      "has": "uv venv venv",
+      "what": "Creates the documented local virtual environment.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:90",
+      "has": "uv pip install -r requirements.txt",
+      "what": "Installs the pinned Python dependencies through uv.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "README.md:78"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            "venv/bin/activate"
+          ],
+          "declared_in": "README.md:81",
+          "shell": true
+        }
+      ],
+      "note": "Activate the environment in the shell that installs and launches the app."
+    },
+    {
+      "kind": "prepares",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:111",
+      "has": "pip install -r requirements.txt",
+      "what": "Installs the pinned dependencies through the alternate pip path.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "README.md:99"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            "venv/bin/activate"
+          ],
+          "declared_in": "README.md:102",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "cp",
+        ".env.template",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:119",
+      "has": "cp .env.template .env",
+      "what": "Creates the documented local environment file from the template in a fresh checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:129",
+      "has": "docker-compose up -d",
+      "what": "Starts the documented PostgreSQL fixture.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker and Docker Compose",
+            "at": "README.md:46"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "nicegui-fastapi-template",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:136",
+      "has": "python app.py",
+      "what": "Launches both NiceGUI and the FastAPI endpoints in one web process.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "port": 8000,
+      "port_in": "app.py:50",
+      "surface": "web",
+      "interface": "NiceGUI pages",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "README.md:78"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            "venv/bin/activate"
+          ],
+          "declared_in": "README.md:81",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:90"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.template",
+            ".env"
+          ],
+          "declared_in": "README.md:119"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker-compose",
+            "up",
+            "-d"
+          ],
+          "declared_in": "README.md:129"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres database reachable through the application configuration",
+            "at": "src/db/session.py:6"
+          }
+        ]
+      },
+      "note": "The documented POSIX activation and app launch run in the same shell; the README also provides Windows activation."
+    }
+  ],
+  "environment": [
+    {
+      "name": "SECRET_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "src/core/config.py:6"
+      ],
+      "default_in": null,
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "Signing input for authentication."
+    },
+    {
+      "name": "ACCESS_TOKEN_EXPIRE_MINUTES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/core/config.py:7"
+      ],
+      "default_in": "src/core/config.py:7",
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "Configures the token lifetime."
+    },
+    {
+      "name": "DATABASE_URL",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "src/core/config.py:8"
+      ],
+      "default_in": null,
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "Database connection string, which can include credentials."
+    },
+    {
+      "name": "SCHEMA_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "src/core/config.py:9"
+      ],
+      "default_in": null,
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "Selects the application database schema."
+    },
+    {
+      "name": "FIRST_SUPERUSER",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "src/core/config.py:10"
+      ],
+      "default_in": null,
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "First-run administrator account input."
+    },
+    {
+      "name": "FIRST_SUPERUSER_PASSWORD",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "src/core/config.py:11"
+      ],
+      "default_in": null,
+      "units": [
+        "nicegui-fastapi-template"
+      ],
+      "what": "First-run administrator credential."
+    }
+  ],
+  "logins": [
+    {
+      "unit": "nicegui-fastapi-template",
+      "interface": "NiceGUI pages",
+      "method": "form",
+      "account": {
+        "from": "registration"
+      },
+      "at": "src/frontend/pages/login.py:54",
+      "has": "user_repo.authenticate",
+      "what": "The browser authenticates a registered user with the application sign-in form."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "nicegui-fastapi-template",
+      "what": "No automated test command is declared.",
+      "why": "The pinned repository contains application files and a manual README run guide."
+    },
+    {
+      "class": "no_debug",
+      "unit": "nicegui-fastapi-template",
+      "what": "No distinct debugger launcher is declared.",
+      "why": "The documented startup command runs the app with its development reload configuration."
+    }
+  ]
+}

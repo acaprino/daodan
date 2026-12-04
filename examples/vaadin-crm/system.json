@@ -1,0 +1,1528 @@
+{
+  "case": "vaadin-crm",
+  "root": "vaadin-crm",
+  "scope": "sistema",
+  "commit": "801f66514e12a946219b0b9de158166a0f74b307",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Vaadin CRM",
+      "type": "altro",
+      "members": [
+        "src",
+        "pom.xml",
+        "Dockerfile",
+        ".github"
+      ],
+      "what": "Full-stack Spring Boot and Vaadin Flow CRM tutorial application with authentication, contact management, company analytics dashboard, PWA offline fallback, embedded H2 persistence, and automated unit/UI/E2E tests.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/Application.java:19",
+          "has": "name = \"Vaadin CRM\""
+        },
+        {
+          "at": "pom.xml:7",
+          "has": "<artifactId>flowcrmtutorial</artifactId>"
+        }
+      ]
+    },
+    {
+      "name": "Web application",
+      "type": "applicazione",
+      "inside": "Vaadin CRM",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/main/java/com/example/application/Application.java",
+        "src/main/java/com/example/application/views",
+        "src/main/java/com/example/application/security",
+        "src/main/java/com/example/application/services",
+        "src/main/frontend/index.html",
+        "src/main/resources/application.properties",
+        "src/main/resources/banner.txt",
+        "src/main/resources/META-INF/resources"
+      ],
+      "what": "Spring Boot and Vaadin Flow full-stack web application serving server-driven views, Spring Security form authentication, CRM business logic, and PWA offline assets.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/Application.java:16",
+          "has": "@SpringBootApplication"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/MainLayout.java:17",
+          "has": "public class MainLayout extends AppLayout"
+        }
+      ]
+    },
+    {
+      "name": "Application bootstrap",
+      "type": "funzionalità",
+      "inside": "Web application",
+      "members": [
+        "src/main/java/com/example/application/Application.java",
+        "src/main/resources/application.properties",
+        "src/main/resources/banner.txt"
+      ],
+      "what": "Spring Boot entry point and runtime configuration controlling server port binding, Vaadin package scanning, browser auto-launch, PWA shell metadata, and deferred JPA data initialization.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/Application.java:27",
+          "has": "SpringApplication.run(Application.class, args);"
+        },
+        {
+          "at": "src/main/resources/application.properties:1",
+          "has": "server.port=${PORT:8080}"
+        }
+      ]
+    },
+    {
+      "name": "Application shell",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/main/java/com/example/application/views/MainLayout.java",
+        "src/main/frontend/index.html",
+        "src/main/resources/META-INF/resources/styles.css"
+      ],
+      "what": "Authenticated Vaadin AppLayout shell providing the Vaadin CRM navbar, logout button showing the signed-in username, and navigation drawer links to Contacts and Dashboard.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/views/MainLayout.java:27",
+          "has": "H1 logo = new H1(\"Vaadin CRM\");"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/MainLayout.java:49",
+          "has": "addToDrawer(new VerticalLayout("
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /login",
+        "POST /login"
+      ],
+      "members": [
+        "src/main/java/com/example/application/views/LoginView.java"
+      ],
+      "what": "Anonymous Vaadin Flow login screen hosting a LoginForm posting credentials to /login and showing authentication error feedback on failed attempts.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/views/LoginView.java:13",
+          "has": "@Route(\"login\")"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/LoginView.java:26",
+          "has": "login.setAction(\"login\");"
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "members": [
+        "src/main/java/com/example/application/views/list/ListView.java",
+        "src/main/java/com/example/application/views/list/ContactForm.java"
+      ],
+      "what": "Primary CRM contacts screen displaying a filterable Vaadin Grid of contacts, a name search toolbar, an Add contact button, and an inline contact editor side panel.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/views/list/ListView.java:22",
+          "has": "@Route(value = \"\", layout = MainLayout.class)"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/list/ListView.java:74",
+          "has": "grid.setColumns(\"firstName\", \"lastName\", \"email\");"
+        }
+      ]
+    },
+    {
+      "name": "Contact editor",
+      "type": "schermata",
+      "inside": "Contacts",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/main/java/com/example/application/views/list/ContactForm.java"
+      ],
+      "what": "Vaadin FormLayout panel bound with BeanValidationBinder for creating, editing, validating, deleting, or cancelling a Contact record with Company and Status selectors.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/views/list/ContactForm.java:23",
+          "has": "public class ContactForm extends FormLayout"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/list/ContactForm.java:34",
+          "has": "BeanValidationBinder<>(Contact.class)"
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /dashboard"
+      ],
+      "members": [
+        "src/main/java/com/example/application/views/DashboardView.java"
+      ],
+      "what": "Analytics screen displaying the total contact count and a Vaadin Charts pie chart showing employee distribution across companies.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/views/DashboardView.java:17",
+          "has": "@Route(value = \"dashboard\", layout = MainLayout.class)"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/DashboardView.java:39",
+          "has": "Chart chart = new Chart(ChartType.PIE);"
+        }
+      ]
+    },
+    {
+      "name": "Offline fallback page",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /offline.html"
+      ],
+      "members": [
+        "src/main/resources/META-INF/resources/offline.html",
+        "src/main/resources/META-INF/resources/images/offline.png",
+        "src/main/resources/META-INF/resources/icons/icon.png"
+      ],
+      "what": "Static PWA offline page served when the browser loses network connectivity, displaying an offline notice and automatically reloading when the browser comes back online.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/Application.java:21",
+          "has": "offlinePath=\"offline.html\""
+        },
+        {
+          "at": "src/main/resources/META-INF/resources/offline.html:35",
+          "has": "window.addEventListener('online', () => window.location.reload());"
+        }
+      ]
+    },
+    {
+      "name": "Web authentication",
+      "type": "autenticazione",
+      "inside": "Web application",
+      "routes": [
+        "GET /styles.css",
+        "GET /images/*.png",
+        "POST /login"
+      ],
+      "members": [
+        "src/main/java/com/example/application/security/SecurityConfig.java",
+        "src/main/java/com/example/application/security/SecurityService.java"
+      ],
+      "what": "Spring Security and Vaadin Security filter chain enforcing authenticated access on CRM views, allowing public static assets, authenticating form logins, and providing session logout.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+          "has": "http.with(vaadin(), vaadin -> vaadin.loginView(LoginView.class));"
+        },
+        {
+          "at": "src/main/java/com/example/application/security/SecurityService.java:21",
+          "has": "authenticationContext.logout();"
+        }
+      ]
+    },
+    {
+      "name": "In-memory user accounts",
+      "type": "entità",
+      "inside": "Web authentication",
+      "on": [
+        "Web authentication"
+      ],
+      "members": [
+        "src/main/java/com/example/application/security/SecurityConfig.java",
+        "store:memory/users"
+      ],
+      "what": "Seeded Spring Security InMemoryUserDetailsManager holding the demo user (USER) and admin (USER, ADMIN) principals.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/security/SecurityConfig.java:35",
+          "has": ".username(\"user\")"
+        },
+        {
+          "at": "src/main/java/com/example/application/security/SecurityConfig.java:45",
+          "has": "return new InMemoryUserDetailsManager(user, admin);"
+        }
+      ]
+    },
+    {
+      "name": "CRM service",
+      "type": "funzionalità",
+      "inside": "Web application",
+      "members": [
+        "src/main/java/com/example/application/services/CrmService.java",
+        "src/main/java/com/example/application/data/ContactRepository.java",
+        "src/main/java/com/example/application/data/CompanyRepository.java",
+        "src/main/java/com/example/application/data/StatusRepository.java"
+      ],
+      "what": "Spring service and Spring Data JPA repositories handling contact listing, case-insensitive name search, contact counting, contact persistence/deletion, and company/status lookups.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/services/CrmService.java:14",
+          "has": "public class CrmService"
+        },
+        {
+          "at": "src/main/java/com/example/application/data/ContactRepository.java:10",
+          "has": "public interface ContactRepository extends JpaRepository<Contact, Long>"
+        }
+      ]
+    },
+    {
+      "name": "CRM database",
+      "type": "database",
+      "inside": "Vaadin CRM",
+      "on": [
+        "H2"
+      ],
+      "members": [
+        "src/main/java/com/example/application/data/AbstractEntity.java",
+        "src/main/java/com/example/application/data/Contact.java",
+        "src/main/java/com/example/application/data/Company.java",
+        "src/main/java/com/example/application/data/Status.java",
+        "src/main/resources/data.sql",
+        "src/main/resources/application.properties"
+      ],
+      "what": "Embedded H2 relational schema generated by Hibernate from JPA entities and populated at startup with 5 statuses, 5 companies, and 50 demo contacts from data.sql.",
+      "proof": [
+        {
+          "at": "src/main/resources/application.properties:10",
+          "has": "spring.jpa.defer-datasource-initialization = true"
+        },
+        {
+          "at": "src/main/resources/data.sql:1",
+          "has": "INSERT INTO \"STATUS\" (ID, VERSION, NAME) VALUES"
+        }
+      ]
+    },
+    {
+      "name": "Contact",
+      "type": "entità",
+      "inside": "CRM database",
+      "on": [
+        "CRM database"
+      ],
+      "members": [
+        "src/main/java/com/example/application/data/Contact.java",
+        "src/main/java/com/example/application/data/AbstractEntity.java",
+        "store:h2/CONTACT"
+      ],
+      "what": "CRM contact record storing first name, last name, email address, and mandatory references to Company and Status.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/data/Contact.java:12",
+          "has": "public class Contact extends AbstractEntity"
+        },
+        {
+          "at": "src/main/resources/data.sql:13",
+          "has": "INSERT INTO \"CONTACT\" (ID, VERSION, EMAIL, FIRST_NAME, LAST_NAME, COMPANY_ID, STATUS_ID) VALUES"
+        }
+      ]
+    },
+    {
+      "name": "Company",
+      "type": "entità",
+      "inside": "CRM database",
+      "on": [
+        "CRM database"
+      ],
+      "members": [
+        "src/main/java/com/example/application/data/Company.java",
+        "src/main/java/com/example/application/data/AbstractEntity.java",
+        "store:h2/COMPANY"
+      ],
+      "what": "Organization record storing company name, its linked contacts, and a Hibernate @Formula employee count used by the Dashboard pie chart.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/data/Company.java:13",
+          "has": "public class Company extends AbstractEntity"
+        },
+        {
+          "at": "src/main/java/com/example/application/data/Company.java:21",
+          "has": "@Formula(\"(select count(c.id) from Contact c where c.company_id = id)\")"
+        }
+      ]
+    },
+    {
+      "name": "Status",
+      "type": "entità",
+      "inside": "CRM database",
+      "on": [
+        "CRM database"
+      ],
+      "members": [
+        "src/main/java/com/example/application/data/Status.java",
+        "src/main/java/com/example/application/data/AbstractEntity.java",
+        "store:h2/STATUS"
+      ],
+      "what": "Pipeline status classification assigned to contacts (Imported lead, Not contacted, Contacted, Customer, Closed (lost)).",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/data/Status.java:6",
+          "has": "public class Status extends AbstractEntity"
+        },
+        {
+          "at": "src/main/resources/data.sql:1",
+          "has": "INSERT INTO \"STATUS\" (ID, VERSION, NAME) VALUES"
+        }
+      ]
+    },
+    {
+      "name": "Automated test suite",
+      "type": "funzionalità",
+      "inside": "Vaadin CRM",
+      "members": [
+        "src/test/java/com/example/application/views/list/ContactFormTest.java",
+        "src/test/java/com/example/application/views/list/ListViewTest.java",
+        "src/test/java/com/example/application/views/list/CrmUIUnitTest.java",
+        "src/test/java/com/example/application/it/LoginE2ETest.java",
+        "src/test/java/com/example/application/it/elements/LoginViewElement.java",
+        "src/test/resources/application.properties"
+      ],
+      "what": "JUnit Jupiter unit tests, Spring Boot + Vaadin Browserless UI unit tests, and Vaadin TestBench Selenium E2E login tests.",
+      "proof": [
+        {
+          "at": "src/test/java/com/example/application/views/list/CrmUIUnitTest.java:27",
+          "has": "public class CrmUIUnitTest extends SpringBrowserlessTest"
+        },
+        {
+          "at": "src/test/java/com/example/application/it/LoginE2ETest.java:18",
+          "has": "public class LoginE2ETest extends BrowserTestBase"
+        }
+      ]
+    },
+    {
+      "name": "CI validation workflow",
+      "type": "altro",
+      "inside": "Vaadin CRM",
+      "members": [
+        ".github/workflows/validation.yml"
+      ],
+      "what": "GitHub Actions pull request workflow setting up Java 21, Maven 3.8.7, Node 24, and the Vaadin Pro license file, then running Maven verify with the it profile and uploading test reports.",
+      "proof": [
+        {
+          "at": ".github/workflows/validation.yml:1",
+          "has": "name: Validation"
+        },
+        {
+          "at": ".github/workflows/validation.yml:41",
+          "has": "mvn -B -ntp verify -Pit"
+        }
+      ]
+    },
+    {
+      "name": "Container image definition",
+      "type": "altro",
+      "inside": "Vaadin CRM",
+      "members": [
+        "Dockerfile"
+      ],
+      "what": "Docker image specification copying the built Spring Boot JAR onto eclipse-temurin:17-jre, exposing port 8080, and starting java -jar /app.jar.",
+      "proof": [
+        {
+          "at": "Dockerfile:1",
+          "has": "FROM eclipse-temurin:17-jre"
+        },
+        {
+          "at": "Dockerfile:4",
+          "has": "ENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]"
+        }
+      ]
+    },
+    {
+      "name": "CRM user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/main/java/com/example/application/security/SecurityConfig.java:35",
+        "src/main/java/com/example/application/views/LoginView.java:29"
+      ],
+      "what": "Signed-in CRM user (USER or ADMIN role) who authenticates, manages contacts, inspects the dashboard, and logs out.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/security/SecurityConfig.java:38",
+          "has": ".roles(\"USER\")"
+        },
+        {
+          "at": "src/main/java/com/example/application/views/MainLayout.java:33",
+          "has": "Button logout = new Button(\"Log out \" + u"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/validation.yml:4",
+        "README.md:8"
+      ],
+      "what": "Developer opening pull requests, running local Maven builds/starts, or packaging the Docker image.",
+      "proof": [
+        {
+          "at": ".github/workflows/validation.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "at": "README.md:8",
+          "has": "using `mvn` or by running the `Application` class"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/main/java/com/example/application/Application.java:18",
+        "src/main/frontend/index.html:1",
+        "src/main/resources/application.properties:6"
+      ],
+      "what": "Desktop or mobile web browser rendering the Vaadin Flow UI and supporting installable PWA offline mode.",
+      "proof": [
+        {
+          "at": "src/main/java/com/example/application/Application.java:18",
+          "has": "@PWA("
+        },
+        {
+          "at": "src/main/resources/application.properties:6",
+          "has": "vaadin.launch-browser=true"
+        }
+      ]
+    },
+    {
+      "name": "H2",
+      "type": "database",
+      "position": "external",
+      "registry": "h2",
+      "family": "provider",
+      "role": "embedded relational SQL database",
+      "mode": "in-process JDBC via Spring Data JPA and Hibernate",
+      "evidence": [
+        "pom.xml:102",
+        "src/main/resources/application.properties:10",
+        "src/main/resources/data.sql:1"
+      ],
+      "what": "Embedded H2 relational database engine hosting the CONTACT, COMPANY, and STATUS tables in JVM memory.",
+      "proof": [
+        {
+          "at": "pom.xml:102",
+          "has": "<artifactId>h2</artifactId>"
+        },
+        {
+          "at": "src/test/resources/application.properties:1",
+          "has": "spring.jpa.hibernate.ddl-auto=create-drop"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration runner for pull request validation",
+      "mode": "GitHub Actions workflow triggered on pull_request events",
+      "evidence": [
+        ".github/workflows/validation.yml:1",
+        ".github/workflows/validation.yml:19"
+      ],
+      "what": "GitHub Actions hosted runner executing the Validation workflow, publishing Failsafe JUnit XML results, and uploading failure screenshots.",
+      "proof": [
+        {
+          "at": ".github/workflows/validation.yml:19",
+          "has": "runs-on: ubuntu-latest"
+        },
+        {
+          "at": ".github/workflows/validation.yml:44",
+          "has": "uses: EnricoMi/publish-unit-test-result-action@v2"
+        }
+      ]
+    },
+    {
+      "name": "Selenium",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "selenium",
+      "family": "provider",
+      "role": "headless browser automation driver for Vaadin TestBench E2E tests",
+      "mode": "WebDriver API called from TestBench BrowserTestBase and LoginViewElement",
+      "evidence": [
+        "src/test/java/com/example/application/it/elements/LoginViewElement.java:7",
+        "src/test/java/com/example/application/it/LoginE2ETest.java:30"
+      ],
+      "what": "Selenium WebDriver engine controlled by Vaadin TestBench to open the running CRM app and submit the login form in a headless browser.",
+      "proof": [
+        {
+          "at": "src/test/java/com/example/application/it/elements/LoginViewElement.java:7",
+          "has": "import org.openqa.selenium.By;"
+        },
+        {
+          "at": "src/test/java/com/example/application/it/LoginE2ETest.java:30",
+          "has": "getDriver().get(\"http://\""
+        }
+      ]
+    },
+    {
+      "name": "Vaadin Pro license file",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/validation.yml:39"
+      ],
+      "what": "Local user-home license file (~/.vaadin/proKey) written in CI from the TB_LICENSE secret and read by Vaadin TestBench during E2E runs.",
+      "proof": [
+        {
+          "at": ".github/workflows/validation.yml:38",
+          "has": "mkdir -p ~/.vaadin/"
+        },
+        {
+          "at": ".github/workflows/validation.yml:39",
+          "has": "> ~/.vaadin/proKey"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Credential sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Login",
+        "Web authentication",
+        "In-memory user accounts",
+        "Application shell"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Login",
+          "data": "username and password submitted in LoginForm",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/LoginView.java:26",
+          "has": "login.setAction(\"login\");"
+        },
+        {
+          "from": "Login",
+          "to": "Web authentication",
+          "data": "POST /login form credentials",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+          "has": "vaadin.loginView(LoginView.class)"
+        },
+        {
+          "from": "In-memory user accounts",
+          "to": "Web authentication",
+          "data": "matching UserDetails principal and bcrypt hash",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:45",
+          "has": "new InMemoryUserDetailsManager(user, admin)"
+        },
+        {
+          "from": "Web authentication",
+          "to": "Application shell",
+          "data": "authenticated session redirecting to protected MainLayout",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/MainLayout.java:16",
+          "has": "@PermitAll"
+        },
+        {
+          "from": "Web authentication",
+          "to": "Login",
+          "data": "error query parameter triggering LoginForm error state on failure",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/LoginView.java:41",
+          "has": "login.setError(true);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Login",
+          "kind": "controllo dell'interfaccia",
+          "what": "Vaadin LoginForm submission to POST /login"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application shell",
+          "kind": "shown value",
+          "what": "Authenticated CRM workspace rendered with username in logout button"
+        },
+        {
+          "node": "Login",
+          "kind": "shown value",
+          "what": "Error message shown on LoginForm when ?error is present"
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated route redirection",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contacts",
+        "Web authentication",
+        "Login"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "anonymous request to protected route /",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:21",
+          "has": "@PermitAll"
+        },
+        {
+          "from": "Contacts",
+          "to": "Web authentication",
+          "data": "route security check via VaadinSecurityConfigurer",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+          "has": "http.with(vaadin(), vaadin -> vaadin.loginView(LoginView.class));"
+        },
+        {
+          "from": "Web authentication",
+          "to": "Login",
+          "data": "redirect to /login for unauthenticated visitor",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/LoginView.java:15",
+          "has": "@AnonymousAllowed"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contacts",
+          "kind": "rotta",
+          "what": "GET / (or GET /dashboard) without an active session"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login",
+          "kind": "shown value",
+          "what": "Browser redirected to /login screen"
+        }
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Application shell",
+        "Web authentication",
+        "Login"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Application shell",
+          "data": "click on Log out button in navbar",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/MainLayout.java:33",
+          "has": "e -> securityService.logout()"
+        },
+        {
+          "from": "Application shell",
+          "to": "Web authentication",
+          "data": "logout invocation via SecurityService and AuthenticationContext",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/security/SecurityService.java:21",
+          "has": "authenticationContext.logout();"
+        },
+        {
+          "from": "Web authentication",
+          "to": "Login",
+          "data": "session cleared and redirected to login view",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+          "has": "vaadin.loginView(LoginView.class)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Application shell",
+          "kind": "controllo dell'interfaccia",
+          "what": "Log out button in MainLayout header"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login",
+          "kind": "shown value",
+          "what": "Session terminated and browser returned to /login"
+        }
+      ]
+    },
+    {
+      "name": "Contact listing and name filtering",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contacts",
+        "CRM service",
+        "Contact",
+        "Company",
+        "Status"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "page load or lazy text filter input",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:87",
+          "has": "filterText.addValueChangeListener(e -> updateList());"
+        },
+        {
+          "from": "Contacts",
+          "to": "CRM service",
+          "data": "contact filter query plus company and status option requests",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:120",
+          "has": "service.findAllContacts(filterText.getValue())"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "matching Contact entities from findAll or JPQL search",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/data/ContactRepository.java:15",
+          "has": "List<Contact> search(@Param(\"searchTerm\") String searchTerm);"
+        },
+        {
+          "from": "Company",
+          "to": "CRM service",
+          "data": "all Company entities for grid display and form combo box",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:53",
+          "has": "return companyRepository.findAll();"
+        },
+        {
+          "from": "Status",
+          "to": "CRM service",
+          "data": "all Status entities for grid display and form combo box",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:57",
+          "has": "return statusRepository.findAll();"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contacts",
+          "data": "filtered list of Contact records for Grid rendering",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:120",
+          "has": "grid.setItems(service.findAllContacts(filterText.getValue()));"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contacts",
+          "kind": "rotta",
+          "what": "GET / loading ListView"
+        },
+        {
+          "node": "Contacts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Filter by name text field value change"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contacts",
+          "kind": "shown value",
+          "what": "Contact grid populated with matching contacts, statuses, and companies"
+        }
+      ]
+    },
+    {
+      "name": "Contact creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contacts",
+        "Contact editor",
+        "CRM service",
+        "Contact"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "click on Add contact button",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:90",
+          "has": "addContactButton.addClickListener(click -> addContact());"
+        },
+        {
+          "from": "Contacts",
+          "to": "Contact editor",
+          "data": "new empty Contact instance bound to editor form",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:115",
+          "has": "editContact(new Contact());"
+        },
+        {
+          "from": "CRM user",
+          "to": "Contact editor",
+          "data": "contact fields and click on Save button",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:61",
+          "has": "save.addClickListener(event -> validateAndSave());"
+        },
+        {
+          "from": "Contact editor",
+          "to": "Contacts",
+          "data": "validated SaveEvent carrying the new Contact bean",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:71",
+          "has": "fireEvent(new SaveEvent(this, binder.getBean()));"
+        },
+        {
+          "from": "Contacts",
+          "to": "CRM service",
+          "data": "new Contact entity to persist",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:60",
+          "has": "service.saveContact(event.getContact());"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contact",
+          "data": "INSERT into CONTACT table via ContactRepository.save",
+          "kind": "scrive",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:49",
+          "has": "contactRepository.save(contact);"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "updated contact list read after insert",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:30",
+          "has": "return contactRepository.findAll();"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contacts",
+          "data": "refreshed contacts rendered and editor closed",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:61",
+          "has": "updateList();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contacts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add contact button in ListView toolbar"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contact",
+          "kind": "state change",
+          "what": "New Contact row persisted in H2"
+        },
+        {
+          "node": "Contacts",
+          "kind": "shown value",
+          "what": "Grid refreshed with new contact and editor hidden"
+        }
+      ]
+    },
+    {
+      "name": "Contact editing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contacts",
+        "Contact editor",
+        "CRM service",
+        "Contact"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contacts",
+          "data": "single-row selection in contact grid",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:79",
+          "has": "grid.asSingleSelect().addValueChangeListener"
+        },
+        {
+          "from": "Contacts",
+          "to": "Contact editor",
+          "data": "selected Contact entity populated in form fields",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:101",
+          "has": "form.setContact(contact);"
+        },
+        {
+          "from": "CRM user",
+          "to": "Contact editor",
+          "data": "edited field values and Save click",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:61",
+          "has": "save.addClickListener(event -> validateAndSave());"
+        },
+        {
+          "from": "Contact editor",
+          "to": "Contacts",
+          "data": "validated SaveEvent dispatched to ListView",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:54",
+          "has": "form.addSaveListener(this::saveContact);"
+        },
+        {
+          "from": "Contacts",
+          "to": "CRM service",
+          "data": "updated Contact entity",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:60",
+          "has": "service.saveContact(event.getContact());"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contact",
+          "data": "UPDATE on CONTACT table via ContactRepository.save",
+          "kind": "scrive",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:49",
+          "has": "contactRepository.save(contact);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contacts",
+          "kind": "controllo dell'interfaccia",
+          "what": "Row selection in ListView grid"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contact",
+          "kind": "state change",
+          "what": "Existing Contact row updated in H2"
+        },
+        {
+          "node": "Contacts",
+          "kind": "shown value",
+          "what": "Grid refreshed with edited values and editor hidden"
+        }
+      ]
+    },
+    {
+      "name": "Contact deletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Contact editor",
+        "Contacts",
+        "CRM service",
+        "Contact"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Contact editor",
+          "data": "click on Delete button for the open contact",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/list/ContactForm.java:62",
+          "has": "delete.addClickListener(event -> fireEvent(new DeleteEvent(this, binder.getBean())));"
+        },
+        {
+          "from": "Contact editor",
+          "to": "Contacts",
+          "data": "DeleteEvent carrying the bound Contact",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:55",
+          "has": "form.addDeleteListener(this::deleteContact);"
+        },
+        {
+          "from": "Contacts",
+          "to": "CRM service",
+          "data": "Contact entity to delete",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:66",
+          "has": "service.deleteContact(event.getContact());"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contact",
+          "data": "DELETE from CONTACT table via ContactRepository.delete",
+          "kind": "scrive",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:41",
+          "has": "contactRepository.delete(contact);"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "remaining Contact rows queried after deletion",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:30",
+          "has": "return contactRepository.findAll();"
+        },
+        {
+          "from": "CRM service",
+          "to": "Contacts",
+          "data": "updated contact list without the deleted row",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/list/ListView.java:67",
+          "has": "updateList();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Contact editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Delete button in ContactForm"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Contact",
+          "kind": "state change",
+          "what": "Contact row deleted from H2"
+        },
+        {
+          "node": "Contacts",
+          "kind": "shown value",
+          "what": "Grid refreshed and editor closed"
+        }
+      ]
+    },
+    {
+      "name": "Dashboard analytics display",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "CRM user",
+        "Application shell",
+        "Dashboard",
+        "CRM service",
+        "Contact",
+        "Company"
+      ],
+      "arrows": [
+        {
+          "from": "CRM user",
+          "to": "Application shell",
+          "data": "click on Dashboard link in navigation drawer",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/MainLayout.java:51",
+          "has": "new RouterLink(\"Dashboard\", DashboardView.class)"
+        },
+        {
+          "from": "Application shell",
+          "to": "Dashboard",
+          "data": "navigation to /dashboard inside MainLayout",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/views/DashboardView.java:17",
+          "has": "@Route(value = \"dashboard\", layout = MainLayout.class)"
+        },
+        {
+          "from": "Dashboard",
+          "to": "CRM service",
+          "data": "requests for total contact count and company list",
+          "kind": "chiama",
+          "cite": "src/main/java/com/example/application/views/DashboardView.java:31",
+          "has": "service.countContacts()"
+        },
+        {
+          "from": "Contact",
+          "to": "CRM service",
+          "data": "total Contact row count",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/services/CrmService.java:37",
+          "has": "return contactRepository.count();"
+        },
+        {
+          "from": "Company",
+          "to": "CRM service",
+          "data": "companies with Hibernate @Formula employeeCount subquery",
+          "kind": "legge",
+          "cite": "src/main/java/com/example/application/data/Company.java:21",
+          "has": "@Formula(\"(select count(c.id) from Contact c where c.company_id = id)\")"
+        },
+        {
+          "from": "CRM service",
+          "to": "Dashboard",
+          "data": "contact total and company DataSeriesItem values for pie chart",
+          "kind": "trasferisce",
+          "cite": "src/main/java/com/example/application/views/DashboardView.java:43",
+          "has": "new DataSeriesItem(company.getName(), company.getEmployeeCount())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Application shell",
+          "kind": "controllo dell'interfaccia",
+          "what": "Dashboard RouterLink in MainLayout drawer"
+        },
+        {
+          "node": "Dashboard",
+          "kind": "rotta",
+          "what": "GET /dashboard"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dashboard",
+          "kind": "shown value",
+          "what": "Contact total span and company employee pie chart displayed"
+        }
+      ]
+    },
+    {
+      "name": "Startup and demo data seeding",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Application bootstrap",
+        "Web application",
+        "CRM database",
+        "H2",
+        "In-memory user accounts"
+      ],
+      "arrows": [
+        {
+          "from": "Application bootstrap",
+          "to": "Web application",
+          "data": "Spring Boot context and Vaadin Flow servlet initialization on ${PORT:8080}",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/Application.java:27",
+          "has": "SpringApplication.run(Application.class, args);"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "CRM database",
+          "data": "deferred datasource initialization after Hibernate DDL creation",
+          "kind": "scrive",
+          "cite": "src/main/resources/application.properties:10",
+          "has": "spring.jpa.defer-datasource-initialization = true"
+        },
+        {
+          "from": "CRM database",
+          "to": "H2",
+          "data": "SQL seed inserts for STATUS, COMPANY, and CONTACT tables",
+          "kind": "scrive",
+          "cite": "src/main/resources/data.sql:1",
+          "has": "INSERT INTO \"STATUS\" (ID, VERSION, NAME) VALUES"
+        },
+        {
+          "from": "Application bootstrap",
+          "to": "In-memory user accounts",
+          "data": "registration of seeded user and admin principals",
+          "kind": "scrive",
+          "cite": "src/main/java/com/example/application/security/SecurityConfig.java:45",
+          "has": "return new InMemoryUserDetailsManager(user, admin);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Application bootstrap",
+          "kind": "avvio di un processo",
+          "what": "Application.main starting Spring Boot"
+        }
+      ],
+      "effects": [
+        {
+          "node": "H2",
+          "kind": "state change",
+          "what": "Embedded H2 populated with 5 statuses, 5 companies, and 50 contacts"
+        },
+        {
+          "node": "In-memory user accounts",
+          "kind": "state change",
+          "what": "Demo user and admin accounts available for form login"
+        }
+      ]
+    },
+    {
+      "name": "PWA offline fallback and online reload",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Browser",
+        "Offline fallback page"
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Offline fallback page",
+          "data": "offline navigation intercepted by Vaadin @PWA service worker",
+          "kind": "attiva",
+          "cite": "src/main/java/com/example/application/Application.java:21",
+          "has": "offlinePath=\"offline.html\""
+        },
+        {
+          "from": "Offline fallback page",
+          "to": "Browser",
+          "data": "window.location.reload() triggered when browser fires online event",
+          "kind": "chiama",
+          "cite": "src/main/resources/META-INF/resources/offline.html:35",
+          "has": "window.addEventListener('online', () => window.location.reload());"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Browser",
+          "kind": "evento hardware",
+          "what": "Network connectivity lost and later restored in PWA browser"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Offline fallback page",
+          "kind": "shown value",
+          "what": "Offline page and image displayed while disconnected, then app reloaded once online"
+        }
+      ]
+    },
+    {
+      "name": "Pull request CI verification and E2E testing",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI validation workflow",
+        "Vaadin Pro license file",
+        "Automated test suite",
+        "Selenium",
+        "Login"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "pull_request opened, synchronize, or reopened event",
+          "kind": "attiva",
+          "cite": ".github/workflows/validation.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CI validation workflow",
+          "data": "Validation job on ubuntu-latest with Java 21, Maven 3.8.7, and Node 24",
+          "kind": "attiva",
+          "cite": ".github/workflows/validation.yml:19",
+          "has": "runs-on: ubuntu-latest"
+        },
+        {
+          "from": "CI validation workflow",
+          "to": "Vaadin Pro license file",
+          "data": "JSON username and proKey written to ~/.vaadin/proKey from TB_LICENSE secret",
+          "kind": "scrive",
+          "cite": ".github/workflows/validation.yml:39",
+          "has": "> ~/.vaadin/proKey"
+        },
+        {
+          "from": "CI validation workflow",
+          "to": "Automated test suite",
+          "data": "mvn -B -ntp verify -Pit with headless TestBench flags",
+          "kind": "chiama",
+          "cite": ".github/workflows/validation.yml:41",
+          "has": "mvn -B -ntp verify -Pit"
+        },
+        {
+          "from": "Vaadin Pro license file",
+          "to": "Automated test suite",
+          "data": "Vaadin Pro license validation for TestBench execution",
+          "kind": "legge",
+          "cite": ".github/workflows/validation.yml:39",
+          "has": "~/.vaadin/proKey"
+        },
+        {
+          "from": "Automated test suite",
+          "to": "Selenium",
+          "data": "headless WebDriver navigation to local Spring Boot server",
+          "kind": "chiama",
+          "cite": "src/test/java/com/example/application/it/LoginE2ETest.java:30",
+          "has": "getDriver().get(\"http://\""
+        },
+        {
+          "from": "Selenium",
+          "to": "Login",
+          "data": "automated form login submission via LoginViewElement",
+          "kind": "attiva",
+          "cite": "src/test/java/com/example/application/it/elements/LoginViewElement.java:20",
+          "has": "form.getSubmitButton().click();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "pull_request event on the repository"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "kind": "external message",
+          "what": "Failsafe test results published and failure screenshots uploaded as workflow artifacts"
+        }
+      ]
+    },
+    {
+      "name": "Container image packaging and launch",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Container image definition",
+        "Application bootstrap"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Container image definition",
+          "data": "packaged target/*.jar copied into eclipse-temurin:17-jre image",
+          "kind": "attiva",
+          "cite": "Dockerfile:2",
+          "has": "COPY target/*.jar app.jar"
+        },
+        {
+          "from": "Container image definition",
+          "to": "Application bootstrap",
+          "data": "ENTRYPOINT java -jar /app.jar launching Spring Boot on exposed port 8080",
+          "kind": "attiva",
+          "cite": "Dockerfile:4",
+          "has": "ENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Container image definition",
+          "kind": "comando",
+          "what": "Docker build and container run of /app.jar"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application bootstrap",
+          "kind": "state change",
+          "what": "Spring Boot Vaadin CRM server listening on container port 8080"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pom.xml",
+      "kind": "maven-module"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, license, git ignore, and vendored Maven wrapper files (README.md, LICENSE.md, .gitignore, mvnw, mvnw.cmd, .mvn/, src/main/frontend/views/README) are not runtime node members",
+      "why": "Documentation, public-domain legal notice, VCS ignore rules, placeholder README, and vendored Apache Maven Wrapper scripts/JAR rather than application code."
+    },
+    {
+      "what": "ADMIN role defined in SecurityConfig.java:43 has no admin-only screen or flow",
+      "why": "Every protected view (MainLayout, ListView, DashboardView) uses @PermitAll, so the admin account has the exact same UI capabilities as the standard user account; amministrazione area is therefore false."
+    },
+    {
+      "what": "Vaadin Flow client-server UIDL transport and generated frontend bundle (vite.generated.ts, src/main/frontend/generated/) are not present in git",
+      "why": "Generated at build or development startup by vaadin-maven-plugin and excluded by .gitignore."
+    }
+  ]
+}

@@ -1,0 +1,1631 @@
+{
+ "languages": [
+  {
+   "path": "mitmproxy/tools/main.py",
+   "language": "Python"
+  },
+  {
+   "path": "release/specs/mitmdump",
+   "language": "Python"
+  },
+  {
+   "path": "release/specs/standalone.spec",
+   "language": "Python"
+  },
+  {
+   "path": "test/helper_tools/getcert",
+   "language": "Python"
+  },
+  {
+   "path": "web/src/js/utils.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "web/src/js/app.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "web/src/js/filt/filt.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "web/eslint.config.mjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": "web/src/js/filt/filt.peg",
+   "language": "PEG.js"
+  },
+  {
+   "path": "web/src/css/app.less",
+   "language": "Less"
+  },
+  {
+   "path": "docs/src/assets/css/style.scss",
+   "language": "SCSS"
+  },
+  {
+   "path": "mitmproxy/addons/onboardingapp/static/mitmproxy.css",
+   "language": "CSS"
+  },
+  {
+   "path": "mitmproxy/tools/web/templates/login.html",
+   "language": "HTML"
+  },
+  {
+   "path": "docs/src/layouts/_default/baseof.html",
+   "language": "HTML"
+  },
+  {
+   "path": "docs/scripts/pdoc-template/module.html.jinja2",
+   "language": "Jinja"
+  },
+  {
+   "path": "web/gen/all",
+   "language": "Shell"
+  },
+  {
+   "path": "test/run-tests-offline.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "release/specs/.mitmproxy-wrapper",
+   "language": "Shell"
+  },
+  {
+   "path": "release/installbuilder/run.ps1",
+   "language": "PowerShell"
+  },
+  {
+   "path": "examples/contrib/full_transparency_shim.c",
+   "language": "C"
+  },
+  {
+   "path": "mitmproxy/contrib/kaitaistruct/tls_client_hello.ksy",
+   "language": "Kaitai Struct"
+  },
+  {
+   "path": "release/docker/Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "release/windows-installer/AppxManifest.xml",
+   "language": "XML"
+  },
+  {
+   "path": "release/specs/macos-entitlements.plist",
+   "language": "XML Property List"
+  },
+  {
+   "path": "pyproject.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "docs/src/config.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/main.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "examples/keys.yaml",
+   "language": "YAML"
+  },
+  {
+   "path": "web/package.json",
+   "language": "JSON"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  },
+  {
+   "path": "web/src/js/__tests__/components/__snapshots__/HeaderSpec.tsx.snap",
+   "language": "Jest Snapshot"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "SECURITY.md",
+   "why": "documentation"
+  },
+  {
+   "path": "AGENTS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/pull_request_template.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/src/content/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/src/archetypes/",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/contrib/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "release/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "release/docker/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "release/docker/DockerHub-README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "release/github-release-notes.txt",
+   "why": "documentation"
+  },
+  {
+   "path": "web/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "web/src/js/ducks/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "test/bench/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "test/wg-test-client/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "test/wg-test-client/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "mitmproxy/contrib/",
+   "why": "vendored"
+  },
+  {
+   "path": "docs/src/assets/elasticlunr.min.js",
+   "why": "vendored"
+  },
+  {
+   "path": "docs/src/assets/asciinema-player.js",
+   "why": "vendored"
+  },
+  {
+   "path": "docs/src/assets/asciinema-player.css",
+   "why": "vendored"
+  },
+  {
+   "path": "docs/src/assets/css/modern-normalize.css",
+   "why": "vendored"
+  },
+  {
+   "path": "mitmproxy/addons/onboardingapp/static/bootstrap.min.css",
+   "why": "vendored"
+  },
+  {
+   "path": "mitmproxy/addons/onboardingapp/templates/icons/",
+   "why": "vendored"
+  },
+  {
+   "path": "mitmproxy/tools/web/index.html",
+   "why": "generated"
+  },
+  {
+   "path": "mitmproxy/tools/web/static/index-BgAKWRDq.css",
+   "why": "generated"
+  },
+  {
+   "path": "mitmproxy/tools/web/static/index-DA3bdZbQ.js",
+   "why": "generated"
+  },
+  {
+   "path": "mitmproxy/tools/web/static/vendor-DXVK1cAY.js",
+   "why": "generated"
+  },
+  {
+   "path": "mitmproxy/tools/web/web_columns.py",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/ducks/_options_gen.ts",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/backends/consts.ts",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/ducks/_tbackendstate.ts",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/ducks/_tflow.ts",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/filt/filt.js",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/filt/command.js",
+   "why": "generated"
+  },
+  {
+   "path": "docs/src/assets/recordings/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/EventLog/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/FlowTable/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/Header/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/Modal/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/Modes/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/common/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/contentviews/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "web/src/js/__tests__/components/editors/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "docs/raw/",
+   "why": "binary"
+  },
+  {
+   "path": "docs/src/static/",
+   "why": "binary"
+  },
+  {
+   "path": "docs/src/assets/logo-navbar.png",
+   "why": "binary"
+  },
+  {
+   "path": "mitmproxy/addons/onboardingapp/static/images/",
+   "why": "binary"
+  },
+  {
+   "path": "mitmproxy/tools/web/static/favicon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "web/public/static/favicon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "release/specs/icon.icns",
+   "why": "binary"
+  },
+  {
+   "path": "release/specs/icon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "release/installbuilder/license.xml.enc",
+   "why": "binary"
+  },
+  {
+   "path": "release/installbuilder/logo-installer-icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "release/installbuilder/logo-installer.png",
+   "why": "binary"
+  },
+  {
+   "path": "release/installbuilder/logo.ico",
+   "why": "binary"
+  },
+  {
+   "path": "release/windows-installer/Assets/",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_grpc_data/msg1.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_grpc_data/msg2.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_grpc_data/msg3.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_protobuf_data/protobuf01.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_protobuf_data/protobuf02-decoded.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_protobuf_data/protobuf02.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_protobuf_data/protobuf03-decoded.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_protobuf_data/protobuf03.bin",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_wbxml_data/data-formatted.wbxml",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/contentviews/test_wbxml_data/data.wbxml",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/all.jpeg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/confdir/mitmproxy-ca-cert.cer",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/confdir/mitmproxy-ca-cert.p12",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/confdir/mitmproxy-magisk-module.zip",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-010.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-011.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-018.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-019.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-10.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-19.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-7-websocket.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dumpfile-7.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/compressed.zhar",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/corrupted_gzip_body.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/diff_data.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/error_log.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/event_stream.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/incomplete_log.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/successful_log.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/flows/websocket.mitm",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image.gif",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image.ico",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/dercert",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/net/data/dercert",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/all.jpeg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/app1.jpeg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/aspect.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/chi.gif",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/comment.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/ct0n0g04.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/ct1n0g04.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/cten0g04.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/ctzn0g04.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/example.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/g07n0g16.png",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/hopper.gif",
+   "why": "binary"
+  },
+  {
+   "path": "test/mitmproxy/data/image_parser/iss634.gif",
+   "why": "binary"
+  },
+  {
+   "path": "test/wg-test-client/linux-x86_64",
+   "why": "binary"
+  },
+  {
+   "path": "test/wg-test-client/macos-aarch64",
+   "why": "binary"
+  },
+  {
+   "path": "test/wg-test-client/macos-x86_64",
+   "why": "binary"
+  },
+  {
+   "path": "test/wg-test-client/windows-x86_64.exe",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "mitmproxy",
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "mitmproxy/tools/main.py"
+    ],
+    "packages": [
+     "mitmproxy"
+    ]
+   }
+  },
+  {
+   "name": "mitmproxy",
+   "kind": "npm-package",
+   "root": "web",
+   "manifest": "web/package.json",
+   "source_roots": [
+    "web/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "web/tsconfig.json"
+    ],
+    "entry_files": [
+     "web/index.html",
+     "web/src/js/app.tsx"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": ">=3.12",
+   "declared_in": "pyproject.toml#project.requires-python"
+  },
+  {
+   "tool": "python",
+   "version": "3.15",
+   "declared_in": ".python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.15",
+   "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.include.py"
+  },
+  {
+   "tool": "python",
+   "version": "3.14",
+   "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.include.py"
+  },
+  {
+   "tool": "python",
+   "version": "3.13",
+   "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.include.py"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.include.py"
+  },
+  {
+   "tool": "python",
+   "version": "3.15",
+   "declared_in": "release/docker/Dockerfile"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".github/node-version.txt"
+  },
+  {
+   "tool": "hugo",
+   "version": "0.139.3",
+   "declared_in": ".github/workflows/main.yml#jobs.docs"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "mitmproxy",
+   "name": "aioquic",
+   "declared": ">=1.9.0,<=1.9.0",
+   "resolved": "1.9.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "argon2-cffi",
+   "declared": ">=23.1.0,<=25.1.0",
+   "resolved": "25.1.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "asgiref",
+   "declared": ">=3.2.10,<=3.13.0",
+   "resolved": "3.13.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "backports.zstd",
+   "declared": ">=1.7.0,<=1.7.0",
+   "resolved": "1.7.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "bcrypt",
+   "declared": ">=5.0.0,<=5.0.0",
+   "resolved": "5.0.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "Brotli",
+   "declared": ">=1.2.1,<=1.2.1",
+   "resolved": "1.2.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "certifi",
+   "declared": ">=2026.10.19",
+   "resolved": "2026.10.23",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "cryptography",
+   "declared": ">=43.0,<=50.0.2",
+   "resolved": "50.0.2",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "flask",
+   "declared": ">=3.0,<=3.1.3",
+   "resolved": "3.1.3",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "h11",
+   "declared": ">=0.16.0,<=0.16.0",
+   "resolved": "0.16.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "h2",
+   "declared": ">=4.3.0,<=4.4.1",
+   "resolved": "4.4.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "hyperframe",
+   "declared": ">=6.0,<=6.1.0",
+   "resolved": "6.1.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "kaitaistruct",
+   "declared": ">=0.10,<=0.11",
+   "resolved": "0.11",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "ldap3",
+   "declared": ">=2.8,<=2.9.1",
+   "resolved": "2.9.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "mitmproxy_rs",
+   "declared": ">=0.12.16,<0.13",
+   "resolved": "0.12.16",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pydivert",
+   "declared": ">=2.0.3,<=3.1.3",
+   "resolved": "2.1.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pyOpenSSL",
+   "declared": ">=24.3,<=27.0.0",
+   "resolved": "26.4.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pyparsing",
+   "declared": ">=3.3.2,<=3.3.3",
+   "resolved": "3.3.3",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pyperclip",
+   "declared": ">=1.9.0,<=1.11.0",
+   "resolved": "1.11.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "ruamel.yaml",
+   "declared": ">=0.18.10,<=0.19.1",
+   "resolved": "0.19.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "sortedcontainers",
+   "declared": ">=2.3,<=2.4.0",
+   "resolved": "2.4.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "tornado",
+   "declared": ">=6.5.0,<=6.5.10",
+   "resolved": "6.5.10",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "typing-extensions",
+   "declared": ">=4.13.2,<=4.16.0",
+   "resolved": "4.16.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "urwid",
+   "declared": ">=2.6.14,<=4.2.5",
+   "resolved": "3.0.3",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "wsproto",
+   "declared": ">=1.0,<=1.3.2",
+   "resolved": "1.3.2",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "publicsuffix2",
+   "declared": ">=2.20190812,<=2.20191221",
+   "resolved": "2.20191221",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "click",
+   "declared": "==8.5.1",
+   "resolved": "8.5.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "hypothesis",
+   "declared": "==6.130.6",
+   "resolved": "6.130.6",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "maturin",
+   "declared": "==1.16.0",
+   "resolved": "1.16.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pdoc",
+   "declared": "==16.0.0",
+   "resolved": "16.0.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pyinstaller",
+   "declared": "==6.22.3",
+   "resolved": "6.22.3",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pyinstaller-hooks-contrib",
+   "declared": "==2026.9",
+   "resolved": "2026.9",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pytest-asyncio",
+   "declared": "==1.2.0",
+   "resolved": "1.2.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pytest-cov",
+   "declared": "==7.0.0",
+   "resolved": "7.0.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pytest-timeout",
+   "declared": "==2.4.0",
+   "resolved": "2.4.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pytest-xdist",
+   "declared": "==3.8.0",
+   "resolved": "3.8.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "pytest",
+   "declared": "==8.4.2",
+   "resolved": "8.4.2",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "requests",
+   "declared": "==2.34.2",
+   "resolved": "2.34.2",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "wheel",
+   "declared": "==0.48.0",
+   "resolved": "0.48.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "build",
+   "declared": "==1.6.1",
+   "resolved": "1.6.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "mypy",
+   "declared": "==1.20.2",
+   "resolved": "1.20.2",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "types-requests",
+   "declared": "==2.33.0.20260408",
+   "resolved": "2.33.0.20260408",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "tox",
+   "declared": "==4.67.13",
+   "resolved": "4.67.13",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.tox"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "tox-uv",
+   "declared": "==1.37.6",
+   "resolved": "1.37.6",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.tox"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "ruff",
+   "declared": "==0.17.2",
+   "resolved": "0.17.2",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.ruff"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "awscli",
+   "declared": "==1.46.3",
+   "resolved": "1.46.3",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.deploy"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "twine",
+   "declared": "==7.0.0",
+   "resolved": "7.0.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.deploy"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "setuptools",
+   "declared": null,
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "pyproject.toml#build-system.requires"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@codemirror/lang-css",
+   "declared": "^6.3.1",
+   "resolved": "6.3.1",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@codemirror/lang-html",
+   "declared": "^6.4.9",
+   "resolved": "6.4.9",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@codemirror/lang-javascript",
+   "declared": "^6.2.3",
+   "resolved": "6.2.3",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@codemirror/lang-yaml",
+   "declared": "^6.1.2",
+   "resolved": "6.1.2",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@codemirror/theme-one-dark",
+   "declared": "^6.1.2",
+   "resolved": "6.1.2",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@floating-ui/react-dom",
+   "declared": "^2.1.2",
+   "resolved": "2.1.2",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@popperjs/core",
+   "declared": "^2.11.8",
+   "resolved": "2.11.8",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@reduxjs/toolkit",
+   "declared": "^2.8.1",
+   "resolved": "2.8.1",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/react",
+   "declared": "^19.2.6",
+   "resolved": "19.2.6",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@uiw/react-codemirror",
+   "declared": "^4.23.12",
+   "resolved": "4.23.12",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "classnames",
+   "declared": "^2.3.1",
+   "resolved": "2.5.1",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "codemirror",
+   "declared": "^6.0.1",
+   "resolved": "6.0.1",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "lodash",
+   "declared": "^4.17.21",
+   "resolved": "4.17.21",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "lucide-react",
+   "declared": "^1.16.0",
+   "resolved": "1.16.0",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "qrcode",
+   "declared": "^1.5.4",
+   "resolved": "1.5.4",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "react",
+   "declared": "^19.1.0",
+   "resolved": "19.1.0",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "react-dom",
+   "declared": "^19.1.0",
+   "resolved": "19.1.0",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "react-redux",
+   "declared": "^9.2.0",
+   "resolved": "9.2.0",
+   "scope": "runtime",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@eslint/js",
+   "declared": "^9.26.0",
+   "resolved": "9.39.1",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@testing-library/dom",
+   "declared": "^10.4.0",
+   "resolved": "10.4.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@testing-library/jest-dom",
+   "declared": "^6.6.3",
+   "resolved": "6.6.3",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@testing-library/react",
+   "declared": "^16.3.0",
+   "resolved": "16.3.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@testing-library/user-event",
+   "declared": "^14.6.1",
+   "resolved": "14.6.1",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/jest",
+   "declared": "^29.5.14",
+   "resolved": "29.5.14",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/lodash",
+   "declared": "^4.17.24",
+   "resolved": "4.17.24",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/qrcode",
+   "declared": "^1.5.6",
+   "resolved": "1.5.6",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/react-dom",
+   "declared": "^19.2.3",
+   "resolved": "19.2.3",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@types/redux-mock-store",
+   "declared": "^1.5.0",
+   "resolved": "1.5.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "@vitejs/plugin-react",
+   "declared": "^5.1.0",
+   "resolved": "5.1.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "babel-plugin-react-compiler",
+   "declared": "^1.0.0",
+   "resolved": "1.0.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "esbuild-jest",
+   "declared": "^0.5.0",
+   "resolved": "0.5.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "eslint",
+   "declared": "^9.26.0",
+   "resolved": "9.39.1",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "eslint-plugin-react",
+   "declared": "^7.37.5",
+   "resolved": "7.37.5",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "globals",
+   "declared": "^16.1.0",
+   "resolved": "16.1.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "jest",
+   "declared": "^29.7.0",
+   "resolved": "29.7.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "jest-environment-jsdom",
+   "declared": "^29.7.0",
+   "resolved": "29.7.0",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "jest-fetch-mock",
+   "declared": "^3.0.3",
+   "resolved": "3.0.3",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "less",
+   "declared": "^4.4.2",
+   "resolved": "4.4.2",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "prettier",
+   "declared": "^3.5.3",
+   "resolved": "3.5.3",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "redux-mock-store",
+   "declared": "^1.5.5",
+   "resolved": "1.5.5",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "through2",
+   "declared": "^4.0.2",
+   "resolved": "4.0.2",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "typescript",
+   "declared": "^5.8.3",
+   "resolved": "5.8.3",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "typescript-eslint",
+   "declared": "^8.32.1",
+   "resolved": "8.32.1",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  },
+  {
+   "unit": "mitmproxy",
+   "name": "vite",
+   "declared": "^7.2.2",
+   "resolved": "7.2.2",
+   "scope": "dev",
+   "declared_in": "web/package.json"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Tornado",
+   "unit": "mitmproxy",
+   "evidence": "mitmproxy/tools/web/app.py"
+  },
+  {
+   "name": "Flask",
+   "unit": "mitmproxy",
+   "evidence": "mitmproxy/addons/onboardingapp/__init__.py"
+  },
+  {
+   "name": "urwid",
+   "unit": "mitmproxy",
+   "evidence": "mitmproxy/tools/console/master.py"
+  },
+  {
+   "name": "pytest",
+   "unit": "mitmproxy",
+   "evidence": "pyproject.toml#L143"
+  },
+  {
+   "name": "Hypothesis",
+   "unit": "mitmproxy",
+   "evidence": "pyproject.toml#L66"
+  },
+  {
+   "name": "tox",
+   "unit": "mitmproxy",
+   "evidence": "pyproject.toml#L282"
+  },
+  {
+   "name": "React",
+   "unit": "mitmproxy",
+   "evidence": "web/src/js/app.tsx"
+  },
+  {
+   "name": "Redux Toolkit",
+   "unit": "mitmproxy",
+   "evidence": "web/src/js/ducks/store.ts"
+  },
+  {
+   "name": "Vite",
+   "unit": "mitmproxy",
+   "evidence": "web/vite.config.ts"
+  },
+  {
+   "name": "Jest",
+   "unit": "mitmproxy",
+   "evidence": "web/jest.config.js"
+  }
+ ],
+ "services": [
+  {
+   "name": "LDAP",
+   "kind": "authentication",
+   "evidence": "mitmproxy/addons/proxyauth.py#L235"
+  },
+  {
+   "name": "AWS S3",
+   "kind": "storage",
+   "evidence": "release/deploy.py#L39"
+  },
+  {
+   "name": "AWS CloudFront",
+   "kind": "cdn",
+   "evidence": "release/deploy.py#L93"
+  },
+  {
+   "name": "Cloudflare R2",
+   "kind": "storage",
+   "evidence": "release/deploy.py#L55"
+  },
+  {
+   "name": "PyPI",
+   "kind": "package-registry",
+   "evidence": "release/deploy.py#L73"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "container-registry",
+   "evidence": ".github/workflows/main.yml#L280"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "container-registry",
+   "evidence": ".github/workflows/main.yml#L269"
+  },
+  {
+   "name": "Microsoft Store",
+   "kind": "app-store",
+   "evidence": "release/deploy-microsoft-store.py#L80"
+  },
+  {
+   "name": "Codecov",
+   "kind": "coverage",
+   "evidence": ".github/workflows/main.yml#L63"
+  },
+  {
+   "name": "Apple notary service",
+   "kind": "code-signing",
+   "evidence": "release/build.py#L181"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "web/package.json is named mitmproxy like the Python distribution in pyproject.toml: two units share one name and are told apart only by their root",
+  "the one Python unit holds four parts with different roles: the proxy core and addons, the urwid console (mitmproxy), the CLI (mitmdump) and the Tornado web server (mitmweb), plus a Flask onboarding app served inside the proxy at mitm.it",
+  "mitmproxy/tools/web/index.html and mitmproxy/tools/web/static/*.js|css are the Vite build of web/ (outDir ../mitmproxy/tools/web), committed by release/release.py; they are generated, not sources of the Python unit",
+  "mitmproxy/tools/web/web_columns.py, web/src/js/ducks/_options_gen.ts and web/src/js/backends/consts.ts are written by the scripts of web/gen from the other unit; web/src/js/filt/*.js are PEG.js 0.9.0 output of the .peg grammars",
+  "docs/src/examples is a symbolic link to the examples folder, so the docs tree and the examples share files",
+  "mitmproxy/contrib/ is vendored (click, wbxml, imghdr, Kaitai Struct parsers generated from .ksy files); the .ksy files are committed although .gitignore lists them",
+  "web/index.html links src/css/vendor.less, which is not in the repository",
+  ".python-version asks 3.15 while requires-python allows >=3.12 and CI tests 3.12 to 3.15",
+  "setuptools is the build backend; uv.lock does not pin the isolated build requirement, so its resolved version is null",
+  "release/specs/mitmproxy, mitmdump and mitmweb are Python files without extension and *.spec files are PyInstaller Python",
+  "examples/contrib holds its own test_*.py files that pytest does not collect (testpaths = test)",
+  "the docs site is a Hugo project (docs/src/config.toml) with no unit kind of its own; docs/build.py runs the scripts of docs/scripts, which import mitmproxy"
+ ],
+ "cases": [
+  "one-unit-many-parts",
+  "shared-name",
+  "locked-versions",
+  "version-range",
+  "version-matrix",
+  "version-disagree",
+  "version-in-image",
+  "transitive-not-direct",
+  "scope-from-groups",
+  "build-only-dependency",
+  "framework-per-unit",
+  "test-only-framework",
+  "ambiguous-extension",
+  "shebang-only",
+  "generated-file",
+  "vendored-code",
+  "documentation-tree",
+  "binary-file",
+  "committed-ignored",
+  "symlinks",
+  "dot-folder-facts",
+  "build-generates-code",
+  "missing-file",
+  "saas-service",
+  "undeclared-connections"
+ ],
+ "connections": [
+  {
+   "kind": "http-route",
+   "key": "/flows, /options, /commands/<cmd>, /state, /events, /clear, /processes",
+   "provided_by": [
+    "."
+   ],
+   "used_by": [
+    "web"
+   ],
+   "evidence": [
+    "mitmproxy/tools/web/app.py",
+    "web/src/js/ducks/flows/_backend_actions.ts",
+    "web/src/js/utils.ts"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "/updates (WebSocket)",
+   "provided_by": [
+    "."
+   ],
+   "used_by": [
+    "web"
+   ],
+   "evidence": [
+    "mitmproxy/tools/web/app.py",
+    "web/src/js/backends/websocket.tsx"
+   ]
+  },
+  {
+   "kind": "generated-code",
+   "key": "web/gen",
+   "provided_by": [
+    "."
+   ],
+   "used_by": [
+    "web"
+   ],
+   "evidence": [
+    "web/gen/options_js.py",
+    "web/src/js/ducks/_options_gen.ts"
+   ]
+  },
+  {
+   "kind": "build-output",
+   "key": "mitmproxy/tools/web/static",
+   "provided_by": [
+    "web"
+   ],
+   "used_by": [
+    "."
+   ],
+   "evidence": [
+    "web/vite.config.ts",
+    "mitmproxy/tools/web/app.py"
+   ]
+  }
+ ]
+}

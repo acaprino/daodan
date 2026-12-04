@@ -335,14 +335,19 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
 
 def sites(folder: Path, run: int | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (one per process, `observed-<run>-<pid>.json`; of one run
-    or of all), each site once with every callee a process saw there."""
+    or of all), each site once with every callee a process saw there. The project's processes write in that
+    folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not as the recorder writes
+    it is left out."""
     merged: dict = {}
     for path in sorted(Path(folder).glob(f"observed-{'*' if run is None else run}-*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = dynamic.decoded(dynamic.recorded(path))
         except (OSError, ValueError):
             continue  # a process killed while it wrote: its file is no observation
-        for site in data.get("sites") or ():
+        found = data.get("sites") if isinstance(data, dict) else None
+        for site in found if isinstance(found, list) else ():
+            if not dynamic.well_formed(site):
+                continue
             key = (site["file"], site["line"], site["column"], site["name"], site["role"])
             entry = merged.setdefault(key, {**site, "callees": {}})
             entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})

@@ -1,0 +1,350 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "subtitleedit",
+  "modules": [
+    {
+      "name": "LibSE",
+      "root": "src/libse",
+      "manifest": "src/libse/LibSE.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "skiasharp",
+        "utf.unknown"
+      ],
+      "target_frameworks": [
+        "netstandard2.1",
+        "net10.0"
+      ]
+    },
+    {
+      "name": "LibUiLogic",
+      "root": "src/libuilogic",
+      "manifest": "src/libuilogic/LibUiLogic.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "communitytoolkit.mvvm",
+        "harfbuzz",
+        "hunspell"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "SeConv",
+      "root": "src/seconv",
+      "manifest": "src/seconv/SeConv.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "spectre.console",
+        "skiasharp"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "UI",
+      "root": "src/ui",
+      "manifest": "src/ui/UI.csproj",
+      "tool": "dotnet",
+      "lockfile": "src/ui/packages.lock.json",
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "ffmpeg",
+        "mpv",
+        "skiasharp"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "UITests",
+      "root": "tests/UI",
+      "manifest": "tests/UI/UITests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "xunit",
+        "avalonia.headless"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "UiBenchmarks",
+      "root": "tests/benchmarks",
+      "manifest": "tests/benchmarks/UiBenchmarks.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "benchmarkdotnet",
+        "avalonia.headless"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "LibSETests",
+      "root": "tests/libse",
+      "manifest": "tests/libse/LibSETests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "xunit"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "LibUiLogicTests",
+      "root": "tests/libuilogic",
+      "manifest": "tests/libuilogic/LibUiLogicTests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "xunit"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    },
+    {
+      "name": "SeConvTests",
+      "root": "tests/seconv",
+      "manifest": "tests/seconv/SeConvTests.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "xunit"
+      ],
+      "target_frameworks": [
+        "net10.0"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "LibUiLogic",
+      "to": "LibSE",
+      "kind": "project-reference",
+      "at": "src/libuilogic/LibUiLogic.csproj"
+    },
+    {
+      "from": "SeConv",
+      "to": "LibSE",
+      "kind": "project-reference",
+      "at": "src/seconv/SeConv.csproj"
+    },
+    {
+      "from": "SeConv",
+      "to": "LibUiLogic",
+      "kind": "project-reference",
+      "at": "src/seconv/SeConv.csproj"
+    },
+    {
+      "from": "UI",
+      "to": "LibSE",
+      "kind": "project-reference",
+      "at": "src/ui/UI.csproj"
+    },
+    {
+      "from": "UI",
+      "to": "LibUiLogic",
+      "kind": "project-reference",
+      "at": "src/ui/UI.csproj"
+    },
+    {
+      "from": "UITests",
+      "to": "UI",
+      "kind": "project-reference",
+      "at": "tests/UI/UITests.csproj"
+    },
+    {
+      "from": "UiBenchmarks",
+      "to": "LibSE",
+      "kind": "project-reference",
+      "at": "tests/benchmarks/UiBenchmarks.csproj"
+    },
+    {
+      "from": "UiBenchmarks",
+      "to": "UI",
+      "kind": "project-reference",
+      "at": "tests/benchmarks/UiBenchmarks.csproj"
+    },
+    {
+      "from": "LibSETests",
+      "to": "LibSE",
+      "kind": "project-reference",
+      "at": "tests/libse/LibSETests.csproj"
+    },
+    {
+      "from": "LibUiLogicTests",
+      "to": "LibUiLogic",
+      "kind": "project-reference",
+      "at": "tests/libuilogic/LibUiLogicTests.csproj"
+    },
+    {
+      "from": "SeConvTests",
+      "to": "SeConv",
+      "kind": "project-reference",
+      "at": "tests/seconv/SeConvTests.csproj"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/tests.yml:1",
+        ".github/workflows/build-ui.yml:1",
+        ".github/workflows/build-seconv.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "UI",
+        "at": "src/ui/Program.cs:55",
+        "name": "Avalonia desktop editor",
+        "symbol": "src/ui/Program.cs::Main"
+      },
+      {
+        "module": "SeConv",
+        "at": "src/seconv/Program.cs:11",
+        "name": "SeConv converter",
+        "symbol": "src/seconv/Program.cs::Main"
+      }
+    ],
+    "test": [
+      {
+        "module": "LibSETests",
+        "at": "tests/libse/SubtitleFormats/SubRipTest.cs:245"
+      },
+      {
+        "module": "SeConvTests",
+        "at": "tests/seconv/Core/SubtitleConverterTest.cs:34"
+      },
+      {
+        "module": "UITests",
+        "at": "tests/UI/Features/Main/SubtitleOpenEncodingPresetTests.cs:106"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {
+    "Subtitle documents": {
+      "kind": "local text and subtitle formats",
+      "declared_in": "src/ui/Features/Main/MainViewModel.cs:27800",
+      "reads": [
+        "src/libse/Common/Subtitle.cs:484"
+      ],
+      "writes": [
+        "src/ui/Features/Main/MainViewModel.cs:30314",
+        "src/seconv/Core/AtomicFileWriter.cs:19"
+      ]
+    },
+    "Desktop preferences": {
+      "kind": "local JSON",
+      "declared_in": "src/ui/Logic/Config/Se.cs:791",
+      "reads": [
+        "src/ui/Logic/Config/Se.cs:884"
+      ],
+      "writes": [
+        "src/ui/Logic/Config/Se.cs:806"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Avalonia .NET target",
+      "at": "src/ui/UI.csproj:4"
+    },
+    {
+      "name": "UI package lockfile",
+      "at": "src/ui/packages.lock.json"
+    },
+    {
+      "name": "Native video player selection",
+      "at": "src/ui/Features/Main/Layout/InitVideoPlayer.cs:143"
+    },
+    {
+      "name": "Subtitle save encoding",
+      "at": "src/ui/Features/Main/MainViewModel.cs:30308"
+    },
+    {
+      "name": "CI test grouping",
+      "at": ".github/workflows/tests.yml:37"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No public application server routes in the local editing workflow",
+      "why": "The editor and converter read and write subtitle files locally. The source also provides separately configured integrations that this local workflow does not require."
+    }
+  ]
+}

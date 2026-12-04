@@ -5,11 +5,12 @@
 `task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?, "schema"?, "input"?}`. `tools` are functions of this
 process, each `{"name", "description", "parameters" (a JSON Schema), "call"}`, for an engine that is asked over an
 API and has none of its own. `mcp` is how to start Daodan's MCP server for the project, `{"command", "args"}`, for an
-engine that is a command line and reaches Daodan as any MCP client does. An adapter uses the one it can and never
-pretends the other. `schema` is the JSON Schema the answer's text must be (an endpoint decodes to it), `input` the
-structured data the prompt was written from (an MCP tool may take it in place of the prompt). `say(kind, **data)` is
-told what happens while it happens: `text` (a piece of the answer), `tool` (a tool asked for, its arguments and what
-it answered), `log`. `cancelled()` is asked between steps; a run it stops is
+engine that is a command line and reaches Daodan as any MCP client does, allowed only the server's tools that `tools`
+names (`_allowed`). An adapter uses the one it can and never pretends the other. `schema` is the JSON Schema the
+answer's text must be (an endpoint decodes to it), `input` the structured data the prompt was written from (an MCP
+tool may take it in place of the prompt). `say(kind, **data)` is told what happens while it happens: `text` (a piece
+of the answer), `tool` (a tool asked for, its arguments and what it answered), `log`. `cancelled()` is asked between
+steps; a run it stops is
 `cancelled` and its process is ended before the call returns.
 
 - `OpenAICompatible`: an endpoint that speaks Chat Completions (`<base_url>/chat/completions`), streamed, with
@@ -224,6 +225,13 @@ class _CommandLine:
         return _outcome("done", text, state["session"])
 
 
+def _allowed(task: dict) -> list[str]:
+    """The tools of Daodan's MCP server a command-line engine may call: the names of the task's `tools`, what an
+    engine asked over an API is given, and no other (the server also indexes, runs commands, starts and stops runs,
+    and the model reads the analysed project's text)."""
+    return [tool["name"] for tool in task.get("tools") or ()]
+
+
 class ClaudeCode(_CommandLine):
     NAME = COMMAND = "claude"
 
@@ -232,7 +240,9 @@ class ClaudeCode(_CommandLine):
         if task.get("mcp"):
             config = folder / f"mcp-{secrets.token_hex(4)}.json"
             config.write_text(json.dumps({"mcpServers": {SERVER: task["mcp"]}}), encoding="utf-8")
-            out += ["--mcp-config", str(config), "--allowedTools", f"mcp__{SERVER}"]
+            out += ["--mcp-config", str(config)]
+            if _allowed(task):  # by name, never the whole server: a tool not named here is refused in `-p`
+                out += ["--allowedTools", ",".join(f"mcp__{SERVER}__{name}" for name in _allowed(task))]
         return out
 
     def read(self, event: dict, state: dict, say) -> None:
@@ -262,7 +272,9 @@ class Codex(_CommandLine):
                "--disable", "shell_tool", "--disable", "unified_exec", "--cd", str(folder)]
         if task.get("mcp"):  # the values are TOML: JSON strings and arrays are TOML's too
             out += ["-c", f"mcp_servers.{SERVER}.command={json.dumps(task['mcp']['command'])}",
-                    "-c", f"mcp_servers.{SERVER}.args={json.dumps(task['mcp']['args'])}"]
+                    "-c", f"mcp_servers.{SERVER}.args={json.dumps(task['mcp']['args'])}",
+                    # Codex's allow list of a server's tools (its configuration reference, `enabled_tools`)
+                    "-c", f"mcp_servers.{SERVER}.enabled_tools={json.dumps(_allowed(task))}"]
         return [*out, "-"]
 
     def read(self, event: dict, state: dict, say) -> None:
@@ -374,9 +386,21 @@ def _asked(environment) -> dict:
 
 def setting(environment=os.environ, saved: dict | None = None) -> dict:
     """The engine to use, `{engine, base_url, model, api_key}`, each part from the first that has it: Daodan's
-    variables of the environment, `saved`, the general `OPENAI_API_KEY`, the defaults. None of it is written here."""
-    return {"engine": None, "base_url": "https://api.openai.com/v1", "model": "",
-            "api_key": environment.get("OPENAI_API_KEY") or "", **(saved or {}), **_asked(environment)}
+    variables of the environment, `saved`, the general `OPENAI_API_KEY` (`general_key`: for OpenAI's own address
+    alone), the defaults. None of it is written here."""
+    given = {**(saved or {}), **_asked(environment)}
+    found = {"engine": None, "base_url": "https://api.openai.com/v1", "model": "", "api_key": "", **given}
+    if "api_key" not in given:
+        found["api_key"] = general_key(environment, found["base_url"])
+    return found
+
+
+def general_key(environment, base_url) -> str:
+    """The general `OPENAI_API_KEY` of the environment where `base_url` is OpenAI's own origin, else none: it is
+    the person's key for OpenAI, and an address of anyone else that has no key of its own must not receive it."""
+    from daodan.core import network_guard  # here, not above: running an engine needs no guard
+    own = isinstance(base_url, str) and network_guard.url_origin(base_url) == ("https", "api.openai.com")
+    return (environment.get("OPENAI_API_KEY") or "") if own else ""
 
 
 def recalled(folder: Path, environment=os.environ) -> dict:

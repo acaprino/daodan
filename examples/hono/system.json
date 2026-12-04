@@ -1,0 +1,3053 @@
+{
+ "case": "hono",
+ "root": "hono",
+ "scope": "sistema",
+ "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Hono",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "Small web framework built on Web Standards: an app object with routers, middleware, helpers, JSX and a typed RPC client, published as hono on npm and @hono/hono on JSR, with runtime adapter packages, tests, benchmarks and release automation.",
+   "proof": [
+    {
+     "at": "package.json:2",
+     "has": "\"name\": \"hono\""
+    },
+    {
+     "at": "package.json:4",
+     "has": "Web framework built on Web Standards"
+    }
+   ]
+  },
+  {
+   "name": "Core framework",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/index.ts",
+    "src/hono.ts",
+    "src/hono-base.ts",
+    "src/compose.ts",
+    "src/context.ts",
+    "src/request.ts",
+    "src/request",
+    "src/http-exception.ts",
+    "src/types.ts",
+    "src/router.ts",
+    "src/router",
+    "src/preset"
+   ],
+   "what": "The Hono application class, request dispatch, context, request wrapper, middleware composition and the routers.",
+   "proof": [
+    {
+     "at": "src/index.ts:53",
+     "has": "export { Hono }"
+    },
+    {
+     "at": "src/hono.ts:16",
+     "has": "export class Hono<"
+    }
+   ]
+  },
+  {
+   "name": "Application and request dispatch",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "src/index.ts",
+    "src/hono.ts",
+    "src/hono-base.ts",
+    "src/compose.ts",
+    "src/context.ts",
+    "src/request.ts",
+    "src/request",
+    "src/http-exception.ts",
+    "src/types.ts",
+    "src/preset"
+   ],
+   "what": "Route registration, app.fetch entry point, matching through the router, the Context and HonoRequest objects, middleware composition, not-found and error handlers, and the tiny and quick presets.",
+   "proof": [
+    {
+     "at": "src/hono-base.ts:498",
+     "has": "fetch: ("
+    },
+    {
+     "at": "src/compose.ts:15",
+     "has": "export const compose"
+    },
+    {
+     "at": "src/context.ts:293",
+     "has": "export class Context<"
+    }
+   ]
+  },
+  {
+   "name": "Routers",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": [
+    "src/router.ts",
+    "src/router"
+   ],
+   "what": "Interchangeable routers: RegExpRouter, TrieRouter, SmartRouter (the default, picking between the first two), PatternRouter and LinearRouter.",
+   "proof": [
+    {
+     "at": "src/router/smart-router/router.ts:4",
+     "has": "export class SmartRouter"
+    },
+    {
+     "at": "src/hono.ts:30",
+     "has": "new SmartRouter({"
+    }
+   ]
+  },
+  {
+   "name": "Middleware library",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/middleware"
+   ],
+   "what": "Built-in middleware exported as hono/<name> subpaths: authentication, security headers and checks, caching, static files, logging and request utilities.",
+   "proof": [
+    {
+     "at": "package.json:76",
+     "has": "\"./basic-auth\""
+    },
+    {
+     "at": "src/middleware/cors/index.ts:63",
+     "has": "export const cors"
+    }
+   ]
+  },
+  {
+   "name": "Authentication middleware",
+   "type": "autenticazione",
+   "inside": "Middleware library",
+   "members": [
+    "src/middleware/basic-auth",
+    "src/middleware/bearer-auth",
+    "src/middleware/jwt",
+    "src/middleware/jwk",
+    "src/utils/jwt",
+    "src/utils/basic-auth.ts"
+   ],
+   "what": "Basic, bearer token, JWT and JWK authentication middleware with the JWT sign, verify and JWKS utilities they use.",
+   "proof": [
+    {
+     "at": "src/middleware/basic-auth/index.ts:81",
+     "has": "export const basicAuth"
+    },
+    {
+     "at": "src/middleware/jwk/jwk.ts:49",
+     "has": "export const jwk"
+    },
+    {
+     "at": "src/utils/jwt/jws.ts:47",
+     "has": "crypto.subtle.verify"
+    }
+   ]
+  },
+  {
+   "name": "Security middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "src/middleware/cors",
+    "src/middleware/csrf",
+    "src/middleware/secure-headers",
+    "src/middleware/ip-restriction",
+    "src/middleware/body-limit"
+   ],
+   "what": "CORS headers, CSRF origin checks, secure response headers, IP allow and deny lists and request body size limits.",
+   "proof": [
+    {
+     "at": "src/middleware/csrf/index.ts:94",
+     "has": "export const csrf"
+    },
+    {
+     "at": "src/middleware/secure-headers/secure-headers.ts:182",
+     "has": "export const secureHeaders"
+    }
+   ]
+  },
+  {
+   "name": "Caching middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "src/middleware/cache",
+    "src/middleware/etag"
+   ],
+   "what": "Response caching through the runtime's Web Cache API and ETag generation with 304 replies.",
+   "proof": [
+    {
+     "at": "src/middleware/cache/index.ts:183",
+     "has": "export const cache"
+    },
+    {
+     "at": "src/middleware/etag/index.ts:78",
+     "has": "export const etag"
+    }
+   ]
+  },
+  {
+   "name": "Static file middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "src/middleware/serve-static"
+   ],
+   "what": "Runtime-independent static file middleware: resolves the path, picks precompressed variants and the MIME type, and asks the runtime adapter for the content.",
+   "proof": [
+    {
+     "at": "src/middleware/serve-static/index.ts:38",
+     "has": "export const serveStatic"
+    },
+    {
+     "at": "src/middleware/serve-static/index.ts:99",
+     "has": "await getContent(path, c)"
+    }
+   ]
+  },
+  {
+   "name": "Request and response middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "src/middleware/combine",
+    "src/middleware/compress",
+    "src/middleware/context-storage",
+    "src/middleware/jsx-renderer",
+    "src/middleware/language",
+    "src/middleware/logger",
+    "src/middleware/method-not-allowed",
+    "src/middleware/method-override",
+    "src/middleware/mount",
+    "src/middleware/powered-by",
+    "src/middleware/pretty-json",
+    "src/middleware/request-id",
+    "src/middleware/timeout",
+    "src/middleware/timing",
+    "src/middleware/trailing-slash"
+   ],
+   "what": "General middleware: logger, request id, server timing, compression, timeouts, language detection, JSX layout renderer, mounting other apps, method handling, pretty JSON and trailing slashes.",
+   "proof": [
+    {
+     "at": "src/middleware/logger/index.ts:81",
+     "has": "export const logger"
+    },
+    {
+     "at": "src/middleware/compress/index.ts:72",
+     "has": "export const compress"
+    }
+   ]
+  },
+  {
+   "name": "Helpers",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/helper"
+   ],
+   "what": "Helper modules exported as hono/<name>: streaming, WebSocket, static site generation, proxy, cookies, content negotiation, connection info, factory, testing and development tools.",
+   "proof": [
+    {
+     "at": "src/helper/streaming/sse.ts:73",
+     "has": "export const streamSSE"
+    },
+    {
+     "at": "src/helper/cookie/index.ts:99",
+     "has": "export const setCookie"
+    }
+   ]
+  },
+  {
+   "name": "Streaming and WebSocket helpers",
+   "type": "funzionalità",
+   "inside": "Helpers",
+   "members": [
+    "src/helper/streaming",
+    "src/helper/websocket"
+   ],
+   "what": "Streamed text and Server-Sent Events responses, and the runtime-independent WebSocket upgrade helper the adapters implement.",
+   "proof": [
+    {
+     "at": "src/helper/streaming/stream.ts:7",
+     "has": "export const stream"
+    },
+    {
+     "at": "src/helper/websocket/index.ts:121",
+     "has": "export const defineWebSocketHelper"
+    }
+   ]
+  },
+  {
+   "name": "Static site generator",
+   "type": "funzionalità",
+   "inside": "Helpers",
+   "members": [
+    "src/helper/ssg"
+   ],
+   "what": "toSSG: requests every static GET route of an app and writes the responses as files through a file-system module the runtime adapter gives.",
+   "proof": [
+    {
+     "at": "src/helper/ssg/ssg.ts:375",
+     "has": "export const toSSG"
+    },
+    {
+     "at": "src/helper/ssg/ssg.ts:336",
+     "has": "fsModule.writeFile(filePath, content)"
+    }
+   ]
+  },
+  {
+   "name": "Proxy helper",
+   "type": "funzionalità",
+   "inside": "Helpers",
+   "members": [
+    "src/helper/proxy"
+   ],
+   "what": "proxy(): forwards a request to another origin with fetch, removing hop-by-hop headers.",
+   "proof": [
+    {
+     "at": "src/helper/proxy/index.ts:160",
+     "has": "export const proxy"
+    },
+    {
+     "at": "src/helper/proxy/index.ts:177",
+     "has": "(customFetch || fetch)(req)"
+    }
+   ]
+  },
+  {
+   "name": "Request and development helpers",
+   "type": "funzionalità",
+   "inside": "Helpers",
+   "members": [
+    "src/helper/accepts",
+    "src/helper/adapter",
+    "src/helper/conninfo",
+    "src/helper/cookie",
+    "src/helper/css",
+    "src/helper/dev",
+    "src/helper/factory",
+    "src/helper/html",
+    "src/helper/route",
+    "src/helper/testing"
+   ],
+   "what": "Cookies, content negotiation, runtime detection and env access, connection info types, CSS-in-JS, html template tag, factory, matched routes, route listing and the typed test client.",
+   "proof": [
+    {
+     "at": "src/helper/adapter/index.ts:50",
+     "has": "export const getRuntimeKey"
+    },
+    {
+     "at": "src/helper/testing/index.ts:17",
+     "has": "export const testClient"
+    }
+   ]
+  },
+  {
+   "name": "Validator",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/validator"
+   ],
+   "what": "validator middleware that reads json, form, query, param, header or cookie input, runs a validation function and types the validated data for handlers and the RPC client.",
+   "proof": [
+    {
+     "at": "src/validator/validator.ts:46",
+     "has": "export const validator"
+    }
+   ]
+  },
+  {
+   "name": "RPC client",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/client"
+   ],
+   "what": "hc: a typed HTTP client built from an app's route types, calling the app's routes with fetch and opening WebSockets.",
+   "proof": [
+    {
+     "at": "src/client/client.ts:151",
+     "has": "export const hc"
+    },
+    {
+     "at": "src/client/client.ts:141",
+     "has": "(opt?.fetch || fetch)(url"
+    }
+   ]
+  },
+  {
+   "name": "JSX renderer",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/jsx"
+   ],
+   "what": "JSX runtime for server-side rendering and streaming, and a client DOM renderer with React-like hooks.",
+   "proof": [
+    {
+     "at": "src/jsx/base.ts:407",
+     "has": "export const jsx"
+    }
+   ]
+  },
+  {
+   "name": "Server JSX rendering",
+   "type": "funzionalità",
+   "inside": "JSX renderer",
+   "members": [
+    "src/jsx/base.ts",
+    "src/jsx/children.ts",
+    "src/jsx/components.ts",
+    "src/jsx/constants.ts",
+    "src/jsx/context.ts",
+    "src/jsx/index.ts",
+    "src/jsx/intrinsic-element",
+    "src/jsx/intrinsic-elements.ts",
+    "src/jsx/jsx-dev-runtime.ts",
+    "src/jsx/jsx-runtime.ts",
+    "src/jsx/streaming.ts",
+    "src/jsx/types.ts",
+    "src/jsx/utils.ts"
+   ],
+   "what": "Renders JSX to HTML strings on the server, with Suspense and renderToReadableStream for streamed HTML.",
+   "proof": [
+    {
+     "at": "src/jsx/streaming.ts:157",
+     "has": "export const renderToReadableStream"
+    }
+   ]
+  },
+  {
+   "name": "Client DOM runtime",
+   "type": "funzionalità",
+   "inside": "JSX renderer",
+   "members": [
+    "src/jsx/dom",
+    "src/jsx/hooks"
+   ],
+   "on": [
+    "Browser"
+   ],
+   "what": "hono/jsx/dom: renders and hydrates JSX into the browser DOM, with hooks such as useState.",
+   "proof": [
+    {
+     "at": "src/jsx/dom/client.ts:23",
+     "has": "export const createRoot"
+    },
+    {
+     "at": "src/jsx/hooks/index.ts:182",
+     "has": "export const useState"
+    }
+   ]
+  },
+  {
+   "name": "Shared utilities",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/utils"
+   ],
+   "what": "Internal utilities: URL and path parsing, body parsing, cookies, MIME types, encoding, crypto, IP addresses, colours and HTTP statuses.",
+   "proof": [
+    {
+     "at": "src/utils/url.ts:109",
+     "has": "export const getPath"
+    }
+   ]
+  },
+  {
+   "name": "Built-in runtime adapters",
+   "type": "funzionalità",
+   "inside": "Hono",
+   "members": [
+    "src/adapter"
+   ],
+   "what": "Deprecated adapters still exported by the hono package (hono/aws-lambda, hono/bun, hono/cloudflare-workers, hono/cloudflare-pages, hono/deno, hono/lambda-edge, hono/netlify, hono/service-worker, hono/vercel), to be removed in v5 in favour of the @hono/* packages; Cloudflare Pages exists only here.",
+   "proof": [
+    {
+     "at": "src/adapter/aws-lambda/index.ts:5",
+     "has": "@deprecated"
+    },
+    {
+     "at": "src/adapter/cloudflare-pages/handler.ts:38",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Runtime adapter packages",
+   "type": "altro",
+   "inside": "Hono",
+   "members": [
+    "adapters",
+    "pnpm-workspace.yaml"
+   ],
+   "what": "Eight pnpm workspace packages @hono/<runtime> that connect a Hono app to a runtime or platform; each peers on hono and has its own build and tests.",
+   "proof": [
+    {
+     "at": "pnpm-workspace.yaml:3",
+     "has": "'adapters/*'"
+    },
+    {
+     "at": "docs/MAINTAINING.md:7",
+     "has": "Runtime adapters live in `adapters/*`"
+    }
+   ]
+  },
+  {
+   "name": "AWS Lambda adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/aws-lambda"
+   ],
+   "what": "@hono/aws-lambda: turns API Gateway v1/v2, ALB and Lambda Function URL events into Requests, calls app.fetch and turns the Response back into a Lambda result, buffered or streamed.",
+   "proof": [
+    {
+     "at": "adapters/aws-lambda/package.json:2",
+     "has": "@hono/aws-lambda"
+    },
+    {
+     "at": "adapters/aws-lambda/src/handler.ts:243",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Bun adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/bun"
+   ],
+   "what": "@hono/bun: static files with Bun.file, static site generation with Bun.write, WebSocket upgrade and connection info for Bun.serve.",
+   "proof": [
+    {
+     "at": "adapters/bun/package.json:2",
+     "has": "@hono/bun"
+    },
+    {
+     "at": "adapters/bun/src/serve-static.ts:14",
+     "has": "Bun.file(path)"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare Workers adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/cloudflare-workers"
+   ],
+   "what": "@hono/cloudflare-workers: static assets from the __STATIC_CONTENT KV namespace, WebSocket upgrade with WebSocketPair and connection info.",
+   "proof": [
+    {
+     "at": "adapters/cloudflare-workers/package.json:2",
+     "has": "@hono/cloudflare-workers"
+    },
+    {
+     "at": "adapters/cloudflare-workers/src/serve-static.ts:33",
+     "has": "c.env.__STATIC_CONTENT"
+    }
+   ]
+  },
+  {
+   "name": "Deno adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/deno"
+   ],
+   "what": "@hono/deno (npm and JSR): static files with Deno.open, static site generation with Deno.writeFile, Deno.upgradeWebSocket and connection info.",
+   "proof": [
+    {
+     "at": "adapters/deno/package.json:2",
+     "has": "@hono/deno"
+    },
+    {
+     "at": "adapters/deno/src/serve-static.ts:18",
+     "has": "await open(path)"
+    }
+   ]
+  },
+  {
+   "name": "Lambda@Edge adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/lambda-edge"
+   ],
+   "what": "@hono/lambda-edge: turns CloudFront viewer and origin events into Requests and the Response into a CloudFront result or forwarded request.",
+   "proof": [
+    {
+     "at": "adapters/lambda-edge/package.json:2",
+     "has": "@hono/lambda-edge"
+    },
+    {
+     "at": "adapters/lambda-edge/src/handler.ts:115",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Netlify adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/netlify"
+   ],
+   "what": "@hono/netlify (npm and JSR): handler for Netlify Edge Functions passing the Netlify context as a binding, and connection info.",
+   "proof": [
+    {
+     "at": "adapters/netlify/package.json:2",
+     "has": "@hono/netlify"
+    },
+    {
+     "at": "adapters/netlify/src/handler.ts:8",
+     "has": "app.fetch(req, { context })"
+    }
+   ]
+  },
+  {
+   "name": "Service Worker adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/service-worker"
+   ],
+   "what": "@hono/service-worker: answers the fetch events of a browser Service Worker with the app, falling back to the network on 404.",
+   "proof": [
+    {
+     "at": "adapters/service-worker/package.json:2",
+     "has": "@hono/service-worker"
+    },
+    {
+     "at": "adapters/service-worker/src/index.ts:33",
+     "has": "addEventListener('fetch', handle(app, options))"
+    }
+   ]
+  },
+  {
+   "name": "Vercel adapter",
+   "type": "funzionalità",
+   "inside": "Runtime adapter packages",
+   "members": [
+    "adapters/vercel"
+   ],
+   "what": "@hono/vercel: handler that passes Vercel's Request to app.fetch, and connection info.",
+   "proof": [
+    {
+     "at": "adapters/vercel/package.json:2",
+     "has": "@hono/vercel"
+    },
+    {
+     "at": "adapters/vercel/src/handler.ts:7",
+     "has": "return app.fetch(req)"
+    }
+   ]
+  },
+  {
+   "name": "Tests",
+   "type": "altro",
+   "inside": "Hono",
+   "members": [
+    "vitest.config.ts",
+    "tsconfig.spec.json",
+    "runtime-tests",
+    "bunfig.toml",
+    "build/fixtures",
+    "src/adapter/aws-lambda/conninfo.test.ts",
+    "src/adapter/aws-lambda/handler.test.ts",
+    "src/adapter/bun/conninfo.test.ts",
+    "src/adapter/bun/server.test.ts",
+    "src/adapter/bun/websocket.test.ts",
+    "src/adapter/cloudflare-pages/conninfo.test.ts",
+    "src/adapter/cloudflare-pages/handler.test.ts",
+    "src/adapter/cloudflare-workers/conninfo.test.ts",
+    "src/adapter/cloudflare-workers/serve-static.test.ts",
+    "src/adapter/cloudflare-workers/utils.test.ts",
+    "src/adapter/cloudflare-workers/websocket.test.ts",
+    "src/adapter/deno/conninfo.test.ts",
+    "src/adapter/deno/websocket.test.ts",
+    "src/adapter/lambda-edge/conninfo.test.ts",
+    "src/adapter/lambda-edge/handler.test.ts",
+    "src/adapter/netlify/conninfo.test.ts",
+    "src/adapter/service-worker/handler.test.ts",
+    "src/adapter/vercel/conninfo.test.ts",
+    "src/adapter/vercel/handler.test.ts",
+    "src/client/client.test.ts",
+    "src/client/types.test.ts",
+    "src/client/utils.test.ts",
+    "src/compose.test.ts",
+    "src/context.test.ts",
+    "src/helper/accepts/accepts.test.ts",
+    "src/helper/adapter/index.test.ts",
+    "src/helper/cookie/index.test.ts",
+    "src/helper/css/common.case.test.tsx",
+    "src/helper/css/index.test.tsx",
+    "src/helper/dev/index.test.ts",
+    "src/helper/factory/index.test.ts",
+    "src/helper/html/index.test.ts",
+    "src/helper/proxy/index.test.ts",
+    "src/helper/route/index.test.ts",
+    "src/helper/ssg/plugins.test.tsx",
+    "src/helper/ssg/ssg.test.tsx",
+    "src/helper/ssg/utils.test.ts",
+    "src/helper/streaming/sse.test.tsx",
+    "src/helper/streaming/stream.test.ts",
+    "src/helper/streaming/text.test.ts",
+    "src/helper/testing/index.test.ts",
+    "src/helper/websocket/index.test.ts",
+    "src/hono.test.ts",
+    "src/http-exception.test.ts",
+    "src/jsx/base.test.tsx",
+    "src/jsx/children.test.ts",
+    "src/jsx/components.test.tsx",
+    "src/jsx/context-isolation.test.ts",
+    "src/jsx/dom/client.test.tsx",
+    "src/jsx/dom/components.test.tsx",
+    "src/jsx/dom/context.test.tsx",
+    "src/jsx/dom/css.test.tsx",
+    "src/jsx/dom/hooks/index.test.tsx",
+    "src/jsx/dom/index.test.tsx",
+    "src/jsx/dom/intrinsic-element/components.test.tsx",
+    "src/jsx/dom/server.test.tsx",
+    "src/jsx/hooks/dom.test.tsx",
+    "src/jsx/hooks/string.test.tsx",
+    "src/jsx/index.test.tsx",
+    "src/jsx/intrinsic-element/components.test.tsx",
+    "src/jsx/jsx-runtime.test.tsx",
+    "src/jsx/streaming.test.tsx",
+    "src/jsx/utils.test.ts",
+    "src/middleware/basic-auth/index.test.ts",
+    "src/middleware/bearer-auth/index.test.ts",
+    "src/middleware/body-limit/index.test.ts",
+    "src/middleware/cache/index.test.ts",
+    "src/middleware/combine/index.test.ts",
+    "src/middleware/compress/index.test.ts",
+    "src/middleware/context-storage/index.test.ts",
+    "src/middleware/cors/index.test.ts",
+    "src/middleware/csrf/index.test.ts",
+    "src/middleware/etag/digest.test.ts",
+    "src/middleware/etag/index.test.ts",
+    "src/middleware/ip-restriction/index.test.ts",
+    "src/middleware/jsx-renderer/index.test.tsx",
+    "src/middleware/jwk/index.test.ts",
+    "src/middleware/jwt/index.test.ts",
+    "src/middleware/language/index.test.ts",
+    "src/middleware/logger/index.test.ts",
+    "src/middleware/method-not-allowed/index.test.ts",
+    "src/middleware/method-override/index.test.ts",
+    "src/middleware/mount/index.test.ts",
+    "src/middleware/powered-by/index.test.ts",
+    "src/middleware/pretty-json/index.test.ts",
+    "src/middleware/request-id/index.test.ts",
+    "src/middleware/secure-headers/index.test.ts",
+    "src/middleware/serve-static/index.test.ts",
+    "src/middleware/serve-static/path.test.ts",
+    "src/middleware/timeout/index.test.ts",
+    "src/middleware/timing/index.test.ts",
+    "src/middleware/trailing-slash/index.test.ts",
+    "src/preset/quick.test.ts",
+    "src/preset/tiny.test.ts",
+    "src/request.test.ts",
+    "src/router/common.case.test.ts",
+    "src/router/linear-router/router.test.ts",
+    "src/router/pattern-router/router.test.ts",
+    "src/router/reg-exp-router/prepared-router.test.ts",
+    "src/router/reg-exp-router/router.test.ts",
+    "src/router/smart-router/router.test.ts",
+    "src/router/trie-router/node.test.ts",
+    "src/router/trie-router/router.test.ts",
+    "src/types.test.ts",
+    "src/utils/accept.test.ts",
+    "src/utils/basic-auth.test.ts",
+    "src/utils/body.test.ts",
+    "src/utils/buffer.test.ts",
+    "src/utils/color.test.ts",
+    "src/utils/concurrent.test.ts",
+    "src/utils/cookie.test.ts",
+    "src/utils/crypto.test.ts",
+    "src/utils/encode.test.ts",
+    "src/utils/filepath.test.ts",
+    "src/utils/html.test.ts",
+    "src/utils/ipaddr.test.ts",
+    "src/utils/jwt/jwa.test.ts",
+    "src/utils/jwt/jwt.test.ts",
+    "src/utils/mime.test.ts",
+    "src/utils/mount.test.ts",
+    "src/utils/stream.test.ts",
+    "src/utils/types.test.ts",
+    "src/utils/url.test.ts",
+    "src/validator/utils.test.ts",
+    "src/validator/validator.test.ts"
+   ],
+   "what": "The automated tests: unit tests next to the sources and in build/, and the runtime test suites under runtime-tests/.",
+   "proof": [
+    {
+     "at": "vitest.config.ts:24",
+     "has": "projects: ["
+    }
+   ]
+  },
+  {
+   "name": "Unit test suite",
+   "type": "altro",
+   "inside": "Tests",
+   "members": [
+    "vitest.config.ts",
+    "tsconfig.spec.json",
+    "build/fixtures",
+    "src/adapter/aws-lambda/conninfo.test.ts",
+    "src/adapter/aws-lambda/handler.test.ts",
+    "src/adapter/bun/conninfo.test.ts",
+    "src/adapter/bun/server.test.ts",
+    "src/adapter/bun/websocket.test.ts",
+    "src/adapter/cloudflare-pages/conninfo.test.ts",
+    "src/adapter/cloudflare-pages/handler.test.ts",
+    "src/adapter/cloudflare-workers/conninfo.test.ts",
+    "src/adapter/cloudflare-workers/serve-static.test.ts",
+    "src/adapter/cloudflare-workers/utils.test.ts",
+    "src/adapter/cloudflare-workers/websocket.test.ts",
+    "src/adapter/deno/conninfo.test.ts",
+    "src/adapter/deno/websocket.test.ts",
+    "src/adapter/lambda-edge/conninfo.test.ts",
+    "src/adapter/lambda-edge/handler.test.ts",
+    "src/adapter/netlify/conninfo.test.ts",
+    "src/adapter/service-worker/handler.test.ts",
+    "src/adapter/vercel/conninfo.test.ts",
+    "src/adapter/vercel/handler.test.ts",
+    "src/client/client.test.ts",
+    "src/client/types.test.ts",
+    "src/client/utils.test.ts",
+    "src/compose.test.ts",
+    "src/context.test.ts",
+    "src/helper/accepts/accepts.test.ts",
+    "src/helper/adapter/index.test.ts",
+    "src/helper/cookie/index.test.ts",
+    "src/helper/css/common.case.test.tsx",
+    "src/helper/css/index.test.tsx",
+    "src/helper/dev/index.test.ts",
+    "src/helper/factory/index.test.ts",
+    "src/helper/html/index.test.ts",
+    "src/helper/proxy/index.test.ts",
+    "src/helper/route/index.test.ts",
+    "src/helper/ssg/plugins.test.tsx",
+    "src/helper/ssg/ssg.test.tsx",
+    "src/helper/ssg/utils.test.ts",
+    "src/helper/streaming/sse.test.tsx",
+    "src/helper/streaming/stream.test.ts",
+    "src/helper/streaming/text.test.ts",
+    "src/helper/testing/index.test.ts",
+    "src/helper/websocket/index.test.ts",
+    "src/hono.test.ts",
+    "src/http-exception.test.ts",
+    "src/jsx/base.test.tsx",
+    "src/jsx/children.test.ts",
+    "src/jsx/components.test.tsx",
+    "src/jsx/context-isolation.test.ts",
+    "src/jsx/dom/client.test.tsx",
+    "src/jsx/dom/components.test.tsx",
+    "src/jsx/dom/context.test.tsx",
+    "src/jsx/dom/css.test.tsx",
+    "src/jsx/dom/hooks/index.test.tsx",
+    "src/jsx/dom/index.test.tsx",
+    "src/jsx/dom/intrinsic-element/components.test.tsx",
+    "src/jsx/dom/server.test.tsx",
+    "src/jsx/hooks/dom.test.tsx",
+    "src/jsx/hooks/string.test.tsx",
+    "src/jsx/index.test.tsx",
+    "src/jsx/intrinsic-element/components.test.tsx",
+    "src/jsx/jsx-runtime.test.tsx",
+    "src/jsx/streaming.test.tsx",
+    "src/jsx/utils.test.ts",
+    "src/middleware/basic-auth/index.test.ts",
+    "src/middleware/bearer-auth/index.test.ts",
+    "src/middleware/body-limit/index.test.ts",
+    "src/middleware/cache/index.test.ts",
+    "src/middleware/combine/index.test.ts",
+    "src/middleware/compress/index.test.ts",
+    "src/middleware/context-storage/index.test.ts",
+    "src/middleware/cors/index.test.ts",
+    "src/middleware/csrf/index.test.ts",
+    "src/middleware/etag/digest.test.ts",
+    "src/middleware/etag/index.test.ts",
+    "src/middleware/ip-restriction/index.test.ts",
+    "src/middleware/jsx-renderer/index.test.tsx",
+    "src/middleware/jwk/index.test.ts",
+    "src/middleware/jwt/index.test.ts",
+    "src/middleware/language/index.test.ts",
+    "src/middleware/logger/index.test.ts",
+    "src/middleware/method-not-allowed/index.test.ts",
+    "src/middleware/method-override/index.test.ts",
+    "src/middleware/mount/index.test.ts",
+    "src/middleware/powered-by/index.test.ts",
+    "src/middleware/pretty-json/index.test.ts",
+    "src/middleware/request-id/index.test.ts",
+    "src/middleware/secure-headers/index.test.ts",
+    "src/middleware/serve-static/index.test.ts",
+    "src/middleware/serve-static/path.test.ts",
+    "src/middleware/timeout/index.test.ts",
+    "src/middleware/timing/index.test.ts",
+    "src/middleware/trailing-slash/index.test.ts",
+    "src/preset/quick.test.ts",
+    "src/preset/tiny.test.ts",
+    "src/request.test.ts",
+    "src/router/common.case.test.ts",
+    "src/router/linear-router/router.test.ts",
+    "src/router/pattern-router/router.test.ts",
+    "src/router/reg-exp-router/prepared-router.test.ts",
+    "src/router/reg-exp-router/router.test.ts",
+    "src/router/smart-router/router.test.ts",
+    "src/router/trie-router/node.test.ts",
+    "src/router/trie-router/router.test.ts",
+    "src/types.test.ts",
+    "src/utils/accept.test.ts",
+    "src/utils/basic-auth.test.ts",
+    "src/utils/body.test.ts",
+    "src/utils/buffer.test.ts",
+    "src/utils/color.test.ts",
+    "src/utils/concurrent.test.ts",
+    "src/utils/cookie.test.ts",
+    "src/utils/crypto.test.ts",
+    "src/utils/encode.test.ts",
+    "src/utils/filepath.test.ts",
+    "src/utils/html.test.ts",
+    "src/utils/ipaddr.test.ts",
+    "src/utils/jwt/jwa.test.ts",
+    "src/utils/jwt/jwt.test.ts",
+    "src/utils/mime.test.ts",
+    "src/utils/mount.test.ts",
+    "src/utils/stream.test.ts",
+    "src/utils/types.test.ts",
+    "src/utils/url.test.ts",
+    "src/validator/utils.test.ts",
+    "src/validator/validator.test.ts"
+   ],
+   "what": "Vitest projects main, jsx-runtime-default and jsx-runtime-dom over src/**/*.test.ts(x) and build/*.test.ts, after a tsc type check.",
+   "proof": [
+    {
+     "at": "vitest.config.ts:41",
+     "has": "name: 'main'"
+    },
+    {
+     "at": "package.json:14",
+     "has": "tsc -p tsconfig.spec.json && vp test --run"
+    }
+   ]
+  },
+  {
+   "name": "Runtime test suites",
+   "type": "altro",
+   "inside": "Tests",
+   "members": [
+    "runtime-tests",
+    "bunfig.toml"
+   ],
+   "what": "Tests of the framework on each runtime: Deno and Deno JSX (deno test), Bun (bun test), Node.js with @hono/node-server, workerd through wrangler, and Fastly Compute through a Vite plugin.",
+   "proof": [
+    {
+     "at": "package.json:16",
+     "has": "deno test --allow-read"
+    },
+    {
+     "at": "runtime-tests/workerd/index.test.ts:8",
+     "has": "unstable_dev('./runtime-tests/workerd/index.ts'"
+    }
+   ]
+  },
+  {
+   "name": "workerd test worker",
+   "type": "servizio o API",
+   "inside": "Runtime test suites",
+   "members": [
+    "runtime-tests/workerd/index.ts"
+   ],
+   "routes": [
+    "GET /",
+    "GET /env",
+    "GET /color"
+   ],
+   "what": "Small Hono app that the workerd tests start with wrangler's unstable_dev to check the runtime key, env bindings and colour detection.",
+   "proof": [
+    {
+     "at": "runtime-tests/workerd/index.ts:7",
+     "has": "app.get('/'"
+    }
+   ]
+  },
+  {
+   "name": "Build and release tooling",
+   "type": "altro",
+   "inside": "Hono",
+   "members": [
+    "package.json",
+    "jsr.json",
+    "package.cjs.json",
+    "vite.config.ts",
+    "tsconfig.json",
+    "tsconfig.base.json",
+    "tsconfig.build.json",
+    "build/dts-plugins.ts",
+    "build/release-adapter.ts",
+    ".github/workflows",
+    ".github/actions",
+    "codecov.yml",
+    ".tool-versions",
+    "pnpm-lock.yaml",
+    "perf-measures"
+   ],
+   "what": "Package build, release scripts, CI workflows and performance measures.",
+   "proof": [
+    {
+     "at": "package.json:30",
+     "has": "\"build\": \"pnpm run remove-dist && vp pack"
+    }
+   ]
+  },
+  {
+   "name": "Package build",
+   "type": "altro",
+   "inside": "Build and release tooling",
+   "members": [
+    "vite.config.ts",
+    "build/dts-plugins.ts",
+    "package.cjs.json",
+    "jsr.json",
+    "tsconfig.build.json",
+    "tsconfig.base.json",
+    "tsconfig.json"
+   ],
+   "what": "vp pack builds ESM, CJS and type declarations from src/ into dist/, checks that package.json and jsr.json export the same entries, and publint checks the package.",
+   "proof": [
+    {
+     "at": "vite.config.ts:339",
+     "has": "pack: ["
+    },
+    {
+     "at": "vite.config.ts:84",
+     "has": "validateExports(pkgJson.exports, jsrJson.exports"
+    }
+   ]
+  },
+  {
+   "name": "Adapter release script",
+   "type": "altro",
+   "inside": "Build and release tooling",
+   "members": [
+    "build/release-adapter.ts"
+   ],
+   "what": "Bumps an adapter's version, commits, creates the @hono/<name>@<version> tag and pushes it.",
+   "proof": [
+    {
+     "at": "build/release-adapter.ts:55",
+     "has": "git tag -a ${tag} -m ${tag}"
+    },
+    {
+     "at": "package.json:38",
+     "has": "\"release:adapter\""
+    }
+   ]
+  },
+  {
+   "name": "CI workflows",
+   "type": "altro",
+   "inside": "Build and release tooling",
+   "members": [
+    ".github/workflows",
+    ".github/actions",
+    "codecov.yml",
+    ".tool-versions"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "GitHub Actions workflows: tests on every runtime, adapter tests, coverage upload, autofix, preview packages, performance checks, releases to npm and JSR and stale-issue closing.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: ci"
+    },
+    {
+     "at": ".github/workflows/release.yml:1",
+     "has": "name: release"
+    }
+   ]
+  },
+  {
+   "name": "Performance measures",
+   "type": "altro",
+   "inside": "Build and release tooling",
+   "members": [
+    "perf-measures"
+   ],
+   "what": "Type-check cost (tsc and tsgo over a generated app) and bundle size measures reported by octocov.",
+   "proof": [
+    {
+     "at": "perf-measures/type-check/scripts/generate-app.ts:4",
+     "has": "const count = 200"
+    },
+    {
+     "at": ".github/actions/perf-measures/action.yml:29",
+     "has": "bun scripts/generate-app.ts"
+    }
+   ]
+  },
+  {
+   "name": "Benchmarks",
+   "type": "altro",
+   "inside": "Hono",
+   "members": [
+    "benchmarks"
+   ],
+   "what": "Stand-alone benchmarks of the HTTP server, app.fetch, routers, JSX rendering and query parsing, against other libraries.",
+   "proof": [
+    {
+     "at": "benchmarks/http-server/README.md:1",
+     "has": "Hono HTTP Benchmark"
+    }
+   ]
+  },
+  {
+   "name": "HTTP server benchmark",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/http-server"
+   ],
+   "what": "Starts a generated Hono app with Bun for the current tree and a baseline git ref, loads it with bombardier and writes benchmark-results.md.",
+   "proof": [
+    {
+     "at": "benchmarks/http-server/benchmark.ts:37",
+     "has": "import { Hono } from './src/index.ts'"
+    },
+    {
+     "at": "benchmarks/http-server/benchmark.ts:185",
+     "has": "bombardier --fasthttp"
+    }
+   ]
+  },
+  {
+   "name": "Fetch benchmark",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/fetch"
+   ],
+   "what": "Measures app.fetch overhead in-process with mitata and compares the working tree with a git ref through compare.sh.",
+   "proof": [
+    {
+     "at": "benchmarks/fetch/compare.sh:29",
+     "has": "HONO_JSON=1 HONO_LABEL"
+    }
+   ]
+  },
+  {
+   "name": "Router benchmarks",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/routers",
+    "benchmarks/routers-deno"
+   ],
+   "what": "Compares Hono's routers with find-my-way, koa-router, medley, trek-router and others on Node.js, Bun and Deno.",
+   "proof": [
+    {
+     "at": "benchmarks/routers/package.json:3",
+     "has": "tsx ./src/bench.mts"
+    }
+   ]
+  },
+  {
+   "name": "JSX benchmarks",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/jsx",
+    "benchmarks/jsx-dom"
+   ],
+   "what": "Compares hono/jsx rendering with React, Preact and nano-jsx, and times the DOM runtime's build().",
+   "proof": [
+    {
+     "at": "benchmarks/jsx/package.json:7",
+     "has": "bun run src/benchmark.ts"
+    },
+    {
+     "at": "benchmarks/jsx-dom/benchmark.ts:1",
+     "has": "bun benchmarks/jsx-dom/benchmark.ts"
+    }
+   ]
+  },
+  {
+   "name": "Query parameter benchmark",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/query-param"
+   ],
+   "what": "Compares Hono's query string parsing with fast-querystring and qs.",
+   "proof": [
+    {
+     "at": "benchmarks/query-param/package.json:3",
+     "has": "tsx ./src/bench.mts"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark utilities",
+   "type": "altro",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/utils"
+   ],
+   "what": "Path extraction and loop micro-benchmarks with mitata.",
+   "proof": [
+    {
+     "at": "benchmarks/utils/package.json:4",
+     "has": "mitata"
+    }
+   ]
+  },
+  {
+   "name": "Application developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:27",
+    "README.md:29"
+   ],
+   "what": "Writes a web application or API with Hono, chooses an adapter for the runtime it deploys to and calls helpers such as toSSG and hc.",
+   "proof": [
+    {
+     "at": "README.md:27",
+     "has": "const app = new Hono()"
+    },
+    {
+     "at": "README.md:29",
+     "has": "app.get('/', (c) => c.text('Hono!'))"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "docs/MAINTAINING.md:40",
+    "docs/CONTRIBUTING.md:29"
+   ],
+   "what": "Maintainer of the repository: pushes to main and next, opens pull requests, labels them, tags releases and runs the adapter release script.",
+   "proof": [
+    {
+     "at": "docs/MAINTAINING.md:40",
+     "has": "pnpm run release:adapter bun patch"
+    },
+    {
+     "at": "docs/CONTRIBUTING.md:29",
+     "has": "Pull requests are limited to maintainers"
+    }
+   ]
+  },
+  {
+   "name": "HTTP client",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "src/hono-base.ts:498"
+   ],
+   "what": "Any client (a browser, curl, another service) whose HTTP requests reach an application built with Hono.",
+   "proof": [
+    {
+     "at": "src/hono-base.ts:498",
+     "has": "fetch: ("
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src/jsx/dom/client.ts:23",
+    "adapters/service-worker/src/index.ts:33"
+   ],
+   "what": "Web browser that runs the client DOM runtime and Service Workers built with the Service Worker adapter.",
+   "proof": [
+    {
+     "at": "src/jsx/dom/client.ts:23",
+     "has": "export const createRoot"
+    },
+    {
+     "at": "adapters/service-worker/src/index.ts:33",
+     "has": "addEventListener('fetch'"
+    }
+   ]
+  },
+  {
+   "name": "AWS Lambda",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.lambda",
+   "family": "provider",
+   "role": "serverless host of the application",
+   "mode": "invokes the exported handler with API Gateway, ALB or Function URL events",
+   "evidence": [
+    "adapters/aws-lambda/src/handler.ts:243"
+   ],
+   "what": "AWS serverless functions that call the handler the AWS Lambda adapter exports.",
+   "proof": [
+    {
+     "at": "adapters/aws-lambda/src/handler.ts:243",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "AWS CloudFront (Lambda@Edge)",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.cloudfront",
+   "family": "provider",
+   "role": "CDN that runs the application at the edge",
+   "mode": "invokes the exported handler with CloudFront request and response events",
+   "evidence": [
+    "adapters/lambda-edge/src/handler.ts:115"
+   ],
+   "what": "CloudFront distributions running Lambda@Edge functions built with the Lambda@Edge adapter.",
+   "proof": [
+    {
+     "at": "adapters/lambda-edge/src/handler.ts:115",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare Workers",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "cloudflare.workers",
+   "family": "provider",
+   "role": "edge runtime of the application",
+   "mode": "calls the app's fetch as the module worker's default export; serves assets from the __STATIC_CONTENT KV binding",
+   "evidence": [
+    "adapters/cloudflare-workers/src/serve-static.ts:33",
+    "runtime-tests/workerd/index.ts:18"
+   ],
+   "what": "Cloudflare's edge runtime, emulated locally by workerd through wrangler in the runtime tests.",
+   "proof": [
+    {
+     "at": "adapters/cloudflare-workers/src/serve-static.ts:33",
+     "has": "c.env.__STATIC_CONTENT"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "cloudflare.pages",
+   "family": "provider",
+   "role": "host of Pages Functions running the application",
+   "mode": "calls the handler built by handle() with the Pages EventContext",
+   "evidence": [
+    "src/adapter/cloudflare-pages/handler.ts:38"
+   ],
+   "what": "Cloudflare Pages Functions, supported only by the deprecated built-in adapter.",
+   "proof": [
+    {
+     "at": "src/adapter/cloudflare-pages/handler.ts:38",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Vercel",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "vercel",
+   "family": "provider",
+   "role": "serverless host of the application",
+   "mode": "calls the exported handler with a Request",
+   "evidence": [
+    "adapters/vercel/src/handler.ts:4"
+   ],
+   "what": "Vercel Functions running an app through the Vercel adapter.",
+   "proof": [
+    {
+     "at": "adapters/vercel/src/handler.ts:4",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Netlify",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "netlify",
+   "family": "provider",
+   "role": "edge host of the application",
+   "mode": "calls the Edge Function handler with a Request and the Netlify context",
+   "evidence": [
+    "adapters/netlify/src/handler.ts:4"
+   ],
+   "what": "Netlify Edge Functions running an app through the Netlify adapter.",
+   "proof": [
+    {
+     "at": "adapters/netlify/src/handler.ts:4",
+     "has": "export const handle"
+    }
+   ]
+  },
+  {
+   "name": "Cache Storage",
+   "type": "database",
+   "position": "external",
+   "family": "provider",
+   "role": "response cache of the runtime",
+   "mode": "Web Cache API: caches.open, match and put",
+   "evidence": [
+    "src/middleware/cache/index.ts:300"
+   ],
+   "what": "The runtime's Cache API storage (Cloudflare Workers, Deno) that the cache middleware reads and fills.",
+   "proof": [
+    {
+     "at": "src/middleware/cache/index.ts:300",
+     "has": "caches.open(cacheName)"
+    }
+   ]
+  },
+  {
+   "name": "Static files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "adapters/bun/src/serve-static.ts:14",
+    "adapters/deno/src/serve-static.ts:18"
+   ],
+   "what": "The application's folder of static files that the Bun and Deno adapters read for serveStatic.",
+   "proof": [
+    {
+     "at": "adapters/bun/src/serve-static.ts:14",
+     "has": "Bun.file(path)"
+    }
+   ]
+  },
+  {
+   "name": "Static site output folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "src/helper/ssg/ssg.ts:336"
+   ],
+   "what": "Output folder (./static by default) where toSSG writes the generated pages.",
+   "proof": [
+    {
+     "at": "src/helper/ssg/ssg.ts:332",
+     "has": "fsModule.mkdir(dirPath, { recursive: true })"
+    }
+   ]
+  },
+  {
+   "name": "JWKS endpoint",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "source of the public keys that verify JWTs",
+   "mode": "HTTPS GET of the configured JWKS URI",
+   "evidence": [
+    "src/utils/jwt/jwt.ts:250"
+   ],
+   "what": "The identity provider's JSON Web Key Set URL that the jwk middleware fetches.",
+   "proof": [
+    {
+     "at": "src/utils/jwt/jwt.ts:250",
+     "has": "fetch(options.jwks_uri, init)"
+    }
+   ]
+  },
+  {
+   "name": "Upstream HTTP service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "origin the application forwards requests to",
+   "mode": "fetch of the rewritten request",
+   "evidence": [
+    "src/helper/proxy/index.ts:177"
+   ],
+   "what": "Any HTTP origin an application proxies to with the proxy helper.",
+   "proof": [
+    {
+     "at": "src/helper/proxy/index.ts:177",
+     "has": "(customFetch || fetch)(req)"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration and release runner",
+   "mode": "workflow files triggered by pushes, pull requests, tags and a schedule",
+   "evidence": [
+    ".github/workflows/ci.yml:23"
+   ],
+   "what": "Runs the CI, release, preview, performance, autofix and stale-issue workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:23",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "repository hosting, issues and pull requests",
+   "mode": "git push of tags; workflow actions writing comments, issue labels and fix commits",
+   "evidence": [
+    "build/release-adapter.ts:56",
+    ".github/workflows/perf.yml:97"
+   ],
+   "what": "Hosts the repository; receives release tags, benchmark comments, autofix commits and stale-issue changes.",
+   "proof": [
+    {
+     "at": "build/release-adapter.ts:56",
+     "has": "git push origin HEAD"
+    },
+    {
+     "at": ".github/workflows/perf.yml:97",
+     "has": "createComment"
+    }
+   ]
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "codecov",
+   "family": "provider",
+   "role": "coverage reporting",
+   "mode": "codecov-action upload from CI",
+   "evidence": [
+    ".github/workflows/ci.yml:35",
+    "codecov.yml:1"
+   ],
+   "what": "Receives the merged coverage of the Vitest, Deno and Bun jobs.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:35",
+     "has": "codecov/codecov-action"
+    }
+   ]
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "registry of the hono and @hono/* packages",
+   "mode": "npm stage publish with provenance from the release workflow",
+   "evidence": [
+    ".github/workflows/release.yml:41",
+    "package.json:666"
+   ],
+   "what": "Public npm registry where hono and the adapter packages are published.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:41",
+     "has": "npm stage publish --provenance --access public"
+    }
+   ]
+  },
+  {
+   "name": "JSR",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "registry of @hono/hono and the Deno-compatible adapters",
+   "mode": "publish-on-tag and deno publish from the release workflow",
+   "evidence": [
+    ".github/workflows/release.yml:60",
+    ".github/workflows/release.yml:113"
+   ],
+   "what": "The JavaScript Registry, where jsr.json and the adapters' deno.json are published.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:60",
+     "has": "jsr:@david/publish-on-tag"
+    },
+    {
+     "at": ".github/workflows/release.yml:113",
+     "has": "deno publish --allow-dirty"
+    }
+   ]
+  },
+  {
+   "name": "pkg.pr.new",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "preview packages of commits and pull requests",
+   "mode": "pkg-pr-new publish from the cr workflow",
+   "evidence": [
+    ".github/workflows/cr.yml:50"
+   ],
+   "what": "Publishes installable preview builds of main and of labelled pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/cr.yml:50",
+     "has": "pkg-pr-new publish --compact"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "HTTP request dispatch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Application and request dispatch",
+    "Routers",
+    "Request and response middleware"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Application and request dispatch",
+     "data": "HTTP request as a Web Standard Request",
+     "kind": "attiva",
+     "cite": "src/hono-base.ts:498",
+     "has": "fetch: ("
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Routers",
+     "data": "method and path to match",
+     "kind": "chiama",
+     "cite": "src/hono-base.ts:438",
+     "has": "this.router.match(method, path)"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "Request and response middleware",
+     "data": "context and next() through the composed chain",
+     "kind": "chiama",
+     "cite": "src/compose.ts:51",
+     "has": "await handler(context, () => dispatch(i + 1))"
+    },
+    {
+     "from": "Application and request dispatch",
+     "to": "HTTP client",
+     "data": "Response of the handler, or the not-found or error response",
+     "kind": "trasferisce",
+     "cite": "src/hono-base.ts:480",
+     "has": "return context.res"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "rotta",
+     "what": "app.fetch(request) for any method and path"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the Response of the matched handlers"
+    }
+   ]
+  },
+  {
+   "name": "Request handling on AWS Lambda",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "AWS Lambda",
+    "AWS Lambda adapter",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "AWS Lambda",
+     "to": "AWS Lambda adapter",
+     "data": "API Gateway, ALB or Function URL event with the Lambda context",
+     "kind": "attiva",
+     "cite": "adapters/aws-lambda/src/handler.ts:243",
+     "has": "export const handle"
+    },
+    {
+     "from": "AWS Lambda adapter",
+     "to": "Application and request dispatch",
+     "data": "Request built from the event, with event and contexts as bindings",
+     "kind": "chiama",
+     "cite": "adapters/aws-lambda/src/handler.ts:272",
+     "has": "app.fetch(req, {"
+    },
+    {
+     "from": "AWS Lambda adapter",
+     "to": "AWS Lambda",
+     "data": "Lambda result with status, headers and body",
+     "kind": "trasferisce",
+     "cite": "adapters/aws-lambda/src/handler.ts:278",
+     "has": "processor.createResult(event, res"
+    }
+   ],
+   "entries": [
+    {
+     "node": "AWS Lambda adapter",
+     "kind": "rotta",
+     "what": "the Lambda invocation of handle(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS Lambda",
+     "kind": "returned value",
+     "what": "the API Gateway or ALB result"
+    }
+   ]
+  },
+  {
+   "name": "Request handling on Lambda@Edge",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "AWS CloudFront (Lambda@Edge)",
+    "Lambda@Edge adapter",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "AWS CloudFront (Lambda@Edge)",
+     "to": "Lambda@Edge adapter",
+     "data": "CloudFront viewer or origin event",
+     "kind": "attiva",
+     "cite": "adapters/lambda-edge/src/handler.ts:115",
+     "has": "export const handle"
+    },
+    {
+     "from": "Lambda@Edge adapter",
+     "to": "Application and request dispatch",
+     "data": "Request built from the CloudFront record",
+     "kind": "chiama",
+     "cite": "adapters/lambda-edge/src/handler.ts:128",
+     "has": "app.fetch(createRequest(cf)"
+    },
+    {
+     "from": "Lambda@Edge adapter",
+     "to": "AWS CloudFront (Lambda@Edge)",
+     "data": "CloudFront result, or the request forwarded to the origin",
+     "kind": "trasferisce",
+     "cite": "adapters/lambda-edge/src/handler.ts:145",
+     "has": "callbackResult ?? createResult(res)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Lambda@Edge adapter",
+     "kind": "rotta",
+     "what": "the Lambda@Edge invocation of handle(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS CloudFront (Lambda@Edge)",
+     "kind": "returned value",
+     "what": "the CloudFront response or request"
+    }
+   ]
+  },
+  {
+   "name": "Request handling on Vercel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Vercel",
+    "Vercel adapter",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Vercel",
+     "to": "Vercel adapter",
+     "data": "incoming Request",
+     "kind": "attiva",
+     "cite": "adapters/vercel/src/handler.ts:6",
+     "has": "(req: Request)"
+    },
+    {
+     "from": "Vercel adapter",
+     "to": "Application and request dispatch",
+     "data": "the same Request",
+     "kind": "chiama",
+     "cite": "adapters/vercel/src/handler.ts:7",
+     "has": "return app.fetch(req)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Vercel adapter",
+     "kind": "rotta",
+     "what": "the Vercel Function handler built by handle(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "returned value",
+     "what": "the Response Vercel sends back"
+    }
+   ]
+  },
+  {
+   "name": "Request handling on Netlify Edge Functions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Netlify",
+    "Netlify adapter",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Netlify",
+     "to": "Netlify adapter",
+     "data": "incoming Request and the Netlify context",
+     "kind": "attiva",
+     "cite": "adapters/netlify/src/handler.ts:7",
+     "has": "return (req: Request, context: any)"
+    },
+    {
+     "from": "Netlify adapter",
+     "to": "Application and request dispatch",
+     "data": "Request with the context as binding",
+     "kind": "chiama",
+     "cite": "adapters/netlify/src/handler.ts:8",
+     "has": "app.fetch(req, { context })"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Netlify adapter",
+     "kind": "rotta",
+     "what": "the Edge Function handler built by handle(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "returned value",
+     "what": "the Response Netlify sends back"
+    }
+   ]
+  },
+  {
+   "name": "Request handling in a Service Worker",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Service Worker adapter",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Service Worker adapter",
+     "data": "fetch event of a page request",
+     "kind": "attiva",
+     "cite": "adapters/service-worker/src/index.ts:33",
+     "has": "addEventListener('fetch', handle(app, options))"
+    },
+    {
+     "from": "Service Worker adapter",
+     "to": "Application and request dispatch",
+     "data": "the event's Request with the event as execution context",
+     "kind": "chiama",
+     "cite": "adapters/service-worker/src/handler.ts:29",
+     "has": "app.fetch(evt.request, {}, evt)"
+    },
+    {
+     "from": "Service Worker adapter",
+     "to": "Browser",
+     "data": "the app's Response, or the network's when the app answers 404",
+     "kind": "trasferisce",
+     "cite": "adapters/service-worker/src/handler.ts:26",
+     "has": "evt.respondWith("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Service Worker adapter",
+     "kind": "evento del sistema operativo",
+     "what": "the browser dispatches a fetch event to the Service Worker"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the Response for the page"
+    }
+   ]
+  },
+  {
+   "name": "Request handling on Cloudflare Pages",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Cloudflare Pages",
+    "Built-in runtime adapters",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Cloudflare Pages",
+     "to": "Built-in runtime adapters",
+     "data": "Pages Function EventContext with the request",
+     "kind": "attiva",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:38",
+     "has": "export const handle"
+    },
+    {
+     "from": "Built-in runtime adapters",
+     "to": "Application and request dispatch",
+     "data": "the request with env and the event context",
+     "kind": "chiama",
+     "cite": "src/adapter/cloudflare-pages/handler.ts:43",
+     "has": "return app.fetch("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Built-in runtime adapters",
+     "kind": "rotta",
+     "what": "the Pages Function onRequest built by handle(app)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "returned value",
+     "what": "the Response Pages sends back"
+    }
+   ]
+  },
+  {
+   "name": "Static file serving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Static file middleware",
+    "Bun adapter",
+    "Deno adapter",
+    "Cloudflare Workers adapter",
+    "Static files",
+    "Cloudflare Workers"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Static file middleware",
+     "data": "GET request for a file path",
+     "kind": "attiva",
+     "cite": "src/middleware/serve-static/index.ts:38",
+     "has": "export const serveStatic"
+    },
+    {
+     "from": "Static file middleware",
+     "to": "Bun adapter",
+     "data": "resolved file path to read",
+     "kind": "chiama",
+     "cite": "src/middleware/serve-static/index.ts:99",
+     "has": "await getContent(path, c)"
+    },
+    {
+     "from": "Static file middleware",
+     "to": "Deno adapter",
+     "data": "resolved file path to read",
+     "kind": "chiama",
+     "cite": "src/middleware/serve-static/index.ts:99",
+     "has": "await getContent(path, c)"
+    },
+    {
+     "from": "Static file middleware",
+     "to": "Cloudflare Workers adapter",
+     "data": "resolved asset key to read",
+     "kind": "chiama",
+     "cite": "src/middleware/serve-static/index.ts:99",
+     "has": "await getContent(path, c)"
+    },
+    {
+     "from": "Static files",
+     "to": "Bun adapter",
+     "data": "file contents",
+     "kind": "legge",
+     "cite": "adapters/bun/src/serve-static.ts:14",
+     "has": "Bun.file(path)"
+    },
+    {
+     "from": "Static files",
+     "to": "Deno adapter",
+     "data": "file contents",
+     "kind": "legge",
+     "cite": "adapters/deno/src/serve-static.ts:18",
+     "has": "await open(path)"
+    },
+    {
+     "from": "Cloudflare Workers",
+     "to": "Cloudflare Workers adapter",
+     "data": "asset from the __STATIC_CONTENT KV namespace",
+     "kind": "legge",
+     "cite": "adapters/cloudflare-workers/src/serve-static.ts:33",
+     "has": "c.env.__STATIC_CONTENT"
+    },
+    {
+     "from": "Static file middleware",
+     "to": "HTTP client",
+     "data": "file response with its MIME type",
+     "kind": "trasferisce",
+     "cite": "src/middleware/serve-static/index.ts:131",
+     "has": "return c.body(content)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Static file middleware",
+     "kind": "rotta",
+     "what": "a request that reaches serveStatic"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the file, or the next handler when it does not exist"
+    }
+   ]
+  },
+  {
+   "name": "JWT authentication with remote keys",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Authentication middleware",
+    "JWKS endpoint"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Authentication middleware",
+     "data": "Authorization header or cookie with a JWT",
+     "kind": "attiva",
+     "cite": "src/middleware/jwk/jwk.ts:79",
+     "has": "const headerName"
+    },
+    {
+     "from": "JWKS endpoint",
+     "to": "Authentication middleware",
+     "data": "JSON Web Key Set",
+     "kind": "legge",
+     "cite": "src/utils/jwt/jwt.ts:250",
+     "has": "fetch(options.jwks_uri, init)"
+    },
+    {
+     "from": "Authentication middleware",
+     "to": "HTTP client",
+     "data": "401 Unauthorized when the token is missing or does not verify",
+     "kind": "trasferisce",
+     "cite": "src/middleware/jwk/jwk.ts:127",
+     "has": "throw new HTTPException(401"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Authentication middleware",
+     "kind": "rotta",
+     "what": "a request to a route guarded by jwk()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "401 response, or the protected handler's response with the payload in the context"
+    }
+   ]
+  },
+  {
+   "name": "Response caching",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "HTTP client",
+    "Caching middleware",
+    "Cache Storage"
+   ],
+   "arrows": [
+    {
+     "from": "HTTP client",
+     "to": "Caching middleware",
+     "data": "GET request to a cached route",
+     "kind": "attiva",
+     "cite": "src/middleware/cache/index.ts:183",
+     "has": "export const cache"
+    },
+    {
+     "from": "Cache Storage",
+     "to": "Caching middleware",
+     "data": "stored response for the request key",
+     "kind": "legge",
+     "cite": "src/middleware/cache/index.ts:301",
+     "has": "cache.match(key)"
+    },
+    {
+     "from": "Caching middleware",
+     "to": "Cache Storage",
+     "data": "the handler's cacheable response",
+     "kind": "scrive",
+     "cite": "src/middleware/cache/index.ts:319",
+     "has": "cache.put(key, res)"
+    },
+    {
+     "from": "Caching middleware",
+     "to": "HTTP client",
+     "data": "cached or fresh response",
+     "kind": "trasferisce",
+     "cite": "src/middleware/cache/index.ts:303",
+     "has": "return new Response(response.body, response)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Caching middleware",
+     "kind": "rotta",
+     "what": "a request that reaches cache()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cache Storage",
+     "kind": "state change",
+     "what": "the response stored for the next request"
+    },
+    {
+     "node": "HTTP client",
+     "kind": "returned value",
+     "what": "the response"
+    }
+   ]
+  },
+  {
+   "name": "Static site generation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Static site generator",
+    "Application and request dispatch",
+    "Static site output folder"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Static site generator",
+     "data": "toSSG(app, fs, options) call",
+     "kind": "attiva",
+     "cite": "src/helper/ssg/ssg.ts:375",
+     "has": "export const toSSG"
+    },
+    {
+     "from": "Static site generator",
+     "to": "Application and request dispatch",
+     "data": "GET request for every static route",
+     "kind": "chiama",
+     "cite": "src/helper/ssg/ssg.ts:247",
+     "has": "app.fetch(forGetInfoURLRequest"
+    },
+    {
+     "from": "Static site generator",
+     "to": "Static site output folder",
+     "data": "one file per route",
+     "kind": "scrive",
+     "cite": "src/helper/ssg/ssg.ts:336",
+     "has": "fsModule.writeFile(filePath, content)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Static site generator",
+     "kind": "comando",
+     "what": "a build script that calls toSSG"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Static site output folder",
+     "kind": "state change",
+     "what": "the generated HTML and other files"
+    }
+   ]
+  },
+  {
+   "name": "Typed RPC call",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "RPC client",
+    "Application and request dispatch"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "RPC client",
+     "data": "hc<typeof app>(baseUrl) and a typed route call",
+     "kind": "attiva",
+     "cite": "src/client/client.ts:151",
+     "has": "export const hc"
+    },
+    {
+     "from": "RPC client",
+     "to": "Application and request dispatch",
+     "data": "HTTP request with the typed path, query, JSON or form",
+     "kind": "chiama",
+     "cite": "src/client/client.ts:141",
+     "has": "(opt?.fetch || fetch)(url"
+    }
+   ],
+   "entries": [
+    {
+     "node": "RPC client",
+     "kind": "comando",
+     "what": "client code calling a route through hc"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application and request dispatch",
+     "kind": "returned value",
+     "what": "the typed Response"
+    }
+   ]
+  },
+  {
+   "name": "Request proxying to an upstream service",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxy helper",
+    "Upstream HTTP service"
+   ],
+   "arrows": [
+    {
+     "from": "Proxy helper",
+     "to": "Upstream HTTP service",
+     "data": "rewritten request without hop-by-hop headers",
+     "kind": "chiama",
+     "cite": "src/helper/proxy/index.ts:177",
+     "has": "(customFetch || fetch)(req)"
+    },
+    {
+     "from": "Upstream HTTP service",
+     "to": "Proxy helper",
+     "data": "the upstream response",
+     "kind": "legge",
+     "cite": "src/helper/proxy/index.ts:177",
+     "has": "const res = await"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Proxy helper",
+     "kind": "rotta",
+     "what": "a route handler that calls proxy(url, init)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Proxy helper",
+     "kind": "returned value",
+     "what": "the upstream response returned to the client"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "CI workflows",
+    "Package build",
+    "Unit test suite",
+    "Runtime test suites",
+    "Runtime adapter packages",
+    "Application and request dispatch",
+    "workerd test worker",
+    "Codecov"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "push to main or next, or a pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "jobs Main, Deno, Bun, Fastly Compute, Node.js and workerd",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:42",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Package build",
+     "data": "pnpm run build",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:62",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Unit test suite",
+     "data": "pnpm run test",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:63",
+     "has": "pnpm run test"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Runtime test suites",
+     "data": "deno test, bun test and vp test --project",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:97",
+     "has": "deno test --coverage"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Runtime adapter packages",
+     "data": "pnpm run build:adapters and test:adapters",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci-adapters.yml:48",
+     "has": "pnpm run test:adapters"
+    },
+    {
+     "from": "Unit test suite",
+     "to": "Application and request dispatch",
+     "data": "app.request() assertions",
+     "kind": "chiama",
+     "cite": "src/hono.test.ts:90",
+     "has": "await app.request('/hello')"
+    },
+    {
+     "from": "Runtime test suites",
+     "to": "workerd test worker",
+     "data": "worker started with unstable_dev",
+     "kind": "attiva",
+     "cite": "runtime-tests/workerd/index.test.ts:8",
+     "has": "unstable_dev("
+    },
+    {
+     "from": "CI workflows",
+     "to": "Codecov",
+     "data": "merged coverage reports",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:35",
+     "has": "codecov/codecov-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "push or pull request outside adapters/** (ci) or touching adapters/** or src/** (ci-adapters)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codecov",
+     "kind": "state change",
+     "what": "coverage of the run"
+    },
+    {
+     "node": "CI workflows",
+     "kind": "returned value",
+     "what": "the check results of the commit"
+    }
+   ]
+  },
+  {
+   "name": "Release of the hono package",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "CI workflows",
+    "Package build",
+    "npm registry",
+    "JSR"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "v* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "- 'v*'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "jobs publish-to-npm and publish-to-jsr",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:14",
+     "has": "name: publish-to-npm"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Package build",
+     "data": "pnpm run build",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:39",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "npm registry",
+     "data": "staged hono package with provenance",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:41",
+     "has": "npm stage publish --provenance --access public"
+    },
+    {
+     "from": "CI workflows",
+     "to": "JSR",
+     "data": "@hono/hono from jsr.json",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:60",
+     "has": "jsr:@david/publish-on-tag"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "push of a v* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "kind": "state change",
+     "what": "a staged hono version"
+    },
+    {
+     "node": "JSR",
+     "kind": "state change",
+     "what": "a new @hono/hono version"
+    }
+   ]
+  },
+  {
+   "name": "Release of an adapter package",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Adapter release script",
+    "GitHub",
+    "Github Actions",
+    "CI workflows",
+    "Runtime adapter packages",
+    "npm registry",
+    "JSR"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Adapter release script",
+     "data": "pnpm run release:adapter <name> <bump>",
+     "kind": "attiva",
+     "cite": "package.json:38",
+     "has": "node ./build/release-adapter.ts"
+    },
+    {
+     "from": "Adapter release script",
+     "to": "GitHub",
+     "data": "release commit and @hono/<name>@<version> tag",
+     "kind": "trasferisce",
+     "cite": "build/release-adapter.ts:56",
+     "has": "git push origin HEAD"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "push of an @hono/* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:7",
+     "has": "- '@hono/*'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "job publish-adapter-to-npm",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:63",
+     "has": "name: publish-adapter-to-npm"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Runtime adapter packages",
+     "data": "build and pack of the tagged adapter",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:95",
+     "has": "run build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "npm registry",
+     "data": "staged adapter tarball with provenance",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:99",
+     "has": "npm stage publish"
+    },
+    {
+     "from": "CI workflows",
+     "to": "JSR",
+     "data": "adapter with a deno.json, versioned from the tag",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:113",
+     "has": "deno publish --allow-dirty"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Adapter release script",
+     "kind": "comando",
+     "what": "pnpm run release:adapter <name> <bump>"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "kind": "state change",
+     "what": "a staged @hono/<name> version"
+    },
+    {
+     "node": "JSR",
+     "kind": "state change",
+     "what": "a new version of @hono/deno or @hono/netlify"
+    }
+   ]
+  },
+  {
+   "name": "Preview package publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflows",
+    "Package build",
+    "pkg.pr.new"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "push to main or a pull request labelled cr-tracked",
+     "kind": "attiva",
+     "cite": ".github/workflows/cr.yml:18",
+     "has": "cr-tracked"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Package build",
+     "data": "pnpm run build",
+     "kind": "attiva",
+     "cite": ".github/workflows/cr.yml:46",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "CI workflows",
+     "to": "pkg.pr.new",
+     "data": "built package of the commit",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/cr.yml:50",
+     "has": "pkg-pr-new publish --compact"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "push to main, or a pull request opened, updated or labelled"
+    }
+   ],
+   "effects": [
+    {
+     "node": "pkg.pr.new",
+     "kind": "state change",
+     "what": "an installable preview of the commit"
+    }
+   ]
+  },
+  {
+   "name": "Performance check of a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "CI workflows",
+    "Performance measures",
+    "HTTP server benchmark",
+    "Application and request dispatch",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "data": "perf label on a pull request",
+     "kind": "attiva",
+     "cite": ".github/workflows/perf.yml:26",
+     "has": "contains(github.event.pull_request.labels.*.name, 'perf')"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "jobs Type & Bundle size Check and HTTP Speed Check",
+     "kind": "attiva",
+     "cite": ".github/workflows/perf.yml:33",
+     "has": "uses: ./.github/actions/perf-measures"
+    },
+    {
+     "from": "CI workflows",
+     "to": "Performance measures",
+     "data": "type-check and bundle size measurement",
+     "kind": "attiva",
+     "cite": ".github/actions/perf-measures/action.yml:29",
+     "has": "bun scripts/generate-app.ts"
+    },
+    {
+     "from": "CI workflows",
+     "to": "HTTP server benchmark",
+     "data": "bun run benchmark.ts",
+     "kind": "attiva",
+     "cite": ".github/workflows/perf.yml:66",
+     "has": "bun run benchmark.ts"
+    },
+    {
+     "from": "HTTP server benchmark",
+     "to": "Application and request dispatch",
+     "data": "generated app on the current and baseline sources",
+     "kind": "chiama",
+     "cite": "benchmarks/http-server/benchmark.ts:37",
+     "has": "import { Hono } from './src/index.ts'"
+    },
+    {
+     "from": "CI workflows",
+     "to": "GitHub",
+     "data": "benchmark results comment on the pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/perf.yml:97",
+     "has": "createComment"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "pull request labelled perf, or synchronised while labelled"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "a comment with the HTTP benchmark results"
+    }
+   ]
+  },
+  {
+   "name": "Stale issue closing",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflows",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "daily schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/no-response.yml:5",
+     "has": "cron: '0 0 * * *'"
+    },
+    {
+     "from": "CI workflows",
+     "to": "GitHub",
+     "data": "stale label and closing of inactive issues labelled not bug",
+     "kind": "scrive",
+     "cite": ".github/workflows/no-response.yml:16",
+     "has": "actions/stale"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "orario",
+     "what": "every day at 00:00 UTC"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "issues marked stale or closed"
+    }
+   ]
+  },
+  {
+   "name": "Automatic code fixes",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CI workflows",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CI workflows",
+     "data": "pull request or push to main",
+     "kind": "attiva",
+     "cite": ".github/workflows/autofix.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "CI workflows",
+     "to": "GitHub",
+     "data": "commit with the lint and format fixes of pnpm run check:fix",
+     "kind": "scrive",
+     "cite": ".github/workflows/autofix.yml:35",
+     "has": "autofix-ci/action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI workflows",
+     "kind": "evento del repository",
+     "what": "pull request that is not a draft, or push to main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "a fix commit on the branch"
+    }
+   ]
+  },
+  {
+   "name": "Adapter code kept in two places",
+   "area": "esercizio",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "AWS Lambda adapter",
+    "Built-in runtime adapters",
+    "Bun adapter",
+    "Cloudflare Workers adapter"
+   ],
+   "arrows": [
+    {
+     "from": "AWS Lambda adapter",
+     "to": "Built-in runtime adapters",
+     "data": "AWS Lambda handler code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/aws-lambda/handler.ts:265",
+     "has": "export const handle"
+    },
+    {
+     "from": "Bun adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Bun static file serving code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/bun/serve-static.ts:11",
+     "has": "export const serveStatic"
+    },
+    {
+     "from": "Cloudflare Workers adapter",
+     "to": "Built-in runtime adapters",
+     "data": "Cloudflare Workers static asset code",
+     "kind": "stessa informazione",
+     "cite": "src/adapter/cloudflare-workers/serve-static.ts:24",
+     "has": "export const serveStatic"
+    }
+   ],
+   "entries": [
+    {
+     "node": "AWS Lambda adapter",
+     "kind": "cambio di un dato",
+     "what": "a change to an adapter's code"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built-in runtime adapters",
+     "kind": "state change",
+     "what": "the deprecated copy that must follow the change"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/aws-lambda",
+   "manifest": "adapters/aws-lambda/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/bun",
+   "manifest": "adapters/bun/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/cloudflare-workers",
+   "manifest": "adapters/cloudflare-workers/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/deno",
+   "manifest": "adapters/deno/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/lambda-edge",
+   "manifest": "adapters/lambda-edge/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/netlify",
+   "manifest": "adapters/netlify/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/service-worker",
+   "manifest": "adapters/service-worker/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "adapters/vercel",
+   "manifest": "adapters/vercel/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": ".",
+   "manifest": "jsr.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "adapters/deno",
+   "manifest": "adapters/deno/deno.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "adapters/netlify",
+   "manifest": "adapters/netlify/deno.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "adapters/deno/test",
+   "manifest": "adapters/deno/test/deno.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "runtime-tests/deno",
+   "manifest": "runtime-tests/deno/deno.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "benchmarks/routers-deno",
+   "manifest": "benchmarks/routers-deno/deno.json",
+   "kind": "deno-project"
+  },
+  {
+   "path": "benchmarks/fetch",
+   "manifest": "benchmarks/fetch/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/jsx",
+   "manifest": "benchmarks/jsx/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/query-param",
+   "manifest": "benchmarks/query-param/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/routers",
+   "manifest": "benchmarks/routers/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "benchmarks/utils",
+   "manifest": "benchmarks/utils/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "README.md, LICENSE, docs/ (contributing, maintaining, migration, code of conduct, logo images), the adapters' and benchmarks' README files, .github/ISSUE_TEMPLATE, .github/FUNDING.yml, .github/pull_request_template.md, .vscode/, .editorconfig and .gitignore have no node.",
+   "why": "Documentation, images, issue templates, editor settings and git settings."
+  },
+  {
+   "what": "No flow follows WebSocket upgrades, Server-Sent Events, the validator, cookies or the other middleware one by one.",
+   "why": "They are library functions an application composes; the map draws one flow per entry a person names and keeps the rest as nodes."
+  },
+  {
+   "what": "The application built with Hono is not a node of its own; Application developer and HTTP client stand for it.",
+   "why": "The repository holds the framework, not an application: README.md:26-31 shows one only as an example."
+  },
+  {
+   "what": "No arrow from Routers back to Application and request dispatch for the matched handlers.",
+   "why": "The match result is the return value of router.match (src/hono-base.ts:438): the call arrow already carries it."
+  },
+  {
+   "what": "Runtimes Node.js, Bun, Deno, Fastly Compute and workerd are not external nodes.",
+   "why": "They are runtimes (dependencies), not services of others; Fastly Compute appears only through vite-plugin-fastly-js-compute in runtime-tests/fastly/vitest.config.ts:1."
+  },
+  {
+   "what": "The npm registry and JSR as sources of dependencies (pnpm install, deno test) have no arrow.",
+   "why": "Only publishing is drawn; installation relies on the tools' default registries."
+  },
+  {
+   "what": "src/test-utils, excluded from coverage in vitest.config.ts:15, does not exist at this commit.",
+   "why": "Missing folder; no node."
+  },
+  {
+   "what": "The octocov, autofix.ci and bombardier tools of the workflows are not external nodes.",
+   "why": "Actions and tools that run inside Github Actions; the map keeps the services the project publishes or reports to."
+  }
+ ]
+}

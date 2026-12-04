@@ -1,0 +1,334 @@
+{
+  "case": "indicatif",
+  "root": "indicatif",
+  "scope": "sistema",
+  "commit": "e42a8031e837efa55642c410b20be83738d9f304",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Indicatif",
+      "type": "altro",
+      "what": "Rust library API, integrations and runnable Cargo examples.",
+      "proof": [
+        {
+          "at": "Cargo.toml:2",
+          "has": "name = \"indicatif\""
+        }
+      ],
+      "members": [
+        "src",
+        "examples",
+        "tests"
+      ]
+    },
+    {
+      "name": "Progress state",
+      "type": "funzionalità",
+      "what": "Tracks position, length and completion, and schedules updates.",
+      "proof": [
+        {
+          "at": "src/progress_bar.rs:235",
+          "has": "pub fn inc"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/progress_bar.rs",
+        "src/state.rs"
+      ]
+    },
+    {
+      "name": "Multiple progress bars",
+      "type": "funzionalità",
+      "what": "Groups multiple bars and replaces their individual draw targets with managed targets.",
+      "proof": [
+        {
+          "at": "src/multi.rs:207",
+          "has": "pub fn add"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/multi.rs"
+      ]
+    },
+    {
+      "name": "Progress rendering",
+      "type": "funzionalità",
+      "what": "Formats state and draws on the selected terminal or in-memory target.",
+      "proof": [
+        {
+          "at": "src/state.rs:214",
+          "has": "format_state"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "src/draw_target.rs",
+        "src/style.rs",
+        "src/in_memory.rs"
+      ]
+    },
+    {
+      "name": "Tests and cross-compilation",
+      "type": "altro",
+      "what": "Tests default and optional features, performs an ARM cross-build, and checks the minimum Rust version.",
+      "proof": [
+        {
+          "at": ".github/workflows/rust.yml:44",
+          "has": "cargo test"
+        }
+      ],
+      "inside": "Indicatif",
+      "members": [
+        "tests",
+        ".github/workflows/rust.yml"
+      ]
+    },
+    {
+      "name": "Calling Rust application",
+      "type": "attore",
+      "what": "Embeds progress reporting and controls reported positions.",
+      "proof": [
+        {
+          "at": "examples/single.rs:7",
+          "has": "ProgressBar::new"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "what": "Displays progress. Default bars use stderr.",
+      "proof": [
+        {
+          "at": "src/progress_bar.rs:48",
+          "has": "ProgressDrawTarget::stderr()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Executes the Cargo test and cross-build pipeline.",
+      "proof": [
+        {
+          "at": ".github/workflows/rust.yml:1",
+          "has": "name: CI"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Update a terminal progress bar",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Creates and increments a progress bar."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Progress state",
+          "kind": "chiama",
+          "data": "Progress increment",
+          "cite": "examples/single.rs:10",
+          "has": "pb.inc(1)"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Progress state and draw request",
+          "cite": "src/state.rs:199",
+          "has": "self.draw_target.drawable"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Default terminal progress stream",
+          "cite": "src/progress_bar.rs:48",
+          "has": "ProgressDrawTarget::stderr()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Displays refreshed progress when the target allows drawing."
+        }
+      ]
+    },
+    {
+      "name": "Coordinate multiple progress bars",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Rust application",
+        "Multiple progress bars",
+        "Progress state",
+        "Progress rendering",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Calling Rust application",
+          "kind": "comando",
+          "what": "Adds work items to one MultiProgress group."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Rust application",
+          "to": "Multiple progress bars",
+          "kind": "chiama",
+          "data": "Progress bar added to the group",
+          "cite": "examples/multi.rs:17",
+          "has": "m.add(ProgressBar::new(n))"
+        },
+        {
+          "from": "Multiple progress bars",
+          "to": "Progress state",
+          "kind": "usa",
+          "data": "Links the supplied bar to the group's draw target",
+          "cite": "src/multi.rs:208",
+          "has": "self.internalize"
+        },
+        {
+          "from": "Progress state",
+          "to": "Progress rendering",
+          "kind": "trasferisce",
+          "data": "Updated progress state",
+          "cite": "src/state.rs:214",
+          "has": "format_state"
+        },
+        {
+          "from": "Progress rendering",
+          "to": "Terminal",
+          "kind": "scrive",
+          "data": "Completed draw call",
+          "cite": "src/state.rs:219",
+          "has": "drawable.draw()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Displays several bars without each owning the whole terminal region."
+        }
+      ]
+    },
+    {
+      "name": "Run feature and compatibility checks",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Tests and cross-compilation",
+        "Indicatif"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs on a configured CI trigger."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Tests and cross-compilation",
+          "kind": "attiva",
+          "data": "Cargo features job",
+          "cite": ".github/workflows/rust.yml:44",
+          "has": "cargo test"
+        },
+        {
+          "from": "Tests and cross-compilation",
+          "to": "Indicatif",
+          "kind": "attiva",
+          "data": "Minimum supported compiler library check",
+          "cite": ".github/workflows/rust.yml:68",
+          "has": "cargo check --lib --all-features"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Indicatif",
+          "what": "Reports test, cross-build and compiler compatibility results."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "indicatif",
+      "path": ".",
+      "manifest": "Cargo.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "The actual terminal display is platform-dependent.",
+      "why": "The case is grounded in source and the in-memory rendering suite rather than observing a live terminal."
+    }
+  ]
+}

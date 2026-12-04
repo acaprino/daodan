@@ -564,7 +564,7 @@
       "inside": "Web app",
       "members": [
         "apps/web/lib/userLocalSettings/userLocalSettings.ts",
-        "store:cookies/user-local-settings"
+        "store:cookies/hoarder-user-local-settings"
       ],
       "on": [
         "Browser"
@@ -987,7 +987,7 @@
         "store:sqlite/session",
         "store:sqlite/verificationToken",
         "store:sqlite/apiKey",
-        "store:sqlite/invite"
+        "store:sqlite/invites"
       ],
       "on": [
         "Database"
@@ -1771,7 +1771,7 @@
       "what": "Monitoring system scraping Prometheus-formatted metrics from the web API and workers server.",
       "proof": [
         {
-          "at": "packages/api/routes/metrics.ts:26",
+          "at": "packages/api/routes/metrics.ts:29",
           "has": "printMetrics"
         }
       ]
@@ -1969,7 +1969,7 @@
           "to": "Custom OIDC provider",
           "data": "OIDC authorization redirect and token exchange when using SSO",
           "kind": "chiama",
-          "cite": "apps/web/server/auth.ts:12",
+          "cite": "apps/web/server/auth.ts:613",
           "has": "genericOAuth"
         },
         {
@@ -1977,7 +1977,7 @@
           "to": "Web authentication service",
           "data": "user record and password hash",
           "kind": "legge",
-          "cite": "apps/web/server/auth.ts:40",
+          "cite": "apps/web/server/auth.ts:463",
           "has": "verifyPasswordHash"
         },
         {
@@ -2046,8 +2046,8 @@
           "to": "Mobile sign-in and setup screens",
           "data": "server address and login credentials",
           "kind": "attiva",
-          "cite": "apps/mobile/app/signin.tsx:13",
-          "has": "useAppSettings"
+          "cite": "apps/mobile/app/signin.tsx:94",
+          "has": "mutate: login"
         },
         {
           "from": "Extension popup screens",
@@ -2062,8 +2062,8 @@
           "to": "tRPC API",
           "data": "apiKeys.exchange call for mobile API key",
           "kind": "chiama",
-          "cite": "apps/mobile/app/signin.tsx:17",
-          "has": "useTRPC"
+          "cite": "apps/mobile/app/signin.tsx:96",
+          "has": "api.apiKeys.exchange"
         },
         {
           "from": "tRPC API",
@@ -2283,8 +2283,8 @@
           "to": "Asset file store",
           "data": "screenshots, banners, PDFs, and archived HTML",
           "kind": "scrive",
-          "cite": "packages/shared-server/src/assetdb.ts:35",
-          "has": "export async function saveAsset"
+          "cite": "apps/workers/workers/crawlerWorker.ts:1239",
+          "has": "await saveAsset({"
         },
         {
           "from": "Asset file store",
@@ -2393,8 +2393,8 @@
           "to": "AI inference worker",
           "data": "bookmark text or image content",
           "kind": "legge",
-          "cite": "apps/workers/workers/inference/tagging.ts:273",
-          "has": "inferenceClient.inferFromText"
+          "cite": "apps/workers/workers/inference/tagging.ts:642",
+          "has": "fetchBookmark(bookmarkId)"
         },
         {
           "from": "AI inference worker",
@@ -2417,16 +2417,16 @@
           "to": "List and Tag",
           "data": "AI-generated tags attached to bookmark",
           "kind": "scrive",
-          "cite": "apps/workers/workers/inference/tagging.ts:273",
-          "has": "inferFromText"
+          "cite": "apps/workers/workers/inference/tagging.ts:496",
+          "has": ".insert(tagsOnBookmarks)"
         },
         {
           "from": "AI inference worker",
           "to": "Bookmark",
           "data": "generated summary",
           "kind": "scrive",
-          "cite": "apps/workers/workers/inference/summarize.ts:163",
-          "has": "inferFromText(summaryPrompt"
+          "cite": "apps/workers/workers/inference/summarize.ts:184",
+          "has": ".update(bookmarks)"
         },
         {
           "from": "Job queues store",
@@ -2449,8 +2449,8 @@
           "to": "Meilisearch",
           "data": "bookmark vector embeddings upsert",
           "kind": "scrive",
-          "cite": "apps/workers/workers/embeddingsWorker.ts:359",
-          "has": "getVectorStoreClient"
+          "cite": "apps/workers/workers/embeddingsWorker.ts:392",
+          "has": "vectorStoreClient.addVectors"
         }
       ],
       "entries": [
@@ -2529,16 +2529,16 @@
           "to": "Bookmarks dashboard",
           "data": "search query and filters",
           "kind": "attiva",
-          "cite": "apps/web/app/dashboard/search/page.tsx:6",
-          "has": "useBookmarkSearch"
+          "cite": "apps/web/components/dashboard/search/SearchInput.tsx:165",
+          "has": "doSearch(term)"
         },
         {
           "from": "Bookmarks dashboard",
           "to": "tRPC API",
           "data": "bookmarks.searchBookmarks query",
           "kind": "chiama",
-          "cite": "packages/trpc/routers/bookmarks.ts:151",
-          "has": "bookmarks.searchBookmarks.semantic"
+          "cite": "apps/web/lib/hooks/bookmark-search.ts:152",
+          "has": "api.bookmarks.searchBookmarks"
         },
         {
           "from": "Meilisearch",
@@ -2561,8 +2561,8 @@
           "to": "Bookmarks dashboard",
           "data": "paginated search results",
           "kind": "trasferisce",
-          "cite": "packages/trpc/routers/bookmarks.ts:1150",
-          "has": "getVectorStoreClient()"
+          "cite": "packages/trpc/routers/bookmarks.ts:1275",
+          "has": "nextCursor: hasMore"
         }
       ],
       "entries": [
@@ -2644,7 +2644,7 @@
           "to": "tRPC API",
           "data": "subscriptions.handleWebhook verification and sync",
           "kind": "chiama",
-          "cite": "packages/api/routes/webhooks.ts:23",
+          "cite": "packages/api/routes/webhooks.ts:24",
           "has": "handleWebhook"
         },
         {
@@ -2668,8 +2668,8 @@
           "to": "User and auth tables",
           "data": "updated user bookmark/storage quotas",
           "kind": "scrive",
-          "cite": "packages/trpc/lib/revenueCat.ts:10",
-          "has": "applyUserTierQuotas"
+          "cite": "packages/trpc/lib/subscriptionEntitlements.ts:56",
+          "has": ".update(users)"
         }
       ],
       "entries": [
@@ -2726,8 +2726,8 @@
           "to": "RevenueCat",
           "data": "identified purchase via react-native-purchases SDK",
           "kind": "chiama",
-          "cite": "apps/mobile/lib/purchases.ts:3",
-          "has": "react-native-purchases"
+          "cite": "apps/mobile/lib/purchases.ts:21",
+          "has": "Purchases.configure"
         },
         {
           "from": "RevenueCat",
@@ -2742,7 +2742,7 @@
           "to": "tRPC API",
           "data": "subscriptions.handleRevenueCatWebhook",
           "kind": "chiama",
-          "cite": "packages/api/routes/webhooks.ts:49",
+          "cite": "packages/api/routes/webhooks.ts:50",
           "has": "handleRevenueCatWebhook"
         },
         {
@@ -2854,8 +2854,8 @@
           "to": "Backup schedule and worker",
           "data": "backup job execution",
           "kind": "attiva",
-          "cite": "apps/workers/workers/backupWorker.ts:118",
-          "has": "export class BackupWorker"
+          "cite": "apps/workers/index.ts:103",
+          "has": "BackupWorker.build()"
         },
         {
           "from": "Backup schedule and worker",
@@ -2870,8 +2870,8 @@
           "to": "Automation and sync records",
           "data": "backup status and asset ID updated",
           "kind": "scrive",
-          "cite": "packages/db/schema.ts:820",
-          "has": "backupsTable"
+          "cite": "apps/workers/workers/backupWorker.ts:150",
+          "has": "backup.update"
         }
       ],
       "entries": [
@@ -2921,16 +2921,16 @@
           "to": "Settings screens",
           "data": "Pocket, Omnivore, Linkwarden, HTML, or JSON export file",
           "kind": "attiva",
-          "cite": "apps/web/app/settings/import/page.tsx:1",
-          "has": "import"
+          "cite": "apps/web/components/settings/ImportExport.tsx:205",
+          "has": "onFileSelect(file)"
         },
         {
           "from": "Settings screens",
           "to": "tRPC API",
           "data": "importSessions creation and staged bookmark items",
           "kind": "chiama",
-          "cite": "packages/trpc/routers/importSessions.ts:55",
-          "has": "export const importSessionsRouter"
+          "cite": "apps/web/lib/hooks/useImportSessions.ts:18",
+          "has": "api.importSessions.createImportSession"
         },
         {
           "from": "tRPC API",
@@ -2953,16 +2953,16 @@
           "to": "Bookmark",
           "data": "imported bookmarks and list attachments",
           "kind": "scrive",
-          "cite": "apps/workers/workers/importWorker.ts:232",
-          "has": ".update(importSessions)"
+          "cite": "apps/workers/workers/importWorker.ts:428",
+          "has": "caller.bookmarks.createBookmark"
         },
         {
           "from": "Import polling worker",
           "to": "Job queues store",
           "data": "low-priority crawl jobs",
           "kind": "scrive",
-          "cite": "packages/shared-server/src/queues.ts:105",
-          "has": "LowPriorityCrawlerQueue"
+          "cite": "apps/workers/workers/importWorker.ts:388",
+          "has": "crawlPriority: \"low\""
         }
       ],
       "entries": [
@@ -3005,8 +3005,8 @@
           "to": "Mobile dashboard and reader screens",
           "data": "offline list/article selection or sync refresh",
           "kind": "attiva",
-          "cite": "apps/mobile/lib/offlineSync.ts:473",
-          "has": "refreshOfflineDownloads"
+          "cite": "apps/mobile/app/dashboard/settings/offline.tsx:316",
+          "has": "refreshOfflineDownloads({ force: true })"
         },
         {
           "from": "Mobile dashboard and reader screens",
@@ -3025,7 +3025,7 @@
           "has": "client.bookmarks.getBookmark.query"
         },
         {
-          "from": "tRPC API",
+          "from": "Mobile dashboard and reader screens",
           "to": "Mobile offline cache",
           "data": "synchronized offline article copies and MMKV query shards",
           "kind": "scrive",
@@ -3083,8 +3083,8 @@
           "to": "RSS feed refresh schedule",
           "data": "feed fetch job execution",
           "kind": "attiva",
-          "cite": "apps/workers/workers/feedWorker.ts:115",
-          "has": "export class FeedWorker"
+          "cite": "apps/workers/index.ts:80",
+          "has": "FeedWorker.build()"
         },
         {
           "from": "RSS feed refresh schedule",
@@ -3162,8 +3162,8 @@
           "to": "Bookmark",
           "data": "rule action mutations (tags, lists, archive, favourite)",
           "kind": "scrive",
-          "cite": "apps/workers/workers/ruleEngineWorker.ts:20",
-          "has": "export class RuleEngineWorker"
+          "cite": "packages/trpc/lib/ruleEngine.ts:319",
+          "has": ".update(bookmarks)"
         },
         {
           "from": "Job queues store",
@@ -3267,8 +3267,8 @@
           "to": "tRPC API",
           "data": "scoped tRPC procedure invocation",
           "kind": "chiama",
-          "cite": "packages/api/routes/bookmarks.ts:56",
-          "has": "c.var.api."
+          "cite": "packages/api/routes/bookmarks.ts:85",
+          "has": "c.var.api.bookmarks.searchBookmarks"
         },
         {
           "from": "Bookmark",
@@ -3283,8 +3283,8 @@
           "to": "AI client",
           "data": "Markdown/JSON tool result",
           "kind": "trasferisce",
-          "cite": "apps/mcp/src/shared.ts:75",
-          "has": "turndownService"
+          "cite": "apps/mcp/src/bookmarks.ts:325",
+          "has": "turndownService.turndown(htmlContent"
         }
       ],
       "entries": [
@@ -3311,7 +3311,7 @@
       "nodes": [
         "User",
         "Sign-in and registration screens",
-        "Settings screens",
+        "Bookmarks dashboard",
         "Web authentication service",
         "tRPC API",
         "SMTP mail server"
@@ -3322,47 +3322,47 @@
           "to": "Sign-in and registration screens",
           "data": "password reset request email",
           "kind": "attiva",
-          "cite": "apps/web/lib/auth/client.ts:161",
-          "has": "requestPasswordReset"
+          "cite": "apps/web/components/signin/ForgotPasswordForm.tsx:49",
+          "has": "requestPasswordReset(values.email)"
         },
         {
           "from": "Sign-in and registration screens",
           "to": "Web authentication service",
           "data": "POST /api/auth/request-password-reset",
           "kind": "chiama",
-          "cite": "apps/web/server/auth.ts:475",
-          "has": "sendPasswordResetEmail"
+          "cite": "apps/web/lib/auth/client.ts:162",
+          "has": "authClient.requestPasswordReset"
         },
         {
           "from": "Web authentication service",
           "to": "SMTP mail server",
           "data": "password reset email via Nodemailer",
           "kind": "chiama",
-          "cite": "packages/trpc/email.ts:143",
+          "cite": "packages/trpc/email.ts:187",
           "has": "transporter.sendMail"
         },
         {
           "from": "User",
-          "to": "Settings screens",
-          "data": "problem report message",
+          "to": "Bookmarks dashboard",
+          "data": "problem report message from the profile menu dialog",
           "kind": "attiva",
-          "cite": "packages/trpc/routers/problemReports.ts:16",
-          "has": "problemReports.submit"
+          "cite": "apps/web/components/dashboard/header/ProfileOptions.tsx:117",
+          "has": "ReportProblemDialog"
         },
         {
-          "from": "Settings screens",
+          "from": "Bookmarks dashboard",
           "to": "tRPC API",
           "data": "problemReports.submit mutation",
           "kind": "chiama",
-          "cite": "packages/trpc/routers/problemReports.ts:12",
-          "has": "problemReportsAppRouter"
+          "cite": "apps/web/components/dashboard/ReportProblemDialog.tsx:130",
+          "has": "api.problemReports.submit"
         },
         {
           "from": "tRPC API",
           "to": "SMTP mail server",
           "data": "problem report email to PROBLEM_REPORTS_EMAIL",
           "kind": "chiama",
-          "cite": "packages/trpc/email.ts:95",
+          "cite": "packages/trpc/email.ts:385",
           "has": "transporter.sendMail"
         }
       ],
@@ -3373,7 +3373,7 @@
           "what": "Forgot password form on /forgot-password"
         },
         {
-          "node": "Settings screens",
+          "node": "Bookmarks dashboard",
           "kind": "controllo dell'interfaccia",
           "what": "Problem report dialog"
         }
@@ -3409,24 +3409,24 @@
           "to": "Admin panel",
           "data": "user role/quota edit or maintenance task trigger",
           "kind": "attiva",
-          "cite": "apps/web/app/admin/users/page.tsx:19",
-          "has": "AdminUsersPage"
+          "cite": "apps/web/components/admin/UpdateUserDialog.tsx:110",
+          "has": "mutate(val)"
         },
         {
           "from": "Admin panel",
           "to": "tRPC API",
           "data": "admin.updateUser or maintenance enqueue call",
           "kind": "chiama",
-          "cite": "packages/trpc/routers/admin.ts:560",
-          "has": "updateUser: adminUsersProcedure"
+          "cite": "apps/web/components/admin/UpdateUserDialog.tsx:73",
+          "has": "api.admin.updateUser"
         },
         {
           "from": "tRPC API",
           "to": "User and auth tables",
           "data": "updated role and storage/bookmark quotas",
           "kind": "scrive",
-          "cite": "packages/trpc/routers/admin.ts:561",
-          "has": "updateUserSchema"
+          "cite": "packages/trpc/routers/admin.ts:596",
+          "has": ".update(users)"
         },
         {
           "from": "tRPC API",
@@ -3449,8 +3449,8 @@
           "to": "Asset file store",
           "data": "removal of orphaned assets",
           "kind": "scrive",
-          "cite": "apps/workers/workers/adminMaintenanceWorker.ts:15",
-          "has": "runTidyAssetsTask"
+          "cite": "apps/workers/workers/adminMaintenance/tasks/tidyAssets.ts:31",
+          "has": "deleteAsset("
         },
         {
           "from": "GitHub",
@@ -3576,7 +3576,7 @@
           "to": "Health, version, metrics and public routes",
           "data": "GET /api/metrics scrape with bearer token",
           "kind": "chiama",
-          "cite": "packages/api/routes/metrics.ts:26",
+          "cite": "packages/api/routes/metrics.ts:29",
           "has": "printMetrics"
         },
         {

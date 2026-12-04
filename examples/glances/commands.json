@@ -1,0 +1,1401 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "glances",
+  "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python", "-m", "pytest", "tests/"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:67",
+      "has": "python -m pytest tests/",
+      "also_in": [".github/workflows/test.yml:98", ".github/workflows/test.yml:130"],
+      "configured_in": "pyproject.toml:264",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["python", "-m", "pip", "install", ".[all]", "pytest", "pytest-asyncio", "docutils", "playwright"],
+          "declared_in": ".github/workflows/test.yml:62"
+        },
+        {
+          "root": ".",
+          "argv": ["python", "-m", "playwright", "install", "--with-deps", "chromium"],
+          "declared_in": ".github/workflows/test.yml:63"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:55"},
+          {"name": "node", "at": "tests/test_webui_js.py:12"}
+        ]
+      },
+      "what": "Runs the full pytest suite on Linux CI including Python unit/API tests, Node.js WebUI module tests, and Playwright Chromium browser tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python3", "-m", "pytest", "tests/"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:166",
+      "has": "python3 -m pytest tests/",
+      "configured_in": "pyproject.toml:264",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["python3", "-m", "pip", "install", "--break-system-packages", "--no-deps", "."],
+          "declared_in": ".github/workflows/test.yml:165"
+        }
+      ],
+      "needs": {
+        "tools": [{"name": "python3", "at": ".github/workflows/test.yml:156"}]
+      },
+      "what": "Runs the pytest suite inside the FreeBSD VM CI job using system-packaged Python dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:103",
+      "has": "$(UV_RUN) run pytest",
+      "configured_in": "pyproject.toml:264",
+      "needs": {
+        "commands": [{"name": "make venv-dev", "at": "Makefile:64"}]
+      },
+      "what": "Runs the full Glances pytest test suite locally through the uv-managed virtualenv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest", "tests/test_core.py"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:106",
+      "has": "$(UV_RUN) run pytest tests/test_core.py",
+      "configured_in": "pyproject.toml:264",
+      "what": "Runs the core Glances unit tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest", "tests/test_plugin_*.py"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:109",
+      "has": "$(UV_RUN) run pytest tests/test_plugin_*.py",
+      "configured_in": "pyproject.toml:264",
+      "what": "Runs all 72 plugin unit test modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest", "tests/test_api.py"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:112",
+      "has": "$(UV_RUN) run pytest tests/test_api.py",
+      "configured_in": "pyproject.toml:264",
+      "what": "Runs the embeddable Python API unit tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest", "tests/test_routes.py", "tests/test_webserver.py"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:115",
+      "has": "$(UV_RUN) run pytest tests/test_routes.py tests/test_webserver.py",
+      "configured_in": "pyproject.toml:264",
+      "what": "Runs the FastAPI REST API v5 route and webserver security middleware tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": null,
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "pytest", "tests/test_webui_*.py"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:118",
+      "has": "$(UV_RUN) run pytest tests/test_webui_*.py",
+      "configured_in": "pyproject.toml:264",
+      "needs": {
+        "tools": [{"name": "playwright", "at": "pyproject.toml:48"}, {"name": "node", "at": "tests/test_webui_js.py:12"}]
+      },
+      "what": "Runs WebUI drift, Node.js, and Playwright Chromium browser end-to-end tests against an ephemeral loopback Glances server.",
+      "note": "tests/test_webui_browser.py and tests/test_webui_browser_page.py bind an ephemeral port on 127.0.0.1 via socket.bind((\"127.0.0.1\", 0)).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "glances/outputs/static",
+      "root": ".",
+      "argv": ["node", "--test", "tests/js/*.mjs"],
+      "shell": true,
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:121",
+      "has": "node --test tests/js/*.mjs",
+      "needs": {
+        "tools": [{"name": "node", "at": "tests/test_webui_js.py:12"}]
+      },
+      "what": "Runs the 20 pure-JS WebUI unit tests using Node.js built-in test runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_csv.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:126",
+      "has": "/bin/bash ./tests/test_export_csv.sh",
+      "what": "Runs the CSV exporter shell integration test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_json.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:129",
+      "has": "/bin/bash ./tests/test_export_json.sh",
+      "what": "Runs the JSON exporter shell integration test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_influxdb_v1.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:132",
+      "has": "/bin/bash ./tests/test_export_influxdb_v1.sh",
+      "what": "Runs the InfluxDB v1 exporter integration test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_influxdb_v3.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:135",
+      "has": "/bin/bash ./tests/test_export_influxdb_v3.sh",
+      "what": "Runs the InfluxDB v3 exporter integration test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_timescaledb.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:138",
+      "has": "/bin/bash ./tests/test_export_timescaledb.sh",
+      "what": "Runs the TimescaleDB exporter integration test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_nats.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:141",
+      "has": "/bin/bash ./tests/test_export_nats.sh",
+      "what": "Runs the NATS exporter integration test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["/bin/bash", "./tests/test_export_clickhouse.sh"],
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:144",
+      "has": "/bin/bash ./tests/test_export_clickhouse.sh",
+      "what": "Runs the ClickHouse exporter integration test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["for", "f", "in", "./tests/test_export_*.sh;", "do", "/bin/bash", "\"$f\";", "done"],
+      "shell": true,
+      "runner": "bash",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:147",
+      "has": "@for f in ./tests/test_export_*.sh; do /bin/bash \"$$f\"; done",
+      "what": "Runs all 9 exporter shell integration test scripts including DuckDB and Prometheus.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python", "-m", "pip", "install", ".[all]", "pytest", "pytest-asyncio", "docutils", "playwright"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:62",
+      "has": "python -m pip install \".[all]\" pytest pytest-asyncio docutils playwright",
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}],
+        "tools": [{"name": "python", "at": ".github/workflows/test.yml:55"}]
+      },
+      "what": "Installs Glances with all optional extras plus test and Playwright packages in Linux CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python", "-m", "playwright", "install", "--with-deps", "chromium"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:63",
+      "has": "python -m playwright install --with-deps chromium",
+      "needs": {
+        "tools": [{"name": "python", "at": ".github/workflows/test.yml:55"}]
+      },
+      "what": "Installs Chromium and system libraries for Playwright WebUI browser tests in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python", "-m", "pip", "install", ".[all]", "pytest", "pytest-asyncio", "docutils"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:94",
+      "has": "python -m pip install \".[all]\" pytest pytest-asyncio docutils",
+      "also_in": [".github/workflows/test.yml:126"],
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}],
+        "tools": [{"name": "python", "at": ".github/workflows/test.yml:87"}]
+      },
+      "what": "Installs Glances with all optional extras and pytest dependencies in Windows and macOS CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": ["npm", "ci"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/webui.yml:33",
+      "has": "npm ci",
+      "needs": {
+        "files": [{"name": "package-lock.json", "at": "glances/outputs/static/package-lock.json"}],
+        "tools": [{"name": "node", "at": ".github/workflows/webui.yml:25"}]
+      },
+      "what": "Installs pinned npm dependencies for the Vue 3 WebUI build in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "sync", "--all-extras", "--no-group", "dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:50",
+      "has": "$(UV_RUN) sync --all-extras --no-group dev",
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}, {"name": "uv.lock", "at": "uv.lock"}]
+      },
+      "what": "Creates the local uv virtualenv with all runtime extras excluding dev tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "sync"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:56",
+      "has": "$(UV_RUN) sync",
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}, {"name": "uv.lock", "at": "uv.lock"}]
+      },
+      "what": "Creates the minimal local uv virtualenv with core runtime dependencies only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "sync", "--dev", "--all-extras"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "$(UV_RUN) sync --dev --all-extras",
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}, {"name": "uv.lock", "at": "uv.lock"}]
+      },
+      "what": "Creates the full developer uv virtualenv with all extras and dev/test tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "playwright", "install", "chromium"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:66",
+      "has": "$(UV_RUN) run python -m playwright install chromium",
+      "needs": {
+        "commands": [{"name": "make venv-dev", "at": "Makefile:64"}]
+      },
+      "what": "Installs the Playwright Chromium browser binary locally for WebUI end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": "docker-files",
+      "argv": ["/venv-build/bin/python${PYTHON_VERSION}", "-m", "pip", "install", "--target=/venv/lib/python${PYTHON_VERSION}/site-packages", "-r", "docker-requirements.txt"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-files/alpine.Dockerfile:78",
+      "has": "pip install --target=\"/venv/lib/python${PYTHON_VERSION}/site-packages\"",
+      "needs": {
+        "files": [{"name": "docker-requirements.txt", "at": "docker-requirements.txt"}],
+        "env": [{"name": "PYTHON_VERSION", "at": "docker-files/alpine.Dockerfile:13"}]
+      },
+      "what": "Installs minimal Docker runtime Python dependencies into the Alpine image virtualenv.",
+      "note": "Runs in the Alpine Docker build stage (build context '.'; runtime WORKDIR is /app).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": "docker-files",
+      "argv": ["/venv-build/bin/python${PYTHON_VERSION}", "-m", "pip", "install", "--target=/venv/lib/python${PYTHON_VERSION}/site-packages", "-r", "all-requirements.txt"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-files/alpine.Dockerfile:91",
+      "has": "pip install --target=\"/venv/lib/python${PYTHON_VERSION}/site-packages\"",
+      "needs": {
+        "files": [{"name": "all-requirements.txt", "at": "all-requirements.txt"}],
+        "env": [
+          {"name": "PYTHON_VERSION", "at": "docker-files/alpine.Dockerfile:13"},
+          {"name": "CASS_DRIVER_NO_CYTHON", "at": "docker-files/alpine.Dockerfile:87"},
+          {"name": "CARGO_NET_GIT_FETCH_WITH_CLI", "at": "docker-files/alpine.Dockerfile:89"}
+        ]
+      },
+      "what": "Installs all optional Glances Python dependencies into the Alpine full image virtualenv.",
+      "note": "Runs in the Alpine buildfull stage (build context '.'; runtime WORKDIR is /app).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": "docker-files",
+      "argv": ["python3", "-m", "pip", "install", "--target=/venv/lib/python${PYTHON_VERSION}/site-packages", "-r", "docker-requirements.txt"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-files/ubuntu.Dockerfile:82",
+      "has": "RUN python3 -m pip install --target=\"/venv/lib/python${PYTHON_VERSION}/site-packages\"",
+      "needs": {
+        "files": [{"name": "docker-requirements.txt", "at": "docker-requirements.txt"}],
+        "env": [
+          {"name": "PYTHON_VERSION", "at": "docker-files/ubuntu.Dockerfile:12"},
+          {"name": "DEBIAN_FRONTEND", "at": "docker-files/ubuntu.Dockerfile:19"}
+        ]
+      },
+      "what": "Installs minimal Docker runtime Python dependencies into the Ubuntu image virtualenv.",
+      "note": "Runs in the Ubuntu buildminimal stage (build context '.'; runtime WORKDIR is /app).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Glances",
+      "root": "docker-files",
+      "argv": ["python3", "-m", "pip", "install", "--target=/venv/lib/python${PYTHON_VERSION}/site-packages", "-r", "all-requirements.txt"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-files/ubuntu.Dockerfile:90",
+      "has": "RUN python3 -m pip install --target=\"/venv/lib/python${PYTHON_VERSION}/site-packages\"",
+      "needs": {
+        "files": [{"name": "all-requirements.txt", "at": "all-requirements.txt"}],
+        "env": [
+          {"name": "PYTHON_VERSION", "at": "docker-files/ubuntu.Dockerfile:12"},
+          {"name": "DEBIAN_FRONTEND", "at": "docker-files/ubuntu.Dockerfile:19"}
+        ]
+      },
+      "what": "Installs all optional Glances Python dependencies into the Ubuntu full image virtualenv.",
+      "note": "Runs in the Ubuntu buildfull stage (build context '.'; runtime WORKDIR is /app).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["python3", "-m", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:29",
+      "has": "run: python3 -m build",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["python3", "-m", "pip", "install", "build", "--user"],
+          "declared_in": ".github/workflows/build.yml:23"
+        }
+      ],
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml"}],
+        "tools": [{"name": "python", "at": ".github/workflows/build.yml:19"}]
+      },
+      "what": "Builds the Glances wheel and source distribution tarball in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": ["npm", "run", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/webui.yml:34",
+      "has": "npm run build",
+      "before": [
+        {
+          "root": "glances/outputs/static",
+          "argv": ["npm", "ci"],
+          "declared_in": ".github/workflows/webui.yml:33"
+        }
+      ],
+      "needs": {
+        "files": [{"name": "webpack.config.js", "at": "glances/outputs/static/webpack.config.js"}],
+        "tools": [{"name": "node", "at": ".github/workflows/webui.yml:25"}]
+      },
+      "what": "Compiles the production Vue 3 WebUI bundles into glances/outputs/static/public/ in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "glances/outputs/static",
+      "root": "glances/outputs/static",
+      "argv": ["webpack", "--progress", "--mode=production"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "glances/outputs/static/package.json:35",
+      "has": "\"build\": \"webpack --progress --mode=production\"",
+      "configured_in": "glances/outputs/static/webpack.config.js:10",
+      "what": "Bundles glances.js and browser.js for production using Webpack 5 and vue-loader.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Glances",
+      "targets": ["glances/outputs/static"],
+      "root": ".",
+      "argv": ["cd", "glances/outputs/static/", "&&", "npm", "ci", "&&", "npm", "run", "build", "&&", "npm", "audit", "--omit=dev"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:268",
+      "has": "cd $(DIR) && npm ci && npm run build && npm audit --omit=dev",
+      "what": "Installs WebUI dependencies, rebuilds committed public bundles, and audits production npm packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:171",
+      "has": "$(UV_RUN) build",
+      "what": "Builds the Python sdist and wheel locally using uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["docker", "buildx", "build", "--target", "full", "-f", "docker-files/alpine.Dockerfile", "-t", "glances:local-alpine-full", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:302",
+      "has": "$(DOCKER_BUILD) --target $$* -f $$< -t glances:local-$(DISTRO)-$$* .",
+      "needs": {
+        "files": [{"name": "alpine.Dockerfile", "at": "docker-files/alpine.Dockerfile"}],
+        "env": [
+          {"name": "IMAGE_VERSION", "at": "docker-files/alpine.Dockerfile:12"},
+          {"name": "PYTHON_VERSION", "at": "docker-files/alpine.Dockerfile:13"}
+        ]
+      },
+      "what": "Builds local Alpine or Ubuntu Docker images (full or minimal targets) via docker buildx.",
+      "note": "Makefile pattern rule expands to docker-alpine-full, docker-alpine-minimal, docker-ubuntu-full, and docker-ubuntu-minimal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Glances",
+      "root": ".",
+      "argv": ["snapcraft"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:293",
+      "has": "snapcraft",
+      "configured_in": "snap/snapcraft.yaml:1",
+      "what": "Builds the confined Snap package for Glances.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:328",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF)",
+      "needs": {
+        "files": [{"name": "conf/glances.conf", "at": "conf/glances.conf"}]
+      },
+      "what": "Starts Glances locally in interactive curses TUI mode with the repository configuration file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:334",
+      "has": "$(UV_RUN) run python -m glances",
+      "what": "Starts Glances in interactive curses TUI mode using the default user or system glances.conf.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-c", "localhost"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:380",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -c localhost",
+      "what": "Starts the curses TUI in remote REST client mode connected to a Glances v5 server on localhost:61208.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Curses server browser",
+      "surface": "tui",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "--browser"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:383",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) --browser",
+      "what": "Starts the multi-server curses browser listing static and Zeroconf-discovered Glances v5 hosts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61208,
+      "port_in": "glances/main.py:85",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-s"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:362",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -s",
+      "needs": {
+        "files": [{"name": "conf/glances.conf", "at": "conf/glances.conf"}]
+      },
+      "what": "Starts the FastAPI + Uvicorn server on 127.0.0.1:61208 serving both the REST API v5 and the bundled Vue 3 Web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61208,
+      "port_in": "glances/main.py:85",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-s", "--enable-mcp"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:365",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -s --enable-mcp",
+      "what": "Starts the FastAPI server with the Vue 3 Web UI, REST API v5, and MCP server mounted at /mcp and /mcp/sse.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Web central browser",
+      "surface": "web",
+      "port": 61208,
+      "port_in": "glances/main.py:85",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-s", "--browser"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:386",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -s --browser",
+      "what": "Starts the FastAPI server with the Web Central Browser page enabled at /browser and /api/5/serverslist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "port": 61208,
+      "port_in": "glances/main.py:85",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-s", "--disable-webui"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:377",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -s --disable-webui",
+      "what": "Starts the FastAPI server in headless REST API v5 mode without mounting the Web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "glances/outputs/static",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61209,
+      "port_in": "glances/outputs/static/webpack.config.js:8",
+      "root": "glances/outputs/static",
+      "argv": ["webpack", "serve", "--mode=development"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "glances/outputs/static/package.json:36",
+      "has": "\"start\": \"webpack serve --mode=development\"",
+      "configured_in": "glances/outputs/static/webpack.config.js:82",
+      "needs": {
+        "env": [{"name": "PORT", "at": "glances/outputs/static/webpack.config.js:8"}]
+      },
+      "what": "Starts the Webpack Dev Server with HMR on port 61209 proxying /api requests to a running Glances server on port 61208.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "port": 61208,
+      "port_in": "docker-files/alpine.Dockerfile:111",
+      "root": "docker-files",
+      "argv": ["/bin/sh", "-c", "/venv/bin/python${PYTHON_VERSION} -m glances ${GLANCES_OPT}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-files/alpine.Dockerfile:125",
+      "has": "CMD [\"/bin/sh\", \"-c\", \"/venv/bin/python${PYTHON_VERSION} -m glances ${GLANCES_OPT}\"]",
+      "also_in": [
+        "docker-files/alpine.Dockerfile:160",
+        "docker-files/ubuntu.Dockerfile:127",
+        "docker-files/ubuntu.Dockerfile:174"
+      ],
+      "needs": {
+        "env": [
+          {"name": "PYTHON_VERSION", "at": "docker-files/alpine.Dockerfile:124"},
+          {"name": "GLANCES_OPT", "at": "docker-files/alpine.Dockerfile:125"}
+        ]
+      },
+      "what": "Default container entrypoint launching Glances inside the Alpine or Ubuntu Docker image with flags from GLANCES_OPT.",
+      "note": "Image WORKDIR is /app; starts TUI when GLANCES_OPT is empty or Web UI/REST server when GLANCES_OPT includes -w or -s.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": ["docker", "run", "--rm", "-e", "TZ=${TZ}", "-e", "GLANCES_OPT=", "--pid", "host", "--network", "host", "-v", "${PODMAN_SOCK}:${PODMAN_SOCK}:ro", "-v", "${DOCKER_SOCK}:${DOCKER_SOCK}:ro", "-it", "glances:local-alpine-full"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:349",
+      "has": "$(DOCKER_RUN) $(DOCKER_OPTS) $(DOCKER_SOCKS) -it glances:local-$*",
+      "needs": {
+        "env": [
+          {"name": "TZ", "at": "Makefile:17"},
+          {"name": "GLANCES_OPT", "at": "Makefile:17"},
+          {"name": "PODMAN_SOCK", "at": "Makefile:14"},
+          {"name": "DOCKER_SOCK", "at": "Makefile:15"}
+        ]
+      },
+      "what": "Runs a locally built Glances Docker image interactively in curses TUI mode with host PID, network, and container sockets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61208,
+      "port_in": "docker-compose/docker-compose.yml:8",
+      "root": "docker-compose",
+      "argv": ["docker", "compose", "up"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "docker-compose/docker-compose.yml:2",
+        "docker-compose/docker-compose.yml:52"
+      ],
+      "why": "docker-compose/docker-compose.yml defines the full containerized Web UI + REST API + MCP stack on port 61208 without declaring an explicit wrapper script.",
+      "needs": {
+        "files": [{"name": "docker-compose/glances.conf", "at": "docker-compose/docker-compose.yml:43"}],
+        "env": [
+          {"name": "GLANCES_OPT", "at": "docker-compose/docker-compose.yml:52"},
+          {"name": "TZ", "at": "docker-compose/docker-compose.yml:54"},
+          {"name": "PYTHONPYCACHEPREFIX", "at": "docker-compose/docker-compose.yml:55"}
+        ]
+      },
+      "what": "Starts the whole containerized Glances server with Web UI, REST API v5, MCP server, and SMART plugin on host port 61208.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": "docker-compose",
+      "argv": ["docker", "compose", "-f", "docker-compose-tui.yml", "run", "--rm", "glances"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "docker-compose/docker-compose-tui.yml:2",
+        "docker-compose/docker-compose-tui.yml:41"
+      ],
+      "why": "docker-compose/docker-compose-tui.yml configures interactive TTY TUI execution in a container without an explicit Makefile wrapper.",
+      "needs": {
+        "files": [{"name": "docker-compose/glances.conf", "at": "docker-compose/docker-compose-tui.yml:32"}],
+        "env": [
+          {"name": "GLANCES_OPT", "at": "docker-compose/docker-compose-tui.yml:41"},
+          {"name": "TZ", "at": "docker-compose/docker-compose-tui.yml:43"},
+          {"name": "PYTHONPYCACHEPREFIX", "at": "docker-compose/docker-compose-tui.yml:44"}
+        ]
+      },
+      "what": "Starts the containerized Glances curses TUI attached to the terminal via Docker Compose.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "--fetch"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:343",
+      "has": "$(UV_RUN) run python -m glances --fetch",
+      "what": "Runs Glances in one-shot CLI fetch summary mode rendered via sandboxed Jinja2.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "--issue"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:389",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) --issue",
+      "what": "Runs Glances in non-interactive CLI diagnostic report mode (--issue).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Glances",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "--set-password"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:346",
+      "has": "$(UV_RUN) run python -m glances --set-password",
+      "what": "Interactively prompts for a password and prints its PBKDF2-SHA256 hash for [outputs] password.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "interface": "Main curses dashboard",
+      "surface": "tui",
+      "root": ".",
+      "argv": [".venv-uv/bin/uv", "run", "python", "-m", "glances", "-C", "conf/glances.conf", "-d"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:331",
+      "has": "$(UV_RUN) run python -m glances -C $(CONF) -d",
+      "what": "Starts Glances in curses TUI mode with debug-level logging enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Glances",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61208,
+      "port_in": "glances/main.py:85",
+      "root": ".",
+      "argv": ["python", "-m", "debugpy", "--listen", "5678", "-m", "glances", "-C", "conf/glances.conf", "-s", "-d"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["glances/main.py:1886", "Makefile:362"],
+      "why": "No IDE launch or remote debugger configuration is declared; debugpy is the standard Python attach protocol over the declared server start command.",
+      "what": "Starts the Glances FastAPI server with debugpy listening on port 5678 for debugger attachment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "glances/outputs/static",
+      "interface": "Web monitoring dashboard",
+      "surface": "web",
+      "port": 61209,
+      "port_in": "glances/outputs/static/webpack.config.js:8",
+      "root": "glances/outputs/static",
+      "argv": ["node", "--inspect", "node_modules/webpack/bin/webpack.js", "serve", "--mode=development"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "glances/outputs/static/package.json:36",
+        "glances/outputs/static/webpack.config.js:8"
+      ],
+      "why": "No debugger launch script is declared for the nested npm package; node --inspect is the standard Node.js debugger attach flag over webpack serve.",
+      "what": "Starts the Webpack Dev Server under the Node.js V8 inspector for debugging build and proxy configuration.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GLANCES_OPT",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["docker-files/alpine.Dockerfile:125", "docker-files/ubuntu.Dockerfile:127"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose/docker-compose.yml:52", "how": "literal"},
+        {"where": "compose", "at": "docker-compose/docker-compose-tui.yml:41", "how": "literal"},
+        {"where": "script", "at": "Makefile:17", "how": "empty"}
+      ],
+      "what": "Command-line flags appended to `python -m glances` inside the Docker container entrypoint."
+    },
+    {
+      "name": "GLANCES_LLM_REPORTER__API_KEY",
+      "secret": true,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/config.py:286", "glances/plugins/llm_reporter/llm_reporter.py:103"],
+      "required": false,
+      "feature": "LLM health report generation",
+      "default_in": null,
+      "set_in": [],
+      "what": "API key for cloud LLM providers (OpenAI, Anthropic, LiteLLM) passed via the GLANCES_<SECTION>__<KEY> config overlay."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts", "tests"],
+      "read_in": ["glances/config.py:252"],
+      "required": false,
+      "default_in": "glances/config.py:255",
+      "set_in": [{"where": "script", "at": "tests/test_webui_browser.py:63", "how": "reference"}],
+      "what": "Overrides the user configuration directory searched for glances/glances.conf (defaults to ~/.config)."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["glances/logger.py:32"],
+      "required": false,
+      "default_in": "glances/logger.py:37",
+      "set_in": [{"where": "script", "at": "snap/local/launchers/glances-launch:22", "how": "reference"}],
+      "what": "Overrides the cache directory where Glances writes its private rotating log file."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/exports/glances_graph/export.py:61"],
+      "required": false,
+      "feature": "SVG graph exporter default output path",
+      "default_in": "glances/exports/glances_graph/export.py:61",
+      "set_in": [],
+      "what": "Overrides the base data directory for the Pygal SVG graph exporter (defaults to ~/.local/share)."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/plugins/containers/model.py:47"],
+      "required": false,
+      "feature": "Rootless Podman container socket discovery",
+      "default_in": "glances/plugins/containers/model.py:47",
+      "set_in": [],
+      "what": "Directory used to locate the rootless Podman Unix socket when running as a non-root user."
+    },
+    {
+      "name": "LOG_CFG",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["glances/logger.py:124"],
+      "required": false,
+      "feature": "Custom JSON logging configuration",
+      "default_in": "glances/logger.py:110",
+      "set_in": [
+        {"where": "dockerfile", "at": "docker-files/alpine.Dockerfile:154", "how": "literal"},
+        {"where": "dockerfile", "at": "docker-files/ubuntu.Dockerfile:168", "how": "literal"}
+      ],
+      "what": "Path to a custom JSON logging configuration file (set to /app/docker-logger.json in Docker dev images)."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/outputs/fetch.py:241"],
+      "required": false,
+      "feature": "Disable ANSI color in --fetch output",
+      "default_in": null,
+      "set_in": [],
+      "what": "Disables ANSI color escape codes in `glances --fetch` output when present."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts", "debug"],
+      "read_in": ["glances/outputs/issue.py:172"],
+      "required": false,
+      "default_in": "glances/outputs/issue.py:172",
+      "set_in": [],
+      "what": "Terminal type reported by `glances --issue` diagnostics."
+    },
+    {
+      "name": "WINDIR",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/plugins/gpu/cards/nvidia.py:26"],
+      "required": false,
+      "feature": "NVIDIA NVML library lookup on Windows",
+      "default_in": "glances/plugins/gpu/cards/nvidia.py:26",
+      "set_in": [],
+      "what": "Windows directory searched for System32/nvml.dll by the NVIDIA GPU plugin."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/plugins/gpu/cards/nvidia.py:28"],
+      "required": false,
+      "feature": "NVIDIA NVML fallback library lookup on Windows",
+      "default_in": "glances/plugins/gpu/cards/nvidia.py:28",
+      "set_in": [],
+      "what": "Windows Program Files directory searched for NVIDIA Corporation/NVSMI/nvml.dll."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": ["glances/outputs/static", "Glances"],
+      "used_for": ["starts"],
+      "read_in": ["glances/outputs/static/webpack.config.js:8", "Makefile:246"],
+      "required": false,
+      "default_in": "glances/outputs/static/webpack.config.js:8",
+      "set_in": [{"where": "script", "at": "Makefile:1", "how": "literal"}],
+      "what": "Listening port for the Webpack dev server (default 61209) or the Makefile local docs HTTP server (default 8008)."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["docker-compose/docker-compose.yml:54", "docker-compose/docker-compose-tui.yml:43", "Makefile:17"],
+      "required": false,
+      "default_in": "docker-compose/docker-compose.yml:54",
+      "set_in": [
+        {"where": "compose", "at": "docker-compose/docker-compose.yml:54", "how": "literal"},
+        {"where": "compose", "at": "docker-compose/docker-compose-tui.yml:43", "how": "literal"},
+        {"where": "script", "at": "Makefile:17", "how": "reference"}
+      ],
+      "what": "Timezone passed into the Docker container for timestamp display."
+    },
+    {
+      "name": "PYTHONPYCACHEPREFIX",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["docker-compose/docker-compose.yml:55", "docker-compose/docker-compose-tui.yml:44"],
+      "required": false,
+      "default_in": "docker-compose/docker-compose.yml:55",
+      "set_in": [
+        {"where": "compose", "at": "docker-compose/docker-compose.yml:55", "how": "literal"},
+        {"where": "compose", "at": "docker-compose/docker-compose-tui.yml:44", "how": "literal"}
+      ],
+      "what": "Redirects Python bytecode cache into /tmp/py_caches inside read-only rootfs Docker containers."
+    },
+    {
+      "name": "PYTHON_VERSION",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["builds", "prepares", "starts"],
+      "read_in": ["docker-files/alpine.Dockerfile:125", "docker-files/ubuntu.Dockerfile:127"],
+      "required": false,
+      "default_in": "docker-files/alpine.Dockerfile:13",
+      "set_in": [
+        {"where": "dockerfile", "at": "docker-files/alpine.Dockerfile:13", "how": "literal"},
+        {"where": "dockerfile", "at": "docker-files/ubuntu.Dockerfile:12", "how": "literal"}
+      ],
+      "what": "Python minor version used to build the virtualenv and run Glances inside Docker images."
+    },
+    {
+      "name": "IMAGE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds"],
+      "read_in": ["docker-files/alpine.Dockerfile:19", "docker-files/ubuntu.Dockerfile:18"],
+      "required": false,
+      "default_in": "docker-files/alpine.Dockerfile:12",
+      "set_in": [
+        {"where": "dockerfile", "at": "docker-files/alpine.Dockerfile:12", "how": "literal"},
+        {"where": "dockerfile", "at": "docker-files/ubuntu.Dockerfile:11", "how": "literal"}
+      ],
+      "what": "Base Alpine (3.24) or Ubuntu (26.04) image version ARG for Docker builds."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "prepares"],
+      "read_in": ["docker-files/ubuntu.Dockerfile:19"],
+      "required": false,
+      "default_in": "docker-files/ubuntu.Dockerfile:19",
+      "set_in": [{"where": "dockerfile", "at": "docker-files/ubuntu.Dockerfile:19", "how": "literal"}],
+      "what": "Disables interactive apt prompts during Ubuntu Docker image builds."
+    },
+    {
+      "name": "CASS_DRIVER_NO_CYTHON",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["builds", "prepares"],
+      "read_in": ["docker-files/alpine.Dockerfile:87"],
+      "required": false,
+      "default_in": "docker-files/alpine.Dockerfile:87",
+      "set_in": [{"where": "dockerfile", "at": "docker-files/alpine.Dockerfile:87", "how": "literal"}],
+      "what": "Disables Cython compilation when building optional cassandra-driver on Alpine Linux."
+    },
+    {
+      "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
+      "secret": false,
+      "units": ["Glances"],
+      "used_for": ["builds", "prepares"],
+      "read_in": ["docker-files/alpine.Dockerfile:89"],
+      "required": false,
+      "default_in": "docker-files/alpine.Dockerfile:89",
+      "set_in": [{"where": "dockerfile", "at": "docker-files/alpine.Dockerfile:89", "how": "literal"}],
+      "what": "Configures Cargo to use the git CLI when compiling native wheel dependencies on Alpine."
+    },
+    {
+      "name": "SNAP_USER_DATA",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["snap/local/launchers/glances-launch:21", "snap/local/launchers/glances-launch:22"],
+      "required": false,
+      "feature": "Snap-confined cache directory",
+      "default_in": null,
+      "set_in": [],
+      "what": "Snap runtime user data directory used by the Snap launcher to set XDG_CACHE_HOME."
+    },
+    {
+      "name": "PODMAN_SOCK",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["Makefile:16"],
+      "required": false,
+      "default_in": "Makefile:14",
+      "set_in": [{"where": "script", "at": "Makefile:14", "how": "literal"}],
+      "what": "Host Podman socket path mounted read-only by Makefile run-docker-* targets."
+    },
+    {
+      "name": "DOCKER_SOCK",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["Makefile:16"],
+      "required": false,
+      "default_in": "Makefile:15",
+      "set_in": [{"where": "script", "at": "Makefile:15", "how": "literal"}],
+      "what": "Host Docker socket path mounted read-only by Makefile run-docker-* targets."
+    },
+    {
+      "name": "DOCKER_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/build_docker.yml:98", ".github/workflows/ci.yml:49"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/ci.yml:49", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/build_docker.yml:98", "how": "secret"}
+      ],
+      "what": "Docker Hub username secret used by GitHub Actions to authenticate image pushes."
+    },
+    {
+      "name": "DOCKER_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/build_docker.yml:99", ".github/workflows/ci.yml:50"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/ci.yml:50", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/build_docker.yml:99", "how": "secret"}
+      ],
+      "what": "Docker Hub access token secret used by GitHub Actions to push multi-arch images."
+    },
+    {
+      "name": "DEFAULT_DOCKER_IMAGE",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/build_docker.yml:79", ".github/workflows/build_docker.yml:105"],
+      "required": false,
+      "default_in": ".github/workflows/build_docker.yml:6",
+      "set_in": [{"where": "ci", "at": ".github/workflows/build_docker.yml:6", "how": "literal"}],
+      "what": "Target Docker Hub repository name (nicolargo/glances) in build_docker.yml."
+    },
+    {
+      "name": "PUSH_BRANCH",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/build_docker.yml:96", ".github/workflows/build_docker.yml:104"],
+      "required": false,
+      "default_in": ".github/workflows/build_docker.yml:7",
+      "set_in": [{"where": "ci", "at": ".github/workflows/build_docker.yml:7", "how": "reference"}],
+      "what": "Boolean flag controlling whether build_docker.yml logs in and pushes images on develop or release tags."
+    },
+    {
+      "name": "DOCKER_PLATFORMS",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/build_docker.yml:110"],
+      "required": false,
+      "default_in": ".github/workflows/build_docker.yml:10",
+      "set_in": [{"where": "ci", "at": ".github/workflows/build_docker.yml:10", "how": "literal"}],
+      "what": "Target multi-arch platforms for Alpine Docker image builds in CI."
+    },
+    {
+      "name": "DOCKER_PLATFORMS_UBUNTU",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/build_docker.yml:110"],
+      "required": false,
+      "default_in": ".github/workflows/build_docker.yml:13",
+      "set_in": [{"where": "ci", "at": ".github/workflows/build_docker.yml:13", "how": "literal"}],
+      "what": "Target multi-arch platforms for Ubuntu Docker image builds in CI."
+    },
+    {
+      "name": "CHANGING_ARG",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/build_docker.yml:107"],
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/build_docker.yml:107", "how": "reference"}],
+      "what": "Docker build-arg set to github.sha in build_docker.yml to bust layer cache on new commits."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web monitoring dashboard",
+      "unit": "Glances",
+      "method": "basic",
+      "at": "glances/webserver.py:668",
+      "has": "if auth.startswith(\"Basic \"):",
+      "checked_at": "glances/webserver.py:676",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "glances/main.py:1110",
+        "user": "glances"
+      },
+      "needed_for": ["REST API and Web UI authentication", "Web dashboard live polling and theme setup"],
+      "what": "Optional HTTP Basic authentication on Web UI and REST API routes when [outputs] password is set via `glances --set-password` (server is unauthenticated by default on loopback)."
+    },
+    {
+      "interface": null,
+      "unit": "Glances",
+      "method": "token",
+      "at": "glances/routes.py:284",
+      "has": "@router.post(\"/token\", tags=[\"auth\"])",
+      "checked_at": "glances/routes.py:308",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "glances/main.py:1110",
+        "user": "glances"
+      },
+      "needed_for": ["JWT bearer token issuance", "Remote server TUI client monitoring"],
+      "what": "Exchanges HTTP Basic credentials at POST /api/5/token for a signed JWT Bearer access token when [outputs] password is configured."
+    },
+    {
+      "interface": null,
+      "unit": "Glances",
+      "method": "token",
+      "at": "glances/webserver.py:662",
+      "has": "if auth.startswith(\"Bearer \"):",
+      "checked_at": "glances/webserver.py:664",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "glances/main.py:1110",
+        "user": "glances"
+      },
+      "needed_for": ["REST API and Web UI authentication", "MCP AI client metric and prompt query"],
+      "what": "Optional JWT Bearer token authentication on /api/5/* and /mcp endpoints minted via POST /api/5/token."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "Glances",
+      "what": "Linting, formatting, security scanning, profiling, requirement export, docs serving, and release-note targets in Makefile and CI workflows",
+      "why": "Makefile declares lint, format, lint-readme, codespell, semgrep, trivy, trivy-docker, bandit, pre-commit, profiling-*, memory-leak, memory-profiling, requirements-*, docs-server, docs-jupyter, flatpak, release-note, generate-ssl, and show-version; CI runs Ruff check (test.yml:25), CodeQL (quality.yml:54), and cyber security scans (cyber.yml), none of which are tests/starts/builds/prepares/debug."
+    },
+    {
+      "class": "other_kind",
+      "unit": "glances/outputs/static",
+      "what": "Frontend lint, watch, clean, and npm audit scripts in glances/outputs/static/package.json and Makefile",
+      "why": "package.json declares lint, lint-fix, clean, and watch, and Makefile declares webui-audit, webui-audit-fix, and webui-update, which are outside the five command kinds."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "Glances",
+      "what": "Port used by Playwright WebUI browser tests in tests/test_webui_browser.py and tests/test_webui_browser_page.py",
+      "why": "Both test modules allocate an ephemeral free port on 127.0.0.1 at runtime via socket.bind((\"127.0.0.1\", 0)) rather than a fixed port."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "Glances",
+      "what": "Interactive curses TUI screens (Main curses dashboard and Curses server browser) have no live pseudo-terminal UI test suite",
+      "why": "tests/test_curses.py, tests/test_curses_renderer.py, and tests/test_curses_formatters.py unit-test layout and formatting logic in-process without driving a real TTY."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Glances",
+      "what": "Uncommented literal placeholder password and token entries in exporter sections of conf/glances.conf, docker-compose/glances.conf, and tests-data/issues/CVE-2026-32633/glances.conf",
+      "why": "conf/glances.conf (lines 949, 971, 993, 1056, 1068, 1080, 1089, 1160, 1188), docker-compose/glances.conf (lines 937, 959, 981, 1044, 1056, 1068, 1077, 1148, 1176), and tests-data/issues/CVE-2026-32633/glances.conf (lines 692, 713, 734, 799, 811, 823, 832, 907) contain uncommented non-empty literal password=/token= defaults in sample exporter sections; values were never read or copied."
+    },
+    {
+      "class": "not_established",
+      "unit": "Glances",
+      "what": "Complete enumeration of every dynamic GLANCES_<SECTION>__<KEY> environment variable override",
+      "why": "glances/config.py:286 maps any GLANCES_<SECTION>__<KEY> environment variable onto any section and option in glances.conf dynamically at runtime across 35 plugins, 24 exporters, outputs, global, and alerts."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/tw93/Pake",
+ "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
+ "licence": "GPL-3.0-or-later",
+ "why": "Pake is a TypeScript command-line tool (npm pake-cli) that turns any website into a small desktop app by writing a configuration and compiling its Rust Tauri 2 shell, which loads the site and injects bridge scripts; the case proves an npm package and a nested Cargo crate joined by a generated configuration and a local tauri build, thirteen IPC commands called from injected page scripts, and CI that builds, notarizes and publishes apps, the npm package and a Docker image."
+}

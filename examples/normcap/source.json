@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dynobo/normcap",
+  "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+  "licence": "GPL-3.0-or-later",
+  "why": "Native Python and Qt OCR application. The selected desktop region goes through a platform capture backend and local recognition before the result is copied or printed."
+}

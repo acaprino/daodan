@@ -1,0 +1,350 @@
+{
+  "case": "normcap",
+  "root": "normcap",
+  "scope": "sistema",
+  "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "NormCap desktop app",
+      "type": "applicazione",
+      "what": "Runs the Qt application and tray lifecycle.",
+      "proof": [
+        {
+          "at": "normcap/app.py:47",
+          "has": "_init_normcap().exec()"
+        }
+      ],
+      "members": [
+        "normcap/gui",
+        "normcap/app.py"
+      ]
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "what": "Selects an area of the desktop and uses the resulting text.",
+      "proof": [
+        {
+          "at": "normcap/gui/window.py:350",
+          "has": "on_region_selected.emit"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Screen selection overlay",
+      "type": "schermata",
+      "what": "Qt overlay emits a rectangle with its screen index.",
+      "proof": [
+        {
+          "at": "normcap/gui/window.py:350",
+          "has": "on_region_selected.emit"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/gui/window.py"
+      ]
+    },
+    {
+      "name": "Screen capture adapters",
+      "type": "funzionalità",
+      "what": "Dispatches screenshots to the explicitly selected or compatible backend.",
+      "proof": [
+        {
+          "at": "normcap/gui/application.py:425",
+          "has": "screens = screenshot.capture()"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/screenshot"
+      ]
+    },
+    {
+      "name": "Text and code detector",
+      "type": "funzionalità",
+      "what": "Looks for codes and optionally performs text OCR.",
+      "proof": [
+        {
+          "at": "normcap/detection/detector.py:36",
+          "has": "ocr.recognize.get_text_from_image"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "normcap/detection"
+      ]
+    },
+    {
+      "name": "Tesseract OCR",
+      "type": "servizio o API",
+      "what": "Local Tesseract executable called via subprocess.",
+      "proof": [
+        {
+          "at": "normcap/detection/ocr/tesseract.py:66",
+          "has": "subprocess.run("
+        }
+      ],
+      "position": "external",
+      "role": "local OCR process",
+      "mode": "subprocess",
+      "family": "provider"
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "what": "Desktop clipboard supplied by the operating system.",
+      "proof": [
+        {
+          "at": "normcap/clipboard/handlers/qtclipboard.py:25",
+          "has": "cb.setText(text)"
+        }
+      ],
+      "position": "external",
+      "role": "desktop clipboard",
+      "mode": "platform-specific adapters",
+      "family": "provider"
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "what": "Prepares the checkout, starts the app or builds a native bundle.",
+      "proof": [
+        {
+          "at": "README.md:170",
+          "has": "uv sync"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Packaging workflow",
+      "type": "funzionalità",
+      "what": "Compiles translations and invokes the package builder.",
+      "proof": [
+        {
+          "at": "pyproject.toml:130",
+          "has": "python bundle/build.py"
+        }
+      ],
+      "inside": "NormCap desktop app",
+      "members": [
+        "bundle"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Start the source checkout",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "NormCap desktop app"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "avvio di un processo",
+          "what": "Starts the app using the documented uv command."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NormCap desktop app",
+          "what": "Runs the Qt event loop."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "NormCap desktop app",
+          "kind": "attiva",
+          "data": "Start the module through uv",
+          "cite": "README.md:176",
+          "has": "uv run python -m normcap"
+        }
+      ]
+    },
+    {
+      "name": "Capture desktop and select a region",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Screen capture adapters",
+        "Screen selection overlay"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Starts a capture session and selects a rectangle."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Screen selection overlay",
+          "what": "Emits the selected capture coordinates."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Screen capture adapters",
+          "kind": "attiva",
+          "data": "Use the platform screenshot backend",
+          "cite": "normcap/gui/application.py:425",
+          "has": "screens = screenshot.capture()"
+        },
+        {
+          "from": "Screen capture adapters",
+          "to": "Screen selection overlay",
+          "kind": "scrive",
+          "data": "Build the overlay with that screen's capture",
+          "cite": "normcap/gui/application.py:215",
+          "has": "screen=self.display_screens[index]"
+        }
+      ]
+    },
+    {
+      "name": "Recognize the selection and copy text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Screen selection overlay",
+        "Text and code detector",
+        "Tesseract OCR",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Screen selection overlay",
+          "kind": "controllo dell'interfaccia",
+          "what": "Finishes selection of a region from the captured screen."
+        }
+      ],
+      "effects": [
+        {
+          "node": "System clipboard",
+          "what": "Places recognized content on the system clipboard outside CLI mode."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Screen selection overlay",
+          "to": "Text and code detector",
+          "kind": "chiama",
+          "data": "Detect codes and text in the cropped screenshot",
+          "cite": "normcap/gui/application.py:347",
+          "has": "results = detector.detect("
+        },
+        {
+          "from": "Text and code detector",
+          "to": "Tesseract OCR",
+          "kind": "chiama",
+          "data": "Run local OCR when codes did not resolve the region",
+          "cite": "normcap/detection/ocr/tesseract.py:66",
+          "has": "proc = subprocess.run("
+        },
+        {
+          "from": "Text and code detector",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Copy the aggregated recognition result",
+          "cite": "normcap/gui/application.py:361",
+          "has": "self._copy_to_clipboard(text=result_text)"
+        }
+      ]
+    },
+    {
+      "name": "Build a native bundle",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "Packaging workflow"
+      ],
+      "entries": [
+        {
+          "node": "Developer",
+          "kind": "comando",
+          "what": "Invokes the declared local packaging task."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Packaging workflow",
+          "what": "Builds a native package after compiling translations."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Packaging workflow",
+          "kind": "attiva",
+          "data": "Invoke the packaging task",
+          "cite": "pyproject.toml:130",
+          "has": "python bundle/build.py"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identitÃ ",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Capture and clipboard behavior depend on the desktop session.",
+      "why": "Screen-capture and clipboard handlers are chosen per platform. Screen-recording permissions and language data are external prerequisites."
+    }
+  ]
+}

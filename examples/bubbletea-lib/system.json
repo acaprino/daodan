@@ -1,0 +1,1005 @@
+{
+  "case": "bubbletea-lib",
+  "root": "bubbletea-lib",
+  "scope": "sistema",
+  "commit": "61462ec8dab90dc853fcbe9de2c1316db4b1e8dc",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Bubble Tea",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Go terminal UI framework library (charm.land/bubbletea/v2) built on The Elm Architecture, accompanied by runnable example and tutorial TUI applications and CI automation.",
+      "proof": [
+        {
+          "at": "go.mod:1",
+          "has": "module charm.land/bubbletea/v2"
+        },
+        {
+          "at": "tea.go:66",
+          "has": "type Model interface {"
+        }
+      ]
+    },
+    {
+      "name": "Bubble Tea core library",
+      "type": "altro",
+      "inside": "Bubble Tea",
+      "members": [
+        "go.mod",
+        "go.sum",
+        "tea.go",
+        "options.go",
+        "commands.go",
+        "environ.go",
+        "raw.go",
+        "cursed_renderer.go",
+        "renderer.go",
+        "nil_renderer.go",
+        "profile.go",
+        "programresume.go",
+        "programstatus.go",
+        "tty.go",
+        "tty_unix.go",
+        "tty_windows.go",
+        "tty_other.go",
+        "termios_unix.go",
+        "termios_bsd.go",
+        "termios_windows.go",
+        "termios_other.go",
+        "signals_unix.go",
+        "signals_windows.go",
+        "signals_other.go",
+        "input.go",
+        "key.go",
+        "keyboard.go",
+        "mod.go",
+        "mouse.go",
+        "paste.go",
+        "focus.go",
+        "screen.go",
+        "color.go",
+        "clipboard.go",
+        "cursor.go",
+        "termcap.go",
+        "xterm.go",
+        "exec.go",
+        "logging.go"
+      ],
+      "what": "Importable Go package charm.land/bubbletea/v2 providing the Elm-style Program runtime, cell-based terminal renderer, cross-platform TTY/signal layer, input protocol types, subprocess handoff, and file logging.",
+      "proof": [
+        {
+          "at": "go.mod:1",
+          "has": "module charm.land/bubbletea/v2"
+        },
+        {
+          "at": "tea.go:662",
+          "has": "func NewProgram(model Model, opts ...ProgramOption) *Program {"
+        }
+      ]
+    },
+    {
+      "name": "Program runtime and event loop",
+      "type": "altro",
+      "inside": "Bubble Tea core library",
+      "members": [
+        "tea.go",
+        "options.go",
+        "commands.go",
+        "environ.go",
+        "raw.go"
+      ],
+      "what": "Core Program lifecycle, option configuration, message channel dispatch, Model Init/Update/View loop, async Cmd execution (Batch, Sequence, Tick, Every), signal handling, panic recovery, and TEA_TRACE logging.",
+      "proof": [
+        {
+          "at": "tea.go:823",
+          "has": "func (p *Program) eventLoop(model Model, cmds chan Cmd) (Model, error) {"
+        },
+        {
+          "at": "tea.go:1088",
+          "has": "func (p *Program) Run() (returnModel Model, returnErr error) {"
+        }
+      ]
+    },
+    {
+      "name": "Cell-based terminal renderer",
+      "type": "altro",
+      "inside": "Bubble Tea core library",
+      "members": [
+        "cursed_renderer.go",
+        "renderer.go",
+        "nil_renderer.go",
+        "profile.go",
+        "programresume.go",
+        "programstatus.go"
+      ],
+      "what": "Differential cell-buffer renderer (cursedRenderer backed by Ultraviolet) with FPS throttling and idle ticker parking, altscreen and synchronized output, color downsampling, Println/Printf, program status/resume protocols, and nilRenderer.",
+      "proof": [
+        {
+          "at": "cursed_renderer.go:48",
+          "has": "func newCursedRenderer(w io.Writer, env []string, width, height int) (s *cursedRenderer) {"
+        },
+        {
+          "at": "cursed_renderer.go:694",
+          "has": "func (s *cursedRenderer) render(v View) {"
+        }
+      ]
+    },
+    {
+      "name": "Terminal I/O and platform layer",
+      "type": "altro",
+      "inside": "Bubble Tea core library",
+      "members": [
+        "tty.go",
+        "tty_unix.go",
+        "tty_windows.go",
+        "tty_other.go",
+        "termios_unix.go",
+        "termios_bsd.go",
+        "termios_windows.go",
+        "termios_other.go",
+        "signals_unix.go",
+        "signals_windows.go",
+        "signals_other.go"
+      ],
+      "what": "Cross-platform TTY opening, raw-mode setup and restoration, cancelable input streaming, in-flight query reply draining, SIGWINCH resize and SIGTSTP/SIGCONT suspend handling, and Windows/WASM platform adapters.",
+      "proof": [
+        {
+          "at": "tty.go:295",
+          "has": "func OpenTTY() (*os.File, *os.File, error) {"
+        },
+        {
+          "at": "tty_unix.go:18",
+          "has": "p.previousTtyInputState, err = term.MakeRaw(p.ttyInput.Fd())"
+        }
+      ]
+    },
+    {
+      "name": "Input and terminal protocol messages",
+      "type": "altro",
+      "inside": "Bubble Tea core library",
+      "members": [
+        "input.go",
+        "key.go",
+        "keyboard.go",
+        "mod.go",
+        "mouse.go",
+        "paste.go",
+        "focus.go",
+        "screen.go",
+        "color.go",
+        "clipboard.go",
+        "cursor.go",
+        "termcap.go",
+        "xterm.go"
+      ],
+      "what": "Translation of Ultraviolet events into typed Bubble Tea messages covering keyboard presses/releases, Kitty enhancements, mouse events, bracketed paste, focus/blur, window size/mode reports, clipboard, cursor, color, termcap, and terminal version queries.",
+      "proof": [
+        {
+          "at": "input.go:8",
+          "has": "func (p *Program) translateInputEvent(e uv.Event) Msg {"
+        },
+        {
+          "at": "key.go:259",
+          "has": "type KeyMsg interface {"
+        }
+      ]
+    },
+    {
+      "name": "Subprocess execution and file logging",
+      "type": "altro",
+      "inside": "Bubble Tea core library",
+      "members": [
+        "exec.go",
+        "logging.go"
+      ],
+      "what": "Blocking interactive subprocess handoff (Exec and ExecProcess) that releases and restores the terminal around child commands, plus append-mode debug log file helpers (LogToFile and LogToFileWith).",
+      "proof": [
+        {
+          "at": "exec.go:54",
+          "has": "func ExecProcess(c *exec.Cmd, fn ExecCallback) Cmd {"
+        },
+        {
+          "at": "logging.go:24",
+          "has": "func LogToFile(path string, prefix string) (*os.File, error) {"
+        }
+      ]
+    },
+    {
+      "name": "Example TUI applications",
+      "type": "applicazione",
+      "inside": "Bubble Tea",
+      "on": [
+        "Terminal"
+      ],
+      "members": [
+        "examples"
+      ],
+      "what": "Standalone Go module (examples) containing 65 runnable Bubble Tea v2 demonstration TUI programs covering layouts, Bubbles components, Lip Gloss styling, Glamour Markdown, HTTP calls, downloads, file reading, and editor exec.",
+      "proof": [
+        {
+          "at": "examples/go.mod:1",
+          "has": "module examples"
+        },
+        {
+          "at": "examples/simple/main.go:25",
+          "has": "p := tea.NewProgram(model(5))"
+        }
+      ]
+    },
+    {
+      "name": "Tutorial TUI applications",
+      "type": "applicazione",
+      "inside": "Bubble Tea",
+      "on": [
+        "Terminal"
+      ],
+      "members": [
+        "tutorials"
+      ],
+      "what": "Standalone Go module (module tutorial in tutorials/) containing the two step-by-step tutorial TUI programs: basics (shopping list) and commands (async HTTP status check).",
+      "proof": [
+        {
+          "at": "tutorials/go.mod:1",
+          "has": "module tutorial"
+        },
+        {
+          "at": "tutorials/basics/main.go:84",
+          "has": "func main() {"
+        }
+      ]
+    },
+    {
+      "name": "CI and task automation",
+      "type": "altro",
+      "inside": "Bubble Tea",
+      "members": [
+        "Taskfile.yaml",
+        ".golangci.yml",
+        ".goreleaser.yml",
+        ".github/workflows"
+      ],
+      "what": "Local Taskfile automation (lint, race tests, semver tag release), golangci-lint and GoReleaser configs, and GitHub Actions workflows for native/WASM builds, tests, coverage upload, and module tidying.",
+      "proof": [
+        {
+          "at": "Taskfile.yaml:14",
+          "has": "go test -race -count 4 -cpu 1,4 ./..."
+        },
+        {
+          "at": ".github/workflows/build.yml:44",
+          "has": "run: go test ./..."
+        }
+      ]
+    },
+    {
+      "name": "Host application developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "tea.go:66"
+      ],
+      "what": "Go developer importing charm.land/bubbletea/v2 to implement tea.Model and embed tea.Program in a terminal application.",
+      "proof": [
+        {
+          "at": "tea.go:66",
+          "has": "type Model interface {"
+        }
+      ]
+    },
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "examples/simple/main.go:47"
+      ],
+      "what": "Human user operating a Bubble Tea TUI application with keyboard and mouse input in a terminal.",
+      "proof": [
+        {
+          "at": "examples/simple/main.go:47",
+          "has": "case tea.KeyPressMsg:"
+        }
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "tty.go:295"
+      ],
+      "what": "Terminal emulator or TTY device (/dev/tty, Unix PTY, Windows console, or WASM stdio) providing raw input, resize signals, capability replies, and ANSI rendering surface.",
+      "proof": [
+        {
+          "at": "tty.go:295",
+          "has": "func OpenTTY() (*os.File, *os.File, error) {"
+        }
+      ]
+    },
+    {
+      "name": "Interactive child process",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "interactive external command",
+      "mode": "blocking os/exec stdio handoff",
+      "evidence": [
+        "exec.go:54"
+      ],
+      "what": "External interactive CLI process such as $EDITOR (vim) executed via tea.ExecProcess while Bubble Tea temporarily releases the terminal.",
+      "proof": [
+        {
+          "at": "exec.go:54",
+          "has": "func ExecProcess(c *exec.Cmd, fn ExecCallback) Cmd {"
+        }
+      ]
+    },
+    {
+      "name": "Log and trace files",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "logging.go:37"
+      ],
+      "what": "Local files written at runtime for debug logging (LogToFile), TEA_TRACE output logs, TEA_DEBUG panic dumps, and downloaded files in progress-download.",
+      "proof": [
+        {
+          "at": "logging.go:37",
+          "has": "os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_APPEND"
+        }
+      ]
+    },
+    {
+      "name": "Pager sample file",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "examples/pager/main.go:120"
+      ],
+      "what": "Local Markdown file (artichoke.md) read from disk at startup by the pager TUI example.",
+      "proof": [
+        {
+          "at": "examples/pager/main.go:120",
+          "has": "content, err := os.ReadFile(\"artichoke.md\")"
+        }
+      ]
+    },
+    {
+      "name": "GitHub API",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "repository list source",
+      "mode": "HTTPS GET JSON request",
+      "evidence": [
+        "examples/autocomplete/main.go:32"
+      ],
+      "what": "Public GitHub REST API queried by examples/autocomplete to populate Charmbracelet repository suggestions.",
+      "proof": [
+        {
+          "at": "examples/autocomplete/main.go:32",
+          "has": "const reposURL = \"https://api.github.com/orgs/charmbracelet/repos\""
+        }
+      ]
+    },
+    {
+      "name": "Charm website",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "HTTP status check target",
+      "mode": "HTTPS GET request",
+      "evidence": [
+        "examples/http/main.go:14"
+      ],
+      "what": "Public web endpoint https://charm.sh/ queried by examples/http and tutorials/commands to demonstrate asynchronous HTTP commands.",
+      "proof": [
+        {
+          "at": "examples/http/main.go:14",
+          "has": "const url = \"https://charm.sh/\""
+        }
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "test coverage reporting",
+      "mode": "GitHub Actions report upload",
+      "evidence": [
+        ".github/workflows/coverage.yml:26"
+      ],
+      "what": "External coverage platform receiving coverage.txt uploaded by the coverage GitHub Actions workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:26",
+          "has": "uses: codecov/codecov-action@v6"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Elm architecture input, update and render cycle",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal",
+        "Terminal I/O and platform layer",
+        "Input and terminal protocol messages",
+        "Program runtime and event loop",
+        "Cell-based terminal renderer"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Types keystrokes or uses the mouse in the terminal"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "kind": "visualizzazione",
+          "what": "Displays differential ANSI cell updates from the model View"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Terminal",
+          "data": "keyboard and mouse input",
+          "kind": "attiva",
+          "cite": "examples/simple/main.go:47",
+          "has": "case tea.KeyPressMsg:"
+        },
+        {
+          "from": "Terminal",
+          "to": "Terminal I/O and platform layer",
+          "data": "raw TTY input stream",
+          "kind": "legge",
+          "cite": "tty.go:106",
+          "has": "scanner.StreamEvents(ctx, p.msgs)"
+        },
+        {
+          "from": "Terminal I/O and platform layer",
+          "to": "Input and terminal protocol messages",
+          "data": "Ultraviolet input events",
+          "kind": "chiama",
+          "cite": "tea.go:833",
+          "has": "msg = p.translateInputEvent(msg)"
+        },
+        {
+          "from": "Input and terminal protocol messages",
+          "to": "Program runtime and event loop",
+          "data": "typed tea.Msg values",
+          "kind": "trasferisce",
+          "cite": "input.go:8",
+          "has": "func (p *Program) translateInputEvent(e uv.Event) Msg {"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Cell-based terminal renderer",
+          "data": "updated tea.View frame",
+          "kind": "chiama",
+          "cite": "tea.go:975",
+          "has": "p.renderer.render(model.View())"
+        },
+        {
+          "from": "Cell-based terminal renderer",
+          "to": "Terminal",
+          "data": "ANSI cell diff sequences",
+          "kind": "scrive",
+          "cite": "cursed_renderer.go:596",
+          "has": "if err := s.scr.Flush(); err != nil {"
+        }
+      ]
+    },
+    {
+      "name": "Program startup, terminal initialization and shutdown",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Host application developer",
+        "Program runtime and event loop",
+        "Terminal I/O and platform layer",
+        "Cell-based terminal renderer",
+        "Terminal"
+      ],
+      "entries": [
+        {
+          "node": "Host application developer",
+          "kind": "avvio di un processo",
+          "what": "Constructs tea.NewProgram with a Model and calls Run()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "kind": "stato",
+          "what": "Enters raw mode for the session and restores original terminal state on exit"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Host application developer",
+          "to": "Program runtime and event loop",
+          "data": "Model and ProgramOptions",
+          "kind": "attiva",
+          "cite": "tea.go:662",
+          "has": "func NewProgram(model Model, opts ...ProgramOption) *Program {"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Terminal I/O and platform layer",
+          "data": "terminal initialization request",
+          "kind": "chiama",
+          "cite": "tea.go:1176",
+          "has": "if err := p.initTerminal(); err != nil {"
+        },
+        {
+          "from": "Terminal I/O and platform layer",
+          "to": "Terminal",
+          "data": "raw-mode termios and console flags",
+          "kind": "scrive",
+          "cite": "tty_unix.go:18",
+          "has": "p.previousTtyInputState, err = term.MakeRaw(p.ttyInput.Fd())"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Cell-based terminal renderer",
+          "data": "FPS render loop startup",
+          "kind": "chiama",
+          "cite": "tea.go:1258",
+          "has": "p.startRenderer()"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Terminal I/O and platform layer",
+          "data": "shutdown terminal restoration",
+          "kind": "chiama",
+          "cite": "tea.go:1477",
+          "has": "_ = p.restoreTerminalState()"
+        }
+      ]
+    },
+    {
+      "name": "Interactive subprocess execution with terminal handoff",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Example TUI applications",
+        "Program runtime and event loop",
+        "Subprocess execution and file logging",
+        "Terminal I/O and platform layer",
+        "Interactive child process"
+      ],
+      "entries": [
+        {
+          "node": "Example TUI applications",
+          "kind": "comando",
+          "what": "Returns a tea.ExecProcess Cmd to launch an external editor"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive child process",
+          "kind": "processo",
+          "what": "Runs interactively attached to the terminal before returning control to Bubble Tea"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Example TUI applications",
+          "to": "Subprocess execution and file logging",
+          "data": "exec.Cmd and completion callback",
+          "kind": "chiama",
+          "cite": "examples/exec/main.go:17",
+          "has": "return tea.ExecProcess(c, func(err error) tea.Msg {"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Subprocess execution and file logging",
+          "data": "blocking execMsg dispatch",
+          "kind": "chiama",
+          "cite": "tea.go:920",
+          "has": "p.exec(msg.cmd, msg.fn)"
+        },
+        {
+          "from": "Subprocess execution and file logging",
+          "to": "Terminal I/O and platform layer",
+          "data": "terminal release before child start",
+          "kind": "chiama",
+          "cite": "exec.go:116",
+          "has": "if err := p.releaseTerminal(false); err != nil {"
+        },
+        {
+          "from": "Subprocess execution and file logging",
+          "to": "Interactive child process",
+          "data": "stdin, stdout, stderr handoff",
+          "kind": "attiva",
+          "cite": "exec.go:137",
+          "has": "if err := c.Run(); err != nil {"
+        },
+        {
+          "from": "Subprocess execution and file logging",
+          "to": "Terminal I/O and platform layer",
+          "data": "terminal restore after child exit",
+          "kind": "chiama",
+          "cite": "exec.go:146",
+          "has": "err := p.RestoreTerminal()"
+        }
+      ]
+    },
+    {
+      "name": "Terminal resize signaling and capability negotiation",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "hardware"
+      ],
+      "nodes": [
+        "Terminal",
+        "Terminal I/O and platform layer",
+        "Program runtime and event loop",
+        "Input and terminal protocol messages",
+        "Cell-based terminal renderer"
+      ],
+      "entries": [
+        {
+          "node": "Terminal",
+          "kind": "evento del sistema operativo",
+          "what": "Emits SIGWINCH on window resize and answers ANSI mode queries"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cell-based terminal renderer",
+          "kind": "stato",
+          "what": "Resizes cell buffer and enables synchronized updates or grapheme width mode"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal",
+          "to": "Terminal I/O and platform layer",
+          "data": "SIGWINCH resize signal",
+          "kind": "attiva",
+          "cite": "signals_unix.go:16",
+          "has": "signal.Notify(sig, syscall.SIGWINCH)"
+        },
+        {
+          "from": "Terminal I/O and platform layer",
+          "to": "Program runtime and event loop",
+          "data": "WindowSizeMsg dimensions",
+          "kind": "trasferisce",
+          "cite": "tty.go:291",
+          "has": "p.Send(WindowSizeMsg{Width: w, Height: h})"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Cell-based terminal renderer",
+          "data": "new terminal width and height",
+          "kind": "chiama",
+          "cite": "tea.go:937",
+          "has": "p.renderer.resize(msg.Width, msg.Height)"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Terminal",
+          "data": "DECRQM mode 2026 and 2027 queries",
+          "kind": "scrive",
+          "cite": "tea.go:1264",
+          "has": "p.executeQuery(ansi.RequestModeSynchronizedOutput +"
+        },
+        {
+          "from": "Terminal",
+          "to": "Input and terminal protocol messages",
+          "data": "ModeReportMsg capability reply",
+          "kind": "legge",
+          "cite": "tea.go:870",
+          "has": "case ModeReportMsg:"
+        }
+      ]
+    },
+    {
+      "name": "Debug file logging, trace output and panic dumps",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Example TUI applications",
+        "Subprocess execution and file logging",
+        "Program runtime and event loop",
+        "Log and trace files"
+      ],
+      "entries": [
+        {
+          "node": "Example TUI applications",
+          "kind": "avvio di un processo",
+          "what": "Enables file logging or runs with TEA_TRACE / TEA_DEBUG set"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Log and trace files",
+          "kind": "scrittura",
+          "what": "Appends debug logs, trace records, or panic stack dumps to disk"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Example TUI applications",
+          "to": "Subprocess execution and file logging",
+          "data": "log file path and prefix",
+          "kind": "chiama",
+          "cite": "examples/simple/main.go:19",
+          "has": "tea.LogToFile(logfilePath, \"simple\")"
+        },
+        {
+          "from": "Subprocess execution and file logging",
+          "to": "Log and trace files",
+          "data": "formatted debug log entries",
+          "kind": "scrive",
+          "cite": "logging.go:37",
+          "has": "os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_APPEND"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Log and trace files",
+          "data": "TEA_TRACE event and output logs",
+          "kind": "scrive",
+          "cite": "tea.go:1109",
+          "has": "os.OpenFile(p.tracePath, os.O_RDWR|os.O_CREATE|os.O_APPEND"
+        },
+        {
+          "from": "Program runtime and event loop",
+          "to": "Log and trace files",
+          "data": "TEA_DEBUG panic stack trace dump",
+          "kind": "scrive",
+          "cite": "tea.go:1496",
+          "has": "os.Create(fmt.Sprintf(\"bubbletea-panic-%d.log\""
+        }
+      ]
+    },
+    {
+      "name": "Example and tutorial asynchronous HTTP requests",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Example TUI applications",
+        "Tutorial TUI applications",
+        "GitHub API",
+        "Charm website"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Launches the autocomplete, http, or tutorial commands TUI app"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Example TUI applications",
+          "kind": "visualizzazione",
+          "what": "Displays fetched repository suggestions or HTTP status codes"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Example TUI applications",
+          "data": "TUI startup",
+          "kind": "attiva",
+          "cite": "examples/autocomplete/main.go:18",
+          "has": "if _, err := p.Run(); err != nil {"
+        },
+        {
+          "from": "Example TUI applications",
+          "to": "GitHub API",
+          "data": "GET /orgs/charmbracelet/repos request",
+          "kind": "chiama",
+          "cite": "examples/autocomplete/main.go:43",
+          "has": "resp, err := http.DefaultClient.Do(req)"
+        },
+        {
+          "from": "Example TUI applications",
+          "to": "Charm website",
+          "data": "GET https://charm.sh/ status check",
+          "kind": "chiama",
+          "cite": "examples/http/main.go:75",
+          "has": "res, err := c.Get(url)"
+        },
+        {
+          "from": "Tutorial TUI applications",
+          "to": "Charm website",
+          "data": "GET https://charm.sh/ status check",
+          "kind": "chiama",
+          "cite": "tutorials/commands/main.go:21",
+          "has": "res, err := c.Get(url)"
+        }
+      ]
+    },
+    {
+      "name": "Example pager Markdown file loading",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Pager sample file",
+        "Example TUI applications",
+        "Program runtime and event loop"
+      ],
+      "entries": [
+        {
+          "node": "Example TUI applications",
+          "kind": "avvio di un processo",
+          "what": "Starts examples/pager and reads artichoke.md from the working directory"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Example TUI applications",
+          "kind": "visualizzazione",
+          "what": "Renders scrollable Markdown content inside a viewport"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Pager sample file",
+          "to": "Example TUI applications",
+          "data": "artichoke.md Markdown bytes",
+          "kind": "legge",
+          "cite": "examples/pager/main.go:120",
+          "has": "content, err := os.ReadFile(\"artichoke.md\")"
+        },
+        {
+          "from": "Example TUI applications",
+          "to": "Program runtime and event loop",
+          "data": "initialized pager model",
+          "kind": "chiama",
+          "cite": "examples/pager/main.go:130",
+          "has": "if _, err := p.Run(); err != nil {"
+        }
+      ]
+    },
+    {
+      "name": "CI testing, WebAssembly verification and coverage reporting",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "CI and task automation",
+        "Bubble Tea core library",
+        "Example TUI applications",
+        "Codecov"
+      ],
+      "entries": [
+        {
+          "node": "CI and task automation",
+          "kind": "evento del repository",
+          "what": "Triggered on push or pull request via GitHub Actions"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Codecov",
+          "kind": "stato",
+          "what": "Stores atomic race coverage metrics for the commit"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "CI and task automation",
+          "to": "Bubble Tea core library",
+          "data": "go test on native, wasip1/wasm, and js/wasm targets",
+          "kind": "chiama",
+          "cite": ".github/workflows/build.yml:44",
+          "has": "run: go test ./..."
+        },
+        {
+          "from": "CI and task automation",
+          "to": "Example TUI applications",
+          "data": "WASM compilation check across compatible examples",
+          "kind": "chiama",
+          "cite": ".github/workflows/build.yml:83",
+          "has": "if ! go build -o /dev/null ./\"$d\"; then"
+        },
+        {
+          "from": "CI and task automation",
+          "to": "Codecov",
+          "data": "coverage.txt profile upload",
+          "kind": "scrive",
+          "cite": ".github/workflows/coverage.yml:28",
+          "has": "file: ./coverage.txt"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "go.mod",
+      "kind": "go-module"
+    },
+    {
+      "path": "examples",
+      "manifest": "examples/go.mod",
+      "kind": "go-module"
+    },
+    {
+      "path": "tutorials",
+      "manifest": "tutorials/go.mod",
+      "kind": "go-module"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Root Go unit test files (*_test.go) and testdata/ golden snapshots",
+      "why": "Unit test files and golden snapshot fixtures verify the core library during development and are not runtime architecture components."
+    },
+    {
+      "what": "Repository documentation and GitHub metadata (README.md, UPGRADE_GUIDE_V2.md, LICENSE, .gitattributes, .gitignore, .github/ISSUE_TEMPLATE/, .github/dependabot.yml)",
+      "why": "Documentation, licence, git settings, issue templates, and Dependabot config are repository tooling/docs rather than runtime code."
+    },
+    {
+      "what": "External reusable CI workflows and GoReleaser include in charmbracelet/meta",
+      "why": ".github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml reference files in the external charmbracelet/meta repository outside this checkout."
+    }
+  ]
+}

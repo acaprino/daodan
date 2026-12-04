@@ -43,7 +43,7 @@ class PathIndexTests(unittest.TestCase):
                 links = {"edges": edges, "entries": [entry(str(n)) for n in range(count)], "gaps": []}
                 graph = paths._PathGraph(links)
                 cards = paths._inventory(links, graph)
-                steps = [paths._steps(graph, card) for card in cards.values()]
+                steps = [paths._bfs_steps(graph, card) for card in cards.values()]
                 self.assertTrue(all(len(rows) == 1 and rows[0]["end"] == "effetto" for rows in steps))
                 self.assertEqual(edges.visited, count)
 
@@ -52,7 +52,7 @@ class PathIndexTests(unittest.TestCase):
                                                                 edge("B", "C"), edge("C", "B")]}
         graph = paths._PathGraph(links)
         card, = paths._inventory(links, graph).values()
-        steps = paths._steps(graph, card)
+        steps = paths._bfs_steps(graph, card)
         self.assertEqual([(s["from"], s["to"], s["end"]) for s in steps if s["end"]],
                          [("A", "store:E", "effetto"), ("C", "B", "lacuna")])
         self.assertEqual(steps[-1]["reason"], "cycle without a proven effect")
@@ -67,7 +67,7 @@ class PathIndexTests(unittest.TestCase):
             old_key = "a" * 64 + ":" + "b" * 64
             old_ids = [paths._digest([old_key, e]) for e in bindings]
             paths._saved(manifest, old_key, lambda: {old: {**card, "card_id": old} for old, card in zip(old_ids, cards)})
-            paths._saved(manifest, old_ids[0], lambda: paths._steps(graph, cards[0]))
+            paths._saved(manifest, old_ids[0], lambda: paths._bfs_steps(graph, cards[0]))
             with sqlite3.connect(manifest.with_name("entry-reviews.sqlite")) as db:
                 db.execute("CREATE TABLE reviews (id TEXT PRIMARY KEY, disposition TEXT, reason TEXT)")
                 db.executemany("INSERT INTO reviews VALUES (?, 'excluded','outside')", [(i,) for i in old_ids])

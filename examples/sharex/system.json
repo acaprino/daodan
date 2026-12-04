@@ -1,0 +1,782 @@
+{
+  "case": "sharex",
+  "root": "sharex",
+  "scope": "sistema",
+  "commit": "9a806cad31da045b8d474f406a2ddc20280a86df",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "ShareX",
+      "type": "applicazione",
+      "what": "Windows desktop tool for screen capture, image editing, recording and exporting files.",
+      "proof": [
+        {
+          "at": "ShareX/ShareX.csproj:7",
+          "has": "Screen capture, file sharing and productivity tool"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "what": "Starts a capture from the client or its configured keyboard shortcut and chooses the intended result.",
+      "proof": [
+        {
+          "at": "ShareX/HotkeyManager.cs:227",
+          "has": "HotkeyType.RectangleRegion"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Avalonia capture app",
+      "type": "applicazione",
+      "what": "Avalonia application presents capture options, task history and capture outcomes.",
+      "proof": [
+        {
+          "at": "ShareX/Program.cs:107",
+          "has": "AvaloniaBootstrapper.Initialize(args"
+        }
+      ],
+      "members": [
+        "ShareX/Program.cs",
+        "ShareX/Presentation/MainWindow"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Windows desktop",
+      "type": "dispositivo",
+      "what": "Interactive Windows desktop supplies screen images and displays capture selection.",
+      "proof": [
+        {
+          "at": "ShareX.ScreenCaptureLib/Screenshot.cs:56",
+          "has": "CaptureHelpers.GetScreenBounds()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Capture hotkeys",
+      "type": "funzionalità",
+      "what": "Resolves registered keyboard shortcuts into configured capture actions.",
+      "proof": [
+        {
+          "at": "ShareX/HotkeyManager.cs:97",
+          "has": "HotkeyTrigger?.Invoke(hotkeySetting)"
+        }
+      ],
+      "members": [
+        "ShareX/HotkeyManager.cs"
+      ],
+      "inside": "Avalonia capture app"
+    },
+    {
+      "name": "Region capture",
+      "type": "funzionalità",
+      "what": "Freezes the selected monitor or full desktop, opens region selection and returns the chosen bitmap.",
+      "proof": [
+        {
+          "at": "ShareX/CaptureHelpers/CaptureRegion.cs:98",
+          "has": "RegionCaptureIntegration.CaptureAsync(request)"
+        }
+      ],
+      "members": [
+        "ShareX/CaptureHelpers",
+        "ShareX.ScreenCaptureLib/Screenshot.cs",
+        "ShareX.ScreenCaptureLib/Presentation/RegionCapture"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Image editing",
+      "type": "schermata",
+      "what": "Lets users annotate and edit the image through the Avalonia editor integration.",
+      "proof": [
+        {
+          "at": "ShareX/WorkerTask.cs:593",
+          "has": "TaskHelpers.AnnotateImage(Image, null, Info.TaskSettings, true)"
+        }
+      ],
+      "members": [
+        "ShareX.ImageEditor",
+        "ShareX.PhotoEditor"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Capture task processing",
+      "type": "funzionalità",
+      "what": "Processes the selected after-capture actions, including editing, saving and optional upload.",
+      "proof": [
+        {
+          "at": "ShareX/UploadManager.cs:368",
+          "has": "WorkerTask.CreateImageUploaderTask("
+        }
+      ],
+      "members": [
+        "ShareX/UploadManager.cs",
+        "ShareX/WorkerTask.cs",
+        "ShareX/TaskManager.cs"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Screenshot files",
+      "type": "filesystem",
+      "what": "Screenshot files are retained in the configured screenshot directory.",
+      "proof": [
+        {
+          "at": "ShareX/Infrastructure/AppPaths.cs:96",
+          "has": "Path.Combine(PersonalFolder, \"Screenshots\")"
+        }
+      ],
+      "members": [
+        "ShareX/Infrastructure/AppPaths.cs"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Task history",
+      "type": "database",
+      "what": "SQLite retains eligible history items including local file paths and destination results.",
+      "proof": [
+        {
+          "at": "ShareX/SettingManager.cs:275",
+          "has": "new HistoryManagerSQLite(AppPaths.HistoryFilePath)"
+        }
+      ],
+      "members": [
+        "ShareX.HistoryLib"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Application settings",
+      "type": "filesystem",
+      "what": "Local JSON settings hold application choices and configured hotkeys.",
+      "proof": [
+        {
+          "at": "ShareX/SettingManager.cs:150",
+          "has": "ApplicationConfig.Load(ApplicationConfigFilePath"
+        }
+      ],
+      "members": [
+        "ShareX/SettingManager.cs",
+        "ShareX/Infrastructure/PersonalPathManager.cs"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Imgur",
+      "type": "servizio o API",
+      "what": "One optional image destination. Receives the user-selected image only when the configured task runs an allowed upload.",
+      "proof": [
+        {
+          "at": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
+          "has": "SendRequestFileAsync(\"https://api.imgur.com/3/upload\""
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "User-selected image hosting",
+      "mode": "HTTPS upload through the Imgur integration"
+    },
+    {
+      "name": "Screen recording",
+      "type": "funzionalità",
+      "what": "Records the configured screen or region with Windows native capture or FFmpeg depending on task settings.",
+      "proof": [
+        {
+          "at": "ShareX/ScreenRecordManager.cs:292",
+          "has": "RecordNativeAsync(path, captureWindow, taskSettings"
+        }
+      ],
+      "members": [
+        "ShareX/ScreenRecordManager.cs",
+        "ShareX.ScreenRecordingLib",
+        "ShareX.ScreenCaptureLib/ScreenRecording"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Windows build and package",
+      "type": "funzionalità",
+      "what": "The main solution builds release and debug Windows variants. A separate Setup program packages staged output.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:113",
+          "has": "dotnet publish --no-build"
+        }
+      ],
+      "members": [
+        "ShareX.sln",
+        "Directory.build.props",
+        "Directory.Packages.props",
+        "ShareX.Setup"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Resource tooling checks",
+      "type": "funzionalità",
+      "what": "PowerShell scripts test localization tooling and validate translation catalogues and accent-resource conventions.",
+      "proof": [
+        {
+          "at": "Scripts/Test-ResxTools.ps1:15",
+          "has": "function Assert("
+        }
+      ],
+      "members": [
+        "Scripts/Test-ResxTools.ps1",
+        "Scripts/ValidateTranslations.ps1",
+        "Scripts/ValidateAccentContrast.ps1"
+      ],
+      "inside": "ShareX"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Restores and builds the Windows SDK matrix. The branch build also publishes self-contained output.",
+      "proof": [
+        {
+          "at": ".github/workflows/pr.yml:60",
+          "has": "dotnet build --no-restore"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Windows build and packaging checks",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Initialize the desktop client",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Avalonia capture app",
+        "Application settings",
+        "Capture hotkeys",
+        "Windows desktop"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Avalonia capture app",
+          "kind": "attiva",
+          "data": "Start the desktop executable",
+          "cite": "ShareX/Program.cs:47",
+          "has": "Main("
+        },
+        {
+          "from": "Application settings",
+          "to": "Avalonia capture app",
+          "kind": "legge",
+          "data": "Load saved application preferences and paths",
+          "cite": "ShareX/SettingManager.cs:150",
+          "has": "ApplicationConfig.Load(ApplicationConfigFilePath"
+        },
+        {
+          "from": "Avalonia capture app",
+          "to": "Capture hotkeys",
+          "kind": "attiva",
+          "data": "Initialize the native hotkey host",
+          "cite": "ShareX/Program.cs:136",
+          "has": "hotkeyHost.Initialize()"
+        },
+        {
+          "from": "Avalonia capture app",
+          "to": "Windows desktop",
+          "kind": "scrive",
+          "data": "Initialize the tray and main window as configured",
+          "cite": "ShareX/Program.cs:142",
+          "has": "MainWindowIntegration.Initialize("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Open ShareX on the interactive Windows desktop."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Avalonia capture app",
+          "what": "The app starts in its configured main window or tray mode."
+        }
+      ]
+    },
+    {
+      "name": "Capture a region and save it locally",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Capture hotkeys",
+        "Region capture",
+        "Windows desktop",
+        "Capture task processing",
+        "Image editing",
+        "Screenshot files"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Capture hotkeys",
+          "kind": "attiva",
+          "data": "Trigger the configured region capture",
+          "cite": "ShareX/HotkeyManager.cs:65",
+          "has": "OnHotkeyTrigger(hotkeySetting)"
+        },
+        {
+          "from": "Capture hotkeys",
+          "to": "Region capture",
+          "kind": "attiva",
+          "data": "Enter the selected region capture flow",
+          "cite": "ShareX/CaptureHelpers/CaptureRegion.cs:51",
+          "has": "ExecuteRegionCaptureAvaloniaAsync(taskSettings)"
+        },
+        {
+          "from": "Windows desktop",
+          "to": "Region capture",
+          "kind": "legge",
+          "data": "Read a frozen screen image",
+          "cite": "ShareX/CaptureHelpers/CaptureRegion.cs:67",
+          "has": "screenshot.CaptureFullscreen()"
+        },
+        {
+          "from": "Region capture",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "Pass capture metadata and image to the task runner",
+          "cite": "ShareX/CaptureHelpers/CaptureBase.cs:156",
+          "has": "UploadManager.RunImageTask(metadata, taskSettings)"
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Image editing",
+          "kind": "chiama",
+          "data": "Optionally annotate the selected image",
+          "cite": "ShareX/WorkerTask.cs:593",
+          "has": "TaskHelpers.AnnotateImage("
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Screenshot files",
+          "kind": "scrive",
+          "data": "Write the image to the selected screenshot path",
+          "cite": "ShareX/WorkerTask.cs:646",
+          "has": "imageData.Write(Info.FilePath)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose region capture and select the area."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Screenshot files",
+          "what": "The selected after-capture save action produces a local image file."
+        }
+      ]
+    },
+    {
+      "name": "Record the desktop region",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Screen recording",
+        "Windows desktop",
+        "Capture task processing"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Screen recording",
+          "kind": "attiva",
+          "data": "Start a configured screen recording",
+          "cite": "ShareX/ScreenRecordManager.cs:66",
+          "has": "StartRecording(outputType, taskSettings, startMethod)"
+        },
+        {
+          "from": "Windows desktop",
+          "to": "Screen recording",
+          "kind": "legge",
+          "data": "Read frames from the configured desktop capture target",
+          "cite": "ShareX.ScreenRecordingLib/ScreenRecorder.cs:171",
+          "has": "GraphicsCapture.GetTargets(options"
+        },
+        {
+          "from": "Screen recording",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "Offer the saved recording path to the configured after-capture actions",
+          "cite": "ShareX/ScreenRecordManager.cs:469",
+          "has": "TaskHelpers.ShowAfterCaptureWindow(taskSettings"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Configure and start a desktop recording."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Capture task processing",
+          "what": "The completed recording path is available to subsequent local actions."
+        }
+      ]
+    },
+    {
+      "name": "Record task history when enabled",
+      "area": "dati dell'utente",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "Capture task processing",
+        "Task history",
+        "Avalonia capture app"
+      ],
+      "arrows": [
+        {
+          "from": "Capture task processing",
+          "to": "Task history",
+          "kind": "scrive",
+          "data": "Append eligible results to the application history",
+          "cite": "ShareX/TaskManager.cs:444",
+          "has": "ApplicationState.HistoryManager.AppendHistoryItem(historyItem)"
+        },
+        {
+          "from": "Task history",
+          "to": "Avalonia capture app",
+          "kind": "legge",
+          "data": "Read stored history items for the history viewer",
+          "cite": "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:91",
+          "has": "SELECT * FROM History;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Capture task processing",
+          "kind": "cambio di un dato",
+          "what": "A capture task completes and matches the configured history rules."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Avalonia capture app",
+          "what": "The qualifying item appears in the local history view."
+        }
+      ]
+    },
+    {
+      "name": "Upload only when the task selects a destination",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Avalonia capture app",
+        "Capture task processing",
+        "Imgur"
+      ],
+      "arrows": [
+        {
+          "from": "Avalonia capture app",
+          "to": "Capture task processing",
+          "kind": "attiva",
+          "data": "Include an upload action in the chosen workflow",
+          "cite": "ShareX/Presentation/AfterCapture/AfterCaptureGoals.cs:127",
+          "has": "tasks.Add(AfterCaptureTasks.UploadImageToHost)"
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Imgur",
+          "kind": "chiama",
+          "data": "Send selected media through the configured Imgur integration after upload policy and any configured confirmation",
+          "cite": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
+          "has": "SendRequestFileAsync(\"https://api.imgur.com/3/upload\""
+        },
+        {
+          "from": "Imgur",
+          "to": "Capture task processing",
+          "kind": "trasferisce",
+          "data": "Read the result link for the completed task",
+          "cite": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:322",
+          "has": "!string.IsNullOrEmpty(imageData.link)"
+        },
+        {
+          "from": "Capture task processing",
+          "to": "Avalonia capture app",
+          "kind": "trasferisce",
+          "data": "Return the capture outcome to the desktop task list",
+          "cite": "ShareX/TaskManager.cs:213",
+          "has": "RecentManager.Add(task)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Avalonia capture app",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose a configured workflow that includes upload to an authorized destination."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Avalonia capture app",
+          "what": "The task displays the result URL. Local capture workflows do not require an upload service."
+        }
+      ]
+    },
+    {
+      "name": "Restore, build and package the Windows matrix",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Windows build and package",
+        "ShareX"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Windows build and package",
+          "kind": "attiva",
+          "data": "Restore the selected Windows runtime packages",
+          "cite": ".github/workflows/pr.yml:53",
+          "has": "dotnet restore --runtime"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Windows build and package",
+          "kind": "chiama",
+          "data": "Build the solution for the configured variant",
+          "cite": ".github/workflows/pr.yml:60",
+          "has": "dotnet build --no-restore"
+        },
+        {
+          "from": "Windows build and package",
+          "to": "ShareX",
+          "kind": "scrive",
+          "data": "Publish the self-contained desktop application",
+          "cite": ".github/workflows/build.yml:113",
+          "has": "dotnet publish --no-build"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request or branch workflow triggers the configured Windows builds."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Windows build and package",
+          "what": "Build outputs feed the documented package stage for the branch workflow."
+        }
+      ]
+    },
+    {
+      "name": "Check localization resources",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Resource tooling checks",
+        "ShareX"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Resource tooling checks",
+          "kind": "attiva",
+          "data": "Run the fixture-driven PowerShell resource tooling checks",
+          "cite": "Scripts/Test-ResxTools.ps1:1",
+          "has": "#requires -Version 7.2"
+        },
+        {
+          "from": "ShareX",
+          "to": "Resource tooling checks",
+          "kind": "legge",
+          "data": "Read the checked-in translation catalogues for validation",
+          "cite": "Scripts/ValidateTranslations.ps1:193",
+          "has": "function Read-ResourceCatalog("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "comando",
+          "what": "Run the resource checks from the development checkout."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource tooling checks",
+          "what": "Reports resource-tooling assertions and validation results."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "ShareX.Avalonia",
+      "manifest": "ShareX.Avalonia/ShareX.Avalonia.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.HelpersLib",
+      "manifest": "ShareX.HelpersLib/ShareX.HelpersLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.HistoryLib",
+      "manifest": "ShareX.HistoryLib/ShareX.HistoryLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.Icons",
+      "manifest": "ShareX.Icons/ShareX.Icons.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.ImageEditor.App",
+      "manifest": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.ImageEditor",
+      "manifest": "ShareX.ImageEditor/ShareX.ImageEditor.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.ImageEffectsLib",
+      "manifest": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.NativeMessagingHost",
+      "manifest": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.OCR",
+      "manifest": "ShareX.OCR/ShareX.OCR.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.PhotoEditor",
+      "manifest": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.PixelEditor",
+      "manifest": "ShareX.PixelEditor/ShareX.PixelEditor.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.ScreenCaptureLib",
+      "manifest": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.ScreenRecordingLib",
+      "manifest": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.Setup",
+      "manifest": "ShareX.Setup/ShareX.Setup.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.Steam",
+      "manifest": "ShareX.Steam/ShareX.Steam.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.Tools",
+      "manifest": "ShareX.Tools/ShareX.Tools.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX.UploadersLib",
+      "manifest": "ShareX.UploadersLib/ShareX.UploadersLib.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "ShareX",
+      "manifest": "ShareX/ShareX.csproj",
+      "kind": "dotnet-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Desktop end-to-end verification",
+      "why": "The source describes capture and packaging, and includes resource-tooling checks. The pinned Windows CI steps establish compilation."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/beekeeper-studio/beekeeper-studio",
+  "commit": "ec4c91edbf5ae8dd22be572a5e748fceba35498f",
+  "licence": "GPL-3.0-or-later (LICENSE.md); Commercial (**/src-commercial); AGPL-3.0-only OR Commercial (apps/ui-kit/LICENSE); MIT declared by the root and HTML example package.json manifests",
+  "why": "Cross-platform Electron and Vue 2 SQL editor and database manager monorepo with a dedicated Node UtilityProcess worker for 20+ database engines, a local TypeORM SQLite app store, team cloud workspace sync, plugin and theme registries, and a reusable UI component library."
+}

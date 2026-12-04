@@ -9,19 +9,18 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && vite build --mode app && npm run build:start && vite build --mode pipeline",
     "build:start": "vite build --mode start",
-    "test:ui": "node test/browser.mjs",
-    "test:frame": "node test/shots.mjs"
+    "test:ui": "node test/browser.mjs"
   },
   "imago": {
     "src": ["src", "app", "start", "pipeline"],
     "tests": ["test"],
-    "agents": ["../AGENTS.md", "../CLAUDE.md"],
+    "agents": [],
     "app": "daodan",
     "icons": { "public/favicon.svg": "favicon.svg", "public/favicon.ico": "favicon.ico" }
   },
   "dependencies": {
-    "@acaprino/imago": "https://github.com/acaprino/imago/releases/download/v1.0.1/acaprino-imago-1.0.1.tgz",
-    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v1.0.0/acaprino-sigrid-1.0.0.tgz",
+    "@acaprino/imago": "https://github.com/acaprino/imago/releases/download/v0.0.1/acaprino-imago-0.0.1.tgz",
+    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v0.0.7/acaprino-sigrid-0.0.7.tgz",
     "@tauri-apps/api": "2.12.4",
     "elkjs": "0.12.1",
     "react": "19.3.1",
