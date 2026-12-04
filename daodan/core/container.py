@@ -2293,7 +2293,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             except (OSError, subprocess.TimeoutExpired):
                 pass
         HELD.reset(mark)
-        try:  # the containers and the network went above, each where it was made: the entry keeps what did not go
+        try:  # the containers and the network went above, each where it was made: the entry keeps the volumes and the
+            # image that did not go
             remove_volumes(found, run[0], os.getpid(), run[1]["names"], run[1]["images"])
         except (OSError, subprocess.TimeoutExpired):
             pass
