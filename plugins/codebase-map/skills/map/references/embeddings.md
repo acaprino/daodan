@@ -107,6 +107,6 @@ changed ranks fail validation. A stale result falls
 back to textual ranking with an explicit gap; malformed results are rejected.
 
 Verified exact anchors retain precedence. Remaining ranks use the benchmark's
-versioned policy `exact-rrf75-25-k60-v1`: dense weight 0.75, lexical weight 0.25,
+versioned policy `exact-rrf75-25-k60-v1` (Reciprocal Rank Fusion): dense weight 0.75, lexical weight 0.25,
 rank offset 60. No similarity threshold can close an impact or validation gap.
 The provider stays opt-in: it costs indexing time, never tokens.

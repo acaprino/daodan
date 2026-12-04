@@ -1,7 +1,7 @@
 name: Modal
 
-# The runs that need the real tools: the runner only launches them, the work is in Modal's containers. Every suite runs
-# on a push to develop and on a pull request that touches the code or its tests; by hand, the suite or the proof.
+# The runs that need the real tools: the runner only launches them, the work is in Modal's containers. They run only by
+# hand, the suite or the proof: a run costs money, and develop's checks stay minimal (AGENTS.md).
 # It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (a pull request from a fork has none: it fails
 # at "The secrets").
 on:
@@ -12,19 +12,13 @@ on:
         type: choice
         options: [suite, proof]
         required: true
-  push:
-    branches: [develop]
-    paths: ['daodan/**', 'plugins/**', 'tests/**', 'benchmarks/**', 'examples/**', 'pyproject.toml', '.github/workflows/modal.yml']
-  pull_request:
-    branches: [develop, main]
-    paths: ['daodan/**', 'plugins/**', 'tests/**', 'benchmarks/**', 'examples/**', 'pyproject.toml', '.github/workflows/modal.yml']
 
 permissions:
   contents: read
 
 concurrency:
   group: modal-${{ inputs.run || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -61,7 +55,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -q modal pytest -r daodan/core/requirements.txt
 
       - name: Every suite
-        if: github.event_name != 'workflow_dispatch' || inputs.run == 'suite'
+        if: inputs.run == 'suite'
         run: python tests/modal_pytest.py --shards 32 -q -n 2
 
       - name: The real install of stack-analyser, and nothing of the project executed

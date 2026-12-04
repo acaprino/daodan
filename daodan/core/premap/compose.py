@@ -31,6 +31,7 @@ import re
 import shlex  # only to write an argv back as a line (`shlex.join`)
 
 from daodan.core import confinement
+from daodan.core import graph_algorithms
 from daodan.core.premap import shell
 from daodan.core.source_files import is_forbidden
 
@@ -555,25 +556,18 @@ def _build_start(compose_rel: str, folder: str, name: str, raw_service: dict, al
         posixpath.join(ctx_rel, df_raw))
     start_root = ctx_rel if (ctx_rel and not posixpath.isabs(ctx_rel) and ctx_rel != ".."
                              and not ctx_rel.startswith("../")) else (folder or ".")
-    deps: list[str] = []
-    seen_deps: set[str] = {name}
     queue = list((service.get("depends_on") or {}).keys())
     if not queue:
         queue = [other for other, spec in sorted(all_services.items())
                  if other != name and not isinstance(spec.get("build"), dict) and spec.get("image")
                  and not spec.get("profiles")]
-    while queue:
-        other = queue.pop(0)
-        if other in seen_deps or other not in all_services:
-            continue
-        seen_deps.add(other)
-        spec = all_services[other]
-        if isinstance(spec.get("build"), dict) or not spec.get("image"):
-            continue
-        deps.append(other)
-        for nested in (spec.get("depends_on") or ()):
-            if nested not in seen_deps:
-                queue.append(nested)
+
+    def runs_an_image(other: str) -> bool:  # another service the project does not build
+        spec = all_services.get(other)
+        return other != name and spec is not None and not isinstance(spec.get("build"), dict) and bool(spec.get("image"))
+
+    deps = [other for other in graph_algorithms.breadth_first_search(queue, lambda other: (
+        all_services[other].get("depends_on") or ()) if runs_an_image(other) else ()) if runs_an_image(other)]
     siblings = []
     for other in deps:
         fact = _service(compose_rel, other, all_services[other], root, None)

@@ -171,6 +171,7 @@ def _packet(store, db, selected, hops, limit, digest):
     db.execute("CREATE INDEX temp.q_links_target ON q_links(target_id)")
     db.execute("CREATE INDEX temp.q_links_caller ON q_links(caller)")
     db.execute("CREATE INDEX temp.q_links_id ON q_links(id)")
+    # Breadth-first search (BFS) on SQLite tables, one level per pass, along call edges both ways, `hops` levels deep.
     for depth in range(hops):
         db.execute("""INSERT OR IGNORE INTO q_dist SELECT r.target_id,? FROM q_links r
             JOIN q_dist d ON d.node=r.caller AND d.depth=? ORDER BY r.target_id""", (depth + 1, depth))
@@ -219,7 +220,8 @@ def _packet(store, db, selected, hops, limit, digest):
         "files": bounded("coverage", "SELECT count(*) FROM q_cover",
             """SELECT c.file,c.payload FROM q_cover c LEFT JOIN q_related r ON r.file=c.file
                ORDER BY r.file IS NULL,c.file""", lambda row: {"path": row[0], **_unpack(row[1])})}
-    # Reverse BFS keeps SQL queue order, preserving the existing deterministic witness.
+    # Breadth-first search (BFS) over reversed import edges, with the queue in a SQLite table: its order keeps
+    # the witness (`via`) deterministic.
     db.execute("CREATE TEMP TABLE q_reach(seq INTEGER PRIMARY KEY AUTOINCREMENT,file TEXT UNIQUE,seed TEXT,via TEXT,depth INTEGER)")
     db.executemany("INSERT INTO q_reach(file,seed,via,depth) VALUES(?,?,NULL,0)", ((path, path) for path in selected))
     previous = 0

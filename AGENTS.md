@@ -16,6 +16,7 @@ Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan 
 - Riusa strutture e strumenti esistenti; evita duplicazioni, sinonimi per lo stesso concetto e documentazione che ripete ciò che è già chiaro altrove.
 - **Usa soluzioni o librerie pronte quando si prestano al nostro scopo e alle nostre esigenze**, prima di scrivere codice a mano: ciò che Daodan ha già, la libreria standard, una libreria pubblica mantenuta e con licenza adatta. Per un problema che altri hanno già risolto (leggere codice, markup o un formato di dati, riconoscere segreti, confrontare versioni) il codice a mano entra solo con scritto accanto quale soluzione pronta è stata valutata e perché non si presta.
 - **Codice sorgente e markup si leggono dall'albero sintattico (tree-sitter), mai con espressioni regolari né con scansioni scritte a mano.** Un'espressione regolare è ammessa solo su testo senza grammatica (un nome di file, una riga di log, un identificativo), con il motivo accanto.
+- **Ogni algoritmo porta il suo nome e ha una sola implementazione.** Una visita o una metrica su un grafo si prende da `daodan/core/graph_algorithms.py`, una visita di un albero sintattico da `descendants` o `nodes_of_types` di `daodan/core/languages/_treesitter.py`. Una variante che resta accanto ai suoi dati porta nel commento il nome dell'algoritmo e sta, con il motivo, nell'elenco di `docs/modules/README.md` («Graph algorithms», «Syntax tree walks»).
 - Chi verifica un lavoro, suo o di un agente, controlla il metodo prima dei test: test verdi su una soluzione scritta a mano dove ne esiste una pronta non sono una verifica.
 - Progetta per stabilità, pulizia, eleganza e manutenibilità: moduli coesi, responsabilità chiare, interfacce piccole e dipendenze esplicite. Usa pattern consolidati quando semplificano un'esigenza concreta.
 - Mantieni il nucleo applicativo indipendente da UI, trasporti HTTP/MCP e motori LLM; gli adattatori riusano la stessa logica applicativa.
@@ -77,7 +78,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
   build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
   pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
-  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`).
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si avvia solo a mano: una corsa costa.
 - Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
   costruisce l'app va nella release, o non entra.
 

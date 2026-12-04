@@ -1819,7 +1819,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
             if condition == "service_completed_successfully"}
     order: list[int] = []
 
-    def visit(number: int, seen: set) -> None:  # those it depends on first, as Compose orders them
+    def visit(number: int, seen: set) -> None:  # depth-first post-order: those it depends on first, as Compose orders them
         if number in seen:
             return
         seen.add(number)

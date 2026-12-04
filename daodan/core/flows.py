@@ -957,14 +957,12 @@ def _object_keys(node, tree: Tree) -> list[str] | None:
     values = [node]
     if node.type == "arrow_function":
         body = node.child_by_field_name("body")
-        values, stack = [body], [body]
+        values = [body]
         if body is not None and body.type == "statement_block":
-            values = []
-            while stack:
-                item = stack.pop()
-                if item.type == "return_statement":
-                    values += item.named_children[:1]
-                stack.extend(child for child in item.children if child.type not in entries.FUNCTIONS)
+            # A nested function is met and not entered: its returns are its own.
+            values = [value for item in entries._treesitter.descendants(
+                          body, mirrored=True, descend=lambda item: item.type not in entries.FUNCTIONS)
+                      if item.type == "return_statement" for value in item.named_children[:1]]
         values.sort(key=lambda value: value.start_byte)
     keys = [key for value in values if (members := _members(value, tree)) for key in members[0]]
     return list(dict.fromkeys(keys)) or None

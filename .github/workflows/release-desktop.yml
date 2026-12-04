@@ -1,8 +1,9 @@
 name: Release desktop
 
-# The desktop program, built by this app's release build (.github/release.json: prepare, build, default
-# build-release.bat --no-install --ci; assets, zip or files; cache, folders kept between runs) and handed to release-publish.yml as the artifact
-# release-desktop: the portable zip <App>-<version>-windows-x64.zip and the installers of release\installer\.
+# The desktop program, built by the release build of the suite (.github/scripts/build.mjs --ci, from what
+# .github/release.json says: prepare, npm, build, release, exe, checks; assets, zip or files; cache, folders kept
+# between runs) and handed to release-publish.yml as the artifact release-desktop: the portable zip
+# <App>-<version>-windows-x64.zip and the installers of release\installer\, or the files of release/.
 # On main the program is built with the release profile of Cargo.toml. On any other branch with a quick
 # one: the release profile with lto = false and codegen-units = 16, Cargo's own defaults. The dependencies in the
 # cache are then finished code, and a build compiles and links only the app's own crates; with lto = true the whole
@@ -18,15 +19,11 @@ on:
         description: The GitHub runner the program is built on
         type: string
         default: windows-latest
-      cargo-workspace:
-        description: The folder of the Cargo workspace the build compiles, for the cache of its dependencies
-        type: string
-        default: .
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
-    # The longest release build of the suite takes 35 minutes; a build that hangs stops here.
+    # A build that hangs stops here.
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
@@ -50,8 +47,8 @@ jobs:
           python-version: '3.13'
 
       - name: Inno Setup
-        # build-release.bat makes the installer with it (.github/scripts/installer.iss); most Windows images have it.
-        if: runner.os == 'Windows'
+        # An app with .github/scripts/installer.iss makes its installer with it; most Windows images have it.
+        if: runner.os == 'Windows' && hashFiles('.github/scripts/installer.iss') != ''
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and -not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
             choco install innosetup -y --no-progress
@@ -59,23 +56,33 @@ jobs:
           }
 
       # Before the cache, whose key holds the CARGO_ variables: the quick build and the one of main each keep their
-      # own dependencies.
+      # own dependencies. The quick build uses every core of the runner, in every app: CARGO_BUILD_JOBS wins over the
+      # default an app keeps for its owner's computer. The build of main, with lto = true, keeps the app's own count:
+      # its links can run out of memory with several jobs.
       - name: Quick profile
         if: github.ref != 'refs/heads/main'
         run: |
-          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' | Add-Content -Path $env:GITHUB_ENV
+          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16', "CARGO_BUILD_JOBS=$([Environment]::ProcessorCount)" | Add-Content -Path $env:GITHUB_ENV
 
       # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
       # cache reads the compiler's version.
       - name: Rust toolchain
         run: rustup show active-toolchain
 
+      # The Cargo workspaces the build compiles, each with the folder its build writes to (release.json cargo:
+      # "<workspace> -> <target>", default ".").
+      - name: Rust workspaces
+        id: cargo
+        run: |
+          $lines = @(node .github/scripts/release.mjs config cargo | Where-Object { $_ }) -join "`n"
+          "workspaces<<EOF`n$lines`nEOF" >> $env:GITHUB_OUTPUT
+
       # Only the compiled dependencies are kept, not the app's own crates, and with no incremental state; the key
       # leaves out the versions of the workspace's own crates, so raising the version does not start a new cache.
       - name: Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: ${{ inputs.cargo-workspace }}
+          workspaces: ${{ steps.cargo.outputs.workspaces }}
           shared-key: release
 
       # The folders of release.json cache: a new copy is saved after every build and the newest one is restored, so
@@ -108,13 +115,8 @@ jobs:
             if ($value) { [Environment]::SetEnvironmentVariable($name, $value) } else { Write-Host "::warning::the secret $name is not set" }
           }
           $env:SECRETS = $null
-          $commands = @(node .github/scripts/release.mjs config prepare) + @(node .github/scripts/release.mjs config build)
-          foreach ($command in $commands) {
-            if (-not $command) { continue }
-            Write-Host "> $command"
-            if ($IsWindows) { cmd /c $command } else { bash -c $command }
-            if ($LASTEXITCODE) { exit 1 }
-          }
+          node .github/scripts/build.mjs --ci
+          if ($LASTEXITCODE) { exit 1 }
 
       - name: Package
         run: |

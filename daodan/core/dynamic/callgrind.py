@@ -226,7 +226,7 @@ class _Source:
     """One file as tree-sitter reads it: its call expressions by the lines they can be placed at, its callables."""
 
     def __init__(self, path: Path, language: str):
-        from daodan.core.languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser, nodes_of_types
         loaded = get_parser(language)
         if loaded is None:
             raise OSError(f"no tree-sitter grammar of {language}")
@@ -235,10 +235,7 @@ class _Source:
             from daodan.core.languages import cfamily
             data = cfamily.prepare(data, language)[0]  # what the snapshot's reader parses: lengths kept
         self.data, self.calls, self.callables = data, collections.defaultdict(list), []
-        stack = [loaded[0].parse(data).root_node]
-        while stack:
-            node = stack.pop()
-            stack.extend(node.children)
+        for node in nodes_of_types(language, loaded[0].parse(data).root_node, (*CALLABLES, "call_expression")):
             if node.type in CALLABLES:
                 self.callables.append(node)
             function = node.child_by_field_name("function") if node.type == "call_expression" else None

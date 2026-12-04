@@ -22,6 +22,8 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
+from daodan.core import graph_algorithms
+
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
 DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
@@ -117,19 +119,14 @@ def read(context, commands, results):
         def path(name: str) -> str:
             return posixpath.normpath(posixpath.join(folder, name)).removeprefix("./")
 
+        def through(item: str) -> list[str]:
+            return [] if item in chosen else rules.get(item, {}).get("prerequisites", [])
+
         for name in sorted(chosen):
-            sources, edges, seen, todo = set(), set(), set(), list(rules[name]["prerequisites"])
-            while todo:
-                item = todo.pop()
-                if item in seen:
-                    continue
-                seen.add(item)
-                if item in chosen:
-                    edges.add(item)
-                    continue
-                if path(item) in files:
-                    sources.add(path(item))
-                todo += rules.get(item, {}).get("prerequisites", [])
+            # Everything the target needs, through the steps that are not units; a unit is an edge and ends its path.
+            needed = graph_algorithms.reachable(rules[name]["prerequisites"], through)
+            edges = needed & chosen
+            sources = {path(item) for item in needed - chosen if path(item) in files}
             manifest = path(rules[name]["from"] or "Makefile")
             if folder in own and manifest == path("Makefile"):  # the Makefile the configure wrote from it
                 manifest = path("Makefile.in")

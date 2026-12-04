@@ -88,7 +88,8 @@ def file_analysis(store, db, rel, limit=100):
     modules = {}
     for module, target in db.execute("SELECT module,target FROM sem_modules WHERE file=? AND target<>? ORDER BY module,target", (rel, rel)):
         modules.setdefault(module, []).append(target)
-    # Keep reverse reachability on disk even when the transitive closure is large.
+    # Breadth-first search (BFS) over reversed import edges, one level per pass, on a SQLite table: the closure
+    # stays on disk even when it is large.
     db.execute("CREATE TEMP TABLE consumer_reach(file TEXT PRIMARY KEY,depth INTEGER,seed TEXT,via TEXT)")
     db.execute("INSERT INTO consumer_reach VALUES(?,0,?,NULL)", (rel, rel))
     depth = 0
