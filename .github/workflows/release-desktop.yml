@@ -96,11 +96,13 @@ jobs:
           restore-keys: release-app-${{ runner.os }}-
 
       # The secrets release.json names (secrets) reach the build as variables of the same name: a client id, a signing
-      # certificate. The others stay out of it.
+      # certificate. The others stay out of it. Cargo uses every core of the runner, in every app: CARGO_BUILD_JOBS
+      # wins over the default an app's build script keeps for its owner's computer.
       - name: Prepare and build
         env:
           SECRETS: ${{ toJSON(secrets) }}
         run: |
+          $env:CARGO_BUILD_JOBS = [Environment]::ProcessorCount
           $all = $env:SECRETS | ConvertFrom-Json
           foreach ($name in @(node .github/scripts/release.mjs config secrets)) {
             if (-not $name) { continue }
