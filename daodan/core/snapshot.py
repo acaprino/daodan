@@ -1537,8 +1537,8 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
         }
         append_live_pulse(root, "working.refreshed", run_id=WORKING_RUN, changed=len(changed),
                           modules=scanned.get("modules", 0), technologies=stacked.get("technologies", 0))
-    except (OSError, ValueError, KeyError, TypeError, RunControlError) as error:
-        report = {"status": "failed", "refreshed_at": now(), "error": str(error)}
+    except Exception as error:  # whatever a step raises (a store's `sqlite3.Error` too) ends the refresh as failed
+        report = {"status": "failed", "refreshed_at": now(), "error": str(error) or type(error).__name__}
     _write_json_atomic(report_path, report)
     return {key: value for key, value in report.items() if key != "since_published"}
 
@@ -1574,7 +1574,7 @@ def cmd_hook(args: argparse.Namespace) -> int:
                     or not Perimeter(target).covers(path)):
                 return 0
         print(json.dumps(refresh_working(root), sort_keys=True))
-    except (RunControlError, OSError, ValueError, AttributeError, TypeError):
+    except Exception:  # the hook reports nothing rather than fail the tool that ran it
         pass
     return 0
 

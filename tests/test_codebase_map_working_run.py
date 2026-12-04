@@ -570,5 +570,25 @@ class WorkingRunTests(unittest.TestCase):
         self.assertEqual(self.service.status("base")["run_id"], "base")
 
 
+    def test_a_refresh_that_raises_anything_ends_failed_with_its_cause(self):
+        """An error of the store, which is none of the errors a refresh expects, still ends the report: it does not
+        stay `running`."""
+        import sqlite3
+        self.edit("app.py", "def greet():\n    return 'hello'\n")
+        with mock.patch.object(snapshot, "read_project", side_effect=sqlite3.OperationalError("database is locked")):
+            result = self.refresh()
+        self.assertEqual((result["status"], result["error"]), ("failed", "database is locked"))
+        self.assertEqual(self.report()["status"], "failed")
+
+    def test_5_the_hook_never_fails_the_tool_whatever_the_refresh_raises(self):
+        import argparse
+        import io
+        payload = {"cwd": str(self.project), "tool_name": "Edit", "tool_input": {"file_path": "src/app.py"}}
+        with mock.patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), \
+                mock.patch.object(snapshot, "refresh_working", side_effect=RuntimeError("unexpected")) as refresh:
+            self.assertEqual(snapshot.cmd_hook(argparse.Namespace()), 0)
+        refresh.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
