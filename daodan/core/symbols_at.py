@@ -92,13 +92,19 @@ def _map_ranges(manifest, path: str, ranges: list[dict]) -> dict:
     status = entry.get("status")
     for item in ranges:
         start, end = item["start"], item["end"]
-        if type(start) is not int or type(end) is not int or not 1 <= start <= end <= total:
-            raise ValueError(f"range {start}:{end} is outside {path} (1:{total})")
-        if status != "parsed":
-            gaps.append({"range": item, "reason": "no-ast", "status": status,
-                         "parser_notes": list(entry.get("parser_notes") or [])})
+        if type(start) is not int or type(end) is not int or not 1 <= start <= end:
+            raise ValueError(f"range {start}:{end} is not a line range of {path}")
+        if end > total:  # lines the snapshot does not hold: the file changed since, or the diff is of another one
+            gaps.append({"range": item, "reason": "outside-file", "lines": total})
             mapped_ranges.append({"start": start, "end": end, "symbols": []})
             continue
+        if status != "parsed":
+            # A parser that read around an error still stored the symbols it found: they are given, with the gap.
+            gaps.append({"range": item, "reason": "partial-parse" if symbols else "no-ast", "status": status,
+                         "parser_notes": list(entry.get("parser_notes") or [])})
+            if not symbols:
+                mapped_ranges.append({"start": start, "end": end, "symbols": []})
+                continue
         found = []
         for name, spec in symbols.items():
             if not isinstance(spec, dict):
@@ -108,7 +114,7 @@ def _map_ranges(manifest, path: str, ranges: list[dict]) -> dict:
                               _entity_record(manifest, path, entry, name, spec)))
         found.sort(key=lambda value: (value[0], value[1], value[2]))
         records = [value[3] for value in found]
-        if not records:
+        if not records and status == "parsed":
             gaps.append({"range": item, "reason": "outside-symbols" if symbols else "no-symbols"})
         mapped_ranges.append({"start": start, "end": end, "symbols": records})
     return {"path": path, "language": entry.get("language"), "status": status,
@@ -273,8 +279,11 @@ def parse_unified_diff(text: str) -> list[dict]:
     if not isinstance(text, str) or len(text) > MAX_DIFF_CHARS:
         raise ValueError(f"diff must be text of at most {MAX_DIFF_CHARS} characters")
     reader = _DiffReader()
-    for raw in text.splitlines():
-        reader.read(raw)
+    # A line ends at `\n` alone, as the snapshot counts lines: `splitlines` also breaks at a form feed or U+2028
+    # inside a line, which moved every later line number of the hunk.
+    lines = text.split("\n")
+    for raw in lines[:-1] if lines[-1] == "" else lines:
+        reader.read(raw.removesuffix("\r"))
     reader.close_section()
     return reader.sections
 
