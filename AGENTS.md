@@ -78,7 +78,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
   build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
   pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
-  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`).
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`), che si avvia solo a mano: una corsa costa.
 - Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
   costruisce l'app va nella release, o non entra.
 
