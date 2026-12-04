@@ -3,7 +3,7 @@
 // and every release of theirs has a version of its own (a version is published once). This moves the pins to the latest
 // release of each, and changes nothing else.
 //   npm    every package.json in the repository that names a release tarball of Sigrid or Imago: the address names the
-//          latest release, a caret range of the same package under peerDependencies (a library built with it) allows
+//          latest release, a range of the same package under peerDependencies (a library built with it) starts at
 //          that release, and the entries in the package-lock.json beside it, where there is one, are written again from
 //          the tarballs (`npm install --package-lock-only`, no script)
 //   Cargo  every Cargo.toml that takes imago-shell from Imago's git: its tag is Imago's latest release, and every
@@ -46,10 +46,11 @@ for (const manifest of tracked('*package.json')) {
   for (const [name, spec] of pins) {
     const repo = RELEASE.exec(spec)[1];
     raw = raw.split(JSON.stringify(spec)).join(JSON.stringify(tarball(repo, latestOf(repo))));
-    // The peer a library declares is the release it is built with, or it refuses that release in every app.
+    // The peer a library declares starts at the release it is built with and accepts every later one: the apps move to
+    // the latest release of each library on their own, and a caret range on 0.0.x would accept that one version only.
     const peer = pkg.peerDependencies?.[name];
-    if (typeof peer === 'string' && /^\^\d+\.\d+\.\d+$/.test(peer)) {
-      raw = raw.split(`${JSON.stringify(name)}: ${JSON.stringify(peer)}`).join(`${JSON.stringify(name)}: ${JSON.stringify(`^${latestOf(repo)}`)}`);
+    if (typeof peer === 'string' && /^(\^|>=)\d+\.\d+\.\d+$/.test(peer)) {
+      raw = raw.split(`${JSON.stringify(name)}: ${JSON.stringify(peer)}`).join(`${JSON.stringify(name)}: ${JSON.stringify(`>=${latestOf(repo)}`)}`);
     }
   }
   writeFileSync(manifest, raw);
