@@ -171,8 +171,9 @@ visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo 
 - `biff`, `fiber-go-template` e `zls` non hanno import nello snapshot (Clojure, Go, Zig): il grafo dei file non
   copre tutti i linguaggi, e lì la divisione è solo per percorso.
 - I numeri sono quelli della misura 4: i cicli vengono da `graph_algorithms` e sono numerati in ordine di percorso.
-  Con la numerazione di `networkx` (commit `3ea7b4f`) gli import tagliati cambiavano fino a due punti in otto casi a
-  60, cinque a 240 e tre a 600: il risultato di Louvain con un seme dipende dall'ordine dei nodi.
+  Con la numerazione di `networkx` (commit `3ea7b4f`) gli import tagliati cambiavano fino a tre punti
+  (`simplenote-electron` a 240: dal 26% al 22%) in otto casi a 60, quattro a 240 e due a 600: il risultato di
+  Louvain con un seme dipende dall'ordine dei nodi.
 
 ## 4. La scatola del nucleo e le varianti (`ask.py`, `measure_context.py`, `split_graph.py`)
 
@@ -185,9 +186,9 @@ risposte passano dal contratto delle scatole. Gli stessi tredici casi, lo stesso
 Regole di decisione, scritte prima della misura con il modello:
 
 - **La scatola resta così** se i comandi trovati per riga non scendono sotto 324 (i 341 del giro a indice da 24.000
-  meno il 5%, lo scarto visto tra corse dello stesso modo: 325, 341, 359) e i caratteri mandati non superano di più
-  del 25% i 1.317.075 di quella corsa. Sotto 324, le proposte o l'indice più lungo tolgono più di quanto danno, e si
-  guarda quale dei due prima di tenerla.
+  meno il 5%, lo scarto visto tra i tre tagli della misura 2, una corsa ciascuno: 325, 341, 359; nessuna corsa è
+  stata ripetuta) e i caratteri mandati non superano di più del 25% i 1.317.075 di quella corsa. Sotto 324, le
+  proposte o l'indice più lungo tolgono più di quanto danno, e si guarda quale dei due prima di tenerla.
 - **Variante `toolchains`** (`--variant toolchains`): ogni modulo dell'ingresso porta le sue toolchain (strumento e
   versione, dal grafo) e dove gira un comando (il container Linux di Daodan, gli strumenti sul PATH). Entra
   nell'ingresso della scatola se i comandi trovati per riga non scendono di più del 5% rispetto alla base e cresce la
@@ -282,12 +283,13 @@ Per caso, i comandi trovati per riga:
   caratteri mandati (+10% sui 1.317.075 di riferimento, tetto +25%). Il valore nel codice resta questo (`READ`).
 - **A 72.000 ne trova 468** (+87, +23%) con 2.348.920 caratteri mandati (+62%) e 177 chiamate contro 143: fuori dal
   tetto di costo della regola. È una scelta tra copertura e token, non una misura da vincere: `READ` è una costante.
-  Guadagnano i progetti con un'unità sola che tiene tutto (`linkding` 48 → 63, `mealie` 26 → 42, `czkawka` 18 → 32).
+  Guadagnano di più `linkding` 48 → 63 e `mealie` 26 → 42 (due unità ciascuno), e `czkawka` 18 → 32 (14 unità).
 - **Variante `toolchains`: non passa**, resta fuori dall'ingresso. I trovati per riga non scendono oltre il 5% (374
   contro 381), ma la quota delle proposte la cui prima parola è uno strumento dichiarato non cresce (14 su 19 contro
   20 su 26). Le proposte sono poche (26 su tredici progetti): la misura non distingue.
 - **Che cosa manca ancora** a 24.000: 244 comandi con il file mai citato e 78 con il file citato ma non la riga. A
-  72.000: 124 e 111.
+  72.000: 124 e 111. Qui una citazione `file#parte` conta come file citato; contato così, il giro a indice da 24.000
+  della misura 2 ne ha 257 e 105 (265 e 97 nella misura 2, che non la contava).
 
 Sul grafo (`results/split-*.json`), per ogni caso con import tagliati, la quota degli import tagliati il cui altro
 capo è tra i tre file mostrati per ogni gruppo vicino:
@@ -310,17 +312,18 @@ capo è tra i tre file mostrati per ogni gruppo vicino:
 
 - **Cicli con `graph_algorithms.strongly_connected_components`**: sono gli stessi di `networkx` in tutti i casi e a
   ogni taglio (`cycles_same`). La regola chiedeva gli stessi gruppi, e alla lettera non passa: i gruppi di Louvain
-  cambiano fino a due punti con la sola numerazione dei nodi (vedi la misura 3). I cicli restano quelli di Daodan,
+  cambiano fino a tre punti con la sola numerazione dei nodi (vedi la misura 3). I cicli restano quelli di Daodan,
   numerati in ordine di percorso perché il risultato non dipenda da chi li trova.
 - **Vicini con il PageRank personalizzato: passa**. Copre più import tagliati del rango globale in tutti i casi che
-  ne hanno, a ogni taglio (8 su 8 a 60, 5 su 5 a 240, 3 su 3 a 600), e sta a uno o due punti dal tetto: in media 73%
-  contro 70% a 60, 55% contro 49% a 240, 43% contro 37% a 600.
+  ne hanno, a ogni taglio (8 su 8 a 60, 5 su 5 a 240, 3 su 3 a 600), e sta in media a uno o due punti dal tetto (fino a
+  quattro: `linkding` a 60, `mealie` a 240 e 600). In media 73% contro 70% a 60, 55% contro 49% a 240, 43% contro
+  37% a 600.
 
 ## Limiti di questa misura e che cosa provare dopo
 
-- Una corsa per riga: tra due corse dello stesso modo i trovati per riga si sono mossi di circa il 5%, e la variante
-  `every` è stata scelta sugli stessi tredici casi su cui è misurata. Va rifatta su casi non visti (il corpus ne ha
-  238).
+- Una corsa per riga, nessuna ripetuta: lo scarto stimato è circa il 5%, preso dai tre tagli della misura 2, e la
+  variante `every` è stata scelta sugli stessi tredici casi su cui è misurata. Va rifatta su casi non visti (il corpus
+  ne ha 238).
 - Solo Sonnet. Con un modello piccolo conta di più la lunghezza della risposta, che la frase `every` aumenta.
 - Le proposte non si possono giudicare qui: dire se un comando proposto parte chiede il container.
 - Metà dei caratteri mandati è l'istruzione con lo schema, ripetuta a ogni chiamata (un motore che decodifica sullo
