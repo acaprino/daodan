@@ -167,10 +167,35 @@ visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo 
 - `biff`, `fiber-go-template` e `zls` non hanno import nello snapshot (Clojure, Go, Zig): il grafo dei file non
   copre tutti i linguaggi, e lì la divisione è solo per percorso.
 
-## Che cosa provare dopo
+## 4. La scatola del nucleo e le varianti (`ask.py`, `measure_context.py`, `split_graph.py`)
 
-Questi risultati sono la linea di base, misurata senza gli algoritmi condivisi di `daodan/core/graph_algorithms.py`
-(su `develop`). Il giro successivo cambia una cosa per volta sugli stessi casi e con lo stesso punteggio: il perimetro
-di ogni unità con `reachable`, i vicini scelti con `pagerank` pesato sugli ingressi, i cicli con
-`strongly_connected_components` al posto di `networkx.condensation`, una riga di ambiente per unità. Va fatto anche su
-Modal, dove la pre-mappa lancia i suoi strumenti e c'è il grafo delle chiamate.
+Il giro a indice è ora la scatola `commands` del nucleo (`daodan/core/boxes/commands.py`, versione 2): chiamate da
+24.000 caratteri, al più 24.000 caratteri di file per unità, quattro unità insieme. Rispetto alla misura 2 cambiano
+tre cose, tutte insieme perché sono la scatola com'è: l'indice contiene anche i file di testo che Git traccia e lo
+snapshot non registra; l'ultima chiamata di un'unità può proporre un comando dove il progetto non ne scrive; le
+risposte passano dal contratto delle scatole. Gli stessi tredici casi, lo stesso punteggio, Sonnet.
+
+Regole di decisione, scritte prima della misura con il modello:
+
+- **La scatola resta così** se i comandi trovati per riga non scendono sotto 324 (i 341 del giro a indice da 24.000
+  meno il 5%, lo scarto visto tra corse dello stesso modo: 325, 341, 359) e i caratteri mandati non superano di più
+  del 25% i 1.317.075 di quella corsa. Sotto 324, le proposte o l'indice più lungo tolgono più di quanto danno, e si
+  guarda quale dei due prima di tenerla.
+- **Variante `toolchains`** (`--variant toolchains`): ogni modulo dell'ingresso porta le sue toolchain (strumento e
+  versione, dal grafo) e dove gira un comando (il container Linux di Daodan, gli strumenti sul PATH). Entra
+  nell'ingresso della scatola se i comandi trovati per riga non scendono di più del 5% rispetto alla base e cresce la
+  quota delle proposte tenute la cui prima parola è uno strumento che l'unità dichiara; altrimenti resta fuori.
+- **Cicli con `graph_algorithms.strongly_connected_components`** al posto di `networkx.condensation` in
+  `split_graph.py`: entra se i gruppi sono gli stessi (gli stessi numeri in `results/split-*.json`).
+- **Vicini scelti con il PageRank personalizzato** (`graph_algorithms.pagerank` con `weights` sui file del gruppo):
+  per ogni gruppo, i tre file che stanno per ogni gruppo vicino si scelgono con il rango che Daodan ha già
+  (`sem_rank`), con il PageRank che riparte dai file del gruppo, oppure con il conto degli import tagliati che
+  toccano il file (il tetto: nessuna scelta di tre file ne copre di più). Si misura la quota degli import tagliati il
+  cui altro capo è tra i file mostrati. Il PageRank personalizzato sostituisce il rango globale se copre di più nella
+  maggioranza dei casi che hanno import tagliati.
+- **`reachable`** non si misura qui: le prove di questa scatola sono file che nessun analizzatore legge, e non hanno
+  archi di import da seguire. Serve al perimetro di un flusso, sul grafo delle chiamate, che chiede il container.
+
+### Risultati
+
+In corso: questa sezione riceve le tabelle quando le corse finiscono.

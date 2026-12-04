@@ -5,8 +5,8 @@
 Each case of `examples/<case>/source.json` is fetched at its commit into `<work>/<case>/project` (one shallow fetch,
 no LFS object) and read with no container and no command of the project (`snapshot.read_project`, then the pipeline to
 `find_entry_points` with `fast_scan`, then the module graph's edges): the records stay in `<work>/<case>/out`, never
-in the project. Without names, the cases are `CASES`: every ninth of the corpus in alphabetical order, chosen before
-any measure.
+in the project. Without names, the cases are `CASES`: every ninth of the corpus of 109 cases in alphabetical order,
+chosen before any measure and kept by name since the corpus grew.
 """
 from __future__ import annotations
 
@@ -20,14 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 EXAMPLES = ROOT / "examples"
-STEP = 9
-
-
-def corpus() -> list[str]:
-    return sorted(path.parent.name for path in EXAMPLES.glob("*/commands.json"))
-
-
-CASES = tuple(corpus()[::STEP])
+CASES = ("actual", "biff", "czkawka", "fiber-go-template", "healthchecks", "javapoet", "linkding", "mealie", "otel-demo",
+         "python-semver", "simplenote-electron", "tududi", "zls")
 
 
 def fetched(case: str, work: Path) -> Path:

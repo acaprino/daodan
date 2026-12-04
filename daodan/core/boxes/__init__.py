@@ -2,25 +2,27 @@
 
     boxes.run(box, given, engine, project) -> {"schema", "box", "version", "state", "engine", "output", "gaps", ...}
 
-A box (`Box`) says what the pipeline asks a model for, never how it is answered: its `system` instruction (its
-schema is added to it, `system`, for an engine that does not decode to it),
-`prompt(given)` (the text the model reads, written from the box's input), the JSON Schema of the answer (`schema`)
-and `check(given, output, project)`, which keeps of a well-formed answer what the project shows and gives a gap for
-what it drops. The engine is any of `engines` (`engines.configured`): an OpenAI-compatible endpoint (a small model
-under llama-server, vLLM or Ollama, a hosted API), a local harness by its words, Claude Code, Codex, a tool of an MCP
-server. Whatever answers, the record is the same, and what the pipeline reads of it is `output` after the checks.
+A box (`Box`) says what the pipeline asks a model for, never how it is answered: `asked(given, ask, project)` gives
+the answer from the box's input in as many calls as it needs, each `ask(system, schema, text)` one call of the engine
+(its instruction, the JSON Schema of that call's answer, the text the model reads) that returns the answer or None;
+`schema` is the answer's own; `check(given, output, project)` keeps of it what the project shows and gives a gap for
+what it drops. A box that asks in several calls gives the model only what each call needs: the context is Daodan's to
+build, the answer the model's. The engine is any of `engines` (`engines.configured`): an OpenAI-compatible endpoint (a
+small model under llama-server, vLLM or Ollama, a hosted API), a local harness by its words, Claude Code, Codex, a
+tool of an MCP server. Whatever answers, the record is the same, and what the pipeline reads of it is `output` after
+the checks.
 
-`state` is `stub` where no engine is set (`output` None, the gap `box_engine_unavailable`), `failed` where the setting,
-the masking, the engine or the answer fails (`box_setting_invalid`, `box_prompt_withheld`, `box_engine_failed`,
-`box_answer_malformed`), else `ran`. An item of a top-level list of the answer that breaks the schema is dropped with
-the gap `box_item_malformed`, and the others are kept.
+`state` is `stub` where no engine is set (`output` None, the gap `box_engine_unavailable`), `failed` where the setting
+fails (`box_setting_invalid`) or no call is answered, else `ran`. A call that fails leaves its gap and the others go
+on: `box_prompt_withheld` (masking cannot run: nothing is sent), `box_engine_failed`, `box_answer_malformed`. An item
+of a top-level list of an answer that breaks the schema is dropped with the gap `box_item_malformed`, and the others
+are kept. An engine that does not decode to a schema (`DECODES`) reads it after the instruction (`instruction`).
 
 The engine of a box is its setting, a JSON object in `DAODAN_BOX_<NAME>`, else in `DAODAN_BOX` for every box:
 `{"engine": "openai", "base_url", "model", "api_key_env"?}`, `{"engine": "command", "argv"}`,
 `{"engine": "mcp", "server": {"command", "args"?, "env"?} | {"url"}, "tool"}`, `{"engine": "claude"}`,
-`{"engine": "codex"}`. No key is in it: `api_key_env` names the variable that holds one. The input is masked by
-Secretlint (`secret_mask.tool_result`) before any engine reads it or the prompt written from it; where masking cannot
-run nothing is sent. A harness or an MCP server starts in an empty folder of its own: no engine is given the project.
+`{"engine": "codex"}`. No key is in it: `api_key_env` names the variable that holds one. The text of every call is
+masked by Secretlint (`secret_mask.tool_result`) before any engine reads it; where masking cannot run nothing is sent. A harness or an MCP server starts in an empty folder of its own: no engine is given the project.
 """
 from __future__ import annotations
 
@@ -48,9 +50,8 @@ ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 class Box:
     name: str
     version: int  # a new version answers again what an older one answered
-    system: str
     schema: dict
-    prompt: Callable[[dict], str]
+    asked: Callable[[dict, Callable[[str, dict, str], dict | None], Any], dict | None]
     check: Callable[[dict, dict, Any], tuple[dict, list[dict]]]
 
 
@@ -118,19 +119,19 @@ def well_formed(answer, schema: dict) -> tuple[dict | None, list[dict]]:
                   for (field, index), why in sorted(dropped.items())]
 
 
-def _masked(given: dict) -> dict | None:
-    """`given` with the secrets Secretlint finds masked, None where masking cannot run (nothing is sent then)."""
+def _masked(text: str) -> str | None:
+    """`text` with the secrets Secretlint finds masked, None where masking cannot run (nothing is sent then)."""
     from daodan.core import secret_mask
-    checked = secret_mask.tool_result({"input": given})
-    return checked.get("input") if isinstance(checked.get("input"), dict) else None
+    checked = secret_mask.tool_result({"input": {"text": text}}).get("input")
+    return checked.get("text") if isinstance(checked, dict) and isinstance(checked.get("text"), str) else None
 
 
-def system(box: Box, engine) -> str:
-    """The instruction `engine` reads: the box's, then its schema, except for an engine that decodes to the schema
-    (`DECODES`), which is given it apart: its tokens are not spent twice."""
+def instruction(system: str, schema: dict, engine) -> str:
+    """The instruction `engine` reads: `system`, then the schema of the answer, except for an engine that decodes to
+    the schema (`DECODES`), which is given it apart: its tokens are not spent twice."""
     if getattr(engine, "DECODES", False):
-        return box.system
-    return f"{box.system}\n{ANSWER}{json.dumps(box.schema, separators=(',', ':'))}"
+        return system
+    return f"{system}\n{ANSWER}{json.dumps(schema, separators=(',', ':'))}"
 
 
 def _record(box: Box, engine, state: str, output: dict | None = None, gaps=()) -> dict:
@@ -141,30 +142,46 @@ def _record(box: Box, engine, state: str, output: dict | None = None, gaps=()) -
 def run(box: Box, given: dict, engine=None, project=None, *, say=lambda kind, **data: None,
         cancelled=lambda: False) -> dict:
     """The record of `box` asked of `engine` on `given`, its answer checked against `project` (see the module)."""
-    def record(state: str, output: dict | None = None, gaps=()) -> dict:
-        return _record(box, engine, state, output, gaps)
-
     if engine is None:
-        return record("stub", gaps=[gap("box_engine_unavailable", f"no engine answers the box {box.name}",
-                                        f"set {ENV}{box.name.upper()} or {ENV_EVERY}: an engine's JSON setting")])
-    masked = _masked(given)
-    if masked is None:
+        return _record(box, engine, "stub", gaps=[gap(
+            "box_engine_unavailable", f"no engine answers the box {box.name}",
+            f"set {ENV}{box.name.upper()} or {ENV_EVERY}: an engine's JSON setting")])
+    failed: list[dict] = []  # a call's gaps: calls may run side by side, and a list takes each whole
+
+    def ask(system: str, schema: dict, text: str) -> dict | None:
         from daodan.core import secret_mask
-        return record("failed", gaps=[gap("box_prompt_withheld", secret_mask.UNAVAILABLE)])
-    task = {"system": system(box, engine), "prompt": box.prompt(masked), "schema": box.schema, "input": masked}
-    outcome = engine.run(task, say, cancelled)
-    if outcome["state"] != "done":
-        cause = outcome["cause"] or f"the engine was {outcome['state']}"
-        return record("failed", gaps=[gap("box_engine_failed", cause)])
-    try:
-        answer = answer_of(outcome["text"])
-    except ValueError as error:
-        return record("failed", gaps=[gap("box_answer_malformed", f"{error}: {outcome['text'][:200]}")])
-    output, gaps = well_formed(answer, box.schema)
-    if output is None:
-        return record("failed", gaps=gaps)
-    output, checked = box.check(given, output, project)
-    return record("ran", output, [*gaps, *checked])
+        masked = None if cancelled() else _masked(text)
+        if masked is None:
+            failed.append(gap("box_engine_failed", "the run was cancelled") if cancelled() else
+                          gap("box_prompt_withheld", secret_mask.UNAVAILABLE))
+            return None
+        outcome = engine.run({"system": instruction(system, schema, engine), "prompt": masked, "schema": schema},
+                             say, cancelled)
+        if outcome["state"] != "done":
+            failed.append(gap("box_engine_failed", outcome["cause"] or f"the engine was {outcome['state']}"))
+            return None
+        try:
+            answer = answer_of(outcome["text"])
+        except ValueError as error:
+            failed.append(gap("box_answer_malformed", f"{error}: {outcome['text'][:200]}"))
+            return None
+        output, dropped = well_formed(answer, schema)
+        failed.extend(dropped)
+        return output
+
+    answer = box.asked(given, ask, project)
+    gaps = list({json.dumps(one, sort_keys=True): one for one in failed}.values())  # one cause said once
+    if answer is None:
+        return _record(box, engine, "failed", gaps=gaps)
+    output, checked = box.check(given, answer, project)
+    return _record(box, engine, "ran", output, [*gaps, *checked])
+
+
+def first(box: Box, given: dict, project=None) -> list[str]:
+    """The texts `box` sends before any answer, nothing asked: what its first calls cost."""
+    sent: list[str] = []
+    box.asked(given, lambda system, schema, text: sent.append(text), project)
+    return sent
 
 
 def digest(box: Box, sources: str, raw: str | None) -> str:
@@ -226,17 +243,17 @@ def ensure(box: Box, path: Path, sources: str, given: Callable[[], dict], projec
 
 
 def main(argv: list[str] | None = None, *, prog: str = "daodan box") -> int:
-    """`daodan box <name> SOURCE`: the record of a box, its input (`--input`) or its prompt (`--prompt`). SOURCE is a
-    snapshot's manifest (the input from the analysis's records, the record kept beside it) or an input's JSON file
-    (`-` its standard input), checked against `--root` where given."""
+    """`daodan box <name> SOURCE`: the record of a box, its input (`--input`) or the texts of its first calls
+    (`--prompt`). SOURCE is a snapshot's manifest (the input from the analysis's records, the record kept beside it)
+    or an input's JSON file (`-` its standard input), read and checked against the project in `--root`."""
     parser = argparse.ArgumentParser(prog=prog, description="Daodan's black boxes: a model behind a fixed contract.")
     parser.add_argument("box", choices=sorted(BOXES))
     parser.add_argument("source", help="manifest.sqlite of an analysis, or a JSON input file ('-' for stdin)")
-    parser.add_argument("--root", help="the project's folder, to check an input file's answer against")
+    parser.add_argument("--root", help="the project's folder: an input file's box reads and checks its files there")
     parser.add_argument("--engine", help=f"the engine's JSON setting, in place of {ENV}<NAME> and {ENV_EVERY}")
     shown = parser.add_mutually_exclusive_group()
     shown.add_argument("--input", action="store_true", help="print the box's input, ask nothing")
-    shown.add_argument("--prompt", action="store_true", help="print the text the model reads, ask nothing")
+    shown.add_argument("--prompt", action="store_true", help="print the texts of the box's first calls, ask nothing")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     module = importlib.import_module(BOXES[args.box])
     environment = {**os.environ, **({f"{ENV}{args.box.upper()}": args.engine} if args.engine else {})}
@@ -247,12 +264,13 @@ def main(argv: list[str] | None = None, *, prog: str = "daodan box") -> int:
             return 0
         given = (module.given(manifest) if manifest is not None else
                  json.loads(sys.stdin.read() if args.source == "-" else Path(args.source).read_text(encoding="utf-8")))
+        there = module.project(Path(args.root)) if args.root else None
         if args.input or args.prompt:
-            print(json.dumps(given, ensure_ascii=False, indent=1) if args.input else module.BOX.prompt(given))
+            print(json.dumps(given, ensure_ascii=False, indent=1) if args.input else
+                  "\n\n".join(first(module.BOX, given, there)))
             return 0
         chosen = setting(args.box, environment)
-        record = run(module.BOX, given, engine_of(chosen, environment) if chosen else None,
-                     module.project(Path(args.root)) if args.root else None)
+        record = run(module.BOX, given, engine_of(chosen, environment) if chosen else None, there)
     except (OSError, ValueError) as error:
         print(f"{prog}: {error}", file=sys.stderr)
         return 2

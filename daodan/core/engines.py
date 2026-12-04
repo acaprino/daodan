@@ -2,13 +2,12 @@
 
     engine.run(task, say, cancelled) -> {"state": "done" | "failed" | "cancelled", "text", "session", "cause"}
 
-`task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?, "schema"?, "input"?}`. `tools` are functions of this
+`task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?, "schema"?}`. `tools` are functions of this
 process, each `{"name", "description", "parameters" (a JSON Schema), "call"}`, for an engine that is asked over an
 API and has none of its own. `mcp` is how to start Daodan's MCP server for the project, `{"command", "args"}`, for an
 engine that is a command line and reaches Daodan as any MCP client does, allowed only the server's tools that `tools`
 names (`_allowed`). An adapter uses the one it can and never pretends the other. `schema` is the JSON Schema the
-answer's text must be (an endpoint decodes to it), `input` the structured data the prompt was written from (an MCP
-tool may take it in place of the prompt). `say(kind, **data)` is told what happens while it happens: `text` (a piece
+answer's text must be (an endpoint decodes to it). `say(kind, **data)` is told what happens while it happens: `text` (a piece
 of the answer), `tool` (a tool asked for, its arguments and what it answered), `log`. `cancelled()` is asked between
 steps; a run it stops is
 `cancelled` and its process is ended before the call returns.
@@ -320,7 +319,7 @@ class McpTool:
     tool gets those of `ASKED` its input schema names, and its answer is its text, else its structured content. A run
     is checked for cancellation before and after the call, which `seconds` bounds."""
     NAME = "mcp"
-    ASKED = ("prompt", "system", "schema", "input")
+    ASKED = ("prompt", "system", "schema")
 
     def __init__(self, server, tool: str, seconds: int = SECONDS):
         if isinstance(server, dict):

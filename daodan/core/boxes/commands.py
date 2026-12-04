@@ -1,11 +1,23 @@
 """The black box `commands`: how the project starts, tests, builds, prepares and debugs, in every environment it
 declares, and a proposal where it declares none.
 
-Input (`INPUT`, `given`): the static graph, no command run: the packet of `daodan.ui` (`ui_context.build_packet`:
-stack, modules, their edges, paths and the trimmed manifests, orchestration files and docs), `entries`, where each
-module's flows start (`find_entry_points` and the pre-map: one line an entry), and `declared`, the facts of the
-pre-map (`FACTS`): the commands the build tools and the CI state, the services, the profiles and the toolchains, each
-as words (a mapping gives its names, never its values). Each part has a budget: the model reads few tokens.
+Daodan builds the context and the model only finds the commands. Input (`INPUT`, `given`), from the static graph, no
+command run: `modules` and `edges` (the packet of `daodan.ui`, `ui_context.build_packet`), `entries`, where each
+module's flows start (`find_entry_points` and the pre-map: one line an entry), `declared`, the facts of the pre-map
+(`FACTS`: the commands the build tools and the CI state, the services, the profiles and the toolchains, each as words:
+a mapping gives its names, never its values) and `evidence`, the index of the files that may write a command, by
+unit (a module of the graph, "" the whole system for what no module holds): each a path and its size, no text. They
+are the project's files no code analyzer reads (manifests, CI, containers, launch configurations, documents): the
+snapshot's without a language, and the text files Git tracks that the snapshot does not record (a `justfile`, a
+`build.zig`, a script without a suffix, `.devcontainer/`, `.vscode/`), `evidence_partial` saying why where Git does
+not list them.
+
+The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters: a `pick`
+call on the unit's header (`header`: its line of the graph, its edges, entries and declared facts) and the index of
+its files, in which the model chooses what to read; then `read` calls on the files chosen, each line after its
+number, as many files a call as it holds (a longer file in pieces), at most `PIECE` characters of files a unit. The
+last call of a unit says so (`LAST`) with what the earlier ones found (`FOUND`): only there may the model propose.
+The answers are joined, a command once. Measured in `benchmarks/box-context`.
 
 Output (`OUTPUT`): the fields of the corpus' references (`examples/*/commands.json`, `daodan/real-commands-expected/v1`)
 that say what to run, so a reference is the label of its case as it is (`label`): `commands`, one per variant (a
@@ -20,18 +32,21 @@ while its sources are (`state`); its starts, tests and builds are offered to the
 """
 from __future__ import annotations
 
+import concurrent.futures
+import contextlib
 import hashlib
 import json
 import os
 import posixpath
+import stat
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from daodan.core import boxes
 
-NAME, VERSION = "commands", 1
-INPUT = "daodan/box/commands-input/v1"
+NAME, VERSION = "commands", 2
+INPUT = "daodan/box/commands-input/v2"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
 KINDS = ("tests", "starts", "builds", "prepares", "debug")  # `commands.KINDS`, then the two a person runs by hand
@@ -44,8 +59,11 @@ GAP_CLASSES = ("no_tests", "no_unit_tests", "no_ui_tests", "not_started", "no_de
 FACTS = ("starts", "tests", "builds", "targets", "services", "configured_services", "compose", "ci_steps", "profiles",
          "toolchains")  # the pre-map's facts the model reads (`references/premap.md`)
 FACT_ITEMS, LIST_ITEMS, TEXT_CHARS = 40, 20, 200  # entries of a fact, items of a list, characters of a text
-DECLARED_CHARS = 8_000  # of the prompt's DECLARED, after the 20,000 of `daodan.ui`'s packet
-ENTRY_ITEMS, ENTRY_CHARS = 8, 3_000  # the entries of a module, then a count of the others; the prompt's ENTRIES
+ENTRY_ITEMS = 8  # the entries of a module, then a count of the others
+PIECE = 24_000  # the characters of a call's text, and of the files of a unit the model may read (`benchmarks/box-context`)
+HEAD_ITEMS = 20  # the edges of a header, and its declared facts
+FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
+WORKERS = 4  # the units asked side by side
 NEAR = 3  # a cited text is looked for this many lines around its line, as the corpus' checker does
 
 
@@ -80,23 +98,33 @@ def _schema() -> dict:
 OUTPUT = _schema()
 
 SYSTEM = (
-    "You find every command of one software project: how each module, service, worker, interface and tool starts, "
+    "You find the commands of one software project: how each module, service, worker, interface and tool starts, "
     "tests, builds, prepares (installs, migrates, seeds, generates) and debugs, in every environment the project "
     "declares (development, production, test, a Compose, Spring or Rails profile, a variable such as NODE_ENV). You "
-    "read a context Daodan wrote without running anything: STACK, MODULES, EDGES, PATHS, FILES, ENTRIES (where each "
-    "module's flows start: path:line, what it is, its route or name) and DECLARED (what the build tools, the CI and "
-    "the project's files already state).\n"
-    "- A command the project writes has source ci, project or convention (the tool's own, as `cargo test`), "
-    "declared_in the path:line that writes it, or a DECLARED entry's declared_in copied as it is, and has the text "
-    "of that line that holds it.\n"
-    "- Where the project declares no way to start, test, build, prepare or debug a module, an interface (web, "
-    "webview, desktop, tui, android, ios, windows), a worker or the whole system, propose one: source proposal, "
-    "declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a script, "
-    "a file, a flag, a port or a variable the context does not show.\n"
+    "see one unit of the project, written by Daodan without running anything: UNIT (a module of its graph, or the "
+    "whole system), its EDGE lines, its ENTRY lines (where its flows start: path:line, what it is, its route or "
+    "name), its DECLARED facts (what the build tools and the CI already state), then files of the unit, or pieces "
+    "of them, each under `=== path ===` and each line after its number.\n"
+    "- A command these lines write has source ci, project or convention (the tool's own, as `cargo test`), "
+    "declared_in that path and the number of the line that writes it, or a DECLARED entry's declared_in copied as "
+    "it is, and has the text of that line that holds it.\n"
+    "- Only where the text ends with LAST, you have read all you will of the unit: where neither these lines nor "
+    "FOUND (what its earlier files write) show a way to start, test, build, prepare or debug the unit or one of its "
+    "interfaces (web, webview, desktop, tui, android, ios, windows), propose one: source proposal, declared_in "
+    "null, rests_on the path:line places it is built from, why in one sentence. Never invent a script, a file, a "
+    "flag, a port or a variable these lines do not show.\n"
     "- One command per variant: another environment, profile, surface or port is another command, with profile and "
-    "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the MODULES name it "
-    "belongs to, null for the whole system; before the commands that must run first.\n"
+    "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the UNIT's name, "
+    "null for the whole system; before the commands that must run first.\n"
     "- environment lists the variables the commands read, never a value; gaps says what cannot be established.")
+PICK = (
+    "You help find every command of one software project: how it starts, tests, builds, prepares (installs, "
+    "migrates, seeds, generates) and debugs, in every environment. You see one unit of the project (UNIT, a module "
+    "of its graph, or the whole system) and FILES, the index of its files that may write such commands: each a "
+    "path and its size in characters, no text. Choose the files to read, the most telling first: manifests, task "
+    "runners, CI workflows, container and orchestration files, launch configurations, the documents that say how "
+    f"to run. You may read at most {PIECE} characters in all.")
+PICKED = _object(files={"type": "array", "items": {"type": "string"}})
 
 
 def _words(entry: dict) -> dict:
@@ -163,35 +191,185 @@ def entries(manifest: Path, graph=None) -> dict:
             for unit, found in sorted(lines.items())}
 
 
-def given(manifest: Path, *, graph=None, tech_record=None, stack_record=None, premap_record=None) -> dict:
-    """The box's input from the records beside `manifest` (the static graph); nothing of the project runs."""
+def _tracked(inventory) -> tuple[dict, str | None]:
+    """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
+    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never a file Daodan
+    forbids (`source_files.is_forbidden`, `packet.is_secret_path`), one in a dependency folder, a link, one longer
+    than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
+    from daodan.core import source_files
+    from daodan.core.tree_scope import DEPENDENCY_DIRS
+    from daodan.ui import packet
+    names, why = source_files.git_tracked(inventory.root)
+    sizes = {}
+    for rel in names:
+        parts = rel.split("/")
+        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts) or packet.is_secret_path(rel):
+            continue
+        path = inventory.root.joinpath(*parts)
+        try:
+            status = os.lstat(path)
+        except OSError:
+            continue
+        if stat.S_ISREG(status.st_mode) and 0 < status.st_size <= source_files.MAX_FILE_BYTES \
+                and not source_files.is_forbidden(parts[-1], path):
+            sizes[rel] = status.st_size
+    binary, unknown = source_files.git_binary(inventory.root, sorted(sizes))
+    return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
+
+
+def _evidence(inventory, graph: dict) -> tuple[dict, dict, str | None]:
+    """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
+    in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
+    the snapshot are not in it, where Git does not list them."""
+    from daodan.core import modules
+    from daodan.ui import packet
+    names = {module["id"]: module.get("name") or module["id"] for module in graph.get("modules") or ()}
+    outside, why = _tracked(inventory)
+    sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
+             if header.get("language") is None and not packet.is_secret_path(rel)}
+    marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
+    found: dict = {}
+    for rel, size in sorted({**sizes, **outside}.items()):
+        owners = modules.owners_of(graph, rel) if size and graph.get("modules") else []
+        if size:
+            found.setdefault(names.get(owners[0], "") if owners else "", {})[rel] = size
+    return found, marks, why
+
+
+@contextlib.contextmanager
+def _read(manifest: Path, graph: dict):
+    """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
+    stands, a link never followed), with `_evidence`."""
+    from daodan.core import confinement, source_files
+    from daodan.core.module_inventory import StaleSource, _Inventory
+    from daodan.core.snapshot_store import open_snapshot
+    with open_snapshot(manifest) as store:
+        inventory = _Inventory(store)
+        found, marks, why = _evidence(inventory, graph)
+        outside = marks.keys() - inventory.headers.keys()
+
+        def text(rel: str) -> str | None:
+            try:
+                if rel in outside:
+                    confinement.reject_link_chain(inventory.root / rel)
+                    return source_files.read_text(inventory.root / rel)
+                return inventory.text(rel)
+            except (StaleSource, OSError, ValueError):
+                return None
+        folders = {posixpath.dirname(rel) for rel in outside}
+        folders = {"/".join(folder.split("/")[:depth]) for folder in folders if folder
+                   for depth in range(1, folder.count("/") + 2)}
+        yield (Project(frozenset(inventory.files) | outside, frozenset(inventory.directories) | folders, text),
+               found, marks, why)
+
+
+def given(manifest: Path, *, graph=None, tech_record=None, stack_record=None, premap_record=None, evidence=None) -> dict:
+    """The box's input from the records beside `manifest` (the static graph); nothing of the project runs.
+    `evidence` is `_evidence`'s index and why it is partial, read here where not given."""
     from daodan.core import ui_context
-    graph = _graph(Path(manifest)) if graph is None else graph
-    packet = ui_context.build_packet(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
-    record = premap_record if premap_record is not None else _premap(Path(manifest))
-    return {"schema": INPUT, "context": packet.to_dict(), "entries": entries(manifest, graph), "declared": declared(record)}
+    manifest = Path(manifest)
+    graph = _graph(manifest) if graph is None else graph
+    packet = ui_context.build_packet(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record).to_dict()
+    record = premap_record if premap_record is not None else _premap(manifest)
+    if evidence is None:
+        with _read(manifest.resolve(), graph) as (_project, found, _marks, why):
+            evidence = found, why
+    return {"schema": INPUT, "modules": packet["modules"], "edges": packet["edges"], "entries": entries(manifest, graph),
+            "declared": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1]}
 
 
-def _section(title: str, lines, budget: int) -> list[str]:
-    """`title` and the `lines` within `budget` characters, `[truncated]` where some are left; nothing without lines."""
-    kept, used = [], 0
-    for line in lines:
-        if used + len(line) > budget:
-            return [title, *kept, "[truncated]"]
-        kept.append(line)
-        used += len(line) + 1
-    return [title, *kept] if kept else []
+def header(given: dict, unit: str) -> str:
+    """The unit's part of the input, the head of each of its calls: its module, or the modules for the whole system,
+    then its edges, its entries and the facts declared in its folder."""
+    module = next((one for one in given.get("modules") or () if one["name"] == unit), None)
+    lines = [f"UNIT: {unit or 'the whole system'}"]
+    if module is None:
+        lines += ["MODULES: " + ", ".join(f"{one['name']} @{one['root']}" for one in given.get("modules") or ())]
+    else:
+        lines += [" ".join(f"{key}={','.join(value) if isinstance(value, list) else value}"
+                           for key, value in module.items() if value and key != "name")]
+    lines += [f"EDGE: {edge['source']} -> {edge['target']} ({edge['kind']})" for edge in given.get("edges") or ()
+              if module is None or unit in (edge["source"], edge["target"])][:HEAD_ITEMS]
+    lines += [f"ENTRY: {entry}" for entry in (given.get("entries") or {}).get(unit, ())]
+    lines += [f"DECLARED {fact}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
+              for fact, found in (given.get("declared") or {}).items() for entry in found
+              if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
+    return "\n".join(lines)
 
 
-def prompt(given: dict) -> str:
-    """The text the model reads: `daodan.ui`'s compact packet, then ENTRIES, a module a line, and DECLARED, a fact a
-    line, each within its budget."""
-    from daodan import ui
-    text = ui.compact_prompt(ui.normalize_context(given.get("context") or {}))
-    starts = (f"- {unit or '-'}: {' | '.join(found)}" for unit, found in (given.get("entries") or {}).items())
-    facts = (f"- {fact}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
-             for fact, items in (given.get("declared") or {}).items() for entry in items)
-    return "\n".join([text, *_section("ENTRIES:", starts, ENTRY_CHARS), *_section("DECLARED:", facts, DECLARED_CHARS)])
+def _pieces(text: str, size: int) -> list[str]:
+    """`text` in pieces of at most `size` characters, cut at line ends (a longer line is cut where it must be)."""
+    out, piece = [], ""
+    for line in text.splitlines(keepends=True):
+        while len(line) > size:
+            out, piece, line = [*out, *([piece] if piece else []), line[:size]], "", line[size:]
+        if len(piece) + len(line) > size:
+            out, piece = [*out, piece], ""
+        piece += line
+    return [*out, *([piece] if piece else [])]
+
+
+def _packed(blocks: list[str], size: int) -> list[str]:
+    """`blocks` joined in order into texts of at most `size` characters: as many files a call as it holds."""
+    out, text = [], ""
+    for block in blocks:
+        if text and len(text) + len(block) > size:
+            out, text = [*out, text], ""
+        text += block
+    return [*out, *([text] if text else [])]
+
+
+def _unit(given: dict, unit: str, ask, text) -> list[dict]:
+    """The answers of the calls of one unit: the files chosen in its index, then read within `PIECE` characters."""
+    files, head = given["evidence"][unit], header(given, unit)
+    room = max(PIECE - len(head) - FOUND_CHARS, PIECE // 2)  # a header never takes more than half a call
+    chosen: list[str] = []
+    for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room):
+        picked = ask(PICK, PICKED, f"{head}\nFILES:\n{part}")
+        chosen += [rel for rel in (picked or {}).get("files", ()) if rel in files and rel not in chosen]
+    blocks, left = [], PIECE
+    for rel in chosen:
+        body = text(rel)
+        if body is None or len(body) > left:
+            continue  # the model knows the sizes and the count: a file over what is left is not read
+        left -= len(body)
+        numbered = "".join(f"{number}| {line}" for number, line in enumerate(body.splitlines(keepends=True), 1))
+        numbered += "" if numbered.endswith("\n") else "\n"
+        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(numbered, room - len(rel) - 9)]
+    answers, texts = [], _packed(blocks, room)
+    for index, part in enumerate(texts):
+        found = " | ".join(f"{one['kind']} {' '.join(one['argv'])}" for answer in answers for one in answer["commands"])
+        last = f"FOUND: {found[:FOUND_CHARS] or '-'}\nLAST" if index == len(texts) - 1 else ""
+        output = ask(SYSTEM, OUTPUT, f"{head}\n{part}{last}")
+        answers += [output] if output else []
+    return answers
+
+
+def asked(given: dict, ask, project: Project | None) -> dict | None:
+    """The box's answer from its calls (see the module): None where calls were made and none was answered. Without a
+    project no file is read, and the answer is empty."""
+    answered: list[bool] = []
+
+    def counted(system: str, schema: dict, text: str) -> dict | None:
+        output = ask(system, schema, text)
+        answered.append(output is not None)
+        return output
+    text = project.text if project is not None else lambda rel: None
+    with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+        answers = [answer for found in pool.map(lambda unit: _unit(given, unit, counted, text),
+                                                sorted(given.get("evidence") or {})) for answer in found]
+    if answered and not any(answered):
+        return None
+    joined, seen = {"commands": [], "environment": [], "gaps": []}, set()
+    for answer in answers:
+        for field, identity in (("commands", lambda one: [one["root"], one["argv"], one["profile"], one["launcher"]]),
+                                ("environment", lambda one: one["name"]), ("gaps", lambda one: one)):
+            for one in answer[field]:
+                key = json.dumps([field, identity(one)], sort_keys=True)
+                if key not in seen:
+                    seen.add(key)
+                    joined[field].append(one)
+    return joined
 
 
 @dataclass(frozen=True)
@@ -234,7 +412,7 @@ class _Grounds:
 
     def __init__(self, given: dict, project: Project | None):
         self.project = project
-        self.units = {module.get("name") for module in (given.get("context") or {}).get("modules") or ()}
+        self.units = {module.get("name") for module in given.get("modules") or ()}
         self.declared = {entry.get("declared_in") for entries in (given.get("declared") or {}).values()
                          for entry in entries if entry.get("declared_in")}
 
@@ -308,8 +486,10 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     folders from the project's root."""
     grounds = _Grounds(given, project)
     gaps = [] if project is not None else [boxes.gap(
-        "box_places_unchecked", "no project was given: the places the answer cites are not checked",
+        "box_places_unchecked", "no project was given: no file was read and no place the answer cites is checked",
         "give the project's folder")]
+    if given.get("evidence_partial"):
+        gaps.append(boxes.gap("box_evidence_partial", str(given["evidence_partial"])[:boxes.GAP_TEXT]))
     kept = {"commands": [], "environment": []}
     for field, why_not in (("commands", grounds.command), ("environment", grounds.variable)):
         for index, one in enumerate(output[field]):
@@ -323,7 +503,7 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     return {**output, **kept}, gaps
 
 
-BOX = boxes.Box(NAME, VERSION, SYSTEM, OUTPUT, prompt, check)
+BOX = boxes.Box(NAME, VERSION, OUTPUT, asked, check)
 
 
 def label(reference: dict) -> dict:
@@ -366,14 +546,13 @@ def recorded(manifest: Path) -> dict:
     return boxes.recorded(path(manifest), BOX)
 
 
-def _sources(manifest: Path, graph, tech_record, stack_record, premap_record) -> str:
-    """The digest of what `given` reads: the packet's sources (`ui_context.packet_digest`), the entries and the
-    pre-map's facts."""
+def _sources(manifest: Path, graph, tech_record, stack_record, premap_record, marks: dict) -> str:
+    """The digest of what the box reads: the packet's sources (`ui_context.packet_digest`), the entries, the pre-map's
+    facts and the mark of each file of the evidence."""
     from daodan.core import ui_context
-    graph = _graph(manifest) if graph is None else graph
     packet = ui_context.packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     facts = declared(premap_record if premap_record is not None else _premap(manifest))
-    value = [packet, entries(manifest, graph), facts]
+    value = [packet, entries(manifest, graph), facts, marks]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -381,8 +560,10 @@ def state(manifest: Path, *, graph=None, tech_record=None, stack_record=None, pr
           environment=os.environ) -> str:
     """`fresh`, `stale` or `missing` for the record beside `manifest` (`boxes.state`)."""
     manifest = Path(manifest).resolve()
+    graph = _graph(manifest) if graph is None else graph
     try:
-        sources = _sources(manifest, graph, tech_record, stack_record, premap_record)
+        with _read(manifest, graph) as (_project, _found, marks, _why):
+            sources = _sources(manifest, graph, tech_record, stack_record, premap_record, marks)
     except (OSError, ValueError):
         return "stale"
     return boxes.state(BOX, path(manifest), sources, environment)
@@ -390,23 +571,15 @@ def state(manifest: Path, *, graph=None, tech_record=None, stack_record=None, pr
 
 def ensure(manifest: Path, *, graph=None, tech_record=None, stack_record=None, premap_record=None,
            environment=os.environ, engine=None) -> dict:
-    """The record beside `manifest` (`boxes.ensure`), its answer checked against the snapshot's files."""
-    from daodan.core.module_inventory import StaleSource, _Inventory
-    from daodan.core.snapshot_store import open_snapshot
+    """The record beside `manifest` (`boxes.ensure`), its files read from the snapshot and its answer checked
+    against them."""
     manifest = Path(manifest).resolve()
-    sources = _sources(manifest, graph, tech_record, stack_record, premap_record)
-    with open_snapshot(manifest) as store:
-        inventory = _Inventory(store)
-
-        def text(rel: str) -> str | None:
-            try:
-                return inventory.text(rel)
-            except (StaleSource, OSError, ValueError):
-                return None
-        checked = Project(frozenset(inventory.files), frozenset(inventory.directories), text)
+    graph = _graph(manifest) if graph is None else graph
+    with _read(manifest, graph) as (checked, found, marks, why):
+        sources = _sources(manifest, graph, tech_record, stack_record, premap_record, marks)
         return boxes.ensure(BOX, path(manifest), sources,
                             lambda: given(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record,
-                                          premap_record=premap_record),
+                                          premap_record=premap_record, evidence=(found, why)),
                             checked, environment=environment, engine=engine)
 
 

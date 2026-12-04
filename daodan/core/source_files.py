@@ -267,6 +267,28 @@ def git_binary(root: Path, paths: list[str]) -> tuple[set[str], str | None]:
     return binary, None
 
 
+
+def git_tracked(root: Path) -> tuple[list[str], str | None]:
+    """
+    The files Git tracks below `root` (relative to it), and why Git did not
+    say, if it did not. `git ls-files` reads the index and opens no file of
+    the work tree; `GIT_OPTIONS` leaves every program of the checkout unrun.
+    A name that is not UTF-8 is left out.
+    """
+    git = git_executable()
+    if git is None or work_tree(root) is None:
+        return [], "no Git work tree holds the project: the files it tracks are not known"
+    said = _git(git, root, "ls-files", "-z")
+    if said is None:
+        return [], "git ls-files did not answer: the files Git tracks are not known"
+    names = []
+    for raw in said.split(b"\0"):
+        try:
+            names += [raw.decode("utf-8")] if raw else []
+        except UnicodeDecodeError:
+            continue
+    return names, None
+
 FILTERED = "the checkout declares a Git filter, which Daodan does not run on the host"
 UNASKED = "Git did not say which filters the checkout declares"
 
