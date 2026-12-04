@@ -280,9 +280,21 @@ def _asked(environment) -> dict:
 
 def setting(environment=os.environ, saved: dict | None = None) -> dict:
     """The engine to use, `{engine, base_url, model, api_key}`, each part from the first that has it: Daodan's
-    variables of the environment, `saved`, the general `OPENAI_API_KEY`, the defaults. None of it is written here."""
-    return {"engine": None, "base_url": "https://api.openai.com/v1", "model": "",
-            "api_key": environment.get("OPENAI_API_KEY") or "", **(saved or {}), **_asked(environment)}
+    variables of the environment, `saved`, the general `OPENAI_API_KEY` (`general_key`: for OpenAI's own address
+    alone), the defaults. None of it is written here."""
+    given = {**(saved or {}), **_asked(environment)}
+    found = {"engine": None, "base_url": "https://api.openai.com/v1", "model": "", "api_key": "", **given}
+    if "api_key" not in given:
+        found["api_key"] = general_key(environment, found["base_url"])
+    return found
+
+
+def general_key(environment, base_url) -> str:
+    """The general `OPENAI_API_KEY` of the environment where `base_url` is OpenAI's own origin, else none: it is
+    the person's key for OpenAI, and an address of anyone else that has no key of its own must not receive it."""
+    from daodan.core import network_guard  # here, not above: running an engine needs no guard
+    own = isinstance(base_url, str) and network_guard.url_origin(base_url) == ("https", "api.openai.com")
+    return (environment.get("OPENAI_API_KEY") or "") if own else ""
 
 
 def recalled(folder: Path, environment=os.environ) -> dict:

@@ -880,7 +880,8 @@ class App:
         from daodan.core import network_guard
         chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
         if "api_key" in body:
-            chosen["api_key"] = body["api_key"] or engines.setting(self.environment)["api_key"]
+            chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_OPENAI_API_KEY")
+                                 or engines.general_key(self.environment, chosen["base_url"]))
         elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(self.engine.get("base_url"), str):
             if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"]):
                 chosen["api_key"] = ""

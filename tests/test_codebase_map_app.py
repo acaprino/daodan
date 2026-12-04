@@ -283,6 +283,25 @@ def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_save
         "openai", "https://e.example/v1", "other", "sk-asked"]
 
 
+def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, deposit):
+    general = {"OPENAI_API_KEY": "sk-general"}
+    assert engines.setting(general)["api_key"] == "sk-general"  # the default address is OpenAI's
+    assert engines.setting(general, {"base_url": "https://API.openai.com:443/v1/"})["api_key"] == "sk-general"
+    for other in ("https://e.example/v1", "http://api.openai.com/v1", "https://api.openai.com.e.example/v1",
+                  "https://api.openai.com@e.example/v1", "https://e.example/api.openai.com"):
+        assert engines.setting(general, {"base_url": other})["api_key"] == ""
+        assert engines.setting({**general, "DAODAN_OPENAI_BASE_URL": other})["api_key"] == ""
+    assert engines.setting(general, {"base_url": "https://e.example/v1", "api_key": "sk-own"})["api_key"] == "sk-own"
+    asked = {**general, "DAODAN_OPENAI_BASE_URL": "https://e.example/v1", "DAODAN_OPENAI_API_KEY": "sk-asked"}
+    assert engines.setting(asked)["api_key"] == "sk-asked"
+    work = tmp_path / "work"  # a saved address of someone else with no key of its own: none at the next start
+    launcher.App(work, environment={}).configure({"engine": "openai", "base_url": "https://e.example/v1", "model": "m"})
+    app = launcher.App(work, environment=general)
+    assert app.engine["base_url"] == "https://e.example/v1" and app.engine["api_key"] == ""
+    assert app._chosen({"api_key": ""})["api_key"] == ""  # nor when an empty key asks for the one a start finds
+    assert app._chosen({"api_key": "", "base_url": "https://api.openai.com/v1"})["api_key"] == "sk-general"
+
+
 def test_a_key_of_the_environment_is_not_copied_in_the_deposit(tmp_path, deposit):
     app = launcher.App(tmp_path / "work", environment={"OPENAI_API_KEY": "sk-environment"})
     assert app.configure({"engine": "openai", "model": "m"})["api_key"] == "set"
