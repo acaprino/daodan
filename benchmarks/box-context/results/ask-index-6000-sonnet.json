@@ -1,0 +1,67 @@
+{
+ "piece": 6000,
+ "read": 24000,
+ "rows": [
+  {
+   "case": "actual",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 151,
+   "found": 16,
+   "strict": 15,
+   "placed": 109,
+   "answered": 163,
+   "right": 14,
+   "proposed": 2,
+   "calls": 66,
+   "instruction": 247338,
+   "context": 250235,
+   "received": 200801,
+   "seconds": 230,
+   "gaps": {
+    "box_commands_dropped": 1,
+    "box_environment_dropped": 1
+   }
+  },
+  {
+   "case": "biff",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 1,
+   "strict": 1,
+   "placed": 1,
+   "answered": 13,
+   "right": 1,
+   "proposed": 0,
+   "calls": 8,
+   "instruction": 36700,
+   "context": 30384,
+   "received": 17973,
+   "seconds": 77,
+   "gaps": {
+    "box_commands_dropped": 4
+   }
+  },
+  {
+   "case": "czkawka",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 54,
+   "found": 22,
+   "strict": 16,
+   "placed": 18,
+   "answered": 97,
+   "right": 15,
+   "proposed": 0,
+   "calls": 55,
+   "instruction": 221333,
+   "context": 179999,
+   "received": 106693,
+   "seconds": 154,
+   "gaps": {
+    "box_commands_dropped": 10
+   }
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "piece": 60000,
+ "read": 60000,
+ "rows": [
+  {
+   "case": "actual",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 151,
+   "found": 25,
+   "strict": 24,
+   "placed": 113,
+   "answered": 142,
+   "right": 23,
+   "proposed": 1,
+   "calls": 36,
+   "instruction": 110800,
+   "context": 292327,
+   "received": 121363,
+   "seconds": 130,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "biff",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 3,
+   "strict": 1,
+   "placed": 2,
+   "answered": 13,
+   "right": 3,
+   "proposed": 0,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 71727,
+   "received": 13046,
+   "seconds": 56,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "czkawka",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 54,
+   "found": 27,
+   "strict": 18,
+   "placed": 17,
+   "answered": 81,
+   "right": 19,
+   "proposed": 0,
+   "calls": 29,
+   "instruction": 87927,
+   "context": 215889,
+   "received": 77881,
+   "seconds": 101,
+   "gaps": {
+    "box_commands_dropped": 13
+   }
+  },
+  {
+   "case": "fiber-go-template",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 7,
+   "strict": 7,
+   "placed": 17,
+   "answered": 9,
+   "right": 7,
+   "proposed": 0,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 14018,
+   "received": 11104,
+   "seconds": 38,
+   "gaps": {}
+  },
+  {
+   "case": "healthchecks",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 17,
+   "strict": 17,
+   "placed": 15,
+   "answered": 20,
+   "right": 16,
+   "proposed": 0,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 62282,
+   "received": 16606,
+   "seconds": 53,
+   "gaps": {}
+  },
+  {
+   "case": "javapoet",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 4,
+   "found": 4,
+   "strict": 4,
+   "placed": 4,
+   "answered": 5,
+   "right": 2,
+   "proposed": 0,
+   "calls": 2,
+   "instruction": 5914,
+   "context": 50136,
+   "received": 4923,
+   "seconds": 14,
+   "gaps": {}
+  }
+ ]
+}
