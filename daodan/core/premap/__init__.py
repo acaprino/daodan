@@ -572,6 +572,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
         parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
     if store.get("excluded_unknown"):
         gaps.append({"kind": "attributes_unread", "path": ".", "detail": store["excluded_unknown"], "source": LISTED})
+    gaps.extend({**gap, "source": LISTED} for gap in store.get("gaps") or ())  # what the inventory could not read
     digest = inventory_digest(store)
     record = {"schema": SCHEMA,
               "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,

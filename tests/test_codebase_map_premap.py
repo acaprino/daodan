@@ -1390,3 +1390,16 @@ def test_a_composer_platform_requirement_is_no_package(tmp_path):
         {"depName": "phpunit/phpunit", "currentValue": "^11", "depType": "require-dev"},
         {"depName": "php-http/client", "currentValue": "^1", "depType": "require"}]}]})
     assert [p["name"] for p in facts["packages"]] == ["phpunit/phpunit", "php-http/client"]
+
+
+def test_what_the_inventory_could_not_read_is_a_gap_of_the_premap(tmp_path, monkeypatch):
+    from daodan.core import file_inventory
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "app.py").write_text("x = 1\n", encoding="utf-8")
+    (project / "big.py").write_text("y = 1\n" + "# padding\n" * 50, encoding="utf-8")
+    monkeypatch.setattr(file_inventory, "MAX_FILE_BYTES", 200)
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    [gap] = gaps(premap.write(manifest, sources=[]), "file_too_large")
+    assert (gap["path"], gap["source"], gap["limit_bytes"]) == ("big.py", premap.LISTED, 200)

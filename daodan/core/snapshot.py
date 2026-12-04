@@ -58,6 +58,7 @@ import json
 import os
 import re
 import shutil
+from stat import S_ISREG
 import sys
 import tempfile
 import time
@@ -274,7 +275,8 @@ def _reusable(old, path: Path, raw_hash: str, macro_key: str | None = None, *, l
 
 
 _RESERVED_METADATA = {"schema", "target", "root", "created_at", "git", "scope", "parser_fingerprint",
-                      "metrics", "files", "file_count", "format", "reading", "unread", "excluded", "excluded_unknown"}
+                      "metrics", "files", "file_count", "format", "reading", "unread", "excluded", "excluded_unknown",
+                      "gaps"}
 
 
 NO_PARSE_NODE = "no parse node in the plan"  # why a file is read as file-level (`_SnapshotPass.unplanned`)
@@ -551,7 +553,8 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
                         {path for path, row in rows.items() if planning.node_of(row) not in parse})
     header = {"target": target_key, "root": root, "fingerprint": fingerprint, "metrics": metrics,
               "scope": listed.metadata["scope"], "unread": listed.metadata.get("unread") or {},
-              "left_out": {key: listed.metadata[key] for key in ("excluded", "excluded_unknown") if key in listed.metadata}}
+              "left_out": {key: listed.metadata[key] for key in ("excluded", "excluded_unknown", "gaps")
+                           if key in listed.metadata}}
     return header, run, Perimeter(target)
 
 
@@ -605,14 +608,27 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
     )
     old = file_headers(manifest)
     structural_refresh = manifest.get("parser_fingerprint") != parser_fingerprint()
+    # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added:
+    # a file too large, one that is not regular, one whose name is not UTF-8, and one the snapshot could not read
+    # (its header's `gaps`) for as long as it still cannot be opened.
+    unread = {gap.get("path") for gap in manifest.get("gaps") or () if gap.get("kind") == "file_unreadable"}
     current: dict[str, Path] = {}
     for path in iter_files(target):
         try:
-            if path.stat().st_size > MAX_FILE_BYTES:
+            status = path.stat()
+            if status.st_size > MAX_FILE_BYTES or not S_ISREG(status.st_mode):
                 continue
         except OSError:
             continue
-        current[relative_to_root(path, root)] = path
+        rel = relative_to_root(path, root)
+        if file_inventory._shown(rel) != rel:
+            continue
+        if rel in unread and rel not in old:
+            try:
+                path.open("rb").close()
+            except OSError:
+                continue
+        current[rel] = path
 
     added, removed, modified, unchanged = [], [], [], []
     for rel, entry in old.items():
