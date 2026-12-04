@@ -1,53 +1,28 @@
 {
   "jobs": {
-    "viewer": {
+    "linux": {
       "runner": "ubuntu-latest",
-      "prepare": ["cd viewer && npm ci"],
+      "prepare": [
+        "cd viewer && npm ci",
+        "python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest jsonpointer==3.0.0"
+      ],
       "checks": [
         "cd viewer && npm run typecheck",
         "cd viewer && npm test",
-        "cd viewer && npm run build",
         "cd viewer && npx --no sigrid-check src",
         "cd viewer && npx --no sigrid-check app",
         "cd viewer && npx --no sigrid-check start",
         "cd viewer && npx --no sigrid-check pipeline",
         "cd viewer && npx --no imago-check",
-        "git diff --exit-code -- daodan/assets docs/pipeline && test -z \"$(git status --porcelain -- docs/pipeline)\""
-      ],
-      "artifact": { "name": "built-pages", "path": ["daodan/assets", "docs/pipeline"] }
+        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py -q"
+      ]
     },
-    "viewer-ui": {
-      "runner": "ubuntu-latest",
-      "cache": ["~/.cache/ms-playwright"],
-      "prepare": ["cd viewer && npm ci", "cd viewer && npm run build", "cd viewer && npx playwright install --with-deps chromium"],
-      "checks": ["cd viewer && npm run test:ui"]
-    },
-    "frame": {
-      "cache": ["~/AppData/Local/ms-playwright"],
-      "prepare": ["cd viewer && npm ci", "cd viewer && npm run build", "cd viewer && npx playwright install chromium"],
-      "checks": ["cd viewer && npm run test:frame"],
-      "artifact": { "name": "viewer-shots", "path": "viewer/test/shots" }
-    },
-    "desktop": {
+    "windows": {
       "cargo-workspace": "apps/desktop/src-tauri",
-      "env": { "PYTHONUTF8": "1" },
-      "prepare": ["cd viewer && npm ci", "cd viewer && npm run build:start"],
+      "prepare": ["mkdir apps\\desktop\\start"],
       "checks": [
         "cd apps\\desktop\\src-tauri && cargo fmt --check",
-        "cd apps\\desktop\\src-tauri && cargo clippy --locked --all-targets -- -D warnings",
-        "pwsh -NoProfile -File apps/desktop/run-tests.ps1",
-        "pwsh -NoProfile -File apps/desktop/build-program.ps1",
-        "pwsh -NoProfile -File apps/desktop/stage-python.ps1",
-        "apps\\desktop\\out\\Daodan\\runtime\\python.exe -I -B tests/test_daodan_desktop.py",
-        "pwsh -NoProfile -File apps/desktop/smoke.ps1 -Folder apps/desktop/out/Daodan -Probe apps/desktop/out/Probe.exe -Fake apps/desktop/src-tauri/target/debug/examples/fake_server.exe -Work apps/desktop/out/smoke"
-      ],
-      "artifact": { "name": "daodan-desktop", "path": ["apps/desktop/out/Daodan", "apps/desktop/out/smoke/shots"] }
-    },
-    "references": {
-      "runner": "ubuntu-latest",
-      "prepare": ["python3 -m venv \"$RUNNER_TEMP/venv\" && \"$RUNNER_TEMP/venv/bin/pip\" install -q pytest jsonpointer==3.0.0"],
-      "checks": [
-        "\"$RUNNER_TEMP/venv/bin/pytest\" tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py -q"
+        "cd apps\\desktop\\src-tauri && cargo clippy --locked --all-targets -- -D warnings"
       ]
     }
   }

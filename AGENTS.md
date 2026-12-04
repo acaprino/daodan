@@ -67,6 +67,20 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Ultima riga: un solo passo successivo, fattibile in due minuti.
 - Niente preamboli, riepiloghi o chiusure di cortesia; errori in tono neutro, con causa e rimedio.
 
+## Verify su develop: test minimi (la regola del proprietario, 2026-12-04)
+
+- «In develop i test devono essere minimi, sia in termini di tempo che di risorse che di soldi, di costo.» Verify
+  (`.github/verify.json`) ha due job:
+  - `linux` (Ubuntu): in `viewer/` typecheck, `npm test`, `sigrid-check` e `imago-check`; i test di `tests/references/`;
+  - `windows`: solo `cargo fmt --check` e `cargo clippy` della finestra (`apps/desktop/src-tauri`), che su Linux non si
+    compila. Niente test, build, Python privato o smoke.
+- I controlli pesanti non girano su develop. La release della wheel (`.github/release.json`, su Ubuntu), prima della
+  build, ricostruisce le pagine e controlla che siano quelle committate, poi esegue `npm run test:ui` (Playwright) sulle
+  pagine che la wheel porta. La finestra non si pubblica: la sua build, il suo smoke e le foto delle pagine
+  (`test:frame`) non ci sono più. I test Python che chiedono gli strumenti veri restano su Modal (`modal.yml`).
+- Un controllo nuovo entra in Verify solo se è veloce ed economico su Linux; un test end-to-end, nativo o che
+  costruisce l'app va nella release, o non entra.
+
 ## Git e rilasci
 
 - I rami sono due, e solo due: `main` (ciò che si rilascia) e `develop` (dove si integra). Si lavora sempre su

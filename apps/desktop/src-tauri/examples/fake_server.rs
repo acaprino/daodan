@@ -1,5 +1,4 @@
-//! A server that behaves as `FAKE_SERVER` says, in place of Daodan's: for the tests of `src/server.rs`,
-//! and for the smoke of the whole program (`apps/desktop/smoke.ps1`), as its `runtime/python.exe`.
+//! A server that behaves as `FAKE_SERVER` says, in place of Daodan's: for the tests of `src/server.rs`.
 use std::{
     env, fs,
     io::{self, Read, Write},

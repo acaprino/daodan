@@ -1,6 +1,6 @@
 """`daodan app --desktop`, as Daodan's window starts it: the server's life and what its policy lets a page do, over the
 real process, and the MCP server a command-line engine gets, with nothing but this Python. Standard library alone, so
-Verify (`.github/verify.json`) runs it with the private Python of the window's folder, on the packages installed there.
+it also runs with the private Python of a window's folder, on the packages installed there (`-I`).
 
     python tests/modal_pytest.py -q tests/test_daodan_desktop.py
     runtime/python.exe -I tests/test_daodan_desktop.py

@@ -127,8 +127,9 @@ Both packaged interfaces are made of the components of [Sigrid](https://github.c
 no stylesheet of their own. Their sources are in `viewer/app/` and `viewer/src/`. To rebuild the offline pages packaged
 with Python, run `npm ci` and `npm run build` in `viewer/`. Run `npm test` for the pages' models and
 `npm run test:ui` for the packaged pages after installing Playwright Chromium. `npx --no sigrid-check src` and
-`npx --no sigrid-check app` check the viewer against Sigrid's design rules; the Verify workflow runs them with the tests
-and the build.
+`npx --no sigrid-check app` check the viewer against Sigrid's design rules; the Verify workflow runs them with the tests.
+The release builds the pages again, checks that they are the committed ones and runs `npm run test:ui` before it builds
+the wheel.
 
 ## Requirements
 
