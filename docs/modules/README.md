@@ -69,7 +69,7 @@ Left as they are, with the reason:
 - `comment_rewriter.py` and `flows._selector` prune by a line range or by a condition on each node that the walk cannot name once.
 - `languages/python.py` walks Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
 - A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
-- Where a walk only picks nodes by type, a tree-sitter query (already used for entry points, `entry-queries.json`) could replace it; this is not done until its speed on the reading of every file is measured.
+- Where a walk only picks nodes by type, a tree-sitter query (already used for entry points, `entry-queries.json`) can replace it: measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md), it returns the same nodes 4 to 12 times faster. The walks are not moved yet; the order of the results and the node types of each grammar must be handled first, as that README says.
 
 ## Module collaboration flow
 

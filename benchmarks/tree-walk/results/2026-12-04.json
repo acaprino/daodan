@@ -1,0 +1,189 @@
+{
+  "c": {
+    "corpus": "redis",
+    "files": 400,
+    "nodes": 674534,
+    "picks": {
+      "calls (dynamic/callgrind.py)": {
+        "types": [
+          "call_expression"
+        ],
+        "found": 24343,
+        "same_nodes": true,
+        "walk_seconds": 0.5377,
+        "query_seconds": 0.0756,
+        "query_over_walk": 0.141
+      },
+      "macros (languages/semantic.py)": {
+        "types": [
+          "preproc_function_def"
+        ],
+        "found": 735,
+        "same_nodes": true,
+        "walk_seconds": 0.8267,
+        "query_seconds": 0.066,
+        "query_over_walk": 0.08
+      },
+      "comments": {
+        "types": [
+          "comment"
+        ],
+        "found": 5395,
+        "same_nodes": true,
+        "walk_seconds": 0.371,
+        "query_seconds": 0.0677,
+        "query_over_walk": 0.183
+      }
+    }
+  },
+  "cpp": {
+    "corpus": "fmt",
+    "files": 67,
+    "nodes": 536959,
+    "picks": {
+      "lambdas (indexers/clang.py)": {
+        "types": [
+          "lambda_expression"
+        ],
+        "found": 49,
+        "same_nodes": true,
+        "walk_seconds": 0.2482,
+        "query_seconds": 0.0609,
+        "query_over_walk": 0.245
+      },
+      "comments": {
+        "types": [
+          "comment"
+        ],
+        "found": 14886,
+        "same_nodes": true,
+        "walk_seconds": 0.2588,
+        "query_seconds": 0.065,
+        "query_over_walk": 0.251
+      }
+    }
+  },
+  "kotlin": {
+    "corpus": "okhttp",
+    "files": 251,
+    "nodes": 376290,
+    "picks": {
+      "operators (indexers/kotlin.py)": {
+        "types": [
+          "indexing_suffix",
+          "for_statement",
+          "property_delegate",
+          "multi_variable_declaration"
+        ],
+        "found": 649,
+        "same_nodes": true,
+        "walk_seconds": 0.1785,
+        "query_seconds": 0.0424,
+        "query_over_walk": 0.238
+      },
+      "comments": {
+        "types": [
+          "line_comment",
+          "multiline_comment"
+        ],
+        "found": 3250,
+        "same_nodes": true,
+        "walk_seconds": 0.1657,
+        "query_seconds": 0.0429,
+        "query_over_walk": 0.259
+      }
+    }
+  },
+  "rust": {
+    "corpus": "tokio",
+    "files": 400,
+    "nodes": 708708,
+    "picks": {
+      "modules (indexers/rust.py)": {
+        "types": [
+          "mod_item"
+        ],
+        "found": 269,
+        "same_nodes": true,
+        "walk_seconds": 0.3703,
+        "query_seconds": 0.0722,
+        "query_over_walk": 0.195
+      },
+      "comments": {
+        "types": [
+          "line_comment",
+          "block_comment"
+        ],
+        "found": 41195,
+        "same_nodes": true,
+        "walk_seconds": 0.537,
+        "query_seconds": 0.0863,
+        "query_over_walk": 0.161
+      }
+    }
+  },
+  "typescript": {
+    "corpus": "vite",
+    "files": 400,
+    "nodes": 417963,
+    "picks": {
+      "functions (entries.py)": {
+        "types": [
+          "function_declaration",
+          "function_expression",
+          "arrow_function",
+          "method_definition",
+          "generator_function",
+          "generator_function_declaration"
+        ],
+        "found": 4131,
+        "same_nodes": true,
+        "walk_seconds": 0.1983,
+        "query_seconds": 0.0519,
+        "query_over_walk": 0.262
+      },
+      "comments": {
+        "types": [
+          "comment"
+        ],
+        "found": 3413,
+        "same_nodes": true,
+        "walk_seconds": 0.3317,
+        "query_seconds": 0.0475,
+        "query_over_walk": 0.143
+      }
+    }
+  },
+  "javascript": {
+    "corpus": "react",
+    "files": 400,
+    "nodes": 424067,
+    "picks": {
+      "functions (entries.py)": {
+        "types": [
+          "function_declaration",
+          "function_expression",
+          "arrow_function",
+          "method_definition",
+          "generator_function",
+          "generator_function_declaration"
+        ],
+        "found": 4095,
+        "same_nodes": true,
+        "walk_seconds": 0.2124,
+        "query_seconds": 0.0422,
+        "query_over_walk": 0.198
+      },
+      "comments": {
+        "types": [
+          "comment"
+        ],
+        "found": 4211,
+        "same_nodes": true,
+        "walk_seconds": 0.2656,
+        "query_seconds": 0.0411,
+        "query_over_walk": 0.155
+      }
+    }
+  }
+}
