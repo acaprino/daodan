@@ -35,8 +35,9 @@ source: a sampling profiler's stacks name no call site (each observer says why i
 and `code_graph.write_observed` saves the rows. An observed end holds for the run that produced it: it proves that
 a call can arrive there, not that it arrives only there, and a call no test executed stays as the static steps
 left it. A language with no observer, a project with no declared test command, a run
-with no container engine are gaps, never silence; so are a result that breaks this contract (`observer-malformed`,
-`failed`), a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
+with no container engine are gaps, never silence; so are an observer that raised (`observer-failed`,
+`failed`: the other observers run all the same), a result that breaks this contract (`observer-malformed`, `failed`),
+a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
 analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
 the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
@@ -1212,6 +1213,10 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                         # Preserve the first attempt's raw per-process files and logs for audit.
                         output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                         result = module.observe(snapshot.root, planned, output, engine_for_run)
+                except Exception as error:  # noqa: BLE001 - one observer is one part of the step: the others stay
+                    cause = f"{type(error).__name__}: {error}"
+                    result = {"state": "failed", "cause": cause, "remedy": "analyze again",
+                              "gaps": [{"kind": "observer-failed", "detail": f"{entry} could not observe: {cause}"}]}
                 finally:
                     if engine_for_run is not None:
                         engine_for_run.stop()

@@ -822,6 +822,29 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
 
 
+def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
+    store = static_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _ = rx.read_edge_store(store, snap.store)
+        binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
+        rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
+    broken = fake({})
+    broken.observe = mock.Mock(side_effect=RuntimeError("the recorder's file is not what it wrote"))
+    other = fake({"state": "ran", "sites": [], "runs": [{"root": ".", "runner": "pytest", "state": "ran"}],
+                  "gaps": []}, "dynamic-fake-javascript")
+    other.LANGUAGES = ("javascript",)
+    other.observe = mock.Mock(wraps=other.observe)
+    with mock.patch.object(dynamic, "observers", return_value=[broken, other]):
+        result, seen, _asked = step(manifest)
+    assert broken.observe.call_count == other.observe.call_count == 1
+    [gap] = gaps(seen, "observer-failed")
+    assert "dynamic-fake-python" in gap["detail"] and "RuntimeError: the recorder's file" in gap["detail"]
+    assert result["languages"]["python"]["state"] == "failed"
+    assert "RuntimeError" in result["languages"]["python"]["reason"]
+    assert result["languages"]["javascript"]["state"] == "not-observed"
+
+
 def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
     """A store an older observer wrote, with a test entry that names no state: the union says it and goes on."""
     _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
