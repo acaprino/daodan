@@ -104,6 +104,8 @@ def is_app_image(name: str) -> bool:
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
 PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
+LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole (`mask_file`); the rest is dropped
+LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
 RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log", "own.log")
 STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes, and far more
 HEADER_CAP = 2**13  # a pax or GNU long-name header: a 4096-byte path and the times fit
@@ -1237,22 +1239,42 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     return row
 
 
+def logged(stream, handle) -> None:
+    """What a container prints (`stream`), into its log (`handle`) up to `LOG_CAP` bytes, then `LOG_CUT` once: the
+    rest is read and dropped, so a project that prints without end fills no disk and never waits on a full pipe."""
+    written, cut = 0, False
+    with stream:
+        for chunk in iter(lambda: stream.read1(2**16), b""):
+            room = LOG_CAP - written
+            try:
+                if room > 0:
+                    handle.write(chunk[:room])
+                    written += min(len(chunk), room)
+                if len(chunk) > room and not cut:
+                    handle.write(LOG_CUT)
+                    cut = True
+                handle.flush()
+            except (OSError, ValueError):  # the log takes no more: the container is read to its end all the same
+                written, cut = LOG_CAP, True
+
+
 def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
-    """`start -a` of the created `box`, what it prints into `handle`, within `timeout` seconds: with `paused`, the
-    seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so the person's
-    time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process ended."""
-    if paused is None:
-        return cli(engine, "start", "-a", box, stdout=handle, stderr=subprocess.STDOUT, timeout=timeout).returncode
+    """`start -a` of the created `box`, what it prints into `handle` (`logged`), within `timeout` seconds: with
+    `paused`, the seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so
+    the person's time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process
+    ended."""
     argv = [*engine.argv, "start", "-a", box]
-    process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT)
+    process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    reader = threading.Thread(target=logged, args=(process.stdout, handle), daemon=True)
+    reader.start()
     spent, last = 0.0, time.monotonic()
     try:
         while True:
             try:
-                return process.wait(timeout=egress.POLL)
+                return process.wait(timeout=min(egress.POLL, max(timeout - spent, 0.01)))
             except subprocess.TimeoutExpired:
                 now = time.monotonic()
-                spent, last = spent + (0.0 if paused() else now - last), now
+                spent, last = spent + (0.0 if paused and paused() else now - last), now
                 if spent >= timeout:
                     process.kill()
                     process.wait()
@@ -1262,6 +1284,8 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
             process.kill()
             process.wait()
         raise
+    finally:
+        reader.join(30)  # the CLI ended: its end of the pipe is closed, and the log holds all it is to hold
 
 
 class Header(tarfile.TarInfo):

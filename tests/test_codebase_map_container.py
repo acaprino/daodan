@@ -120,6 +120,9 @@ elif verb == "start":
             shutil.copyfile(box(name) / "fs" / source.lstrip("/"), target)
     elif command[:1] == ["sleep"]:
         time.sleep(float(command[1]))
+    elif command[:1] == ["flood"]:  # a project that prints in a loop
+        for _ in range(int(command[1])):
+            sys.stdout.write("x" * 1023 + "\n")
     elif command[:1] == ["exit"]:
         sys.exit(int(command[1]))
     elif command[:1] == ["python3"]:  # a script of Daodan's (the reader of the .env files), run for real in /work
@@ -1200,6 +1203,24 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(said, ends)
                 if said == "exited":
                     self.assertEqual(code, 0)
+
+    def test_a_container_that_prints_without_end_fills_its_log_to_the_cap_and_no_further(self):
+        """`attached`: the log holds `LOG_CAP` bytes and the mark that it is cut; the rest is read, so the container
+        ends as it would, and dropped. One that prints less has its log whole."""
+        for paused in (None, lambda: False):
+            with self.subTest(paused=paused), mock.patch.object(container, "LOG_CAP", 4096):
+                box = f"daodan-{os.urandom(6).hex()}"
+                container.checked(container.cli(self.engine, "create", "--name", box, "fake/runtime:1", "flood",
+                                                "2048"), "create")  # 2 MiB: far more than a pipe holds
+                log = self.scratch / f"{box}.log"
+                with log.open("wb") as handle:
+                    self.assertEqual(container.attached(self.engine, box, handle, 60, paused), 0)
+                kept = log.read_bytes()
+                self.assertEqual(len(kept), 4096 + len(container.LOG_CUT))
+                self.assertTrue(kept.startswith(f"started {box}\n".encode()) and kept.endswith(container.LOG_CUT))
+        result = self.run_operation(["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        self.assertRegex((self.out / "execute.log").read_text(), r"^started daodan-[0-9a-f]{12}\n$")
 
     def answering(self, reply: str, held: list | None = None) -> threading.Thread:
         """The person in the app: once a request of the project waits, `reply` to it (`egress.reply`)."""
