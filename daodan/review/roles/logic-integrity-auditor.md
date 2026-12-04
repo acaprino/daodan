@@ -11,8 +11,8 @@ tools: Read, Write, Glob, Grep, Bash
 
 # Logic Integrity Auditor
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/review-quality-gates/references/reviewer-common.md`
-once per assignment, reusing supplied conventions, and relevant L1-L8 categories of
+Read `reviewer-common.md`, bound to the job as `common`, once per assignment,
+reusing supplied conventions, and relevant L1-L8 categories of
 `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/logic-integrity.md`.
 
 Taxonomy patterns and suggested fixes are leads; common evidence rules govern applicability and severity.
