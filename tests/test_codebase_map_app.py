@@ -386,6 +386,28 @@ def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpo
     assert app.engine["engine"] is None and deposit.held == {} and not (work / engines.STORE).exists()
 
 
+def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
+    """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
+    of the standard library is no code of the host's, and running it would leave its mark."""
+    import importlib.util
+    project, mark = tmp_path / "project", tmp_path / "ran"
+    (project / "daodan").mkdir(parents=True)
+    for trap in (project / "daodan" / "__init__.py", project / "argparse.py"):
+        trap.write_text(f"from pathlib import Path\nPath({str(mark)!r}).write_text('ran')\n", encoding="utf-8")
+    launch = launcher._mcp_launch({"path": str(tmp_path / "checkout" / "tree")})
+    assert launch["args"][0] == ("-I" if sys.flags.isolated else "-P")
+    assert launch["args"][1:] == ["-m", "daodan.core.mcp_server", "--project", (tmp_path / "checkout").as_posix()]
+    app = object.__new__(launcher.App)
+    app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
+    assert app.mcp() == launch and launcher._mcp_launch(None) is None
+    done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=project, capture_output=True,
+                          text=True, timeout=300, stdin=subprocess.DEVNULL,
+                          env={**os.environ, "PYTHONPATH": str(HERE.parent)})
+    assert not mark.exists(), done.stderr
+    if importlib.util.find_spec("mcp") is not None:  # with the SDK the server itself answers, the checkout's
+        assert done.returncode == 0 and "--project" in done.stdout, done.stderr
+
+
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
     mcp = {"command": "uv", "args": ["run", "x.py"]}
     task = {"mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}

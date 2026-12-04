@@ -106,6 +106,17 @@ _refusals = llm_orchestrator.capture_refusals
 _why = llm_orchestrator.failure_reason
 
 
+def _mcp_launch(context: dict | None) -> dict | None:
+    """The command that starts Daodan's MCP server on the checkout of `context`, None without one. `-m` alone puts
+    the folder the command is started in first on `sys.path`, and a harness starts it in the analysed project's
+    folder (`daodan/__main__.py`), where a file named as a module would be imported as code on the host: `-I` as
+    the app itself runs, else `-P`, which leaves that folder out."""
+    if context is None or not context.get("path"):
+        return None
+    return {"command": sys.executable, "args": ["-I" if sys.flags.isolated else "-P", "-m", "daodan.core.mcp_server",
+                                                "--project", Path(context["path"]).parent.as_posix()]}
+
+
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
@@ -275,11 +286,7 @@ class App:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
         with self._lock:
             context = self.context
-        if context is None or not context.get("path"):
-            return None
-        flags = ["-I"] if sys.flags.isolated else []
-        return {"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
-                                                    Path(context["path"]).parent.as_posix()]}
+        return _mcp_launch(context)
 
     def _held(self) -> dict:
         """The part of the state this process holds, cheap to read: the run's states are read from its store."""
@@ -295,10 +302,7 @@ class App:
             steering = self._steering_snapshot()
             engine = self.engine
         has_checkout = context is not None and bool(context.get("path"))
-        flags = ["-I"] if sys.flags.isolated else []
-        mcp = ({"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
-                                                    Path(context["path"]).parent.as_posix()]}
-               if has_checkout else None)
+        mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
         return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
