@@ -19,6 +19,10 @@
 //              between runs, the newest copy restored before the build
 //   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>" (default "."): their
 //              compiled dependencies are kept between runs
+//   imageBuild the commands that build the app's server images on Ubuntu and try them (release-image.yml), with
+//              VERSION and IMAGE_NOTES (a file whose Markdown goes into the release's notes) in the environment
+//   images     where they go: "<image built> -> ghcr.io/<owner>/<name>:{tag}<suffix>" ({tag}: the version and latest
+//              after a release of main, dev-<commit> after a pre-release of develop)
 // Usage:
 //   node .github/scripts/release.mjs current                   the current version
 //   node .github/scripts/release.mjs next <patch|minor|major>  the version after it
@@ -28,7 +32,7 @@
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'] };
+const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'], imageBuild: [], images: [] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 const KNOWN = ['app', 'tagPrefix', 'files', ...Object.keys(DEFAULTS)];
