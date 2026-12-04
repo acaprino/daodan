@@ -1,7 +1,7 @@
 name: Release desktop
 
 # The desktop program, built by this app's release build (.github/release.json: prepare, build, default
-# build-release.bat --no-install --ci; assets, zip or files) and handed to release-publish.yml as the artifact
+# build-release.bat --no-install --ci; assets, zip or files; cache, folders kept between runs) and handed to release-publish.yml as the artifact
 # release-desktop: the portable zip <App>-<version>-windows-x64.zip and the installers of release\installer\.
 # On main the program is built with the release profile of Cargo.toml. On any other branch with a quick
 # one: the release profile with lto = false and codegen-units = 16, Cargo's own defaults. The dependencies in the
@@ -76,6 +76,23 @@ jobs:
         with:
           workspaces: ${{ inputs.cargo-workspace }}
           shared-key: release
+
+      # The folders of release.json cache: a new copy is saved after every build and the newest one is restored, so
+      # what the build downloads or computes again only when it changed. Caches of main are read by every branch, those
+      # of develop only by develop.
+      - name: App cache folders
+        id: app-cache
+        run: |
+          $paths = @(node .github/scripts/release.mjs config cache | Where-Object { $_ }) -join "`n"
+          "paths<<EOF`n$paths`nEOF" >> $env:GITHUB_OUTPUT
+
+      - name: App cache
+        if: steps.app-cache.outputs.paths != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.app-cache.outputs.paths }}
+          key: release-app-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: release-app-${{ runner.os }}-
 
       - name: Prepare and build
         run: |
