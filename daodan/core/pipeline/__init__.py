@@ -298,6 +298,7 @@ class AssembleGraph:
         def say(message: str, gap: dict, language: str | None = None) -> None:
             context.bus.emit("gap", message, step=AssembleGraph.NAME, gap=gap, **({"language": language} if language else {}))
 
+        linked = (context.results.get(LinkCalls.NAME) or {}).get("languages") or {}
         dynamic = context.results.get(RunAndObserve.NAME)
         outcomes = (dynamic or {}).get("languages") or {}
         # Why no language has a reason of its own: the step that gives it did not run here, failed, or ran nothing.
@@ -305,7 +306,13 @@ class AssembleGraph:
                   f"the dynamic step failed: {dynamic['failed']}" if dynamic.get("failed") else
                   dynamic.get("skipped"))
         for language, entry in sorted(languages.items()):
-            if entry.get("state") != "fresh":
+            if entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
+                # how this run's `link_calls` left it: inside the pass the store's state only says `running`
+                left = linked.get(language) if (linked.get(language) or {}).get("state") not in (None, "fresh") else entry
+                why = left.get("reason") or "no analyzer's stage wrote it"
+                detail = f"{language}: no graph, its analysis is {left.get('state')}: {why}"
+                say(detail, {"kind": "no-graph", "language": language, "state": left.get("state"), "detail": detail,
+                             **({"install": left["install"]} if left.get("install") else {})}, language)
                 continue
             try:
                 AssembleGraph.observed(language, entry.get("coverage") or {},
@@ -339,7 +346,7 @@ class AssembleGraph:
                          **({"ui_gaps": ui_gaps} if ui_gaps else {}),
                          languages={language: {"state": entry.get("state"), "engine": entry.get("engine")}
                                     for language, entry in languages.items()})
-        return {"languages": languages, **({"routes": routes} if routes else {}),
+        return {"languages": languages, "module_graph": graph["state"], **({"routes": routes} if routes else {}),
                 **({"no_analyzer": unserved} if unserved else {}), **({"not_joined": apart} if apart else {})}
 
     @staticmethod
@@ -492,10 +499,15 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
             continue
         bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS),
                  **({"failed": failed} if failed else {}))
-    report = results.get(LinkCalls.NAME, {})
-    if report.get("pass") and AssembleGraph.NAME in results and "failed" not in results[AssembleGraph.NAME]:
+    report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
+    if report.get("pass") and assembled is not None and "failed" not in assembled:
         from daodan.core import engine_pass
-        report["pipeline_complete"] = True
+        # Complete is a run none of whose steps failed and that left the module graph fresh: `engine_pass.pass_state`
+        # reads any other as a pass that did not finish the pipeline, which the next `ensure_edges` starts again. The
+        # languages' states are the report's `languages`, as `link_calls` left them.
+        failed = {name: said["failed"] for name, said in results.items() if isinstance(said, dict) and "failed" in said}
+        report.update(failed_steps=failed, module_graph=assembled.get("module_graph"))
+        report["pipeline_complete"] = not failed and assembled.get("module_graph") == "fresh"
         engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
     return results
 
