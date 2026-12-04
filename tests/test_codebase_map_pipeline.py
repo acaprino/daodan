@@ -297,8 +297,8 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
 
 def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fresh(tmp_path):
     """The report of a run that reached the union says which steps failed and the state of the module graph, and
-    `pipeline_complete` is true only with none failed and the graph fresh: any other is a pass that did not finish the
-    pipeline (`resolve_edges.pass_state`)."""
+    `complete` is true only with none failed and the graph fresh; the pass is finished all the same (`pipeline_complete`),
+    so a step that fails the same way is not started again on every `ensure_edges`, and its state says the verdict."""
     import json
     from daodan.core import dynamic
     from daodan.core import modules
@@ -315,14 +315,15 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
         return json.loads(manifest.with_name(resolve_edges.REPORT_NAME).read_text(encoding="utf-8"))
 
     broken = report(dynamic={"side_effect": RuntimeError("the recorder's file is gone")})
-    assert broken["pipeline_complete"] is False and broken["module_graph"] == "fresh"
+    assert broken["complete"] is False and broken["pipeline_complete"] is True and broken["module_graph"] == "fresh"
     assert broken["failed_steps"] == {"run_and_observe": "RuntimeError: the recorder's file is gone"}
-    assert resolve_edges.pass_state(manifest)["state"] == "failed"
+    state = resolve_edges.pass_state(manifest)
+    assert (state["state"], state["complete"], state["failed_steps"]) == ("finished", False, broken["failed_steps"])
     unwritten = report(graph={"return_value": {"state": "failed", "reason": "the snapshot changed", "action": "none"}})
-    assert (unwritten["pipeline_complete"], unwritten["failed_steps"], unwritten["module_graph"]) == (False, {}, "failed")
+    assert (unwritten["complete"], unwritten["failed_steps"], unwritten["module_graph"]) == (False, {}, "failed")
     whole = report()
-    assert (whole["pipeline_complete"], whole["failed_steps"], whole["module_graph"]) == (True, {}, "fresh")
-    assert resolve_edges.pass_state(manifest)["state"] == "finished"
+    assert (whole["complete"], whole["failed_steps"], whole["module_graph"]) == (True, {}, "fresh")
+    assert resolve_edges.pass_state(manifest)["complete"] is True
 
 
 def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):

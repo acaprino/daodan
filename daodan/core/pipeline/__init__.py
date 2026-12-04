@@ -502,12 +502,13 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
     report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
     if report.get("pass") and assembled is not None and "failed" not in assembled:
         from daodan.core import engine_pass
-        # Complete is a run none of whose steps failed and that left the module graph fresh: `engine_pass.pass_state`
-        # reads any other as a pass that did not finish the pipeline, which the next `ensure_edges` starts again. The
-        # languages' states are the report's `languages`, as `link_calls` left them.
+        # `pipeline_complete`: the run reached the union, so `engine_pass.pass_state` does not start it again (a step
+        # that fails the same way would fail on every start). `complete` is the verdict a reader shows: no step failed
+        # and the module graph is fresh; the languages' states are the report's `languages`, as `link_calls` left them.
         failed = {name: said["failed"] for name, said in results.items() if isinstance(said, dict) and "failed" in said}
-        report.update(failed_steps=failed, module_graph=assembled.get("module_graph"))
-        report["pipeline_complete"] = not failed and assembled.get("module_graph") == "fresh"
+        report.update(failed_steps=failed, module_graph=assembled.get("module_graph"),
+                      complete=not failed and assembled.get("module_graph") == "fresh")
+        report["pipeline_complete"] = True
         engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
     return results
 

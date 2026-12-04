@@ -174,7 +174,8 @@ def pass_state(manifest: Path) -> dict | None:
         if complete is False or legacy_partial or (type(code) is int and code != 0 and not unavailable_exit):
             return {"state": "failed", "languages": outcomes, "reason": "the engine pass did not finish the pipeline"
                     + (f" (exit code {code})" if type(code) is int else "") + "; see " + LOG_NAME}
-        return {"state": "finished", "languages": last.get("languages") or {}}
+        return {"state": "finished", "languages": last.get("languages") or {},
+                **{key: last[key] for key in ("complete", "failed_steps", "module_graph") if key in last}}
     if running.is_file():
         code = marker.get("exit_code")
         return {"state": "failed", "reason": "the engine pass ended without a report"
