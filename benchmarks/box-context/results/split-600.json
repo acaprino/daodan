@@ -14,17 +14,28 @@
     "crossing": 0.602,
     "largest_call_lines": 591,
     "median_call_lines": 15.5,
-    "neighbours_largest": 51
+    "neighbours_largest": 51,
+    "near": {
+     "rank": 0.315,
+     "personal": 0.396,
+     "count": 0.416
+    }
    },
    "communities": {
-    "groups": 55,
+    "groups": 60,
     "largest": 600,
-    "median": 4,
+    "median": 4.0,
     "cut_in_order": 0,
-    "crossing": 0.264,
+    "cycles_same": true,
+    "crossing": 0.251,
     "largest_call_lines": 600,
-    "median_call_lines": 4,
-    "neighbours_largest": 14
+    "median_call_lines": 4.0,
+    "neighbours_largest": 18,
+    "near": {
+     "rank": 0.358,
+     "personal": 0.422,
+     "count": 0.43
+    }
    }
   },
   {
@@ -39,17 +50,28 @@
     "crossing": 0.0,
     "largest_call_lines": 69,
     "median_call_lines": 69,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 1,
     "largest": 69,
     "median": 69,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 69,
     "median_call_lines": 69,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -64,17 +86,28 @@
     "crossing": 0.0,
     "largest_call_lines": 527,
     "median_call_lines": 527,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 9,
     "largest": 234,
     "median": 23,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 234,
     "median_call_lines": 23,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -89,17 +122,28 @@
     "crossing": 0.0,
     "largest_call_lines": 51,
     "median_call_lines": 51,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 1,
     "largest": 51,
     "median": 51,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 51,
     "median_call_lines": 51,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -114,17 +158,28 @@
     "crossing": 0.703,
     "largest_call_lines": 342,
     "median_call_lines": 55.0,
-    "neighbours_largest": 6
+    "neighbours_largest": 6,
+    "near": {
+     "rank": 0.478,
+     "personal": 0.522,
+     "count": 0.529
+    }
    },
    "communities": {
     "groups": 5,
     "largest": 600,
     "median": 60,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 600,
     "median_call_lines": 60,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -139,17 +194,28 @@
     "crossing": 0.0,
     "largest_call_lines": 49,
     "median_call_lines": 49,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 3,
     "largest": 29,
     "median": 17,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 29,
     "median_call_lines": 17,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -164,17 +230,28 @@
     "crossing": 0.0,
     "largest_call_lines": 393,
     "median_call_lines": 393,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 7,
     "largest": 169,
     "median": 22,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 169,
     "median_call_lines": 22,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -189,17 +266,28 @@
     "crossing": 0.471,
     "largest_call_lines": 278,
     "median_call_lines": 21,
-    "neighbours_largest": 11
+    "neighbours_largest": 11,
+    "near": {
+     "rank": 0.275,
+     "personal": 0.362,
+     "count": 0.391
+    }
    },
    "communities": {
-    "groups": 50,
+    "groups": 51,
     "largest": 600,
-    "median": 3.0,
+    "median": 3,
     "cut_in_order": 0,
-    "crossing": 0.296,
+    "cycles_same": true,
+    "crossing": 0.308,
     "largest_call_lines": 600,
-    "median_call_lines": 3.0,
-    "neighbours_largest": 9
+    "median_call_lines": 3,
+    "neighbours_largest": 10,
+    "near": {
+     "rank": 0.291,
+     "personal": 0.359,
+     "count": 0.397
+    }
    }
   },
   {
@@ -214,17 +302,28 @@
     "crossing": 0.0,
     "largest_call_lines": 508,
     "median_call_lines": 508,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 13,
     "largest": 341,
     "median": 3,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 341,
     "median_call_lines": 3,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -239,17 +338,28 @@
     "crossing": 0.0,
     "largest_call_lines": 103,
     "median_call_lines": 103,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 2,
     "largest": 72,
     "median": 51.5,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 72,
     "median_call_lines": 51.5,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -264,17 +374,28 @@
     "crossing": 0.0,
     "largest_call_lines": 361,
     "median_call_lines": 361,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 4,
     "largest": 299,
     "median": 30.0,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 299,
     "median_call_lines": 30.0,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   },
   {
@@ -289,17 +410,28 @@
     "crossing": 0.611,
     "largest_call_lines": 496,
     "median_call_lines": 21.0,
-    "neighbours_largest": 11
+    "neighbours_largest": 11,
+    "near": {
+     "rank": 0.353,
+     "personal": 0.386,
+     "count": 0.398
+    }
    },
    "communities": {
-    "groups": 29,
+    "groups": 31,
     "largest": 465,
-    "median": 37,
+    "median": 36,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.36,
     "largest_call_lines": 465,
-    "median_call_lines": 56,
-    "neighbours_largest": 13
+    "median_call_lines": 55,
+    "neighbours_largest": 13,
+    "near": {
+     "rank": 0.469,
+     "personal": 0.509,
+     "count": 0.529
+    }
    }
   },
   {
@@ -314,17 +446,28 @@
     "crossing": 0.0,
     "largest_call_lines": 15,
     "median_call_lines": 15,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    },
    "communities": {
     "groups": 1,
     "largest": 15,
     "median": 15,
     "cut_in_order": 0,
+    "cycles_same": true,
     "crossing": 0.0,
     "largest_call_lines": 15,
     "median_call_lines": 15,
-    "neighbours_largest": 0
+    "neighbours_largest": 0,
+    "near": {
+     "rank": null,
+     "personal": null,
+     "count": null
+    }
    }
   }
  ]

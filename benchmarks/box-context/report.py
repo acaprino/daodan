@@ -84,5 +84,53 @@ def split() -> str:
                  rows)
 
 
+def evidence() -> str:
+    rows, total = [], [0] * 6
+    for case, one in kept("evidence.json", "cases").items():
+        cells = [one["labels"], one["covered"], one["outside"], one["code"], one["files"], one["index"]]
+        total = [left + right for left, right in zip(total, cells)]
+        rows.append([f"`{case}`", *cells[:4], number(cells[4]), number(cells[5])])
+    rows.append(["**Totale**", *total[:4], number(total[4]), number(total[5])])
+    return table(["Caso", "Comandi con riga", "Nell'indice, con il testo", "di cui fuori dallo snapshot", "In file di codice",
+                  "File nell'indice", "Caratteri dell'indice"], rows)
+
+
+def box(model: str = "sonnet") -> str:
+    ways = {"Base": kept(f"ask-box-{model}.json", "rows"), "Con le toolchain": kept(f"ask-box-toolchains-{model}.json", "rows")}
+    ways = {name: rows for name, rows in ways.items() if rows}
+    rows, total = [], {name: [0] * 8 for name in ways}
+    for case in sorted(set().union(*ways.values())) if ways else []:
+        cells = [f"`{case}`"]
+        for name, found in ways.items():
+            one = found.get(case)
+            if one is None or "failed" in one:
+                cells.append("non misurato" if one is None else f"fallito: {one['failed'][:50]}")
+                continue
+            sent = one["instruction"] + one["context"]
+            cells.append(f"{one['placed']} / {one['labels']} ({one['found']} a parole); {one['calls']} chiamate, "
+                         f"{number(sent)}; proposte {one['proposed']} ({one['proposed_tool']})")
+            total[name] = [left + right for left, right in zip(total[name], (
+                one["placed"], one["labels"], one["found"], one["calls"], sent, one["proposed"], one["proposed_tool"], 1))]
+        rows.append(cells)
+    rows.append(["**Totale**", *(f"{placed} / {labels} ({found} a parole); {calls} chiamate, {number(sent)}; proposte "
+                                 f"{proposed} ({tool}); {count} casi"
+                                 for placed, labels, found, calls, sent, proposed, tool, count in total.values())])
+    return table(["Caso", *(f"{name}: trovati per riga; costo in caratteri; proposte tenute (prima parola tra le toolchain)"
+                            for name in ways)], rows)
+
+
+def near() -> str:
+    by_group = {group: kept(f"split-{group}.json", "cases") for group in GROUPS}
+    rows = []
+    for case, first in by_group[GROUPS[0]].items():
+        cells = [f"`{case}`"]
+        for cases in by_group.values():
+            one = (cases.get(case) or {}).get("communities", {}).get("near")
+            cells.append("non misurato" if one is None else "nessun import tagliato" if one["rank"] is None else
+                         f"{one['rank']:.0%} / {one['personal']:.0%} / {one['count']:.0%}")
+        rows.append(cells)
+    return table(["Caso", *(f"Gruppi da {group}: rango / PageRank personalizzato / tetto" for group in GROUPS)], rows)
+
+
 if __name__ == "__main__":
-    print(context(), asked(), split(), sep="\n\n")
+    print(context(), asked(), split(), evidence(), box(), near(), sep="\n\n")

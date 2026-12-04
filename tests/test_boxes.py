@@ -104,7 +104,7 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
     # an engine that does not decode to the schema reads it after the call's instruction
     assert read["system"] == f"{box.SYSTEM}\n{boxes.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
-    assert pick["system"] == f"{box.PICK}\n{boxes.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
+    assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{boxes.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
     assert boxes.first(box.BOX, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
 
 
@@ -187,6 +187,7 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
     assert 'DECLARED tests: {"root":"api","runner":"pytest"}' in box.header(asked, "")  # the system reads every fact
 
     monkeypatch.setattr(box, "PIECE", 1_000)
+    monkeypatch.setattr(box, "READ", 1_000)
     monkeypatch.setattr(box, "FOUND_CHARS", 100)
     texts = {"a.yml": "run: make a\n" * 30, "b.yml": "run: make b\n" * 40, "huge.md": "x\n" * 600, "c.yml": "run: c\n" * 30}
     asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()},
@@ -200,7 +201,7 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
         return answer(command(argv=["make", "b" if "=== b.yml" in text else "a"]))
     there = box.Project(frozenset(texts), frozenset({"."}), texts.get)
     output = box.asked(asked, ask, there)
-    picks = [text for system, text in sent if system == box.PICK]
+    picks = [text for system, text in sent if system == box.PICK.format(read=1_000)]
     reads = [text for system, text in sent if system == box.SYSTEM]
     assert len(picks) == 3 and all(len(text) <= 1_000 for _system, text in sent)  # an index longer than a call, in pieces
     assert sum(text.count("docs/") for text in picks) == 100
@@ -248,7 +249,7 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
         {"name": "answer", "strict": True, "schema": box.PICKED}, {"name": "answer", "strict": True, "schema": box.OUTPUT}]
     assert [message["role"] for message in sent[0]["messages"]] == ["system", "user"]
     # each call's schema is decoded to, never read twice
-    assert [one["messages"][0]["content"] for one in sent] == [box.PICK, box.SYSTEM]
+    assert [one["messages"][0]["content"] for one in sent] == [box.PICK.format(read=box.READ), box.SYSTEM]
 
 
 def harness(tmp_path: Path, answered: dict, picked=("package.json",)) -> list[str]:

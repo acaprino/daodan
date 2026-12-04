@@ -72,7 +72,8 @@ def communities(nodes, edges, size: int) -> tuple[list[list[str]], int, bool]:
     after: dict = {}
     for source, target in edges:
         after.setdefault(source, []).append(target)
-    members = dict(enumerate(graph_algorithms.strongly_connected_components(nodes, lambda node: after.get(node, ()))))
+    # numbered in the order of their paths: Louvain's answer moves with the numbers of its nodes, not with who found them
+    members = dict(enumerate(sorted(graph_algorithms.strongly_connected_components(nodes, lambda node: after.get(node, ())))))
     of = {file: index for index, files in members.items() for file in files}
     packed = networkx.Graph()
     packed.add_nodes_from(members)

@@ -1,13 +1,15 @@
 # Contesto per le black box: che cosa mandare al modello
 
-Misura come Daodan costruisce il contesto di una black box (`daodan/core/boxes`) senza saturare il modello: un prompt
-unico come oggi, oppure un giro a indice in cui il modello sceglie che cosa leggere e Daodan gli dà solo quello, un'unità
-per volta. Poi misura come dividere un grafo troppo grande per una chiamata. Vale per il box `commands` e per i
-flussi, che hanno lo stesso problema.
+Misura come Daodan costruisce il contesto di una black box (`daodan/core/boxes`) senza saturare il modello. Le misure
+1 e 2 hanno confrontato il prompt unico di allora con un giro a indice, in cui il modello sceglie che cosa leggere e
+Daodan gli dà solo quello, un'unità per volta: il giro a indice è poi entrato nel nucleo, e la misura 4 è sulla
+scatola `commands` com'è oggi. La misura 3 divide un grafo troppo grande per una chiamata. Vale per il box `commands`
+e per i flussi, che hanno lo stesso problema.
 
 ## Casi
 
-Tredici progetti del corpus, uno ogni nove in ordine alfabetico (`cases.CASES`), scelti prima di ogni misura: `actual`,
+Tredici progetti del corpus, uno ogni nove dei 109 di allora in ordine alfabetico (`cases.CASES`, ora fissati per
+nome), scelti prima di ogni misura: `actual`,
 `biff`, `czkawka`, `fiber-go-template`, `healthchecks`, `javapoet`, `linkding`, `mealie`, `otel-demo`, `python-semver`,
 `simplenote-electron`, `tududi`, `zls`. Ognuno è preso al commit di `examples/<caso>/source.json` e letto da Daodan
 fino al grafo statico senza container (`snapshot.read_project`, pipeline fino a `find_entry_points` con `fast_scan`,
@@ -15,15 +17,17 @@ fino al grafo statico senza container (`snapshot.read_project`, pipeline fino a 
 
 ```sh
 python -I benchmarks/box-context/cases.py <lavoro>                                   # clona e analizza
-python -I benchmarks/box-context/measure_context.py <lavoro> --piece 6000 --out benchmarks/box-context/results/context-6000.json
+python benchmarks/box-context/measure_context.py <lavoro> --out benchmarks/box-context/results/evidence.json
 python -I benchmarks/box-context/split_graph.py <lavoro> --group 60 --out benchmarks/box-context/results/split-60.json
-python -I benchmarks/box-context/ask.py <lavoro> --way single --model sonnet --out benchmarks/box-context/results/ask-single-sonnet.json
-python -I benchmarks/box-context/ask.py <lavoro> --way index --piece 6000 --model sonnet --out benchmarks/box-context/results/ask-index-6000-sonnet.json
+python benchmarks/box-context/ask.py <lavoro> --model sonnet --out benchmarks/box-context/results/ask-box-sonnet.json
+python benchmarks/box-context/ask.py <lavoro> --model sonnet --variant toolchains --out benchmarks/box-context/results/ask-box-toolchains-sonnet.json
 python benchmarks/box-context/report.py                                              # le tabelle di questo file
 ```
 
-La dimensione di una chiamata è un parametro: `--piece` (6.000, 24.000 e 60.000 caratteri, circa 1.500, 6.000 e 15.000
-token: metà di una finestra da 30.000 token resta a istruzione e risposta) e `--group` (60, 240 e 600 file).
+`results/context-*.json`, `results/ask-single-*.json` e `results/ask-index-*.json` sono le misure 1 e 2, fatte al commit
+`3ea7b4f` con gli script di allora (`--piece`, `--way`): il prompt unico non è più nel nucleo e non si rieseguono da
+qui. La dimensione di una chiamata era un parametro (6.000, 24.000 e 60.000 caratteri, circa 1.500, 6.000 e 15.000
+token: metà di una finestra da 30.000 token resta a istruzione e risposta); `--group` (60, 240 e 600 file) lo è ancora.
 
 `<lavoro>` è una cartella fuori dal repository. `split_graph.py` chiede `networkx`, che resta del benchmark. `ask.py`
 chiede `claude` sulla riga di comando e Secretlint (`secret_mask`): senza mascheramento non parte nulla.
@@ -195,6 +199,12 @@ Regole di decisione, scritte prima della misura con il modello:
   maggioranza dei casi che hanno import tagliati.
 - **`reachable`** non si misura qui: le prove di questa scatola sono file che nessun analizzatore legge, e non hanno
   archi di import da seguire. Serve al perimetro di un flusso, sul grafo delle chiamate, che chiede il container.
+
+Regola aggiunta dopo la corsa di base e la corsa a 72.000 caratteri di lettura per unità, prima di misurarla:
+
+- **Variante `every`** (`--variant every`): l'istruzione dice che ogni target, script, passo di CI e riga di comando di
+  un documento è un comando a sé. Entra nell'istruzione della scatola se, a 72.000 caratteri di lettura, i comandi
+  trovati per riga superano 383 (i 365 di quella corsa più il 5%) e scendono quelli con il file citato ma non la riga.
 
 ### Risultati
 

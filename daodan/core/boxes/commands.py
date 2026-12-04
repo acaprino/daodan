@@ -60,7 +60,8 @@ FACTS = ("starts", "tests", "builds", "targets", "services", "configured_service
          "toolchains")  # the pre-map's facts the model reads (`references/premap.md`)
 FACT_ITEMS, LIST_ITEMS, TEXT_CHARS = 40, 20, 200  # entries of a fact, items of a list, characters of a text
 ENTRY_ITEMS = 8  # the entries of a module, then a count of the others
-PIECE = 24_000  # the characters of a call's text, and of the files of a unit the model may read (`benchmarks/box-context`)
+PIECE = 24_000  # the characters of a call's text (`benchmarks/box-context`)
+READ = 24_000  # the characters of the files of a unit the model may read
 HEAD_ITEMS = 20  # the edges of a header, and its declared facts
 FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
 WORKERS = 4  # the units asked side by side
@@ -125,7 +126,7 @@ PICK = (
     "of its graph, or the whole system) and FILES, the index of its files that may write such commands: each a "
     "path and its size in characters, no text. Choose the files to read, the most telling first: manifests, task "
     "runners, CI workflows, container and orchestration files, launch configurations, the documents that say how "
-    f"to run. You may read at most {PIECE} characters in all.")
+    "to run. You may read at most {read} characters in all.")
 PICKED = _object(files={"type": "array", "items": {"type": "string"}})
 
 
@@ -322,14 +323,14 @@ def _packed(blocks: list[str], size: int) -> list[str]:
 
 
 def _unit(given: dict, unit: str, ask, text) -> list[dict]:
-    """The answers of the calls of one unit: the files chosen in its index, then read within `PIECE` characters."""
+    """The answers of the calls of one unit: the files chosen in its index, then read within `READ` characters."""
     files, head = given["evidence"][unit], header(given, unit)
     room = max(PIECE - len(head) - FOUND_CHARS, PIECE // 2)  # a header never takes more than half a call
     chosen: list[str] = []
     for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room):
-        picked = ask(PICK, PICKED, f"{head}\nFILES:\n{part}")
+        picked = ask(PICK.format(read=READ), PICKED, f"{head}\nFILES:\n{part}")
         chosen += [rel for rel in (picked or {}).get("files", ()) if rel in files and rel not in chosen]
-    blocks, left = [], PIECE
+    blocks, left = [], READ
     for rel in chosen:
         body = text(rel)
         if body is None or len(body) > left:

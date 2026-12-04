@@ -14,7 +14,8 @@ line (a label gives a script's body where an answer may give the words that call
 Of the proposals the box kept, `proposed_tool` are those whose first word is a tool the unit's module declares
 (its `toolchains` in the graph).
 
-`--variant toolchains` gives each module of the input its `toolchains` (the tool and its version, as the graph has
+`--read N` asks with another count of characters a unit. `--variant every` adds to the instruction that every
+target, script, step and command line is a command of its own (`EVERY`). `--variant toolchains` gives each module of the input its `toolchains` (the tool and its version, as the graph has
 them) and where a command runs (`runs_in`: Daodan's Linux container, the tools on its PATH), which the header of a
 unit then shows: a variant of the input tried here before it enters the box. `--rescore` scores the answers kept in
 `<work>` again, asking nothing.
@@ -38,6 +39,8 @@ from measure_context import place, squeezed  # noqa: E402
 
 NEAR = 3  # the lines around a cited line that count as it, as the box's check has it (`boxes.commands.NEAR`)
 RUNS_IN = "a Linux container of Daodan, the toolchains on PATH"
+EVERY = ("\n- Give every one: each target of a Makefile or of a task runner, each script of a manifest, each run step of "
+         "a CI job, each command line a document shows is a command of its own, none left out for being like another.")
 
 
 class Counted:
@@ -106,7 +109,7 @@ def run(case: str, work: Path, model: str, variant: str) -> dict:
     tools = toolchains(graph)
     with box._read(manifest, graph) as (project, found, _marks, why):
         given = box.given(manifest, graph=graph, evidence=(found, why))
-        if variant == "toolchains":
+        if "toolchains" in variant:
             given["modules"] = [{**module, "toolchains": tools.get(module["name"], []), "runs_in": RUNS_IN}
                                 for module in given["modules"]]
         record = boxes.run(box.BOX, given, engine, project)
@@ -131,12 +134,18 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
     parser.add_argument("--model", default="sonnet")
-    parser.add_argument("--variant", choices=("base", "toolchains"), default="base")
+    parser.add_argument("--variant", choices=("base", "toolchains", "every", "every+toolchains"), default="base")
+    parser.add_argument("--read", type=int, help="the characters of a unit's files the model may read, in place of the box's")
     parser.add_argument("--jobs", type=int, default=3, help="the cases asked side by side")
     parser.add_argument("--rescore", action="store_true", help="score the kept answers again, asking nothing")
     parser.add_argument("--out", type=Path)
     said = parser.parse_args()
     work = said.work.resolve()
+    from daodan.core.boxes import commands as box
+    if "every" in said.variant:
+        box.SYSTEM += EVERY
+    if said.read:
+        box.READ, said.variant = said.read, f"{said.variant}-{said.read}"  # kept apart from the box's own
 
     def one(name: str) -> dict:
         try:
@@ -148,6 +157,5 @@ if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(1 if said.rescore else said.jobs) as pool:
         rows = list(pool.map(one, said.names or cases.CASES))
     if said.out:
-        from daodan.core.boxes import commands as box
-        said.out.write_text(json.dumps({"piece": box.PIECE, "box": box.VERSION, "rows": rows}, indent=1) + "\n",
+        said.out.write_text(json.dumps({"piece": box.PIECE, "read": box.READ, "box": box.VERSION, "rows": rows}, indent=1) + "\n",
                             encoding="utf-8")
