@@ -855,7 +855,9 @@ try {
     await card('gradle').waitFor();
     assert.deepEqual(hostRequests, [{ hosts: ['nexus.local'], reply: 'no' }]);
     await said('Host rifiutati per questa analisi: nexus.local.').waitFor();
-    // What is chosen takes its place, and the button brings it back; on the repository the wait is said too.
+    // What is chosen takes its place, and the button brings it back; on the repository the wait is said too. Beside the drawer the tree
+    // folds above the list.
+    await main.getByRole('region', { name: 'Dipendenze', exact: true }).getByRole('button', { name: 'Moduli', exact: true }).click();
     await main.getByRole('treeitem', { name: 'web', exact: true }).click();
     await page.getByRole('complementary', { name: 'Modulo', exact: true }).waitFor();
     await bell(/1 richiesta/).click();
