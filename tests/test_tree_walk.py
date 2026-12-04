@@ -52,5 +52,33 @@ class DescendantsTest(unittest.TestCase):
         self.assertEqual([node.start_point[0] for node in nodes if node.type == "return_statement"], [3])
 
 
+class NodesOfTypesTest(unittest.TestCase):
+    def setUp(self):
+        self.root = _treesitter.get_parser("python")[0].parse(SOURCE).root_node
+
+    def picked(self, types):
+        return [(node.type, node.start_point[0]) for node in _treesitter.nodes_of_types("python", self.root, types)]
+
+    def test_the_query_picks_the_nodes_the_walk_picks_a_node_before_those_inside_it(self):
+        types = ("function_definition", "return_statement")
+        walked = [(node.type, node.start_point[0]) for node in _treesitter.descendants(self.root) if node.type in types]
+        self.assertEqual(self.picked(types), walked)
+        self.assertEqual(walked, [("function_definition", 0), ("function_definition", 1), ("return_statement", 2),
+                                  ("return_statement", 3)])
+
+    def test_a_type_the_grammar_lacks_is_left_out_and_does_not_break_the_query(self):
+        self.assertEqual(self.picked(("return_statement", "no_such_node")), [("return_statement", 2), ("return_statement", 3)])
+        self.assertEqual(self.picked(("no_such_node",)), [])
+
+    def test_the_root_is_picked_when_its_type_is_asked(self):
+        self.assertEqual(self.picked(("module",)), [("module", 0)])
+
+    def test_without_a_compiled_query_the_walk_gives_the_same_nodes(self):
+        from unittest import mock
+        expected = self.picked(("return_statement",))
+        with mock.patch.object(_treesitter, "get_query", return_value=None):
+            self.assertEqual(self.picked(("return_statement",)), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

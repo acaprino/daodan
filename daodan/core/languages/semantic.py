@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import ast
 
-from ._treesitter import descendants
+from ._treesitter import descendants, nodes_of_types
 
 # Why a generic function's scope is unresolved: its type parameters. The reader sets it first on the scope the function
 # opens, so a later reason takes its place there; `http_wrappers` lets this one reason through and no other.
@@ -1966,11 +1966,10 @@ class _CFamilyEvidence(_TreeSitterEvidence):
         self.statics = statics
 
     def extract(self, root):
-        for node in descendants(root, named=True, mirrored=True):
-            if node.type == "preproc_function_def":
-                name = node.child_by_field_name("name")
-                if name is not None:
-                    self.macros.add(self.text(name))
+        for node in nodes_of_types(self.language, root, ("preproc_function_def",)):
+            name = node.child_by_field_name("name")
+            if name is not None:
+                self.macros.add(self.text(name))
         self.scope_by_id["module"].update(unresolved=True, reason=INCLUDED_NAMES)
         self.top = self.scope = self.new_scope("block", self.span(root))
         self.walk(root)

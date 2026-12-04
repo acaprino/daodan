@@ -63,9 +63,22 @@ Measured on 2026-12-04, in a cloud session (4 cores, Python 3.13, `tree-sitter` 
 - **Time:** the query takes between 0.08 and 0.262 of the walk's time, so it is about 4 to 12 times faster. The walk's times vary between picks of the same corpus (0.37 to 0.83 s on C) because each run allocates a Python object per node; the query's do not.
 - **By the rule:** the query replaces the walk for every pick measured.
 
-What the measure does not cover, to weigh before the change:
+## Order, checked after the measure
 
-- **Size of the gain.** About 0.2 to 0.7 s saved per walk on 400 files; reading and indexing the same files takes far longer, so this is cleanliness (the official tool) more than speed.
-- **Order.** A query returns the nodes in document order. Several of these walks go right to left today (`mirrored`), and the order reaches lists that are returned (`callgrind`'s callables, Kotlin's holes, Rust's `mod` items): each must be checked or sorted when it is moved.
-- **Node types per grammar.** A query that names a type the grammar lacks does not compile, so a list shared by several grammars (the comment types, the function types) must be filtered for each grammar, as `measure.py` does.
+`same_nodes` compares the two answers as sets. The order is another matter, measured by `order.py` (same arguments as `measure.py`, without the result file) on 60 files of each corpus, picking every named type at once:
+
+- **A query does not give its captures in document order.** With many types in one query the raw order matched the walk's in 8 files of 360.
+- **Sorted by position** (start, the longer first) it matched in 102 of 360: the rest have pairs of picked nodes that span the very same bytes, a node and its only child (14,468 such pairs in the Kotlin files), which positions cannot tell apart.
+
+So the query gives which nodes, and their order only by position. `_treesitter.nodes_of_types` sorts that way and says so; a pick whose types can nest with the same span and that needs parent before child keeps the walk.
+
+## What was done with it
+
+Six walks now pick by query (`nodes_of_types`): the calls and callables of `dynamic/callgrind.py`, the lambdas of `indexers/clang.py`, the implicit-operator nodes of `indexers/kotlin.py`, the `mod` items of `indexers/rust.py`, the macro definitions of `languages/semantic.py`, the functions of `entries.py`. None of their picks can nest with the same span. The four that went right to left before now go by position: the same results, in the order of the file.
+
+Not moved: `languages/comments.py` (it has the tree and not the grammar's name, and already goes in document order) and the walks that do more than pick a type.
+
+Kept in mind:
+
+- **Size of the gain.** About 0.2 to 0.7 s saved per walk on 400 files; reading and indexing the same files takes far longer, so this is the official tool in its place more than speed.
 - **First walk only.** On a tree whose nodes Python has already read, the walk costs about twice the query, not 4 to 12 times.

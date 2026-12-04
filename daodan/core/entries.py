@@ -542,8 +542,8 @@ def bindings(source: bytes, grammar: str, renders=None, root=None, components=No
                         definition.child_by_field_name("body"), named=True, mirrored=True)):
                     renders.add(_at(definition))
     if components is not None and root is not None and grammar in JSX_GRAMMARS:
-        for node in _treesitter.descendants(root, named=True, mirrored=True):
-            if node.type in FUNCTIONS and _returns_jsx(node):
+        for node in _treesitter.nodes_of_types(grammar, root, FUNCTIONS):
+            if _returns_jsx(node):
                 components.add(_at(node))
     elements = sorted(((m["tag"][0], m["element"][0]) for m in matches if "tag" in m),
                       key=lambda pair: pair[1].end_byte - pair[1].start_byte)

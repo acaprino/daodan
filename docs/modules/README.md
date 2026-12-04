@@ -59,9 +59,11 @@ A source file read by tree-sitter is a tree, with no cycles: a walk only has to 
 
 | Kind of walk | Used by |
 |---|---|
-| Every node, pick by type | `dynamic/callgrind.py`, `indexers/clang.py`, `indexers/csharp.py`, `indexers/kotlin.py`, `indexers/rust.py`, `indexers/typescript.py`, `languages/semantic.py` (three places), `entries.py` (three places), `http_wrappers.py` |
+| Every node, with a test on each | `indexers/csharp.py`, `indexers/typescript.py`, `languages/semantic.py` (two places), `entries.py` (two places), `http_wrappers.py` |
 | Stop at a kind of node | `languages/markup.py` (an element), `languages/comments.py` and `languages/reading.py` (a comment) |
 | Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys`, `entry_points/express.py` (the returns of a function are not those of a function inside it) |
+
+Where a walk only picks the nodes of some types, tree-sitter's own query does it: `nodes_of_types` in the same file, measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md) (the same nodes, in a quarter of the time or less). It gives the nodes by position, a node before those inside it. It is used by `dynamic/callgrind.py` (calls and callables), `indexers/clang.py` (lambdas), `indexers/kotlin.py` (implicit operators), `indexers/rust.py` (`mod` items), `languages/semantic.py` (macro definitions) and `entries.py` (functions).
 
 Left as they are, with the reason:
 
@@ -69,7 +71,7 @@ Left as they are, with the reason:
 - `comment_rewriter.py` and `flows._selector` prune by a line range or by a condition on each node that the walk cannot name once.
 - `languages/python.py` walks Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
 - A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
-- Where a walk only picks nodes by type, a tree-sitter query (already used for entry points, `entry-queries.json`) can replace it: measured in [`benchmarks/tree-walk/`](../../benchmarks/tree-walk/README.md), it returns the same nodes 4 to 12 times faster. The walks are not moved yet; the order of the results and the node types of each grammar must be handled first, as that README says.
+- `languages/comments.py` picks comments by type but is given the tree and not the grammar's name, which a query needs.
 
 ## Module collaboration flow
 
