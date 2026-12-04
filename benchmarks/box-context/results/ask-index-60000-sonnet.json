@@ -115,6 +115,24 @@
    "received": 4923,
    "seconds": 14,
    "gaps": {}
+  },
+  {
+   "case": "linkding",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 66,
+   "found": 22,
+   "strict": 21,
+   "placed": 42,
+   "answered": 28,
+   "right": 13,
+   "proposed": 0,
+   "calls": 4,
+   "instruction": 11828,
+   "context": 76446,
+   "received": 27531,
+   "seconds": 74,
+   "gaps": {}
   }
  ]
 }

@@ -139,6 +139,24 @@
    "gaps": {
     "box_commands_dropped": 1
    }
+  },
+  {
+   "case": "mealie",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 65,
+   "found": 14,
+   "strict": 13,
+   "placed": 21,
+   "answered": 25,
+   "right": 11,
+   "proposed": 0,
+   "calls": 5,
+   "instruction": 16959,
+   "context": 50791,
+   "received": 26642,
+   "seconds": 75,
+   "gaps": {}
   }
  ]
 }
