@@ -34,6 +34,7 @@ EXTERNAL_COLUMNS = ("symbol", "manager", "package", "version")
 # for that run, and proves that the call can arrive there, not that it arrives only there. Its `resolver` names the
 # recorder.
 OBSERVED = "observed"
+UNREAD = "invalid engine edge store"  # how `read_edge_store`'s reason begins when the read failed: no verdict on it
 
 
 def default_edge_store(manifest: Path) -> Path:
@@ -198,7 +199,7 @@ def read_edge_store(path: Path, store) -> tuple[list[dict] | None, dict | None, 
                         return None, binding, f"engine edge target is not in snapshot: {target_id}"
         return edges, binding, None
     except (sqlite3.Error, ValueError, TypeError) as error:
-        return None, binding, f"invalid engine edge store: {error}"
+        return None, binding, f"{UNREAD}: {error}"
     finally:
         if connection is not None:
             connection.close()
@@ -206,10 +207,15 @@ def read_edge_store(path: Path, store) -> tuple[list[dict] | None, dict | None, 
 
 def kept_languages(destination: Path, store, replaced) -> tuple[dict, list[dict], list[dict], dict]:
     """What the store already holds for the languages a write does not replace: their entries, edges, holes and
-    engine reports; nothing when there is no store or it belongs to another snapshot."""
+    engine reports; nothing when there is no store or it belongs to another snapshot. OSError, with the reason,
+    when the store is there and could not be read (`UNREAD`): the write that would replace it with this stage's
+    languages alone does not happen, and the store stays as it is."""
     if not Path(destination).is_file():
         return {}, [], [], {}
     previous, binding, reason = read_edge_store(destination, store)
+    if reason is not None and reason.startswith(UNREAD):
+        raise OSError(f"{reason}: {destination} is not replaced, as the other languages' edges in it would be "
+                      "lost; run the stage again, or delete the file to build every language's again")
     if reason is not None:
         return {}, [], [], {}
     entries = {language: entry for language, entry in (binding.get("languages") or {}).items()

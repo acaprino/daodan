@@ -776,6 +776,38 @@ class MultiLanguageTests(unittest.TestCase):
         self.assertEqual(sorted(language for language, entry in binding["languages"].items() if entry["coverage"]),
                          ["python", "typescript"])
 
+    def test_a_store_that_cannot_be_read_is_not_replaced_and_one_of_another_snapshot_is(self):
+        """A stage's write keeps the other languages' rows: when the read of the store fails, the write fails with
+        the reason and the store stays; a store bound to another snapshot revision is dropped, as its rows are not
+        this graph's."""
+        import sqlite3
+        from daodan.core import edge_store
+        store = resolve_edges.default_edge_store(self.manifest)
+        write_answers(self.manifest, store, {("app/use.py", 3): [end("app/tool.py", "run", 2)]},
+                      languages=("python",))
+        before, real = store.read_bytes(), sqlite3.connect
+
+        def locked(*args, **options):
+            if options.get("uri") and "engine-edges" in str(args[0]):  # the read of the edge store
+                raise sqlite3.OperationalError("database is locked")
+            return real(*args, **options)
+
+        with mock.patch.object(edge_store.sqlite3, "connect", side_effect=locked), \
+                self.assertRaises(OSError) as refused:
+            write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                          resolver="tsstub@1.0", languages=("typescript",))
+        self.assertIn("database is locked", str(refused.exception))
+        self.assertEqual(store.read_bytes(), before)
+        (self.root / "app" / "use.py").write_text(
+            "class User:\n    def go(self, helper):\n        return helper.run()\n# edited\n", encoding="utf-8")
+        snapshot.read_project(self.root, self.manifest)
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            _edges, binding, reason = resolve_edges.read_edge_store(store, snap)
+        self.assertIsNone(reason, reason)
+        self.assertEqual(list(binding["languages"]), ["typescript"])
+
     def stage_runner(self, outcomes, calls):
         """A fake `subprocess.run` writing each stage's report as the stage would."""
         def run(command, **_options):
