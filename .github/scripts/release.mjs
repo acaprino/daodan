@@ -17,6 +17,8 @@
 //   secrets    names of the repository's secrets the build gets as variables of the same name
 //   cache      folders the build fills and reuses beyond Rust and npm (a model it downloads, data it computes): kept
 //              between runs, the newest copy restored before the build
+//   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>" (default "."): their
+//              compiled dependencies are kept between runs
 // Usage:
 //   node .github/scripts/release.mjs current                   the current version
 //   node .github/scripts/release.mjs next <patch|minor|major>  the version after it
@@ -26,7 +28,7 @@
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [] };
+const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 

@@ -18,15 +18,11 @@ on:
         description: The GitHub runner the program is built on
         type: string
         default: windows-latest
-      cargo-workspace:
-        description: The folder of the Cargo workspace the build compiles, for the cache of its dependencies
-        type: string
-        default: .
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
-    # The longest release build of the suite takes 35 minutes; a build that hangs stops here.
+    # A build that hangs stops here.
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
@@ -59,23 +55,33 @@ jobs:
           }
 
       # Before the cache, whose key holds the CARGO_ variables: the quick build and the one of main each keep their
-      # own dependencies.
+      # own dependencies. The quick build uses every core of the runner, in every app: CARGO_BUILD_JOBS wins over the
+      # default an app keeps for its owner's computer. The build of main, with lto = true, keeps the app's own count:
+      # its links can run out of memory with several jobs.
       - name: Quick profile
         if: github.ref != 'refs/heads/main'
         run: |
-          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' | Add-Content -Path $env:GITHUB_ENV
+          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16', "CARGO_BUILD_JOBS=$([Environment]::ProcessorCount)" | Add-Content -Path $env:GITHUB_ENV
 
       # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
       # cache reads the compiler's version.
       - name: Rust toolchain
         run: rustup show active-toolchain
 
+      # The Cargo workspaces the build compiles, each with the folder its build writes to (release.json cargo:
+      # "<workspace> -> <target>", default ".").
+      - name: Rust workspaces
+        id: cargo
+        run: |
+          $lines = @(node .github/scripts/release.mjs config cargo | Where-Object { $_ }) -join "`n"
+          "workspaces<<EOF`n$lines`nEOF" >> $env:GITHUB_OUTPUT
+
       # Only the compiled dependencies are kept, not the app's own crates, and with no incremental state; the key
       # leaves out the versions of the workspace's own crates, so raising the version does not start a new cache.
       - name: Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: ${{ inputs.cargo-workspace }}
+          workspaces: ${{ steps.cargo.outputs.workspaces }}
           shared-key: release
 
       # The folders of release.json cache: a new copy is saved after every build and the newest one is restored, so
@@ -96,13 +102,11 @@ jobs:
           restore-keys: release-app-${{ runner.os }}-
 
       # The secrets release.json names (secrets) reach the build as variables of the same name: a client id, a signing
-      # certificate. The others stay out of it. Cargo uses every core of the runner, in every app: CARGO_BUILD_JOBS
-      # wins over the default an app's build script keeps for its owner's computer.
+      # certificate. The others stay out of it.
       - name: Prepare and build
         env:
           SECRETS: ${{ toJSON(secrets) }}
         run: |
-          $env:CARGO_BUILD_JOBS = [Environment]::ProcessorCount
           $all = $env:SECRETS | ConvertFrom-Json
           foreach ($name in @(node .github/scripts/release.mjs config secrets)) {
             if (-not $name) { continue }
