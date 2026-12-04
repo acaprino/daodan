@@ -36,8 +36,8 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 
 | Algorithm | Function | Used by | Reference |
 |---|---|---|---|
-| Graph search (reachability) | `reachable` | `system_brief._groups` (what an entry point reaches), `flows.py` (everything the entry handlers reach), `system_map.py` (`_reachable`, `_dependencies`), `app_view._joined`, `languages/cfamily.py` (files above an include), `languages/rust.py` (functions startup reaches) | Cormen et al., *Introduction to Algorithms* |
-| Breadth-first search (BFS), multi-source, with depth, parent and an optional depth limit | `breadth_first_search` | `dependency_graph.bfs_importers` (files that import a changed file), `source_reader.py` (symbols within `hops` resolved calls) | Moore 1959 |
+| Graph search (reachability) | `reachable` | `system_brief._groups` (what an entry point reaches), `flows.py` (everything the entry handlers reach), `system_map.py` (`_reachable`, `_dependencies`), `app_view._joined`, `languages/cfamily.py` (files above an include), `languages/rust.py` (functions startup reaches), `resolution.included_definition` (the files a C or C++ file includes), `technologies._resolved_libraries` (the packages a workspace member needs), `premap/make.py` (what a target needs, through the steps that are not units), `indexers/css.py` (the components above a Vue component; the sheets and scripts a page loads) | Cormen et al., *Introduction to Algorithms* |
+| Breadth-first search (BFS), multi-source, with depth, parent and an optional depth limit | `breadth_first_search` | `dependency_graph.bfs_importers` (files that import a changed file), `source_reader.py` (symbols within `hops` resolved calls), `flow_paths._write_coverage` (the writes below an uncertain call, each with the reason of the call that stopped it), `premap/cmake._preset_field` (the first preset along `inherits` that sets a field), `premap/compose.py` (the image services a service depends on, in order), `premap/requirements.py` (an included requirements file goes with the first file that includes it), `indexers/css.py` (the Sass and Less files one compilation shares, in order) | Moore 1959 |
 | Strongly connected components, Tarjan | `strongly_connected_components` | `dependency_graph.pagerank_and_cycles` (import cycles), `semantic_store._tarjan_scc` (recursion groups among impacted symbols, and in flow paths), `code_graph.dependency_digests` (one digest per import cycle, after everything it imports) | Tarjan 1972 |
 | PageRank and Personalized PageRank, power iteration, damping 0.85 | `pagerank` | `dependency_graph.pagerank_and_cycles`: reading order of files on import edges; a reading aid, never proof of runtime behavior | Brin & Page 1998 |
 
@@ -47,8 +47,13 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 |---|---|---|---|
 | PageRank, and strongly connected components by Kosaraju-Sharir | `store_graph_metrics.build_pagerank_and_cycles` | Runs on SQLite tables so that memory stays bounded on a graph of any size; a test checks it gives the same ranks as `graph_algorithms.pagerank` | Brin & Page 1998; Sharir 1981 |
 | BFS with per-edge pruning and an edge budget | `flows._bfs_trace`, `flow_paths._bfs_steps` | Each edge is judged on its own: an uncertain edge is a barrier, a store read or write is an effect, a gap ends the path | BFS; source-to-sink reachability as in Reps, Horwitz & Sagiv 1995 |
-| BFS over reversed call edges (change impact analysis) | `semantic_store.py` (edit and validation queues) | Each caller is classified while it is reached (contract changed, body only, stopped) | Bohner & Arnold 1996 |
+| BFS on SQLite tables, one level or one row of the queue per pass | `store_graph.py` (callers and callees within `hops`; transitive importers, each with the import it was reached through), `store_consumers.py` (the files that import one file) | The closure stays on disk, so memory stays bounded on a graph of any size | Moore 1959 |
+| BFS that carries a label along each path | `indexers/css.py` (CSS Modules: a class and the chain of `composes` it was reached through) | The answer is the label of each path, not the set of nodes | Moore 1959 |
+| BFS over reversed call edges (change impact analysis) | `semantic_store.build_stale_callers` (edit and validation queues) | Each caller is classified while it is reached (contract changed, body only, stopped) | Bohner & Arnold 1996 |
 | Best-first search | `scope_planner.py` (priority-sorted frontier) | The frontier is a checkpoint saved between calls, with budgets | Pearl 1984 |
+| Graph search that a node can refuse | `context_packet.py` (`close`, `closable`: an id without a row ends it, within the evaluation cap), `code_graph.py` (the implementers of a class: one that is not a single callable class ends it) | The search answers no as soon as one node fails, and counts its visits against a cap | Cormen et al. |
+| Depth-first enumeration of simple paths, with a path budget | `system_levels.py` | It lists paths, not nodes | Cormen et al. |
+| Depth-first post-order | `container.py` (the start order of Compose services, dependencies first) | It must accept a cycle, which `graphlib.TopologicalSorter` refuses | Tarjan 1976 |
 | Topological sort | `flow_paths.py` | Already the standard library (`graphlib.TopologicalSorter`) | Kahn 1962 |
 | BM25 | `retrieval.py` | Already SQLite FTS5 | Robertson & Zaragoza 2009 |
 | Reciprocal Rank Fusion, k = 60, weights 0.75 / 0.25 | `retrieval.py` | One use: merges the embedding rank (EmbeddingGemma2, `embedding_worker.py`) with the BM25 rank | Cormack, Clarke & Büttcher 2009 |
@@ -59,7 +64,7 @@ A source file read by tree-sitter is a tree, with no cycles: a walk only has to 
 
 | Kind of walk | Used by |
 |---|---|
-| Every node, with a test on each | `indexers/csharp.py`, `indexers/typescript.py`, `languages/semantic.py` (two places), `entries.py` (two places), `http_wrappers.py` |
+| Every node, with a test on each | `indexers/csharp.py`, `indexers/typescript.py`, `languages/semantic.py` (three places; the members of a TypeScript type over named children only), `entries.py` (two places), `http_wrappers.py` |
 | Stop at a kind of node | `languages/markup.py` (an element), `languages/comments.py` and `languages/reading.py` (a comment) |
 | Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys`, `entry_points/express.py` (the returns of a function are not those of a function inside it) |
 
@@ -67,11 +72,13 @@ Where a walk only picks the nodes of some types, tree-sitter's own query does it
 
 Left as they are, with the reason:
 
-- `languages/_treesitter.py` (`check_syntax_errors`, `mask_comments`, the fallback of `_ast_call_nodes`) and `languages/semantic.py` (the error lines) follow only the children flagged with an error, or accept stand-in nodes without a `children` list.
+- `languages/_treesitter.py` (`check_syntax_errors`, `mask_comments`, the fallback of `_ast_call_nodes`), `languages/semantic.py` (the error lines) and `daodan/formats/rules/header.py` (`_errors`; `daodan.formats` imports nothing from `daodan.core`) follow only the children flagged with an error, or accept stand-in nodes without a `children` list.
 - `comment_rewriter.py` and `flows._selector` prune by a line range or by a condition on each node that the walk cannot name once.
-- `languages/python.py` walks Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
+- `languages/python.py` and `semantic_store._slice_names` walk Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
 - A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
 - `languages/comments.py` picks comments by type but is given the tree and not the grammar's name, which a query needs.
+- A recursive descent that carries state down the path is the reader itself, not a walk that picks nodes: the enclosing scope in `languages/semantic.py` (`walk`), a name prefix in the language readers (`cfamily.py`, `csharp.py`, `java.py`, `javascript.py`, `rust.py`), the nesting of rules in `indexers/css.py`, a route prefix in `entry_points/` (`express.py`, `django_routes.py`, `fastapi_routes.py`).
+- Other trees are not syntax trees and are walked beside their data: PyYAML nodes (`premap/compose.py`, `registry_hosts.py`), the component tree of stack-analyser (`stack_recognition.py`, `daodan/ui/__init__.py`), folders (`stack_recognition.py`, `tree_scope.py`), the tree of observed calls (`observed_entries.py`).
 
 ## Module collaboration flow
 

@@ -4,6 +4,7 @@ Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot 
 
 - Interactive simulator: [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) · Tool & version tree: [`docs/pipeline/`](pipeline/index.html)
 - Module technical specs: [`docs/modules/README.md`](modules/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
+- The algorithms behind every traversal, metric and tree walk, by name: [Graph algorithms](modules/README.md#graph-algorithms) · [Syntax tree walks](modules/README.md#syntax-tree-walks)
 
 ---
 
