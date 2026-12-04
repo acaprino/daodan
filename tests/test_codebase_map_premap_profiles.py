@@ -175,6 +175,24 @@ def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile
     assert len([g for g in out["gaps"] if g["kind"] == "model_failed"]) == 2
 
 
+def test_manifests_are_read_from_nodes_with_no_value_written_out_that_is_no_scalar_and_aliases_bounded():
+    """The YAML is the project's: aliases nested in aliases must not expand on the host, in the reading or in a
+    ConfigMap value written out as text."""
+    head = "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app\ndata:\n"
+    parsed = profiles._parse_k8s_manifests(
+        head + "  <<: &base {BASE: one, KEPT: base}\n  KEPT: local\n  NESTED: {a: b}\n  LIST: [1, 2]\n  NONE:\n"
+               "  PORT: 8080\n---\nkind: Deployment\nmetadata:\n  name: [web]\n")
+    assert parsed == {"units": [], "config": {"configmaps": {"app": {"BASE": "one", "KEPT": "local", "PORT": "8080"}}}}
+    def laughs(depth: int) -> str:  # 9 ** (depth + 1) scalars through the aliases
+        return "a0: &a0 [lol, lol, lol, lol, lol, lol, lol, lol, lol]\n" + "".join(
+            f"a{n}: &a{n} [{', '.join([f'*a{n - 1}'] * 9)}]\n" for n in range(1, depth + 1))
+
+    assert 9**7 > profiles.MAX_YAML_NODES
+    assert profiles._parse_k8s_manifests(laughs(6) + head + "  KEY: *a6\n") == {"units": [], "config": {}}
+    [within] = profiles._yaml_docs(laughs(2) + head + "  KEY: *a2\n")
+    assert within["data"]["KEY"][0][0] == ["lol"] * 9 and within["metadata"] == {"name": "app"}
+
+
 def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_unsupported_gaps(tmp_path):
     manifest = _manifest_of(tmp_path, {
         "kubernetes-manifests/config.yaml": (

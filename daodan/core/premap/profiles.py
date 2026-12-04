@@ -44,16 +44,50 @@ MAX_HELM_VALUES = 30
 _SECRET_KEY_WORDS = ("password", "passwd", "secret", "token", "apikey", "api_key")
 
 
+MAX_YAML_NODES = 1_000_000  # what one text may expand to through its aliases and merge keys
+
+
 def _yaml_docs(text: str) -> list[dict[str, Any]]:
+    """The mapping documents of `text` as plain data, read from PyYAML's nodes as `premap/compose.py` reads its
+    own (the text is the project's): nothing tagged is constructed, a scalar is its text (None for a null), and
+    every node is counted each time an alias or a merge key repeats it, a text past `MAX_YAML_NODES` reading as
+    none."""
     try:
         import yaml
     except ImportError:
         return []
-    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    left = [MAX_YAML_NODES]
+
+    def plain(node):
+        left[0] -= 1
+        if left[0] < 0:
+            raise ValueError("the YAML expands past the bound")
+        if isinstance(node, yaml.ScalarNode):
+            return None if node.tag == "tag:yaml.org,2002:null" else node.value
+        if isinstance(node, yaml.SequenceNode):
+            return [plain(item) for item in node.value]
+        held, inherited = {}, []
+        for key, value in node.value:
+            if key.tag == "tag:yaml.org,2002:merge":
+                inherited += value.value if isinstance(value, yaml.SequenceNode) else [value]
+            elif isinstance(key, yaml.ScalarNode):
+                held[key.value] = plain(value)
+        for merged in inherited:  # local keys win, then the first mapping of a merge sequence (YAML 1.1)
+            if isinstance(merged, yaml.MappingNode):
+                for key, value in plain(merged).items():
+                    held.setdefault(key, value)
+        return held
+
     try:
-        return [doc for doc in yaml.load_all(text, Loader=loader) if isinstance(doc, dict)]
+        nodes = yaml.compose_all(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        return [plain(node) for node in nodes if isinstance(node, yaml.MappingNode)]
     except (yaml.YAMLError, RecursionError, ValueError):
         return []
+
+
+def _text(value) -> str:
+    """A scalar's text, '' for a mapping, a sequence or a null: a value that is no scalar is never written out."""
+    return value if isinstance(value, str) else ""
 
 
 def _sanitize_value(key: str, value: str) -> str:
@@ -73,8 +107,8 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
     configmaps: dict[str, dict[str, str]] = {}
 
     for doc in _yaml_docs(text):
-        kind = str(doc.get("kind") or "")
-        name = str((doc.get("metadata") or {}).get("name") or "")
+        kind = _text(doc.get("kind"))
+        name = _text((doc.get("metadata") or {}).get("name"))
         if not name:
             continue
         if kind in WORKLOAD_KINDS:
@@ -86,11 +120,11 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
                 or {}
             )
             containers = [c for c in (pod_spec.get("containers") or ()) if isinstance(c, dict)]
-            imgs = [str(c.get("image") or "") for c in containers if c.get("image")]
+            imgs = [c["image"] for c in containers if _text(c.get("image"))]
             if imgs:
                 images[name] = imgs
             refs = sorted({
-                str((ef.get("configMapRef") or {}).get("name") or (ef.get("secretRef") or {}).get("name") or "")
+                _text((ef.get("configMapRef") or {}).get("name") or (ef.get("secretRef") or {}).get("name"))
                 for c in containers
                 for ef in (c.get("envFrom") or ())
                 if isinstance(ef, dict)
@@ -98,10 +132,10 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
             if refs:
                 env_from[name] = refs
             keys = sorted({
-                str(e.get("name"))
+                e["name"]
                 for c in containers
                 for e in (c.get("env") or ())
-                if isinstance(e, dict) and e.get("name")
+                if isinstance(e, dict) and _text(e.get("name"))
             })
             if keys:
                 env_keys[name] = keys
@@ -111,9 +145,9 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
             data = doc.get("data")
             if isinstance(data, dict):
                 configmaps[name] = {
-                    str(k): _sanitize_value(str(k), str(v))
+                    k: _sanitize_value(k, v)
                     for k, v in sorted(data.items())
-                    if v is not None
+                    if isinstance(v, str)  # a value that is no scalar is none of a ConfigMap's
                 }
 
     return {
@@ -141,14 +175,14 @@ def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
     all_profiles: set[str] = set()
     for rel in skaffold_files:
         docs = _yaml_docs(read_text(rel))
-        if not any(str(d.get("apiVersion") or "").startswith("skaffold/") for d in docs):
+        if not any(_text(d.get("apiVersion")).startswith("skaffold/") for d in docs):
             continue
         if "/" not in rel:
             root_files.append(rel)
         for doc in docs:
             for item in doc.get("profiles") or ():
-                if isinstance(item, dict) and item.get("name"):
-                    all_profiles.add(str(item["name"]))
+                if isinstance(item, dict) and _text(item.get("name")):
+                    all_profiles.add(item["name"])
 
     if not all_profiles:
         return []
@@ -185,7 +219,7 @@ def _kustomize_commands(files: list[str], read_text) -> tuple[list[dict[str, Any
         if PurePosixPath(rel).name not in KUSTOMIZE_NAMES:
             continue
         docs = _yaml_docs(read_text(rel))
-        if docs and str(docs[0].get("kind") or "") == "Component":
+        if docs and _text(docs[0].get("kind")) == "Component":
             continue
         parts = PurePosixPath(rel).parts
         # Prioritize overlays over base directories so capped repos always keep their profile overlays first.
