@@ -9,8 +9,8 @@
 //   locks      Cargo.lock or uv.lock files whose entries for `crates` (the project's own packages: no source, or an
 //              editable or virtual one) carry the version
 //   crates     the project's own package names
-//   prepare    commands run before the build on a fresh checkout (dependencies the build does not install)
-//   build      the build (default: build-release.bat --no-install --ci), which fills release/
+//   npm, jobs, build, release, exe, prepare, checks
+//              the release build, which fills release/: build.mjs, beside this file, says what each one is
 //   runner     the GitHub runner of the build (default: windows-latest), given by the plan to release.yml
 //   assets     zip (default: release/installer/'s installers and one zip with all of release/ in a folder named
 //              after the app; no program loose beside them) or files (release/'s files)
@@ -28,7 +28,7 @@
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'] };
+const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 const KNOWN = ['app', 'tagPrefix', 'files', ...Object.keys(DEFAULTS)];

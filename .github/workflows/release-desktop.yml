@@ -1,8 +1,9 @@
 name: Release desktop
 
-# The desktop program, built by this app's release build (.github/release.json: prepare, build, default
-# build-release.bat --no-install --ci; assets, zip or files; cache, folders kept between runs) and handed to release-publish.yml as the artifact
-# release-desktop: the portable zip <App>-<version>-windows-x64.zip and the installers of release\installer\.
+# The desktop program, built by the release build of the suite (.github/scripts/build.mjs --ci, from what
+# .github/release.json says: prepare, npm, build, release, exe, checks; assets, zip or files; cache, folders kept
+# between runs) and handed to release-publish.yml as the artifact release-desktop: the portable zip
+# <App>-<version>-windows-x64.zip and the installers of release\installer\, or the files of release/.
 # On main the program is built with the release profile of Cargo.toml. On any other branch with a quick
 # one: the release profile with lto = false and codegen-units = 16, Cargo's own defaults. The dependencies in the
 # cache are then finished code, and a build compiles and links only the app's own crates; with lto = true the whole
@@ -114,13 +115,8 @@ jobs:
             if ($value) { [Environment]::SetEnvironmentVariable($name, $value) } else { Write-Host "::warning::the secret $name is not set" }
           }
           $env:SECRETS = $null
-          $commands = @(node .github/scripts/release.mjs config prepare) + @(node .github/scripts/release.mjs config build)
-          foreach ($command in $commands) {
-            if (-not $command) { continue }
-            Write-Host "> $command"
-            if ($IsWindows) { cmd /c $command } else { bash -c $command }
-            if ($LASTEXITCODE) { exit 1 }
-          }
+          node .github/scripts/build.mjs --ci
+          if ($LASTEXITCODE) { exit 1 }
 
       - name: Package
         run: |
