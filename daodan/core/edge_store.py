@@ -198,8 +198,10 @@ def read_edge_store(path: Path, store) -> tuple[list[dict] | None, dict | None, 
                     if not target_id or target_id not in valid_targets:
                         return None, binding, f"engine edge target is not in snapshot: {target_id}"
         return edges, binding, None
-    except (sqlite3.Error, ValueError, TypeError) as error:
+    except sqlite3.OperationalError as error:  # locked, busy, an I/O error: a read that may answer next time
         return None, binding, f"{UNREAD}: {error}"
+    except (sqlite3.Error, ValueError, TypeError) as error:  # not a database, or rows of another shape: a verdict
+        return None, binding, f"corrupt engine edge store: {error}"
     finally:
         if connection is not None:
             connection.close()

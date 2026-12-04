@@ -97,7 +97,7 @@ class EdgeStoreTests(unittest.TestCase):
         edges, binding, reason = self.stored_edges()
         self.assertIsNone(edges)
         self.assertIsNone(binding)
-        self.assertIn("invalid engine edge store", reason)
+        self.assertIn("corrupt engine edge store", reason)
 
     def test_resolver_version_mismatch_is_rejected(self):
         self.answer_run()
@@ -804,9 +804,9 @@ class MultiLanguageTests(unittest.TestCase):
                          ["python", "typescript"])
 
     def test_a_store_that_cannot_be_read_is_not_replaced_and_one_of_another_snapshot_is(self):
-        """A stage's write keeps the other languages' rows: when the read of the store fails, the write fails with
-        the reason and the store stays; a store bound to another snapshot revision is dropped, as its rows are not
-        this graph's."""
+        """A stage's write keeps the other languages' rows: when the read of the store fails (locked, busy), the write
+        fails with the reason and the store stays; a file that is no store, or a store bound to another snapshot
+        revision, is replaced, as its rows are not this graph's."""
         import sqlite3
         from daodan.core import edge_store
         store = resolve_edges.default_edge_store(self.manifest)
@@ -825,6 +825,11 @@ class MultiLanguageTests(unittest.TestCase):
                           resolver="tsstub@1.0", languages=("typescript",))
         self.assertIn("database is locked", str(refused.exception))
         self.assertEqual(store.read_bytes(), before)
+        store.write_bytes(b"not a SQLite database")  # a verdict on what it holds: replaced, as before
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            self.assertIsNone(resolve_edges.read_edge_store(store, snap)[2])
         (self.root / "app" / "use.py").write_text(
             "class User:\n    def go(self, helper):\n        return helper.run()\n# edited\n", encoding="utf-8")
         snapshot.read_project(self.root, self.manifest)
