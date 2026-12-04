@@ -19,7 +19,8 @@
    "seconds": 66,
    "gaps": {
     "box_commands_dropped": 29
-   }
+   },
+   "placed": 0
   },
   {
    "case": "biff",
@@ -38,7 +39,8 @@
    "seconds": 16,
    "gaps": {
     "box_commands_dropped": 4
-   }
+   },
+   "placed": 0
   },
   {
    "case": "czkawka",
@@ -57,7 +59,8 @@
    "seconds": 38,
    "gaps": {
     "box_commands_dropped": 5
-   }
+   },
+   "placed": 0
   },
   {
    "case": "fiber-go-template",
@@ -74,7 +77,8 @@
    "context": 7404,
    "received": 11370,
    "seconds": 46,
-   "gaps": {}
+   "gaps": {},
+   "placed": 17
   },
   {
    "case": "healthchecks",
@@ -93,7 +97,8 @@
    "seconds": 28,
    "gaps": {
     "box_commands_dropped": 12
-   }
+   },
+   "placed": 0
   },
   {
    "case": "javapoet",
@@ -112,7 +117,8 @@
    "seconds": 13,
    "gaps": {
     "box_commands_dropped": 3
-   }
+   },
+   "placed": 0
   },
   {
    "case": "linkding",
@@ -131,7 +137,8 @@
    "seconds": 51,
    "gaps": {
     "box_commands_dropped": 2
-   }
+   },
+   "placed": 17
   },
   {
    "case": "mealie",
@@ -150,7 +157,8 @@
    "seconds": 49,
    "gaps": {
     "box_commands_dropped": 5
-   }
+   },
+   "placed": 0
   },
   {
    "case": "otel-demo",
@@ -169,7 +177,8 @@
    "seconds": 46,
    "gaps": {
     "box_commands_dropped": 16
-   }
+   },
+   "placed": 0
   },
   {
    "case": "python-semver",
@@ -186,7 +195,8 @@
    "context": 6092,
    "received": 5393,
    "seconds": 26,
-   "gaps": {}
+   "gaps": {},
+   "placed": 2
   },
   {
    "case": "simplenote-electron",
@@ -205,7 +215,8 @@
    "seconds": 51,
    "gaps": {
     "box_commands_dropped": 9
-   }
+   },
+   "placed": 2
   },
   {
    "case": "tududi",
@@ -224,7 +235,28 @@
    "seconds": 59,
    "gaps": {
     "box_commands_dropped": 16
-   }
+   },
+   "placed": 3
+  },
+  {
+   "case": "zls",
+   "way": "single",
+   "model": "sonnet",
+   "labels": 14,
+   "found": 0,
+   "strict": 0,
+   "answered": 0,
+   "right": 0,
+   "proposed": 1,
+   "calls": 1,
+   "instruction": 4888,
+   "context": 4393,
+   "received": 5676,
+   "seconds": 23,
+   "gaps": {
+    "box_commands_dropped": 6
+   },
+   "placed": 0
   }
  ]
 }
