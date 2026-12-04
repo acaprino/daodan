@@ -95,28 +95,35 @@ def evidence() -> str:
                   "File nell'indice", "Caratteri dell'indice"], rows)
 
 
+BOX = {"Passo 1: 24.000": "ask-box-step1-24000-{model}.json", "Passo 2: 72.000": "ask-box-step2-72000-{model}.json",
+       "Passo 3: 72.000, ogni target": "ask-box-step3-every-72000-{model}.json",
+       "Scatola, 24.000": "ask-box-24000-{model}.json", "Scatola, 72.000": "ask-box-72000-{model}.json",
+       "Scatola con le toolchain": "ask-box-toolchains-{model}.json"}
+
+
 def box(model: str = "sonnet") -> str:
-    ways = {"Base": kept(f"ask-box-{model}.json", "rows"), "Con le toolchain": kept(f"ask-box-toolchains-{model}.json", "rows")}
+    """A row a way: the totals of the thirteen cases."""
+    rows = []
+    for name, file in BOX.items():
+        found = [one for one in kept(file.format(model=model), "rows").values() if "failed" not in one]
+        if not found:
+            continue
+        total = lambda key: sum(one[key] for one in found)  # noqa: E731
+        rows.append([name, len(found), f"{total('placed')} / {total('labels')}", total("found"), total("calls"),
+                     number(total("instruction") + total("context")), number(total("received")),
+                     f"{total('proposed')} ({total('proposed_tool')})",
+                     sum(count for one in found for kind, count in one["gaps"].items() if kind == "box_commands_dropped")])
+    return table(["Corsa", "Casi", "Trovati per riga", "A parole", "Chiamate", "Caratteri mandati", "Caratteri ricevuti",
+                  "Proposte tenute (prima parola tra le toolchain)", "Comandi scartati dal controllo"], rows)
+
+
+def box_cases(model: str = "sonnet") -> str:
+    ways = {name: kept(file.format(model=model), "rows") for name, file in BOX.items()}
     ways = {name: rows for name, rows in ways.items() if rows}
-    rows, total = [], {name: [0] * 8 for name in ways}
-    for case in sorted(set().union(*ways.values())) if ways else []:
-        cells = [f"`{case}`"]
-        for name, found in ways.items():
-            one = found.get(case)
-            if one is None or "failed" in one:
-                cells.append("non misurato" if one is None else f"fallito: {one['failed'][:50]}")
-                continue
-            sent = one["instruction"] + one["context"]
-            cells.append(f"{one['placed']} / {one['labels']} ({one['found']} a parole); {one['calls']} chiamate, "
-                         f"{number(sent)}; proposte {one['proposed']} ({one['proposed_tool']})")
-            total[name] = [left + right for left, right in zip(total[name], (
-                one["placed"], one["labels"], one["found"], one["calls"], sent, one["proposed"], one["proposed_tool"], 1))]
-        rows.append(cells)
-    rows.append(["**Totale**", *(f"{placed} / {labels} ({found} a parole); {calls} chiamate, {number(sent)}; proposte "
-                                 f"{proposed} ({tool}); {count} casi"
-                                 for placed, labels, found, calls, sent, proposed, tool, count in total.values())])
-    return table(["Caso", *(f"{name}: trovati per riga; costo in caratteri; proposte tenute (prima parola tra le toolchain)"
-                            for name in ways)], rows)
+    rows = [[f"`{case}`", next(iter(ways.values()))[case]["labels"],
+             *(found[case].get("placed", "fallito") if case in found else "non misurato" for found in ways.values())]
+            for case in next(iter(ways.values()), {})]
+    return table(["Caso", "Comandi con riga", *ways], rows)
 
 
 def near() -> str:
@@ -133,4 +140,4 @@ def near() -> str:
 
 
 if __name__ == "__main__":
-    print(context(), asked(), split(), evidence(), box(), near(), sep="\n\n")
+    print(context(), asked(), split(), evidence(), box(), box_cases(), near(), sep="\n\n")
