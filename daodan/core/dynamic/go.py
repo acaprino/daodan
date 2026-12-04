@@ -47,6 +47,7 @@ BUILD = 600  # the seconds the recorder's build and its rewrite may take
 OUT, IN, T, WORK = "/daodan/out/dynamic-go", preparation.IN, preparation.T, "/work"
 PACKAGE = re.compile(r"^(ok  |FAIL|\?   )\t(\S+)(?:\t| )?(.*)$", re.M)
 OUTSIDE, NO_CALL = "called from outside the modules", "not at a call (a deferred call)"
+MALFORMED = "a record that is not what the recorder writes"  # the project's processes write in the folder too
 
 
 def external(callee: dict) -> dict:
@@ -115,36 +116,49 @@ def read(folder: Path, root: str = WORK) -> tuple[list[dict], dict]:
     """The sites of an observation, the recorder's `table.json` and `calls.tsv` in `folder`, and what it says of
     itself: `functions` rewritten and `entered`, the `records` read, the entries with no site by cause
     (`unplaced`) and the files whose sites the recorder left alone (`skipped`). `root` is the copy's folder,
-    which the compiler's file names start with; under `-trimpath` they start with the module's path."""
+    which the compiler's file names start with; under `-trimpath` they start with the module's path. Both files
+    are untrusted (`dynamic.recorded`): a table that is none reads as no observation, and a record whose entry in
+    the table is of another shape is counted `MALFORMED`."""
     folder = Path(folder)
     try:
-        table = json.loads((folder / "table.json").read_text(encoding="utf-8"))
-        lines = (folder / "calls.tsv").read_text(encoding="utf-8", errors="replace").split("\n")[:-1]
+        table = dynamic.decoded(dynamic.recorded(folder / "table.json"))
+        lines = dynamic.recorded(folder / "calls.tsv", "replace").split("\n")[:-1]
     except (OSError, ValueError):
+        return [], {}
+    if not (isinstance(table, dict) and isinstance(table.get("functions"), list)
+            and all(isinstance(table.get(key), dict) for key in ("modules", "files", "skipped"))
+            and all(isinstance(module, str) for module in table["modules"].values())):
         return [], {}
     prefixes = [(root.rstrip("/") + "/", "")] + [
         (module + "/", "" if home == "." else home + "/") for home, module in table["modules"].items()]
-    functions, files, skipped = table["functions"], table["files"], table["skipped"]
+    functions, files = table["functions"], table["files"]
+    skipped = {rel: why for rel, why in table["skipped"].items() if isinstance(why, str)}
     found, unplaced, entered, records = collections.defaultdict(dict), collections.Counter(), set(), 0
     for line in lines:
         identity, _, rest = line.partition("\t")
         file, _, number = rest.rpartition("\t")
-        if not (identity.isdigit() and number.isdigit() and int(identity) < len(functions)):
-            continue  # a line a killed process cut
-        records += 1
-        entered.add(int(identity))
-        rel = next((home + file[len(prefix):] for prefix, home in prefixes if file.startswith(prefix)), None)
-        at = files.get(rel)
-        if at is None:
-            unplaced[OUTSIDE] += 1
-        elif not at["lines"] < int(number) <= at["lines"] + len(at["calls"]):
-            unplaced[skipped.get(rel, NO_CALL)] += 1
-        else:
-            row, column, name = at["calls"][int(number) - at["lines"] - 1]
-            file, declared, start, called = functions[int(identity)]
-            found[(rel, row - 1, column - 1, name)][int(identity)] = {
-                "kind": "project", "file": file, "line": declared - 1, "column": start - 1, "name": called,
-                "type": "function"}
+        try:
+            if not (identity.isdigit() and number.isdigit() and int(identity) < len(functions)):
+                continue  # a line a killed process cut
+            records += 1
+            entered.add(int(identity))
+            rel = next((home + file[len(prefix):] for prefix, home in prefixes if file.startswith(prefix)), None)
+            at = files.get(rel)
+            if at is None:
+                unplaced[OUTSIDE] += 1
+            elif not at["lines"] < int(number) <= at["lines"] + len(at["calls"]):
+                unplaced[skipped.get(rel, NO_CALL)] += 1
+            else:
+                row, column, name = at["calls"][int(number) - at["lines"] - 1]
+                file, declared, start, called = functions[int(identity)]
+                if not (all(type(value) is int for value in (row, column, declared, start))
+                        and all(isinstance(value, str) for value in (name, file, called))):
+                    raise TypeError("an entry of the table of another shape")
+                found[(rel, row - 1, column - 1, name)][int(identity)] = {
+                    "kind": "project", "file": file, "line": declared - 1, "column": start - 1, "name": called,
+                    "type": "function"}
+        except (TypeError, ValueError, KeyError, IndexError):  # the number or the table's entry is no such thing
+            unplaced[MALFORMED] += 1
     sites = [{"file": rel, "line": row, "column": column, "name": name, "role": "call",
               "callees": [callee for _identity, callee in sorted(callees.items())]}
              for (rel, row, column, name), callees in sorted(found.items())]

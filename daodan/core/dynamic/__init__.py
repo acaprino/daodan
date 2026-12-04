@@ -134,6 +134,51 @@ def malformed(result) -> str | None:
     return f"a run's state is {', '.join(states)}, none of {', '.join(TESTS)}" if states else None
 
 
+RECORD_BYTES = 256 * 2**20  # the most a recorder's file is read at: the project's processes write there too
+
+
+def recorded(path: Path, errors: str = "strict") -> str:
+    """The text of a file a recorder left in a run's output folder. The analysed project's own processes write
+    in that folder, so the file is untrusted: one above `RECORD_BYTES` is a ValueError, as one that does not
+    decode is, and a reader refuses both the same way."""
+    with open(path, "rb") as file:
+        data = file.read(RECORD_BYTES + 1)
+    if len(data) > RECORD_BYTES:
+        raise ValueError(f"{path} is larger than {RECORD_BYTES} bytes")
+    return data.decode("utf-8", errors)
+
+
+def decoded(text: str):
+    """The JSON value of a recorder's text, a ValueError where it is none: one nested past what the parser
+    descends is no recorder's either."""
+    try:
+        return json.loads(text)
+    except RecursionError as error:
+        raise ValueError("JSON nested too deep") from error
+
+
+def _callee_formed(callee) -> bool:
+    while True:
+        if not (isinstance(callee, dict) and isinstance(callee.get("kind"), str) and isinstance(callee.get("name"), str)
+                and all(isinstance(callee.get(key), (str, type(None))) for key in ("module", "package", "version"))):
+            return False
+        if callee["kind"] == "project" and not (
+                isinstance(callee.get("file"), str) and type(callee.get("line")) is int
+                and isinstance(callee.get("type"), str) and type(callee.get("column")) in (int, type(None))):
+            return False
+        if not callee.get("wraps"):
+            return True
+        callee = callee["wraps"]
+
+
+def well_formed(site) -> bool:
+    """Whether a site read from a recorder's file has the contract's shape (the module's docstring), with the
+    types `join` relies on: one that has not is no observation, whoever wrote it."""
+    return (isinstance(site, dict) and all(isinstance(site.get(key), str) for key in ("file", "name", "role"))
+            and all(type(site.get(key)) is int for key in ("line", "column"))
+            and isinstance(site.get("callees"), list) and all(_callee_formed(callee) for callee in site["callees"]))
+
+
 PRECEDENCE = ("user", "assistant", "ci")  # who states a command (its `by`, else its `source`), the first wins
 SOURCES = (*PRECEDENCE, "project", "convention")  # where a command comes from (`source`)
 

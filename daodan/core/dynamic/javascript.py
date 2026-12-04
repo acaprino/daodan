@@ -304,14 +304,30 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
 
 def _observations(folder: Path, run: int | None = None) -> list[dict]:
     """The observation files in `folder` (one per process and thread, `observed-<run>-<pid>-<thread>.json`; of
-    one run or of all), each as the recorder wrote it."""
+    one run or of all), each as the recorder wrote it. The project's processes write in that folder too, so a file
+    is untrusted (`dynamic.recorded`): what is not as the recorder writes it (a file, a site, a name) is left out."""
     found = []
     for path in sorted(Path(folder).glob(f"observed-{'*' if run is None else run}-*.json")):
         try:
-            found.append(json.loads(path.read_text(encoding="utf-8")))
+            data = dynamic.decoded(dynamic.recorded(path))
         except (OSError, ValueError):
             continue  # a process killed while it wrote: its file is no observation
+        if not isinstance(data, dict):
+            continue
+        sites, unobserved = data.get("sites"), data.get("unobserved")
+        found.append({**data, "node": data["node"] if isinstance(data.get("node"), str) else None,
+                      "sites": [site for site in sites if _formed(site)] if isinstance(sites, list) else [],
+                      "unobserved": [rel for rel in unobserved if isinstance(rel, str)
+                                     ] if isinstance(unobserved, list) else []})
     return found
+
+
+def _formed(site) -> bool:
+    """Whether a site of a recorder's file is the contract's (`dynamic.well_formed`) once read: the recorder
+    writes no role, and a project callee it could not place has neither column nor type (`_callee`)."""
+    return isinstance(site, dict) and isinstance(site.get("callees"), list) and dynamic.well_formed(
+        {**site, "role": "call", "callees": [{"type": "function", **callee} if isinstance(callee, dict) else callee
+                                              for callee in site["callees"]]})
 
 
 def _callee(callee: dict, node: str | None) -> dict:
@@ -349,7 +365,7 @@ def controls(folder: Path, number: int) -> tuple[dict, list[dict]]:
              "unfinished_document", "report_limit", "teardown_timeout"}
     for path in sorted(folder.glob(f"controls-{number}-*-*.json")):
         try:
-            value = json.loads(path.read_text(encoding="utf-8"))
+            value = dynamic.decoded(dynamic.recorded(path))
         except (OSError, UnicodeError, ValueError):
             problems.add("invalid_report")
             continue
