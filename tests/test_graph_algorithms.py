@@ -1,4 +1,5 @@
 """The shared graph algorithms, on small graphs whose answers are known by hand."""
+from random import Random
 import unittest
 
 from daodan.core import graph_algorithms as algorithms
@@ -30,6 +31,24 @@ class GraphAlgorithmsTest(unittest.TestCase):
         graph = {"a": ["x"], "x": ["y"], "b": ["y"]}
         found = algorithms.breadth_first_search(["a", "b"], successors(graph))
         self.assertEqual(found["y"], (1, "b"))
+
+    def test_the_searches_answer_as_the_queues_they_replaced_did_on_random_graphs(self):
+        # The callers moved onto these functions kept their own queue before: one that drops what it already
+        # took when it takes it (the order of the Sass and Less import groups, of a Compose service's images),
+        # and a pile for a plain closure. The order and the set must be the ones those loops gave.
+        random = Random(0)
+        for _ in range(300):
+            nodes = list(range(random.randint(1, 9)))
+            graph = {node: [random.choice(nodes) for _ in range(random.randint(0, 3))] for node in nodes}
+            starts = random.sample(nodes, random.randint(1, len(nodes)))
+            seen, queue = [], list(starts)
+            while queue:
+                current = queue.pop(0)
+                if current not in seen:
+                    seen.append(current)
+                    queue += graph[current]
+            self.assertEqual(list(algorithms.breadth_first_search(starts, graph.__getitem__)), seen)
+            self.assertEqual(algorithms.reachable(starts, graph.__getitem__), set(seen))
 
     def test_strongly_connected_components_ignore_outside_edges_and_come_after_what_they_reach(self):
         graph = {"a": ["b"], "b": ["c"], "c": ["a", "d"], "d": ["e"], "e": ["d"], "f": ["f", "outside"], "g": []}
