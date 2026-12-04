@@ -3,7 +3,7 @@
 Pinned: every finding has an index entry and an anchored article, ordered by
 severity; each finding opens with its plain example; a missing field reads `unknown`; an unplaced field is kept; text from a
 record is escaped; `--root` adds the cited source line and never reads outside
-the root; an input without a findings list fails; a final report adds its degraded
+the root, never shows a credential file, masks the secrets Secretlint finds and shows no line it could not check; an input without a findings list fails; a final report adds its degraded
 dimensions, filtered count and coverage, a reviewer result is marked unverified, and a
 single gap is never split into characters.
 """
@@ -13,11 +13,16 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
 
-from daodan.core import review_html  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core import review_html, secret_mask  # noqa: E402
+from daodan.core.container import Gap  # noqa: E402
+import fake_secretlint  # noqa: E402
 
 FIXTURE = REPO_ROOT / "tests/fixtures/benchmarks/flow-model/app"
 LOW = {"file": "server/jobs.py", "line": 8, "severity": "Low", "confidence": 60, "premise": "low premise",
@@ -29,6 +34,15 @@ HIGH = {"file": "server/orders.py", "line": 6, "severity": "High", "confidence":
 
 
 class RenderTests(unittest.TestCase):
+    def setUp(self):
+        # The cited lines pass through Secretlint: its stand-in, so no test downloads the executable.
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        program = fake_secretlint.install(Path(folder.name) / "tool")
+        patch = mock.patch.object(secret_mask, "executable", lambda: program)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_index_and_articles_follow_severity(self):
         page = review_html.render([LOW, HIGH], ["web/debug.ts::probe: dynamic route path"])
         self.assertLess(page.index('id="f-01"'), page.index('id="f-02"'))
@@ -56,6 +70,24 @@ class RenderTests(unittest.TestCase):
         self.assertIn("<mark>   6      document = db.get(&quot;payments&quot;, order_id)</mark>", page)
         outside = review_html.render([{**HIGH, "file": "../expected.json", "line": 1}], [], root=FIXTURE)
         self.assertNotIn("<h3>Source</h3>", outside)
+
+    def test_the_cited_lines_never_carry_a_secret_into_the_page(self):
+        key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".env").write_text("TOKEN=hunter2hunter2\n", encoding="utf-8")
+            (root / "signing.py").write_text(f"KEY = \'\'\'{key}\'\'\'\nprint(KEY)\n", encoding="utf-8")
+            env = review_html.render([{**HIGH, "file": ".env", "line": 1}], [], root=root)
+            self.assertNotIn("hunter2", env)
+            self.assertIn("Not shown: .env is a credential file.", env)
+            masked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
+            self.assertNotIn("MIIB", masked)
+            self.assertIn("<mark>   2  ****************</mark>", masked)
+            self.assertIn("   4  print(KEY)", masked)
+            with mock.patch.object(secret_mask, "executable", side_effect=Gap("no Secretlint here", "install it")):
+                unchecked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
+            self.assertNotIn("MIIB", unchecked)
+            self.assertIn("Not shown: no Secretlint here", unchecked)
 
 
 class CommandTests(unittest.TestCase):
