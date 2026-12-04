@@ -726,12 +726,9 @@ class _JavaScriptEvidence(_Evidence):
         after the owning type and none is a lexical binding.
         """
         owner = self.text(node.child_by_field_name("name")) or "(type)"
-        stack = [node.child_by_field_name("body") or node.child_by_field_name("value")]
+        body = node.child_by_field_name("body") or node.child_by_field_name("value")
         owned: set[int] = set()
-        while stack:
-            item = stack.pop()
-            if item is None:
-                continue
+        for item in descendants(body, named=True) if body is not None else ():
             name = item.child_by_field_name("name")
             named = name is not None and name.type in ("property_identifier", "private_property_identifier")
             if item.type == "method_signature" and named:
@@ -749,7 +746,6 @@ class _JavaScriptEvidence(_Evidence):
                 self.declaration(owner, "method", self.span(item), extra={
                     "name_span": self.span(item), "contract": True, "lexical": False,
                     "qualified_name": f"{owner}.({'new' if item.type == 'construct_signature' else 'call'})"})
-            stack.extend(reversed(item.named_children))
 
     def contract(self, owner, name, item, signature_spans=None):
         member = self.text(name)

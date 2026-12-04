@@ -829,7 +829,7 @@ class Traversal:
             return False
         owner = f"{declaration['file']}::{scope.get('declaration')}"
         classes, pending = {owner_key: owner}, list(self.index.implementers.get(owner_key, ()))
-        while pending:
+        while pending:  # graph search over the implementers; one that is not a single callable class ends it
             subclass = pending.pop()
             if subclass in classes:
                 continue
