@@ -62,6 +62,64 @@
    "gaps": {
     "box_commands_dropped": 10
    }
+  },
+  {
+   "case": "fiber-go-template",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 9,
+   "strict": 9,
+   "placed": 19,
+   "answered": 13,
+   "right": 9,
+   "proposed": 2,
+   "calls": 4,
+   "instruction": 16176,
+   "context": 15074,
+   "received": 18151,
+   "seconds": 67,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "healthchecks",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 16,
+   "strict": 16,
+   "placed": 19,
+   "answered": 24,
+   "right": 16,
+   "proposed": 0,
+   "calls": 6,
+   "instruction": 26438,
+   "context": 27908,
+   "received": 26538,
+   "seconds": 102,
+   "gaps": {}
+  },
+  {
+   "case": "javapoet",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 4,
+   "found": 4,
+   "strict": 4,
+   "placed": 4,
+   "answered": 4,
+   "right": 2,
+   "proposed": 2,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 10895,
+   "received": 7940,
+   "seconds": 28,
+   "gaps": {
+    "box_commands_dropped": 3
+   }
   }
  ]
 }

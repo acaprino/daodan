@@ -157,6 +157,44 @@
    "received": 26642,
    "seconds": 75,
    "gaps": {}
+  },
+  {
+   "case": "otel-demo",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 140,
+   "found": 59,
+   "strict": 54,
+   "placed": 60,
+   "answered": 102,
+   "right": 44,
+   "proposed": 5,
+   "calls": 40,
+   "instruction": 122628,
+   "context": 169513,
+   "received": 119109,
+   "seconds": 126,
+   "gaps": {
+    "box_commands_dropped": 14
+   }
+  },
+  {
+   "case": "python-semver",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 6,
+   "strict": 6,
+   "placed": 9,
+   "answered": 15,
+   "right": 6,
+   "proposed": 1,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 31212,
+   "received": 15724,
+   "seconds": 56,
+   "gaps": {}
   }
  ]
 }

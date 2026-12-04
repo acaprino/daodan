@@ -133,6 +133,26 @@
    "received": 27531,
    "seconds": 74,
    "gaps": {}
+  },
+  {
+   "case": "mealie",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 65,
+   "found": 17,
+   "strict": 17,
+   "placed": 23,
+   "answered": 29,
+   "right": 14,
+   "proposed": 0,
+   "calls": 5,
+   "instruction": 16959,
+   "context": 90520,
+   "received": 31851,
+   "seconds": 93,
+   "gaps": {
+    "box_environment_dropped": 16
+   }
   }
  ]
 }
