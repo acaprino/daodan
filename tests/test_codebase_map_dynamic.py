@@ -657,6 +657,18 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
     assert all(execution_cache.finished(test) for test in tests)
 
 
+def test_a_suite_that_ran_to_its_end_with_a_failing_test_is_finished_and_an_interrupted_one_is_not():
+    """Only an interrupted run, or one a gap of the environment marked, runs again on the same snapshot: a suite
+    with a failing test would fail again, an hour at a time, into a new `retry-N` folder."""
+    from daodan.core.dynamic import execution_cache
+    ran = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 1}
+    assert execution_cache.finished(ran) and execution_cache.finished({**ran, "exit_code": 0})
+    assert not execution_cache.finished({**ran, "retried": True})
+    for state in ("timeout", "killed", "not_started"):
+        assert not execution_cache.finished({**ran, "state": state}), state
+    assert not execution_cache.finished(None)
+
+
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required"])
 def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
     """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
