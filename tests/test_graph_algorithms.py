@@ -31,11 +31,14 @@ class GraphAlgorithmsTest(unittest.TestCase):
         found = algorithms.breadth_first_search(["a", "b"], successors(graph))
         self.assertEqual(found["y"], (1, "b"))
 
-    def test_strongly_connected_components_are_sorted_and_ignore_outside_edges(self):
+    def test_strongly_connected_components_ignore_outside_edges_and_come_after_what_they_reach(self):
         graph = {"a": ["b"], "b": ["c"], "c": ["a", "d"], "d": ["e"], "e": ["d"], "f": ["f", "outside"], "g": []}
         self.assertEqual(algorithms.strongly_connected_components(graph, successors(graph)),
-                         [["a", "b", "c"], ["d", "e"], ["f"], ["g"]])
-        self.assertEqual(algorithms.strongly_connected_components(["a", "b"], successors(graph)), [["a"], ["b"]])
+                         [["d", "e"], ["a", "b", "c"], ["f"], ["g"]])
+        chain = {"top": ["middle"], "middle": ["bottom"], "bottom": []}
+        self.assertEqual(algorithms.strongly_connected_components(chain, successors(chain)),
+                         [["bottom"], ["middle"], ["top"]])
+        self.assertEqual(algorithms.strongly_connected_components(["a", "b"], successors(graph)), [["b"], ["a"]])
 
     def test_strongly_connected_components_survive_a_chain_deeper_than_the_recursion_limit(self):
         graph = {index: [index + 1] for index in range(5000)}

@@ -38,8 +38,8 @@ def _normalise_graph(graph: dict[str, list[str]]) -> dict[str, list[str]]:
 
 def _import_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
     """Import cycles: the strongly connected components with more than one file, or a self-import."""
-    return [component for component in graph_algorithms.strongly_connected_components(graph, graph.__getitem__)
-            if len(component) > 1 or component[0] in graph[component[0]]]
+    return sorted(component for component in graph_algorithms.strongly_connected_components(graph, graph.__getitem__)
+                  if len(component) > 1 or component[0] in graph[component[0]])
 
 
 def pagerank_and_cycles(

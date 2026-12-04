@@ -154,54 +154,21 @@ def dependency_digests(hashes: dict[str, str], dependencies: dict[str, set[str]]
     Two snapshots give a file the same digest only when neither it nor anything it
     imports, directly or transitively, changed: the condition under which a kept
     index of it can be reused (`engine_pass._inputs`). The files of an import cycle share
-    one digest. Tarjan's algorithm, iterative, closes a component only after every
-    component it reaches, so each digest is computed once.
+    one digest. `graph_algorithms.strongly_connected_components` gives a component only
+    after every component it reaches, so each digest is computed once.
     """
     def reach(node):
         return sorted(item for item in dependencies.get(node, ()) if item in hashes and item != node)
 
-    index: dict[str, int] = {}
-    low: dict[str, int] = {}
-    stack: list[str] = []
-    on_stack: set[str] = set()
+    from daodan.core import graph_algorithms
+
     digests: dict[str, str] = {}
-    for root in sorted(hashes):
-        if root in index:
-            continue
-        index[root] = low[root] = len(index)
-        stack.append(root)
-        on_stack.add(root)
-        work = [(root, iter(reach(root)))]
-        while work:
-            node, children = work[-1]
-            for child in children:
-                if child not in index:
-                    index[child] = low[child] = len(index)
-                    stack.append(child)
-                    on_stack.add(child)
-                    work.append((child, iter(reach(child))))
-                    break
-                if child in on_stack:
-                    low[node] = min(low[node], index[child])
-            else:
-                work.pop()
-                if work:
-                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
-                if low[node] == index[node]:
-                    members = []
-                    while True:
-                        item = stack.pop()
-                        on_stack.discard(item)
-                        members.append(item)
-                        if item == node:
-                            break
-                    members.sort()
-                    inside = set(members)
-                    beyond = sorted({digests[item] for member in members for item in reach(member)
-                                     if item not in inside})
-                    digest = hashlib.sha256(json.dumps(
-                        [[[member, hashes[member]] for member in members], beyond]).encode("utf-8")).hexdigest()
-                    digests.update(dict.fromkeys(members, digest))
+    for members in graph_algorithms.strongly_connected_components(hashes, reach):
+        inside = set(members)
+        beyond = sorted({digests[item] for member in members for item in reach(member) if item not in inside})
+        digest = hashlib.sha256(json.dumps(
+            [[[member, hashes[member]] for member in members], beyond]).encode("utf-8")).hexdigest()
+        digests.update(dict.fromkeys(members, digest))
     return digests
 
 

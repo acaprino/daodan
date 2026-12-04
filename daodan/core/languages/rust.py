@@ -22,6 +22,7 @@ from pathlib import Path
 import threading
 from typing import Any
 
+from daodan.core import graph_algorithms
 from ._treesitter import (
     check_syntax_errors,
     extract_ast_calls,
@@ -126,12 +127,7 @@ def _tauri_bridge(root, src: bytes, semantic, file_path: str) -> dict | None:
                     node = root.descendant_for_point_range((line - 1, col), (end - 1, col_end))
                     if runs_in(node) is not None and not conditional(node):
                         called.setdefault(ref["caller"], set()).add(target)
-        todo = list(reachable)
-        while todo:
-            for target in called.get(todo.pop(), ()):
-                if target not in reachable:
-                    todo.append(target)
-                    reachable.add(target)
+        reachable = graph_algorithms.reachable(reachable, lambda identity: called.get(identity, ()))
         return {at for at, identity in declarations.items() if identity in reachable}
 
     def runs_in(node):

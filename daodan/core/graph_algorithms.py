@@ -62,8 +62,10 @@ def strongly_connected_components(nodes: Iterable[Hashable],
                                   successors: Callable[[Hashable], Iterable[Hashable]]) -> list[list]:
     """Strongly connected components by Tarjan's algorithm (Tarjan 1972), without recursion.
 
-    Only edges between `nodes` count. Each component is sorted and so is the list, so
-    the answer does not depend on the order of the input.
+    Only edges between `nodes` count. Each component is sorted. The list is in the order
+    the algorithm closes them, a reverse topological order: a component comes after every
+    component it leads to. Roots and edges are taken in sorted order, so the answer does
+    not depend on the order of the input.
     """
     inside = set(nodes)
     index: dict = {}
@@ -103,7 +105,7 @@ def strongly_connected_components(nodes: Iterable[Hashable],
                         if item == node:
                             break
                     components.append(sorted(component))
-    return sorted(components)
+    return components
 
 
 def pagerank(adjacency: Mapping[Hashable, list], *, damping: float, tolerance: float, max_iterations: int,

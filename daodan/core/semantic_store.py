@@ -2237,8 +2237,8 @@ def _tarjan_scc(nodes, forward):
     return [{"symbols": component,
              "cyclic": len(component) > 1 or component[0] in forward.get(component[0], ()),
              "atomic": True}
-            for component in graph_algorithms.strongly_connected_components(
-                nodes, lambda node: forward.get(node, ()))]
+            for component in sorted(graph_algorithms.strongly_connected_components(
+                nodes, lambda node: forward.get(node, ())))]
 
 
 def _component_order(components, forward, component_of):
