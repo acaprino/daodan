@@ -316,7 +316,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
 
     envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
-    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation)
+    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest)
     for found in entities.values():
         if "address" in found:
             found["address"] = sanitize_address(found["address"])
@@ -701,8 +701,10 @@ def _ui_nodes(
     envelope_flows: list[dict],
     entity,
     relation,
+    digest: str,
 ) -> None:
-    """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`."""
+    """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
+    observed controls are those of the snapshot of `digest` (`observed_entries.apps`)."""
     from daodan.core import entry_points, observed_entries, ui_context
     ui_record = ui_context.recorded(manifest)
     if ui_record.get("state") != "ran" or not ui_record.get("targets"):
@@ -711,10 +713,7 @@ def _ui_nodes(
         framework_pages = entry_points.read_record(manifest).get("framework_entries") or []
     except (OSError, ValueError, KeyError, TypeError):
         framework_pages = []
-    try:
-        observed_apps = json.loads(Path(manifest).with_name(observed_entries.FILE).read_text(encoding="utf-8")).get("apps") or []
-    except (OSError, ValueError, KeyError, TypeError):
-        observed_apps = []
+    observed_apps = observed_entries.apps(manifest, digest)
 
     ordered = sorted(
         (t for t in ui_record["targets"] if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")),

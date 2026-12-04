@@ -94,7 +94,7 @@ from daodan.core import edge_view  # noqa: E402
 from daodan.core.link_types import ANY_METHOD, ANY_SERVICE, REST, join  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
-from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  # noqa: E402
 from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
@@ -1586,7 +1586,9 @@ def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[di
     handler implements), and the two are told apart by the function."""
     from daodan.core import observed_entries
     found: dict[str, dict] = {}
-    for row in observed_entries.rows(manifest, [], set(store.iter_paths())):  # no static row: the function is the identity, not the name
+    if not Path(manifest).with_name(observed_entries.FILE).is_file():  # no exploration: the snapshot's digest is not read
+        return []
+    for row in observed_entries.rows(manifest, [], set(store.iter_paths()), logical_digest(store)):  # no static row: the function is the identity, not the name
         at = row.get("at")
         if not at:
             continue
@@ -1636,9 +1638,10 @@ def _observed_route_calls(manifest: Path, store, facts, entries: list[dict], ask
     import posixpath
     from urllib.parse import urlsplit, urlunsplit
     from daodan.core import observed_entries
-    try:
-        apps = json.loads(Path(manifest).with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
-    except (OSError, ValueError, KeyError, TypeError):
+    if not Path(manifest).with_name(observed_entries.FILE).is_file():
+        return []
+    apps = observed_entries.apps(manifest, logical_digest(store))
+    if not apps:
         return []
     files = set(store.iter_paths())
     screen_entries: list[tuple[bool, tuple, dict]] = []
