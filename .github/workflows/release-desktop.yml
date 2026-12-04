@@ -8,7 +8,7 @@ name: Release desktop
 # cache are then finished code, and a build compiles and links only the app's own crates; with lto = true the whole
 # program is optimized again at every link.
 # RELEASE_TOKEN, a token that reads the owner's other private repositories, is used by the build where it is set
-# (secrets: inherit); otherwise the workflow's own token. RELEASE_ENV, where set, holds the build's own variables.
+# (secrets: inherit); otherwise the workflow's own token. The secrets release.json names reach the build as variables.
 # This file is the same in every app of the suite.
 
 on:
@@ -95,16 +95,19 @@ jobs:
           key: release-app-${{ runner.os }}-${{ github.run_id }}
           restore-keys: release-app-${{ runner.os }}-
 
-      # RELEASE_ENV, a secret of KEY=VALUE lines where the app needs one, gives the build its variables (a client id, a
-      # signing certificate in base64): one secret for every app, whatever variables it holds.
+      # The secrets release.json names (secrets) reach the build as variables of the same name: a client id, a signing
+      # certificate. The others stay out of it.
       - name: Prepare and build
         env:
-          RELEASE_ENV: ${{ secrets.RELEASE_ENV }}
+          SECRETS: ${{ toJSON(secrets) }}
         run: |
-          foreach ($line in "$env:RELEASE_ENV" -split "`r?`n") {
-            if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2]) }
+          $all = $env:SECRETS | ConvertFrom-Json
+          foreach ($name in @(node .github/scripts/release.mjs config secrets)) {
+            if (-not $name) { continue }
+            $value = $all.$name
+            if ($value) { [Environment]::SetEnvironmentVariable($name, $value) } else { Write-Host "::warning::the secret $name is not set" }
           }
-          $env:RELEASE_ENV = $null
+          $env:SECRETS = $null
           $commands = @(node .github/scripts/release.mjs config prepare) + @(node .github/scripts/release.mjs config build)
           foreach ($command in $commands) {
             if (-not $command) { continue }

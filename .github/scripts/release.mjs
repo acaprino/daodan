@@ -14,6 +14,7 @@
 //   runner     the GitHub runner of the build (default: windows-latest), given by the plan to release.yml
 //   assets     zip (default: release/installer/'s installers and one zip with all of release/ in a folder named
 //              after the app; no program loose beside them) or files (release/'s files)
+//   secrets    names of the repository's secrets the build gets as variables of the same name
 //   cache      folders the build fills and reuses beyond Rust and npm (a model it downloads, data it computes): kept
 //              between runs, the newest copy restored before the build
 // Usage:
@@ -25,7 +26,7 @@
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [] };
+const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 
