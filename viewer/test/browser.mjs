@@ -224,6 +224,8 @@ try {
     const counted = text => main.getByText(text, { exact: true });
     const search = name => main.getByRole('searchbox', { name, exact: true });
     const facet = (list, value) => main.getByRole('list', { name: list, exact: true }).getByRole('button', { name: new RegExp(`^${value}`) });
+    // Where the details leave a list no room beside its filters (at this width), the filters fold above it, in the pane of the list.
+    const folded = (list, label) => main.getByRole('region', { name: list, exact: true }).getByRole('button', { name: label, exact: true });
     const clearFilters = main.getByRole('button', { name: 'Azzera filtri', exact: true });
     await main.getByText(/Daodan vede 3 file; 2 restano fuori\.$/).waitFor();
     assert.deepEqual((await rowsOf('File del progetto').allInnerTexts()).map(text => text.split(/\s+/).filter(Boolean)), [['README.md', '—', '3', 'Non', 'letto'],
@@ -292,6 +294,7 @@ try {
     await card('React').getByRole('button', { name: 'React', exact: true }).click();
     await details('Tecnologia').getByRole('heading', { name: 'React', exact: true }).waitFor();
     assert.match(await details('Tecnologia').innerText(), /Categoria\s*framework[\s\S]*Versione\s*Non trovata[\s\S]*Usata in\s*web[\s\S]*package\.json:12/);
+    await folded('Tecnologie', 'Filtri').click();  // they open in place, and stay open while the details are
     await facet('Categoria', 'Toolchain').click();
     await card('React').waitFor({ state: 'detached' });
     await counted('1 tecnologia').waitFor();
@@ -323,6 +326,7 @@ try {
     await details('Dipendenza').getByRole('heading', { name: 'tiny', exact: true }).waitFor();
     assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
     const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
+    await folded('Dipendenze', 'Moduli').click();  // beside the details the tree folds above the list, as it is
     for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open
     await chosen('Tutti i moduli').waitFor();
     await treeRow('api').press('Enter');
