@@ -930,17 +930,54 @@ def test_clang_an_operator_call_is_an_edge_of_kind_unknown(built):
     assert {(edge["kind"], data["declarations"].get(edge["target"])) for edge in edges} ==         {("unknown", "shapes.cpp:13")}, edges
 
 
+BEATS = ("import sys,time\nprint('begun', flush=True)\nprint('said', file=sys.stderr, flush=True)\n"
+         "while True:\n    open(sys.argv[1], 'a').write('.')\n    time.sleep(0.05)\n")  # an indexer that never ends
+
+
+def _still(beats: Path) -> bool:
+    """Whether the process that writes `beats` has ended: the file no longer grows."""
+    import time
+    written = beats.stat().st_size
+    time.sleep(1)
+    return bool(written) and beats.stat().st_size == written
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="process groups: POSIX")
 def test_a_measured_indexer_that_times_out_ends_with_its_children_and_says_what_it_printed(tmp_path):
-    """The indexer is the child of the wrapper that measures it: at the timeout the whole group ends, and the tails
-    are the text it printed, not the repr of bytes."""
+    """The indexer is the child of the wrapper that measures it: at the timeout it ends, with what it started, and the
+    tails are the text it printed, not the repr of bytes."""
+    beats = tmp_path / "beats"
+    spawner = f"import subprocess,sys;subprocess.run([sys.executable, '-c', {BEATS!r}, sys.argv[1]])"
+    run = code_graph.measured([sys.executable, "-c", spawner, str(beats)], str(tmp_path), None, 3)
+    assert (run["returncode"], run["stdout_tail"]) == ("timeout", "begun\n"), run
+    assert run["stderr_tail"].startswith("said\n") and "b'" not in run["stderr_tail"], run
+    assert _still(beats), "the indexer's child outlived the timeout of its wrapper"
+    assert code_graph.measured([sys.executable, "-c", "raise SystemExit(124)"], str(tmp_path), None, 30)[
+        "returncode"] == 124  # the indexer's own code, not the wrapper's timeout
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="process groups: POSIX")
+def test_a_measured_indexer_ends_when_its_pass_is_ended(tmp_path):
+    """`engine_pass._terminate_tree` ends the pass's process group: the wrapper is in it, and ends the indexer it
+    holds in a group of its own."""
+    import os
+    import signal
     import time
     beats = tmp_path / "beats"
-    child = ("import sys,time\nprint('begun', flush=True)\nprint('said', file=sys.stderr, flush=True)\n"
-             f"while True:\n    open({str(beats)!r}, 'a').write('.')\n    time.sleep(0.05)\n")
-    run = code_graph.measured([sys.executable, "-c", child], str(tmp_path), None, 3)
-    assert (run["returncode"], run["stdout_tail"], run["stderr_tail"]) == ("timeout", "begun\n", "said\n"), run
-    written = beats.stat().st_size
-    assert written  # it ran
-    time.sleep(1)
-    assert beats.stat().st_size == written, "the indexer outlived the timeout of its wrapper"
+    stage = ("import sys\nfrom daodan.core import code_graph\n"
+             f"code_graph.measured([sys.executable, '-c', {BEATS!r}, sys.argv[1]], sys.argv[2], None, 600)\n")
+    passed = subprocess.Popen([sys.executable, "-c", stage, str(beats), str(tmp_path)], cwd=HERE.parent,
+                              start_new_session=True, stdin=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 60
+        while not beats.exists() and time.monotonic() < deadline:
+            time.sleep(0.1)
+        assert beats.exists(), "the indexer did not start"
+        os.killpg(passed.pid, signal.SIGTERM)
+        passed.wait(30)
+        assert _still(beats), "the indexer outlived its pass"
+    finally:
+        try:
+            os.killpg(passed.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass

@@ -48,8 +48,6 @@ from __future__ import annotations
 import collections
 import hashlib
 import json
-import os
-import signal
 import subprocess
 import sys
 import time
@@ -1342,40 +1340,56 @@ def report(graph: dict) -> dict:
     }
 
 
-def measured(command: list[str], cwd: str, env: dict | None, timeout: int) -> dict:
-    """An indexer run: return code, wall seconds, the peak memory of its largest process, the output's tail."""
-    import re
-    probe = ("import resource,subprocess,sys;r=subprocess.run(sys.argv[1:]);"
-             "print('DAODAN_MAXRSS_KB=%d' % resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss, file=sys.stderr);"
-             "sys.exit(r.returncode)")
-    begun = time.time()
-    # Isolated (`-I`): with `-c` the folder it starts in, the project's or its mirror, would come first on sys.path.
-    wrapped = [sys.executable, "-I", "-c", probe, *command] if sys.platform != "win32" else command
-    # A session of its own where the system has them: the indexer is the wrapper's child, and at the timeout the
-    # whole group ends, not the wrapper alone.
-    process = subprocess.Popen(wrapped, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                               stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
-
-    def stop() -> None:
-        if sys.platform == "win32":
-            process.kill()
-            return
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-
+# `measured`'s wrapper, on POSIX: it runs the indexer in a process group of its own, and ends that whole group, the
+# indexer's own children too, at the timeout (its `%r`, seconds) and when the pass is ended: the wrapper stays in the
+# pass's group, where `engine_pass._terminate_tree`'s SIGTERM reaches it, which a group of the wrapper's own would not.
+PROBE = """import os, resource, signal, subprocess, sys
+child = None
+def end():
     try:
-        out, err = process.communicate(timeout=timeout)
-        code = process.returncode
-    except subprocess.TimeoutExpired:
-        stop()
-        out, err = (text[-2000:] for text in process.communicate())  # what it printed, decoded as the rest is
-        code = "timeout"
-    except BaseException:
-        stop()
-        process.wait()
-        raise
+        if child is not None:
+            os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+def ended(*_):
+    end()
+    os._exit(143)
+signal.signal(signal.SIGTERM, ended)
+child = subprocess.Popen(sys.argv[1:], process_group=0)
+try:
+    code = child.wait(%r)
+except subprocess.TimeoutExpired:
+    end()
+    child.wait()
+    code = 124
+    print('DAODAN_TIMEOUT=1', file=sys.stderr)
+except BaseException:
+    end()
+    raise
+print('DAODAN_MAXRSS_KB=%%d' %% resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss, file=sys.stderr)
+sys.exit(code)
+"""
+PROBE_SLACK = 60  # the seconds the wrapper has to end the indexer at its timeout before `measured` ends the wrapper
+
+
+def measured(command: list[str], cwd: str, env: dict | None, timeout: int) -> dict:
+    """An indexer run: return code (`timeout` when it was ended at `timeout` seconds, with all it started: `PROBE`),
+    wall seconds, the peak memory of its largest process, the output's tail."""
+    import re
+    begun = time.time()
+    posix = sys.platform != "win32"
+    # Isolated (`-I`): with `-c` the folder it starts in, the project's or its mirror, would come first on sys.path.
+    wrapped = [sys.executable, "-I", "-c", PROBE % timeout, *command] if posix else command
+    try:
+        done = subprocess.run(wrapped, cwd=cwd, env=env, capture_output=True, text=True,
+                              timeout=timeout + PROBE_SLACK if posix else timeout, stdin=subprocess.DEVNULL)
+        code, out, err = done.returncode, done.stdout, done.stderr
+        if posix and code == 124 and "DAODAN_TIMEOUT=1" in (err or ""):
+            code, out, err = "timeout", (out or "")[-2000:], (err or "")[-2000:]
+    except subprocess.TimeoutExpired as error:
+        # what it printed is bytes here on POSIX, whatever `text` says, and text on Windows
+        code, out, err = "timeout", *((said.decode("utf-8", "replace") if isinstance(said, bytes) else said or "")[-2000:]
+                                      for said in (error.stdout, error.stderr))
     peak = re.findall(r"DAODAN_MAXRSS_KB=(\d+)", err or "")
     errors = [line[line.find(" ERROR ") + 7:][:200] for line in (err or "").splitlines() if " ERROR " in line]
     return {"command": command, "returncode": code, "seconds": round(time.time() - begun, 1),
