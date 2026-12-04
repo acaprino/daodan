@@ -705,6 +705,9 @@ test('flows that fail are said and asked again with the next state', async () =>
   await turn();
   assert.deepEqual(now().flows, []);
   assert.ok(said().includes('flussi non letti'));
+  sources[0].send('app', { ...ready });  // asked again, failing the same way: not said twice
+  await turn();
+  assert.equal(said().filter(text => text === 'flussi non letti').length, 1);
   const failed = asked('/api/app/flow').length;
   answer = { flows: [{ ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 1 }] };
   sources[0].send('app', { ...ready });
@@ -770,8 +773,8 @@ test('the symbols of a file are asked when it is chosen, once', async () => {
 test('a busy server is asked again for the symbols, unless the file is left or a new graph drops them', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let answer: unknown = fails(503);
-  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph() },
-    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph(),
+    '/api/app/flow': () => ({ flows: [] }) }, { ...DEFAULTS, screen: 'graph', runId: 'r1' });
   const times = () => asked('/api/app/symbols').length;
   model.start();
   sources[0].send('app', ready);

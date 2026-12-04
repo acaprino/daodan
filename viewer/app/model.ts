@@ -53,7 +53,7 @@ export function createModel(host: Host) {
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
-  let flowsRun = '', flowsAsked = 0, flowDetailKey = '', flowDetailAsked = 0;
+  let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
@@ -275,6 +275,7 @@ export function createModel(host: Host) {
       const json = await whenFree(() => get<unknown>('/api/app/flow' + (query ? `?${query}` : '')), () => undefined, wanted);
       if (json === undefined || !wanted()) return;
       const list = parseFlowList(json).flows;
+      flowsFailed = '';
       const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
       set({
         flows: list,
@@ -282,9 +283,11 @@ export function createModel(host: Host) {
       });
     } catch (error) {
       if (!wanted()) return;
-      flowsRun = '';  // not read: asked again with the next state
+      flowsRun = '';  // not read: asked again with the next state, and the same cause is said once
       set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
-      say(causeOf(error), 'error');
+      const cause = causeOf(error);
+      if (cause !== flowsFailed) say(cause, 'error');
+      flowsFailed = cause;
     }
   }
 
