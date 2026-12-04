@@ -142,11 +142,14 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
         command(),  # its line holds it
         command(kind="tests", argv=["npm", "test"], declared_in="package.json#scripts.dev", has=None, runner="vitest"),
         command(kind="tests", argv=["vitest", "run"], declared_in="package.json:5", has="vitest run", runner=None),
+        # a place with no line, as the pre-map writes one inside a manifest: the file holds the text, spaces as one
+        command(argv=["npx", "vite"], declared_in="package.json#scripts.dev", has='"dev":   "vite --port 5173"'),
         command(source="proposal", declared_in=None, has=None, rests_on=["README.md:2", "web/index.html"],
                 why="Vite serves the page.", argv=["npx", "vite", "web"], unit="shop"),
     ]
     dropped = [
         command(declared_in="README.md:1"),  # its line does not hold it
+        command(declared_in="README.md#run"),  # nor does its file
         command(source="proposal", declared_in=None, has=None, rests_on=["docs/run.md:1"], why="w"),  # no such file
         command(source="proposal", declared_in=None, has=None, rests_on=["README.md:2"], why=None),  # says no why
         command(root="../elsewhere"),
@@ -164,7 +167,7 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
     output, gaps = box.check(given(declared=facts), answer(*kept, *dropped, environment=variables), box.project(tmp_path))
     assert output["commands"] == kept and [one["name"] for one in output["environment"]] == ["PORT"]
     assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] * len(dropped) + ["box_environment_dropped"] * 2
-    assert "does not hold" in gaps[0]["detail"] and "docs/run.md:1" in gaps[1]["detail"]
+    assert "does not hold" in gaps[0]["detail"] and "docs/run.md:1" in gaps[2]["detail"]
     output, gaps = box.check(given(), answer(command(root="api")), None)  # no project: said, not checked
     assert len(output["commands"]) == 1 and [gap["kind"] for gap in gaps] == ["box_places_unchecked"]
 

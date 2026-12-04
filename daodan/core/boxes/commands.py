@@ -119,6 +119,8 @@ SYSTEM = (
     "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the UNIT's name, "
     "null for the whole system; runner the test tool of a tests command; before the commands that must run "
     "first.\n"
+    "- Give every one: each target of a Makefile or of a task runner, each script of a manifest, each run step of a "
+    "CI job, each command line a document shows is a command of its own, none left out for being like another.\n"
     "- environment lists the variables the commands read, never a value; gaps says what cannot be established.")
 PICK = (
     "You help find every command of one software project: how it starts, tests, builds, prepares (installs, "
@@ -420,9 +422,13 @@ class _Grounds:
                          for entry in entries if entry.get("declared_in")}
 
     def lines(self, place: str) -> tuple[str, int | None, list[str] | None]:
+        """The file of a place, its line and the file's lines: `path:line`, `path`, or `path#part` as the pre-map
+        writes a place inside a manifest (a text with no grammar: the file is what stands before the mark)."""
         rel, colon, line = place.rpartition(":")
         if not (colon and line.isdigit()):
             rel, line = place, ""
+        if self.project and rel not in self.project.files:
+            rel = rel.partition("#")[0]
         text = self.project.text(rel) if self.project and rel in self.project.files else None
         return rel, int(line) if line else None, None if text is None else text.splitlines()
 
@@ -438,8 +444,10 @@ class _Grounds:
         if not place or not has:
             return False
         _rel, line, lines = self.lines(place)
-        return bool(lines and line and 0 < line <= len(lines)
-                    and has.strip() in "\n".join(lines[max(0, line - 1 - NEAR):line + NEAR]))
+        if not lines or line is not None and not 0 < line <= len(lines):
+            return False
+        around = lines if line is None else lines[max(0, line - 1 - NEAR):line + NEAR]  # no line: the whole file
+        return " ".join(has.split()) in " ".join(" ".join(around).split())  # runs of white space as one
 
     def folder(self, root: str | None) -> bool:
         return root is not None and (self.project is None or root in self.project.folders)
