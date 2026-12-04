@@ -94,12 +94,21 @@ OFF_CAUSE = "container engine off (DAODAN_CONTAINER=off)"
 WORKDIR = "/work"
 STATE = "/daodan/state"  # with WORKDIR, what a preparation hands to execution
 HOME = STATE + "/home"
-VOLUME_NAME = re.compile(r"daodan-(?:work|state)-[0-9a-f]{12}")  # the only names a run removes
+# The names a run gives what it creates, `daodan-<kind>-<12 hex>` (a service's with `-<n>` after): the only names
+# `sweep` removes of those a killed run left. A name is no source text: a regular expression reads it.
+RUN_NAME = re.compile(r"daodan-(?:(?P<kind>[a-z]+)-)?[0-9a-f]{12}(?P<service>-[0-9]+)?")
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
+VOLUMES = {"work", "state"}  # a run's volumes
 # The containers of a run (a phase's, the proxy, the pod and its services, the reader of the .env files, BuildKit's
-# two) and its network: the only names `sweep` removes of those a killed run left.
-CONTAINER_NAME = re.compile(r"daodan-(?:(?:proxy|pod|dotenv|bkd|bctl)-)?[0-9a-f]{12}|daodan-svc-[0-9a-f]{12}-[0-9]+")
-NETWORK_NAME = re.compile(r"daodan-net-[0-9a-f]{12}")
+# two) and its network.
+CONTAINERS = {None, "proxy", "pod", "dotenv", "bkd", "bctl", "svc"}
+NETWORKS = {"net"}
+
+
+def run_name(name, kinds: set) -> bool:
+    """Whether `name` is one a run gives to a thing of one of `kinds` (a service's number only on `svc`)."""
+    found = RUN_NAME.fullmatch(name) if isinstance(name, str) else None
+    return bool(found) and found["kind"] in kinds and (found["service"] is not None) == (found["kind"] == "svc")
 
 
 def is_app_image(name: str) -> bool:
@@ -1207,13 +1216,11 @@ def sweep(engine: Engine) -> None:
             held = json.loads(entry.read_text(encoding="utf-8"))
             if held["engine"] != engine.name or _process_alive(held["pid"]):
                 continue
-            names = [name for name in held["volumes"] if isinstance(name, str) and VOLUME_NAME.fullmatch(name)]
+            names = [name for name in held["volumes"] if run_name(name, VOLUMES)]
             images = [name for name in held.get("images") or () if isinstance(name, str)
                       and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
-            containers = [name for name in held.get("containers") or () if isinstance(name, str)
-                          and CONTAINER_NAME.fullmatch(name)]
-            networks = [name for name in held.get("networks") or () if isinstance(name, str)
-                        and NETWORK_NAME.fullmatch(name)]
+            containers = [name for name in held.get("containers") or () if run_name(name, CONTAINERS)]
+            networks = [name for name in held.get("networks") or () if run_name(name, NETWORKS)]
         except (OSError, ValueError, KeyError, TypeError):
             continue
         remove_volumes(engine, entry, held["pid"], names, images, containers, networks)
