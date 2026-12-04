@@ -25,7 +25,9 @@ its input; the six others are its steps (`STEPS`):
    It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
    (`pipeline.plan`, spec 8.4) is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
-7. `run_and_observe`: one observer per technology with a static graph (`dynamic.run`): the project's tests run in
+7. `run_and_observe`: first the black box `commands` reads the static graph (its modules, edges and entry points) and
+   proposes how to start, test and build what declares no way (`boxes.commands`, a stub with no engine set); then one
+   observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
    the pipeline goes on. The same step starts the app the project declares and explores it in a browser: the controls
@@ -85,8 +87,7 @@ def _inventory_only(manifest: Path) -> bool:
 
 
 class FindModules:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui",
-                                                                              "commands_box"), None
+    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
     EXECUTES = "container"  # the model commands (`container_runner`)
 
     @staticmethod
@@ -95,7 +96,6 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.boxes import commands as box_commands
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         graph = modules.ensure_structure(manifest)
@@ -123,21 +123,13 @@ class FindModules:
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
                      cause=f"{type(error).__name__}: {error}")
-        try:  # the black box `commands` (`commands-box.json`): a stub until an engine is set for it
-            box = box_commands.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None,
-                                      premap_record=record)
-            for gap in box["gaps"] if box["state"] != "stub" else ():  # a stub is silent, as `ui.json`'s
-                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-        except Exception as error:  # noqa: BLE001 - a box that fails never blocks module discovery
-            bus.emit("log", f"the commands box: {error}", step=FindModules.NAME, level="warning",
-                     cause=f"{type(error).__name__}: {error}")
         return FindModules.summary(manifest, graph, synced, record, found)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
-        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
-        `ui.json` and the commands box are fresh and the graph holds this pre-map (`modules.sync_with_premap` would
-        leave it as it is); else None."""
+        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies and
+        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else
+        None."""
         import json
         from daodan.core import modules
         from daodan.core import premap
@@ -154,9 +146,6 @@ class FindModules:
             return None
         tech = technologies.recorded(manifest)
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
-            return None
-        from daodan.core.boxes import commands as box_commands
-        if box_commands.state(manifest, graph=synced, tech_record=tech, premap_record=record) != "fresh":
             return None
         return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech)
 
@@ -274,14 +263,32 @@ class LinkCalls:
 
 
 class RunAndObserve:
-    NAME, INPUTS, OUTPUTS = "run_and_observe", ("snapshot", "premap", "edges"), ("observed",)
-    EXECUTES = "container"  # the project's tests and its app
+    NAME, EXECUTES = "run_and_observe", "container"  # the project's tests and its app
+    INPUTS = ("snapshot", "premap", "technologies", "modules", "entry_points", "edges")
+    OUTPUTS = ("commands_box", "observed")
     WITHOUT = "the graph is the static one; run the analysis again"  # what a run observes is added to that graph
 
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
+        RunAndObserve.commands_box(context)
         return dynamic.run(context.manifest, context.bus, context.run_commands)
+
+    @staticmethod
+    def commands_box(context: Context) -> None:
+        """The black box `commands` (`commands-box.json`) on the static graph, before anything of the project runs: the
+        modules with their edges (`modules.ensure_graph`, as `assemble_graph` reads them) and their entry points. A stub
+        until an engine is set for it, and silent as one; a box that fails stops nothing."""
+        from daodan.core import modules
+        from daodan.core.boxes import commands as box_commands
+        try:
+            modules.ensure_graph(context.manifest)  # `imports`, `calls` and `uses` among the modules: `find_modules` writes none
+            box = box_commands.ensure(context.manifest)
+            for gap in box["gaps"] if box["state"] != "stub" else ():
+                context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
+        except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
+            context.bus.emit("log", f"the commands box: {error}", step=RunAndObserve.NAME, level="warning",
+                             cause=f"{type(error).__name__}: {error}")
 
 
 class AssembleGraph:

@@ -63,6 +63,7 @@ def _outcome(state: str, text: str = "", session: str | None = None, cause: str 
 
 class OpenAICompatible:
     NAME = "openai"
+    DECODES = True  # a task's schema goes in `response_format` (`_stream`), not in the text the model reads
 
     def __init__(self, base_url: str, model: str, api_key: str | None = None, seconds: int = SECONDS):
         if not base_url.startswith(("https://", "http://")) or not model:

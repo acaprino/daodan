@@ -15,7 +15,9 @@ non il contratto né il record.
 | `output` | la risposta, valida per lo schema del box e controllata sul progetto (`check`) |
 | `gaps` | ciò che manca o è stato scartato, con il motivo |
 
-Ogni box (`Box`) dichiara `system`, `prompt(given)`, lo schema JSON dell'uscita e `check`. L'ingresso passa da
+Ogni box (`Box`) dichiara `system`, `prompt(given)`, lo schema JSON dell'uscita e `check`. Lo schema va nel testo
+solo ai motori che non decodificano su di esso: un endpoint compatibile con OpenAI lo riceve in `response_format` e
+non ne legge i token due volte. L'ingresso passa da
 Secretlint prima di arrivare a qualsiasi motore; senza mascheramento non parte nulla. Un elemento che viola lo schema
 viene scartato da solo (`box_item_malformed`), gli altri restano.
 
@@ -45,17 +47,20 @@ tra `prompt`, `system`, `schema` e `input`, quelli che il suo schema dichiara.
 Trova come ogni modulo, servizio, worker, interfaccia e strumento si avvia, si testa, si costruisce, si prepara e si
 fa il debug, in ogni ambiente che il progetto dichiara; dove il progetto non dichiara nulla, propone un comando.
 
-- **Ingresso** (`daodan/box/commands-input/v1`): il pacchetto pre-Step-7 di `daodan.ui` (stack, moduli, archi,
-  percorsi, file ridotti) e `declared`, i fatti della pre-mappa (comandi di strumenti e CI, servizi, profili,
-  toolchain) come parole, con i soli nomi delle variabili.
+- **Ingresso** (`daodan/box/commands-input/v1`), il grafo statico: il pacchetto di `daodan.ui` (stack, moduli con i
+  loro archi, percorsi, file ridotti), `entries`, dove partono i flussi di ogni modulo (rotte, binari, script,
+  servizi: una riga per ingresso, i processi prima delle rotte, al più 8 per modulo e il conto degli altri) e
+  `declared`, i fatti della pre-mappa (comandi di strumenti e CI, servizi, profili, toolchain) come parole, con i soli
+  nomi delle variabili. Ogni parte ha un tetto di caratteri: il modello legge pochi token.
 - **Uscita**: i campi dei riferimenti del corpus (`examples/*/commands.json`): `commands` (uno per variante, con
   `profile` ed `env`), `environment` (le variabili, mai i valori), `gaps`. Un comando dichiarato cita la riga che lo
   contiene (`declared_in`, `has`); una proposta cita i punti su cui si basa (`rests_on`, `why`). Ogni riferimento del
   corpus è già l'etichetta del suo caso (`commands.label`), senza conversioni a mano.
 - **Controlli**: si scarta, con il motivo, il comando la cui riga non contiene ciò che dice, la proposta che poggia su
   file inesistenti, la cartella, il modulo o la variabile che il progetto non mostra.
-- **Pipeline**: `find_modules` tiene il record accanto all'istantanea (`commands-box.json`); i suoi avvii, test e build
-  arrivano al passo dinamico come `proposto`, mai preselezionati, finché la persona non li conferma.
+- **Pipeline**: `run_and_observe` tiene il record accanto all'istantanea (`commands-box.json`) prima di eseguire
+  qualsiasi cosa, sul grafo statico di `link_calls`; i suoi avvii, test e build arrivano al passo dinamico come
+  `proposto`, mai preselezionati, finché la persona non li conferma.
 
 ## Comandi
 

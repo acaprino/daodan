@@ -1,10 +1,11 @@
 """The black box `commands`: how the project starts, tests, builds, prepares and debugs, in every environment it
 declares, and a proposal where it declares none.
 
-Input (`INPUT`, `given`): what steps 1 to 4 established, no command run: the pre-Step-7 packet of `daodan.ui`
-(`ui_context.build_packet`: stack, modules, edges, paths and the trimmed manifests, orchestration files and docs) and
-`declared`, the facts of the pre-map (`FACTS`): the commands the build tools and the CI state, the services, the
-profiles and the toolchains, each as words (a mapping gives its names, never its values).
+Input (`INPUT`, `given`): the static graph, no command run: the packet of `daodan.ui` (`ui_context.build_packet`:
+stack, modules, their edges, paths and the trimmed manifests, orchestration files and docs), `entries`, where each
+module's flows start (`find_entry_points` and the pre-map: one line an entry), and `declared`, the facts of the
+pre-map (`FACTS`): the commands the build tools and the CI state, the services, the profiles and the toolchains, each
+as words (a mapping gives its names, never its values). Each part has a budget: the model reads few tokens.
 
 Output (`OUTPUT`): the fields of the corpus' references (`examples/*/commands.json`, `daodan/real-commands-expected/v1`)
 that say what to run, so a reference is the label of its case as it is (`label`): `commands`, one per variant (a
@@ -13,9 +14,9 @@ proposed with the places it rests on (`rests_on`, `why`); `environment`, the var
 `gaps`, what cannot be established. The schema is strict (every field present, `null` where it says nothing), so a
 small model decodes to it; `check` drops what the project does not show, with its gap.
 
-In the pipeline `find_modules` keeps the record beside the snapshot (`FILE`, `ensure`), fresh while its sources are
-(`state`); its starts, tests and builds are offered to the dynamic step as the assistant's, `proposto`, never
-preselected (`merged`): no command of a model runs until the person confirms it.
+In the pipeline `run_and_observe` keeps the record beside the snapshot (`FILE`, `ensure`) before it runs anything, fresh
+while its sources are (`state`); its starts, tests and builds are offered to the dynamic step as the assistant's,
+`proposto`, never preselected (`merged`): no command of a model runs until the person confirms it.
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ FACTS = ("starts", "tests", "builds", "targets", "services", "configured_service
          "toolchains")  # the pre-map's facts the model reads (`references/premap.md`)
 FACT_ITEMS, LIST_ITEMS, TEXT_CHARS = 40, 20, 200  # entries of a fact, items of a list, characters of a text
 DECLARED_CHARS = 8_000  # of the prompt's DECLARED, after the 20,000 of `daodan.ui`'s packet
+ENTRY_ITEMS, ENTRY_CHARS = 8, 3_000  # the entries of a module, then a count of the others; the prompt's ENTRIES
 NEAR = 3  # a cited text is looked for this many lines around its line, as the corpus' checker does
 
 
@@ -81,8 +83,9 @@ SYSTEM = (
     "You find every command of one software project: how each module, service, worker, interface and tool starts, "
     "tests, builds, prepares (installs, migrates, seeds, generates) and debugs, in every environment the project "
     "declares (development, production, test, a Compose, Spring or Rails profile, a variable such as NODE_ENV). You "
-    "read a context Daodan wrote without running anything: STACK, MODULES, EDGES, PATHS, FILES and DECLARED (what the "
-    "build tools, the CI and the project's files already state).\n"
+    "read a context Daodan wrote without running anything: STACK, MODULES, EDGES, PATHS, FILES, ENTRIES (where each "
+    "module's flows start: path:line, what it is, its route or name) and DECLARED (what the build tools, the CI and "
+    "the project's files already state).\n"
     "- A command the project writes has source ci, project or convention (the tool's own, as `cargo test`), "
     "declared_in the path:line that writes it, or a DECLARED entry's declared_in copied as it is, and has the text "
     "of that line that holds it.\n"
@@ -93,8 +96,7 @@ SYSTEM = (
     "- One command per variant: another environment, profile, surface or port is another command, with profile and "
     "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the MODULES name it "
     "belongs to, null for the whole system; before the commands that must run first.\n"
-    "- environment lists the variables the commands read, never a value; gaps says what cannot be established.\n"
-    "Answer with one JSON object of this schema and nothing else:\n" + json.dumps(OUTPUT, separators=(",", ":")))
+    "- environment lists the variables the commands read, never a value; gaps says what cannot be established.")
 
 
 def _words(entry: dict) -> dict:
@@ -131,27 +133,65 @@ def _premap(manifest: Path) -> dict:
     return record if isinstance(record, dict) else {}
 
 
+def _graph(manifest: Path) -> dict:
+    from daodan.core import modules
+    try:
+        return modules.load_graph(modules.graph_name(manifest))
+    except (OSError, ValueError):
+        return {}
+
+
+def entries(manifest: Path, graph=None) -> dict:
+    """Where each module's flows start, as `find_entry_points` and the pre-map left them (`flow_entries.evidence`, whose
+    gaps that step told): one line an entry, its place, what it is and its method and route or its name; the processes
+    (a binary, a script, a service) before the routes, at most `ENTRY_ITEMS` a module and a count of the others. The
+    module is the graph's that holds the file (`modules.owners_of`); "" where none does."""
+    from daodan.core import modules
+    from daodan.core.entry_points import flow_entries
+    graph = _graph(Path(manifest)) if graph is None else graph
+    names = {module["id"]: module.get("name") or module["id"] for module in graph.get("modules") or ()}
+    rows, _ = flow_entries.evidence(Path(manifest))
+    lines: dict = {}
+    for row in sorted(rows, key=lambda row: (bool(row.get("method")), str(row.get("site") or ""))):
+        site = str(row.get("site") or "")
+        file, _, line = site.rpartition(":")  # `path:line` or `path`: a text with no grammar
+        owners = modules.owners_of(graph, file if line.isdecimal() else site) if graph.get("modules") else []
+        words = (site, row.get("shape") or row.get("kind"), row.get("method"), row.get("path") or row.get("label"))
+        lines.setdefault(names.get(owners[0], "") if owners else "", {})[
+            " ".join(str(word)[:TEXT_CHARS] for word in words if word)] = None
+    return {unit: [*list(found)[:ENTRY_ITEMS], *([f"+{len(found) - ENTRY_ITEMS}"] if len(found) > ENTRY_ITEMS else [])]
+            for unit, found in sorted(lines.items())}
+
+
 def given(manifest: Path, *, graph=None, tech_record=None, stack_record=None, premap_record=None) -> dict:
-    """The box's input from the records of steps 1 to 4 beside `manifest`; nothing of the project runs."""
+    """The box's input from the records beside `manifest` (the static graph); nothing of the project runs."""
     from daodan.core import ui_context
+    graph = _graph(Path(manifest)) if graph is None else graph
     packet = ui_context.build_packet(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     record = premap_record if premap_record is not None else _premap(Path(manifest))
-    return {"schema": INPUT, "context": packet.to_dict(), "declared": declared(record)}
+    return {"schema": INPUT, "context": packet.to_dict(), "entries": entries(manifest, graph), "declared": declared(record)}
+
+
+def _section(title: str, lines, budget: int) -> list[str]:
+    """`title` and the `lines` within `budget` characters, `[truncated]` where some are left; nothing without lines."""
+    kept, used = [], 0
+    for line in lines:
+        if used + len(line) > budget:
+            return [title, *kept, "[truncated]"]
+        kept.append(line)
+        used += len(line) + 1
+    return [title, *kept] if kept else []
 
 
 def prompt(given: dict) -> str:
-    """The text the model reads: `daodan.ui`'s compact packet, then DECLARED, one fact a line, within its budget."""
+    """The text the model reads: `daodan.ui`'s compact packet, then ENTRIES, a module a line, and DECLARED, a fact a
+    line, each within its budget."""
     from daodan import ui
     text = ui.compact_prompt(ui.normalize_context(given.get("context") or {}))
-    lines, used = [], 0
-    for fact, entries in (given.get("declared") or {}).items():
-        for entry in entries:
-            line = f"- {fact}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
-            if used + len(line) > DECLARED_CHARS:
-                return "\n".join([text, "DECLARED:", *lines, "[truncated]"])
-            lines.append(line)
-            used += len(line) + 1
-    return "\n".join([text, "DECLARED:", *lines]) if lines else text
+    starts = (f"- {unit or '-'}: {' | '.join(found)}" for unit, found in (given.get("entries") or {}).items())
+    facts = (f"- {fact}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
+             for fact, items in (given.get("declared") or {}).items() for entry in items)
+    return "\n".join([text, *_section("ENTRIES:", starts, ENTRY_CHARS), *_section("DECLARED:", facts, DECLARED_CHARS)])
 
 
 @dataclass(frozen=True)
@@ -321,11 +361,14 @@ def recorded(manifest: Path) -> dict:
 
 
 def _sources(manifest: Path, graph, tech_record, stack_record, premap_record) -> str:
-    """The digest of what `given` reads: the packet's sources (`ui_context.packet_digest`) and the pre-map's facts."""
+    """The digest of what `given` reads: the packet's sources (`ui_context.packet_digest`), the entries and the
+    pre-map's facts."""
     from daodan.core import ui_context
+    graph = _graph(manifest) if graph is None else graph
     packet = ui_context.packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     facts = declared(premap_record if premap_record is not None else _premap(manifest))
-    return hashlib.sha256(json.dumps([packet, facts], sort_keys=True).encode("utf-8")).hexdigest()
+    value = [packet, entries(manifest, graph), facts]
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def state(manifest: Path, *, graph=None, tech_record=None, stack_record=None, premap_record=None,

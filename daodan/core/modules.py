@@ -245,7 +245,7 @@ def _match(module: dict, key: str) -> str | None:
     return None
 
 
-def _owners_of(graph: dict, rel: str) -> list[str]:
+def owners_of(graph: dict, rel: str) -> list[str]:
     """The most specific physical scopes holding a file, including colocated units."""
     best, depth = [], -2
     for module in graph["modules"]:
@@ -287,7 +287,7 @@ def query(graph: dict, name: str, *, state: str = "unverified", limit: int = 10)
                               "paths": by_id[other]["paths"], "excluded": by_id[other]["excluded"]})
         if module["provenance"] not in PHYSICAL:
             # The physical units whose directories hold the member files: read scope, not target.
-            for owner in sorted({owner for rel in module["files"] for owner in _owners_of(graph, rel)}):
+            for owner in sorted({owner for rel in module["files"] for owner in owners_of(graph, rel)}):
                 scope.append({"module": owner, "name": by_id[owner]["name"], "relation": "owned_by", "direction": "outgoing",
                               "status": by_id[owner]["status"], "paths": by_id[owner]["paths"], "excluded": by_id[owner]["excluded"]})
         candidates.append({**{k: module[k] for k in ("id", "name", "aliases", "provenance", "kind", "location", "description",

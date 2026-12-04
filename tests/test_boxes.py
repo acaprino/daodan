@@ -76,7 +76,6 @@ def test_every_reference_of_the_corpus_is_a_label_the_box_s_schema_takes():
         labelled = box.label(json.loads(reference.read_text(encoding="utf-8")))
         output, gaps = boxes.well_formed(labelled, box.OUTPUT)
         assert gaps == [] and output == labelled, reference.parent.name
-    assert json.dumps(box.OUTPUT, separators=(",", ":")) in box.SYSTEM
 
 
 def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
@@ -95,7 +94,9 @@ def test_the_engine_reads_the_input_masked_and_answers_in_words_around_its_json(
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     task = engine.tasks[0]
     assert SECRET not in task["prompt"] and SECRET not in json.dumps(task["input"])
-    assert task["schema"] == box.OUTPUT and task["system"] == box.SYSTEM and "DECLARED" not in task["prompt"]
+    assert task["schema"] == box.OUTPUT and "DECLARED" not in task["prompt"] and "ENTRIES" not in task["prompt"]
+    # an engine that does not decode to the schema reads it after the box's instruction
+    assert task["system"] == f"{box.SYSTEM}\n{boxes.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
 
 
 def test_nothing_is_sent_where_masking_cannot_run(monkeypatch):
@@ -155,16 +156,39 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
     assert len(output["commands"]) == 1 and [gap["kind"] for gap in gaps] == ["box_places_unchecked"]
 
 
-def test_the_prompt_is_daodan_ui_s_packet_and_the_pre_map_s_facts_as_words():
+def test_the_prompt_is_daodan_ui_s_packet_the_entries_and_the_pre_map_s_facts_as_words():
     facts = box.declared({"starts": [{"root": ".", "argv": ["npm", "run", "dev"], "declared_in": "package.json#scripts.dev",
                                       "port": None, "env": {"API_TOKEN": SECRET}, "stages": [{"x": 1}]}],
                           "packages": [{"name": "react"}]})
     assert facts == {"starts": [{"root": ".", "argv": ["npm", "run", "dev"], "declared_in": "package.json#scripts.dev",
                                  "env": ["API_TOKEN"]}]}  # a mapping's names, never its values; packages are not read
-    text = box.prompt(given(declared=facts))
+    entries = {"shop": ["src/main.rs:3 cargo.bin shop", "src/api.rs:9 rotta GET /items"],
+               "": ["compose.yaml#L2 compose.services db"]}
+    text = box.prompt({**given(declared=facts), "entries": entries})
     assert text.startswith("STACK: vite") and "=== package.json ===" in text
-    assert text.endswith('DECLARED:\n- starts: {"root":".","argv":["npm","run","dev"],'
+    assert text.endswith('ENTRIES:\n- shop: src/main.rs:3 cargo.bin shop | src/api.rs:9 rotta GET /items\n'
+                         '- -: compose.yaml#L2 compose.services db\n'
+                         'DECLARED:\n- starts: {"root":".","argv":["npm","run","dev"],'
                          '"declared_in":"package.json#scripts.dev","env":["API_TOKEN"]}')
+    # each part within its budget: the model reads few tokens
+    many = {"shop": [f"src/{index}.ts:1 rotta GET /{index}" for index in range(400)]}
+    assert box.prompt({**given(), "entries": many}).endswith("[truncated]")
+
+
+def test_the_entries_are_each_module_s_a_line_each_the_processes_first_within_a_count(monkeypatch, tmp_path):
+    """Where the static graph says each module's flows start (`flow_entries.evidence`), in few tokens."""
+    from daodan.core.entry_points import flow_entries
+    rows = [{"site": f"api/routes.py:{index}", "kind": "rotta", "method": "GET", "path": f"/r{index}", "symbol": "x"}
+            for index in range(1, 12)]
+    rows += [{"site": "api/cli.py:4", "shape": "project.scripts", "label": "serve", "declared_in": "pyproject.toml"},
+             {"site": "compose.yaml", "shape": "compose.services", "label": "db"},
+             {"site": "api/cli.py:4", "shape": "project.scripts", "label": "serve"}]  # one entry read twice
+    monkeypatch.setattr(flow_entries, "evidence", lambda manifest: (rows, [{"kind": "noir_unavailable"}]))
+    graph = {"modules": [{"id": "m1", "name": "api", "provenance": "build", "excluded": [], "paths": ["api"]}]}
+    found = box.entries(tmp_path / "manifest.sqlite", graph)
+    assert found == {"": ["compose.yaml compose.services db"],
+                     "api": ["api/cli.py:4 project.scripts serve", *(f"api/routes.py:{i} rotta GET /r{i}"
+                                                                     for i in (1, 10, 11, 2, 3, 4, 5)), "+4"]}
 
 
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
@@ -184,6 +208,7 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     assert sent[0]["response_format"] == {"type": "json_schema",
                                           "json_schema": {"name": "answer", "strict": True, "schema": box.OUTPUT}}
     assert [message["role"] for message in sent[0]["messages"]] == ["system", "user"]
+    assert sent[0]["messages"][0]["content"] == box.SYSTEM  # the schema is decoded to, never read twice
 
 
 def harness(tmp_path: Path, answered: dict) -> list[str]:
@@ -307,7 +332,9 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     service.create_run(".", "r1", engine=False)
     manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
                                     json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-    pipeline.run(manifest, stop="find_modules", fast_scan=True)
+    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    assert box.recorded(manifest)["state"] == "missing"  # the static graph first: the box is the dynamic step's
+    pipeline.run(manifest, start="run_and_observe", stop="run_and_observe", fast_scan=True)
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"
     modules = [module["name"] for module in box.given(manifest)["context"]["modules"]]
 

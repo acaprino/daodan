@@ -2,7 +2,8 @@
 
     boxes.run(box, given, engine, project) -> {"schema", "box", "version", "state", "engine", "output", "gaps", ...}
 
-A box (`Box`) says what the pipeline asks a model for, never how it is answered: its `system` instruction,
+A box (`Box`) says what the pipeline asks a model for, never how it is answered: its `system` instruction (its
+schema is added to it, `system`, for an engine that does not decode to it),
 `prompt(given)` (the text the model reads, written from the box's input), the JSON Schema of the answer (`schema`)
 and `check(given, output, project)`, which keeps of a well-formed answer what the project shows and gives a gap for
 what it drops. The engine is any of `engines` (`engines.configured`): an OpenAI-compatible endpoint (a small model
@@ -40,6 +41,7 @@ STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_BOX_", "DAODAN_BOX"  # a box's own setting (`DAODAN_BOX_COMMANDS`), else every box's
 BOXES = {"commands": "daodan.core.boxes.commands"}  # each box's module: `BOX`, `given`, `project`, `ensure`
 GAP_TEXT = 300  # the characters of a message a gap keeps
+ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 
 
 @dataclass(frozen=True)
@@ -123,6 +125,14 @@ def _masked(given: dict) -> dict | None:
     return checked.get("input") if isinstance(checked.get("input"), dict) else None
 
 
+def system(box: Box, engine) -> str:
+    """The instruction `engine` reads: the box's, then its schema, except for an engine that decodes to the schema
+    (`DECODES`), which is given it apart: its tokens are not spent twice."""
+    if getattr(engine, "DECODES", False):
+        return box.system
+    return f"{box.system}\n{ANSWER}{json.dumps(box.schema, separators=(',', ':'))}"
+
+
 def _record(box: Box, engine, state: str, output: dict | None = None, gaps=()) -> dict:
     return {"schema": SCHEMA, "box": box.name, "version": box.version, "state": state,
             "engine": getattr(engine, "NAME", None), "output": output, "gaps": list(gaps)}
@@ -141,7 +151,7 @@ def run(box: Box, given: dict, engine=None, project=None, *, say=lambda kind, **
     if masked is None:
         from daodan.core import secret_mask
         return record("failed", gaps=[gap("box_prompt_withheld", secret_mask.UNAVAILABLE)])
-    task = {"system": box.system, "prompt": box.prompt(masked), "schema": box.schema, "input": masked}
+    task = {"system": system(box, engine), "prompt": box.prompt(masked), "schema": box.schema, "input": masked}
     outcome = engine.run(task, say, cancelled)
     if outcome["state"] != "done":
         cause = outcome["cause"] or f"the engine was {outcome['state']}"

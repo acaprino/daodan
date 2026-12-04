@@ -310,7 +310,7 @@ def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_
     assert said["languages"] == {} and "run_commands=none" in said["skipped"] and said["remedy"]
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
     assert (started["kind"], skipped["kind"]) == ("step.started", "step.skipped")
-    assert skipped["data"] == {"outputs": ["observed"], "cause": said["skipped"], "remedy": said["remedy"]}
+    assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "remedy": said["remedy"]}
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
     steps, _begun = planning._steps({"reading": "done"}, None, events.read(manifest.with_name(events.JOURNAL))[0])
     [entry] = [entry for entry in steps if entry["id"] == "run_and_observe"]
