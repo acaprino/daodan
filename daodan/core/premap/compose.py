@@ -97,6 +97,9 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order  # Compose's own command reads its files
+# The override Compose merges by itself into the file it picks when none is named, the first of these beside it.
+OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compose.override.yml",
+                  "docker-compose.override.yaml")
 # Docker Compose's static binary (Apache-2.0), checked by the sha256 its release publishes
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")
@@ -412,24 +415,40 @@ def _primary_files(context) -> list[str]:
     return sorted(chosen.values())
 
 
+def _overrides(context) -> dict[str, str]:
+    """Each primary Compose file (`_primary_files`) with the override beside it that `docker compose up` merges
+    into it: `-f <file>` alone turns that merge off, so the command names both, in Compose's order."""
+    files = set(getattr(getattr(context, "inventory", None), "files", None) or ())
+    found = {}
+    for rel in _primary_files(context):
+        beside = [posixpath.join(posixpath.dirname(rel), name) for name in OVERRIDE_FILES]
+        if override := next((path for path in beside if path in files), None):
+            found[rel] = override
+    return found
+
+
 def _profile_commands(context) -> list[dict]:
-    """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files."""
+    """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files; a
+    primary file with its override (`_overrides`), which is never read alone."""
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     read_text = getattr(getattr(context, "inventory", None), "text", None)
     if not files or not callable(read_text):
         return []
+    overrides = _overrides(context)
     out: list[dict] = []
     for rel in sorted(files):
         name = posixpath.basename(rel)
-        if not is_compose_file(name):
+        if not is_compose_file(name) or rel in overrides.values():
             continue
-        services, _ = file_services(rel, read_text(rel))
+        merged = [rel, *([overrides[rel]] if rel in overrides else [])]
+        services = [svc for path in merged for svc in file_services(path, read_text(path))[0]]
         profiles = sorted({p for svc in services for p in (svc.get("profiles") or ()) if p})
         cwd = posixpath.dirname(rel) or "."
+        given = [word for path in merged for word in ("-f", posixpath.basename(path))]
         for prof in profiles:
             out.append({
                 "tool": NAME,
-                "argv": ["docker-compose", "-f", name, "--profile", prof, "config", "--format", "json"],
+                "argv": ["docker-compose", *given, "--profile", prof, "config", "--format", "json"],
                 "cwd": cwd,
                 "env": {},
                 "phase": "execute",
@@ -443,7 +462,10 @@ def commands(context):
                 "cwd": step["cwd"], "env": {**{key: str(value) for key, value in (step.get("env") or {}).items()}, **env},
                 "phase": "execute"}
                for step in steps for given, services, _, env in [options(step["argv"])]]
-    project_cmds = [{"tool": NAME, "argv": ["docker-compose", "-f", posixpath.basename(rel), "config", "--format", "json"],
+    overrides = _overrides(context)
+    project_cmds = [{"tool": NAME, "argv": ["docker-compose", "-f", posixpath.basename(rel),
+                                            *(("-f", posixpath.basename(overrides[rel])) if rel in overrides else ()),
+                                            "config", "--format", "json"],
                      "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"}
                     for rel in _primary_files(context)]
     profile_cmds = _profile_commands(context)

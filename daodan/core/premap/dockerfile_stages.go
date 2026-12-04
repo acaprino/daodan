@@ -132,6 +132,24 @@ const dotenvValues = "/daodan/state/dotenv-values.json"
 
 var reference = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`) // a variable Compose interpolates
 
+// Compose's `-f` words for `file`: under one of its default names, also the default override beside it, which
+// Compose merges by itself when no file is named (`_overrides` in premap/compose.py).
+func fileArgs(file string) []string {
+	args := []string{"-f", file}
+	for _, name := range []string{"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"} {
+		if name != file {
+			continue
+		}
+		for _, override := range []string{"compose.override.yml", "compose.override.yaml",
+			"docker-compose.override.yml", "docker-compose.override.yaml"} {
+			if info, err := os.Stat(override); err == nil && !info.IsDir() {
+				return append(args, "-f", override)
+			}
+		}
+	}
+	return args
+}
+
 // Compose's model of `file`, in its folder: once with the values of its folder's tracked .env in the environment,
 // which Compose prefers to the file's placeholders (the model the build reads), once with nothing interpolated (what
 // names a variable). An error is Compose's own words of the run without the values, which hold none.
@@ -144,7 +162,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 	env, _ := filepath.Rel(root, filepath.Join(here, ".env"))
 	values = known[filepath.ToSlash(env)]
 	run := func(into *composed, extra []string, more ...string) error {
-		command := exec.Command("docker-compose", append([]string{"-f", file, "config", "--format", "json"}, more...)...)
+		command := exec.Command("docker-compose", append(append(fileArgs(file), "config", "--format", "json"), more...)...)
 		command.Env = append(os.Environ(), extra...)
 		out, err := command.Output()
 		if err == nil {
@@ -157,7 +175,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 		given = append(given, name+"="+value)
 	}
 	if err = run(&real, given); err != nil {
-		command := exec.Command("docker-compose", "-f", file, "config", "--format", "json")
+		command := exec.Command("docker-compose", append(fileArgs(file), "config", "--format", "json")...)
 		if _, plain := command.Output(); plain != nil {
 			if exit, ok := plain.(*exec.ExitError); ok {
 				return real, raw, values, errors.New(strings.TrimSpace(string(exit.Stderr)))

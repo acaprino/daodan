@@ -86,6 +86,35 @@ def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_fail
     assert any(g["kind"] == "model_failed" and "broken" in g["detail"] for g in out["gaps"])
 
 
+def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(tmp_path):
+    """`-f compose.yaml` alone turns off the merge of `compose.override.yaml` that `docker compose up` does: the
+    command names both, in Compose's order, and the override is never read alone; a file with another name is."""
+    manifest = _manifest_of(tmp_path, {
+        "compose.yaml": "services:\n  web:\n    image: app:1\n",
+        "compose.override.yaml": "services:\n  web:\n    build: .\n    ports: ['8000:8000']\n"
+                                 "  debug:\n    image: app:debug\n    profiles: [debug]\n",
+        "compose.prod.yaml": "services:\n  web:\n    profiles: [prod]\n",
+        "tools/docker-compose.override.yml": "services:\n  lone:\n    image: a:1\n    profiles: [lone]\n",
+    })
+    both = ["-f", "compose.yaml", "-f", "compose.override.yaml"]
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds = compose.commands(context)
+        assert [(c["cwd"], c["argv"]) for c in cmds] == [
+            (".", ["docker-compose", *both, "config", "--format", "json"]),
+            (".", ["docker-compose", "-f", "compose.prod.yaml", "--profile", "prod", "config", "--format", "json"]),
+            (".", ["docker-compose", *both, "--profile", "debug", "config", "--format", "json"]),
+            # no primary file beside it: Compose merges it into nothing, it is read as the file it is
+            ("tools", ["docker-compose", "-f", "docker-compose.override.yml", "--profile", "lone", "config",
+                       "--format", "json"]),
+        ]
+        model = {"services": {"web": {"image": "app:1"}, "debug": {"image": "app:debug", "profiles": ["debug"]}}}
+        answer = {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}
+        out = compose.read(context, cmds, [answer] * len(cmds))
+    assert [(fact["profile"], fact["declared_in"]) for fact in out["facts"]["profiles"]] == [
+        ("prod", "compose.prod.yaml"), ("debug", "compose.yaml"), ("lone", "tools/docker-compose.override.yml")]
+
+
 def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile_names(tmp_path):
     manifest = _manifest_of(tmp_path, {
         "skaffold.yaml": (
