@@ -387,6 +387,33 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual(state["state"], "failed")
         self.assertIn(resolve_edges.LOG_NAME, state["reason"])
 
+    def test_a_record_with_an_exit_code_or_of_another_process_with_its_number_is_no_running_pass(self):
+        """The record stays after the pass: once its exit code is there the pass ended, whatever process has its number
+        now; and a living process that started at another time than the record says is not the pass, so nothing ends
+        it (`reset_pass`, `stop_pass`)."""
+        self.record(pid=os.getpid(), started_at="2026-11-08T00:00:00Z", exit_code=0)
+        ended = resolve_edges.pass_state(self.manifest)
+        self.assertEqual(ended["state"], "failed")
+        self.assertIn("exit code 0", ended["reason"])
+        mine = engine_pass._process_started(os.getpid())
+        if mine is None:
+            self.skipTest("this system says no start time of a process")
+        self.assertEqual(mine, engine_pass._process_started(os.getpid()))
+        self.assertIsNone(engine_pass._process_started(0))
+        self.record(pid=os.getpid(), process_started=mine)
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "running")
+        self.record(pid=os.getpid(), process_started="of-another-boot:1")
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "failed")
+        with mock.patch.object(engine_pass, "_terminate_tree") as terminate:
+            self.assertEqual(resolve_edges.stop_pass(self.manifest, "asked")["stopped"], False)
+            self.assertEqual(resolve_edges.reset_pass(self.manifest)["state"], "failed")
+        terminate.assert_not_called()
+        with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
+                mock.patch.object(engine_pass, "_spawn_detached", return_value=mock.Mock(pid=os.getpid())):
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "started")
+        kept = json.loads(resolve_edges.running_record(self.manifest).read_text(encoding="utf-8"))
+        self.assertEqual(kept["process_started"], mine)
+
     def test_on_windows_the_pass_has_a_console_of_its_own_and_no_window(self):
         """Under DETACHED_PROCESS the interpreter a venv's launcher starts opens a console window, and closing that
         window ends the pass with no word and exit code 0xC000013A: so it ended on Windows 11, 19 November 2026."""
