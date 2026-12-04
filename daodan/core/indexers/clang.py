@@ -65,6 +65,7 @@ from pathlib import Path
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.languages._treesitter import descendants
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
 URL = f"https://github.com/sourcegraph/scip-clang/releases/download/{VERSION}/scip-clang-x86_64-linux"
@@ -589,10 +590,7 @@ def lambda_hops(index) -> dict:
         if _language(index, rel) != "cpp":
             continue
         tree = _tree(index, rel)
-        stack = [tree.root_node] if tree is not None else []
-        while stack:
-            node = stack.pop()
-            stack.extend(node.children)
+        for node in descendants(tree.root_node, mirrored=True) if tree is not None else ():
             holder = node.parent
             if node.type != "lambda_expression" or holder is None or holder.type != "init_declarator" \
                     or holder.child_by_field_name("value") != node:

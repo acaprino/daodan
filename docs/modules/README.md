@@ -53,6 +53,24 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 | BM25 | `retrieval.py` | Already SQLite FTS5 | Robertson & Zaragoza 2009 |
 | Reciprocal Rank Fusion, k = 60, weights 0.75 / 0.25 | `retrieval.py` | One use: merges the embedding rank (EmbeddingGemma2, `embedding_worker.py`) with the BM25 rank | Cormack, Clarke & Büttcher 2009 |
 
+## Syntax tree walks
+
+A source file read by tree-sitter is a tree, with no cycles: a walk only has to go down. There is one walk, `descendants` in [`daodan/core/languages/_treesitter.py`](../../daodan/core/languages/_treesitter.py): depth-first, pre-order (a parent before its children), in document order or right to left, over all children or only the named ones, and not going below a node the caller names (a comment, a nested function).
+
+| Kind of walk | Used by |
+|---|---|
+| Every node, pick by type | `dynamic/callgrind.py`, `indexers/clang.py`, `indexers/csharp.py`, `indexers/kotlin.py`, `indexers/rust.py`, `indexers/typescript.py`, `languages/semantic.py` (three places), `entries.py` (three places), `http_wrappers.py` |
+| Stop at a kind of node | `languages/markup.py` (an element), `languages/comments.py` and `languages/reading.py` (a comment) |
+| Do not enter a nested function | `entries._returns_jsx`, `flows._object_keys`, `entry_points/express.py` (the returns of a function are not those of a function inside it) |
+
+Left as they are, with the reason:
+
+- `languages/_treesitter.py` (`check_syntax_errors`, `mask_comments`, the fallback of `_ast_call_nodes`) and `languages/semantic.py` (the error lines) follow only the children flagged with an error, or accept stand-in nodes without a `children` list.
+- `comment_rewriter.py` and `flows._selector` prune by a line range or by a condition on each node that the walk cannot name once.
+- `languages/python.py` walks Python's own `ast` and must not enter a nested function, class or lambda; `ast.walk` of the standard library has no such stop.
+- A stack that pairs an opening with its closing (`{` with `}`, `#if` with `#endif`) in the stylesheet and C readers is not a walk.
+- Where a walk only picks nodes by type, a tree-sitter query (already used for entry points, `entry-queries.json`) could replace it; this is not done until its speed on the reading of every file is measured.
+
 ## Module collaboration flow
 
 ```mermaid

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import ast
 
+from ._treesitter import descendants
+
 # Why a generic function's scope is unresolved: its type parameters. The reader sets it first on the scope the function
 # opens, so a later reason takes its place there; `http_wrappers` lets this one reason through and no other.
 GENERIC_SCOPE_REASON = "generic function type parameter scope is unresolved"
@@ -813,14 +815,11 @@ class _JavaScriptEvidence(_Evidence):
                 self.declaration(self.text(name), "unknown", self.span(node), self.function_parent())
                 self.note("legacy block function hoisting is unresolved")
         parameters = node.child_by_field_name("parameters") or node.child_by_field_name("parameter")
-        stack = [parameters] if parameters is not None else []
         parameter_expressions = False
-        while stack:
-            item = stack.pop()
+        for item in descendants(parameters, named=True, mirrored=True) if parameters is not None else ():
             if item.type in ("assignment_pattern", "object_assignment_pattern", "computed_property_name") or (
                     item.type in ("required_parameter", "optional_parameter") and item.child_by_field_name("value") is not None):
                 parameter_expressions = True
-            stack.extend(item.named_children)
         parameter_scope = self.new_scope("parameters", self.span(node), caller=identity) if parameter_expressions else None
         scope = self.new_scope("function", self.span(node), parent=parameter_scope, caller=identity)
         previous = self.scope, self.caller
@@ -1236,13 +1235,11 @@ class _TreeSitterEvidence(_Evidence):
 
     def last_name(self, node, name):
         """The rightmost identifier under `node` spelled `name`, where a callee's name ends."""
-        found, stack = None, [node]
-        while stack:
-            item = stack.pop()
+        found = None
+        for item in descendants(node, named=True, mirrored=True):
             if item.type in _CALLEE_NAME_NODES and self.text(item) == name and (
                     found is None or item.end_byte > found.end_byte):
                 found = item
-            stack.extend(item.named_children)
         return found
 
     def _is_exported(self, node, name):
@@ -1969,14 +1966,11 @@ class _CFamilyEvidence(_TreeSitterEvidence):
         self.statics = statics
 
     def extract(self, root):
-        stack = [root]
-        while stack:
-            node = stack.pop()
+        for node in descendants(root, named=True, mirrored=True):
             if node.type == "preproc_function_def":
                 name = node.child_by_field_name("name")
                 if name is not None:
                     self.macros.add(self.text(name))
-            stack.extend(node.named_children)
         self.scope_by_id["module"].update(unresolved=True, reason=INCLUDED_NAMES)
         self.top = self.scope = self.new_scope("block", self.span(root))
         self.walk(root)

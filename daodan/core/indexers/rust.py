@@ -34,6 +34,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.languages._treesitter import descendants
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
@@ -103,14 +104,11 @@ def _mod_items(index, files=None):
         if not rel.endswith(".rs"):
             continue
         tree = index.tree(rel, "rust")
-        stack = [tree.root_node] if tree is not None else []
-        while stack:
-            node = stack.pop()
+        for node in descendants(tree.root_node, named=True, mirrored=True) if tree is not None else ():
             if node.type == "mod_item" and node.child_by_field_name("body") is None:
                 name = node.child_by_field_name("name")
                 if name is not None:
                     yield rel, name
-            stack.extend(node.named_children)
 
 
 def _modules(index) -> dict:

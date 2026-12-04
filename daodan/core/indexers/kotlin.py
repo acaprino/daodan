@@ -30,6 +30,7 @@ import re
 from pathlib import Path
 
 from daodan.core import code_graph
+from daodan.core.languages._treesitter import descendants
 from daodan.core.engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
 
 OVERLOAD = re.compile(r"^(.*[#/])([^#/().]+|`[^`]+`)\((?:\+\d+)?\)\.$")  # owner, name of a method symbol
@@ -120,10 +121,7 @@ def _implicit(index) -> list[dict]:
         tree = index.tree(rel, "kotlin")
         if tree is None:
             continue
-        stack = [tree.root_node]
-        while stack:
-            node = stack.pop()
-            stack.extend(node.children)
+        for node in descendants(tree.root_node, mirrored=True):
             places = []
             if node.type == "indexing_suffix":
                 parent = node.parent

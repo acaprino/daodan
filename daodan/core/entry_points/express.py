@@ -380,13 +380,12 @@ class _Reader:
             return _unknown("a function with no body")
         if body.type != "statement_block":
             return self.value(file, body, depth)
-        found, stack = [], list(body.named_children)
-        while stack:
-            item = stack.pop()
-            if item.type == "return_statement" and item.named_children:
-                found.append(self.value(file, item.named_children[0], depth))
-            elif item.type not in entries.FUNCTIONS:
-                stack.extend(item.named_children)
+        # A return is not searched for another return, and a nested function is not entered.
+        found = [self.value(file, item.named_children[0], depth)
+                 for item in entries._treesitter.descendants(
+                     body, named=True, mirrored=True,
+                     descend=lambda item: item.type != "return_statement" and item.type not in entries.FUNCTIONS)
+                 if item.type == "return_statement" and item.named_children]
         return found[0] if found and all(item == found[0] for item in found) else _unknown("a function with no single returned value")
 
     def ran(self, held: tuple, depth: int = 0) -> tuple:

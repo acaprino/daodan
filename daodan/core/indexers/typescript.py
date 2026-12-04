@@ -68,6 +68,7 @@ from pathlib import Path
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.indexers import components
+from daodan.core.languages._treesitter import descendants
 
 # @sourcegraph/scip-typescript on npm. From 0.6.1 a package.json without a name no longer ends the search for a
 # file's package (sourcegraph/scip-typescript#527): before, a package's files below one (`24/outline/` of
@@ -300,13 +301,10 @@ def _imported(root, name: str):
         clause = next((child for child in statement.named_children if child.type == "import_clause"), None)
         if source is None or clause is None:
             continue
-        stack = [clause]
-        while stack:
-            node = stack.pop()
+        for node in descendants(clause, named=True, mirrored=True):
             if node.type == "identifier" and node.text.decode("utf-8", errors="replace") == name and (
                     node.parent.type != "import_specifier" or node == node.parent.named_children[-1]):
                 return source
-            stack += node.named_children
     return None
 
 
