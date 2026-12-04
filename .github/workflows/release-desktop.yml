@@ -46,8 +46,8 @@ jobs:
           python-version: '3.13'
 
       - name: Inno Setup
-        # build-release.bat makes the installer with it (.github/scripts/installer.iss); most Windows images have it.
-        if: runner.os == 'Windows'
+        # An app with .github/scripts/installer.iss makes its installer with it; most Windows images have it.
+        if: runner.os == 'Windows' && hashFiles('.github/scripts/installer.iss') != ''
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and -not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
             choco install innosetup -y --no-progress

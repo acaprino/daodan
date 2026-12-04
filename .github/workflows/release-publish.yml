@@ -4,7 +4,7 @@ name: Release publish
 # over as an artifact named release-<what it built> (release-desktop, release-android ...); two builds never give a
 # file of the same name. Nothing is published when a build failed: release.yml does not start this job then. The
 # release is the one release-plan.yml described: a release of main is published once; a pre-release of develop
-# replaces the one of the same commit, and the ten newest are kept, with their tags. This file is the same in every
+# replaces the files of the one of the same commit, and the ten newest are kept, with their tags. This file is the same in every
 # app of the suite.
 
 on:
@@ -45,14 +45,22 @@ jobs:
             exit $LASTEXITCODE
           }
 
-          # A run again on the same commit replaces its pre-release.
-          gh release view $release.tag --repo $repo *> $null
+          # A run again on the same commit replaces the files of its pre-release in place: the old ones stay until the
+          # new ones are there, and a file this run did not make goes.
+          $assets = gh release view $release.tag --repo $repo --json assets --jq '.assets[].name' 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release delete $release.tag --repo $repo --yes --cleanup-tag
+            gh release upload $release.tag @($files.FullName) --repo $repo --clobber
+            if ($LASTEXITCODE) { exit 1 }
+            gh release edit $release.tag --repo $repo --title $release.title --notes-file "$env:RUNNER_TEMP/notes.md" --prerelease
+            if ($LASTEXITCODE) { exit 1 }
+            foreach ($name in @($assets | Where-Object { $_ -and $_ -notin $files.Name })) {
+              gh release delete-asset $release.tag $name --repo $repo --yes
+              if ($LASTEXITCODE) { exit 1 }
+            }
+          } else {
+            gh release create $release.tag @($files.FullName) @options --prerelease
             if ($LASTEXITCODE) { exit 1 }
           }
-          gh release create $release.tag @($files.FullName) @options --prerelease
-          if ($LASTEXITCODE) { exit 1 }
 
           $old = gh release list --repo $repo --limit 200 --json tagName,createdAt | ConvertFrom-Json |
             Where-Object tagName -like 'dev-*' | Sort-Object createdAt -Descending | Select-Object -Skip 10

@@ -31,6 +31,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const DEFAULTS = { build: 'build-release.bat --no-install --ci', runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
+const KNOWN = ['app', 'tagPrefix', 'files', ...Object.keys(DEFAULTS)];
+const unknown = Object.keys(config).filter((key) => !KNOWN.includes(key));
+if (unknown.length) fail(`.github/release.json has keys release.mjs does not know: ${unknown.join(', ')}`);
 
 const eol = (text) => (text.includes('\r\n') ? '\r\n' : '\n');
 const load = (path) => { const raw = readFileSync(path, 'utf8'); return { raw, text: raw.replace(/\r\n/g, '\n'), nl: eol(raw) }; };
