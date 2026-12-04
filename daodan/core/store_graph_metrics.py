@@ -2,8 +2,8 @@
 
 PageRank (Brin & Page 1998) by power iteration, then import cycles as strongly connected
 components by the Kosaraju-Sharir algorithm (Sharir 1981). Both run on SQLite tables, so
-memory stays bounded whatever the size of the graph; `dependency_graph.py` has the same
-two algorithms in memory.
+memory stays bounded whatever the size of the graph; `graph_algorithms.py` has PageRank and
+the components (by Tarjan's algorithm) for graphs held in memory, with the same results.
 """
 from __future__ import annotations
 

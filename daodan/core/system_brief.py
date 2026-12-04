@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import sys
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -22,6 +22,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 from daodan.core import confinement  # noqa: E402
 from daodan.core import entries  # noqa: E402
 from daodan.core import flows  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap
 from daodan.core import pipeline  # noqa: E402
@@ -124,13 +125,7 @@ def _groups(links: dict) -> tuple[list[dict], list[str]]:
     entries = sorted({e["symbol"] for e in links["entries"]})
     touched = {}
     for entry in entries:
-        # Reachability from the entry point: breadth-first search (BFS) over call edges.
-        reached, queue = {entry}, deque([entry])
-        while queue:
-            for target in calls.get(queue.popleft(), ()):
-                if target not in reached:
-                    reached.add(target)
-                    queue.append(target)
+        reached = graph_algorithms.reachable([entry], lambda node: calls.get(node, ()))
         resources = set()
         for edge in links["edges"]:
             if edge["from"] in reached and edge["to"].startswith(("store:", "module:")):

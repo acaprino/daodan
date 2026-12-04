@@ -20,7 +20,7 @@ import json
 import stat
 import sys
 from contextlib import ExitStack
-from collections import Counter, deque
+from collections import Counter
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -474,18 +474,10 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             caller, callee = caller_node(call), call["target_id"]
             adjacency.setdefault(caller, set()).add(callee)
             adjacency.setdefault(callee, set()).add(caller)
-    # Depth-limited breadth-first search (BFS): the neighbourhood within `hops` resolved
-    # calls of the seeds, in either direction.
-    distance = dict.fromkeys(seeds, 0)
-    pending = deque(sorted(seeds))
-    while pending:
-        node = pending.popleft()
-        if distance[node] == hops:
-            continue
-        for neighbor in sorted(adjacency.get(node, ())):
-            if neighbor not in distance:
-                distance[neighbor] = distance[node] + 1
-                pending.append(neighbor)
+    # The neighbourhood within `hops` resolved calls of the seeds, in either direction.
+    from daodan.core import graph_algorithms
+    distance = {node: depth for node, (depth, _parent) in graph_algorithms.breadth_first_search(
+        sorted(seeds), lambda node: sorted(adjacency.get(node, ())), limit=hops).items()}
     selected_calls = []
     for call in calls:
         depth = distance.get(caller_node(call), hops)

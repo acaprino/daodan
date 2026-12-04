@@ -91,6 +91,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import binder  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.link_types import ANY_METHOD, ANY_SERVICE, REST, join  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
@@ -1448,13 +1449,9 @@ def reached_symbols(entries, edges, *, kinds=("chiama", "attiva")) -> set[str]:
     for edge in edges:
         if edge["type"] in kinds and not edge_view.uncertainty(edge):
             outgoing[edge["from"]].add(edge["to"])
-    reached = {entry["symbol"] for entry in entries if not edge_view.uncertainty(entry)}
-    todo = list(reached)
-    while todo:
-        for target in outgoing.get(todo.pop(), ()):
-            if target not in reached:
-                reached.add(target)
-                todo.append(target)
+    reached = graph_algorithms.reachable(
+        (entry["symbol"] for entry in entries if not edge_view.uncertainty(entry)),
+        lambda node: outgoing.get(node, ()))
     return reached
 
 

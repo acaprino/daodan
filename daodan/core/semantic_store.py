@@ -2232,61 +2232,13 @@ def build_stale_callers(base, candidate, *, limit=100,
 
 
 def _tarjan_scc(nodes, forward):
-    """Strongly connected components (Tarjan 1972) of the candidate graph induced by the impacted nodes."""
-    index_counter = [0]
-    indices: dict[str, int] = {}
-    lowlink: dict[str, int] = {}
-    stack: list[str] = []
-    on_stack: set[str] = set()
-    components = []
-
-    def neighbors(node):
-        return sorted(item for item in forward.get(node, ()) if item in nodes)
-
-    for root in sorted(nodes):
-        if root in indices:
-            continue
-        work = [(root, 0)]
-        while work:
-            node, child_pos = work[-1]
-            if child_pos == 0:
-                indices[node] = lowlink[node] = index_counter[0]
-                index_counter[0] += 1
-                stack.append(node)
-                on_stack.add(node)
-            recurse = False
-            children = neighbors(node)
-            for position in range(child_pos, len(children)):
-                child = children[position]
-                if child not in indices:
-                    work[-1] = (node, position + 1)
-                    work.append((child, 0))
-                    recurse = True
-                    break
-                if child in on_stack:
-                    lowlink[node] = min(lowlink[node], indices[child])
-            if recurse:
-                continue
-            if lowlink[node] == indices[node]:
-                component = []
-                while True:
-                    item = stack.pop()
-                    on_stack.remove(item)
-                    component.append(item)
-                    if item == node:
-                        break
-                component.sort()
-                components.append({
-                    "symbols": component,
-                    "cyclic": len(component) > 1 or component[0] in forward.get(component[0], ()),
-                    "atomic": True,
-                })
-            work.pop()
-            if work:
-                parent = work[-1][0]
-                lowlink[parent] = min(lowlink[parent], lowlink[node])
-    components.sort(key=lambda item: item["symbols"])
-    return components
+    """Strongly connected components of the graph induced by `nodes`, as component records."""
+    from daodan.core import graph_algorithms
+    return [{"symbols": component,
+             "cyclic": len(component) > 1 or component[0] in forward.get(component[0], ()),
+             "atomic": True}
+            for component in graph_algorithms.strongly_connected_components(
+                nodes, lambda node: forward.get(node, ()))]
 
 
 def _component_order(components, forward, component_of):
