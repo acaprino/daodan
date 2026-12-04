@@ -234,21 +234,21 @@ class StorageQueryTests(unittest.TestCase):
         self.api()
         import sqlite3
         from contextlib import closing
-        from daodan.core.dependency_graph import dependency_graph_metrics
-        from daodan.core.store_graph_metrics import build_metrics, metric_metadata
+        from daodan.core.dependency_graph import pagerank_and_cycles
+        from daodan.core.store_graph_metrics import build_pagerank_and_cycles, pagerank_metadata
         graph = {"a":["b","a"],"b":["c"],"c":["a"],"d":[],"\u00e9":["d"]}
-        expected = dependency_graph_metrics(graph)
+        expected = pagerank_and_cycles(graph)
         with closing(sqlite3.connect(self.root / "diagnostics.sqlite")) as db:
             db.execute("CREATE TABLE nodes(file TEXT PRIMARY KEY)")
             db.execute("CREATE TABLE links(source TEXT,target TEXT)")
             db.executemany("INSERT INTO nodes VALUES(?)", ((node,) for node in graph))
             db.executemany("INSERT INTO links VALUES(?,?)", ((source,target) for source, targets in graph.items() for target in targets))
-            build_metrics(db, prefix="sem", temporary=False, nodes="SELECT file FROM nodes", edges="SELECT source,target FROM links")
+            build_pagerank_and_cycles(db, prefix="sem", temporary=False, nodes="SELECT file FROM nodes", edges="SELECT source,target FROM links")
             self.assertEqual(dict(db.execute("SELECT node,score FROM sem_rank")), expected["pagerank"])
             cycles = [[row[0] for row in db.execute("SELECT node FROM sem_cycles WHERE component=? ORDER BY ordinal",(component,))]
                       for (component,) in db.execute("SELECT DISTINCT component FROM sem_cycles ORDER BY component")]
             self.assertEqual(cycles, expected["import_cycles"])
-            self.assertEqual(metric_metadata(db), {key:value for key,value in expected.items() if key.startswith("pagerank_")})
+            self.assertEqual(pagerank_metadata(db), {key:value for key,value in expected.items() if key.startswith("pagerank_")})
 
     def test_large_fan_in_reports_exact_totals(self):
         self.api()

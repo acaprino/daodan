@@ -981,8 +981,8 @@ def build_semantic_store(
                 INSERT INTO main.sem_graph_meta SELECT * FROM prev_snap.sem_graph_meta;
             """)
         else:
-            from daodan.core.store_graph_metrics import build_metrics
-            build_metrics(db, prefix="sem", temporary=False,
+            from daodan.core.store_graph_metrics import build_pagerank_and_cycles
+            build_pagerank_and_cycles(db, prefix="sem", temporary=False,
                           nodes="SELECT file FROM sem_coverage WHERE verified=1",
                           edges="SELECT source,target FROM sem_edges")
 

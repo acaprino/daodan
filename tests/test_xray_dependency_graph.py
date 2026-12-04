@@ -16,7 +16,7 @@ class DependencyGraphTests(unittest.TestCase):
         self.engine = dependency_graph
 
     def test_cycles_keep_self_edges_and_deduplicate_mutual_edges(self):
-        result = self.engine.dependency_graph_metrics({
+        result = self.engine.pagerank_and_cycles({
             "isolated": [], "b": ["a", "a"], "self": ["self"], "a": ["b"],
         })
         self.assertEqual(result["nodes"], ["a", "b", "isolated", "self"])
@@ -24,13 +24,13 @@ class DependencyGraphTests(unittest.TestCase):
         self.assertEqual(result["import_cycles"], [["a", "b"], ["self"]])
 
     def test_targets_without_outgoing_records_remain_nodes(self):
-        result = self.engine.dependency_graph_metrics({"app": ["removed"], "unused": []})
+        result = self.engine.pagerank_and_cycles({"app": ["removed"], "unused": []})
         self.assertEqual(result["nodes"], ["app", "removed", "unused"])
         self.assertEqual(result["edges"], [["app", "removed"]])
         self.assertEqual(result["import_cycles"], [])
 
     def test_dag_cross_edge_is_not_mistaken_for_a_cycle(self):
-        result = self.engine.dependency_graph_metrics({
+        result = self.engine.pagerank_and_cycles({
             "a": ["b", "c"], "b": ["c"], "c": [],
         })
         self.assertEqual(result["import_cycles"], [])
@@ -38,13 +38,13 @@ class DependencyGraphTests(unittest.TestCase):
     def test_deep_chain_and_cycle_do_not_use_python_recursion(self):
         graph = {str(index): [str(index + 1)] for index in range(3500)}
         graph["3500"] = ["3499"]
-        result = self.engine.dependency_graph_metrics(graph)
+        result = self.engine.pagerank_and_cycles(graph)
         self.assertEqual(len(result["nodes"]), 3501)
         self.assertEqual(len(result["edges"]), 3501)
         self.assertEqual(result["import_cycles"], [["3499", "3500"]])
 
     def test_pagerank_follows_imports_and_corrects_dangling_mass(self):
-        result = self.engine.dependency_graph_metrics({"app": ["core"], "core": []})
+        result = self.engine.pagerank_and_cycles({"app": ["core"], "core": []})
         self.assertTrue(result["pagerank_converged"])
         self.assertGreater(result["pagerank_iterations"], 0)
         self.assertAlmostEqual(result["pagerank_damping"], 0.85)
@@ -54,14 +54,14 @@ class DependencyGraphTests(unittest.TestCase):
         self.assertAlmostEqual(result["pagerank"]["core"], 37 / 57, places=8)
 
     def test_isolated_nodes_receive_equal_finite_rank(self):
-        result = self.engine.dependency_graph_metrics({"c": [], "b": [], "a": []})
+        result = self.engine.pagerank_and_cycles({"c": [], "b": [], "a": []})
         self.assertTrue(result["pagerank_converged"])
         for value in result["pagerank"].values():
             self.assertTrue(math.isfinite(value))
             self.assertAlmostEqual(value, 1 / 3)
 
     def test_empty_graph_is_an_explicit_converged_empty_result(self):
-        result = self.engine.dependency_graph_metrics({})
+        result = self.engine.pagerank_and_cycles({})
         self.assertEqual(result["nodes"], [])
         self.assertEqual(result["edges"], [])
         self.assertEqual(result["import_cycles"], [])
@@ -72,10 +72,10 @@ class DependencyGraphTests(unittest.TestCase):
     def test_results_are_deterministic_across_input_order_and_duplicates(self):
         left = {"b": ["c", "a", "a"], "a": ["c"], "c": ["a"], "free": []}
         right = {"free": [], "c": ["a"], "a": ["c"], "b": ["a", "c"]}
-        self.assertEqual(self.engine.dependency_graph_metrics(left), self.engine.dependency_graph_metrics(right))
+        self.assertEqual(self.engine.pagerank_and_cycles(left), self.engine.pagerank_and_cycles(right))
 
     def test_iteration_limit_reports_nonconvergence(self):
-        result = self.engine.dependency_graph_metrics({"app": ["core"], "core": []}, max_iterations=1)
+        result = self.engine.pagerank_and_cycles({"app": ["core"], "core": []}, max_iterations=1)
         self.assertFalse(result["pagerank_converged"])
         self.assertEqual(result["pagerank_iterations"], 1)
         self.assertEqual(result["pagerank_max_iterations"], 1)
@@ -89,15 +89,15 @@ class DependencyGraphTests(unittest.TestCase):
         }.items():
             for value in values:
                 with self.subTest(name=name, value=value), self.assertRaises(ValueError):
-                    self.engine.dependency_graph_metrics({"app": ["core"]}, **{name: value})
+                    self.engine.pagerank_and_cycles({"app": ["core"]}, **{name: value})
 
     def test_invalid_graph_shapes_do_not_become_character_edges(self):
         for graph in [None, [], {"app": "core"}, {"app": None}, {1: ["core"]}, {"app": [1]}]:
             with self.subTest(graph=graph), self.assertRaises(ValueError):
-                self.engine.dependency_graph_metrics(graph)
+                self.engine.pagerank_and_cycles(graph)
 
     def test_transitive_diamond_has_shortest_paths_and_deterministic_witnesses(self):
-        result = self.engine.transitive_importers({
+        result = self.engine.bfs_importers({
             "core": ["right", "left", "left"], "right": ["app"], "left": ["app"],
             "unrelated": ["other"],
         }, ["core"])
@@ -108,7 +108,7 @@ class DependencyGraphTests(unittest.TestCase):
         ])
 
     def test_multiple_seeds_are_excluded_and_nearest_seed_wins(self):
-        result = self.engine.transitive_importers({
+        result = self.engine.bfs_importers({
             "a": ["b", "long"], "b": ["end"], "long": ["end"], "end": ["tail"],
         }, (value for value in ["b", "a", "b"]))
         self.assertEqual(result, [
@@ -118,7 +118,7 @@ class DependencyGraphTests(unittest.TestCase):
         ])
 
     def test_transitive_cycles_terminate_and_exclude_seed(self):
-        self.assertEqual(self.engine.transitive_importers({
+        self.assertEqual(self.engine.bfs_importers({
             "core": ["core", "service"], "service": ["core", "route"], "route": ["service"],
         }, ["core"]), [
             {"file": "service", "depth": 1, "via": "core", "seed": "core"},
@@ -127,16 +127,16 @@ class DependencyGraphTests(unittest.TestCase):
 
     def test_removed_seed_has_incoming_importers_without_invented_outgoing_edges(self):
         index = {"removed": ["survivor"], "survivor": ["app"], "other": ["elsewhere"]}
-        self.assertEqual(self.engine.transitive_importers(index, ["removed"]), [
+        self.assertEqual(self.engine.bfs_importers(index, ["removed"]), [
             {"file": "survivor", "depth": 1, "via": "removed", "seed": "removed"},
             {"file": "app", "depth": 2, "via": "survivor", "seed": "removed"},
         ])
-        self.assertEqual(self.engine.transitive_importers(index, ["missing"]), [])
-        self.assertEqual(self.engine.transitive_importers(index, []), [])
+        self.assertEqual(self.engine.bfs_importers(index, ["missing"]), [])
+        self.assertEqual(self.engine.bfs_importers(index, []), [])
 
     def test_deep_reverse_chain_returns_depth_without_recursion(self):
         index = {str(number): [str(number + 1)] for number in range(3500)}
-        result = self.engine.transitive_importers(index, ["0"])
+        result = self.engine.bfs_importers(index, ["0"])
         self.assertEqual(len(result), 3500)
         self.assertEqual(result[-1]["depth"], 3500)
         self.assertEqual(result[-1], {"file": "3500", "depth": 3500, "via": "3499", "seed": "0"})
@@ -146,7 +146,7 @@ class DependencyGraphTests(unittest.TestCase):
         for index, seeds in [({"core": "app"}, ["core"]), ({"core": [1]}, ["core"]),
                              ({}, "core"), ({}, [1]), ({}, None)]:
             with self.subTest(index=index, seeds=seeds), self.assertRaises(ValueError):
-                self.engine.transitive_importers(index, seeds)
+                self.engine.bfs_importers(index, seeds)
 
 
 if __name__ == "__main__":

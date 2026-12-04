@@ -1912,7 +1912,7 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
             if symbol not in proven:
                 incomplete.append({"entry": symbol, "reason": "unproved entry binding"})
                 continue
-            flow = _trace_path(links, symbol, "from", boundary, max_edges, outgoing, incoming)
+            flow = _bfs_trace(links, symbol, "from", boundary, max_edges, outgoing, incoming)
             if start in flow["nodes"]:
                 hits.append(symbol)
             if not flow["complete"]:
@@ -1922,10 +1922,10 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
                 "entries": hits, "incomplete_entries": incomplete,
                 "stopped": None if links["entries"] else "no_entries",
                 "complete": bool(links["entries"]) and not incomplete}
-    return _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming)
+    return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
 
 
-def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming):
+def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
     """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
 
     An uncertain edge is a barrier, a store read or write ends its path, an edge outside

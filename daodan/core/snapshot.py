@@ -765,16 +765,16 @@ def _diff_reasons(manifest, parent_state: dict, target: Path, flags: str | None)
 
 def _import_diagnostics(index: dict[str, list[str]], comparison: dict) -> tuple[dict, list[str], list[dict]]:
     """Static reachability beside the one-hop radius: graph metrics, the seeds and the transitive importers."""
-    from daodan.core.dependency_graph import dependency_graph_metrics, transitive_importers
+    from daodan.core.dependency_graph import pagerank_and_cycles, bfs_importers
 
     diagnostic_graph = {rel: [] for rel in comparison["current"]}
     for dependency, importing_files in index.items():
         diagnostic_graph.setdefault(dependency, [])
         for importer in importing_files:
             diagnostic_graph.setdefault(importer, []).append(dependency)
-    graph_metrics = dependency_graph_metrics(diagnostic_graph)
+    graph_metrics = pagerank_and_cycles(diagnostic_graph)
     diagnostic_seeds = sorted(set(comparison["added"]) | set(comparison["removed"]) | set(comparison["modified"]))
-    return graph_metrics, diagnostic_seeds, transitive_importers(index, diagnostic_seeds)
+    return graph_metrics, diagnostic_seeds, bfs_importers(index, diagnostic_seeds)
 
 
 def _change_record(manifest, parent_dir: Path, parent_state: dict, target: Path, comparison: dict, symbols: dict,

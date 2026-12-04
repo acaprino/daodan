@@ -383,7 +383,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
         return query_graph(manifest, paths, hops, limit, engine_store=engine_store)
     if engine_store is not None:
         raise ValueError("engine edges require a SQLite snapshot")
-    from daodan.core.dependency_graph import dependency_graph_metrics, transitive_importers
+    from daodan.core.dependency_graph import pagerank_and_cycles, bfs_importers
     from daodan.core.semantic_index import build_semantic_index
 
     files = _files(manifest)
@@ -503,7 +503,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     imports = {rel: sorted({dependency for targets in index["_import_graph"].get(rel, {}).values()
                             for dependency in targets if dependency in verified})
                for rel in sorted(verified)}
-    metrics = dependency_graph_metrics(imports)
+    metrics = pagerank_and_cycles(imports)
     reverse = {}
     for importer, dependencies in imports.items():
         for dependency in dependencies:
@@ -534,7 +534,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     }
     packet["diagnostics"] = {
         "import_cycles": bounded("import_cycles", metrics["import_cycles"]),
-        "transitive_importers": bounded("transitive_importers", transitive_importers(reverse, selected)),
+        "transitive_importers": bounded("transitive_importers", bfs_importers(reverse, selected)),
         "pagerank": bounded("pagerank", [{"file": rel, "score": score} for rel, score in sorted(
             metrics["pagerank"].items(), key=lambda item: (-item[1], item[0]))]),
         **{name: value for name, value in metrics.items() if name.startswith("pagerank_")},

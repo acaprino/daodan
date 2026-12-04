@@ -12,7 +12,7 @@ from collections.abc import Iterable, Mapping
 import math
 
 
-__all__ = ["dependency_graph_metrics", "transitive_importers"]
+__all__ = ["pagerank_and_cycles", "bfs_importers"]
 
 
 def _normalise_graph(graph: dict[str, list[str]]) -> dict[str, list[str]]:
@@ -81,7 +81,7 @@ def _kosaraju_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
     return sorted(cycles)
 
 
-def dependency_graph_metrics(
+def pagerank_and_cycles(
     graph: dict[str, list[str]],
     *,
     damping: float = 0.85,
@@ -167,7 +167,7 @@ def dependency_graph_metrics(
     }
 
 
-def transitive_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> list[dict]:
+def bfs_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> list[dict]:
     """Return reachable importers by shortest depth, then file name.
 
     Multi-source breadth-first search (BFS) that keeps the predecessor tree.

@@ -103,7 +103,7 @@ def _deck(manifest, rules):
 
 def _detail(manifest, links, card, revision):
     def build():
-        return _steps(_graph(links, revision), card)
+        return _bfs_steps(_graph(links, revision), card)
     return _saved(manifest, revision + ":" + card["card_id"], build) if revision else build()
 
 
@@ -202,7 +202,7 @@ def _graph(links, revision):
     return built
 
 
-def _steps(graph, card):
+def _bfs_steps(graph, card):
     """Walk only the reachable, indexed edges of this handler in distance order.
 
     Breadth-first search (BFS) from the handler; a gap or an effect ends its path.
@@ -492,7 +492,7 @@ def _legacy_reviews(manifest, links, cards, revision, missing):
             old = json.loads(raw)
             for card in candidates[old["site"], old["handler"]]:
                 entry = links["entries"][card["row"]]
-                if _digest([old_key, entry]) == ident and json.loads(detail) == _steps(_graph(links, revision), card):
+                if _digest([old_key, entry]) == ident and json.loads(detail) == _bfs_steps(_graph(links, revision), card):
                     matched[ident] = card["card_id"]
     return matched
 

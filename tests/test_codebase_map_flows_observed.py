@@ -153,7 +153,7 @@ def test_a_control_the_browser_pressed_is_a_card_with_its_label_event_and_handle
     assert (card["label"], card["event"], card["handler"], card["kind"]) == (
         "Save", "click", "src/lib.ts::save", observed_entries.KIND)
     assert card["handler_confidence"] == "observed" and card["site"] == "src/lib.ts:1"
-    [step] = flow_paths._steps(flow_paths._graph(_links, None), card)[:1]
+    [step] = flow_paths._bfs_steps(flow_paths._graph(_links, None), card)[:1]
     assert step["from"] == "src/lib.ts::save"  # the path starts at the handler the browser named
 
 

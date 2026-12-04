@@ -34,16 +34,16 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 
 | Algorithm | Where | Used for | Reference |
 |---|---|---|---|
-| Breadth-first search (BFS), multi-source, with predecessor tree | `dependency_graph.transitive_importers` | Files that import a changed file, with depth and the file each was reached through | Moore 1959; Cormen et al., *Introduction to Algorithms* |
+| Breadth-first search (BFS), multi-source, with predecessor tree | `dependency_graph.bfs_importers` | Files that import a changed file, with depth and the file each was reached through | Moore 1959; Cormen et al., *Introduction to Algorithms* |
 | BFS, depth-limited | `source_reader.py` (graph packet) | Symbols within `hops` resolved calls of the selected files | as above |
 | BFS, reachability | `system_brief._groups` | Everything an entry point reaches, to find shared resources | as above |
 | BFS over reversed call edges (change impact analysis) | `semantic_store.py` (edit and validation queues) | Callers affected by a changed symbol | Bohner & Arnold 1996 |
-| BFS with per-edge pruning and an edge budget | `flows._trace_path`, `flow_paths._steps` | A flow from an entry to an effect; an uncertain edge is a barrier, a gap ends the path | BFS; source-to-sink reachability as in Reps, Horwitz & Sagiv 1995 |
+| BFS with per-edge pruning and an edge budget | `flows._bfs_trace`, `flow_paths._bfs_steps` | A flow from an entry to an effect; an uncertain edge is a barrier, a gap ends the path | BFS; source-to-sink reachability as in Reps, Horwitz & Sagiv 1995 |
 | Best-first search | `scope_planner.py` (priority-sorted frontier) | Resumable, budgeted selection of the code scope | Pearl 1984 |
-| Strongly connected components, Kosaraju-Sharir | `dependency_graph._kosaraju_cycles`, `store_graph_metrics.build_metrics` (on SQLite tables) | Import cycles | Sharir 1981 |
+| Strongly connected components, Kosaraju-Sharir | `dependency_graph._kosaraju_cycles`, `store_graph_metrics.build_pagerank_and_cycles` (on SQLite tables) | Import cycles | Sharir 1981 |
 | Strongly connected components, Tarjan | `semantic_store._tarjan_scc` | Recursion groups among impacted symbols and in flow paths | Tarjan 1972 |
 | Topological sort | `flow_paths.py` (`graphlib.TopologicalSorter`) | Order of the component DAG | Kahn 1962 |
-| PageRank and Personalized PageRank, power iteration, damping 0.85 | `dependency_graph.dependency_graph_metrics`, `store_graph_metrics.build_metrics` | Reading order of files on import edges; a reading aid, never proof of runtime behavior | Brin & Page 1998 |
+| PageRank and Personalized PageRank, power iteration, damping 0.85 | `dependency_graph.pagerank_and_cycles`, `store_graph_metrics.build_pagerank_and_cycles` | Reading order of files on import edges; a reading aid, never proof of runtime behavior | Brin & Page 1998 |
 | BM25 | `retrieval.py` (SQLite FTS5) | Lexical search over symbols | Robertson & Zaragoza 2009 |
 | Reciprocal Rank Fusion, k = 60, weights 0.75 / 0.25 | `retrieval.py` | Merges the embedding rank (EmbeddingGemma2, `embedding_worker.py`) with the BM25 rank | Cormack, Clarke & Büttcher 2009 |
 

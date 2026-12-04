@@ -11,7 +11,7 @@ from pathlib import Path
 from daodan.core import snapshot
 from daodan.core.snapshot_store import file_headers, logical_digest, _pack, _unpack
 from daodan.core.semantic_store import semantic_reader, install_edge_view
-from daodan.core.store_graph_metrics import build_metrics, metric_metadata
+from daodan.core.store_graph_metrics import build_pagerank_and_cycles, pagerank_metadata
 
 NOTES = [
     "The graph traverses resolved bindings and each recorded project destination in either direction. A runtime destination is specific to its observation.",
@@ -237,7 +237,7 @@ def _packet(store, db, selected, hops, limit, digest):
                             WHERE q.verified<>s.verified LIMIT 1""").fetchone()
     if changed:
         prefix = "q"
-        build_metrics(db, prefix="q", temporary=True,
+        build_pagerank_and_cycles(db, prefix="q", temporary=True,
             nodes="SELECT file FROM q_cover WHERE verified=1",
             edges="""SELECT e.source,e.target FROM sem_edges e JOIN q_cover a ON a.file=e.source AND a.verified=1
                      JOIN q_cover b ON b.file=e.target AND b.verified=1""")
@@ -258,7 +258,7 @@ def _packet(store, db, selected, hops, limit, digest):
             lambda row: {"file": row[0], "depth": row[1], "seed": row[2], "via": row[3]}),
         "pagerank": bounded("pagerank", f"SELECT count(*) FROM {prefix}_rank", f"SELECT node,score FROM {prefix}_rank ORDER BY score DESC,node",
                             lambda row: {"file": row[0], "score": row[1]}),
-        **metric_metadata(db, prefix),
+        **pagerank_metadata(db, prefix),
     }
     packet["totals"]["cycle_members"] = db.execute(f"SELECT count(*) FROM {prefix}_cycles").fetchone()[0]
     ranges = {path: [] for (path,) in db.execute("SELECT s.file FROM q_seed s JOIN q_cover c ON s.file=c.file AND c.verified=1 ORDER BY s.file")}

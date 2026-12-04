@@ -12,7 +12,7 @@ import math
 from daodan.core.snapshot_store import _pack, _unpack
 
 
-def build_metrics(db, *, prefix, temporary, nodes, edges):
+def build_pagerank_and_cycles(db, *, prefix, temporary, nodes, edges):
     if prefix not in {"sem", "q"}:
         raise ValueError("invalid graph metrics namespace")
     modifier = "TEMP " if temporary else ""
@@ -105,7 +105,7 @@ def build_metrics(db, *, prefix, temporary, nodes, edges):
     return values
 
 
-def metric_metadata(db, prefix="sem"):
+def pagerank_metadata(db, prefix="sem"):
     if prefix not in {"sem", "q"}:
         raise ValueError("invalid graph metrics namespace")
     return {key: _unpack(payload) for key, payload in db.execute(f"SELECT key,payload FROM {prefix}_graph_meta")}
