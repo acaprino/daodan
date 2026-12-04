@@ -53,7 +53,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Prima di lavorare sull'interfaccia leggi l'`AGENTS.md` di Sigrid (`viewer/node_modules/@acaprino/sigrid/AGENTS.md`, dopo `npm ci`; nella versione di `viewer/package.json`) e i file che richiama: il catalogo dei componenti, `DESIGN.md`, `docs/patterns.md`.
 - Componi solo i componenti di Sigrid, nelle schermate di `viewer/src` (la mappa) e `viewer/app` (l'App): nessuna classe, nessuno stile, nessun foglio di stile, nessun controllo tuo («Un solo aspetto per tutta la suite»). La logica sta in moduli senza interfaccia, con i loro test.
 - Segnala i conflitti e lascia esplicite le scelte aperte.
-- `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue il workflow Viewer.
+- `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue Verify (`.github/verify.json`).
 - Una release di Sigrid o di Imago arriva in `develop` con `.github/workflows/suite.yml` (lo stesso file in Imago, Mukade,
   Xiox, Muro, Daodan e Chrysalis, con `.github/scripts/suite.mjs`): ogni giorno, o con `gh workflow run suite.yml`, porta
   i pin all'ultima release (gli indirizzi dei tarball e le loro voci nei lockfile, il tag di `imago-shell` e il suo commit),

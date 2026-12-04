@@ -1,4 +1,4 @@
-# Daodan's window on a real WebView2, on a runner of GitHub Actions (desktop.yml). It starts and ends Daodan, and ends whatever
+# Daodan's window on a real WebView2, on a runner of GitHub Actions (Verify). It starts and ends Daodan, and ends whatever
 # of Daodan it finds in the folder it makes: not for a machine somebody works on.
 #   -Folder  the folder of the program as it is shipped: Daodan.exe and its Python in runtime\
 #   -Probe   the same program, built with WebView2's debugging port open (9333)
