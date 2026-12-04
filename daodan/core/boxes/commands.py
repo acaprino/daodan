@@ -105,9 +105,10 @@ SYSTEM = (
     "whole system), its EDGE lines, its ENTRY lines (where its flows start: path:line, what it is, its route or "
     "name), its DECLARED facts (what the build tools and the CI already state), then files of the unit, or pieces "
     "of them, each under `=== path ===` and each line after its number.\n"
-    "- A command these lines write has source ci, project or convention (the tool's own, as `cargo test`), "
-    "declared_in that path and the number of the line that writes it, or a DECLARED entry's declared_in copied as "
-    "it is, and has the text of that line that holds it.\n"
+    "- A command these lines write has source ci or project, declared_in that path and the number of the line that "
+    "writes it, or a DECLARED entry's declared_in copied as it is, and has the text of that line that holds it. A "
+    "tool's own command (source convention, as `cargo test` where a Cargo.toml is) cites the line of the manifest "
+    "that makes it apply, the same way.\n"
     "- Only where the text ends with LAST, you have read all you will of the unit: where neither these lines nor "
     "FOUND (what its earlier files write) show a way to start, test, build, prepare or debug the unit or one of its "
     "interfaces (web, webview, desktop, tui, android, ios, windows), propose one: source proposal, declared_in "
@@ -115,7 +116,8 @@ SYSTEM = (
     "flag, a port or a variable these lines do not show.\n"
     "- One command per variant: another environment, profile, surface or port is another command, with profile and "
     "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the UNIT's name, "
-    "null for the whole system; before the commands that must run first.\n"
+    "null for the whole system; runner the test tool of a tests command; before the commands that must run "
+    "first.\n"
     "- environment lists the variables the commands read, never a value; gaps says what cannot be established.")
 PICK = (
     "You help find every command of one software project: how it starts, tests, builds, prepares (installs, "
@@ -454,8 +456,6 @@ class _Grounds:
             return f"unit {one['unit']!r} is not a module of the input"
         if one["port"] is not None and not 0 < one["port"] < 65536:
             return f"port {one['port']} is not one"
-        if one["kind"] == "tests" and not one["runner"]:
-            return "tests name their runner"
         if not one["what"].strip():
             return "what is empty"
         if one["source"] == "proposal":

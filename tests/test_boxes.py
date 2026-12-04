@@ -141,6 +141,7 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
     kept = [
         command(),  # its line holds it
         command(kind="tests", argv=["npm", "test"], declared_in="package.json#scripts.dev", has=None, runner="vitest"),
+        command(kind="tests", argv=["vitest", "run"], declared_in="package.json:5", has="vitest run", runner=None),
         command(source="proposal", declared_in=None, has=None, rests_on=["README.md:2", "web/index.html"],
                 why="Vite serves the page.", argv=["npx", "vite", "web"], unit="shop"),
     ]
@@ -151,7 +152,6 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
         command(root="../elsewhere"),
         command(root="api"),  # no such folder
         command(unit="billing"),  # no such module
-        command(kind="tests", argv=["vitest", "run"], runner=None),  # tests name their runner
         command(argv=[], launcher=None),
         command(argv=["npm", "run", "dev\n"]),
     ]
