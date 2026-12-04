@@ -1,4 +1,10 @@
-"""Exact import diagnostics using disk-backed work tables and bounded Python state."""
+"""Exact import diagnostics using disk-backed work tables and bounded Python state.
+
+PageRank (Brin & Page 1998) by power iteration, then import cycles as strongly connected
+components by the Kosaraju-Sharir algorithm (Sharir 1981). Both run on SQLite tables, so
+memory stays bounded whatever the size of the graph; `dependency_graph.py` has the same
+two algorithms in memory.
+"""
 from __future__ import annotations
 
 import math

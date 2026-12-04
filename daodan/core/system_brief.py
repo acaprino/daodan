@@ -124,6 +124,7 @@ def _groups(links: dict) -> tuple[list[dict], list[str]]:
     entries = sorted({e["symbol"] for e in links["entries"]})
     touched = {}
     for entry in entries:
+        # Reachability from the entry point: breadth-first search (BFS) over call edges.
         reached, queue = {entry}, deque([entry])
         while queue:
             for target in calls.get(queue.popleft(), ()):

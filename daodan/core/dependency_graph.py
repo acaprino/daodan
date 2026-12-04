@@ -35,8 +35,13 @@ def _normalise_graph(graph: dict[str, list[str]]) -> dict[str, list[str]]:
     return {node: adjacency[node] for node in sorted(adjacency)}
 
 
-def _import_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
-    """Find strongly connected components with two iterative depth-first walks."""
+def _kosaraju_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
+    """Import cycles as strongly connected components: the Kosaraju-Sharir algorithm.
+
+    Two iterative depth-first searches (Sharir 1981): one records finishing order,
+    the second walks the reversed graph in that order. A component is a cycle
+    when it has more than one node or a self-import.
+    """
     reverse: dict[str, list[str]] = {node: [] for node in graph}
     for node, targets in graph.items():
         for target in targets:
@@ -84,7 +89,9 @@ def dependency_graph_metrics(
     max_iterations: int = 100,
     personalization: Mapping[str, float] | Iterable[str] | None = None,
 ) -> dict:
-    """Return cycles and PageRank on importer-to-dependency edges.
+    """Return cycles and PageRank (Brin & Page 1998) on importer-to-dependency edges.
+
+    PageRank is computed by power iteration.
 
     Rank uses uniform teleportation by default, or seed-weighted teleportation
     (Personalized PageRank) when ``personalization`` is supplied, and
@@ -150,7 +157,7 @@ def dependency_graph_metrics(
     return {
         "nodes": nodes,
         "edges": [[node, target] for node, targets in adjacency.items() for target in targets],
-        "import_cycles": _import_cycles(adjacency),
+        "import_cycles": _kosaraju_cycles(adjacency),
         "pagerank": ranks,
         "pagerank_converged": converged,
         "pagerank_iterations": iterations,
@@ -162,6 +169,8 @@ def dependency_graph_metrics(
 
 def transitive_importers(index: dict[str, list[str]], seeds: Iterable[str]) -> list[dict]:
     """Return reachable importers by shortest depth, then file name.
+
+    Multi-source breadth-first search (BFS) that keeps the predecessor tree.
 
     ``index`` points from a dependency to its direct importers. Every result
     gives the selected ``seed`` and immediate predecessor ``via``, so a witness

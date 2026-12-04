@@ -1926,6 +1926,11 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
 
 
 def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming):
+    """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
+
+    An uncertain edge is a barrier, a store read or write ends its path, an edge outside
+    the boundary is listed and not followed, and `max_edges` stops the search.
+    """
     def steps(node):
         if direction == "from":
             return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]

@@ -144,12 +144,13 @@ class _PathGraph:
             for rows in index.values():
                 rows.sort(key=_digest)
 
-        components = semantic_store._scc_components(nodes, calls)
+        components = semantic_store._tarjan_scc(nodes, calls)
         self.owner = {node: i for i, group in enumerate(components) for node in group["symbols"]}
         downstream = [set() for group in components]
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
+        # Topological order of the condensation (the DAG of components), by graphlib.
         order = tuple(TopologicalSorter(dict(enumerate(downstream))).static_order())
         masks = [0] * len(components)
         for i, entry in enumerate(entries):
@@ -202,7 +203,10 @@ def _graph(links, revision):
 
 
 def _steps(graph, card):
-    """Walk only the reachable, indexed edges of this handler in distance order."""
+    """Walk only the reachable, indexed edges of this handler in distance order.
+
+    Breadth-first search (BFS) from the handler; a gap or an effect ends its path.
+    """
     start = card["handler"]
     seen, seen_files, steps = {start}, set(), []
     queue = deque([(start, None, card["site"])])

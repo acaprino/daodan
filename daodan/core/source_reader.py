@@ -474,6 +474,8 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             caller, callee = caller_node(call), call["target_id"]
             adjacency.setdefault(caller, set()).add(callee)
             adjacency.setdefault(callee, set()).add(caller)
+    # Depth-limited breadth-first search (BFS): the neighbourhood within `hops` resolved
+    # calls of the seeds, in either direction.
     distance = dict.fromkeys(seeds, 0)
     pending = deque(sorted(seeds))
     while pending:

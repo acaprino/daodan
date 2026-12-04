@@ -2118,6 +2118,8 @@ def build_stale_callers(base, candidate, *, limit=100,
 
         from collections import deque
 
+        # Change impact analysis: breadth-first search (BFS) over reversed call edges,
+        # from each changed symbol to its callers, with the depth of the first arrival.
         edit_queue = deque()
         for item in changed:
             if item["change_kind"] in {"interface_changed", "effects_changed", "added", "removed"}:
@@ -2196,7 +2198,7 @@ def build_stale_callers(base, candidate, *, limit=100,
 
         nodes = ({item["symbol_id"] for item in changed if new.get(item["symbol_id"]) is not None}
                  | set(edit) | set(validation) | set(green))
-        components = _scc_components(nodes, forward)
+        components = _tarjan_scc(nodes, forward)
         component_of = {}
         for position, component in enumerate(components):
             for symbol_id in component["symbols"]:
@@ -2229,8 +2231,8 @@ def build_stale_callers(base, candidate, *, limit=100,
         }
 
 
-def _scc_components(nodes, forward):
-    """Tarjan SCCs over the candidate graph induced by the impacted nodes."""
+def _tarjan_scc(nodes, forward):
+    """Strongly connected components (Tarjan 1972) of the candidate graph induced by the impacted nodes."""
     index_counter = [0]
     indices: dict[str, int] = {}
     lowlink: dict[str, int] = {}

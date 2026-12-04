@@ -618,6 +618,7 @@ def advance_scope(plan: dict, request: dict, *, authority: dict, indexes: dict |
                 if active is None:
                     if not result["frontier"] or usage["candidates"] >= budget["max_candidates"]:
                         break
+                    # Best-first search: the frontier is kept sorted by priority.
                     entity = result["frontier"].pop(0)
                     usage["candidates"] += 1
                     result["visited"].append(entity)
