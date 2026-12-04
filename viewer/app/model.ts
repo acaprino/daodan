@@ -128,7 +128,12 @@ export function createModel(host: Host) {
       flowDetailKey = '';
     }
     if (recorded && c) reread();
-    else if (c && (linked || (grown && drawsGraph()))) loadGraph();
+    else if (c && (linked || (grown && drawsGraph()))) {
+      graphRun = '';  // a graph still to come is of before the links or the step: dropped and asked again, as `reread` does
+      graphAsked += 1;
+      set({ graphLoading: false });
+      loadGraph();
+    }
     loadViews();
     settle();
   }
@@ -275,8 +280,11 @@ export function createModel(host: Host) {
         flows: list,
         ...(now.activeFlowRef !== null && !still ? { activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null } : {}),
       });
-    } catch {
-      if (wanted()) set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+    } catch (error) {
+      if (!wanted()) return;
+      flowsRun = '';  // not read: asked again with the next state
+      set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+      say(causeOf(error), 'error');
     }
   }
 
