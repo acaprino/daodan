@@ -82,30 +82,33 @@ Left as they are, with the reason:
 
 ## Module collaboration flow
 
+The steps run in this order; the frame says where each one runs.
+
 ```mermaid
-flowchart TD
-  F["daodan.formats<br>(standalone)"] --> M1["01 · list_files"]
-  M1 --> M2["02 · read_code"]
-  M1 --> M3["03 · recognize_stack<br>(stack-analyser fork)"]
-  M2 --> PL["Dynamic Planner<br>(pipeline.plan)"]
-  M3 --> RT["CatalogRouter<br>(build-tools.json, READERS)"]
-  RT --> M4["04 · find_modules"]
-  RT --> M5["05 · find_entry_points"]
-  M4 --> M5
-  M2 --> M5
-  PL --> M6["06 · link_calls<br>(SCIP + CSS)"]
-  M4 --> M6
-  PL --> M7["07 · run_and_observe<br>(opt-in)"]
-  M6 --> M7
-  M4 --> M7
-  M5 --> M7
-  M2 --> M8["08 · assemble_graph"]
-  M4 --> M8
-  M5 --> M8
-  M6 --> M8
-  M7 --> M8
-  CE["Container & egress_proxy<br>(standalone firewall)"] -. "isolates execution" .-> M4
-  CE -.-> M5
-  CE -.-> M6
-  CE -.-> M7
+flowchart TB
+  subgraph H1["On the host · no project code runs"]
+    direction LR
+    S1["1 · list_files"] --> S2["2 · read_code"] --> S3["3 · recognize_stack"]
+  end
+  subgraph C["In the container, behind the egress proxy"]
+    direction LR
+    S4["4 · find_modules"] --> S5["5 · find_entry_points"] --> S6["6 · link_calls"] --> S7["7 · run_and_observe<br>(only if asked)"]
+  end
+  subgraph H2["On the host · no project code runs"]
+    S8["8 · assemble_graph"]
+  end
+  H1 --> C --> H2
 ```
+
+What each step reads is not the step before it: it is the list below (`INPUTS` of each step in `daodan/core/pipeline/__init__.py`).
+
+| Step | Reads the output of | Who chooses what runs in it |
+|---|---|---|
+| 1 · `list_files` | the project folder | `daodan.formats` names the language of each file |
+| 2 · `read_code` | 1 | |
+| 3 · `recognize_stack` | 1 | |
+| 4 · `find_modules` | 1, 3 | `CatalogRouter`: only the sources of the build tools that step 3 found (`build-tools.json`) |
+| 5 · `find_entry_points` | 1, 2, 3, 4 | `CatalogRouter`: only the readers of the frameworks that step 3 found (`READERS`) |
+| 6 · `link_calls` | 2, 4 | The plan (`pipeline.plan`): one analyzer per technology of the pre-map |
+| 7 · `run_and_observe` | 2, 4, 6 | The plan: one observer per technology with a static graph, and only the commands asked for |
+| 8 · `assemble_graph` | 2, 4, 5, 6, 7 | |
