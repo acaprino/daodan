@@ -1,0 +1,331 @@
+{
+ "group": 60,
+ "near": 3,
+ "cases": [
+  {
+   "case": "actual",
+   "files": 2923,
+   "imports": 6230,
+   "folders": {
+    "groups": 210,
+    "largest": 60,
+    "median": 8.0,
+    "cut_in_order": 7,
+    "crossing": 0.699,
+    "largest_call_lines": 209,
+    "median_call_lines": 11.0,
+    "neighbours_largest": 65
+   },
+   "communities": {
+    "groups": 161,
+    "largest": 60,
+    "median": 11,
+    "cut_in_order": 1,
+    "crossing": 0.598,
+    "largest_call_lines": 189,
+    "median_call_lines": 21,
+    "neighbours_largest": 66
+   }
+  },
+  {
+   "case": "biff",
+   "files": 69,
+   "imports": 0,
+   "folders": {
+    "groups": 18,
+    "largest": 12,
+    "median": 3.0,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 12,
+    "median_call_lines": 3.0,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 2,
+    "largest": 60,
+    "median": 34.5,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 60,
+    "median_call_lines": 34.5,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "czkawka",
+   "files": 527,
+   "imports": 875,
+   "folders": {
+    "groups": 54,
+    "largest": 42,
+    "median": 5.0,
+    "cut_in_order": 0,
+    "crossing": 0.589,
+    "largest_call_lines": 77,
+    "median_call_lines": 8.0,
+    "neighbours_largest": 16
+   },
+   "communities": {
+    "groups": 21,
+    "largest": 60,
+    "median": 19,
+    "cut_in_order": 0,
+    "crossing": 0.225,
+    "largest_call_lines": 60,
+    "median_call_lines": 23,
+    "neighbours_largest": 5
+   }
+  },
+  {
+   "case": "fiber-go-template",
+   "files": 51,
+   "imports": 0,
+   "folders": {
+    "groups": 1,
+    "largest": 51,
+    "median": 51,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 51,
+    "median_call_lines": 51,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 1,
+    "largest": 51,
+    "median": 51,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 51,
+    "median_call_lines": 51,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "healthchecks",
+   "files": 1083,
+   "imports": 949,
+   "folders": {
+    "groups": 65,
+    "largest": 60,
+    "median": 10,
+    "cut_in_order": 1,
+    "crossing": 0.818,
+    "largest_call_lines": 122,
+    "median_call_lines": 19,
+    "neighbours_largest": 40
+   },
+   "communities": {
+    "groups": 37,
+    "largest": 60,
+    "median": 23,
+    "cut_in_order": 2,
+    "crossing": 0.557,
+    "largest_call_lines": 107,
+    "median_call_lines": 33,
+    "neighbours_largest": 21
+   }
+  },
+  {
+   "case": "javapoet",
+   "files": 49,
+   "imports": 18,
+   "folders": {
+    "groups": 1,
+    "largest": 49,
+    "median": 49,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 49,
+    "median_call_lines": 49,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 3,
+    "largest": 29,
+    "median": 17,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 29,
+    "median_call_lines": 17,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "linkding",
+   "files": 393,
+   "imports": 467,
+   "folders": {
+    "groups": 20,
+    "largest": 60,
+    "median": 17.0,
+    "cut_in_order": 1,
+    "crossing": 0.563,
+    "largest_call_lines": 74,
+    "median_call_lines": 21.5,
+    "neighbours_largest": 8
+   },
+   "communities": {
+    "groups": 15,
+    "largest": 60,
+    "median": 22,
+    "cut_in_order": 0,
+    "crossing": 0.253,
+    "largest_call_lines": 71,
+    "median_call_lines": 24,
+    "neighbours_largest": 6
+   }
+  },
+  {
+   "case": "mealie",
+   "files": 1649,
+   "imports": 3476,
+   "folders": {
+    "groups": 156,
+    "largest": 60,
+    "median": 6.0,
+    "cut_in_order": 1,
+    "crossing": 0.745,
+    "largest_call_lines": 135,
+    "median_call_lines": 14.0,
+    "neighbours_largest": 57
+   },
+   "communities": {
+    "groups": 91,
+    "largest": 60,
+    "median": 12,
+    "cut_in_order": 0,
+    "crossing": 0.534,
+    "largest_call_lines": 124,
+    "median_call_lines": 22,
+    "neighbours_largest": 31
+   }
+  },
+  {
+   "case": "otel-demo",
+   "files": 508,
+   "imports": 292,
+   "folders": {
+    "groups": 49,
+    "largest": 57,
+    "median": 7,
+    "cut_in_order": 0,
+    "crossing": 0.479,
+    "largest_call_lines": 70,
+    "median_call_lines": 10,
+    "neighbours_largest": 8
+   },
+   "communities": {
+    "groups": 24,
+    "largest": 60,
+    "median": 13.0,
+    "cut_in_order": 0,
+    "crossing": 0.212,
+    "largest_call_lines": 60,
+    "median_call_lines": 25.0,
+    "neighbours_largest": 6
+   }
+  },
+  {
+   "case": "python-semver",
+   "files": 103,
+   "imports": 41,
+   "folders": {
+    "groups": 6,
+    "largest": 52,
+    "median": 10.0,
+    "cut_in_order": 0,
+    "crossing": 0.707,
+    "largest_call_lines": 54,
+    "median_call_lines": 12.5,
+    "neighbours_largest": 2
+   },
+   "communities": {
+    "groups": 3,
+    "largest": 60,
+    "median": 31,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 60,
+    "median_call_lines": 31,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "simplenote-electron",
+   "files": 361,
+   "imports": 693,
+   "folders": {
+    "groups": 45,
+    "largest": 45,
+    "median": 2,
+    "cut_in_order": 0,
+    "crossing": 0.683,
+    "largest_call_lines": 77,
+    "median_call_lines": 12,
+    "neighbours_largest": 30
+   },
+   "communities": {
+    "groups": 21,
+    "largest": 58,
+    "median": 13,
+    "cut_in_order": 0,
+    "crossing": 0.4,
+    "largest_call_lines": 61,
+    "median_call_lines": 26,
+    "neighbours_largest": 13
+   }
+  },
+  {
+   "case": "tududi",
+   "files": 1900,
+   "imports": 4653,
+   "folders": {
+    "groups": 152,
+    "largest": 60,
+    "median": 6.0,
+    "cut_in_order": 4,
+    "crossing": 0.78,
+    "largest_call_lines": 194,
+    "median_call_lines": 18.5,
+    "neighbours_largest": 64
+   },
+   "communities": {
+    "groups": 97,
+    "largest": 60,
+    "median": 13,
+    "cut_in_order": 0,
+    "crossing": 0.547,
+    "largest_call_lines": 164,
+    "median_call_lines": 43,
+    "neighbours_largest": 47
+   }
+  },
+  {
+   "case": "zls",
+   "files": 15,
+   "imports": 0,
+   "folders": {
+    "groups": 1,
+    "largest": 15,
+    "median": 15,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 15,
+    "median_call_lines": 15,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 1,
+    "largest": 15,
+    "median": 15,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 15,
+    "median_call_lines": 15,
+    "neighbours_largest": 0
+   }
+  }
+ ]
+}
