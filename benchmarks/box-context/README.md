@@ -15,11 +15,17 @@ fino al grafo statico senza container (`snapshot.read_project`, pipeline fino a 
 
 ```sh
 python -I benchmarks/box-context/cases.py <lavoro>                                   # clona e analizza
-python -I benchmarks/box-context/measure_context.py <lavoro> --out benchmarks/box-context/results/context.json
-python -I benchmarks/box-context/split_graph.py <lavoro> --out benchmarks/box-context/results/split.json
+python -I benchmarks/box-context/measure_context.py <lavoro> --piece 6000 --out benchmarks/box-context/results/context-6000.json
+python -I benchmarks/box-context/split_graph.py <lavoro> --group 60 --out benchmarks/box-context/results/split-60.json
 python -I benchmarks/box-context/ask.py <lavoro> --way single --model sonnet --out benchmarks/box-context/results/ask-single-sonnet.json
-python -I benchmarks/box-context/ask.py <lavoro> --way index --model sonnet --out benchmarks/box-context/results/ask-index-sonnet.json
+python -I benchmarks/box-context/ask.py <lavoro> --way index --piece 6000 --model sonnet --out benchmarks/box-context/results/ask-index-6000-sonnet.json
+python benchmarks/box-context/report.py                                              # le tabelle di questo file
 ```
+
+La dimensione di una chiamata è un parametro: `--piece` (6.000, 24.000 e 60.000 caratteri, circa 1.500, 6.000 e 15.000
+token: metà di una finestra da 30.000 token resta a istruzione e risposta) e `--group` (60, 240 e 600 file). Le corse ai
+tagli più grandi e quelle con il modello sono in corso al momento di questo commit: le tabelle sotto sono del taglio
+da 6.000 e dei casi finiti.
 
 `<lavoro>` è una cartella fuori dal repository. `split_graph.py` chiede `networkx`, che resta del benchmark. `ask.py`
 chiede `claude` sulla riga di comando e Secretlint (`secret_mask`): senza mascheramento non parte nulla.
@@ -47,7 +53,7 @@ Un contesto lo copre quando contiene quel testo: è il tetto di ciò che un mode
 il prompt unico, con la chiamata più grande entro 6.000 caratteri. `needed` dice quanto costerebbe a un modello che
 sceglie dall'indice senza errori.
 
-### Risultati (4 dicembre 2026, `results/context.json`)
+### Risultati (4 dicembre 2026, `results/context-6000.json`)
 
 | Caso | Comandi con riga | In file fuori dallo snapshot | Prompt unico: coperti in caratteri | Tutte le prove a pezzi: coperti in caratteri | Solo i pezzi che servono |
 | --- | --- | --- | --- | --- | --- |
@@ -110,7 +116,7 @@ Corsa in corso al momento di questo commit: la tabella riporta i casi finiti.
 terzi dei casi che ne hanno; altrimenti restano le cartelle, che non chiedono dipendenze. La regola è scritta dopo aver
 visto due casi su tredici (`czkawka`, `mealie`), provati per mettere a punto lo script.
 
-### Risultati (4 dicembre 2026, `results/split.json`)
+### Risultati (4 dicembre 2026, `results/split-60.json`)
 
 | Caso | File | Import | Cartelle | Comunità |
 | --- | --- | --- | --- | --- |

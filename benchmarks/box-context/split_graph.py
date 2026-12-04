@@ -1,9 +1,9 @@
 """A graph too large for one call, divided into groups a call can hold: by folders, or by communities.
 
-    python benchmarks/box-context/split_graph.py <work> [--out results/split.json] [case ...]
+    python benchmarks/box-context/split_graph.py <work> [--group N] [--out results/split.json] [case ...]
 
 The graph is the one the snapshot holds with no analyzer run: its files and the imports among them (`sem_edges`), with
-the rank Daodan already gives each file (`sem_rank`). A group holds at most `GROUP` files. Two ways divide it:
+the rank Daodan already gives each file (`sem_rank`). A group holds at most `--group` files. Two ways divide it:
 
 - `folders`: the deepest folders whose files fit a group; the files of a larger folder, in the order of their paths;
 - `communities`: the cycles as one node (`networkx.condensation`), then Louvain's communities
@@ -26,7 +26,7 @@ from pathlib import Path, PurePosixPath
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases  # noqa: E402
 
-GROUP = 60  # the files of a group: a line a file, 100 characters a line, the 6,000 of a call
+GROUP = 60  # the files of a group where `--group` gives none: a line a file, 100 characters a line, 6,000 a call
 NEAR = 3  # the files that stand for a neighbouring group
 
 
@@ -106,27 +106,28 @@ def told(found: tuple, edges) -> dict:
             "neighbours_largest": max((len(near) for near in border.values()), default=0)}
 
 
-def measured(case: str, work: Path) -> dict:
+def measured(case: str, work: Path, group: int = GROUP) -> dict:
     store = sqlite3.connect(f"file:{cases.analysed(case, work)}?mode=ro", uri=True)
     rank = dict(store.execute("SELECT node, score FROM sem_rank"))
     edges = [(source, target) for source, target in store.execute("SELECT source, target FROM sem_edges")
              if source != target and source in rank and target in rank]
     return {"case": case, "files": len(rank), "imports": len(edges),
-            "folders": told(folders(rank, GROUP), edges), "communities": told(communities(rank, edges, GROUP), edges)}
+            "folders": told(folders(rank, group), edges), "communities": told(communities(rank, edges, group), edges)}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
+    parser.add_argument("--group", type=int, default=GROUP)
     parser.add_argument("--out", type=Path)
     asked = parser.parse_args()
     rows = []
     for name in asked.names or cases.CASES:
         try:
-            rows.append(measured(name, asked.work.resolve()))
+            rows.append(measured(name, asked.work.resolve(), asked.group))
         except Exception as error:  # noqa: BLE001 - one case that fails stops no other, and is said
             rows.append({"case": name, "failed": f"{type(error).__name__}: {error}"})
         print(json.dumps(rows[-1]), flush=True)
     if asked.out:
-        asked.out.write_text(json.dumps({"group": GROUP, "near": NEAR, "cases": rows}, indent=1) + "\n", encoding="utf-8")
+        asked.out.write_text(json.dumps({"group": asked.group, "near": NEAR, "cases": rows}, indent=1) + "\n", encoding="utf-8")

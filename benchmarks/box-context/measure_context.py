@@ -1,6 +1,6 @@
 """What each way of building the context lets a model find, with no model asked.
 
-    python benchmarks/box-context/measure_context.py <work> [--out results/context.json] [case ...]
+    python benchmarks/box-context/measure_context.py <work> [--piece N] [--out results/context.json] [case ...]
 
 A label command of `examples/<case>/commands.json` that the project writes cites its line (`declared_in`) and the text
 of that line (`has`). A context covers it when it holds that text (runs of white space as one): the ceiling of what
@@ -8,7 +8,7 @@ any model can find in it. Two ways are measured on the same static records (`cas
 
 - `single`: today's prompt of the box `commands` (`boxes.commands.prompt`), one call;
 - `pieces`: every file of the snapshot no code analyzer reads (its `language` is None: manifests, CI, docs,
-  configuration), whole, in pieces of at most `PIECE` characters cut at line ends, each piece a call of its unit (the
+  configuration), whole, in pieces of at most `--piece` characters cut at line ends, each piece a call of its unit (the
   module that holds the file, `modules.owners_of`) under the unit's header (`HEADER`, its line of the graph). `needed`
   are the pieces that hold a label command: what a model that chose from an index with no error would read.
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases  # noqa: E402
 
-PIECE = 6_000  # the characters of a call: the decision rule's ceiling
+PIECE = 6_000  # the characters of a call where `--piece` gives none: the decision rule's ceiling
 HEADER = 400  # of them, the unit's line of the graph (module, tool, technologies, edges, entries)
 INDEX_LINE = 60  # the characters of a file's line in an index: its path and its size
 
@@ -48,7 +48,7 @@ def place(declared_in: str) -> str:
     return file if line.isdecimal() else declared_in
 
 
-def measured(case: str, work: Path) -> dict:
+def measured(case: str, work: Path, piece: int = PIECE) -> dict:
     from daodan.core import modules
     from daodan.core.boxes import commands as box
     from daodan.core.module_inventory import _Inventory
@@ -74,7 +74,7 @@ def measured(case: str, work: Path) -> dict:
     for rel, text in sorted(texts.items()):
         owners = modules.owners_of(graph, rel)
         unit = names.get(owners[0], "") if owners else ""
-        calls += [(unit, rel, squeezed(piece)) for piece in pieces(text, PIECE - HEADER)]
+        calls += [(unit, rel, squeezed(part)) for part in pieces(text, piece - HEADER)]
     by_file: dict = {}
     for index, (_unit, rel, _piece) in enumerate(calls):
         by_file.setdefault(rel, []).append(index)
@@ -100,14 +100,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
+    parser.add_argument("--piece", type=int, default=PIECE)
     parser.add_argument("--out", type=Path)
     asked = parser.parse_args()
     rows = []
     for name in asked.names or cases.CASES:
         try:
-            rows.append(measured(name, asked.work.resolve()))
+            rows.append(measured(name, asked.work.resolve(), asked.piece))
         except Exception as error:  # noqa: BLE001 - one case that fails stops no other, and is said
             rows.append({"case": name, "failed": f"{type(error).__name__}: {error}"})
         print(json.dumps(rows[-1]), flush=True)
     if asked.out:
-        asked.out.write_text(json.dumps({"piece": PIECE, "header": HEADER, "cases": rows}, indent=1) + "\n", encoding="utf-8")
+        asked.out.write_text(json.dumps({"piece": asked.piece, "header": HEADER, "cases": rows}, indent=1) + "\n", encoding="utf-8")

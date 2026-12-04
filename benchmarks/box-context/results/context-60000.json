@@ -1,0 +1,396 @@
+{
+ "piece": 60000,
+ "header": 400,
+ "cases": [
+  {
+   "case": "actual",
+   "labels": 151,
+   "where": {
+    "absent": 11,
+    "code": 3,
+    "evidence": 137
+   },
+   "modules": 17,
+   "single": {
+    "calls": 1,
+    "chars": 26496,
+    "covered": 55,
+    "declared": 34,
+    "entries": 2
+   },
+   "pieces": {
+    "files": 493,
+    "calls": 510,
+    "chars": 3023028,
+    "largest": 59938,
+    "covered": 137,
+    "units": 17
+   },
+   "needed": {
+    "calls": 33,
+    "chars": 150532,
+    "index": 29580
+   }
+  },
+  {
+   "case": "biff",
+   "labels": 36,
+   "where": {
+    "absent": 32,
+    "code": 0,
+    "evidence": 4
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 19999,
+    "covered": 1,
+    "declared": 0,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 64,
+    "calls": 64,
+    "chars": 317593,
+    "largest": 43408,
+    "covered": 4,
+    "units": 1
+   },
+   "needed": {
+    "calls": 4,
+    "chars": 18001,
+    "index": 3840
+   }
+  },
+  {
+   "case": "czkawka",
+   "labels": 54,
+   "where": {
+    "absent": 28,
+    "code": 0,
+    "evidence": 26
+   },
+   "modules": 15,
+   "single": {
+    "calls": 1,
+    "chars": 20000,
+    "covered": 5,
+    "declared": 0,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 75,
+    "calls": 77,
+    "chars": 523479,
+    "largest": 59844,
+    "covered": 26,
+    "units": 14
+   },
+   "needed": {
+    "calls": 12,
+    "chars": 46575,
+    "index": 4500
+   }
+  },
+  {
+   "case": "fiber-go-template",
+   "labels": 24,
+   "where": {
+    "absent": 0,
+    "code": 0,
+    "evidence": 24
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 7404,
+    "covered": 22,
+    "declared": 0,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 16,
+    "calls": 16,
+    "chars": 32701,
+    "largest": 6969,
+    "covered": 24,
+    "units": 1
+   },
+   "needed": {
+    "calls": 2,
+    "chars": 3277,
+    "index": 960
+   }
+  },
+  {
+   "case": "healthchecks",
+   "labels": 36,
+   "where": {
+    "absent": 0,
+    "code": 0,
+    "evidence": 36
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 9424,
+    "covered": 9,
+    "declared": 2,
+    "entries": 2
+   },
+   "pieces": {
+    "files": 69,
+    "calls": 81,
+    "chars": 1170019,
+    "largest": 60000,
+    "covered": 36,
+    "units": 1
+   },
+   "needed": {
+    "calls": 9,
+    "chars": 44495,
+    "index": 4140
+   }
+  },
+  {
+   "case": "javapoet",
+   "labels": 4,
+   "where": {
+    "absent": 0,
+    "code": 0,
+    "evidence": 4
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 7196,
+    "covered": 2,
+    "declared": 3,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 10,
+    "calls": 10,
+    "chars": 65177,
+    "largest": 27576,
+    "covered": 4,
+    "units": 1
+   },
+   "needed": {
+    "calls": 2,
+    "chars": 1954,
+    "index": 600
+   }
+  },
+  {
+   "case": "linkding",
+   "labels": 66,
+   "where": {
+    "absent": 10,
+    "code": 0,
+    "evidence": 56
+   },
+   "modules": 3,
+   "single": {
+    "calls": 1,
+    "chars": 15241,
+    "covered": 38,
+    "declared": 12,
+    "entries": 6
+   },
+   "pieces": {
+    "files": 52,
+    "calls": 57,
+    "chars": 465848,
+    "largest": 59686,
+    "covered": 56,
+    "units": 2
+   },
+   "needed": {
+    "calls": 16,
+    "chars": 24171,
+    "index": 3120
+   }
+  },
+  {
+   "case": "mealie",
+   "labels": 65,
+   "where": {
+    "absent": 7,
+    "code": 0,
+    "evidence": 58
+   },
+   "modules": 3,
+   "single": {
+    "calls": 1,
+    "chars": 21240,
+    "covered": 13,
+    "declared": 12,
+    "entries": 7
+   },
+   "pieces": {
+    "files": 339,
+    "calls": 387,
+    "chars": 6246608,
+    "largest": 56153,
+    "covered": 58,
+    "units": 2
+   },
+   "needed": {
+    "calls": 12,
+    "chars": 40406,
+    "index": 20340
+   }
+  },
+  {
+   "case": "otel-demo",
+   "labels": 140,
+   "where": {
+    "absent": 4,
+    "code": 0,
+    "evidence": 136
+   },
+   "modules": 21,
+   "single": {
+    "calls": 1,
+    "chars": 28349,
+    "covered": 2,
+    "declared": 53,
+    "entries": 9
+   },
+   "pieces": {
+    "files": 273,
+    "calls": 320,
+    "chars": 3496339,
+    "largest": 59125,
+    "covered": 136,
+    "units": 19
+   },
+   "needed": {
+    "calls": 38,
+    "chars": 115495,
+    "index": 16380
+   }
+  },
+  {
+   "case": "python-semver",
+   "labels": 24,
+   "where": {
+    "absent": 0,
+    "code": 1,
+    "evidence": 23
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 6092,
+    "covered": 4,
+    "declared": 0,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 68,
+    "calls": 68,
+    "chars": 152279,
+    "largest": 19884,
+    "covered": 23,
+    "units": 1
+   },
+   "needed": {
+    "calls": 10,
+    "chars": 20155,
+    "index": 4080
+   }
+  },
+  {
+   "case": "simplenote-electron",
+   "labels": 40,
+   "where": {
+    "absent": 10,
+    "code": 0,
+    "evidence": 30
+   },
+   "modules": 3,
+   "single": {
+    "calls": 1,
+    "chars": 14315,
+    "covered": 23,
+    "declared": 9,
+    "entries": 2
+   },
+   "pieces": {
+    "files": 36,
+    "calls": 49,
+    "chars": 788092,
+    "largest": 59610,
+    "covered": 30,
+    "units": 2
+   },
+   "needed": {
+    "calls": 5,
+    "chars": 13849,
+    "index": 2160
+   }
+  },
+  {
+   "case": "tududi",
+   "labels": 49,
+   "where": {
+    "absent": 0,
+    "code": 0,
+    "evidence": 49
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 16956,
+    "covered": 22,
+    "declared": 12,
+    "entries": 8
+   },
+   "pieces": {
+    "files": 192,
+    "calls": 257,
+    "chars": 6199454,
+    "largest": 54598,
+    "covered": 49,
+    "units": 1
+   },
+   "needed": {
+    "calls": 8,
+    "chars": 25741,
+    "index": 11520
+   }
+  },
+  {
+   "case": "zls",
+   "labels": 14,
+   "where": {
+    "absent": 9,
+    "code": 0,
+    "evidence": 5
+   },
+   "modules": 1,
+   "single": {
+    "calls": 1,
+    "chars": 4393,
+    "covered": 1,
+    "declared": 0,
+    "entries": 0
+   },
+   "pieces": {
+    "files": 15,
+    "calls": 15,
+    "chars": 30112,
+    "largest": 4595,
+    "covered": 5,
+    "units": 1
+   },
+   "needed": {
+    "calls": 4,
+    "chars": 9758,
+    "index": 900
+   }
+  }
+ ]
+}

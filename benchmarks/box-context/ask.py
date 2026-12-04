@@ -1,19 +1,23 @@
 """The box `commands` asked of a real model in two ways, its answer scored against the corpus' labels.
 
-    python benchmarks/box-context/ask.py <work> --model sonnet --way single|index [--out results/x.json] [case ...]
+    python benchmarks/box-context/ask.py <work> --model sonnet --way single|index [--piece N] [--read N]
+                                         [--out results/x.json] [--rescore] [case ...]
 
 - `single`: today's box, one call on one prompt (`boxes.run` on `boxes.commands`).
 - `index`: Daodan builds the context a unit at a time and the model chooses what to read. For each unit (a module of
   the graph, or the system for what no module holds) that has evidence (the files no code analyzer reads): a `pick`
   call on the unit's header (its line of the graph, its edges, entries and declared facts) and the index of its files
-  (path and size, no text); then `read` calls on the files picked, in pieces of at most `PIECE` characters with their
-  line numbers, at most `READ` characters a unit. The answers are joined and checked as the box checks one
-  (`boxes.commands.check`).
+  (path and size, no text); then `read` calls on the files picked, each line after its number, as many files a call
+  as `--piece` characters hold (a longer file in pieces), at most `--read` characters a unit. The answers are joined
+  and checked as the box checks one (`boxes.commands.check`).
 
 The engine is the box's `command` engine on `claude -p --model <model>` with no tool: the prompt on its input, in an
 empty folder, masked by Secretlint first (`boxes.run`). What is counted is engine-neutral: the calls, the characters
 sent (the instruction with its schema, and the context) and received. A label command the project writes is found
-when the answer holds its words (`argv`, runs of white space as one), `strict` when in the same folder too.
+when the answer holds its words (`argv`, runs of white space as one), `strict` when in the same folder too, and
+`placed` when a command of the answer cites its file within `NEAR` lines of its line: a label gives a script's body
+where an answer may give the words that call it, and both are the same line. `--rescore` scores the answers kept in
+`<work>` again, asking nothing.
 """
 from __future__ import annotations
 
@@ -28,19 +32,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases  # noqa: E402
-from measure_context import PIECE, pieces, squeezed  # noqa: E402
+from measure_context import PIECE, pieces, place, squeezed  # noqa: E402
 
-READ = 24_000  # the characters of a unit's files the model may read: today's prompt holds at most 28,000
+NEAR = 3  # the lines around a cited line that count as it, as the box's check has it (`boxes.commands.NEAR`)
+
+READ = 24_000  # the least characters of a unit's files the model may read: today's prompt holds at most 28,000
 PICK = ("You help find every command of one software project: how it starts, tests, builds, prepares (installs, "
         "migrates, seeds, generates) and debugs, in every environment. You see one unit of the project (UNIT, a module "
         "of its graph, or the whole system) and FILES, the index of its files that may write such commands: each a "
         "path and its size in characters, no text. Choose the files to read, the most telling first: manifests, task "
         "runners, CI workflows, container and orchestration files, launch configurations, the documents that say "
-        f"how to run. You may read at most {READ} characters in all.")
+        "how to run. You may read at most {read} characters in all.")
 PICKED = {"type": "object", "additionalProperties": False, "required": ["files"],
           "properties": {"files": {"type": "array", "items": {"type": "string"}}}}
-READS = ("\n- You read one piece of one file of the unit, each line after its number: declared_in is that path and "
-         "the number of the line, has the text of that line. Give only what this piece writes; propose nothing here.")
+READS = ("\n- You read files of the unit, or pieces of them, each under `=== path ===` and each line after its number: "
+         "declared_in is that path and the number of the line, has the text of that line. Give only what these lines "
+         "write; propose nothing here.")
 
 
 class Counted:
@@ -123,12 +130,22 @@ def asked(box, given: dict, engine) -> tuple[dict | None, list[dict]]:
     return record["output"], record["gaps"] if record["state"] != "ran" else []
 
 
-def by_index(given: dict, engine, texts: dict, workers: int) -> tuple[dict, list[dict]]:
+def packed(blocks: list[str], size: int) -> list[str]:
+    """`blocks` joined in order into texts of at most `size` characters: as many files a call as it holds."""
+    out, text = [], ""
+    for block in blocks:
+        if text and len(text) + len(block) > size:
+            out, text = [*out, text], ""
+        text += block
+    return [*out, *([text] if text else [])]
+
+
+def by_index(given: dict, engine, texts: dict, workers: int, piece: int, limit: int) -> tuple[dict, list[dict]]:
     from daodan.core import boxes
     from daodan.core.boxes import commands as box
     words = lambda one: one["text"]  # noqa: E731
     plain = lambda _given, output, _project: (output, [])  # noqa: E731
-    pick = boxes.Box("commands-pick", 1, PICK, PICKED, words, plain)
+    pick = boxes.Box("commands-pick", 1, PICK.format(read=limit), PICKED, words, plain)
     read = boxes.Box("commands-read", 1, box.SYSTEM + READS, box.OUTPUT, words, plain)
     failed: list[dict] = []
 
@@ -136,19 +153,20 @@ def by_index(given: dict, engine, texts: dict, workers: int) -> tuple[dict, list
         files, head = texts[name], header(given, name)
         index = [f"{rel} {len(text)}" for rel, text in sorted(files.items())]
         chosen: list[str] = []
-        for part in pieces("\n".join(index) + "\n", PIECE - len(head)):
+        for part in pieces("\n".join(index) + "\n", piece - len(head)):
             output, gaps = asked(pick, {"text": f"{head}\nFILES:\n{part}"}, engine)
             failed.extend(gaps)
             chosen += [rel for rel in (output or {}).get("files", ()) if rel in files and rel not in chosen]
-        answers, left = [], READ
+        answers, blocks, left = [], [], limit
         for rel in chosen:
             if len(files[rel]) > left:
                 continue
             left -= len(files[rel])
-            for piece in numbered(files[rel], PIECE - len(head) - len(rel) - 10):
-                output, gaps = asked(read, {"text": f"{head}\n=== {rel} ===\n{piece}"}, engine)
-                failed.extend(gaps)
-                answers += [output] if output else []
+            blocks += [f"=== {rel} ===\n{part}" for part in numbered(files[rel], piece - len(head) - len(rel) - 12)]
+        for text in packed(blocks, piece - len(head) - 1):
+            output, gaps = asked(read, {"text": f"{head}\n{text}"}, engine)
+            failed.extend(gaps)
+            answers += [output] if output else []
         return answers
 
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
@@ -164,6 +182,11 @@ def by_index(given: dict, engine, texts: dict, workers: int) -> tuple[dict, list
     return joined, failed
 
 
+def line_of(declared_in: str) -> int | None:
+    line = declared_in.rpartition(":")[2]  # `path:line` or `path`: a text with no grammar
+    return int(line) if line.isdecimal() and ":" in declared_in else None
+
+
 def scored(case: str, output: dict | None) -> dict:
     labels = [one for one in json.loads((cases.EXAMPLES / case / "commands.json").read_text(encoding="utf-8"))["commands"]
               if one.get("declared_in")]
@@ -171,14 +194,21 @@ def scored(case: str, output: dict | None) -> dict:
     said = {squeezed(" ".join(one["argv"])) for one in answered}
     strict = {(one["root"].strip("./") or ".", squeezed(" ".join(one["argv"]))) for one in answered}
     wanted = {squeezed(" ".join(one["argv"])) for one in labels}
+    cited = {(place(one["declared_in"]), line_of(one["declared_in"]) or 0) for one in answered if one["declared_in"]}
     return {"labels": len(labels), "found": sum(squeezed(" ".join(one["argv"])) in said for one in labels),
             "strict": sum(((one.get("root") or ".").strip("./") or ".", squeezed(" ".join(one["argv"]))) in strict
                           for one in labels),
+            "placed": sum(any(file == place(one["declared_in"]) and abs(line - (line_of(one["declared_in"]) or line)) <= NEAR
+                              for file, line in cited) for one in labels),
             "answered": len(answered), "right": sum(words in wanted for words in said),
             "proposed": len((output or {}).get("commands", ())) - len(answered)}
 
 
-def run(case: str, work: Path, model: str, way: str, workers: int) -> dict:
+def kept_at(case: str, work: Path, model: str, way: str, piece: int) -> Path:
+    return work / case / f"answer-{way}-{f'{piece}-' if way == 'index' else ''}{model}.json"
+
+
+def run(case: str, work: Path, model: str, way: str, workers: int, piece: int, limit: int) -> dict:
     from daodan.core import boxes
     from daodan.core.boxes import commands as box
     manifest = cases.analysed(case, work)
@@ -188,11 +218,10 @@ def run(case: str, work: Path, model: str, way: str, workers: int) -> dict:
             record = boxes.run(box.BOX, given, engine, project)
             output, gaps = record["output"], record["gaps"]
         else:
-            joined, failed = by_index(given, engine, texts, workers)
+            joined, failed = by_index(given, engine, texts, workers, piece, limit)
             output, dropped = box.check(given, joined, project)
             gaps = [*failed, *dropped]
-    kept = json.dumps({"output": output, "gaps": gaps}, indent=1)
-    (work / case / f"answer-{way}-{model}.json").write_text(kept, encoding="utf-8")
+    kept_at(case, work, model, way, piece).write_text(json.dumps({"output": output, "gaps": gaps}, indent=1), encoding="utf-8")
     kinds: dict = {}
     for gap in gaps:
         kinds[gap["kind"]] = kinds.get(gap["kind"], 0) + 1
@@ -208,14 +237,24 @@ if __name__ == "__main__":
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--way", choices=("single", "index"), required=True)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--piece", type=int, default=PIECE, help="the characters of a call's context")
+    parser.add_argument("--read", type=int, help="the characters of a unit's files the model may read")
+    parser.add_argument("--rescore", action="store_true", help="score the kept answers again, asking nothing")
     parser.add_argument("--out", type=Path)
     said = parser.parse_args()
-    rows = []
-    for name in said.names or cases.CASES:
+    limit, work = said.read or max(READ, said.piece), said.work.resolve()
+    rows = json.loads(said.out.read_text(encoding="utf-8"))["rows"] if said.rescore else []
+    for row in rows:
+        if "failed" not in row:
+            answer = json.loads(kept_at(row["case"], work, said.model, said.way, said.piece).read_text(encoding="utf-8"))
+            row.update(scored(row["case"], answer["output"]))
+    for name in () if said.rescore else said.names or cases.CASES:
         try:
-            rows.append(run(name, said.work.resolve(), said.model, said.way, said.workers))
+            rows.append(run(name, work, said.model, said.way, said.workers, said.piece, limit))
         except Exception as error:  # noqa: BLE001 - one case that fails stops no other, and is said
             rows.append({"case": name, "way": said.way, "model": said.model, "failed": f"{type(error).__name__}: {error}"})
         print(json.dumps(rows[-1]), flush=True)
         if said.out:
-            said.out.write_text(json.dumps({"piece": PIECE, "read": READ, "rows": rows}, indent=1) + "\n", encoding="utf-8")
+            said.out.write_text(json.dumps({"piece": said.piece, "read": limit, "rows": rows}, indent=1) + "\n", encoding="utf-8")
+    if said.rescore:
+        said.out.write_text(json.dumps({"piece": said.piece, "read": limit, "rows": rows}, indent=1) + "\n", encoding="utf-8")

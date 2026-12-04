@@ -1,0 +1,331 @@
+{
+ "group": 600,
+ "near": 3,
+ "cases": [
+  {
+   "case": "actual",
+   "files": 2923,
+   "imports": 6230,
+   "folders": {
+    "groups": 78,
+    "largest": 475,
+    "median": 9.0,
+    "cut_in_order": 0,
+    "crossing": 0.602,
+    "largest_call_lines": 591,
+    "median_call_lines": 15.5,
+    "neighbours_largest": 51
+   },
+   "communities": {
+    "groups": 55,
+    "largest": 600,
+    "median": 4,
+    "cut_in_order": 0,
+    "crossing": 0.264,
+    "largest_call_lines": 600,
+    "median_call_lines": 4,
+    "neighbours_largest": 14
+   }
+  },
+  {
+   "case": "biff",
+   "files": 69,
+   "imports": 0,
+   "folders": {
+    "groups": 1,
+    "largest": 69,
+    "median": 69,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 69,
+    "median_call_lines": 69,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 1,
+    "largest": 69,
+    "median": 69,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 69,
+    "median_call_lines": 69,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "czkawka",
+   "files": 527,
+   "imports": 875,
+   "folders": {
+    "groups": 1,
+    "largest": 527,
+    "median": 527,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 527,
+    "median_call_lines": 527,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 9,
+    "largest": 234,
+    "median": 23,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 234,
+    "median_call_lines": 23,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "fiber-go-template",
+   "files": 51,
+   "imports": 0,
+   "folders": {
+    "groups": 1,
+    "largest": 51,
+    "median": 51,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 51,
+    "median_call_lines": 51,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 1,
+    "largest": 51,
+    "median": 51,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 51,
+    "median_call_lines": 51,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "healthchecks",
+   "files": 1083,
+   "imports": 949,
+   "folders": {
+    "groups": 14,
+    "largest": 330,
+    "median": 42.5,
+    "cut_in_order": 0,
+    "crossing": 0.703,
+    "largest_call_lines": 342,
+    "median_call_lines": 55.0,
+    "neighbours_largest": 6
+   },
+   "communities": {
+    "groups": 5,
+    "largest": 600,
+    "median": 60,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 600,
+    "median_call_lines": 60,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "javapoet",
+   "files": 49,
+   "imports": 18,
+   "folders": {
+    "groups": 1,
+    "largest": 49,
+    "median": 49,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 49,
+    "median_call_lines": 49,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 3,
+    "largest": 29,
+    "median": 17,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 29,
+    "median_call_lines": 17,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "linkding",
+   "files": 393,
+   "imports": 467,
+   "folders": {
+    "groups": 1,
+    "largest": 393,
+    "median": 393,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 393,
+    "median_call_lines": 393,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 7,
+    "largest": 169,
+    "median": 22,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 169,
+    "median_call_lines": 22,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "mealie",
+   "files": 1649,
+   "imports": 3476,
+   "folders": {
+    "groups": 35,
+    "largest": 250,
+    "median": 16,
+    "cut_in_order": 0,
+    "crossing": 0.471,
+    "largest_call_lines": 278,
+    "median_call_lines": 21,
+    "neighbours_largest": 11
+   },
+   "communities": {
+    "groups": 50,
+    "largest": 600,
+    "median": 3.0,
+    "cut_in_order": 0,
+    "crossing": 0.296,
+    "largest_call_lines": 600,
+    "median_call_lines": 3.0,
+    "neighbours_largest": 9
+   }
+  },
+  {
+   "case": "otel-demo",
+   "files": 508,
+   "imports": 292,
+   "folders": {
+    "groups": 1,
+    "largest": 508,
+    "median": 508,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 508,
+    "median_call_lines": 508,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 13,
+    "largest": 341,
+    "median": 3,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 341,
+    "median_call_lines": 3,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "python-semver",
+   "files": 103,
+   "imports": 41,
+   "folders": {
+    "groups": 1,
+    "largest": 103,
+    "median": 103,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 103,
+    "median_call_lines": 103,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 2,
+    "largest": 72,
+    "median": 51.5,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 72,
+    "median_call_lines": 51.5,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "simplenote-electron",
+   "files": 361,
+   "imports": 693,
+   "folders": {
+    "groups": 1,
+    "largest": 361,
+    "median": 361,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 361,
+    "median_call_lines": 361,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 4,
+    "largest": 299,
+    "median": 30.0,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 299,
+    "median_call_lines": 30.0,
+    "neighbours_largest": 0
+   }
+  },
+  {
+   "case": "tududi",
+   "files": 1900,
+   "imports": 4653,
+   "folders": {
+    "groups": 32,
+    "largest": 473,
+    "median": 11.0,
+    "cut_in_order": 0,
+    "crossing": 0.611,
+    "largest_call_lines": 496,
+    "median_call_lines": 21.0,
+    "neighbours_largest": 11
+   },
+   "communities": {
+    "groups": 29,
+    "largest": 465,
+    "median": 37,
+    "cut_in_order": 0,
+    "crossing": 0.36,
+    "largest_call_lines": 465,
+    "median_call_lines": 56,
+    "neighbours_largest": 13
+   }
+  },
+  {
+   "case": "zls",
+   "files": 15,
+   "imports": 0,
+   "folders": {
+    "groups": 1,
+    "largest": 15,
+    "median": 15,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 15,
+    "median_call_lines": 15,
+    "neighbours_largest": 0
+   },
+   "communities": {
+    "groups": 1,
+    "largest": 15,
+    "median": 15,
+    "cut_in_order": 0,
+    "crossing": 0.0,
+    "largest_call_lines": 15,
+    "median_call_lines": 15,
+    "neighbours_largest": 0
+   }
+  }
+ ]
+}
