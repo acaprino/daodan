@@ -226,7 +226,10 @@ class RecognizeStack:
     def run(context: Context) -> dict:
         from daodan.core import stack_recognition
         _inventory_only(context.manifest)  # the first step: a store that cannot be read stops the run here
-        return RecognizeStack.summary(context.manifest, stack_recognition.ensure(context.manifest))
+        record = stack_recognition.ensure(context.manifest)
+        for gap in record.get("gaps", []):  # a tool that failed (`checker_failed`) is in the record, and said here
+            context.bus.emit("gap", gap.get("detail") or gap["kind"], step=RecognizeStack.NAME, gap=gap)
+        return RecognizeStack.summary(context.manifest, record)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
