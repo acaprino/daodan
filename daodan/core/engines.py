@@ -1,19 +1,26 @@
-"""The engines the app gives a task of reasoning to: one small contract and three adapters.
+"""The engines the app and the black boxes (`boxes`) give a task of reasoning to: one small contract, five adapters.
 
     engine.run(task, say, cancelled) -> {"state": "done" | "failed" | "cancelled", "text", "session", "cause"}
 
-`task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?}`. `tools` are functions of this process, each `{"name",
-"description", "parameters" (a JSON Schema), "call"}`, for an engine that is asked over an API and has none of
-its own. `mcp` is how to start Daodan's MCP server for the project, `{"command", "args"}`, for an engine that is a
-command line and reaches Daodan as any MCP client does. An adapter uses the one it can and never pretends the
-other. `say(kind, **data)` is told what happens while it happens: `text` (a piece of the answer), `tool` (a tool
-asked for, its arguments and what it answered), `log`. `cancelled()` is asked between steps; a run it stops is
+`task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?, "schema"?, "input"?}`. `tools` are functions of this
+process, each `{"name", "description", "parameters" (a JSON Schema), "call"}`, for an engine that is asked over an
+API and has none of its own. `mcp` is how to start Daodan's MCP server for the project, `{"command", "args"}`, for an
+engine that is a command line and reaches Daodan as any MCP client does. An adapter uses the one it can and never
+pretends the other. `schema` is the JSON Schema the answer's text must be (an endpoint decodes to it), `input` the
+structured data the prompt was written from (an MCP tool may take it in place of the prompt). `say(kind, **data)` is
+told what happens while it happens: `text` (a piece of the answer), `tool` (a tool asked for, its arguments and what
+it answered), `log`. `cancelled()` is asked between steps; a run it stops is
 `cancelled` and its process is ended before the call returns.
 
 - `OpenAICompatible`: an endpoint that speaks Chat Completions (`<base_url>/chat/completions`), streamed, with
   tool calls; this adapter holds the loop of model, tools and answers. The key travels only in the request header.
 - `ClaudeCode`, `Codex`: the command lines with their own login. Each runs without its tools that execute commands
   or write files: what the analysed project holds is read through Daodan's tools, and its code runs nowhere here.
+- `Command`: any other local harness, by its words (`ollama run <model>`, `llm -m <model>`, a script around a small
+  model): the system and the prompt on its input, its whole output the answer, in an empty folder of its own.
+- `McpTool`: a tool of an MCP server (started by its words, reached at its address, or a server object of this
+  process) that answers the task. These two serve a black box, whose setting names them (`EVERY`); the app's
+  settings offer `ENGINES`.
 
 `configured` builds the engine of a setting; `probe` asks it for a word and, where it has tools, for a tool call.
 `kept` writes a setting for the next start and `recalled` reads it: engine, address and model in the work folder, the
@@ -23,12 +30,15 @@ carries (`unread`, `unkept`), never a failure of the start.
 """
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import json
 import os
 import secrets
 import shutil
 import sqlite3
 import subprocess
+import tempfile
 import threading
 import urllib.error
 import urllib.request
@@ -37,7 +47,8 @@ from pathlib import Path
 
 _DEFAULT_URLOPEN = urllib.request.urlopen
 
-ENGINES = ("openai", "claude", "codex")
+ENGINES = ("openai", "claude", "codex")  # what the app's settings offer and keep
+EVERY = (*ENGINES, "command", "mcp")  # what `configured` builds: a black box's setting may name the last two too
 TURNS = 24  # the model's turns in one task: a loop of tool calls ends there
 SECONDS = 900  # one task
 ANSWER = 20_000  # the characters of a tool's answer given back to the model
@@ -58,9 +69,13 @@ class OpenAICompatible:
             raise ValueError("the endpoint needs an http(s) address and a model")
         self.base_url, self.model, self.api_key, self.seconds = base_url.rstrip("/"), model, api_key or None, seconds
 
-    def _stream(self, messages: list[dict], tools: list[dict], say, cancelled) -> dict:
-        """One turn: the assistant's message, its text said as it comes."""
+    def _stream(self, messages: list[dict], tools: list[dict], say, cancelled, schema: dict | None = None) -> dict:
+        """One turn: the assistant's message, its text said as it comes; with `schema`, an answer decoded to it
+        (`response_format`, which llama-server, vLLM, Ollama and OpenAI take)."""
         body = {"model": self.model, "messages": messages, "stream": True}
+        if schema:
+            body["response_format"] = {"type": "json_schema",
+                                       "json_schema": {"name": "answer", "strict": True, "schema": schema}}
         if tools:
             body["tools"] = [{"type": "function", "function": {key: tool[key] for key in
                                                                ("name", "description", "parameters")}}
@@ -110,7 +125,7 @@ class OpenAICompatible:
                     {"role": "user", "content": task["prompt"]}]
         try:
             for _turn in range(TURNS):
-                message = self._stream(messages, list(tools.values()), say, cancelled)["message"]
+                message = self._stream(messages, list(tools.values()), say, cancelled, task.get("schema"))["message"]
                 messages.append(message)
                 if not message.get("tool_calls"):
                     return _outcome("done", message["content"] or "")
@@ -149,6 +164,15 @@ class _CommandLine:
     def read(self, event: dict, state: dict, say) -> None:
         raise NotImplementedError
 
+    def line(self, line: str, state: dict, say) -> None:
+        """One line of the command's output: an event, else the command's own words, left out."""
+        try:
+            event = json.loads(line)
+        except ValueError:
+            return
+        if isinstance(event, dict):
+            self.read(event, state, say)
+
     def run(self, task: dict, say=lambda kind, **data: None, cancelled=lambda: False) -> dict:
         program = shutil.which(self.command)
         if program is None:
@@ -181,12 +205,7 @@ class _CommandLine:
                     process.kill()
                     process.wait()
                     return _outcome("cancelled", "".join(state["text"]), state["session"])
-                try:
-                    event = json.loads(line)
-                except ValueError:
-                    continue  # a line that is not an event: the command's own words
-                if isinstance(event, dict):
-                    self.read(event, state, say)
+                self.line(line, state, say)
             code = process.wait()
             drain.join(2)
         finally:
@@ -257,6 +276,92 @@ class Codex(_CommandLine):
                 say("tool", name=item.get("tool"), arguments=json.dumps(item.get("arguments"))[:400], answer=None)
         elif event.get("type") in ("error", "turn.failed"):
             state["error"] = f"codex: {event.get('message') or (event.get('error') or {}).get('message')}"
+
+
+class Command(_CommandLine):
+    """Any local harness, by its words: the system and the prompt on its input, its whole output the answer. It
+    starts in an empty folder of its own, never the project's: of the project it reads what the prompt holds."""
+    NAME = "command"
+
+    def __init__(self, argv: list[str], seconds: int = SECONDS):
+        if not (isinstance(argv, list) and argv and all(isinstance(word, str) and word for word in argv)):
+            raise ValueError("a command engine needs its words: a nonempty list of nonempty strings")
+        super().__init__(argv[0], seconds)
+        self.argv = list(argv)
+
+    def arguments(self, task: dict, folder: Path) -> list[str]:
+        return self.argv[1:]
+
+    def line(self, line: str, state: dict, say) -> None:
+        state["text"].append(line)
+        say("text", text=line)
+
+    def run(self, task: dict, say=lambda kind, **data: None, cancelled=lambda: False) -> dict:
+        with tempfile.TemporaryDirectory(prefix="daodan-engine-") as folder:
+            return super().run({**task, "cwd": folder}, say, cancelled)
+
+
+class McpTool:
+    """A tool of an MCP server that answers the task. `server` is `{"command", "args"?, "env"?}`, started over stdio
+    in an empty folder of its own; `{"url"}`, reached over Streamable HTTP; or a server object of this process. The
+    tool gets those of `ASKED` its input schema names, and its answer is its text, else its structured content. A run
+    is checked for cancellation before and after the call, which `seconds` bounds."""
+    NAME = "mcp"
+    ASKED = ("prompt", "system", "schema", "input")
+
+    def __init__(self, server, tool: str, seconds: int = SECONDS):
+        if isinstance(server, dict):
+            if server.get("url"):
+                from daodan.core import network_guard
+                network_guard.validate_url(server["url"], allow_http=True, allow_local=True)
+            elif not (isinstance(server.get("command"), str) and server["command"]):
+                raise ValueError("an MCP server is {\"command\", \"args\"} or {\"url\"}")
+        elif server is None:
+            raise ValueError("an MCP engine needs its server")
+        if not (isinstance(tool, str) and tool):
+            raise ValueError("an MCP engine needs the name of its tool")
+        self.server, self.tool, self.seconds = server, tool, seconds
+
+    async def _call(self, task: dict):
+        from mcp import Client, StdioServerParameters
+        with tempfile.TemporaryDirectory(prefix="daodan-engine-") as folder:
+            server = self.server
+            if isinstance(server, dict):
+                server = server["url"] if server.get("url") else StdioServerParameters(
+                    command=server["command"], args=list(server.get("args") or ()), env=server.get("env"), cwd=folder)
+            async with Client(server, read_timeout_seconds=self.seconds) as client:
+                listed = (await client.list_tools()).tools
+                tool = next((one for one in listed if one.name == self.tool), None)
+                if tool is None:
+                    raise LookupError(f"the server has no tool {self.tool!r}: {', '.join(one.name for one in listed)}")
+                named = set((tool.input_schema or {}).get("properties") or ())
+                arguments = {name: task[name] for name in self.ASKED if name in named and task.get(name) is not None}
+                if not arguments:
+                    raise ValueError(f"the tool {self.tool!r} takes none of {', '.join(self.ASKED)}")
+                return await asyncio.wait_for(client.call_tool(self.tool, arguments), self.seconds)
+
+    def run(self, task: dict, say=lambda kind, **data: None, cancelled=lambda: False) -> dict:
+        if cancelled():
+            return _outcome("cancelled")
+        try:  # a thread of its own: the caller may be inside an event loop already (the MCP server's)
+            with concurrent.futures.ThreadPoolExecutor(1) as pool:
+                result = pool.submit(asyncio.run, self._call(task)).result()
+        except Exception as error:  # noqa: BLE001 - a transport, a server or the tool fails in its own ways: a cause
+            while isinstance(error, BaseExceptionGroup) and error.exceptions:  # the client's task group wraps it
+                error = error.exceptions[0]
+            said = f"the MCP tool {self.tool!r} did not answer: {type(error).__name__}: {error}"
+            return _outcome("failed", cause=said)
+        if cancelled():
+            return _outcome("cancelled")
+        # its text first: a tool that answers structured content also writes it as JSON text (the MCP specification),
+        # and the structured content of a tool that answers a text is that text wrapped (`{"result": ...}`)
+        text = "".join(getattr(block, "text", "") or "" for block in getattr(result, "content", None) or ())
+        structured = getattr(result, "structured_content", None)
+        text = text or (json.dumps(structured, ensure_ascii=False) if structured is not None else "")
+        say("tool", name=self.tool, arguments=None, answer=text[:400])
+        if getattr(result, "is_error", False):
+            return _outcome("failed", text, cause=f"the MCP tool {self.tool!r} answered an error: {text[:600]}")
+        return _outcome("done", text)
 
 
 def _asked(environment) -> dict:
@@ -331,14 +436,19 @@ def described(chosen: dict) -> dict:
 
 
 def configured(chosen: dict):
-    """The engine of a setting; a setting that names none, or lacks what its engine needs, is refused."""
+    """The engine of a setting; a setting that names none, or lacks what its engine needs, is refused. `openai` takes
+    `base_url`, `model`, `api_key`; `command` its words, `argv`; `mcp` its `server` and `tool` (`McpTool`)."""
     if chosen.get("engine") == "openai":
         return OpenAICompatible(chosen.get("base_url") or "", chosen.get("model") or "", chosen.get("api_key"))
     if chosen.get("engine") == "claude":
         return ClaudeCode()
     if chosen.get("engine") == "codex":
         return Codex()
-    raise ValueError(f"no engine is chosen: one of {', '.join(ENGINES)}")
+    if chosen.get("engine") == "command":
+        return Command(chosen.get("argv"))
+    if chosen.get("engine") == "mcp":
+        return McpTool(chosen.get("server"), chosen.get("tool"))
+    raise ValueError(f"no engine is chosen: one of {', '.join(EVERY)}")
 
 
 def probe(engine, folder: Path, seconds: int = 120) -> dict:

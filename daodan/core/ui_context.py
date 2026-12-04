@@ -301,6 +301,22 @@ def build_packet(
     )
 
 
+def packet_digest(
+    manifest: Path,
+    *,
+    graph: Mapping[str, object] | None = None,
+    tech_record: Mapping[str, object] | None = None,
+    stack_record: Mapping[str, object] | None = None,
+) -> str:
+    """The digest of what `build_packet` reads beside `manifest`: the same packet while it is the same."""
+    manifest = Path(manifest).resolve()
+    graph_data = _load_graph_optional(manifest) if graph is None else graph
+    stack_data = stack_recognition.recorded(manifest) if stack_record is None else stack_record
+    tech_data = technologies.recorded(manifest) if tech_record is None else tech_record
+    with open_snapshot(manifest) as store:
+        return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
+
+
 def state(
     manifest: Path,
     *,
@@ -315,12 +331,8 @@ def state(
     current = recorded(manifest)
     if current.get("state") not in ui.STATES:
         return "stale"
-    graph_data = _load_graph_optional(manifest) if graph is None else graph
-    stack_data = stack_recognition.recorded(manifest) if stack_record is None else stack_record
-    tech_data = technologies.recorded(manifest) if tech_record is None else tech_record
     try:
-        with open_snapshot(manifest) as store:
-            digest = _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
+        digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
     except (OSError, ValueError):
         return "stale"
     return "fresh" if current.get("inputs_digest") == digest else "stale"

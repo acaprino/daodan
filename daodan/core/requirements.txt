@@ -50,3 +50,7 @@ pip-requirements-parser==32.0.1
 # JSON Pointer (RFC 6901) for the fields of a manual edit in the project file (project_file.py): the standard
 # library has none. Pinned: an edit's field is read the same way by every copy of the file.
 jsonpointer==3.0.0
+
+# JSON Schema validation of a black box's answer (`boxes.well_formed`): the schema the engine decodes to is the one the
+# answer is checked against. Already installed with `mcp`, which depends on it.
+jsonschema>=4.20

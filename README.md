@@ -146,6 +146,7 @@ and the build.
 - **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Analysis Modules Technical Index](docs/modules/README.md)** · [Container & Egress Firewall](docs/modules/container-and-egress.md) ([`egress_proxy` spec](docs/specs/egress-proxy.md)) · [`daodan.formats` standalone module](daodan/formats/README.md)
 - [The architecture contract (the 8-step pipeline, tools, surfaces and plan)](docs/specs/architettura.md), [the active refactoring plan (T0–T3)](docs/plans/refactoring.md), and [the deferred backlog & retired approaches](docs/backlog.md); the specs and plans before them are in git's history, at commit `614c940`
 - [Codebase Map reference](docs/plugins/codebase-map.md)
+- [The black boxes of the analysis: a fixed input and output, any model behind it](daodan/core/boxes/README.md)
 - [Research: context building](docs/research/context-building-research.md) · [Research: prompt design and brevity](docs/research/prompt-engineering-and-brevity.md) · [Security classes in the reviewers](docs/research/2026-11-28-security-audit-skill.md)
 - [Roadmap](docs/roadmap.md)
 - [Working rules for agents in this repository](AGENTS.md)

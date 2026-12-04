@@ -4,6 +4,7 @@
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
     daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
     daodan ui check | detect <stack.json>     the standalone UI detection and start-command module
+    daodan box commands MANIFEST|INPUT.json   a black box of the analysis, with any engine behind it (`core/boxes`)
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`
 
 The tools stay the files they are: this runs one as a module of `daodan.core`. A harness starts this in the
@@ -32,6 +33,9 @@ def main(argv: list[str] | None = None) -> None:
     if name == "ui":
         from daodan import ui
         raise SystemExit(ui.main(words[1:], prog="daodan ui"))
+    if name == "box":
+        from daodan.core import boxes
+        raise SystemExit(boxes.main(words[1:]))
     script = CORE / f"{name}.py"
     if not NAME.fullmatch(name) or not script.is_file():
         print(__doc__, file=sys.stderr)

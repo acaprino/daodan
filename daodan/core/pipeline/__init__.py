@@ -85,7 +85,8 @@ def _inventory_only(manifest: Path) -> bool:
 
 
 class FindModules:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
+    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui",
+                                                                              "commands_box"), None
     EXECUTES = "container"  # the model commands (`container_runner`)
 
     @staticmethod
@@ -94,6 +95,7 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
+        from daodan.core.boxes import commands as box_commands
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         graph = modules.ensure_structure(manifest)
@@ -121,12 +123,21 @@ class FindModules:
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
                      cause=f"{type(error).__name__}: {error}")
+        try:  # the black box `commands` (`commands-box.json`): a stub until an engine is set for it
+            box = box_commands.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None,
+                                      premap_record=record)
+            for gap in box["gaps"] if box["state"] != "stub" else ():  # a stub is silent, as `ui.json`'s
+                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+        except Exception as error:  # noqa: BLE001 - a box that fails never blocks module discovery
+            bus.emit("log", f"the commands box: {error}", step=FindModules.NAME, level="warning",
+                     cause=f"{type(error).__name__}: {error}")
         return FindModules.summary(manifest, graph, synced, record, found)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
-        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies, and
-        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else None."""
+        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
+        `ui.json` and the commands box are fresh and the graph holds this pre-map (`modules.sync_with_premap` would
+        leave it as it is); else None."""
         import json
         from daodan.core import modules
         from daodan.core import premap
@@ -143,6 +154,9 @@ class FindModules:
             return None
         tech = technologies.recorded(manifest)
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
+            return None
+        from daodan.core.boxes import commands as box_commands
+        if box_commands.state(manifest, graph=synced, tech_record=tech, premap_record=record) != "fresh":
             return None
         return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech)
 

@@ -283,6 +283,15 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
     return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
 
 
+def _proposed(manifest: Path, record: dict) -> dict:
+    """`record` (the pre-map with the user's and the assistant's commands) with the proposals of the models after
+    its own: `ui.json`'s starts, then the commands box's starts, tests and builds, all `proposto`."""
+    from daodan.core import ui_context
+    from daodan.core.boxes import commands as box_commands
+    record = ui_context.merge_proposed_starts(record, ui_context.recorded(manifest))
+    return box_commands.merged(record, box_commands.recorded(manifest))
+
+
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
     """The alternatives of each observer the last step offered, and the app's starts under `APP` (`OFFERED`,
     `{observer: [alternative]}`); empty where
@@ -1052,11 +1061,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                from daodan.core import ui_context
-                record = ui_context.merge_proposed_starts(
-                    commands.merged(premap.ensure(manifest), project),
-                    ui_context.recorded(manifest),
-                )  # the user's and the assistant's first, then validated ui.json proposals
+                record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
+                # the user's and the assistant's first, then validated ui.json and commands-box proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
             def plan(given: dict, files: list[str], read) -> dict:
@@ -1252,11 +1258,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            from daodan.core import ui_context
-            record = ui_context.merge_proposed_starts(
-                commands.merged(premap.ensure(manifest), project),
-                ui_context.recorded(manifest),
-            )
+            record = _proposed(manifest, commands.merged(premap.ensure(manifest), project))
         found[APP] = offered(None, record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
