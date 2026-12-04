@@ -5,7 +5,8 @@
 `task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?}`. `tools` are functions of this process, each `{"name",
 "description", "parameters" (a JSON Schema), "call"}`, for an engine that is asked over an API and has none of
 its own. `mcp` is how to start Daodan's MCP server for the project, `{"command", "args"}`, for an engine that is a
-command line and reaches Daodan as any MCP client does. An adapter uses the one it can and never pretends the
+command line and reaches Daodan as any MCP client does, allowed only the server's tools that `tools` names
+(`_allowed`). An adapter uses the one it can and never pretends the
 other. `say(kind, **data)` is told what happens while it happens: `text` (a piece of the answer), `tool` (a tool
 asked for, its arguments and what it answered), `log`. `cancelled()` is asked between steps; a run it stops is
 `cancelled` and its process is ended before the call returns.
@@ -204,6 +205,13 @@ class _CommandLine:
         return _outcome("done", text, state["session"])
 
 
+def _allowed(task: dict) -> list[str]:
+    """The tools of Daodan's MCP server a command-line engine may call: the names of the task's `tools`, what an
+    engine asked over an API is given, and no other (the server also indexes, runs commands, starts and stops runs,
+    and the model reads the analysed project's text)."""
+    return [tool["name"] for tool in task.get("tools") or ()]
+
+
 class ClaudeCode(_CommandLine):
     NAME = COMMAND = "claude"
 
@@ -212,7 +220,9 @@ class ClaudeCode(_CommandLine):
         if task.get("mcp"):
             config = folder / f"mcp-{secrets.token_hex(4)}.json"
             config.write_text(json.dumps({"mcpServers": {SERVER: task["mcp"]}}), encoding="utf-8")
-            out += ["--mcp-config", str(config), "--allowedTools", f"mcp__{SERVER}"]
+            out += ["--mcp-config", str(config)]
+            if _allowed(task):  # by name, never the whole server: a tool not named here is refused in `-p`
+                out += ["--allowedTools", ",".join(f"mcp__{SERVER}__{name}" for name in _allowed(task))]
         return out
 
     def read(self, event: dict, state: dict, say) -> None:
@@ -242,7 +252,9 @@ class Codex(_CommandLine):
                "--disable", "shell_tool", "--disable", "unified_exec", "--cd", str(folder)]
         if task.get("mcp"):  # the values are TOML: JSON strings and arrays are TOML's too
             out += ["-c", f"mcp_servers.{SERVER}.command={json.dumps(task['mcp']['command'])}",
-                    "-c", f"mcp_servers.{SERVER}.args={json.dumps(task['mcp']['args'])}"]
+                    "-c", f"mcp_servers.{SERVER}.args={json.dumps(task['mcp']['args'])}",
+                    # Codex's allow list of a server's tools (its configuration reference, `enabled_tools`)
+                    "-c", f"mcp_servers.{SERVER}.enabled_tools={json.dumps(_allowed(task))}"]
         return [*out, "-"]
 
     def read(self, event: dict, state: dict, say) -> None:

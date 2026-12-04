@@ -369,15 +369,43 @@ def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpo
 
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
     mcp = {"command": "uv", "args": ["run", "x.py"]}
-    claude = engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)
+    task = {"mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
+    claude = engines.ClaudeCode().arguments(task, tmp_path)
     assert claude[claude.index("--tools") + 1] == "" and "--strict-mcp-config" in claude
-    assert claude[claude.index("--allowedTools") + 1] == f"mcp__{engines.SERVER}"
+    # only the tools an engine asked over an API has, never the whole server (it indexes and runs commands too)
+    assert claude[claude.index("--allowedTools") + 1].split(",") == [
+        f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     config = json.loads(Path(claude[claude.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
     assert config == {"mcpServers": {engines.SERVER: mcp}}
-    codex = engines.Codex().arguments({"mcp": mcp}, tmp_path)
+    assert "--allowedTools" not in engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)  # none named, none allowed
+    codex = engines.Codex().arguments(task, tmp_path)
     assert [codex[index + 1] for index, word in enumerate(codex) if word == "--disable"] == ["shell_tool", "unified_exec"]
     assert codex[codex.index("--sandbox") + 1] == "read-only" and codex[-1] == "-"
     assert f'mcp_servers.{engines.SERVER}.args=["run", "x.py"]' in codex
+    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex
+    assert f"mcp_servers.{engines.SERVER}.enabled_tools=[]" in engines.Codex().arguments({"mcp": mcp}, tmp_path)
+
+
+def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
+    """The names an engine asked over an API has are the names the MCP server gives the same operations."""
+    import asyncio
+    import importlib.util
+    from test_codebase_map_reactive_server import _load_mcp_server  # the server, over a stub of `mcp` without it
+    server = _load_mcp_server().create_server(tmp_path)
+    if importlib.util.find_spec("mcp") is not None:
+        from mcp import Client
+
+        async def catalog():
+            async with Client(server) as client:
+                return {tool.name for tool in (await client.list_tools()).tools}
+        served = asyncio.run(catalog())
+    else:
+        served = set(server._tools)
+    app = object.__new__(launcher.App)
+    app.service, app.context = None, {"run_id": "r"}
+    named = {tool["name"] for tool in app._tools()}
+    assert named and named <= served and not named & {"codebase_map_index", "codebase_map_create_run",
+                                                       "codebase_map_stop", "codebase_map_set_command"}
 
 
 class Scripted(engines.ClaudeCode):
