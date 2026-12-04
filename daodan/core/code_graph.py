@@ -48,6 +48,8 @@ from __future__ import annotations
 import collections
 import hashlib
 import json
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -1349,12 +1351,31 @@ def measured(command: list[str], cwd: str, env: dict | None, timeout: int) -> di
     begun = time.time()
     # Isolated (`-I`): with `-c` the folder it starts in, the project's or its mirror, would come first on sys.path.
     wrapped = [sys.executable, "-I", "-c", probe, *command] if sys.platform != "win32" else command
+    # A session of its own where the system has them: the indexer is the wrapper's child, and at the timeout the
+    # whole group ends, not the wrapper alone.
+    process = subprocess.Popen(wrapped, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               stdin=subprocess.DEVNULL, start_new_session=sys.platform != "win32")
+
+    def stop() -> None:
+        if sys.platform == "win32":
+            process.kill()
+            return
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
     try:
-        done = subprocess.run(wrapped, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout,
-                              stdin=subprocess.DEVNULL)
-        code, out, err = done.returncode, done.stdout, done.stderr
-    except subprocess.TimeoutExpired as error:
-        code, out, err = "timeout", str(error.stdout or "")[-2000:], str(error.stderr or "")[-2000:]
+        out, err = process.communicate(timeout=timeout)
+        code = process.returncode
+    except subprocess.TimeoutExpired:
+        stop()
+        out, err = (text[-2000:] for text in process.communicate())  # what it printed, decoded as the rest is
+        code = "timeout"
+    except BaseException:
+        stop()
+        process.wait()
+        raise
     peak = re.findall(r"DAODAN_MAXRSS_KB=(\d+)", err or "")
     errors = [line[line.find(" ERROR ") + 7:][:200] for line in (err or "").splitlines() if " ERROR " in line]
     return {"command": command, "returncode": code, "seconds": round(time.time() - begun, 1),

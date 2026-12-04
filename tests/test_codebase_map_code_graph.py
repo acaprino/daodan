@@ -928,3 +928,19 @@ def test_clang_an_operator_call_is_an_edge_of_kind_unknown(built):
     edges = [edge for edge in data["graphs"]["cpp"]["edges"] if edge["site"] == "main.cpp:12"
              and _name(edge["symbol"]) == "operator+"]
     assert {(edge["kind"], data["declarations"].get(edge["target"])) for edge in edges} ==         {("unknown", "shapes.cpp:13")}, edges
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="process groups: POSIX")
+def test_a_measured_indexer_that_times_out_ends_with_its_children_and_says_what_it_printed(tmp_path):
+    """The indexer is the child of the wrapper that measures it: at the timeout the whole group ends, and the tails
+    are the text it printed, not the repr of bytes."""
+    import time
+    beats = tmp_path / "beats"
+    child = ("import sys,time\nprint('begun', flush=True)\nprint('said', file=sys.stderr, flush=True)\n"
+             f"while True:\n    open({str(beats)!r}, 'a').write('.')\n    time.sleep(0.05)\n")
+    run = code_graph.measured([sys.executable, "-c", child], str(tmp_path), None, 3)
+    assert (run["returncode"], run["stdout_tail"], run["stderr_tail"]) == ("timeout", "begun\n", "said\n"), run
+    written = beats.stat().st_size
+    assert written  # it ran
+    time.sleep(1)
+    assert beats.stat().st_size == written, "the indexer outlived the timeout of its wrapper"
