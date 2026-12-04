@@ -17,7 +17,8 @@ reaches the registries (plugins, a toolchain resolver).
 
 `read` turns each project into a `gradle-project` unit named by its path (`:app:shared`; in an included build, its
 identity path, `:tooling:core`), rooted at its folder, with its build file as manifest (none for a project without
-one, which Gradle still makes) and the projects of its build it depends on as edges; each build is a `gradle`
+one, which Gradle still makes) and the projects of its build it depends on as edges (by name, or by root when two
+builds of the repository each have a project of that name); each build is a `gradle`
 workspace with its projects' folders as members; each target is a `java` toolchain declared in the project's build
 file with the field (Gradle's model says which project a value applies to, not which script set it), the Android
 values the toolchains `android-sdk` and `android-build-tools` (`ANDROID`), one the model gives none of (an add-on's
@@ -41,6 +42,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+from collections import Counter
 import re
 from pathlib import Path, PurePosixPath
 
@@ -112,9 +114,11 @@ def _name(build: str | None, path: str) -> str:
 
 def read(context, commands, results):
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}
-    starts = []
+    starts, uses = [], {}
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
+        # Two builds of one repository both have `:app`: a unit is held by its build's root and its path there.
+        roots = {}
 
         def rel(path: str) -> str | None:
             value = posixpath.relpath(posixpath.normpath(path), root)
@@ -132,6 +136,8 @@ def read(context, commands, results):
         for build in builds:
             version = version or build["gradle"]
             build_root = rel(build["root"])
+            if build_root is not None:
+                roots[build["name"] if build["nested"] else None] = build_root
             if build_root is None or build_root in seen:
                 continue
             seen.add(build_root)
@@ -142,16 +148,18 @@ def read(context, commands, results):
                     continue
                 members.append(folder)
                 name = _name(build["name"] if build["nested"] else None, project["path"])
-                units[name] = {"name": name, "kind": "gradle-project", "root": folder,
-                               "manifest": rel(project["buildFile"]) if project["buildFileExists"] else None}
-                registries[name] = {origin(url) for url in build.get("repositories") or ()}
+                key = (build_root, project["path"])
+                units[key] = {"name": name, "kind": "gradle-project", "root": folder,
+                              "manifest": rel(project["buildFile"]) if project["buildFileExists"] else None}
+                registries[key] = {origin(url) for url in build.get("repositories") or ()}
             workspaces.append({"tool": "gradle", "root": build_root, "members": members})
         for project in (r for r in records if r["kind"] == "project"):
-            unit, build_file = units.get(_name(project["build"], project["path"])), rel(project["buildFile"])
+            key = (roots.get(project["build"]), project["path"])
+            unit, build_file = units.get(key), rel(project["buildFile"])
             if unit is not None and result["returncode"] == 0:
-                unit["depends_on"] = [_name(project["build"], path) for path in project["uses"]]
+                uses[key] = [((key[0], path), _name(project["build"], path)) for path in project["uses"]]
             if unit is not None:
-                registries[unit["name"]] |= {origin(url) for url in project.get("repositories") or ()}
+                registries[key] |= {origin(url) for url in project.get("repositories") or ()}
             plugin, task = next(((plugin, task) for plugin, task in STARTS if plugin in project.get("applies", ())),
                                 (None, None))
             if plugin and unit is not None and build_file and result["returncode"] == 0:
@@ -175,9 +183,15 @@ def read(context, commands, results):
                 item = {"tool": ANDROID.get(field, ("java",))[0], "version": str(value), "declared_in": where}
                 if item not in toolchains:
                     toolchains.append(item)
-    for name, found in registries.items():
+    for key, found in registries.items():
         if found - {None}:
-            units[name]["registries"] = sorted(found - {None})
+            units[key]["registries"] = sorted(found - {None})
+    # A project it depends on is one of its own build, said by its name, or by its root when a project of another
+    # build has that name too (`module_graph._read` refers to a unit the same way).
+    named = Counter(unit["name"] for unit in units.values())
+    for key, used in uses.items():
+        units[key]["depends_on"] = [units[to]["root"] if to in units and named[name] > 1 else name
+                                    for to, name in used]
     facts = {key: value for key, value in (("units", list(units.values())), ("workspace", workspaces),
                                            ("toolchains", toolchains), ("packages", packages),
                                            ("starts", starts)) if value}

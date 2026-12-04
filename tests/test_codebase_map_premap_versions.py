@@ -172,6 +172,28 @@ def test_the_repositories_a_gradle_build_resolves_from_are_registries():
         ":app": ["https://jitpack.io", "https://plugins.gradle.org", "https://repo.maven.apache.org"]}
 
 
+def test_two_gradle_builds_of_one_repository_keep_their_projects_of_the_same_path():
+    """`android/` and `backend/` each have `:app` and `:lib`: both builds' units, repositories and edges stay, and
+    an edge names the project of its own build by its root, since the name is the other build's too."""
+    def answer(top, repository):
+        files = {":": f"/work/{top}", ":app": f"/work/{top}/app", ":lib": f"/work/{top}/lib"}
+        lines = [{"kind": "build", "root": f"/work/{top}", "name": top, "nested": False, "gradle": "9.9.1",
+                  "projects": [{"path": path, "dir": folder, "buildFile": f"{folder}/build.gradle",
+                                "buildFileExists": True} for path, folder in files.items()], "repositories": []}]
+        lines += [{"kind": "project", "build": None, "path": path, "buildFile": f"{folder}/build.gradle",
+                   "uses": [":lib"] if path == ":app" else [], "facts": {},
+                   "repositories": [repository] if path == ":app" else []} for path, folder in files.items()]
+        return {"returncode": 0, "stderr": "", "root": "/work",
+                "stdout": "\n".join("\x1e" + json.dumps(line) for line in lines)}
+    facts = gradle.read(None, [{"cwd": "android"}, {"cwd": "backend"}],
+                        [answer("android", "https://maven.google.com/"), answer("backend", "https://jitpack.io/")])["facts"]
+    assert {u["root"]: (u["name"], u.get("depends_on"), u.get("registries")) for u in facts["units"]} == {
+        "android": (":", [], None), "android/app": (":app", ["android/lib"], ["https://maven.google.com"]),
+        "android/lib": (":lib", [], None),
+        "backend": (":", [], None), "backend/app": (":app", ["backend/lib"], ["https://jitpack.io"]),
+        "backend/lib": (":lib", [], None)}
+
+
 def test_the_projects_the_settings_make_by_code_are_the_units(tmp_path):
     """The settings include `modules/*` by a loop that leaves `legacy` out, move `:api` to another folder and
     include a build: the parent `:modules` exists without a build file, `modules/legacy` is no project; `:api`
