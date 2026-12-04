@@ -67,6 +67,28 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Ultima riga: un solo passo successivo, fattibile in due minuti.
 - Niente preamboli, riepiloghi o chiusure di cortesia; errori in tono neutro, con causa e rimedio.
 
+## Git e rilasci
+
+- I rami sono due, e solo due: `main` (ciò che si rilascia) e `develop` (dove si integra). Si lavora sempre su
+  `develop`, o su un ramo breve che parte da `develop`, torna in `develop` e poi si cancella. Nessun altro ramo, né
+  locale né su GitHub.
+- `main` cambia solo con la pull request `develop` → `main`, aperta e unita dal proprietario con un merge commit:
+  niente push, squash o rebase (il ruleset su `main`).
+- Un push in `develop` non costruisce nessun pacchetto. Avviato a mano su `develop` (`gh workflow run release.yml
+  --ref develop`, o «Run workflow» su GitHub), `.github/workflows/release.yml` (con accanto `release-plan.yml`,
+  `release-desktop.yml` e `release-publish.yml`, gli stessi in ogni app della suite) costruisce la wheel con i comandi
+  di `.github/release.json` (su Ubuntu: il test del pacchetto, poi `uv build --wheel` in `release/`), con la versione
+  che i file contengono, e la pubblica come pre-release `dev-<commit>`; restano le dieci più recenti.
+- Prima della pull request, su `develop`: `node .github/scripts/release.mjs bump <patch|minor|major>` scrive la
+  versione successiva in ogni file che `.github/release.json` elenca (`pyproject.toml` e la voce di `daodan` in
+  `uv.lock`), e `CHANGELOG.md` riceve la sezione `## <versione>`: che cosa cambia per chi usa Daodan. La pull request
+  ha un testo. Il controllo «version and changelog» la rifiuta senza; si unisce quando quel controllo e i controlli di
+  Daodan su `develop` sono verdi.
+- Il merge costruisce la wheel e pubblica il tag `v<versione>` e la sua GitHub Release, con la sezione di
+  `CHANGELOG.md` come note. In `main` non si committa nulla. Una versione pubblicata non si sostituisce e il suo tag
+  non si sposta; se la build fallisce non si pubblica nulla.
+- Mai creare un tag o una release a mano, e mai cambiare una versione se non con `release.mjs bump` su `develop`.
+
 ## Nothing is compiled on this machine (the owner's absolute rule)
 
 - Never compile, build, lint or run a test that needs a build on this machine: no `cargo`, `tauri`, `tsc`, `vite build`,

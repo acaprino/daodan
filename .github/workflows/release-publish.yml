@@ -1,0 +1,62 @@
+name: Release publish
+
+# The last job of release.yml: one GitHub Release with the files of every build of the run. A build hands its files
+# over as an artifact named release-<what it built> (release-desktop, release-android ...); two builds never give a
+# file of the same name. Nothing is published when a build failed: release.yml does not start this job then. The
+# release is the one release-plan.yml described: a release of main is published once; a pre-release of develop
+# replaces the one of the same commit, and the ten newest are kept, with their tags. This file is the same in every
+# app of the suite.
+
+on:
+  workflow_call:
+    inputs:
+      release:
+        description: The release output of release-plan.yml
+        type: string
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-*
+          path: ${{ runner.temp }}/builds
+
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $release = $env:RELEASE | ConvertFrom-Json
+          $files = @(Get-ChildItem "$env:RUNNER_TEMP/builds" -File -Recurse)
+          if (-not $files) { Write-Host '::error::no build gave a file to publish'; exit 1 }
+          $twice = $files | Group-Object Name | Where-Object Count -gt 1
+          if ($twice) { Write-Host "::error::two builds gave a file of the same name: $($twice.Name -join ', ')"; exit 1 }
+          $files | ForEach-Object { Write-Host "$($_.Name)  $($_.Length) bytes" }
+          $release.notes | Set-Content -Path "$env:RUNNER_TEMP/notes.md"
+          $options = @('--repo', $repo, '--target', $env:GITHUB_SHA, '--title', $release.title, '--notes-file', "$env:RUNNER_TEMP/notes.md")
+
+          if (-not $release.prerelease) {
+            gh release create $release.tag @($files.FullName) @options
+            exit $LASTEXITCODE
+          }
+
+          # A run again on the same commit replaces its pre-release.
+          gh release view $release.tag --repo $repo *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release delete $release.tag --repo $repo --yes --cleanup-tag
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          gh release create $release.tag @($files.FullName) @options --prerelease
+          if ($LASTEXITCODE) { exit 1 }
+
+          $old = gh release list --repo $repo --limit 200 --json tagName,createdAt | ConvertFrom-Json |
+            Where-Object tagName -like 'dev-*' | Sort-Object createdAt -Descending | Select-Object -Skip 10
+          foreach ($one in $old) {
+            gh release delete $one.tagName --repo $repo --yes --cleanup-tag
+            if ($LASTEXITCODE) { exit 1 }
+          }

@@ -1,0 +1,118 @@
+name: Release desktop
+
+# The desktop program, built by this app's release build (.github/release.json: prepare, build, default
+# build-release.bat --no-install --ci; assets, zip or files) and handed to release-publish.yml as the artifact
+# release-desktop: the portable zip <App>-<version>-windows-x64.zip and the installers of release\installer\.
+# On main the program is built with the release profile of Cargo.toml. On any other branch with a quick
+# one: the release profile with lto = false and codegen-units = 16, Cargo's own defaults. The dependencies in the
+# cache are then finished code, and a build compiles and links only the app's own crates; with lto = true the whole
+# program is optimized again at every link.
+# RELEASE_TOKEN, a token that reads the owner's other private repositories, is used by the build where it is set
+# (secrets: inherit); otherwise the workflow's own token. This file is the same in every app of the suite.
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: The GitHub runner the program is built on
+        type: string
+        default: windows-latest
+      cargo-workspace:
+        description: The folder of the Cargo workspace the build compiles, for the cache of its dependencies
+        type: string
+        default: .
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    # The longest release build of the suite takes 35 minutes; a build that hangs stops here.
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # npm's downloads are kept between runs where the app commits a lockfile; without one there is no key for them.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: ${{ hashFiles('**/package-lock.json') != '' && 'npm' || '' }}
+          cache-dependency-path: '**/package-lock.json'
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Inno Setup
+        # build-release.bat makes the installer with it (.github/scripts/installer.iss); most Windows images have it.
+        if: runner.os == 'Windows'
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and -not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { exit 1 }
+          }
+
+      # Before the cache, whose key holds the CARGO_ variables: the quick build and the one of main each keep their
+      # own dependencies.
+      - name: Quick profile
+        if: github.ref != 'refs/heads/main'
+        run: |
+          'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16' | Add-Content -Path $env:GITHUB_ENV
+
+      # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
+      # cache reads the compiler's version.
+      - name: Rust toolchain
+        run: rustup show active-toolchain
+
+      # Only the compiled dependencies are kept, not the app's own crates, and with no incremental state; the key
+      # leaves out the versions of the workspace's own crates, so raising the version does not start a new cache.
+      - name: Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ${{ inputs.cargo-workspace }}
+          shared-key: release
+
+      - name: Prepare and build
+        run: |
+          $commands = @(node .github/scripts/release.mjs config prepare) + @(node .github/scripts/release.mjs config build)
+          foreach ($command in $commands) {
+            if (-not $command) { continue }
+            Write-Host "> $command"
+            if ($IsWindows) { cmd /c $command } else { bash -c $command }
+            if ($LASTEXITCODE) { exit 1 }
+          }
+
+      - name: Package
+        run: |
+          $app = node .github/scripts/release.mjs config app
+          $version = node .github/scripts/release.mjs current
+          $out = Join-Path $env:RUNNER_TEMP assets
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          if ((node .github/scripts/release.mjs config assets) -eq 'files') {
+            Get-ChildItem release -File | Copy-Item -Destination $out
+          } else {
+            # The portable program: one zip whose only entry is a folder named after the app, with all of release\;
+            # beside it the installers of release\installer\, and no program loose.
+            $folder = Join-Path $env:RUNNER_TEMP "portable/$app"
+            New-Item -ItemType Directory -Force -Path $folder | Out-Null
+            Get-ChildItem release -Exclude installer | Copy-Item -Destination $folder -Recurse
+            Compress-Archive -Path $folder -DestinationPath (Join-Path $out "$app-$version-windows-x64.zip")
+            if (Test-Path release/installer) { Get-ChildItem release/installer -File | Copy-Item -Destination $out }
+          }
+          $assets = @(Get-ChildItem $out -File)
+          if (-not $assets) { Write-Host '::error::release/ is empty'; exit 1 }
+          $assets | ForEach-Object { Write-Host "$($_.Name)  $($_.Length) bytes" }
+
+      # The files are compressed already, and live on in the release: the artifact only carries them to release-publish.yml.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-desktop
+          path: ${{ runner.temp }}/assets
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

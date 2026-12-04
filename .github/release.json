@@ -1,0 +1,22 @@
+{
+  "app": "Daodan",
+  "tagPrefix": "v",
+  "files": [
+    "pyproject.toml"
+  ],
+  "locks": [
+    "uv.lock"
+  ],
+  "crates": [
+    "daodan"
+  ],
+  "runner": "ubuntu-latest",
+  "prepare": [
+    "python -m pip install -q uv==0.11.28 pytest"
+  ],
+  "build": [
+    "python -m pytest -q --noconftest tests/test_daodan_package.py",
+    "uv build --wheel --out-dir release"
+  ],
+  "assets": "files"
+}
