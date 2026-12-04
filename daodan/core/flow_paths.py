@@ -19,6 +19,7 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.edge_view import uncertainty as _uncertain
 from daodan.core import flows
+from daodan.core import graph_algorithms
 from daodan.core import semantic_store
 from daodan.core import snapshot
 from daodan.core import system_brief
@@ -550,14 +551,11 @@ def _write_coverage(links):
             writes.add((edge["from"], edge["site"], edge["to"]))
 
     # Explain an orphan downstream of an uncertain call, without counting its call chain as proved.
-    todo = deque(sorted(stopped))
-    while todo:
-        caller = todo.popleft()
-        for edge in outgoing[caller]:
-            target = edge["to"]
-            if target not in reached and target not in stopped:
-                stopped[target] = stopped[caller]
-                todo.append(target)
+    below = graph_algorithms.breadth_first_search(sorted(stopped), lambda caller: [
+        edge["to"] for edge in outgoing[caller] if edge["to"] not in reached])
+    for target, (_, caller) in below.items():  # a parent comes before its children
+        if caller is not None:
+            stopped[target] = stopped[caller]
 
     orphaned = []
     for writer, site, effect in sorted(writes):

@@ -24,6 +24,8 @@ from __future__ import annotations
 from pathlib import PurePosixPath
 from typing import Protocol
 
+from daodan.core import graph_algorithms
+
 __all__ = ["C_FAMILY", "LEXICAL_RESOLVER", "MRO_LIMIT", "TARGET_KINDS", "ResolutionLookup",
            "class_named", "included_definition", "instance_method", "members_unknown", "module_attribute"]
 
@@ -332,16 +334,12 @@ def included_definition(lookup: ResolutionLookup, rel: str, scope_id: str,
         scope_id = scope.get("parent")
     if root is None:
         return None, None
-    visible, stack, current = set(), [rel], root
-    while stack:
-        item = stack.pop()
-        for kind, binding in lookup.bindings_named(item, current if item == rel else "module", "*"):
-            if kind != "import":
-                continue
-            for target in lookup.targets(item, binding["module"]):
-                if target not in visible and target != rel:
-                    visible.add(target)
-                    stack.append(target)
+
+    def included(item):
+        return [target for kind, binding in lookup.bindings_named(item, root if item == rel else "module", "*")
+                if kind == "import" for target in lookup.targets(item, binding["module"])]
+
+    visible = graph_algorithms.reachable([rel], included) - {rel}
     declared = lookup.declarations_named(name)
     for item in declared:
         if item["file"] in visible or item["file"] == rel:

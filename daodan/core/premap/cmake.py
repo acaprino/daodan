@@ -31,6 +31,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
+from daodan.core import graph_algorithms
 from daodan.core import preparation
 from daodan.core.premap import meson
 
@@ -110,18 +111,12 @@ def _key(top: str) -> str:
 
 def _preset_field(presets: dict, name: str, field: str):
     """A configure preset's field, its `inherits` followed: the first that sets it wins."""
-    seen, todo = set(), [name]
-    while todo:
-        current = todo.pop(0)
-        if current in seen or current not in presets:
-            continue
-        seen.add(current)
-        value = presets[current].get(field)
-        if value:
-            return value
-        inherits = presets[current].get("inherits") or []
-        todo += [inherits] if isinstance(inherits, str) else list(inherits)
-    return None
+    def inherited(current):
+        inherits = presets.get(current, {}).get("inherits") or []
+        return [inherits] if isinstance(inherits, str) else list(inherits)
+
+    return next((value for current in graph_algorithms.breadth_first_search([name], inherited)
+                 if (value := presets.get(current, {}).get(field))), None)
 
 
 def _compilers(context, top: str, preset: str) -> list[str]:
