@@ -64,3 +64,41 @@ def test_the_union_step_leaves_the_whole_graph(tmp_path):
         pipeline.run(manifest, start="assemble_graph")
     graph = json.loads(modules.graph_name(manifest).read_text(encoding="utf-8"))
     assert "imports" in _kinds(graph)
+
+
+# A call the names alone do not decide (two `run`), which an analyzer's index ends in `@acme/b`; the declared module is
+# there because `calls` are derived only beside a module of members (`module_derive._module_edges`).
+PROVEN = {
+    "codebase-modules.json": json.dumps({"schema": modules.DECLARED_SCHEMA, "modules": [
+        {"name": "Runner", "kind": "component", "responsibility": "Run", "members": ["libs/b/index.ts::run"],
+         "evidence": ["libs/b/index.ts"]}]}),
+    "libs/a/package.json": '{"name":"@acme/a"}', "libs/a/project.json": '{"name":"a"}',
+    "libs/a/index.ts": "export function a(dep) {\n  return dep.run();\n}\n",
+    "libs/b/package.json": '{"name":"@acme/b"}', "libs/b/project.json": '{"name":"b"}',
+    "libs/b/index.ts": "export function run() {\n  return 1;\n}\n",
+    "libs/c/package.json": '{"name":"@acme/c"}', "libs/c/project.json": '{"name":"c"}',
+    "libs/c/index.ts": "export function run() {\n  return 2;\n}\n",
+}
+
+
+def test_a_whole_graph_gains_the_calls_an_analyzer_proves_after_it_was_completed(tmp_path):
+    """The graph's `calls` are of the edge store they were derived with: completed before an analyzer's stage wrote the
+    store (a reader during the pass, or a language analysed again after it failed), the graph is no longer whole, and the
+    next `ensure_graph` derives its edges again with the analyzer's."""
+    from test_codebase_map_edge_view import end, write_answers
+    _, manifest = manifest_of(tmp_path, PROVEN)
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
+    first = modules.ensure_graph(manifest)
+    assert first["action"] == "completed" and "structure_only" not in first
+    assert _relations(modules.load_graph(Path(first["graph"])))["calls"] == []
+    assert modules.ensure_graph(manifest)["action"] == "none"
+
+    write_answers(manifest, manifest.with_name("engine-edges.sqlite"),
+                  {("libs/a/index.ts", 2): [end("libs/b/index.ts", "run", 1)]}, languages=("typescript",))
+    assert modules.graph_state(manifest)["structure_only"] is True
+    from daodan.core import engine_pass
+    with mock.patch.object(engine_pass, "from_source", return_value=True):  # the stub's entry, read as the pinned analyzer's
+        again = modules.ensure_graph(manifest)
+    assert again["action"] == "completed" and "structure_only" not in again
+    assert _relations(modules.load_graph(Path(again["graph"])))["calls"] == [["@acme/a", "@acme/b"]]
+    assert modules.ensure_graph(manifest)["action"] == "none"
