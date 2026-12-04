@@ -1,4 +1,4 @@
-// The update shared by the apps of the suite (Imago, Mukade, Xiox, Muro, Daodan, Chrysalis): the same file in each, run by
+// The update shared by the apps of the suite (Imago, Mukade, Xiox, Muro, Daodan, Chrysalis, Shinatama): the same file in each, run by
 // .github/workflows/suite.yml. Sigrid and Imago are taken from their GitHub Releases, a tarball for npm and a tag for Cargo,
 // and every release of theirs has a version of its own (a version is published once). This moves the pins to the latest
 // release of each, and changes nothing else.
