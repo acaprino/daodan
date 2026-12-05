@@ -73,7 +73,7 @@ html.lenis, html.lenis body { height: auto; }
 .skip:focus { top: 8px; }
 
 /* ------------------------------------------------------------ type */
-.eyebrow, .label { font-family: var(--mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+.eyebrow, .label { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
 .label { color: var(--muted); margin-bottom: 8px; }
 h1 { font-size: clamp(2.3rem, min(4.6vw, 7vh), 3.9rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.035em; text-wrap: balance; }
 h2 { font-size: clamp(1.85rem, 3.7vw, 3.1rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
@@ -99,7 +99,7 @@ main:focus { outline: none; }
 .hero__side { min-width: 0; }
 .steps { margin-top: 8px; }
 .steps li { display: grid; grid-template-columns: 9.75rem 1fr; gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 0.9375rem; }
-.steps__code { font-family: var(--mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.steps__code { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
 
 /* The one primary action */
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
@@ -120,7 +120,7 @@ main:focus { outline: none; }
 .ledger { padding-bottom: clamp(48px, 7vw, 96px); }
 .ledger__row { display: grid; grid-template-columns: repeat(2, 1fr); }
 .ledger__cell { padding: 20px 0 20px 20px; border-left: 1px solid var(--hairline); border-top: 1px solid var(--hairline); }
-.ledger dt { font-family: var(--mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.ledger dt { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .ledger dd { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
 .ledger__value { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ledger__note { font-size: 0.875rem; color: var(--muted); }
@@ -143,11 +143,11 @@ main:focus { outline: none; }
 
 /* The drawings: flat faces and ink lines, written in index.html in their final state. */
 .fig { width: 100%; height: auto; overflow: visible; }
-.fig__n { font: 500 22px var(--mono); fill: var(--accent); }
-.fig__t { font: 500 15px var(--mono); fill: var(--text); }
+.fig__n { font: 500 24.5px var(--mono); fill: var(--accent); }
+.fig__t { font: 500 18px var(--mono); fill: var(--text); }
 .fig__t--accent { fill: var(--accent); }
-/* Lettering on the machines themselves: too small to read on a phone, so it is not shown there. */
-.fig__s { display: none; font: 500 10px var(--mono); letter-spacing: 0.04em; fill: var(--muted); }
+/* Lettering on the machines themselves reads 12px only in a drawing 500 wide, so it is shown from the width where every drawing is. */
+.fig__s { display: none; font: 500 12.5px var(--mono); letter-spacing: 0.04em; fill: var(--muted); }
 .fig__s--ink { fill: var(--ink); }
 .fig__s--accent { fill: var(--accent); }
 
@@ -156,7 +156,7 @@ main:focus { outline: none; }
 .pipeline__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
 .pipeline__row li { display: grid; gap: 6px; align-content: start; padding: 14px 14px 16px; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); min-width: 0; }
 .pipeline__row li.is-boxed { background: var(--ground); }
-.pipeline__n, .pipeline__note { font-family: var(--mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pipeline__n, .pipeline__note { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .pipeline__row code { background: none; padding: 0; font-size: 0.875rem; font-weight: 500; color: var(--text); }
 .pipeline__row .is-boxed .pipeline__note { color: var(--accent); }
 
@@ -175,7 +175,7 @@ main:focus { outline: none; }
 .bus__pulse circle + circle { fill: var(--stone); fill-opacity: 1; }
 .seam { display: flex; align-items: center; gap: 12px; padding-left: calc(var(--gutter) / 2); }
 .seam__rail { flex: 1; height: 1px; background: #6ED0FF3D; transition: background 260ms var(--ease-move); }
-.seam__pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #6ED0FF66; border-radius: var(--r2); background: var(--ink); font: 500 0.6875rem/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); white-space: nowrap; transition: border-color 260ms var(--ease-move), color 260ms var(--ease-move); }
+.seam__pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #6ED0FF66; border-radius: var(--r2); background: var(--ink); font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); white-space: nowrap; transition: border-color 260ms var(--ease-move), color 260ms var(--ease-move); }
 .seam__led { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); transition: background 260ms var(--ease-move); }
 .seam__n { color: var(--accent); }
 .js .seam:not(.is-live) .seam__rail { background: var(--hairline); }
@@ -194,7 +194,7 @@ main:focus { outline: none; }
 .stone__head { margin-bottom: clamp(32px, 5vw, 56px); }
 .cards { display: grid; gap: 16px; }
 .card { padding: 24px; border-radius: var(--r3); background: var(--stone-card); border: 1px solid var(--stone-line); }
-.card__tag { font-family: var(--mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; }
+.card__tag { font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; }
 .card h3 { margin: 14px 0 10px; font-size: 1.1875rem; }
 .card p { font-size: 0.9375rem; color: var(--stone-muted); }
 .card p + p { margin-top: 10px; }
@@ -233,8 +233,11 @@ main:focus { outline: none; }
 .js [data-reveal] { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity 0.7s var(--ease-enter), transform 0.7s var(--ease-enter); transition-delay: calc(var(--i, 0) * 70ms); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 
-@media (min-width: 720px) {
+@media (min-width: 1170px) {
   .fig__s { display: block; }
+}
+
+@media (min-width: 720px) {
   .ledger__row { grid-template-columns: repeat(4, 1fr); }
   .pipeline__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
