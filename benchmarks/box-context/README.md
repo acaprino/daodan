@@ -518,7 +518,7 @@ Il grafo completo supera 6.000 caratteri in 16 moduli e 24.000 in 7. La v5 limit
 caratteri, con gli ingressi e le dipendenze tra moduli all'inizio, poi i file ordinati per PageRank e le
 destinazioni raggiungibili. I dati completi si leggono nello snapshot.
 
-Su richiesta esplicita, `python benchmarks/box-context/ask.py <work> --needed-run <base|B|C> --model <sonnet|haiku>`
+Su richiesta esplicita, `python benchmarks/box-context/ask.py <work> --needed-run <base|B|C|G> --model <sonnet|haiku>`
 salva una cartella `<work>/needed-<corsa>-<modello>`. Legge gli snapshot già preparati. Per ogni cartella,
 `python benchmarks/box-context/score.py <work> --answers <cartella> --out <punteggio.json>` misura copertura e
 costi senza chiamare il modello. Per verificare la selezione in C, aggiungere `--against <punteggio-B.json>` dello
@@ -657,6 +657,39 @@ Misura (5 dicembre 2026, senza modello e senza container):
 I 14 gruppi senza nodo: `deps.edn` 2 e `build.zig` 2 (lacune decise), 8 convenzioni di strumento e manifest (cargo,
 go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel container, 2 di `healthchecks`
 (README e CI). `results/reach.json` e `results/module-graph.json` sono le misure della v5.
+
+### La scatola v6: una chiamata per modulo, la risposta nomina un nodo (5 dicembre 2026)
+
+`daodan/core/boxes/module_commands.py`, versione 6; la v4 resta quella della pipeline fino alla corsa con i modelli.
+
+- **Una chiamata per modulo**, sul testo che Daodan costruisce (`prepared`, `module_graph.text`): nessuna scelta di
+  file, nessun pezzo, nessun `LAST`.
+- **La risposta nomina un nodo** (`node`: `<file>:<nome>` o un id di `FOUND`) e le parole che il nodo lascia aperte
+  (`args`). Cartella, parole e posto li mette `check` dal nodo, qualunque cosa il modello scriva; un nodo che non è
+  del modulo cade con la sua lacuna. Senza nodo resta la riga citata o la proposta, come nella v5.
+- **Lo stato non è del modello**: `premap_id` è quello della risposta o il fatto del nodo; nessuno è `added`, la
+  stessa invocazione `confirmed`, un'altra `corrected`. Un test della pre-mappa senza `argv` ha le parole del suo
+  `runner` e dei suoi `args`.
+- **Per modulo, tipo e interfaccia resta il comando meglio fondato**: nodo, poi riga citata, poi proposta; a pari
+  grado il primo.
+- **Il passo `runnable`** mostra a ogni modulo i nomi dei nodi di comando dei suoi file (`commands`, al massimo 20):
+  una libreria con una CLI dichiarata non è giudicata dal solo stack (`python-semver`: `pysemver`). Le 67 righe
+  sono 22.349 caratteri in tutto.
+
+Misura senza modello: `check` sulle risposte fisse della specifica, sugli snapshot veri (`tests/test_module_commands.py`
+porta gli stessi casi su un progetto di prova).
+
+| Risposta | Comando che resta |
+| --- | --- |
+| otel-demo `payment`: `Makefile:start`, `premap_id` `starts:2`, build `Makefile:build` | `make start` da `.`, `Makefile:313`, `corrected`; build `make build`, `Makefile:177` |
+| otel-demo `payment`: `Makefile:nope` | nessuno: `box_commands_dropped` |
+| otel-demo `payment`: una proposta successiva per la stessa interfaccia | nessuno: resta `make start` |
+| czkawka `krokiet`: `justfile:run` con `args` `["krokiet"]` | `just run krokiet` da `.`, `justfile:42`, `added` |
+| czkawka `krokiet`: `justfile:test` | `just test` da `.`, `justfile:333`, `added` |
+
+L'istruzione è 2.179 caratteri e lo schema 3.043; con i 462.102 del testo, le 67 chiamate mandano circa 812.000
+caratteri (la v4 con Sonnet 1.287.085). La corsa con i modelli è `ask.py <work> --needed-run G --model <modello>`
+(tutti i moduli, come B), solo su richiesta.
 
 ### Decisioni sulla ground truth di Actual
 

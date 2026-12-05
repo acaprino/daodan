@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import boxes  # noqa: E402
 from daodan.core.boxes import commands, module_commands, module_graph  # noqa: E402
-from test_boxes import PACKAGE, Said, answer, command, masked  # noqa: E402,F401
+from test_boxes import PACKAGE, Said, answer, masked  # noqa: E402,F401
 
 
 def test_module_graph_retains_rank_and_reaches_only_within_the_module():
@@ -81,27 +81,83 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     assert text.endswith("VARS:\n== Makefile\n 1| RUN ?= $(BIN) run\n 2| BIN := npm")
 
 
-def test_step_two_accepts_a_shared_start_and_grounds_its_build(tmp_path):
-    (tmp_path / "package.json").write_text(PACKAGE, encoding="utf-8")
-    (tmp_path / "Makefile").write_text("build:\n\t@true\n", encoding="utf-8")
-    premap = {"starts:0": {"root": ".", "kind": "starts", "argv": ["npm", "run", "dev"],
-                           "declared_in": "package.json#scripts.dev"}}
-    unit = {"module": {"root": "web"}, "entries": [], "found": premap, "files": {},
-            "graph": {"uses": [], "used_by": [], "entries": {}, "unimported": [], "ranked": []}}
-    given = {"modules": {"web": unit, "api": unit}, "evidence_partial": None}
-    build = {"root": ".", "argv": ["make", "build"], "source": "project", "declared_in": "Makefile:1",
-             "has": "build:", "rests_on": [], "why": None}
-    picked = command(status="confirmed", premap_id="starts:0", declared_in="package.json#scripts.dev",
-                     build=build, prepare=None)
-    wrong = command(premap_id=None, argv=["npm", "run", "other"], declared_in="package.json#scripts.dev",
-                    build=None, prepare=None)
-    wrong_line = command(premap_id=None, argv=["npm", "run", "other"], declared_in="package.json:5",
-                         build=None, prepare=None)
-    engine = Said(json.dumps(answer(picked, wrong, wrong_line)))
-    record = boxes.run(module_commands.BOX, given, engine, commands.project(tmp_path))
-    [start] = record["output"]["commands"]
-    assert start["modules"] == {"api": ["web"], "web": ["web"]}
-    assert start["premap"] == {"starts:0": "confirmed"}
-    assert start["build"] == build
-    assert [gap["kind"] for gap in record["gaps"]] == ["box_commands_dropped"] * 4
-    assert all("FOUND starts:0:" in task["prompt"] for task in engine.tasks)
+def _said(**given) -> dict:
+    """A command of the v6 schema: every field, null or empty where `given` says nothing."""
+    return {"kind": "starts", **_part(), "surface": None, "port": None, "runner": None, "premap_id": None,
+            "build": None, "prepare": None, **given}
+
+
+def _part(**given) -> dict:
+    return {"node": None, "args": [], "root": None, "argv": [], "source": "project", "declared_in": None, "has": None,
+            "rests_on": [], "why": None, **given}
+
+
+def _given(tmp_path, *units):
+    """A project with a web module below a root Makefile and justfile, and the units `prepared` would give of it."""
+    (tmp_path / "apps/web").mkdir(parents=True)
+    (tmp_path / "apps/web/package.json").write_text(PACKAGE, encoding="utf-8")
+    (tmp_path / "Makefile").write_text("build:\n\t@true\nstart:\n\tdocker compose up\n", encoding="utf-8")
+    found = module_commands._found({
+        "starts": [{"root": "apps/web", "argv": ["npm", "run", "dev"], "declared_in": "apps/web/package.json#scripts.dev",
+                    "needs_build": True}],
+        "tests": [{"root": "apps/web", "runner": "vitest", "args": ["run"], "declared_in": "apps/web/package.json"}]})
+    nodes = {"Makefile:start": {"root": ".", "call": ["make", "start"], "declared_in": "Makefile:3"},
+             "Makefile:build": {"root": ".", "call": ["make", "build"], "declared_in": "Makefile:1"},
+             "justfile:run": {"root": ".", "call": ["just", "run"], "declared_in": "justfile:42"},
+             "apps/web/package.json:dev": {"root": "apps/web", "call": ["npm", "run", "dev"],
+                                           "declared_in": "apps/web/package.json:4", "premap": "starts:0"},
+             **{key: {"root": fact["root"], "call": fact["argv"], "declared_in": fact["declared_in"], "premap": key}
+                for key, fact in found.items()}}
+    unit = lambda name: {"module": {"root": "apps/web"}, "found": found, "text": f"UNIT: {name}", "nodes": nodes,  # noqa: E731
+                         "shown": []}
+    return {"modules": {name: unit(name) for name in units}, "evidence_partial": None}, commands.project(tmp_path)
+
+
+def test_a_node_gives_a_command_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
+    given, project = _given(tmp_path, "web", "api")
+    start = _said(node="Makefile:start", premap_id="starts:0", root="apps/web", argv=["npm", "start"], surface="web",
+                  declared_in="apps/web/package.json:9", build=_part(node="Makefile:build", root="nowhere"))
+    engine = Said(json.dumps(answer(start, _said(node="justfile:run", args=["web"]),
+                                    _said(kind="tests", node="tests:0"), _said(node="Makefile:deploy", surface="tui"))))
+    record = boxes.run(module_commands.BOX, given, engine, project)
+    assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
+    assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
+    made, run, tests = record["output"]["commands"]
+    # what the answer wrote of root, argv and place is not read: the node says them
+    assert (made["root"], made["argv"], made["declared_in"], made["source"]) == (".", ["make", "start"], "Makefile:3",
+                                                                                "project")
+    assert made["status"] == "corrected" and made["premap"] == {"starts:0": "corrected"}
+    assert made["modules"] == {"api": ["web"], "web": ["web"]} and "node" not in made and "args" not in made
+    assert made["build"] == {"root": ".", "argv": ["make", "build"], "source": "project", "declared_in": "Makefile:1",
+                             "has": None, "rests_on": [], "why": None}
+    assert (run["root"], run["argv"], run["status"], run["premap"]) == (".", ["just", "run", "web"], "added", {})
+    # a pre-map test has a runner and arguments and no argv: its words are theirs, and it is confirmed
+    assert (tests["argv"], tests["status"], tests["premap"]) == (["vitest", "run"], "confirmed", {"tests:0": "confirmed"})
+    assert [(gap["kind"], gap["detail"]) for gap in record["gaps"]] == [
+        ("box_commands_dropped", f"{unit}: 'Makefile:deploy' is no node of this module's text") for unit in ("api", "web")]
+
+
+def test_the_best_grounded_command_of_an_interface_stays_whatever_the_order(tmp_path):
+    given, project = _given(tmp_path, "web")
+    proposal = _said(root=".", argv=["docker", "compose", "up"], source="proposal", rests_on=["Makefile:4"],
+                     why="the Makefile runs it", surface="web")
+    cited = _said(root="apps/web", argv=["npm", "run", "dev"], declared_in="apps/web/package.json:4",
+                  has='"dev": "vite --port 5173"', surface="web")
+    node = _said(node="apps/web/package.json:dev", surface="web")
+    for order in ((node, proposal, cited), (proposal, cited, node)):
+        output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in order], "gaps": []},
+                                             project)
+        [kept] = output["commands"]
+        # the node's own fact is the one it confirms, with no premap_id in the answer
+        assert (kept["argv"], kept["declared_in"], kept["premap"]) == (
+            ["npm", "run", "dev"], "apps/web/package.json:4", {"starts:0": "confirmed"}) and not gaps
+    output, _ = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in (proposal, cited)],
+                                              "gaps": []}, project)
+    assert [(one["source"], one["status"]) for one in output["commands"]] == [("project", "added")]
+    # a pre-map id of another kind, or of no fact, is none; a build is a start's alone
+    wrong = _said(kind="tests", node="tests:0", premap_id="starts:0", build=_part(node="Makefile:build"))
+    late = _said(node="Makefile:start", premap_id="starts:7", surface="tui")
+    output, gaps = module_commands.check(given, {"commands": [{**wrong, "unit": "web"}, {**late, "unit": "web"}],
+                                                 "gaps": []}, project)
+    assert [(one["argv"], one["status"], one["premap"]) for one in output["commands"]] == [(["make", "start"], "added", {})]
+    assert [gap["detail"] for gap in gaps] == ["web: only a start can have a build"]
