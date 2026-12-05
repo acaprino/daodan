@@ -63,10 +63,13 @@ def engine_of(model: str) -> Counted:
 
 
 def toolchains(graph: dict) -> dict:
-    """The tools each module of the graph declares, by its name: `tool` or `tool@version`."""
-    return {module["name"]: sorted({one["tool"] + (f"@{one['version']}" if one.get("version") else "")
-                                    for one in module.get("toolchains") or ()})
-            for module in graph.get("modules") or ()}
+    """The tools each unit of the graph declares (`commands.unit`): `tool` or `tool@version`."""
+    from daodan.core.boxes import commands as box
+    units, found = box._units(graph), {}
+    for module in graph.get("modules") or ():
+        found.setdefault(units.get(module["id"], module["name"]), set()).update(
+            one["tool"] + (f"@{one['version']}" if one.get("version") else "") for one in module.get("toolchains") or ())
+    return {unit: sorted(tools) for unit, tools in found.items()}
 
 
 def line_of(declared_in: str) -> int | None:
@@ -106,7 +109,7 @@ def run(case: str, work: Path, model: str, variant: str) -> dict:
     with box._read(manifest, graph) as (project, found, _marks, why):
         given = box.given(manifest, graph=graph, evidence=(found, why))
         if "toolchains" in variant:
-            given["modules"] = [{**module, "toolchains": tools.get(module["name"], []), "runs_in": RUNS_IN}
+            given["modules"] = [{**module, "toolchains": tools.get(box.unit(module, given["modules"]), []), "runs_in": RUNS_IN}
                                 for module in given["modules"]]
         record = boxes.run(box.BOX, given, engine, project)
     kinds: dict = {}

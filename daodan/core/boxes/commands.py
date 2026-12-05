@@ -6,7 +6,7 @@ command run: `modules` and `edges` (the packet of `daodan.ui`, `ui_context.build
 module's flows start (`find_entry_points` and the pre-map: one line an entry), `declared`, the facts of the pre-map
 (`FACTS`: the commands the build tools and the CI state, the services, the profiles and the toolchains, each as words:
 a mapping gives its names, never its values) and `evidence`, the index of the files that may write a command, by
-unit (a module of the graph, "" the whole system for what no module holds): each a path and its size, no text. They
+unit (a module of the graph, `unit`, "" the whole system for what no module holds): each a path and its size, no text. They
 are the project's files no code analyzer reads (manifests, CI, containers, launch configurations, documents): the
 snapshot's without a language, and the text files Git tracks that the snapshot does not record (a `justfile`, a
 `build.zig`, a script without a suffix, `.devcontainer/`, `.vscode/`), `evidence_partial` saying why where Git does
@@ -45,7 +45,7 @@ from pathlib import Path
 
 from daodan.core import boxes
 
-NAME, VERSION = "commands", 2
+NAME, VERSION = "commands", 3
 INPUT = "daodan/box/commands-input/v2"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -116,8 +116,8 @@ SYSTEM = (
     "null, rests_on the path:line places it is built from, why in one sentence. Never invent a script, a file, a "
     "flag, a port or a variable these lines do not show.\n"
     "- One command per variant: another environment, profile, surface or port is another command, with profile and "
-    "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the UNIT's name, "
-    "null for the whole system; runner the test tool of a tests command; before the commands that must run "
+    "env set. argv is the command's words, no shell operators; root the folder it runs in; unit the UNIT as "
+    "written, null for the whole system; runner the test tool of a tests command; before the commands that must run "
     "first.\n"
     "- Give every one: each target of a Makefile or of a task runner, each script of a manifest, each run step of a "
     "CI job, each command line a document shows is a command of its own, none left out for being like another.\n"
@@ -174,6 +174,21 @@ def _graph(manifest: Path) -> dict:
         return {}
 
 
+def unit(module: dict, modules) -> str:
+    """A module's unit: its name, then ` @` and its folder where another of `modules` has the same name (two with the
+    same name and folder hold the same files, and are one unit)."""
+    twins = sum(one["name"] == module["name"] for one in modules)
+    return module["name"] if twins == 1 else f"{module['name']} @{module['root']}"
+
+
+def _units(graph: dict) -> dict:
+    """The unit of each module a file can belong to (`modules.owners_of`), by the graph's id."""
+    from daodan.core import modules
+    found = [{"id": one["id"], "name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0]}
+             for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
+    return {one["id"]: unit(one, found) for one in found}
+
+
 def entries(manifest: Path, graph=None) -> dict:
     """Where each module's flows start, as `find_entry_points` and the pre-map left them (`flow_entries.evidence`, whose
     gaps that step told): one line an entry, its place, what it is and its method and route or its name; the processes
@@ -182,7 +197,7 @@ def entries(manifest: Path, graph=None) -> dict:
     from daodan.core import modules
     from daodan.core.entry_points import flow_entries
     graph = _graph(Path(manifest)) if graph is None else graph
-    names = {module["id"]: module.get("name") or module["id"] for module in graph.get("modules") or ()}
+    names = _units(graph)
     rows, _ = flow_entries.evidence(Path(manifest))
     lines: dict = {}
     for row in sorted(rows, key=lambda row: (bool(row.get("method")), str(row.get("site") or ""))):
@@ -228,7 +243,7 @@ def _evidence(inventory, graph: dict) -> tuple[dict, dict, str | None]:
     the snapshot are not in it, where Git does not list them."""
     from daodan.core import modules
     from daodan.ui import packet
-    names = {module["id"]: module.get("name") or module["id"] for module in graph.get("modules") or ()}
+    names = _units(graph)
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
              if header.get("language") is None and not packet.is_secret_path(rel)}
@@ -283,19 +298,20 @@ def given(manifest: Path, *, graph=None, tech_record=None, stack_record=None, pr
             "declared": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1]}
 
 
-def header(given: dict, unit: str) -> str:
+def header(given: dict, name: str) -> str:
     """The unit's part of the input, the head of each of its calls: its module, or the modules for the whole system,
-    then its edges, its entries and the facts declared in its folder."""
-    module = next((one for one in given.get("modules") or () if one["name"] == unit), None)
-    lines = [f"UNIT: {unit or 'the whole system'}"]
+    then its edges (the packet's name its modules), its entries and the facts declared in its folder."""
+    modules = given.get("modules") or ()
+    module = next((one for one in modules if unit(one, modules) == name), None)
+    lines = [f"UNIT: {name or 'the whole system'}"]
     if module is None:
         lines += ["MODULES: " + ", ".join(f"{one['name']} @{one['root']}" for one in given.get("modules") or ())]
     else:
         lines += [" ".join(f"{key}={','.join(value) if isinstance(value, list) else value}"
                            for key, value in module.items() if value and key != "name")]
     lines += [f"EDGE: {edge['source']} -> {edge['target']} ({edge['kind']})" for edge in given.get("edges") or ()
-              if module is None or unit in (edge["source"], edge["target"])][:HEAD_ITEMS]
-    lines += [f"ENTRY: {entry}" for entry in (given.get("entries") or {}).get(unit, ())]
+              if module is None or module["name"] in (edge["source"], edge["target"])][:HEAD_ITEMS]
+    lines += [f"ENTRY: {entry}" for entry in (given.get("entries") or {}).get(name, ())]
     lines += [f"DECLARED {fact}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
               for fact, found in (given.get("declared") or {}).items() for entry in found
               if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
@@ -324,9 +340,10 @@ def _packed(blocks: list[str], size: int) -> list[str]:
     return [*out, *([text] if text else [])]
 
 
-def _unit(given: dict, unit: str, ask, text) -> list[dict]:
-    """The answers of the calls of one unit: the files chosen in its index, then read within `READ` characters."""
-    files, head = given["evidence"][unit], header(given, unit)
+def _unit(given: dict, name: str, ask, text) -> list[dict]:
+    """The answers of the calls of one unit: the files chosen in its index, then read within `READ` characters. What
+    a module's calls find is that module's: their unit is its, whatever the model wrote."""
+    files, head = given["evidence"][name], header(given, name)
     room = max(PIECE - len(head) - FOUND_CHARS, PIECE // 2)  # a header never takes more than half a call
     chosen: list[str] = []
     for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room):
@@ -347,6 +364,9 @@ def _unit(given: dict, unit: str, ask, text) -> list[dict]:
         last = f"FOUND: {found[:FOUND_CHARS] or '-'}\nLAST" if index == len(texts) - 1 else ""
         output = ask(SYSTEM, OUTPUT, f"{head}\n{part}{last}")
         answers += [output] if output else []
+    if name:
+        answers = [{**answer, "commands": [{**one, "unit": name} for one in answer["commands"]],
+                    "gaps": [{**one, "unit": name} for one in answer["gaps"]]} for answer in answers]
     return answers
 
 
@@ -361,7 +381,7 @@ def asked(given: dict, ask, project: Project | None) -> dict | None:
         return output
     text = project.text if project is not None else lambda rel: None
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        answers = [answer for found in pool.map(lambda unit: _unit(given, unit, counted, text),
+        answers = [answer for found in pool.map(lambda name: _unit(given, name, counted, text),
                                                 sorted(given.get("evidence") or {})) for answer in found]
     if answered and not any(answered):
         return None
@@ -417,7 +437,7 @@ class _Grounds:
 
     def __init__(self, given: dict, project: Project | None):
         self.project = project
-        self.units = {module.get("name") for module in given.get("modules") or ()}
+        self.units = {unit(module, given.get("modules")) for module in given.get("modules") or ()}
         self.declared = {entry.get("declared_in") for entries in (given.get("declared") or {}).values()
                          for entry in entries if entry.get("declared_in")}
 

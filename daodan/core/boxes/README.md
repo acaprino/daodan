@@ -54,8 +54,9 @@ fa il debug, in ogni ambiente che il progetto dichiara; dove il progetto non dic
   `daodan.ui`), `entries`, dove partono i flussi di ogni modulo (rotte, binari, script, servizi: una riga per
   ingresso, i processi prima delle rotte, al più 8 per modulo e il conto degli altri), `declared`, i fatti della
   pre-mappa (comandi di strumenti e CI, servizi, profili, toolchain) come parole, con i soli nomi delle variabili, ed
-  `evidence`, l'indice dei file che possono scrivere un comando, per unità (un modulo del grafo, oppure il sistema
-  intero per ciò che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun analizzatore
+  `evidence`, l'indice dei file che possono scrivere un comando, per unità (un modulo del grafo, con il nome e, se
+  un altro modulo ha lo stesso nome, la cartella, come `cedinia @cedinia/android`; oppure il sistema intero per ciò
+  che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun analizzatore
   di codice legge: quelli dello snapshot senza linguaggio e i file di testo che Git traccia e lo snapshot non registra
   (`justfile`, `build.zig`, uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza Git questi ultimi
   mancano, e lo dice il gap `box_evidence_partial`.
@@ -64,7 +65,8 @@ fa il debug, in ogni ambiente che il progetto dichiara; dove il progetto non dic
   suoi file, in cui il modello sceglie che cosa leggere; poi le chiamate `read` sui file scelti, ogni riga dopo il suo
   numero, quanti file ne entrano in una chiamata, al più 24.000 caratteri di file per unità. L'ultima chiamata di
   un'unità lo dice (`LAST`) e porta ciò che le precedenti hanno trovato (`FOUND`): solo lì il modello può proporre.
-  Le risposte si uniscono, un comando una volta sola. Le misure sono in `benchmarks/box-context`.
+  Ciò che trovano le chiamate di un modulo ha come `unit` quell'unità. Le risposte si uniscono, un comando una volta
+  sola. Le misure sono in `benchmarks/box-context`.
 - **Uscita**: i campi dei riferimenti del corpus (`examples/*/commands.json`): `commands` (uno per variante, con
   `profile` ed `env`), `environment` (le variabili, mai i valori), `gaps`. Un comando dichiarato cita la riga che lo
   contiene (`declared_in`, `has`); una proposta cita i punti su cui si basa (`rests_on`, `why`). Ogni riferimento del

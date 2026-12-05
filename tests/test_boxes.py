@@ -233,6 +233,29 @@ def test_the_entries_are_each_module_s_a_line_each_the_processes_first_within_a_
                                                                      for i in (1, 10, 11, 2, 3, 4, 5)), "+4"]}
 
 
+def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monkeypatch, tmp_path):
+    """Modules with the same name in two folders (a crate and its Android app) are two units; with the same folder
+    too (two manifests of one folder) they hold the same files and are one."""
+    from daodan.core.entry_points import flow_entries
+    monkeypatch.setattr(flow_entries, "evidence", lambda manifest: ([{"site": "app/src/main.rs:1", "shape": "bin"},
+                                                                     {"site": "app/android/build.gradle", "shape": "apk"}], []))
+    graph = {"modules": [{"id": "app@app", "name": "app", "provenance": "build", "excluded": [], "paths": ["app"]},
+                         {"id": "app@app/android", "name": "app", "provenance": "build", "excluded": [],
+                          "paths": ["app/android"]},
+                         {"id": "web@.", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]},
+                         {"id": "web@.+", "name": "web", "provenance": "build", "excluded": [], "paths": ["."]}]}
+    assert box.entries(tmp_path / "manifest.sqlite", graph) == {
+        "app @app": ["app/src/main.rs:1 bin"], "app @app/android": ["app/android/build.gradle apk"]}
+    asked = {**given(modules=()), "modules": [{"name": "app", "root": "app"}, {"name": "app", "root": "app/android"}],
+             "evidence": {"app @app/android": {"package.json": len(PACKAGE)}}}
+    assert box.header(asked, "app @app/android").startswith("UNIT: app @app/android\nroot=app/android")
+    there = box.Project(frozenset({"package.json"}), frozenset({"."}), {"package.json": PACKAGE}.get)
+    output = box.asked(asked, lambda system, schema, text: {"files": ["package.json"]} if schema == box.PICKED
+                       else answer(command(unit="app")), there)
+    assert [one["unit"] for one in output["commands"]] == ["app @app/android"]  # the call's unit, not the model's
+    assert box.check(asked, output, there)[0]["commands"] == output["commands"]
+
+
 def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     write(tmp_path, {"package.json": PACKAGE})
     sent = []

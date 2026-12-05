@@ -321,6 +321,10 @@ capo è tra i tre file mostrati per ogni gruppo vicino:
 
 ## Limiti di questa misura e che cosa provare dopo
 
+- Le misure sono della versione 2 della scatola, che divideva le unità per nome soltanto: due moduli con lo stesso
+  nome in cartelle diverse erano un'unità sola. La versione 3 li divide per nome e cartella (`cedinia @cedinia` e
+  `cedinia @cedinia/android`); cambiano le unità di czkawka, mealie, otel-demo e simplenote-electron, che vanno
+  rimisurati (linkding cambia solo il nome della sua unità: i suoi due moduli stanno nella stessa cartella).
 - Una corsa per riga, nessuna ripetuta: lo scarto stimato è circa il 5%, preso dai tre tagli della misura 2, e la
   variante `every` è stata scelta sugli stessi tredici casi su cui è misurata. Va rifatta su casi non visti (il corpus
   ne ha 238).
