@@ -319,40 +319,51 @@ capo è tra i tre file mostrati per ogni gruppo vicino:
   quattro: `linkding` a 60, `mealie` a 240 e 600). In media 73% contro 70% a 60, 55% contro 49% a 240, 43% contro
   37% a 600.
 
-## 5. Tutti e soli i comandi necessari (da misurare)
+## 5. Gli avvii e i test che servono al passo dinamico (da misurare)
 
 Le misure 2 e 4 contano quanti comandi del riferimento del corpus la scatola ritrova, ma il riferimento è un
-inventario (`actual`: 154 comandi, la scatola a 24.000 ne dà 221 per 17 moduli): il punteggio premia chi ne trova di
-più, e la regola `every` è entrata così. Lo scopo è un altro, deciso dal proprietario il 5 dicembre 2026: per ogni
-modulo, tutti e soli i comandi necessari per avviarlo, testarlo e costruirlo.
+inventario (`actual`: 154 comandi; la scatola a 24.000 ne dà 221 per 17 moduli): il punteggio premia chi ne trova di
+più, e la regola `every` è entrata così. Lo scopo è un altro, deciso dal proprietario il 5 dicembre 2026: la scatola
+serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii e test e ne legge `kind`, `root`,
+`argv`, `runner`, `port` e `surface` (`commands.merged`); le build non le esegue, e `profile`, `env`, `before` e
+`needs` non li legge.
 
-- **Un bisogno** è un modulo (un'unità della scatola), un tipo (`starts`, `tests`, `builds`) e una variante: un
-  valore che cambia ciò che parte, cioè l'ambiente o il profilo (dev, prod), la superficie (web, desktop, android) e,
-  per i test, l'ambito dichiarato (unità, integrazione, end-to-end). Ogni bisogno ha un comando, con i passi senza cui
-  non parte (`before`: installare, migrare, generare). Lo stesso comando scritto in altri posti è lo stesso bisogno.
-  Un modulo che non si avvia, non si testa o non si costruisce da solo (una libreria non si avvia) ha per quel tipo
-  una lacuna con la causa, che conta come risposta giusta.
-- **Non sono bisogni**: script di servizio (`db:downgrade`, `reset-password`), lint, formattazione, rilascio,
-  pubblicazione, debug.
-- **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`unit`, `kind`, `variant`, `root`, `argv`,
-  `declared_in`, `before`) o per lacuna (`unit`, `kind`, `why`, `at`). Si scrivono leggendo il progetto al commit di
-  `source.json`, senza eseguire nulla; ogni voce cita il file e la riga che la sostengono, e un secondo lettore prova a
-  smentirla prima che entri. Le unità sono quelle della scatola, versione 3.
-- **Il punteggio.** Un comando della risposta copre un bisogno se ha lo stesso modulo, tipo e variante e le stesse
-  parole, o se cita una riga a non più di `NEAR` righe da quella del bisogno. Una lacuna copre una lacuna dello
-  stesso modulo e tipo. Si contano la **completezza** (bisogni coperti sui bisogni, e moduli con tutti i loro bisogni
-  coperti), la **pulizia** (comandi `starts`, `tests` e `builds` della risposta che coprono un bisogno, sui comandi
-  dati) e il **costo** (chiamate, caratteri mandati e ricevuti).
+- **I moduli di interesse** sono quelli che girano come processo e si possono osservare: un servizio, un'interfaccia
+  (web, webview, desktop, mobile, terminale), un motore, un worker, una riga di comando. Si riconoscono dai dati che
+  Daodan ha già, mai da un elenco di nomi: un ingresso che è un processo (`flow_entries`: `cargo.bin`,
+  `project.scripts`, un servizio Compose, un pacchetto `main` di Go), un avvio della pre-mappa, una superficie del
+  registro (`dynamic.app.surfaces`). Una libreria, un plugin di uno strumento, la documentazione non lo sono.
+- **Un bisogno** è un avvio per superficie di un modulo di interesse (uno che il passo dinamico possa esplorare, con
+  la porta o un indirizzo `localhost` che il programma stampa), e un test per modulo di interesse. Un comando può
+  avviare più moduli (`actual`: `yarn start:server-dev` avvia web e sync-server) e li copre tutti. Dove un avvio non
+  si può dare (Android senza SDK, iOS fuori da macOS) il bisogno è una lacuna con la causa.
+- **La pre-mappa prima.** Ciò che la pre-mappa trova con lo strumento ufficiale di ogni build tool (`premap`: script
+  npm, `[project.scripts]`, `cargo metadata`, `go list`, MSBuild, Gradle, Maven, Compose, BuildKit, la CI) è già
+  preselezionato dal passo dinamico. La scatola chiede al modello solo i bisogni che la pre-mappa lascia scoperti, e
+  il contesto di ogni chiamata è quello del modulo scoperto: il suo manifest, i suoi ingressi, i fatti della pre-mappa
+  e l'indice dei suoi file, senza il pacchetto di `daodan/ui`.
+- **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`units`, `kind`, `surface`, `root`, `argv`,
+  `port`, `declared_in`) o per lacuna (`units`, `kind`, `why`, `at`). Si scrivono leggendo il progetto al commit di
+  `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e un secondo lettore prova a smentirla
+  prima che entri.
+- **Il punteggio.** Un comando copre un bisogno se ha lo stesso tipo e la stessa superficie, uno dei suoi moduli e
+  le stesse parole, o cita una riga a non più di `NEAR` righe da quella del bisogno. Si contano la **completezza**
+  (bisogni coperti, e moduli di interesse con tutti i loro bisogni coperti), la **pulizia** (comandi dati che coprono
+  un bisogno, sui comandi dati) e il **costo** (chiamate, caratteri mandati e ricevuti). La pre-mappa e la scatola si
+  contano insieme e ciascuna per sé.
+- **I modelli.** Ogni corsa si fa con Sonnet e con Haiku, sui tredici casi: la scatola deve funzionare con un
+  modello piccolo.
 
 Regole di decisione, scritte prima della misura con il modello:
 
-- **La base** è la scatola com'è (versione 3), misurata con questo punteggio sui tredici casi. Nessun cambiamento
-  prima di questa corsa.
-- **Un cambiamento** della scatola (istruzione, schema, ingresso) entra se la completezza non scende di più del 5%
-  (lo scarto visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5%
-  e la pulizia non scende. A parità, vince chi riceve meno caratteri.
-- **Il primo cambiamento da misurare** chiede un comando per bisogno, con gli altri posti in `also_in`, e una lacuna
-  dove il modulo non ha il comando di quel tipo; la regola `every` esce dall'istruzione.
+- **La base** è la scatola com'è (versione 3), misurata con questo punteggio, con Sonnet e con Haiku.
+- **La scatola nuova** (solo avvii e test, solo i moduli di interesse che la pre-mappa lascia scoperti, il contesto
+  del modulo) sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo
+  scarto visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5% e
+  la pulizia non scende; a parità, vince chi riceve meno caratteri.
+- **Haiku basta** se con la scatola nuova la sua completezza è entro 10 punti da quella di Sonnet e la sua pulizia
+  non è più bassa di 10 punti; altrimenti si guarda dove sbaglia (moduli, superfici, porte) prima di cambiare il
+  contesto.
 
 ## Limiti di questa misura e che cosa provare dopo
 
