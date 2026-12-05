@@ -356,6 +356,10 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   La regola decide solo per quali unità la scatola chiama il modello. I test che la pre-mappa trova, anche di una
   libreria, il passo dinamico li esegue come prima; quelli di una libreria che la pre-mappa non trova non li chiede
   nessuno.
+
+  Soluzione pronta valutata: Alizer (`benchmarks/alizer`, 5 dicembre 2026). Non si presta: il suo componente è una
+  cartella con un manifest, anche una libreria, quindi non dice quali moduli si avviano; e la sua uscita non è
+  ripetibile (la porta scelta tra più servizi Compose cambia da una corsa all'altra).
 - **Un bisogno** è un avvio per superficie di un modulo di interesse (uno che il passo dinamico possa esplorare, con
   la porta o un indirizzo `localhost` che il programma stampa), e un test per modulo di interesse. Un comando può
   avviare più moduli (`actual`: `yarn start:server-dev` avvia web e sync-server) e li copre tutti. Dove un avvio non
