@@ -12,6 +12,24 @@
       "declared_in": "package.json:24"
     },
     {
+      "units": ["@actual-app/web", "@actual-app/core"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["yarn", "start"],
+      "port": 3001,
+      "declared_in": "package.json:21"
+    },
+    {
+      "units": ["@actual-app/web", "@actual-app/core"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["yarn", "start:browser"],
+      "port": 3001,
+      "declared_in": "package.json:32"
+    },
+    {
       "units": ["desktop-electron", "@actual-app/web", "@actual-app/core"],
       "kind": "starts",
       "surface": "webview",

@@ -471,6 +471,38 @@ Regole di decisione per la scatola, scritte prima della misura con il modello:
   non è più bassa di 10 punti; altrimenti si guarda dove sbaglia (moduli, superfici, porte) prima di cambiare il
   contesto.
 
+### Corsa A: i soli comandi della pre-mappa (5 dicembre 2026, `score.py`, `results/score-premap.json`)
+
+Provvisoria: calcolata senza container, quindi senza `cargo metadata`, `go list`, Gradle, Maven e MSBuild (vedi «Dove
+si misura»); nessun modello, nessun comando dei progetti eseguito. `python benchmarks/box-context/score.py <work>`
+la ricalcola, `--check` controlla le etichette sui progetti, `--self-check` prova le regole del punteggio.
+
+| Caso | Moduli con l'avvio coperto | Superfici coperte | Moduli con il test coperto | Avvii dati | Avvii fuori posto | Test dati |
+| --- | --- | --- | --- | --- | --- | --- |
+| actual | 2 / 5 | 2 / 7 | 5 / 5 | 5 | 1 | 15 |
+| biff | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
+| czkawka | 0 / 4 | 0 / 4 | 0 / 4 | 0 | 0 | 0 |
+| fiber-go-template | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
+| healthchecks | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
+| javapoet | 0 / 0 | 0 / 0 | 0 / 0 | 0 | 0 | 0 |
+| linkding | 0 / 1 | 0 / 1 | 0 / 1 | 3 | 2 | 1 |
+| mealie | 1 / 2 | 1 / 2 | 1 / 2 | 3 | 0 | 2 |
+| otel-demo | 1 / 14 | 1 / 14 | 0 / 14 | 4 | 0 | 2 |
+| python-semver | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
+| simplenote-electron | 1 / 1 | 2 / 2 | 1 / 1 | 4 | 1 | 1 |
+| tududi | 1 / 1 | 1 / 1 | 1 / 1 | 1 | 0 | 2 |
+| zls | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
+| **tutti** | 6 / 33 | 7 / 36 | 8 / 33 | 20 | 4 | 23 |
+
+- La pre-mappa copre l'avvio di 6 moduli su 33 e il test di
+  8 su 33. Sette casi su tredici non hanno nessun comando: sono quelli
+  che non hanno un `package.json` (Clojure, Rust, Go, Django, Maven, Python, Zig).
+- Dove c'è un `package.json` copre lo script che ha il nome dell'avvio (`start`, `dev`): di `actual` trova il client
+  web ma non il sync server, la finestra Electron e la riga di comando, che partono da script con un altro nome.
+- La build attesa di `simplenote-electron` (`npm run build` prima di `npm start`) e il database di `tududi` non
+  arrivano: la pre-mappa non lega una build o una preparazione a un avvio.
+- I moduli con solo una lacuna di avvio sono 3 (le app mobili di `actual` e di `otel-demo`).
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
