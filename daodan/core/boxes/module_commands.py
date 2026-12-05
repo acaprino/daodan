@@ -1,4 +1,6 @@
-"""Commands box v6, measured separately from the v4 pipeline box."""
+"""Commands box v6, measured separately from the v4 pipeline box: one call per unit on a text Daodan builds
+(`prepared`: the unit's facts, the command nodes of its files and of the folders above, `module_graph.text`), an
+answer that names a node, and its folder, words and place taken from the node (`check`)."""
 from __future__ import annotations
 
 import contextlib
@@ -10,43 +12,50 @@ from pathlib import Path, PurePosixPath
 from daodan.core import boxes
 from daodan.core.boxes import commands, module_graph
 
-GRAPH_CHARS = 6000
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
+ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
+PARTS = ("build", "prepare")  # what a command may need first, each grounded like a command
 
 
 def _schema() -> dict:
+    """A command names a node (`node`, with `args` for what the node leaves open) or, with none, gives its own words
+    and place; its status is derived (`check`), never the model's."""
     fields = commands.OUTPUT["properties"]
-    command = fields["commands"]["items"]["properties"]
-    prerequisite = commands._object(**{field: command[field] for field in ("root", "argv", "source", "declared_in",
-                                                                           "has", "rests_on", "why")})
-    item = commands._object(**command, premap_id=commands._null({"type": "string"}),
-                            build=commands._null(prerequisite), prepare=commands._null(prerequisite))
+    text, command = {"type": "string"}, fields["commands"]["items"]["properties"]
+    own = {"node": commands._null(text), "args": command["argv"], "root": commands._null(text),
+           **{field: command[field] for field in ("argv", "source", "declared_in", "has", "rests_on", "why")}}
+    part = commands._null(commands._object(**own))
+    item = commands._object(kind=command["kind"], **own, **{field: command[field] for field in ("surface", "port",
+                            "runner")}, premap_id=commands._null(text), build=part, prepare=part)
     return commands._object(commands={"type": "array", "items": item}, gaps=fields["gaps"])
 
 
 OUTPUT = _schema()
 SYSTEM = (
-    "Find the start and test commands for UNIT. A CLI is a runnable module: use its help or version when available. "
-    "Give one development start per interface (surface, or null for a process with no interface), and a test "
-    "command if the module has tests. Prefer commands that run the project from this checkout. Parent folders may "
-    "declare commands that run the same module. A shared invocation belongs to this unit too if it runs it. "
-    "GRAPH lists entry paths, files reachable through imports, files in PageRank order (file and unimported, "
-    "the latter with no incoming import from the module), and dependencies to and from other modules. "
-    "FOUND shows the build tool facts. Use status confirmed with its premap_id if the start or test runs as "
-    "written, corrected with that premap_id if it needs different words or a different root, added with no id "
-    "if it is missing. Where a start needs an explicit build or code generation first, put that command in "
-    "build. Where a start or test needs an explicit setup command, use prepare. Omit dependency installation "
-    "and standalone builds. Use argv words, root relative to the project, no shell operators. "
-    "Give each command, including a prerequisite, its evidence: source project or ci, declared_in as path:line "
-    "and has as a quote from that line, or copy a matching FOUND location. For a tool convention cite the "
-    "manifest line that establishes it. Only on the LAST call may you use source proposal, with declared_in null "
-    "and auditable path:line evidence in rests_on and a reason. A command inferred from source needs confirmation "
-    "before execution. Never invent a flag, file, script or port. Give missing start or test gaps on the LAST call. "
-    "Where earlier calls gave another command, include a replacement only if it is better for the same interface."
+    "You give, for one module of a software project, how it starts in development and how its tests run. The text "
+    "is all there is: you have no tools and no other call. UNIT is the module, then a JSON line of what is known of "
+    "it, manifest lines (`path:line| text`), ENTRY (the processes that start it), FOUND (commands the build tool "
+    "readers found: `id | words | root | place`), NODES, VARS and SKELETON (what its entry files declare).\n"
+    "NODES are the commands the project's files declare. A `==` header gives a file, how a node of it runs, the "
+    "folder it runs in and its provenance (a static node resolves nothing: VARS holds the definitions, as "
+    "written); `in UNIT` marks the module's own file. A node is `name(params) @line`, then `needs` (the nodes it "
+    "runs first), `[starts:N]` (the FOUND command it is, with needs_build and port as the readers say), `*` (it "
+    "names the module), then the lines it runs and `+N` for the others. `also:` lists more nodes by name only.\n"
+    "- Give one development start per interface the module serves (surface; null for a process with none: an API, "
+    "a worker, a command line, started with its help or version) and one test command (runner its test tool). A "
+    "node of a parent folder that runs this module is this module's command.\n"
+    "- Answer with node: `<file>:<name>` as the header and the node write them, or a FOUND id. args are the words "
+    "to add for what the node leaves open (a parameter, a service). Root, argv, declared_in and has then come from "
+    "the node: leave them null and argv empty.\n"
+    "- premap_id: the FOUND id this command confirms or replaces, else null.\n"
+    "- build: the command a start needs first (needs_build, a build node, an image built before `up`), a node "
+    "where one is; prepare: a setup command a start or test needs. No dependency install, no standalone build.\n"
+    "- With no node (node null): a tool's own command has source convention, its root and argv, declared_in the "
+    "manifest line that makes it apply and has its text; otherwise source proposal, declared_in null, rests_on "
+    "the path:line places of this text it is built from and why.\n"
+    "- Never invent a flag, file, script or port. A module that does not start or has no tests: a gap with kind "
+    "and why."
 )
-PICK = ("Choose the files that show how UNIT starts and runs its tests, within {read} characters. Prefer "
-        "declarations, documentation, scripts and CI. GRAPH can point to source files that establish an entry "
-        "point or a missing command. FILES lists each available path and size. Read only the most useful files.")
 
 
 def premap_id(kind: str, index: int) -> str:
@@ -97,7 +106,7 @@ def _meta(row: dict, tools: list[str], stack: dict) -> str:
     libraries = [" ".join(filter(None, (one.get("name"), one.get("version")))) for one in stack.get("libraries") or ()
                  if isinstance(one, dict)]
     more = len(libraries) - commands.LIST_ITEMS
-    said = {**{key: value for key, value in row.items() if key not in ("id", "unit", "entries", "starts")},
+    said = {**{key: value for key, value in row.items() if key not in ROW_ONLY},
             "tools": tools, "technologies": (stack.get("technologies") or [])[:commands.LIST_ITEMS],
             "libraries": [*libraries[:commands.LIST_ITEMS], *([f"+{more}"] if more > 0 else [])]}
     return json.dumps({key: value for key, value in said.items() if value not in (None, "", [], 0)},
@@ -137,7 +146,6 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     if not modules:
         yield {"modules": {}, "evidence_partial": None}, None
         return
-    rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record)}
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     entry_rows, _ = flow_entries.evidence(manifest)
     entries = commands.entries(manifest, graph, rows=entry_rows)
@@ -147,6 +155,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
         nodes, variables, unread = _nodes(project, manifest, store)
+        rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
         linked = module_graph.links(nodes)
         inputs = {}
         for name, one in modules.items():
@@ -168,52 +177,17 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None}, project
 
 
-def _header(name: str, unit: dict) -> str:
-    compact = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
-    lines = [f"UNIT: {name}", compact(unit["module"]), *(f"ENTRY: {entry}" for entry in unit["entries"])]
-    facts = [f"FOUND {key}: {compact(fact)}" for key, fact in unit["found"].items()]
-    room = commands.PIECE // 2 - sum(len(line) + 1 for line in lines)
-    excerpt = module_graph.excerpt(unit["graph"], min(GRAPH_CHARS, max(0, room - 50)))
-    fact_room, omitted = room - len(excerpt) - 50, False
-    for line in facts:
-        if len(line) + 1 <= fact_room:
-            lines.append(line)
-            fact_room -= len(line) + 1
-        else:
-            omitted = True
-    if omitted:
-        lines.append("… further FOUND commands omitted")
-    return "\n".join([*lines, "GRAPH:", excerpt])
-
-
 def asked(given: dict, ask, project: commands.Project | None) -> dict | None:
+    """One call per unit, its text all the model reads: None where calls were made and none was answered."""
+    units = sorted(given["modules"].items())
     if project is None:
         return {"commands": [], "gaps": []}
-    answered = []
-
-    def read(item):
-        name, unit = item
-
-        def counted(system, schema, prompt):
-            if schema == commands.PICKED:
-                return ask(PICK.format(read=commands.READ), schema, prompt)
-            answer = ask(system, schema, prompt)
-            answered.append(answer is not None)
-            if answer is not None and not prompt.endswith("\nLAST"):
-                return {"commands": [one for one in answer["commands"] if one["source"] != "proposal"
-                                     and all(not one[field] or one[field]["source"] != "proposal"
-                                             for field in ("build", "prepare"))], "gaps": []}
-            return answer
-
-        return [{field: [{**row, "unit": name} for row in answer[field]] for field in ("commands", "gaps")}
-                for answer in commands._read_unit(unit["files"], _header(name, unit), counted, project.text,
-                                                  system=SYSTEM, schema=OUTPUT, facts_only=True)]
-
     with ThreadPoolExecutor(commands.WORKERS) as pool:
-        answers = [answer for unit in pool.map(read, sorted(given["modules"].items())) for answer in unit]
-    if answered and not any(answered):
+        answers = list(pool.map(lambda item: ask(SYSTEM, OUTPUT, item[1]["text"]), units))
+    if units and all(answer is None for answer in answers):
         return None
-    return {field: [row for answer in answers for row in answer[field]] for field in ("commands", "gaps")}
+    return {field: [{**row, "unit": name} for (name, _), answer in zip(units, answers) if answer
+                    for row in answer[field]] for field in ("commands", "gaps")}
 
 
 def _identity(one: dict) -> tuple:
@@ -226,43 +200,62 @@ def _trusted(candidates: dict, one: dict, kind: str) -> bool:
         _identity(fact) == key and fact.get("declared_in") == one["declared_in"] for fact in candidates.values())
 
 
-def _problem(given: dict, grounds, one: dict) -> str | None:
-    candidates = given["modules"][one["unit"]]["found"]
-    why = grounds.command(one, trusted=_trusted(candidates, one, one["kind"]))
-    if why:
-        return why
-    premap = candidates.get(one["premap_id"])
-    if one["status"] == "added":
-        if one["premap_id"] is not None:
-            return "added commands have no pre-map id"
-    elif not premap or premap["kind"] != one["kind"]:
-        return "confirmed and corrected commands cite a pre-map command of the same kind for this module"
-    elif (one["status"] == "confirmed") != (_identity(one) == _identity(premap)):
-        return "confirmed commands keep the pre-map invocation and corrected commands change it"
-    for field in ("build", "prepare"):
-        if part := one[field]:
-            if field == "build" and one["kind"] != "starts":
-                return "only a start can have a build"
-            if why := grounds.command({**part, "port": None}, trusted=_trusted(candidates, part, field + "s")):
-                return f"{field}: {why}"
-    return None
+def _settled(unit: dict, grounds, one: dict) -> tuple[dict, str | None]:
+    """`one` as it is kept, and why it is not. A command or a part that names a node takes its folder, its words
+    (the node's call, then `args`) and its place from the node, whatever the answer wrote there; with no node it is
+    a cited line or a proposal (`_Grounds.command`). The status is derived from the pre-map fact it cites, or its
+    node is: none is `added`, the same invocation `confirmed`, another `corrected`."""
+    nodes, facts = unit["nodes"], unit["found"]
+    kept = {key: value for key, value in one.items() if key not in ("node", "args")}
+    for field in (None, *PARTS):
+        part = one if field is None else one[field]
+        if part is None:
+            continue
+        label = f"{field}: " if field else ""
+        if field == "build" and one["kind"] != "starts":
+            return one, "only a start can have a build"
+        if part["node"] is not None:
+            node = nodes.get(part["node"])
+            if node is None:
+                return one, f"{label}{part['node']!r} is no node of this module's text"
+            part = {**part, "root": node["root"], "argv": [*node["call"], *part["args"]], "source": "project",
+                    "declared_in": node["declared_in"]}
+        kind = field + "s" if field else one["kind"]
+        if why := grounds.command({"port": None, **part},
+                                  trusted=part["node"] is not None or _trusted(facts, part, kind)):
+            return one, label + why
+        said = {key: value for key, value in part.items() if key not in ("node", "args")}
+        kept = {**kept, **said} if field is None else {**kept, field: said}
+    key = one["premap_id"] or nodes.get(one["node"], {}).get("premap")
+    fact = facts.get(key)
+    if not fact or fact["kind"] != one["kind"]:
+        key = None
+    status = "added" if key is None else "confirmed" if _identity(kept) == _identity(fact) else "corrected"
+    return {**kept, "premap_id": key, "status": status}, None
 
 
 def check(given: dict, output: dict, project: commands.Project | None) -> tuple[dict, list[dict]]:
+    """`output` with each command settled (`_settled`) or dropped with its gap; for a unit, kind and surface the
+    best stays (node-backed, then cited, then proposal; the first given of a tie); the same invocation is one
+    command of all its modules, a different build or prepare among them a gap."""
     grounds = commands._Grounds({}, project, exact_manifests=True)
     gaps = []
     if given.get("evidence_partial"):
         gaps.append(boxes.gap("box_evidence_partial", str(given["evidence_partial"])[:boxes.GAP_TEXT]))
     chosen = {}
     for one in output["commands"]:
-        if why := _problem(given, grounds, one):
+        rank = 0 if one["node"] is not None else 2 if one["source"] == "proposal" else 1
+        one, why = _settled(given["modules"][one["unit"]], grounds, one)
+        if why:
             gaps.append(boxes.gap("box_commands_dropped", f"{one['unit']}: {why}"[:boxes.GAP_TEXT]))
             continue
         surface = one["surface"] if one["kind"] == "starts" else None
-        chosen[one["unit"], one["kind"], surface] = {**one, "surface": surface}
+        key = one["unit"], one["kind"], surface
+        if key not in chosen or rank < chosen[key][0]:
+            chosen[key] = rank, {**one, "surface": surface}
 
     joined, conflicts = {}, set()
-    for one in chosen.values():
+    for _, one in chosen.values():
         key = _identity(one)
         if key not in joined:
             joined[key] = {**{field: value for field, value in one.items()
@@ -276,7 +269,7 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
             surfaces.append(one["surface"])
         if one["premap_id"]:
             kept["premap"][one["premap_id"]] = one["status"]
-        for field in ("build", "prepare"):
+        for field in PARTS:
             if part := one[field]:
                 root = commands._folder(part["root"])
                 held = kept[field]
@@ -291,4 +284,4 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     return {"commands": list(joined.values()), "gaps": list(gaps_by_unit.values())}, gaps
 
 
-BOX = boxes.Box(commands.NAME, 5, OUTPUT, asked, check)
+BOX = boxes.Box(commands.NAME, 6, OUTPUT, asked, check)

@@ -137,7 +137,8 @@ def rescored(case: str, work: Path, model: str, variant: str) -> dict:
 
 
 def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
-    """Keep the original box baseline, or ask v5 on all (B) or the selected units (C)."""
+    """Keep the original box baseline, or ask the module box on all (B, and G: the box at v6) or the selected units
+    (C)."""
     from daodan.core import boxes
     from daodan.core.boxes import commands, module_commands, runnable
 
@@ -178,7 +179,7 @@ if __name__ == "__main__":
     parser.add_argument("names", nargs="*")
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--variant", choices=("base", "toolchains"), default="base")
-    parser.add_argument("--needed-run", choices=("base", "B", "C"),
+    parser.add_argument("--needed-run", choices=("base", "B", "C", "G"),
                         help="write the records for the section 5 benchmark into the work directory")
     parser.add_argument("--read", type=int, help="the characters of a unit's files the model may read, in place of the box's")
     parser.add_argument("--jobs", type=int, default=3, help="the cases asked side by side")
