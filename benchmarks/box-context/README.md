@@ -332,24 +332,31 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   un'interfaccia (web, webview, desktop, Android, iOS, terminale), un motore, un worker, una riga di comando. Una
   libreria, un plugin di uno strumento, la documentazione non lo sono (definizione confermata dal proprietario il 5
   dicembre 2026).
-- **I tre step** (decisi dal proprietario il 5 dicembre 2026), ognuno un modulo a sé con il suo record: il programma
-  prima, poi il modello sul contesto già preparato.
-  1. **Quali moduli.** Daodan dà al modello i moduli del grafo con ciò che sa di ognuno (cartella, manifest,
-     tecnologie, ingressi, avvii della pre-mappa). Il modello dice di ognuno se si avvia (`runnable`), di che tipo è
-     (`type`) e, se riesce, una riga che lo descrive. Il registro dei moduli tiene i dati del grafo e quelli del
-     modello. Una chiamata per progetto; senza motore passano tutti i moduli.
-  2. **I comandi dichiarati.** Per ogni modulo che si avvia: le build, i test e gli avvii che la pre-mappa legge dai
-     build tool, senza eseguire nulla; poi il modello li conferma, li corregge o aggiunge quelli che mancano, con il
-     contesto del modulo e ciò che lo step 1 ne ha detto. Una build entra perché un avvio la chiede. I comandi
-     scritti nelle cartelle sopra il modulo, fino alla radice, sono suoi candidati; un comando si scrive una volta,
-     con i moduli che avvia.
-  3. **I comandi non dichiarati.** Per i moduli che si avviano rimasti senza avvio. I candidati sono gli script di
-     lancio (`.sh`, `.bat`, `.cmd`), gli ingressi nel codice (dall'albero sintattico) e i passi della documentazione
-     trovati per somiglianza (`embedding_worker`, `retrieval`). Il modello sceglie o costruisce l'avvio, che resta
-     `proposto` finché la persona non lo conferma. Si dimensiona dopo la misura degli step 1 e 2.
-- **I segnali** sono i dati che Daodan ha già su un modulo, mai un elenco di nomi: il modello li legge nello step 1.
-  Da soli sono la base senza modello con cui lo step 1 si confronta: un modulo del grafo è di interesse se ha almeno
-  uno di questi, tutti candidati finché la misura non li conferma:
+- **I due step** (direzione del 5 dicembre 2026, dopo la lettura di un collega: prende il posto dei tre step scritti
+  lo stesso giorno), ognuno un modulo a sé con il suo record: il programma prima, poi il modello sul contesto già
+  preparato.
+  1. **Quali moduli.** Il codice raccoglie ciò che Daodan sa di ogni modulo del grafo (cartella, manifest,
+     tecnologie, ingressi, avvii della pre-mappa) e tiene dentro, senza chiedere, i moduli con un avvio dichiarato e
+     attribuibile. Il modello valuta gli altri, in una chiamata per progetto, e di ogni modulo dice di che tipo è
+     (`type`) e, se riesce, una riga che lo descrive. Un modulo esce solo con un'evidenza verificabile; gli incerti
+     passano. Senza motore passano tutti e restano i comandi della pre-mappa. Il registro dei moduli tiene i dati
+     del grafo e quelli del modello.
+  2. **I comandi.** Per ogni modulo passato si parte dalla pre-mappa: le build, i test e gli avvii che legge dai
+     build tool, senza eseguire nulla. In script, codice e documentazione si cerca solo il comando che ancora
+     manca: lo stesso modulo può avere un test dichiarato e un avvio da ricostruire. Ogni comando porta la sua
+     fonte; uno proposto dal modello non gira finché la persona non lo conferma. Una build entra perché un avvio la
+     chiede. I comandi scritti nelle cartelle sopra il modulo, fino alla radice, sono suoi candidati; un comando si
+     scrive una volta, con i moduli che avvia.
+
+  Un terzo step, per la sola ricerca dei comandi non dichiarati, si valuta se la misura mostra che quella ricerca
+  ha costi o errori che chiedono un flusso a parte.
+- **Due termini, proposti e da confermare.**
+  - *Avvio attribuibile*: un avvio della pre-mappa la cui cartella (`root`) è quella del modulo. Su `actual` tiene
+    dentro anche `docs` (Docusaurus) e l'unità della radice, che contano tra i moduli irrilevanti passati a valle.
+  - *Evidenza verificabile*: il «non si avvia» del modello vale solo se di quel modulo Daodan non ha un avvio, un
+    ingresso che è un processo né una superficie, e il tipo che il modello dice è `library`, `plugin` o `docs`.
+    Altrimenti il modulo passa.
+- **I dati di un modulo** sono quelli che Daodan ha già, mai un elenco di nomi: il modello li legge nello step 1.
   1. un avvio della pre-mappa nella sua cartella (`starts`, per `root`): uno script `dev` o `start` di npm, un
      binario Cargo, un pacchetto `main` di Go, un servizio Compose, un'immagine di un Dockerfile, un avvio di .NET,
      Gradle, Maven, Angular o Python;
@@ -360,16 +367,15 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
      tui e windows). Nessuna voce dichiara `web`, che è solo il ripiego di `app.surface`: un'interfaccia web non si
      riconosce da qui;
   4. una tecnologia di categoria `framework` nel registro (`technologies`): i framework di server (Express, FastAPI,
-     axum) e di interfaccia (React, Vue, Angular). Lascia entrare anche una libreria di componenti che dichiara React
-     e un sito di documentazione che parte come un'app web (Docusaurus): costano una chiamata ciascuno.
+     axum) e di interfaccia (React, Vue, Angular). La dichiarano anche una libreria di componenti (React) e un sito
+     di documentazione che parte come un'app web (Docusaurus).
 
-  L'unità che tiene la radice del progetto si chiede sempre: lì stanno i comandi che avviano più moduli (`actual`:
-  `start:server-dev` e `start:desktop` nel `package.json` della radice, che la pre-mappa non legge perché prende solo
-  `dev` e `start`) e i file di ciò che Daodan non vede come modulo. Il tipo `schermata` del registro non è un
-  segnale: tiene 57 librerie (antd, bootstrap, chartjs). Le rotte e le pagine di `find_entry_points` non sono tra i
-  segnali: entrano solo con la regola di decisione qui sotto.
+  I comandi che avviano più moduli stanno spesso nella radice (`actual`: `start:server-dev` e `start:desktop` nel
+  `package.json` della radice, che la pre-mappa non legge perché prende solo `dev` e `start`): li legge lo step 2,
+  dalle cartelle sopra ogni modulo. Il tipo `schermata` del registro non è tra i dati: tiene 57 librerie (antd,
+  bootstrap, chartjs).
 
-  Lo step 1 decide solo per quali moduli lo step 2 chiama il modello. I test che la pre-mappa trova, anche di una
+  Lo step 1 decide solo per quali moduli lo step 2 cerca i comandi. I test che la pre-mappa trova, anche di una
   libreria, il passo dinamico li esegue come prima; quelli di una libreria che la pre-mappa non trova non li chiede
   nessuno.
 
@@ -399,33 +405,48 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
 - **I modelli.** Ogni corsa si fa con Sonnet e con Haiku, sui tredici casi: la scatola deve funzionare con un
   modello piccolo.
 
-Regole di decisione per il riconoscimento dei moduli di interesse, scritte prima della misura. Si misura senza
-modello, dai record di Daodan e dalle etichette:
+Criterio di successo e confronto di riferimento, scritti prima di misurare i tredici progetti:
 
 - **La verità** è delle etichette: un modulo è di interesse se `needed/<caso>.json` lo nomina in `units` di un
-  bisogno o di una lacuna. Chi etichetta decide con la definizione, leggendo il progetto, mai con i segnali qui
-  sopra: altrimenti la misura conferma se stessa.
-- **Lo step 1 passa** se riconosce almeno il 90% dei moduli di interesse etichettati, sui tredici casi insieme (soglia
-  confermata dal proprietario il 5 dicembre 2026). Un modulo perso perde i suoi bisogni. Uno lasciato entrare a torto
-  costa una chiamata: si conta nel costo della scatola nuova e non ha una soglia sua. I segnali da soli si misurano
-  allo stesso modo: sono la base del confronto.
-- **Un segnale resta** se, da solo, riconosce un modulo etichettato in almeno due progetti. Lo stesso vale per la
-  radice chiesta sempre (i bisogni che solo la sua unità copre) e per un segnale nuovo, come le rotte e le pagine (i
-  moduli etichettati che gli altri segnali perdono).
+  bisogno o di una lacuna. Chi etichetta decide con la definizione, leggendo il progetto, mai con i dati dello step
+  1: altrimenti la misura conferma se stessa.
+- **La misura principale** è la copertura degli avvii: sui moduli che un bisogno di avvio nomina, la quota per cui
+  Daodan dà un avvio valido. Valido vuol dire che copre il bisogno con la regola del punteggio, nella stessa
+  cartella (`root`) e con la build che il bisogno porta, dove ne porta una; nulla si esegue per dirlo. Un avvio
+  nella radice copre tutti i moduli del suo bisogno. Un modulo che ha solo una lacuna di avvio (`actual`: l'app
+  Android senza SDK) sta fuori dal denominatore e si conta a parte: lì la risposta giusta è la lacuna.
+- **Test e build** si misurano a parte, dove le etichette li prevedono: i moduli con il loro test coperto, e gli
+  avvii che chiedono una build con la build giusta.
+- **Tre corse**, sugli stessi tredici casi:
+  - *A, il riferimento*: tutti i moduli e i soli comandi della pre-mappa, senza modello. Non costa nulla.
+  - *B*: tutti i moduli e lo step 2.
+  - *C*: i moduli che lo step 1 lascia passare e lo step 2.
+
+  B contro A dice che cosa aggiunge lo step 2. C contro B dice che cosa fa la selezione: confrontare C con A
+  mescolerebbe la selezione con i comandi del modello.
+- **La selezione** (step 1) si misura anche da sola: i moduli di interesse etichettati che lascia passare, con il
+  90% come soglia provvisoria, e i moduli irrilevanti che passa a valle (quelli che nessuna etichetta nomina). Far
+  passare tutti dà già il 100%: la selezione con il modello si giustifica solo se, da B a C, i moduli irrilevanti
+  scendono e la copertura degli avvii non scende.
+- **Per progetto.** Ogni misura si riporta in una tabella, una riga per caso, così un monorepo grande pesa il
+  giusto; l'insieme dei tredici sta nell'ultima riga.
 - **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven e MSBuild:
-  per quei moduli i segnali 1 e 2 mancano. Un modulo entra comunque quando la sorgente della pre-mappa che dà gli
-  avvii del suo strumento di build non è girata (`sources[].state` `not_run`): senza il dato decide il modello,
-  perché un modulo perso costa più di una chiamata (confermato dal proprietario il 5 dicembre 2026). Gli script npm
-  e i servizi Compose si leggono dai file anche senza container.
+  lì la corsa A e gli avvii dichiarati dello step 1 valgono meno del vero. I casi toccati si contano dallo stato
+  delle sorgenti della pre-mappa (`sources[].state` `not_run`) e si dicono accanto alla tabella; la corsa A che
+  decide è quella con il container. Un modulo il cui strumento di build ha la sorgente non girata passa comunque:
+  senza il dato un modulo perso costa più di una chiamata (confermato dal proprietario il 5 dicembre 2026). Gli
+  script npm e i servizi Compose si leggono dai file anche senza container.
+- **Da decidere prima della misura**: di quanto devono scendere i moduli irrilevanti perché la selezione entri, e
+  se «la copertura non scende» vale progetto per progetto o sull'insieme.
 
 Regole di decisione per la scatola, scritte prima della misura con il modello:
 
-- **La base** è la scatola com'è (versione 4: solo avvii e test, ogni unità che ha file), misurata con questo
-  punteggio, con Sonnet e con Haiku.
-- **La scatola nuova** (la versione 4 che chiede solo i moduli di interesse, e in cui `merged` legge `status`)
-  sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo
-  scarto visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5% e
-  la pulizia non scende; a parità, vince chi riceve meno caratteri.
+- **La base** è la corsa B con la scatola com'è (versione 4: solo avvii e test, ogni unità che ha file), misurata
+  con questo punteggio, con Sonnet e con Haiku.
+- **La scatola nuova** (la versione 4 che chiede solo i moduli passati dallo step 1, e in cui `merged` legge
+  `status`) sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo scarto
+  visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5% e la
+  pulizia non scende; a parità, vince chi riceve meno caratteri.
 - **Haiku basta** se con la scatola nuova la sua completezza è entro 10 punti da quella di Sonnet e la sua pulizia
   non è più bassa di 10 punti; altrimenti si guarda dove sbaglia (moduli, superfici, porte) prima di cambiare il
   contesto.
