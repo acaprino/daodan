@@ -52,3 +52,23 @@ Da Railpack riprendiamo il piano JSON separato dall'esecutore, il Procfile tra l
 4. Misurare il tempo della sola scoperta e controllare i byte tra due corse con file e fatti riordinati. Le fixture contengono effetti osservabili che rimangono assenti quando si analizza il loro testo.
 
 La CI di Daodan non esegue il corpus. Le etichette di verità non sono ancora nel repository.
+
+
+## Pseudocodice
+
+```text
+snapshot := indicizza l'elenco dei file e i fatti opzionali sui moduli
+raccogli dichiarazioni (a) e launcher (b) con reader statici e posizioni
+raccogli ingressi AST (c) e default da catalogo fissato (d)
+per ogni candidato, interpreta i soli argomenti letterali dell'AST
+crea riferimenti verso script, workspace, file e servizi risolvibili
+segui i riferimenti con visita del grafo e registra cicli o ambiguità
+classifica start/test dai processi raggiunti e dalla semantica dichiarata
+attribuisci i moduli dei processi raggiunti e conserva tutte le prove
+emetti c/d come proposed; annota prerequisiti e attribuzioni incerte
+unisci per (cwd, argv), preservando prove, moduli e alternative distinte
+aggiungi un gap con causa per ogni runnable senza start utilizzabile
+ordina per fonte, poi cwd e argv; serializza il JSON in UTF-8
+```
+
+Il contesto di un riferimento comprende directory, dialect della shell e dichiarazione del package manager. In una catena si conserva il comando esterno originale. Il calcolo dei moduli usa le destinazioni attestate. La radice di un monorepo è una directory di lancio, non una prova sui moduli avviati. Decisioni condizionali opache, build mancanti, immagini esterne, SDK e piattaforme escluse possono lasciare lacune anche quando esiste un candidato.
