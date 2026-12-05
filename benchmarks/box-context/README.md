@@ -328,20 +328,44 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
 `argv`, `runner`, `port` e `surface` (`commands.merged`); le build non le esegue, e `profile`, `env`, `before` e
 `needs` non li legge.
 
-- **I moduli di interesse** sono quelli che girano come processo e si possono osservare: un servizio, un'interfaccia
-  (web, webview, desktop, mobile, terminale), un motore, un worker, una riga di comando. Si riconoscono dai dati che
-  Daodan ha già, mai da un elenco di nomi: un ingresso che è un processo (`flow_entries`: `cargo.bin`,
-  `project.scripts`, un servizio Compose, un pacchetto `main` di Go), un avvio della pre-mappa, una superficie del
-  registro (`dynamic.app.surfaces`). Una libreria, un plugin di uno strumento, la documentazione non lo sono.
+- **I moduli di interesse** sono quelli che si avviano e si osservano: un servizio, un backend, un'API,
+  un'interfaccia (web, webview, desktop, Android, iOS, terminale), un motore, un worker, una riga di comando. Una
+  libreria, un plugin di uno strumento, la documentazione non lo sono (definizione confermata dal proprietario il 5
+  dicembre 2026).
+- **La regola che li riconosce** legge i dati che Daodan ha già, mai un elenco di nomi. Un modulo del grafo è di
+  interesse se ha almeno uno di questi segnali, tutti candidati finché la misura non li conferma:
+  1. un avvio della pre-mappa nella sua cartella (`starts`, per `root`): uno script `dev` o `start` di npm, un
+     binario Cargo, un pacchetto `main` di Go, un servizio Compose, un'immagine di un Dockerfile, un avvio di .NET,
+     Gradle, Maven, Angular o Python;
+  2. un ingresso che è un processo tra i suoi file (`flow_entries`, per `shape`: `cargo.bin`, `project.scripts`,
+     `project.gui-scripts`, `compose.services`). I trigger della CI (`github.on.*`) sono ingressi ma non processi, e
+     il `kind` non li distingue: `comando` è di `workflow_dispatch` e di `project.scripts`;
+  3. una tecnologia con una superficie nel registro (`dynamic.app.surfaces`: 32 voci, per desktop, android, webview,
+     tui e windows). Nessuna voce dichiara `web`, che è solo il ripiego di `app.surface`: un'interfaccia web non si
+     riconosce da qui;
+  4. una tecnologia di categoria `framework` nel registro (`technologies`): i framework di server (Express, FastAPI,
+     axum) e di interfaccia (React, Vue, Angular). Lascia entrare anche una libreria di componenti che dichiara React
+     e un sito di documentazione che parte come un'app web (Docusaurus): costano una chiamata ciascuno.
+
+  L'unità che tiene la radice del progetto si chiede sempre: lì stanno i comandi che avviano più moduli (`actual`:
+  `start:server-dev` e `start:desktop` nel `package.json` della radice, che la pre-mappa non legge perché prende solo
+  `dev` e `start`) e i file di ciò che Daodan non vede come modulo. Il tipo `schermata` del registro non è un
+  segnale: tiene 57 librerie (antd, bootstrap, chartjs). Le rotte e le pagine di `find_entry_points` non sono tra i
+  segnali: entrano solo con la regola di decisione qui sotto.
+
+  La regola decide solo per quali unità la scatola chiama il modello. I test che la pre-mappa trova, anche di una
+  libreria, il passo dinamico li esegue come prima; quelli di una libreria che la pre-mappa non trova non li chiede
+  nessuno.
 - **Un bisogno** è un avvio per superficie di un modulo di interesse (uno che il passo dinamico possa esplorare, con
   la porta o un indirizzo `localhost` che il programma stampa), e un test per modulo di interesse. Un comando può
   avviare più moduli (`actual`: `yarn start:server-dev` avvia web e sync-server) e li copre tutti. Dove un avvio non
   si può dare (Android senza SDK, iOS fuori da macOS) il bisogno è una lacuna con la causa.
 - **La pre-mappa prima.** Ciò che la pre-mappa trova con lo strumento ufficiale di ogni build tool (`premap`: script
   npm, `[project.scripts]`, `cargo metadata`, `go list`, MSBuild, Gradle, Maven, Compose, BuildKit, la CI) è già
-  preselezionato dal passo dinamico. La scatola chiede al modello solo i bisogni che la pre-mappa lascia scoperti, e
-  il contesto di ogni chiamata è quello del modulo scoperto: il suo manifest, i suoi ingressi, i fatti della pre-mappa
-  e l'indice dei suoi file, senza il pacchetto di `daodan/ui`.
+  preselezionato dal passo dinamico. La scatola chiede al modello, per ogni modulo di interesse, di confermare quei
+  comandi, di correggerli o di aggiungere quelli che mancano (`confirmed`, `corrected`, `added`). Il contesto di ogni
+  chiamata è quello del modulo: il suo manifest, i suoi ingressi, ciò che la pre-mappa ha trovato e i suoi file,
+  senza il pacchetto di `daodan/ui`.
 - **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`units`, `kind`, `surface`, `root`, `argv`,
   `port`, `declared_in`) o per lacuna (`units`, `kind`, `why`, `at`). Si scrivono leggendo il progetto al commit di
   `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e un secondo lettore prova a smentirla
@@ -354,11 +378,28 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
 - **I modelli.** Ogni corsa si fa con Sonnet e con Haiku, sui tredici casi: la scatola deve funzionare con un
   modello piccolo.
 
-Regole di decisione, scritte prima della misura con il modello:
+Regole di decisione per il riconoscimento dei moduli di interesse, scritte prima della misura. Si misura senza
+modello, dai record di Daodan e dalle etichette:
 
-- **La base** è la scatola com'è (versione 3), misurata con questo punteggio, con Sonnet e con Haiku.
-- **La scatola nuova** (solo avvii e test, solo i moduli di interesse che la pre-mappa lascia scoperti, il contesto
-  del modulo) sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo
+- **La verità** è delle etichette: un modulo è di interesse se `needed/<caso>.json` lo nomina in `units` di un
+  bisogno o di una lacuna. Chi etichetta decide con la definizione, leggendo il progetto, mai con i segnali qui
+  sopra: altrimenti la misura conferma se stessa.
+- **La regola passa** se riconosce almeno il 90% dei moduli di interesse etichettati, sui tredici casi insieme (soglia
+  proposta, il proprietario la conferma). Un modulo perso perde i suoi bisogni. Uno lasciato entrare a torto costa una
+  chiamata: si conta nel costo della scatola nuova e non ha una soglia sua.
+- **Un segnale resta** se, da solo, riconosce un modulo etichettato in almeno due progetti. Lo stesso vale per la
+  radice chiesta sempre (i bisogni che solo la sua unità copre) e per un segnale nuovo, come le rotte e le pagine (i
+  moduli etichettati che gli altri segnali perdono).
+- **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven, MSBuild e
+  Compose: per quei moduli i segnali 1 e 2 mancano e la misura dà il minimo. Se un modulo il cui strumento di build
+  non è stato letto entri comunque è una scelta aperta.
+
+Regole di decisione per la scatola, scritte prima della misura con il modello:
+
+- **La base** è la scatola com'è (versione 4: solo avvii e test, ogni unità che ha file), misurata con questo
+  punteggio, con Sonnet e con Haiku.
+- **La scatola nuova** (la versione 4 che chiede solo i moduli di interesse, e in cui `merged` legge `status`)
+  sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo
   scarto visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5% e
   la pulizia non scende; a parità, vince chi riceve meno caratteri.
 - **Haiku basta** se con la scatola nuova la sua completezza è entro 10 punti da quella di Sonnet e la sua pulizia
