@@ -10,10 +10,10 @@
       "argv": ["npm", "start"],
       "port": 8080,
       "declared_in": "package.json:9",
-      "build": {
+      "prepare": {
         "root": ".",
         "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
-        "declared_in": "README.md:262"
+        "declared_in": "README.md:263"
       }
     },
     {
@@ -32,7 +32,12 @@
       "root": ".",
       "argv": ["npm", "test"],
       "port": null,
-      "declared_in": "package.json:13"
+      "declared_in": "package.json:13",
+      "prepare": {
+        "root": ".",
+        "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
+        "declared_in": "README.md:263"
+      }
     },
     {
       "units": ["tududi"],
@@ -41,7 +46,12 @@
       "root": ".",
       "argv": ["npm", "run", "backend:test"],
       "port": null,
-      "declared_in": "package.json:30"
+      "declared_in": "package.json:30",
+      "prepare": {
+        "root": ".",
+        "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
+        "declared_in": "README.md:263"
+      }
     },
     {
       "units": ["tududi"],

@@ -393,22 +393,36 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   chiamata è quello del modulo: il suo manifest, i suoi ingressi, ciò che la pre-mappa ha trovato e i suoi file,
   senza il pacchetto di `daodan/ui`.
 - **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`units`, `kind`, `surface`, `root`, `argv`,
-  `port`, `declared_in`, e `build` dove l'avvio ne chiede una) o per lacuna (`units`, `kind`, `why`, `at`). Si
+  `port`, `declared_in`, e `build` o `prepare` dove l'avvio ne chiede uno) o per lacuna (`units`, `kind`, `why`, `at`). Si
   scrivono leggendo il progetto al commit di `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e
   un secondo lettore prova a smentirla prima che entri. Una riga di comando del prodotto si avvia come ogni altro
   modulo (la regola del proprietario, 5 dicembre 2026): il suo avvio atteso è il comando che la fa rispondere e
   uscire (`--version`, `--help`), con la build che chiede, e i suoi test sono attesi. Due modi ugualmente diretti
   di fare la stessa cosa sono due voci, e chi conta li prende come alternative.
   `build` è il comando del progetto senza il quale l'avvio non parte da un checkout con le dipendenze installate:
-  una build, una generazione di codice, o il comando di preparazione che il progetto scrive (`make init` di
-  linkding, che crea la cartella del database). Installare le dipendenze non lo è. Un modulo ha un avvio per
+  una build o una generazione di codice. Installare le dipendenze non lo è. `prepare` è un'altra cosa e si conta a
+  parte: il comando, scritto dal progetto, che prepara ciò che l'avvio o il test trova già pronto (`make init` di
+  linkding, che crea la cartella del database; il database di tududi, con Compose). Dove il progetto lo dice solo a
+  parole (il file `.env` di fiber-go-template) non c'è un comando da attendere. Un modulo ha un avvio per
   interfaccia: i suoi altri processi (un worker, uno scheduler) non sono bisogni a parte, perché la misura è per
   modulo.
-- **Il punteggio.** Un comando copre un bisogno se ha lo stesso tipo e la stessa superficie, uno dei suoi moduli e
-  le stesse parole, o cita una riga a non più di `NEAR` righe da quella del bisogno. Si contano la **completezza**
-  (bisogni coperti, e moduli di interesse con tutti i loro bisogni coperti), la **pulizia** (comandi dati che coprono
-  un bisogno, sui comandi dati) e il **costo** (chiamate, caratteri mandati e ricevuti). La pre-mappa e la scatola si
-  contano insieme e ciascuna per sé.
+- **Il punteggio.** Le regole, scritte prima del primo numero (5 dicembre 2026):
+  - *Alternative.* I bisogni con lo stesso modulo, lo stesso tipo e la stessa superficie sono un gruppo: il gruppo è
+    coperto quando lo è uno dei suoi bisogni. Non si contano mai i bisogni uno per uno.
+  - *Coprire.* Un comando copre un bisogno se ha lo stesso tipo e la stessa cartella (`root`) e, in più, le stesse
+    parole oppure cita la riga del bisogno. La riga è la stessa dove il posto viene da un lettore di Daodan (la voce
+    di un manifest), a non più di `NEAR` righe dove la cita il modello: un lettore non sbaglia riga, e in un
+    `package.json` gli script vicini sono comandi diversi.
+  - *Modulo e superficie.* Un comando senza modulo (quelli della pre-mappa) vale per i moduli del bisogno che copre.
+    Un comando senza superficie copre un bisogno di qualsiasi superficie; uno che la dichiara, solo la sua.
+  - *Riga di comando.* Le parole di un avvio senza superficie si confrontano senza l'ultima `--version` o `--help`
+    (e il `--` che la precede): sono l'argomento che l'etichetta aggiunge per farla rispondere e uscire.
+  - *Che cosa si conta.* La **completezza**: i moduli con almeno un avvio coperto sui moduli che un avvio nomina (la
+    misura principale), e a parte le superfici coperte, i moduli con il test coperto, gli avvii coperti che hanno
+    anche la `build` giusta e quelli con il `prepare` giusto. La **pulizia**: gli avvii dati che non coprono un
+    bisogno e non stanno nella cartella di un modulo di interesse, sugli avvii dati; i test dati in più non contano
+    contro (il test di una libreria non è atteso, e nemmeno sbagliato). Il **costo**: chiamate, caratteri mandati e
+    ricevuti. La pre-mappa e la scatola si contano insieme e ciascuna per sé.
 - **I modelli.** Ogni corsa si fa con Sonnet e con Haiku, sui tredici casi: la scatola deve funzionare con un
   modello piccolo.
 

@@ -10,7 +10,7 @@
       "argv": ["make", "serve"],
       "port": 8000,
       "declared_in": "Makefile:11",
-      "build": {
+      "prepare": {
         "root": ".",
         "argv": ["make", "init"],
         "declared_in": "Makefile:5"
@@ -24,7 +24,7 @@
       "argv": ["uv", "run", "manage.py", "runserver", "127.0.0.1:8000"],
       "port": 8000,
       "declared_in": "Makefile:12",
-      "build": {
+      "prepare": {
         "root": ".",
         "argv": ["make", "init"],
         "declared_in": "Makefile:5"
