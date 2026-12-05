@@ -32,6 +32,55 @@ def test_module_graph_retains_rank_and_reaches_only_within_the_module():
     assert facts["lib"]["used_by"] == ["app"]
 
 
+def _command(file, line, name, call, runs, **more):
+    return {"id": f"{file}:{name}", "by": "static", "file": file, "line": line, "name": name, "params": [],
+            "root": file.rpartition("/")[0] or ".", "call": call, "runs": runs, "needs": [], "open": [], **more}
+
+
+def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_names(monkeypatch):
+    graph = {"modules": [{"id": "w", "name": "web", "paths": ["apps/web"], "excluded": [], "provenance": "build"},
+                         {"id": "r", "name": "root", "paths": ["."], "excluded": [], "provenance": "build"}]}
+    nodes = [
+        _command("Makefile", 3, "lint", ["make", "lint"], [[4, "@ruff check ."]]),
+        _command("Makefile", 6, "up", ["make", "up"], [[7, "@$(RUN) dev"], [8, "echo up"]], needs=["lint"], open=["RUN"]),
+        _command("Makefile", 9, "serve", ["make", "serve"], [[10, "cd apps/web && npm run dev"]]),
+        _command("apps/web/package.json", 5, "dev", ["npm", "run", "dev"], [[5, "vite"]]),
+        _command("apps/web/package.json", 6, "all", ["npm", "run", "all"], [[6, "npm run dev -- --host"]]),
+        _command("other/Makefile", 1, "x", ["make", "x"], [[2, "true"]]),
+    ]
+    linked = module_graph.links(nodes)
+    assert linked["apps/web/package.json:all"][1] == {"apps/web/package.json:dev"}  # calls, from the same folder
+    assert linked["Makefile:up"][1] == {"Makefile:lint"} and not linked["Makefile:serve"][1]  # needs; another folder
+    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "web", "r": "root"})
+    assert [node["id"] for node in pool["nodes"]] == [
+        "apps/web/package.json:dev", "apps/web/package.json:all", "Makefile:serve", "Makefile:lint", "Makefile:up"]
+    assert pool["named"] == {"Makefile:serve"}  # a path inside the unit's folder; `other/Makefile` is in no pool
+    variables = {"Makefile": {"RUN": [(1, "RUN ?= $(BIN) run", ["BIN"])], "BIN": [(2, "BIN := npm", [])],
+                              "UNUSED": [(11, "UNUSED = 1", [])]}}
+    found = {"starts:0": {"root": "apps/web", "argv": ["npm", "run", "dev"], "kind": "starts", "needs_build": True,
+                          "declared_in": "apps/web/package.json#scripts.dev"},
+             "tests:0": {"root": ".", "argv": ["pytest"], "kind": "tests", "declared_in": "pytest.ini"}}
+    monkeypatch.setattr(module_graph, "NODE_CHARS", 150)
+    text, citable, shown = module_graph.text(
+        "web", "{}", ["apps/web/package.json:2| \"name\": \"web\","],
+        ["apps/web/package.json:5 script dev", "apps/web/main.ts:1 bin"], found, pool, variables, ["apps/web/main.ts"])
+    assert text.splitlines() == [
+        "UNIT: web", "{}", 'apps/web/package.json:2| "name": "web",', "ENTRY: apps/web/main.ts:1 bin",
+        "FOUND:", " tests:0 | pytest | root . | pytest.ini",
+        "NODES:",
+        "== apps/web/package.json | npm run <name> | root apps/web | static | in UNIT",
+        " dev @5 [starts:0 needs_build]", "   5| vite", " all @6 needs dev", "   6| npm run dev -- --host",
+        "== Makefile | make <name> | root . | static",
+        " serve @9 *", "   10| cd apps/web && npm run dev", " also: lint up",
+        "SKELETON:", "apps/web/main.ts"]
+    assert shown == ["apps/web/package.json:dev", "apps/web/package.json:all", "Makefile:serve"]
+    assert citable["Makefile:up"] == {"root": ".", "call": ["make", "up"], "declared_in": "Makefile:6"}  # by name
+    assert citable["apps/web/package.json:dev"]["premap"] == "starts:0" and citable["tests:0"]["call"] == ["pytest"]
+    monkeypatch.setattr(module_graph, "NODE_CHARS", 6000)
+    text, _, _ = module_graph.text("web", "{}", [], [], {}, pool, variables, [])
+    assert text.endswith("VARS:\n== Makefile\n 1| RUN ?= $(BIN) run\n 2| BIN := npm")
+
+
 def test_step_two_accepts_a_shared_start_and_grounds_its_build(tmp_path):
     (tmp_path / "package.json").write_text(PACKAGE, encoding="utf-8")
     (tmp_path / "Makefile").write_text("build:\n\t@true\n", encoding="utf-8")
