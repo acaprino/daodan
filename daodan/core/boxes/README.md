@@ -47,35 +47,36 @@ tra `prompt`, `system` e `schema`, quelli che il suo schema dichiara.
 
 ## Il box `commands`
 
-Trova come ogni modulo, servizio, worker, interfaccia e strumento si avvia, si testa, si costruisce, si prepara e si
-fa il debug, in ogni ambiente che il progetto dichiara; dove il progetto non dichiara nulla, propone un comando.
+Per ogni modulo del progetto, come il passo dinamico lo avvia dal vivo e come ne esegue i test. Daodan conosce i
+moduli (il grafo statico) e trova da solo ciò che può: la pre-mappa legge la configurazione di ogni build tool con il
+suo lettore ufficiale e dà avvii e test. Il modello conferma quei comandi per ogni modulo, li corregge, o costruisce
+dai file del modulo quelli che mancano.
 
-- **Ingresso** (`daodan/box/commands-input/v2`), il grafo statico: `modules` ed `edges` (il pacchetto di
-  `daodan.ui`), `entries`, dove partono i flussi di ogni modulo (rotte, binari, script, servizi: una riga per
-  ingresso, i processi prima delle rotte, al più 8 per modulo e il conto degli altri), `declared`, i fatti della
-  pre-mappa (comandi di strumenti e CI, servizi, profili, toolchain) come parole, con i soli nomi delle variabili, ed
-  `evidence`, l'indice dei file che possono scrivere un comando, per unità (un modulo del grafo, con il nome e, se
-  un altro modulo ha lo stesso nome, la cartella, come `cedinia @cedinia/android`; oppure il sistema intero per ciò
-  che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun analizzatore
-  di codice legge: quelli dello snapshot senza linguaggio e i file di testo che Git traccia e lo snapshot non registra
-  (`justfile`, `build.zig`, uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza Git questi ultimi
-  mancano, e lo dice il gap `box_evidence_partial`.
-- **Chiamate**, un'unità per volta e quattro unità insieme, ognuna di al più 24.000 caratteri: una chiamata `pick`
-  con l'intestazione dell'unità (la sua riga del grafo, i suoi archi, ingressi e fatti dichiarati) e l'indice dei
-  suoi file, in cui il modello sceglie che cosa leggere; poi le chiamate `read` sui file scelti, ogni riga dopo il suo
-  numero, quanti file ne entrano in una chiamata, al più 24.000 caratteri di file per unità. L'ultima chiamata di
-  un'unità lo dice (`LAST`) e porta ciò che le precedenti hanno trovato (`FOUND`): solo lì il modello può proporre.
-  Ciò che trovano le chiamate di un modulo ha come `unit` quell'unità. Le risposte si uniscono, un comando una volta
-  sola. Le misure sono in `benchmarks/box-context`.
-- **Uscita**: i campi dei riferimenti del corpus (`examples/*/commands.json`): `commands` (uno per variante, con
-  `profile` ed `env`), `environment` (le variabili, mai i valori), `gaps`. Un comando dichiarato cita la riga che lo
-  contiene (`declared_in`, `has`); una proposta cita i punti su cui si basa (`rests_on`, `why`). Ogni riferimento del
-  corpus è già l'etichetta del suo caso (`commands.label`), senza conversioni a mano.
+- **Ingresso** (`daodan/box/commands-input/v3`), nulla del progetto eseguito: `modules`, i moduli del grafo a cui un
+  file può appartenere, ognuno un'unità (il nome e, se un altro modulo ha lo stesso nome, la cartella, come
+  `cedinia @cedinia/android`) con cartella, manifest e strumenti; `entries`, i processi che avviano ogni modulo (binari,
+  script, servizi: una riga ciascuno, nessuna rotta, al più 8 per modulo e il conto degli altri); `found`, gli avvii e
+  i test della pre-mappa come parole; `evidence`, l'indice dei file che possono scrivere un comando, per unità (o il
+  sistema intero per ciò che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun
+  analizzatore di codice legge: quelli dello snapshot senza linguaggio e i file di testo che Git traccia e lo
+  snapshot non registra (`justfile`, `build.zig`, uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza
+  Git questi ultimi mancano, e lo dice il gap `box_evidence_partial`.
+- **Chiamate**, un'unità per volta e quattro unità insieme, ognuna di al più 24.000 caratteri, con l'intestazione
+  dell'unità (la sua riga, i suoi processi, ciò che la pre-mappa ha trovato): se i suoi file stanno in 24.000
+  caratteri si leggono tutti; altrimenti una chiamata `pick` sull'indice sceglie quali. Poi le chiamate `read`, ogni
+  riga dopo il suo numero, quanti file ne entrano in una chiamata. L'ultima chiamata di un'unità lo dice (`LAST`) e
+  porta ciò che le precedenti hanno dato (`SO FAR`): solo lì il modello può proporre. Le risposte si uniscono, un
+  comando una volta sola, ognuno con la sua unità. Le misure sono in `benchmarks/box-context`.
+- **Uscita**: `commands`, solo avvii e test, ognuno `confirmed`, `corrected` o `added`, dichiarato con la riga che
+  lo contiene (`declared_in`, `has`) o proposto con i punti su cui si basa (`rests_on`, `why`), con i campi che il
+  passo dinamico legge (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, un modulo che non si avvia o non ha
+  test, e perché. Un riferimento del corpus (`examples/*/commands.json`) è l'etichetta del suo caso
+  (`commands.label`).
 - **Controlli**: si scarta, con il motivo, il comando la cui riga non contiene ciò che dice, la proposta che poggia su
-  file inesistenti, la cartella, il modulo o la variabile che il progetto non mostra.
+  file inesistenti, la cartella che il progetto non ha.
 - **Pipeline**: `run_and_observe` tiene il record accanto all'istantanea (`commands-box.json`) prima di eseguire
-  qualsiasi cosa, sul grafo statico di `link_calls`; i suoi avvii, test e build arrivano al passo dinamico come
-  `proposto`, mai preselezionati, finché la persona non li conferma.
+  qualsiasi cosa, sul grafo statico di `link_calls`; i suoi avvii e test arrivano al passo dinamico come `proposto`,
+  mai preselezionati, finché la persona non li conferma.
 
 ## Comandi
 

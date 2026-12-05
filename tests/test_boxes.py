@@ -38,20 +38,19 @@ def masked(monkeypatch):
 
 def command(**given) -> dict:
     """A command of the box's schema: every field, `null` or empty where `given` says nothing."""
-    one = {"kind": "starts", "unit": None, "root": ".", "argv": ["npm", "run", "dev"], "launcher": None,
-           "source": "project", "declared_in": "package.json:4", "has": '"dev": "vite --port 5173"', "rests_on": [],
-           "why": None, "profile": None, "env": [], "surface": "web", "port": 5173, "runner": None, "scope": None,
-           "before": [], "needs": {"services": [], "env": [], "tools": [], "files": []}, "what": "The web app."}
+    one = {"kind": "starts", "status": "added", "root": ".", "argv": ["npm", "run", "dev"], "source": "project",
+           "declared_in": "package.json:4", "has": '"dev": "vite --port 5173"', "rests_on": [], "why": None,
+           "surface": "web", "port": 5173, "runner": None}
     return {**one, **given}
 
 
-def answer(*commands, environment=(), gaps=()) -> dict:
-    return {"commands": list(commands), "environment": list(environment), "gaps": list(gaps)}
+def answer(*commands, gaps=()) -> dict:
+    return {"commands": list(commands), "gaps": list(gaps)}
 
 
-def given(modules=("shop",), declared=None, evidence=None) -> dict:
-    return {"schema": box.INPUT, "modules": [{"name": name, "root": "."} for name in modules], "edges": [], "entries": {},
-            "declared": declared or {}, "evidence": {"shop": {"package.json": len(PACKAGE)}} if evidence is None else evidence,
+def given(modules=("shop",), found=None, evidence=None) -> dict:
+    return {"schema": box.INPUT, "modules": [{"name": name, "root": "."} for name in modules], "entries": {},
+            "found": found or {}, "evidence": {"shop": {"package.json": len(PACKAGE)}} if evidence is None else evidence,
             "evidence_partial": None}
 
 
@@ -92,28 +91,32 @@ def test_a_box_without_an_engine_is_a_stub_that_says_how_to_set_one():
 def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(tmp_path):
     write(tmp_path, {"package.json": PACKAGE, "README.md": f"token {SECRET}\n"})
     engine = Said("Here it is:\n```json\n" + json.dumps(answer(command())) + "\n```\nDone.", picked=("package.json", "README.md"))
-    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 40}})
+    asked = given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 30_000}})  # more than a unit reads
     record = boxes.run(box.BOX, asked, engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "said" and record["gaps"] == []
     assert record["output"]["commands"][0]["argv"] == ["npm", "run", "dev"]
     pick, read = engine.tasks
     # the model chooses in an index of paths and sizes, then reads the files it chose, each line after its number
-    assert pick["schema"] == box.PICKED and pick["prompt"] == "UNIT: shop\nroot=.\nFILES:\nREADME.md 40\npackage.json 97\n"
+    assert pick["schema"] == box.PICKED and pick["prompt"] == "UNIT: shop\nroot=.\nFILES:\nREADME.md 30000\npackage.json 97\n"
     assert read["schema"] == box.OUTPUT and read["prompt"].startswith('UNIT: shop\nroot=.\n=== package.json ===\n1| {\n')
-    assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("FOUND: -\nLAST")
+    assert '4|     "dev": "vite --port 5173",\n' in read["prompt"] and read["prompt"].endswith("SO FAR: -\nLAST")
     assert SECRET not in read["prompt"] and "=== README.md ===\n1| token ***" in read["prompt"]
     # an engine that does not decode to the schema reads it after the call's instruction
     assert read["system"] == f"{box.SYSTEM}\n{boxes.ANSWER}{json.dumps(box.OUTPUT, separators=(',', ':'))}"
     assert pick["system"] == f"{box.PICK.format(read=box.READ)}\n{boxes.ANSWER}{json.dumps(box.PICKED, separators=(',', ':'))}"
     assert boxes.first(box.BOX, asked) == [pick["prompt"]]  # what the first calls cost, nothing asked
+    small = Said(json.dumps(answer(command())))
+    assert boxes.run(box.BOX, given(), small, box.project(tmp_path))["state"] == "ran"
+    assert [task["schema"] for task in small.tasks] == [box.OUTPUT]  # files that fit are all read: no choice asked
 
 
-def test_nothing_is_sent_where_masking_cannot_run(monkeypatch):
+def test_nothing_is_sent_where_masking_cannot_run(monkeypatch, tmp_path):
     def broken(*_):
         raise ValueError("no secretlint")
+    write(tmp_path, {"package.json": PACKAGE})
     monkeypatch.setattr(secret_mask, "masked", broken)
     engine = Said("{}")
-    record = boxes.run(box.BOX, given(), engine)
+    record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_prompt_withheld" and engine.tasks == []
 
 
@@ -121,11 +124,10 @@ def test_an_answer_that_breaks_the_schema_fails_and_a_broken_item_is_dropped_alo
     write(tmp_path, {"package.json": PACKAGE})
     there = box.project(tmp_path)
     record = boxes.run(box.BOX, given(), Said("no json here"), there)
-    assert record["state"] == "ran" and record["output"]["commands"] == []  # the pick answered, the read did not
-    assert [gap["kind"] for gap in record["gaps"]] == ["box_answer_malformed"]
-    record = boxes.run(box.BOX, given(), Said(json.dumps({"commands": "npm run dev"}), picked=None), there)
     assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"  # no call answered
-    broken = {k: v for k, v in command(argv=["npm", "test"]).items() if k != "needs"}
+    record = boxes.run(box.BOX, given(), Said(json.dumps({"commands": "npm run dev"})), there)
+    assert record["state"] == "failed" and record["gaps"][0]["kind"] == "box_answer_malformed"
+    broken = {k: v for k, v in command(argv=["npm", "test"]).items() if k != "runner"}
     record = boxes.run(box.BOX, given(), Said(json.dumps(answer(command(), broken))), there)
     assert record["state"] == "ran" and len(record["output"]["commands"]) == 1
     assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed"] and "commands[1]" in record["gaps"][0]["detail"]
@@ -145,7 +147,7 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
         # a place with no line, as the pre-map writes one inside a manifest: the file holds the text, spaces as one
         command(argv=["npx", "vite"], declared_in="package.json#scripts.dev", has='"dev":   "vite --port 5173"'),
         command(source="proposal", declared_in=None, has=None, rests_on=["README.md:2", "web/index.html"],
-                why="Vite serves the page.", argv=["npx", "vite", "web"], unit="shop"),
+                why="Vite serves the page.", argv=["npx", "vite", "web"]),
     ]
     dropped = [
         command(declared_in="README.md:1"),  # its line does not hold it
@@ -154,19 +156,12 @@ def test_the_check_keeps_what_the_project_shows_and_drops_the_rest_with_why(tmp_
         command(source="proposal", declared_in=None, has=None, rests_on=["README.md:2"], why=None),  # says no why
         command(root="../elsewhere"),
         command(root="api"),  # no such folder
-        command(unit="billing"),  # no such module
-        command(argv=[], launcher=None),
+        command(argv=[]),
         command(argv=["npm", "run", "dev\n"]),
     ]
-    variables = [{"name": "PORT", "secret": False, "required": False, "read_in": ["package.json:4"],
-                  "default_in": None, "what": "The port."},
-                 {"name": "API KEY", "secret": True, "required": True, "read_in": ["package.json:4"],
-                  "default_in": None, "what": "x"},
-                 {"name": "TOKEN", "secret": True, "required": True, "read_in": ["src/env.ts:1"],
-                  "default_in": None, "what": "x"}]
-    output, gaps = box.check(given(declared=facts), answer(*kept, *dropped, environment=variables), box.project(tmp_path))
-    assert output["commands"] == kept and [one["name"] for one in output["environment"]] == ["PORT"]
-    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] * len(dropped) + ["box_environment_dropped"] * 2
+    output, gaps = box.check(given(found=facts), answer(*kept, *dropped), box.project(tmp_path))
+    assert output["commands"] == kept
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] * len(dropped)
     assert "does not hold" in gaps[0]["detail"] and "docs/run.md:1" in gaps[2]["detail"]
     output, gaps = box.check(given(), answer(command(root="api")), None)  # no project: said, not checked
     assert len(output["commands"]) == 1 and [gap["kind"] for gap in gaps] == ["box_places_unchecked"]
@@ -178,23 +173,22 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
                           "packages": [{"name": "react"}]})
     assert facts == {"starts": [{"root": ".", "argv": ["npm", "run", "dev"], "declared_in": "package.json#scripts.dev",
                                  "env": ["API_TOKEN"]}]}  # a mapping's names, never its values; packages are not read
-    asked = {**given(modules=("shop", "api"), declared={**facts, "tests": [{"root": "api", "runner": "pytest"}]}),
-             "edges": [{"source": "shop", "target": "api", "kind": "http"}],
-             "entries": {"shop": ["src/main.ts:3 rotta GET /items"], "": ["compose.yaml#L2 compose.services db"]}}
+    asked = {**given(modules=("shop", "api"), found={**facts, "tests": [{"root": "api", "runner": "pytest"}]}),
+             "entries": {"shop": ["src/main.ts:3 bin shop"], "": ["compose.yaml#L2 compose.services db"]}}
     assert box.header(asked, "shop") == (
-        'UNIT: shop\nroot=.\nEDGE: shop -> api (http)\nENTRY: src/main.ts:3 rotta GET /items\n'
-        'DECLARED starts: {"root":".","argv":["npm","run","dev"],"declared_in":"package.json#scripts.dev",'
+        'UNIT: shop\nroot=.\nENTRY: src/main.ts:3 bin shop\n'
+        'FOUND starts: {"root":".","argv":["npm","run","dev"],"declared_in":"package.json#scripts.dev",'
         '"env":["API_TOKEN"]}')
-    assert box.header(asked, "").startswith("UNIT: the whole system\nMODULES: shop @., api @.\nEDGE: shop -> api (http)\n"
-                                            "ENTRY: compose.yaml#L2 compose.services db\nDECLARED starts:")
-    assert 'DECLARED tests: {"root":"api","runner":"pytest"}' in box.header(asked, "")  # the system reads every fact
+    assert box.header(asked, "").startswith("UNIT: the whole system\nMODULES: shop @., api @.\n"
+                                            "ENTRY: compose.yaml#L2 compose.services db\nFOUND starts:")
+    assert 'FOUND tests: {"root":"api","runner":"pytest"}' in box.header(asked, "")  # the system reads all of it
 
     monkeypatch.setattr(box, "PIECE", 1_000)
     monkeypatch.setattr(box, "READ", 1_000)
     monkeypatch.setattr(box, "FOUND_CHARS", 100)
     texts = {"a.yml": "run: make a\n" * 30, "b.yml": "run: make b\n" * 40, "huge.md": "x\n" * 600, "c.yml": "run: c\n" * 30}
     asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()},
-                            "": {f"docs/{index:03}.md": 10 for index in range(100)}})
+                            "": {f"docs/{index:03}.md": 11 for index in range(100)}})
     sent = []
 
     def ask(system, schema, text):
@@ -211,26 +205,27 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
     # b.yml, then a.yml: huge.md is over the count of the unit, c.yml over what is left of it; no file twice
     assert [rel for text in reads for rel in ("a.yml", "b.yml", "huge.md", "c.yml") if f"=== {rel} ===" in text] == ["b.yml", "a.yml"]
     assert "40| run: make b\n" in reads[0] and "LAST" not in reads[0]
-    assert reads[-1].endswith("FOUND: starts make b\nLAST")  # only the unit's last call may propose, knowing what was found
+    assert reads[-1].endswith("SO FAR: starts make b\nLAST")  # only the unit's last call may propose, knowing what was found
     assert [one["argv"] for one in output["commands"]] == [["make", "b"], ["make", "a"]]  # joined, each once
     assert box.asked(asked, lambda *_: None, there) is None  # calls made, none answered
     assert box.asked(asked, ask, None)["commands"] == []  # without a project no file is read
 
 
-def test_the_entries_are_each_module_s_a_line_each_the_processes_first_within_a_count(monkeypatch, tmp_path):
-    """Where the static graph says each module's flows start (`flow_entries.evidence`), in few tokens."""
+def test_the_entries_are_each_module_s_processes_a_line_each_within_a_count(monkeypatch, tmp_path):
+    """The processes the static graph says start each module (`flow_entries.evidence`), in few tokens: no route."""
     from daodan.core.entry_points import flow_entries
     rows = [{"site": f"api/routes.py:{index}", "kind": "rotta", "method": "GET", "path": f"/r{index}", "symbol": "x"}
             for index in range(1, 12)]
     rows += [{"site": "api/cli.py:4", "shape": "project.scripts", "label": "serve", "declared_in": "pyproject.toml"},
              {"site": "compose.yaml", "shape": "compose.services", "label": "db"},
              {"site": "api/cli.py:4", "shape": "project.scripts", "label": "serve"}]  # one entry read twice
+    rows += [{"site": f"api/cli{index}.py:1", "shape": "project.scripts", "label": f"s{index}"} for index in range(10)]
     monkeypatch.setattr(flow_entries, "evidence", lambda manifest: (rows, [{"kind": "noir_unavailable"}]))
     graph = {"modules": [{"id": "m1", "name": "api", "provenance": "build", "excluded": [], "paths": ["api"]}]}
     found = box.entries(tmp_path / "manifest.sqlite", graph)
     assert found == {"": ["compose.yaml compose.services db"],
-                     "api": ["api/cli.py:4 project.scripts serve", *(f"api/routes.py:{i} rotta GET /r{i}"
-                                                                     for i in (1, 10, 11, 2, 3, 4, 5)), "+4"]}
+                     "api": ["api/cli.py:4 project.scripts serve",
+                             *(f"api/cli{i}.py:1 project.scripts s{i}" for i in range(7)), "+3"]}
 
 
 def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monkeypatch, tmp_path):
@@ -251,8 +246,8 @@ def test_two_modules_with_one_name_are_two_units_told_apart_by_their_folder(monk
     assert box.header(asked, "app @app/android").startswith("UNIT: app @app/android\nroot=app/android")
     there = box.Project(frozenset({"package.json"}), frozenset({"."}), {"package.json": PACKAGE}.get)
     output = box.asked(asked, lambda system, schema, text: {"files": ["package.json"]} if schema == box.PICKED
-                       else answer(command(unit="app")), there)
-    assert [one["unit"] for one in output["commands"]] == ["app @app/android"]  # the call's unit, not the model's
+                       else answer(command()), there)
+    assert [one["unit"] for one in output["commands"]] == ["app @app/android"]  # the call's unit
     assert box.check(asked, output, there)[0]["commands"] == output["commands"]
 
 
@@ -272,10 +267,10 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     record = boxes.run(box.BOX, given(), engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "openai"
     assert [one["response_format"]["json_schema"] for one in sent] == [
-        {"name": "answer", "strict": True, "schema": box.PICKED}, {"name": "answer", "strict": True, "schema": box.OUTPUT}]
+        {"name": "answer", "strict": True, "schema": box.OUTPUT}]
     assert [message["role"] for message in sent[0]["messages"]] == ["system", "user"]
     # each call's schema is decoded to, never read twice
-    assert [one["messages"][0]["content"] for one in sent] == [box.PICK.format(read=box.READ), box.SYSTEM]
+    assert [one["messages"][0]["content"] for one in sent] == [box.SYSTEM]
 
 
 def harness(tmp_path: Path, answered: dict, picked=("package.json",)) -> list[str]:
@@ -337,7 +332,7 @@ def test_a_tool_of_an_mcp_server_answers_with_what_its_schema_takes(tmp_path):
 
     record = boxes.run(box.BOX, given(), engines.McpTool(server, "find_commands"), box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "mcp" and len(record["output"]["commands"]) == 1, record["gaps"]
-    assert [one["schema"] for one in asked] == [box.PICKED, box.OUTPUT] and asked[0]["prompt"].startswith("UNIT: shop")
+    assert [one["schema"] for one in asked] == [box.OUTPUT] and asked[0]["prompt"].startswith("UNIT: shop")
     record = boxes.run(box.BOX, given(), engines.McpTool(server, "structured"), box.project(tmp_path))
     assert record["state"] == "ran" and record["output"]["commands"][0]["port"] is None
     missing = engines.McpTool(server, "absent").run({"prompt": "p"})
@@ -378,15 +373,12 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
               "tests": [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml"}]}
     ran = {"state": "ran", "output": answer(
         command(root="web"), command(root="api", argv=["air"]), command(kind="tests", argv=["pytest", "-q"], runner="pytest"),
-        command(kind="builds", root="web", argv=["npm", "run", "build"], port=None, surface=None),
-        command(kind="prepares", argv=["npm", "ci"]), command(kind="debug", argv=[], launcher={"tool": "vscode", "type": "node", "name": "x"}),
         command(root="web"))}
     merged = box.merged(record, ran)
     assert merged["starts"][1:] == [{"root": "web", "argv": ["npm", "run", "dev"], "declared_in": "commands-box.json#commands.0",
                                      "by": "assistant", "grade": commands.GRADES["assistant"], "proposed_by": box.PROPOSED_BY,
                                      "mode": "start", "runner": "npm", "port": 5173, "needs_build": False, "surface": "web"}]
-    assert merged["tests"][1]["runner"] == "pytest" and merged["builds"][0]["mode"] == "build"
-    assert "prepares" not in merged and "debug" not in merged and record["starts"] == merged["starts"][:1]
+    assert merged["tests"][1]["runner"] == "pytest" and record["starts"] == merged["starts"][:1]
     assert box.merged(record, {"state": "stub", "output": None}) is record
 
 
@@ -425,13 +417,12 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     pipeline.run(manifest, start="run_and_observe", stop="run_and_observe", fast_scan=True)
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"
     asked = box.given(manifest)
-    modules = [module["name"] for module in asked["modules"]]
     files = {rel for found in asked["evidence"].values() for rel in found}
     assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile"} <= files
     assert not files & {".env", "logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
 
     proposed = command(source="proposal", declared_in=None, has=None, rests_on=["src/main.js:1"], why="Node runs it.",
-                       argv=["node", "src/main.js"], surface=None, port=None, unit=modules[0] if modules else None)
+                       argv=["node", "src/main.js"], surface=None, port=None)
     written = command(argv=["just", "dev"], declared_in="justfile:2", has="node src/main.js", surface=None, port=None)
     setting = {"DAODAN_BOX_COMMANDS": json.dumps({"engine": "command", "argv": harness(
         tmp_path, answer(proposed, written), picked=("package.json", "justfile"))})}
