@@ -1,0 +1,1 @@
+{"commands":[],"gaps":[{"code":"image_required","file":"Dockerfile","line":25,"why":"An image or a Compose service is needed to launch this instruction"},{"code":"no_start","file":"Dockerfile","line":25,"module":".","why":"An image or a Compose service is needed to launch this instruction"},{"code":"source_unreadable","file":"Makefile","line":1,"why":"Invalid make syntax"}]}

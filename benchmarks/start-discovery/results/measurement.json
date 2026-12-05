@@ -1,0 +1,169 @@
+[
+  {
+    "actual_root": {
+      "start:desktop": true,
+      "start:server-dev": true
+    },
+    "by_kind": {
+      "start": 30
+    },
+    "by_source": {
+      "declared": 30
+    },
+    "case": "actual",
+    "files": 4580,
+    "gaps": 157,
+    "modules": 17,
+    "same_bytes": true,
+    "seconds": 0.4392
+  },
+  {
+    "by_kind": {},
+    "by_source": {},
+    "case": "biff",
+    "files": 368,
+    "gaps": 3,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.0155
+  },
+  {
+    "by_kind": {},
+    "by_source": {},
+    "case": "czkawka",
+    "files": 760,
+    "gaps": 51,
+    "modules": 15,
+    "same_bytes": true,
+    "seconds": 0.0779
+  },
+  {
+    "by_kind": {},
+    "by_source": {},
+    "case": "fiber-go-template",
+    "files": 60,
+    "gaps": 3,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.0097
+  },
+  {
+    "by_kind": {
+      "start": 3
+    },
+    "by_source": {
+      "declared": 3
+    },
+    "case": "healthchecks",
+    "files": 1275,
+    "gaps": 4,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.0446
+  },
+  {
+    "by_kind": {},
+    "by_source": {},
+    "case": "javapoet",
+    "files": 50,
+    "gaps": 0,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.0035
+  },
+  {
+    "by_kind": {
+      "start": 9
+    },
+    "by_source": {
+      "declared": 8,
+      "launcher": 1
+    },
+    "case": "linkding",
+    "files": 442,
+    "gaps": 9,
+    "modules": 2,
+    "same_bytes": true,
+    "seconds": 0.0488
+  },
+  {
+    "by_kind": {
+      "start": 7
+    },
+    "by_source": {
+      "declared": 7
+    },
+    "case": "mealie",
+    "files": 1784,
+    "gaps": 30,
+    "modules": 3,
+    "same_bytes": true,
+    "seconds": 0.1487
+  },
+  {
+    "by_kind": {
+      "start": 23
+    },
+    "by_source": {
+      "declared": 23
+    },
+    "case": "otel-demo",
+    "files": 628,
+    "gaps": 90,
+    "modules": 20,
+    "same_bytes": true,
+    "seconds": 0.1812
+  },
+  {
+    "by_kind": {
+      "start": 1
+    },
+    "by_source": {
+      "declared": 1
+    },
+    "case": "python-semver",
+    "files": 115,
+    "gaps": 9,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.017
+  },
+  {
+    "by_kind": {
+      "start": 3
+    },
+    "by_source": {
+      "declared": 3
+    },
+    "case": "simplenote-electron",
+    "files": 415,
+    "gaps": 9,
+    "modules": 2,
+    "same_bytes": true,
+    "seconds": 0.0187
+  },
+  {
+    "by_kind": {
+      "start": 18
+    },
+    "by_source": {
+      "declared": 18
+    },
+    "case": "tududi",
+    "files": 2028,
+    "gaps": 31,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.1088
+  },
+  {
+    "by_kind": {},
+    "by_source": {},
+    "case": "zls",
+    "files": 114,
+    "gaps": 8,
+    "modules": 1,
+    "same_bytes": true,
+    "seconds": 0.0143
+  }
+]
