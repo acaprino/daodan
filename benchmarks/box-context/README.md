@@ -623,6 +623,11 @@ Regole scritte prima di toccare la scatola (il proprietario, 5 dicembre 2026):
   statica del file con la sua grammatica tree-sitter o il suo parser (`json`, `tomllib`), senza eseguire nulla. Il
   nodo porta la provenienza (`tool` o `static`); uno statico dà nome, riga e parole come sono scritte e non risolve
   variabili, parametri e inclusioni. Dove non c'è nessuno dei due, il bisogno resta una lacuna con la causa.
+- **Che cosa si legge per primo**: lo stack, i build tool e le toolchain del modulo sono noti prima di chiedere
+  (`stack.json`, `technologies.json`, il grafo dei moduli), e dicono quali sono i file principali di ogni strumento
+  (il `Makefile` di make, il `justfile` di just, il `package.json` di npm, il `pyproject.toml` di Python, il file
+  Compose). Quei file hanno la precedenza: i loro nodi di comando entrano nel sottografo prima di ogni altro file,
+  del modulo e delle cartelle sopra, e non li sceglie il modello.
 - **Quali formati entrano** (niente overfitting): un formato riceve una lettura solo se i comandi di riferimento
   del corpus lo citano in più di un progetto. Su 238 casi: `package.json` 107, Compose 70, `Makefile` 59,
   `pyproject.toml` 27, Taskfile 6, `mise.toml` 5, `justfile` 3, `tox.ini` 3. `deps.edn` e `build.zig` sono in un
