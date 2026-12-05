@@ -1,0 +1,110 @@
+{
+  "case": "actual",
+  "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
+  "needs": [
+    {
+      "units": ["@actual-app/sync-server", "@actual-app/web", "@actual-app/core"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["yarn", "start:server-dev"],
+      "port": 5006,
+      "declared_in": "package.json:24"
+    },
+    {
+      "units": ["desktop-electron", "@actual-app/web", "@actual-app/core"],
+      "kind": "starts",
+      "surface": "webview",
+      "root": ".",
+      "argv": ["yarn", "start:desktop"],
+      "port": 3001,
+      "declared_in": "package.json:25"
+    },
+    {
+      "units": ["@actual-app/cli", "@actual-app/web", "desktop-electron", "@actual-app/core", "@actual-app/sync-server"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "package.json:52"
+    },
+    {
+      "units": ["@actual-app/cli"],
+      "kind": "tests",
+      "surface": null,
+      "root": "packages/cli",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "packages/cli/package.json:31"
+    },
+    {
+      "units": ["@actual-app/web"],
+      "kind": "tests",
+      "surface": null,
+      "root": "packages/desktop-client",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "packages/desktop-client/package.json:145"
+    },
+    {
+      "units": ["desktop-electron"],
+      "kind": "tests",
+      "surface": null,
+      "root": "packages/desktop-electron",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "packages/desktop-electron/package.json:12"
+    },
+    {
+      "units": ["@actual-app/core"],
+      "kind": "tests",
+      "surface": null,
+      "root": "packages/loot-core",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "packages/loot-core/package.json:190"
+    },
+    {
+      "units": ["@actual-app/sync-server"],
+      "kind": "tests",
+      "surface": null,
+      "root": "packages/sync-server",
+      "argv": ["yarn", "test"],
+      "port": null,
+      "declared_in": "packages/sync-server/package.json:81"
+    }
+  ],
+  "gaps": [
+    {
+      "units": ["@actual-app/cli"],
+      "kind": "starts",
+      "why": "The command line is a binary of the product (dist/cli.js), but the exploration covers web and webview only: its start is not observed. In a container the binary answers `node dist/cli.js --version` from packages/cli after `yarn build:cli` from the root.",
+      "at": "packages/cli/package.json:12"
+    },
+    {
+      "units": ["mobile-client", "app"],
+      "kind": "starts",
+      "why": "start:android builds the APK with Gradle and runs `cap run android`, which need an Android SDK and a device or emulator.",
+      "at": "packages/mobile-client/package.json:18"
+    },
+    {
+      "units": ["mobile-client"],
+      "kind": "starts",
+      "why": "start:ios runs xcodebuild and `cap run ios`, which exist only on macOS with Xcode.",
+      "at": "packages/mobile-client/package.json:17"
+    },
+    {
+      "units": ["mobile-client"],
+      "kind": "tests",
+      "why": "The package has no test script and no tests of its own.",
+      "at": "packages/mobile-client/package.json:8"
+    },
+    {
+      "units": ["app"],
+      "kind": "tests",
+      "why": "Only the Capacitor template's example JUnit tests exist; no file writes a command for them, and Gradle needs the Android SDK and the project files that `cap sync` generates.",
+      "at": "packages/mobile-client/android/app/build.gradle:39"
+    }
+  ]
+}
