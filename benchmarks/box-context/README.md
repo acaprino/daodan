@@ -614,9 +614,22 @@ gli algoritmi; oggi la v5 ne manda solo i percorsi dei file.
   persi dalla corsa B, circa 14 tornano con il solo nodo; gli altri chiedono un arco (quale comando della radice
   avvia quale modulo, quale build chiede un avvio) o una correzione fuori dal grafo.
 
-Da scrivere prima di toccare la scatola: la regola di decisione della scatola a sottografo contro la v4, e da quale
-strumento ufficiale viene ogni nodo di comando (il comando del build tool nel container, la grammatica dove quello
-non gira).
+Regole scritte prima di toccare la scatola (il proprietario, 5 dicembre 2026):
+
+- **Da dove viene un nodo di comando**, al meglio possibile: prima il comando del build tool nel container
+  (`make -pn`, `just --dump`, `cargo metadata`); dove il container non c'è o lo strumento non ha una fonte, la lettura
+  statica del file con la sua grammatica tree-sitter o il suo parser (`json`, `tomllib`), senza eseguire nulla. Il
+  nodo porta la provenienza (`tool` o `static`); uno statico dà nome, riga e parole come sono scritte e non risolve
+  variabili, parametri e inclusioni. Dove non c'è nessuno dei due, il bisogno resta una lacuna con la causa.
+- **Quali formati entrano** (niente overfitting): un formato riceve una lettura solo se i comandi di riferimento
+  del corpus lo citano in più di un progetto. Su 238 casi: `package.json` 107, Compose 70, `Makefile` 59,
+  `pyproject.toml` 27, Taskfile 6, `mise.toml` 5, `justfile` 3, `tox.ini` 3. `deps.edn` e `build.zig` sono in un
+  caso solo: restano lacune (biff, zls).
+- **Quando la scatola a sottografo sostituisce la v4**: la stessa regola della v5 (con Sonnet e con Haiku, la
+  completezza non scende di più del 5% e la pulizia sale di almeno 10 punti, oppure la completezza sale di più del 5%
+  e la pulizia non scende), e in più i caratteri mandati non superano quelli della v4. Si misura sui tredici casi
+  senza container e poi su Modal con il container; i nodi di comando si misurano prima da soli, senza modello,
+  con `reach.py`: quanti dei 54 gruppi hanno il loro comando in un nodo.
 
 ### Decisioni sulla ground truth di Actual
 
