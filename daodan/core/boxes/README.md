@@ -89,7 +89,7 @@ Daodan ha già; nessun file del progetto si legge o si esegue.
   numero di file sorgente, strumenti, framework e superfici delle sue tecnologie, i processi che lo avviano, gli avvii
   della pre-mappa nella sua cartella, i moduli del progetto da cui dipende e che dipendono da lui.
 - **Chiamate**: le righe, una riga JSON per modulo, quante ne stanno in 24.000 caratteri: una chiamata per quasi
-  tutti i progetti (`actual`: 17 moduli, 5.317 caratteri).
+  tutti i progetti.
 - **Uscita**: `modules`, per ogni unità `runnable`, `type` (una superficie del registro, oppure `service`, `engine`,
   `worker`, `cli`, `library`, `plugin`, `docs`; `null` se nessuno si presta) e `description`. Dove `runnable` e `type`
   non vanno d'accordo vale `runnable`.

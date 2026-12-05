@@ -72,7 +72,8 @@ def _rows(manifest: Path, graph: dict, premap_record: dict) -> list[dict]:
     from daodan.core.dynamic import app
     found, names = commands._physical(graph), commands._units(graph)
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
-    held = app.surfaces(list(stack.values()))
+    # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
+    held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack])
     started = commands.entries(manifest, graph)
     starts: dict[str, list[str]] = {}
     for entry in commands.declared(premap_record).get("starts", ()):
@@ -166,7 +167,8 @@ def _said(record: dict | None) -> dict:
 
 def units(given: dict, record: dict | None) -> list[str]:
     """The units the steps after this one work on: every module but the ones the model said do not run. What is not
-    known stays in: a record that did not run, a module with no answer."""
+    known stays in: a record that did not run, a module with no answer. The module at the project's root may be
+    out: the commands written in the folders above a module are for the step after this one to read."""
     said = _said(record)
     return [row["unit"] for row in given.get("modules") or () if said.get(row["id"], {}).get("runnable") is not False]
 

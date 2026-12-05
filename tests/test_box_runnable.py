@@ -3,7 +3,8 @@
 Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
 graph's id on each, one for no module and a second one dropped, the modules left without one told), what stays in the
 steps after it where nothing is known (a record that did not run, a module with no answer, a broken item), the registry
-(each row with the model's words) and its record beside a snapshot, from the pipeline's records.
+(each row with the model's words), a row's join of the graph, the stack, the entries and the pre-map, and its record
+beside a snapshot, from the pipeline's records.
 """
 from __future__ import annotations
 
@@ -129,6 +130,44 @@ def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_i
     assert runnable.units(asked, half) == names
     none = boxes.run(runnable.BOX, asked, Judge(fails={"M0", "M4"}))
     assert none["state"] == "failed" and none["output"] is None and runnable.units(asked, none) == names
+
+
+def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of_a_module(monkeypatch, tmp_path):
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    def module(ident: str, name: str, root: str, **more) -> dict:
+        return {"id": ident, "name": name, "provenance": "build", "paths": [root], "kind": "npm-package",
+                "manifests": [f"{root}/package.json"], "toolchains": [{"tool": "node"}], **more}
+    graph = {"modules": [
+        module("shop", "shop", ".", description="A shop", coverage={"source_files": 12},
+               languages={"sql": 1, "typescript": 9, "html": 2, "css": 2}),
+        module("desk", "desk", "apps/desk", dependencies=["core", "left-pad"], external=["left-pad"]),
+        module("core", "core", "libs/core"), module("core-2", "core", "libs/core"),  # one name, one folder: one unit
+        module("tool-a", "tool", "tools/a"), module("tool-b", "tool", "tools/b"),  # one name, two folders: two units
+        {"id": "left-pad", "name": "left-pad", "provenance": "declared", "location": "external", "paths": []}]}
+    stack = {"modules": [  # a module of others has no folder: its technologies are not the root module's
+        {"id": "left-pad", "paths": [], "frameworks": [], "technologies": ["electron"]},
+        {"id": "desk", "paths": ["apps/desk"], "frameworks": ["electron"], "technologies": ["electron"]},
+        {"id": "shop", "paths": ["."], "frameworks": [], "technologies": []}]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: stack)
+    monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
+    found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
+             "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
+    rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
+                                                       premap_record=found)["modules"]}
+    assert list(rows) == ["core @libs/core", "desk", "shop", "tool @tools/a", "tool @tools/b"]
+    assert rows["desk"] == {
+        "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
+        "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
+        "surfaces": ["webview"], "entries": ["apps/desk/package.json main"], "starts": ["npm run dev"],
+        "uses": ["core"], "used_by": []}
+    shop = rows["shop"]
+    assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
+    assert shop["surfaces"] == [] and shop["starts"] == ["npm start"]
+    core = rows["core @libs/core"]
+    assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
 
 
 def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_while_they_are(tmp_path):
