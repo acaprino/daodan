@@ -325,15 +325,31 @@ Le misure 2 e 4 contano quanti comandi del riferimento del corpus la scatola rit
 inventario (`actual`: 154 comandi; la scatola a 24.000 ne dà 221 per 17 moduli): il punteggio premia chi ne trova di
 più, e la regola `every` è entrata così. Lo scopo è un altro, deciso dal proprietario il 5 dicembre 2026: la scatola
 serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii e test e ne legge `kind`, `root`,
-`argv`, `runner`, `port` e `surface` (`commands.merged`); le build non le esegue, e `profile`, `env`, `before` e
-`needs` non li legge.
+`argv`, `runner`, `port` e `surface` (`commands.merged`); una build la esegue solo prima di un avvio che la chiede
+(`needs_build`, `dynamic/app.py`), e `profile`, `env`, `before` e `needs` non li legge.
 
 - **I moduli di interesse** sono quelli che si avviano e si osservano: un servizio, un backend, un'API,
   un'interfaccia (web, webview, desktop, Android, iOS, terminale), un motore, un worker, una riga di comando. Una
   libreria, un plugin di uno strumento, la documentazione non lo sono (definizione confermata dal proprietario il 5
   dicembre 2026).
-- **La regola che li riconosce** legge i dati che Daodan ha già, mai un elenco di nomi. Un modulo del grafo è di
-  interesse se ha almeno uno di questi segnali, tutti candidati finché la misura non li conferma:
+- **I tre step** (decisi dal proprietario il 5 dicembre 2026), ognuno un modulo a sé con il suo record: il programma
+  prima, poi il modello sul contesto già preparato.
+  1. **Quali moduli.** Daodan dà al modello i moduli del grafo con ciò che sa di ognuno (cartella, manifest,
+     tecnologie, ingressi, avvii della pre-mappa). Il modello dice di ognuno se si avvia (`runnable`), di che tipo è
+     (`type`) e, se riesce, una riga che lo descrive. Il registro dei moduli tiene i dati del grafo e quelli del
+     modello. Una chiamata per progetto; senza motore passano tutti i moduli.
+  2. **I comandi dichiarati.** Per ogni modulo che si avvia: le build, i test e gli avvii che la pre-mappa legge dai
+     build tool, senza eseguire nulla; poi il modello li conferma, li corregge o aggiunge quelli che mancano, con il
+     contesto del modulo e ciò che lo step 1 ne ha detto. Una build entra perché un avvio la chiede. I comandi
+     scritti nelle cartelle sopra il modulo, fino alla radice, sono suoi candidati; un comando si scrive una volta,
+     con i moduli che avvia.
+  3. **I comandi non dichiarati.** Per i moduli che si avviano rimasti senza avvio. I candidati sono gli script di
+     lancio (`.sh`, `.bat`, `.cmd`), gli ingressi nel codice (dall'albero sintattico) e i passi della documentazione
+     trovati per somiglianza (`embedding_worker`, `retrieval`). Il modello sceglie o costruisce l'avvio, che resta
+     `proposto` finché la persona non lo conferma. Si dimensiona dopo la misura degli step 1 e 2.
+- **I segnali** sono i dati che Daodan ha già su un modulo, mai un elenco di nomi: il modello li legge nello step 1.
+  Da soli sono la base senza modello con cui lo step 1 si confronta: un modulo del grafo è di interesse se ha almeno
+  uno di questi, tutti candidati finché la misura non li conferma:
   1. un avvio della pre-mappa nella sua cartella (`starts`, per `root`): uno script `dev` o `start` di npm, un
      binario Cargo, un pacchetto `main` di Go, un servizio Compose, un'immagine di un Dockerfile, un avvio di .NET,
      Gradle, Maven, Angular o Python;
@@ -353,7 +369,7 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   segnale: tiene 57 librerie (antd, bootstrap, chartjs). Le rotte e le pagine di `find_entry_points` non sono tra i
   segnali: entrano solo con la regola di decisione qui sotto.
 
-  La regola decide solo per quali unità la scatola chiama il modello. I test che la pre-mappa trova, anche di una
+  Lo step 1 decide solo per quali moduli lo step 2 chiama il modello. I test che la pre-mappa trova, anche di una
   libreria, il passo dinamico li esegue come prima; quelli di una libreria che la pre-mappa non trova non li chiede
   nessuno.
 
@@ -362,8 +378,9 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   ripetibile (la porta scelta tra più servizi Compose cambia da una corsa all'altra).
 - **Un bisogno** è un avvio per superficie di un modulo di interesse (uno che il passo dinamico possa esplorare, con
   la porta o un indirizzo `localhost` che il programma stampa), e un test per modulo di interesse. Un comando può
-  avviare più moduli (`actual`: `yarn start:server-dev` avvia web e sync-server) e li copre tutti. Dove un avvio non
-  si può dare (Android senza SDK, iOS fuori da macOS) il bisogno è una lacuna con la causa.
+  avviare più moduli (`actual`: `yarn start:server-dev` avvia web e sync-server) e li copre tutti: comandi e moduli
+  sono distinti, e un modulo è coperto se uno dei suoi avvii è trovato. Un avvio che chiede una build la porta con
+  sé. Dove un avvio non si può dare (Android senza SDK, iOS fuori da macOS) il bisogno è una lacuna con la causa.
 - **La pre-mappa prima.** Ciò che la pre-mappa trova con lo strumento ufficiale di ogni build tool (`premap`: script
   npm, `[project.scripts]`, `cargo metadata`, `go list`, MSBuild, Gradle, Maven, Compose, BuildKit, la CI) è già
   preselezionato dal passo dinamico. La scatola chiede al modello, per ogni modulo di interesse, di confermare quei
@@ -371,9 +388,9 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   chiamata è quello del modulo: il suo manifest, i suoi ingressi, ciò che la pre-mappa ha trovato e i suoi file,
   senza il pacchetto di `daodan/ui`.
 - **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`units`, `kind`, `surface`, `root`, `argv`,
-  `port`, `declared_in`) o per lacuna (`units`, `kind`, `why`, `at`). Si scrivono leggendo il progetto al commit di
-  `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e un secondo lettore prova a smentirla
-  prima che entri.
+  `port`, `declared_in`, e `build` dove l'avvio ne chiede una) o per lacuna (`units`, `kind`, `why`, `at`). Si
+  scrivono leggendo il progetto al commit di `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e
+  un secondo lettore prova a smentirla prima che entri.
 - **Il punteggio.** Un comando copre un bisogno se ha lo stesso tipo e la stessa superficie, uno dei suoi moduli e
   le stesse parole, o cita una riga a non più di `NEAR` righe da quella del bisogno. Si contano la **completezza**
   (bisogni coperti, e moduli di interesse con tutti i loro bisogni coperti), la **pulizia** (comandi dati che coprono
@@ -388,9 +405,10 @@ modello, dai record di Daodan e dalle etichette:
 - **La verità** è delle etichette: un modulo è di interesse se `needed/<caso>.json` lo nomina in `units` di un
   bisogno o di una lacuna. Chi etichetta decide con la definizione, leggendo il progetto, mai con i segnali qui
   sopra: altrimenti la misura conferma se stessa.
-- **La regola passa** se riconosce almeno il 90% dei moduli di interesse etichettati, sui tredici casi insieme (soglia
+- **Lo step 1 passa** se riconosce almeno il 90% dei moduli di interesse etichettati, sui tredici casi insieme (soglia
   confermata dal proprietario il 5 dicembre 2026). Un modulo perso perde i suoi bisogni. Uno lasciato entrare a torto
-  costa una chiamata: si conta nel costo della scatola nuova e non ha una soglia sua.
+  costa una chiamata: si conta nel costo della scatola nuova e non ha una soglia sua. I segnali da soli si misurano
+  allo stesso modo: sono la base del confronto.
 - **Un segnale resta** se, da solo, riconosce un modulo etichettato in almeno due progetti. Lo stesso vale per la
   radice chiesta sempre (i bisogni che solo la sua unità copre) e per un segnale nuovo, come le rotte e le pagine (i
   moduli etichettati che gli altri segnali perdono).
