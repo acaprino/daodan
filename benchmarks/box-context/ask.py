@@ -46,6 +46,8 @@ class Counted:
     def __init__(self, engine):
         self.engine, self.NAME, self.lock = engine, engine.NAME, threading.Lock()
         self.calls = self.instruction = self.context = self.received = 0
+        self.kept: list[dict] = []  # each call's unit, the files it was shown and its answer, to tell why a need is missed
+
 
     def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
         outcome = self.engine.run(task, say, cancelled)
@@ -54,6 +56,11 @@ class Counted:
             self.instruction += len(task.get("system") or "")  # with the schema: an engine that decodes reads less
             self.context += len(task["prompt"])
             self.received += len(outcome.get("text") or "")
+            prompt = task["prompt"]
+            self.kept.append({"unit": prompt.partition("\n")[0], "pick": "FILES:" in prompt,
+                              "read": [line[4:-4] for line in prompt.splitlines() if line.startswith("=== ")
+                                       and line.endswith(" ===")],
+                              "last": prompt.endswith("\nLAST"), "answer": outcome.get("text")})
         return outcome
 
 
@@ -157,7 +164,8 @@ def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
             record = boxes.run(module_commands.BOX, given, engine, project)
     cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "received": engine.received,
             "selection_calls": selection_calls, "selection_sent": selection_sent, "selection_received": selection_received}
-    kept = {"mode": mode, "model": model, "commands": record, "runnable": selection_record, "units": passed, "cost": cost}
+    kept = {"mode": mode, "model": model, "commands": record, "runnable": selection_record, "units": passed, "cost": cost,
+            "calls": engine.kept}
     target = work / f"needed-{mode}-{model}"
     target.mkdir(exist_ok=True)
     (target / f"{case}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
