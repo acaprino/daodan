@@ -69,7 +69,7 @@ La libreria legge solo file elencati. I parser sono precaricati da artefatti fis
 | a · Configurazioni di lancio / CI | Albero JSONC per VS Code, nodi PyYAML per le azioni `run` della CI e i relativi `shell` e `working-directory`. Si risolvono solo valori locali letterali. |
 | b · Launcher | Reader Bash di Daodan. Grammatiche tree-sitter per Batch e PowerShell da qualificare. Con runtime incompatibile si riporta un gap. |
 | c · Entry point nel codice | Query AST tree-sitter sui costrutti definiti da Python, Java e Go. Launcher definito dalla rispettiva toolchain. |
-| d · Default | Schede JSON di Netlify Framework Info, fissate per revisione. Tecnologia locale e posizione della dichiarazione, più riferimento alla scheda di origine. |
+| d · Default | Netlify Build Info nel monorepo mantenuto, fissato per revisione. Tree-sitter TypeScript estrae solo i dati letterali delle schede, con prova locale della tecnologia e riferimento alla scheda. |
 
 Fonti dei formati [npm](https://docs.npmjs.com/cli/npm-run/) · [Yarn](https://yarnpkg.com/cli/workspace) · [PyPA](https://packaging.python.org/en/latest/specifications/pyproject-toml/#entry-points) · [Make](https://www.gnu.org/software/make/manual/make.html#Shell-Function) · [Taskfile](https://taskfile.dev/docs/guide/running-tasks) · [Honcho](https://github.com/nickstenning/honcho/blob/main/honcho/environ.py) · [BuildKit](https://github.com/moby/buildkit/tree/master/frontend/dockerfile/parser) · [Compose](https://docs.docker.com/reference/cli/docker/compose/config/) · [VS Code](https://code.visualstudio.com/docs/debugtest/debugging-configuration) · [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) · [Python](https://docs.python.org/3/library/__main__.html) · [Go](https://go.dev/ref/spec#Program_execution).
 
@@ -136,7 +136,7 @@ I reader tree-sitter sono l'unica libreria interna utilizzabile dalla scoperta. 
 | b · Launcher | `.sh` e riferimenti a launcher con shebang, inclusi file senza estensione. Batch e PowerShell producono gap di piattaforma. |
 | c / d | Pseudocodice e contratto `proposed`. Il catalogo viene usato per riconoscere invocazioni esplicite, senza produrre default. |
 
-`framework-commands.json` è la proiezione meccanica di tutti i campi `dev.command` esistenti in `src/frameworks/*.json` alla revisione `db4604fc35bcea5dfdb502571ba257ea17d877ca`. I valori sono di Netlify e la licenza MIT è accanto ai dati. La porta viene sempre dalla dichiarazione del progetto. [Catalogo fissato](https://github.com/netlify/framework-info/tree/db4604fc35bcea5dfdb502571ba257ea17d877ca/src/frameworks)
+`framework-commands.json` è la proiezione meccanica di tutti i campi `dev.command` esistenti in `src/frameworks/*.json` alla revisione `db4604fc35bcea5dfdb502571ba257ea17d877ca`. I valori sono di Netlify e la licenza MIT è accanto ai dati. Il catalogo storico è archiviato. La fonte d è progettata sulle schede della versione mantenuta. La porta viene sempre dalla dichiarazione del progetto. [Catalogo fissato](https://github.com/netlify/framework-info/tree/db4604fc35bcea5dfdb502571ba257ea17d877ca/src/frameworks)
 
 Per gli script composti, `wcmatch` gestisce i glob di workspace e task. Il reader originale di `npm-run-all` usa Minimatch con i due punti come separatore. Il prototipo adatta quel separatore a `wcmatch` e lascia irrisolti gli argomenti incorporati in un pattern. I wrapper `cross-env` e `nodemon --exec` sono letti secondo la loro semantica CLI, con risoluzione di argomenti letterali. I casi noti sono Actual e tududi per `cross-env` e `nodemon`, Actual e Simplenote per le dichiarazioni Electron da manifest e Make. Lo stesso aggregatore collega gli script di avvio in SandDance. [Manifest di SandDance](https://github.com/microsoft/SandDance/blob/657cd479a2b216fbed0211dc5229bad60d636895/package.json#L23) [npm-run-all](https://github.com/mysticatea/npm-run-all/blob/master/lib/match-tasks.js) · [cross-env](https://github.com/kentcdodds/cross-env#usage) · [nodemon](https://github.com/remy/nodemon#running-non-node-scripts) · [Electron](https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app)
 
@@ -158,3 +158,20 @@ modal run benchmarks/start-discovery/modal_run.py --measure
 
 
 La prova sul corpus con py-tree-sitter 0.26.0 si fermava su `otel-demo` durante la visita dell'AST del Makefile. Il benchmark fissa il binding Python a `0.26.1`, che include la correzione upstream alla gestione dei riferimenti di `Point`. Il pin riguarda il solo prototipo. [Segnalazione upstream](https://github.com/tree-sitter/py-tree-sitter/issues/472) · [Release 0.26.1](https://github.com/tree-sitter/py-tree-sitter/pull/518)
+
+
+## Esito misurato
+
+Modal, Linux x86-64, Python 3.13, py-tree-sitter 0.26.1. Dieci fixture verdi in 0,86 s, con rete bloccata. La misura del corpus usa due letture per caso, invertendo file e fatti modulo nella seconda. I tempi riportano solo la prima scoperta e lasciano fuori checkout e preparazione del grafo. [Fixture su Modal](https://modal.com/apps/alfio-caprino/main/ap-1bIsfqUXPcpA290gLvbD6y) · [Corpus su Modal](https://modal.com/apps/alfio-caprino/main/ap-igeAHoymVxVCQl1p6t8GpO)
+
+| Parametro | Risultato |
+| --- | --- |
+| Casi completati e con JSON identico | 13 di 13 |
+| Candidati di avvio | 94, di cui 93 dichiarati e 1 launcher |
+| Candidati di test | 0 nel corpus. Le fixture coprono quelli supportati. |
+| Lacune | 404 |
+| Tempo della sola scoperta per progetto | 3,5–439,2 ms, mediana 44,6 ms |
+
+In Actual compaiono entrambi i comandi alla radice. `start:desktop` associa `packages/desktop-client` e `packages/desktop-electron`. `start:server-dev` associa `packages/sync-server`. La parte web di quest'ultimo passa per il launcher `bin/watch-browser` con directory calcolata in shell e rimane irrisolta. [Uscita Actual](results/actual.json) · [Misure per caso](results/measurement.json)
+
+La regola dei due progetti attende `box-context/needed/`. I conteggi dei candidati e delle lacune restano osservazioni grezze, senza giudizio di correttezza o completezza.
