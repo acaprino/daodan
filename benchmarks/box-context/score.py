@@ -31,15 +31,11 @@ def folder(root: str | None) -> str:
     return posixpath.normpath(root or ".")
 
 
-def json_line(file: Path, pointer: str) -> int | None:
-    """The line of the member `pointer` names in a JSON manifest (its keys joined by dots, as the pre-map writes a
-    place: `scripts.start:dev`), from tree-sitter's JSON grammar; None where the file or the member is not there."""
+def json_line(source: bytes, pointer: str) -> int | None:
+    """The line of the member `pointer` names in the JSON manifest `source` (its keys joined by dots, as the pre-map
+    writes a place: `scripts.start:dev`), from tree-sitter's JSON grammar; None where the member is not there."""
     import tree_sitter_language_pack as pack
-    try:
-        node = pack.get_parser("json").parse(file.read_bytes()).root_node
-    except OSError:
-        return None
-    rest = pointer
+    node, rest = pack.get_parser("json").parse(source).root_node, pointer
     while rest:
         held = next((child for child in node.named_children if child.type == "object"), node)
         for pair in (child for child in held.named_children if child.type == "pair"):
@@ -64,7 +60,11 @@ def place(declared_in: str | None, project: Path | None = None) -> tuple[str, in
         file, _, pointer = text.partition("#")
         # shortcut: only a JSON manifest's member is brought to its line, a TOML one matches by words alone; no label
         # of the thirteen cases cites a member the pre-map places in a TOML file. Upgrade when one does.
-        return file, json_line(project / file, pointer) if project and file.endswith(".json") else None, True
+        try:
+            source = (project / file).read_bytes() if project and file.endswith(".json") else None
+        except OSError:
+            source = None
+        return file, json_line(source, pointer) if source else None, True
     file, _, line = text.rpartition(":")
     return (file, int(line), False) if file and line.isdecimal() else (text, None, False)
 
@@ -97,21 +97,25 @@ def covers(command: dict, need: dict) -> bool:
 
 def scored(truth: dict, commands: list[dict], roots: dict[str, str]) -> dict:
     """The counts of a case: `truth` is its `needed/` file, `roots` the folder of each unit."""
-    by = {index: [one for one in commands if covers(one, need)] for index, need in enumerate(truth["needs"])}
+    found = {index: [one for one in commands if covers(one, need)] for index, need in enumerate(truth["needs"])}
+    brings = lambda index, key: [one for one in found[index]  # noqa: E731
+                                 if any(same(part, truth["needs"][index][key]) for part in one.get(key + "s") or ())]
+    # a start that asks for a build is covered by a command that brings that build (README, «La misura principale»)
+    by = {index: brings(index, "build") if need.get("build") else found[index] for index, need in enumerate(truth["needs"])}
     group = lambda need: {(unit, need["kind"], need["surface"]) for unit in need["units"]}  # noqa: E731
     groups = set().union(*map(group, truth["needs"]))
     covered = set().union(*(group(need) for index, need in enumerate(truth["needs"]) if by[index]))
     units = lambda kind, of: {unit for unit, one, _ in of if one == kind}  # noqa: E731
 
     def right(key: str) -> tuple[int, int]:
-        """Of the covered starts that ask for a `key` (build, prepare), those a covering command brings it with."""
-        asked = [index for index, need in enumerate(truth["needs"]) if need["kind"] == "starts" and need.get(key) and by[index]]
-        return len(asked), sum(any(same(one, truth["needs"][index][key]) for command in by[index]
-                                   for one in command.get(key + "s") or ()) for index in asked)
+        """Of the needs a command gives the words or the line of and that ask for a `key` (build, prepare), those a
+        command brings it with."""
+        asked = [index for index, need in enumerate(truth["needs"]) if need.get(key) and found[index]]
+        return len(asked), sum(bool(brings(index, key)) for index in asked)
 
     starts = [one for one in commands if one["kind"] == "starts"]
     interest = {folder(roots[unit]) for one in truth["needs"] + truth["gaps"] for unit in one["units"] if unit in roots}
-    hit = {id(one) for found in by.values() for one in found}
+    hit = {id(one) for some in found.values() for one in some}
     builds, prepares = right("build"), right("prepare")
     return {"start_modules": len(units("starts", groups)), "start_modules_covered": len(units("starts", covered)),
             "surfaces": sum(kind == "starts" for _, kind, _ in groups),
@@ -179,7 +183,12 @@ def self_check() -> None:
     assert (row["start_modules"], row["start_modules_covered"], row["surfaces"], row["surfaces_covered"]) == (2, 2, 3, 3), row
     assert (row["test_modules"], row["test_modules_covered"], row["builds"], row["builds_right"]) == (1, 0, 1, 1), row
     assert (row["starts_given"], row["starts_stray"], row["start_gap_only"]) == (4, 1, 1), row
+    row = scored(truth, [given(argv=["make", "up"], place=None)], roots)  # the start with no build covers nothing
+    assert (row["surfaces_covered"], row["builds"], row["builds_right"], row["starts_stray"]) == (0, 1, 0, 0), row
     assert scored(truth, [], roots)["start_modules_covered"] == 0
+    manifest = b'{"name": "x",\n "scripts": {\n  "start": "a",\n  "start:dev.all": "b"\n },\n "main": "i.js"}'
+    places = [json_line(manifest, one) for one in ("scripts.start", "scripts.start:dev.all", "main", "scripts.no", "name.x")]
+    assert places == [3, 4, 6, None, None], places
     print("self-check: the rules hold")
 
 

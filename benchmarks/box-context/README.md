@@ -418,9 +418,10 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   - *Riga di comando.* Le parole di un avvio senza superficie si confrontano senza l'ultima `--version` o `--help`
     (e il `--` che la precede): sono l'argomento che l'etichetta aggiunge per farla rispondere e uscire.
   - *Che cosa si conta.* La **completezza**: i moduli con almeno un avvio coperto sui moduli che un avvio nomina (la
-    misura principale), e a parte le superfici coperte, i moduli con il test coperto, gli avvii coperti che hanno
-    anche la `build` giusta e quelli con il `prepare` giusto. La **pulizia**: gli avvii dati che non coprono un
-    bisogno e non stanno nella cartella di un modulo di interesse, sugli avvii dati; i test dati in più non contano
+    misura principale), e a parte le superfici coperte, i moduli con il test coperto, gli avvii trovati che chiedono
+    una `build` e quelli che la portano, e lo stesso per il `prepare`. Un avvio che chiede una build copre il suo
+    bisogno solo con quella build; il `prepare` non decide la copertura. La **pulizia**: gli avvii dati che non
+    coprono un bisogno e non stanno nella cartella di un modulo di interesse, sugli avvii dati; i test dati in più non contano
     contro (il test di una libreria non è atteso, e nemmeno sbagliato). Il **costo**: chiamate, caratteri mandati e
     ricevuti. La pre-mappa e la scatola si contano insieme e ciascuna per sé.
 - **I modelli.** Ogni corsa si fa con Sonnet e con Haiku, sui tredici casi: la scatola deve funzionare con un
@@ -473,35 +474,51 @@ Regole di decisione per la scatola, scritte prima della misura con il modello:
 
 ### Corsa A: i soli comandi della pre-mappa (5 dicembre 2026, `score.py`, `results/score-premap.json`)
 
-Provvisoria: calcolata senza container, quindi senza `cargo metadata`, `go list`, Gradle, Maven e MSBuild (vedi «Dove
-si misura»); nessun modello, nessun comando dei progetti eseguito. `python benchmarks/box-context/score.py <work>`
-la ricalcola, `--check` controlla le etichette sui progetti, `--self-check` prova le regole del punteggio.
+Provvisoria: calcolata senza container. L'ultima colonna dice, caso per caso, gli strumenti che la pre-mappa non ha
+potuto lanciare (`sources[].state` `not_run`; Renovate e BuildKit, non lanciati in nessun caso, non sono ripetuti):
+dove c'è `make`, `cargo`, `go`, `gradle`, `maven`, `dotnet` o `uv`, i comandi che quello strumento dichiara mancano
+alla corsa, e il numero vale meno del vero. Nessun modello, nessun comando dei progetti eseguito.
+`python benchmarks/box-context/score.py <work>` la ricalcola, `--check` controlla le etichette sui progetti,
+`--self-check` prova le regole del punteggio.
 
-| Caso | Moduli con l'avvio coperto | Superfici coperte | Moduli con il test coperto | Avvii dati | Avvii fuori posto | Test dati |
-| --- | --- | --- | --- | --- | --- | --- |
-| actual | 2 / 5 | 2 / 7 | 5 / 5 | 5 | 1 | 15 |
-| biff | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
-| czkawka | 0 / 4 | 0 / 4 | 0 / 4 | 0 | 0 | 0 |
-| fiber-go-template | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
-| healthchecks | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
-| javapoet | 0 / 0 | 0 / 0 | 0 / 0 | 0 | 0 | 0 |
-| linkding | 0 / 1 | 0 / 1 | 0 / 1 | 3 | 2 | 1 |
-| mealie | 1 / 2 | 1 / 2 | 1 / 2 | 3 | 0 | 2 |
-| otel-demo | 1 / 14 | 1 / 14 | 0 / 14 | 4 | 0 | 2 |
-| python-semver | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
-| simplenote-electron | 1 / 1 | 2 / 2 | 1 / 1 | 4 | 1 | 1 |
-| tududi | 1 / 1 | 1 / 1 | 1 / 1 | 1 | 0 | 2 |
-| zls | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 |
-| **tutti** | 6 / 33 | 7 / 36 | 8 / 33 | 20 | 4 | 23 |
+| Caso | Moduli con l'avvio coperto | Superfici coperte | Moduli con il test coperto | Avvii dati | Avvii fuori posto | Test dati | Strumenti non lanciati |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| actual | 2 / 5 | 2 / 7 | 5 / 5 | 5 | 1 | 15 | , , , , ,  |
+| biff | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuna |
+| czkawka | 0 / 4 | 0 / 4 | 0 / 4 | 0 | 0 | 0 | , , ,  |
+| fiber-go-template | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | , , ,  |
+| healthchecks | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | , ,  |
+| javapoet | 0 / 0 | 0 / 0 | 0 / 0 | 0 | 0 | 0 | ,  |
+| linkding | 0 / 1 | 0 / 1 | 0 / 1 | 3 | 2 | 1 | , , , , ,  |
+| mealie | 1 / 2 | 1 / 2 | 1 / 2 | 3 | 0 | 2 | , , , , ,  |
+| otel-demo | 1 / 14 | 1 / 14 | 0 / 14 | 4 | 0 | 2 | , , , , , , , , , ,  |
+| python-semver | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | ,  |
+| simplenote-electron | 1 / 1 | 2 / 2 | 1 / 1 | 4 | 1 | 1 | , , , , ,  |
+| tududi | 1 / 1 | 1 / 1 | 1 / 1 | 1 | 0 | 2 | , , , , ,  |
+| zls | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuna |
+| **tutti** | 6 / 33 | 7 / 36 | 8 / 33 | 20 | 4 | 23 |  |
 
 - La pre-mappa copre l'avvio di 6 moduli su 33 e il test di
-  8 su 33. Sette casi su tredici non hanno nessun comando: sono quelli
-  che non hanno un `package.json` (Clojure, Rust, Go, Django, Maven, Python, Zig).
+  8 su 33. Sette casi non hanno nessun comando; in cinque di questi
+  (`czkawka`, `fiber-go-template`, `healthchecks`, `javapoet`, `python-semver`) uno strumento non è stato lanciato:
+  lì la causa può essere il container che manca, e la corsa che decide è quella con il container.
+- I test coperti sono un minimo fuori da npm: un test della pre-mappa ha il runner e il posto ma non le parole, e
+  il posto si porta a una riga solo in un manifest JSON. Il `pytest` che la pre-mappa dà per `linkding` e `mealie`
+  (`pytest.ini`, `pyproject.toml`) non può coprire l'etichetta, che cita il `Makefile` e `mise.toml`.
 - Dove c'è un `package.json` copre lo script che ha il nome dell'avvio (`start`, `dev`): di `actual` trova il client
   web ma non il sync server, la finestra Electron e la riga di comando, che partono da script con un altro nome.
 - La build attesa di `simplenote-electron` (`npm run build` prima di `npm start`) e il database di `tududi` non
   arrivano: la pre-mappa non lega una build o una preparazione a un avvio.
 - I moduli con solo una lacuna di avvio sono 3 (le app mobili di `actual` e di `otel-demo`).
+
+Aperto, da decidere prima della corsa B:
+
+- Una riga citata dal modello vale a non più di `NEAR` righe: in un `package.json` può coprire lo script accanto
+  (in `actual`, `start:server` alla riga 22 è la variante di produzione, il bisogno è alla 24). La scelta semplice è
+  la riga esatta in un manifest JSON, chiunque la citi.
+- `make start` di `otel-demo` avvia le immagini pubblicate, non il sorgente del commit analizzato, ed è l'unico
+  avvio di dodici moduli su 33; il progetto scrive `make build` prima (`CONTRIBUTING.md:303`). Se il passo dinamico
+  deve osservare il codice analizzato, quella build è attesa: oggi l'etichetta non la porta.
 
 ### Decisioni sulla ground truth di Actual
 
