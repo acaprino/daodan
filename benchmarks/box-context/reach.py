@@ -9,7 +9,10 @@ cover, and for every unit the group names, it reads the project's command nodes 
 - `found`: a FOUND fact of the unit (a pre-map command in its folder or above) is the need's command (`score.same`);
 - `in_node`: a node of the project is the need: its folder with its `call` or its line, or the line of one of its
   `runs` (`score.same`); `node` is its id;
-- `build_in_node`: the same for the build the need asks for, where it asks for one;
+- `shown`: `full` where such a node is in the unit's text with its lines, `name` where it is there by name only
+  (`also:`, still citable), `no` otherwise;
+- `build_in_node`: the same test for the build the need asks for, where it asks for one, among the nodes the unit's
+  text shows with their lines;
 - `root`: the need's folder against the unit's (`same`, `above`, `below`, `apart`).
 
 A group no node holds is printed with the file its need cites and that file's gaps, or that no reader knows the file.
@@ -40,26 +43,16 @@ def relation(need_root: str, unit_root: str) -> str:
 
 
 def nodes(manifest: Path, project) -> tuple[list[dict], dict[str, list[str]]]:
-    """The command nodes of the files the box reads (`commands.Project`: the snapshot's, and the evidence its
-    inventory leaves out, as czkawka's `justfile`), and each file's gaps."""
-    from daodan.core import premap
-    from daodan.core.premap import command_nodes, npm_start
+    """The project's command nodes as the box reads them (`module_commands._nodes`), and each file's gaps."""
+    from daodan.core.boxes import module_commands
     from daodan.core.snapshot_store import open_snapshot
 
-    found, gaps = [], {}
     with open_snapshot(manifest) as store:
-        context = premap.Context(manifest, store)
-        managers = npm_start.named(npm_start._manifests(context))
-        for rel in sorted(project.files):
-            if command_nodes.reader(rel) is None:
-                continue
-            text = project.text(rel)
-            if text is None:
-                gaps[rel] = ["not readable"]
-                continue
-            runner = npm_start.runner(posixpath.dirname(rel) or ".", context.inventory, managers)
-            read, _variables, gaps[rel] = command_nodes.read(rel, text, npm=runner)
-            found += read
+        found, _variables, unread = module_commands._nodes(project, manifest, store)
+    gaps: dict[str, list[str]] = {}
+    for gap in unread:
+        file, _, why = gap.partition(": ")
+        gaps.setdefault(file, []).append(why)
     return found, gaps
 
 
@@ -115,18 +108,23 @@ def reached(case: str, work: Path) -> dict:
                 facts = [{**fact, "place": score.place(fact.get("declared_in"), project)}
                          for fact in unit_input["found"].values() if fact["kind"] == kind]
                 node = holder(found, need, plain)
+                full = [one for one in found if one["id"] in unit_input["shown"]]
+                named = [one for one in found if one["id"] in unit_input["nodes"]]
                 way = {"need": index, "argv": " ".join(need["argv"]), "declared_in": need["declared_in"],
                        "root": relation(need["root"], unit_input["module"]["root"]),
                        "found": any(score.same(fact, need, plain=plain) for fact in facts),
-                       "in_node": node is not None, "node": node, **({} if node else {"why": why(need)})}
+                       "in_node": node is not None, "node": node, **({} if node else {"why": why(need)}),
+                       "shown": "full" if holder(full, need, plain) else "name" if holder(named, need, plain) else "no"}
                 if need.get("build"):
-                    built = holder(found, need["build"])
+                    built = holder(full, need["build"])
                     way["build"] = {"argv": " ".join(need["build"]["argv"]), "build_in_node": built is not None,
                                     "node": built}
                 ways.append(way)
             rows.append({"unit": unit, "kind": kind, "surface": surface,
                          "unit_root": unit_input["module"]["root"] if unit_input else None, "ways": ways,
-                         "in_node": any(way.get("in_node") for way in ways)})
+                         "in_node": any(way.get("in_node") for way in ways),
+                         "shown": next((shown for shown in ("full", "name")
+                                        if any(way.get("shown") == shown for way in ways)), "no")})
     return {"case": case, "nodes": len(found), "uncovered_by_premap": rows}
 
 
@@ -142,10 +140,12 @@ if __name__ == "__main__":
         if not group["in_node"]:
             print(f"{case} {group['unit']} {group['kind']} {group['surface'] or ''}: "
                   + " | ".join(way.get("why", "the unit is not in the graph") for way in group["ways"]))
-    # a group's build: of its first way a node holds, as the group's command is that way's
-    builds = [way["build"]["build_in_node"] for _, group in groups
-              for way in [next((way for way in group["ways"] if way.get("in_node")), {})] if way.get("build")]
-    print(f"{sum(group['in_node'] for _, group in groups)} of {len(groups)} groups in a node; "
-          f"{sum(builds)} of {len(builds)} of their builds in a node; {sum(row['nodes'] for row in result)} nodes")
+    held = [group for _, group in groups if group["in_node"]]
+    # a group's build: of its first way shown in full, as the group's command is that way's
+    builds = [way["build"]["build_in_node"] for group in held
+              for way in [next((way for way in group["ways"] if way.get("shown") == "full"), {})] if way.get("build")]
+    print(f"{len(held)} of {len(groups)} groups in a node, {sum(group['shown'] == 'full' for group in held)} shown "
+          f"with their lines, {sum(group['shown'] == 'name' for group in held)} by name; "
+          f"{sum(builds)} of {len(builds)} of their builds shown; {sum(row['nodes'] for row in result)} nodes")
     if asked.out:
         asked.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

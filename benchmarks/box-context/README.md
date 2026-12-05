@@ -638,6 +638,26 @@ Regole scritte prima di toccare la scatola (il proprietario, 5 dicembre 2026):
   senza container e poi su Modal con il container; i nodi di comando si misurano prima da soli, senza modello,
   con `reach.py`: quanti dei 54 gruppi hanno il loro comando in un nodo.
 
+Regola di decisione dei nodi, scritta prima della misura: passano se almeno 40 dei 54 gruppi hanno il comando in un
+nodo (`in_node`), ognuno di quelli è nel testo del suo modulo con le sue righe (`shown: full`), ogni build che
+serve è mostrata, il testo più lungo non supera 12.000 caratteri e la somma non supera 500.000.
+
+Misura (5 dicembre 2026, senza modello e senza container):
+`python benchmarks/box-context/reach.py <work> --out benchmarks/box-context/results/reach-nodes.json` e
+`python benchmarks/box-context/measure_module_graph.py <work> --out benchmarks/box-context/results/module-text.json`.
+
+| Misura | Risultato |
+| --- | --- |
+| Nodi statici letti | 522 |
+| Gruppi con il comando in un nodo | 40 / 54 |
+| Di questi, mostrati con le righe / solo per nome | 40 / 0 |
+| Build necessarie mostrate | 13 / 13 |
+| Testo per modulo (67) | mediana 7.037, p90 9.918, massimo 11.073, somma 462.102 caratteri |
+
+I 14 gruppi senza nodo: `deps.edn` 2 e `build.zig` 2 (lacune decise), 8 convenzioni di strumento e manifest (cargo,
+go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel container, 2 di `healthchecks`
+(README e CI). `results/reach.json` e `results/module-graph.json` sono le misure della v5.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

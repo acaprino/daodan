@@ -6,6 +6,7 @@ from __future__ import annotations
 import posixpath
 from collections import defaultdict
 from collections.abc import Mapping
+from pathlib import PurePosixPath
 
 from daodan.core.graph_algorithms import breadth_first_search, reachable
 
@@ -117,7 +118,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     from daodan.core.modules import owners_of
 
     unit, root = units[module["id"]], posixpath.normpath((module.get("paths") or ["."])[0])
-    above = {root, *(posixpath.dirname(root[:end]) or "." for end, char in enumerate(root) if char == "/"), "."}
+    above = {root, *(parent.as_posix() for parent in PurePosixPath(root).parents)}
     called = {module.get("name"), *(module.get("aliases") or ())} - {None}
     pool, own, named = {}, set(), set()
     for node in nodes:
@@ -193,12 +194,12 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     citable = {node["id"]: {"root": node["root"], "call": node["call"],
                             "declared_in": f"{node['file']}:{node['line']}"} for node in nodes}
     twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
+    places = {one["declared_in"] for one in citable.values()}
     lines, marks, facts = [f"UNIT: {name}", meta, *evidence], {}, []
-    lines += [f"ENTRY: {entry}" for entry in entries
-              if entry.partition(" ")[0] not in {one["declared_in"] for one in citable.values()}]
+    lines += [f"ENTRY: {entry}" for entry in entries if entry.partition(" ")[0] not in places]
     for key, fact in found.items():
         root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
-        flags = (" needs_build" if fact.get("needs_build") else "") + (f" port {fact['port']}" if fact.get("port") else "")
+        flags = f"{' needs_build' if fact.get('needs_build') else ''}{' port %s' % fact['port'] if fact.get('port') else ''}"
         if twin := twins.get((root, *call)):
             citable[twin]["premap"] = key
             marks[twin] = f" [{key}{flags}]"

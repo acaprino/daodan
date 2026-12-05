@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "case": "actual",
+      "modules": {
+        "@actual-app/api": 5235,
+        "@actual-app/ci-actions": 5092,
+        "@actual-app/cli": 5311,
+        "@actual-app/components": 5770,
+        "@actual-app/core": 7113,
+        "@actual-app/crdt": 4896,
+        "@actual-app/sync-server": 7567,
+        "@actual-app/vite-plugin-peggy": 4313,
+        "@actual-app/web": 7406,
+        "actual": 4922,
+        "android": 5093,
+        "app": 5837,
+        "desktop-electron": 5732,
+        "docs": 5439,
+        "eslint-plugin-actual": 4472,
+        "mobile-client": 5502,
+        "plugins-service": 4820
+      }
+    },
+    {
+      "case": "biff",
+      "modules": {
+        "project": 111
+      }
+    },
+    {
+      "case": "czkawka",
+      "modules": {
+        "add_icon_exe": 6591,
+        "app": 6587,
+        "cedinia @cedinia": 8535,
+        "cedinia @cedinia/android": 6659,
+        "ci_tester": 8021,
+        "czkawka_cli": 7707,
+        "czkawka_core": 8072,
+        "czkawka_gui": 7973,
+        "e2e": 7015,
+        "krokiet": 8022,
+        "project": 6779,
+        "test": 7554,
+        "test_compilation_speed_size": 7212,
+        "test_image_perf": 7037,
+        "test_read_perf": 6994
+      }
+    },
+    {
+      "case": "fiber-go-template",
+      "modules": {
+        "github.com/create-go-app/fiber-go-template": 4331
+      }
+    },
+    {
+      "case": "healthchecks",
+      "modules": {
+        "project": 2563
+      }
+    },
+    {
+      "case": "javapoet",
+      "modules": {
+        "javapoet": 2133
+      }
+    },
+    {
+      "case": "linkding",
+      "modules": {
+        "linkding @.": 4832,
+        "linkding-docs": 2019
+      }
+    },
+    {
+      "case": "mealie",
+      "modules": {
+        "e2e": 3925,
+        "mealie @.": 6358,
+        "mealie @frontend": 7026
+      }
+    },
+    {
+      "case": "otel-demo",
+      "modules": {
+        "Accounting": 9863,
+        "cart @src/cart": 8426,
+        "cart @src/cart/src": 10770,
+        "cart.tests": 9382,
+        "currency": 9135,
+        "currency-proto": 8457,
+        "email": 8926,
+        "flagd_ui": 9024,
+        "fraud-detection": 9499,
+        "frontend": 10884,
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout": 11073,
+        "github.com/open-telemetry/opentelemetry-specification/internal/tools": 8761,
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": 10875,
+        "opentelemetry-demo": 10651,
+        "opentelemetry-demo-ad": 9918,
+        "opentelemetry-demo-recommendation": 10910,
+        "openteletry-demo/quote": 8941,
+        "payment": 9091,
+        "react-native-app @src/react-native-app": 9851,
+        "shipping": 9329
+      }
+    },
+    {
+      "case": "python-semver",
+      "modules": {
+        "semver": 2403
+      }
+    },
+    {
+      "case": "simplenote-electron",
+      "modules": {
+        "project": 7028,
+        "simplenote @.": 7195,
+        "simplenote @vip": 4657
+      }
+    },
+    {
+      "case": "tududi",
+      "modules": {
+        "tududi": 8316
+      }
+    },
+    {
+      "case": "zls",
+      "modules": {
+        "zls": 161
+      }
+    }
+  ],
+  "all": {
+    "modules": 67,
+    "characters": 462102,
+    "median": 7037,
+    "p90": 9918,
+    "largest": 11073,
+    "over": {
+      "6000": 43,
+      "12000": 0,
+      "24000": 0
+    }
+  }
+}

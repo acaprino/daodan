@@ -27,7 +27,7 @@ def test_module_graph_retains_rank_and_reaches_only_within_the_module():
                        [("pkg/main.py", "pkg/worker.py"), ("pkg/worker.py", "lib/api.py")])
         facts = module_graph.collect(db, graph, {"p": "app", "l": "lib"}, [{"site": "pkg/main.py:4"}])
     assert facts["app"] == {"ranked": ["pkg/config.py", "pkg/worker.py", "pkg/main.py"],
-                            "unimported": ["pkg/config.py", "pkg/main.py"],
+                            "unimported": ["pkg/config.py", "pkg/main.py"], "roots": ["pkg/main.py"],
                             "entries": {"pkg/main.py": ["pkg/worker.py"]}, "uses": ["lib"], "used_by": []}
     assert facts["lib"]["used_by"] == ["app"]
 

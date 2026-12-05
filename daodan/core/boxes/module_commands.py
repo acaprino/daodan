@@ -1,4 +1,4 @@
-"""Commands box v5, measured separately from the v4 pipeline box."""
+"""Commands box v6, measured separately from the v4 pipeline box."""
 from __future__ import annotations
 
 import contextlib
@@ -54,8 +54,10 @@ def premap_id(kind: str, index: int) -> str:
 
 
 def _found(record: dict) -> dict:
-    return {premap_id(kind, index): {**{field: entry[field] for field in COMMAND_FIELDS if field in entry},
-                                    "kind": kind}
+    """The pre-map's commands by id; a test, which has a runner and its arguments, gets their words as argv."""
+    return {premap_id(kind, index): {
+        **{field: entry[field] for field in COMMAND_FIELDS if field in entry}, "kind": kind,
+        "argv": entry.get("argv") or [*str(entry.get("runner") or "").split(), *(entry.get("args") or ())]}
             for kind in (*commands.ASKED, "builds") for index, entry in enumerate(record.get(kind) or ())
             if isinstance(entry, dict)}
 
@@ -65,9 +67,61 @@ def _parents(root: str) -> set[str]:
     return {path.as_posix(), *(parent.as_posix() for parent in path.parents)}
 
 
+def _nodes(project: commands.Project, manifest: Path, store) -> tuple[list[dict], dict, list[str]]:
+    """The command nodes of the files the box reads whose name is a command format's (`command_nodes.READERS`): the
+    tools' own files, read by the program before anything is asked. With each file's variables, and what was not
+    read. Nothing runs."""
+    from daodan.core import premap
+    from daodan.core.premap import command_nodes, npm_start
+
+    context = premap.Context(manifest, store)
+    managers = npm_start.named(npm_start._manifests(context))
+    nodes, variables, gaps = [], {}, []
+    for rel in sorted(project.files):
+        if command_nodes.reader(rel) is None:
+            continue
+        text = project.text(rel)
+        if text is None:
+            gaps.append(f"{rel}: not readable")
+            continue
+        runner = npm_start.runner(posixpath.dirname(rel) or ".", context.inventory, managers)
+        found, variables[rel], unread = command_nodes.read(rel, text, npm=runner)
+        nodes += found
+        gaps += [f"{rel}: {gap}" for gap in unread]
+    return nodes, variables, gaps
+
+
+def _meta(row: dict, tools: list[str], stack: dict) -> str:
+    """A unit's facts as one JSON line: the runnable step's row, its tools with their versions, and the stack step's
+    technologies and libraries (`name version`); what is empty left out."""
+    libraries = [" ".join(filter(None, (one.get("name"), one.get("version")))) for one in stack.get("libraries") or ()
+                 if isinstance(one, dict)]
+    more = len(libraries) - commands.LIST_ITEMS
+    said = {**{key: value for key, value in row.items() if key not in ("id", "unit", "entries", "starts")},
+            "tools": tools, "technologies": (stack.get("technologies") or [])[:commands.LIST_ITEMS],
+            "libraries": [*libraries[:commands.LIST_ITEMS], *([f"+{more}"] if more > 0 else [])]}
+    return json.dumps({key: value for key, value in said.items() if value not in (None, "", [], 0)},
+                      ensure_ascii=False, separators=(",", ":"))
+
+
+def _evidence(one: dict, text) -> list[str]:
+    """The first two lines the module graph cites for a module, as written: what a tool convention cites."""
+    lines = []
+    for cited in (one.get("evidence") or ())[:2]:
+        if isinstance(cited, dict) and isinstance(cited.get("line"), int):
+            body = (text(cited.get("path")) or "").splitlines()
+            if 0 < cited["line"] <= len(body):
+                said = body[cited["line"] - 1].strip()[:module_graph.LINE_CHARS]
+                lines.append(f"{cited['path']}:{cited['line']}| {said}")
+    return lines
+
+
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
-    """Gather facts and open the snapshot evidence for the selected units. None selects all units for run B."""
+    """Each selected unit's text and what its answer may cite (`module_graph.text`), from the records beside
+    `manifest` and the project's command files; None selects all units. Nothing of the project runs."""
+    from daodan.core import technologies
+    from daodan.core.boxes import runnable
     from daodan.core.entry_points import flow_entries
     from daodan.core.snapshot_store import open_snapshot
 
@@ -78,47 +132,40 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     selected = set(names.values() if units is None else units)
     modules = {}
     for one in commands._physical(graph):
-        name = names[one["id"]]
-        if name in selected and name not in modules:
-            module = commands._module(one)
-            tools = sorted({f"{tool['tool']}@{tool['version']}" if tool.get("version") else tool["tool"]
-                            for tool in one.get("toolchains") or () if isinstance(tool.get("tool"), str)})
-            modules[name] = {**module, "tools": tools}
+        if names[one["id"]] in selected:
+            modules.setdefault(names[one["id"]], one)
     if not modules:
         yield {"modules": {}, "evidence_partial": None}, None
         return
-    rows, _ = flow_entries.evidence(manifest)
-    entries = commands.entries(manifest, graph, rows=rows)
-    with open_snapshot(manifest) as store:
-        semantic = module_graph.available(store.connection)
-        graphs = module_graph.collect(store.connection if semantic else None, graph, names, rows)
+    rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record)}
+    stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
+    entry_rows, _ = flow_entries.evidence(manifest)
+    entries = commands.entries(manifest, graph, rows=entry_rows)
     found = _found(record)
-    with commands._read(manifest, graph, include_source=True) as (project, evidence, _marks, why):
-        sizes = {path: size for files in evidence.values() for path, size in files.items()}
-        direct = {}
-        for path, size in sizes.items():
-            direct.setdefault(posixpath.dirname(path) or ".", {})[path] = size
+    with commands._read(manifest, graph, include_source=True) as (project, _evidence_index, _marks, why), \
+            open_snapshot(manifest) as store:
+        semantic = module_graph.available(store.connection)
+        graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
+        nodes, variables, unread = _nodes(project, manifest, store)
+        linked = module_graph.links(nodes)
         inputs = {}
-        for name, module in modules.items():
+        for name, one in modules.items():
+            module = commands._module(one)
+            tools = sorted({f"{tool['tool']}@{tool['version']}" if tool.get("version") else tool["tool"]
+                            for tool in one.get("toolchains") or () if isinstance(tool.get("tool"), str)})
             roots = _parents(module["root"])
-            # Use a parent's direct files, and the files at a pre-map command's cited location, including CI.
-            files = {path: size for ancestor in roots for path, size in direct.get(ancestor, {}).items()}
-            files.update(evidence.get(name, {}))
-            files.update({path: sizes[path] for path in graphs[name]["ranked"] if path in sizes})
-            candidates = {key: fact for key, fact in found.items() if posixpath.normpath(fact.get("root") or ".") in roots}
-            for fact in candidates.values():
-                place = fact.get("declared_in") or ""
-                file = place.partition("#")[0]
-                stem, _, line = file.rpartition(":")
-                file = stem if line.isdecimal() else file
-                if file in sizes:
-                    files[file] = sizes[file]
-            inputs[name] = {"module": module, "entries": entries.get(name, []), "graph": graphs[name],
-                            "found": candidates, "files": files}
-        if not semantic:
-            missing = "the snapshot has no import graph or PageRank"
-            why = f"{why}. {missing}" if why else missing
-        yield {"modules": inputs, "evidence_partial": why}, project
+            candidates = {key: fact for key, fact in found.items()
+                          if posixpath.normpath(fact.get("root") or ".") in roots}
+            text, citable, shown = module_graph.text(
+                name, _meta(rows[name], tools, stack.get(one["id"], {})), _evidence(one, project.text),
+                entries.get(name, []), dict(list(candidates.items())[:commands.HEAD_ITEMS]),
+                module_graph.subgraph(nodes, linked, one, graph, names), variables,
+                module_graph.skeleton(store, graphs[name]))
+            inputs[name] = {"module": {**module, "tools": tools}, "found": candidates, "text": text,
+                            "nodes": citable, "shown": shown}
+        missing = [*(["the snapshot has no import graph or PageRank"] if not semantic else []),
+                   *(["command files not read whole: " + "; ".join(unread)] if unread else [])]
+        yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None}, project
 
 
 def _header(name: str, unit: dict) -> str:
