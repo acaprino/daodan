@@ -591,8 +591,10 @@ Altro che la corsa mostra:
 - In otel-demo `make start` senza `make build` non copre nulla: leggere il `Makefile` non basta.
 - python-semver: lo step 1 lo dice `library` in tre corse su tre. Lo stack nomina `setuptools` e non `python`,
   `build-tools.json` instrada le fonti Python solo da `python`, `poetry`, `pip` e `uv`, e `[project.scripts]` non
-  viene letto. Su quanti casi del corpus succede è da misurare: i `.daodan` di `examples/` sono record di riferimento
-  senza stack.
+  viene letto. Sui 37 casi del corpus con un manifest di build Python in un modulo (letti con `cases.py`, senza
+  container), `python-build` non è scelto in 6 (czkawka, python-semver, atuin, elia, frogmouth, rich) e in 2 di questi
+  il `pyproject.toml` dichiara `[project.scripts]` (python-semver, elia): l'avvio si perde. Gli script di
+  `[tool.poetry.scripts]` e di `setup.py` non sono contati.
 
 ### Direzione: il sottografo del modulo al posto dei file interi (il proprietario, 5 dicembre 2026)
 
