@@ -467,6 +467,26 @@ Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual
 | `@actual-app/cli` | Dentro come CLI del prodotto, con `dist/cli.js` dichiarato come binario e `yarn test` atteso da `packages/cli`. L'avvio è atteso (la regola del proprietario, 5 dicembre 2026: una riga di comando si avvia): `node dist/cli.js --version` da `packages/cli`, con la build `yarn build:cli` dalla radice. Che l'esplorazione oggi copra solo web e webview è un limite di Daodan, non della ground truth. [Manifest](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/cli/package.json#L11-L32) · [Opzione versione](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/cli/src/index.ts#L19-L25) · [Script di build](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L45) · [Superfici esplorate](../../daodan/core/dynamic/app.py#L87) |
 | `@actual-app/ci-actions` | Fuori dai moduli di interesse. Anche quando invocati dalla radice, gli script eseguono operazioni di manutenzione del repository, come generare il feed o convalidare le note di rilascio. Il test dichiarato resta disponibile alla pre-mappa. [Script del feed](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L51) · [Azione di rilascio](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/.github/actions/release-notes/check/action.yml#L10-L17) · [Manifest](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/ci-actions/package.json#L2-L9) |
 
+### Decisioni sulla ground truth degli altri casi
+
+Ogni file di `needed/` viene da due letture del progetto al commit di `source.json`, senza eseguire nulla: un primo
+lettore scrive le voci con file e riga, un secondo prova a smentirle. Dove la definizione non bastava, la scelta è
+questa (5 dicembre 2026; sono scelte di chi ha etichettato, da confermare dal proprietario dove è scritto).
+
+| Caso | Decisione |
+| --- | --- |
+| `biff` | Una raccolta di librerie con due app demo che un comando scritto nei README avvia e tiene accese (`clj -M:demo`): le demo sono gli avvii attesi. Il runner della radice (`clojure -M:run`) è l'elenco dei compiti di manutenzione del repository: resta solo il suo compito `test`. Da confermare: se le demo di una libreria non contano, il file è vuoto come quello di `javapoet`. |
+| `czkawka` | `just run <nome>` prende il nome da chi lo scrive: conta solo dove un file scrive il comando intero (`just run krokiet`). `czkawka_gui` è deprecato ma si compila ancora: resta. Le app Gradle di `cedinia` impacchettano la libreria già compilata: l'avvio Android è una lacuna di `cedinia`. |
+| `fiber-go-template` | Tre avvii alternativi: `make run`, `go run .` e `make docker.run`, l'unico che il README documenta. Tutti chiedono un file `.env` che non è nel checkout; i test chiedono un PostgreSQL. |
+| `healthchecks`, `linkding`, `tududi` | Il modulo ha un avvio per la sua interfaccia web; gli altri suoi processi (`sendalerts`, `smtpd`, il worker Huey, il server MCP) non sono bisogni a parte. `manage.py` è lo script del framework, non una riga di comando del prodotto. |
+| `javapoet` | Libreria pura: nessun bisogno e nessuna lacuna. I suoi test (`mvn clean verify`) non sono attesi, perché il modulo non è di interesse. |
+| `linkding` | L'avvio chiede prima `make init`: il database e la coda sono file in `data/`, che il checkout non ha. Il bundle JavaScript mancante peggiora la pagina ma non ferma l'avvio: non è una build attesa. |
+| `mealie` | `uv run python mealie/app.py` scritto a mano gira come produzione (`/app/data`): vale solo `mise run py`. Lo script `mealie` avvia il server di produzione e non prende argomenti: non è una riga di comando. |
+| `otel-demo` | L'avvio è quello del progetto, `make start` (o `make start-minimal`), scritto due volte perché una voce ha una superficie sola. Gli avvii per servizio restano solo dove i file mostrano che il processo parte da solo (`flagd_ui`, `frontend`, `recommendation`, e `docker compose up` di `currency` e `quote`); gli altri chiedono una variabile senza default o un servizio (Kafka, Valkey, PostgreSQL, flagd). Compose avvia le immagini pubblicate, non il sorgente del commit: non è una build attesa. La suite di telemetria è il test dei sette servizi che non ne hanno uno proprio. `react-native-app` ha solo lacune: il README dice che gira su un simulatore o un dispositivo. |
+| `python-semver` | Una libreria che dichiara lo script `pysemver`: è una riga di comando del prodotto, quindi di interesse. |
+| `simplenote-electron` | Un modulo con due interfacce (la finestra Electron e la pagina web), che `npm run dev` avvia insieme. `vip` è il guscio del ramo di deploy: nessun file lo avvia in sviluppo e dalla sua cartella non ha pagine da servire. |
+| `zls` | Un language server su stdio: valgono il binario da solo e con `--version`, tutti e due dopo `zig build`. |
+
 ## Limiti di questa misura e che cosa provare dopo
 
 - Le misure sono della versione 2 della scatola, che divideva le unità per nome soltanto: due moduli con lo stesso
