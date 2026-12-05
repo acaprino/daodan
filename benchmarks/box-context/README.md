@@ -389,14 +389,16 @@ modello, dai record di Daodan e dalle etichette:
   bisogno o di una lacuna. Chi etichetta decide con la definizione, leggendo il progetto, mai con i segnali qui
   sopra: altrimenti la misura conferma se stessa.
 - **La regola passa** se riconosce almeno il 90% dei moduli di interesse etichettati, sui tredici casi insieme (soglia
-  proposta, il proprietario la conferma). Un modulo perso perde i suoi bisogni. Uno lasciato entrare a torto costa una
-  chiamata: si conta nel costo della scatola nuova e non ha una soglia sua.
+  confermata dal proprietario il 5 dicembre 2026). Un modulo perso perde i suoi bisogni. Uno lasciato entrare a torto
+  costa una chiamata: si conta nel costo della scatola nuova e non ha una soglia sua.
 - **Un segnale resta** se, da solo, riconosce un modulo etichettato in almeno due progetti. Lo stesso vale per la
   radice chiesta sempre (i bisogni che solo la sua unità copre) e per un segnale nuovo, come le rotte e le pagine (i
   moduli etichettati che gli altri segnali perdono).
-- **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven, MSBuild e
-  Compose: per quei moduli i segnali 1 e 2 mancano e la misura dà il minimo. Se un modulo il cui strumento di build
-  non è stato letto entri comunque è una scelta aperta.
+- **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven e MSBuild:
+  per quei moduli i segnali 1 e 2 mancano. Un modulo entra comunque quando la sorgente della pre-mappa che dà gli
+  avvii del suo strumento di build non è girata (`sources[].state` `not_run`): senza il dato decide il modello,
+  perché un modulo perso costa più di una chiamata (confermato dal proprietario il 5 dicembre 2026). Gli script npm
+  e i servizi Compose si leggono dai file anche senza container.
 
 Regole di decisione per la scatola, scritte prima della misura con il modello:
 
