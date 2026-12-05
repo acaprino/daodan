@@ -72,6 +72,18 @@ def test_workspaces_and_globs_attribute_one_root_command_to_two_modules():
     assert discover(Memory(content), modules) == discover(Memory(dict(reversed(content.items()))), reversed(modules))
 
 
+def test_npm_workspace_option_after_script_selects_the_workspace():
+    data = inspect({
+        "package.json": package(workspaces=["apps/*"], scripts={
+            "forward": "npm run dev --workspace ui", "dev": "node root.js",
+        }),
+        "root.js": "",
+        "apps/ui/package.json": package(name="ui", scripts={"dev": "node main.js"}),
+        "apps/ui/main.js": "",
+    })
+    assert command(data, "npm", "run", "forward")["modules"] == ["apps/ui"]
+
+
 def test_shell_launcher_is_standalone_and_does_not_run_analyzed_code(tmp_path, monkeypatch):
     marker = tmp_path / "ran"
     source = f"open({str(marker)!r}, 'w').close()"
@@ -123,6 +135,7 @@ def test_compose_explicit_and_implicit_service_selection_and_ports():
   worker:
     build:
       context: ./worker
+    ports: ["[::1]:9090:9000", "4444:44/udp"]
   tools:
     image: third-party:stable
     profiles: [extras]
@@ -133,7 +146,8 @@ def test_compose_explicit_and_implicit_service_selection_and_ports():
     })
     service = command(data, "docker", "compose", "-f", "compose.yaml", "up", "api")
     assert service["modules"] == ["api", "worker"]
-    assert service["port"] == 8084
+    assert "port" not in service  # the two started services publish different ports
+    assert command(data, "docker", "compose", "-f", "compose.yaml", "up", "worker")["port"] == 9090
     assert service["provenance"][0]["line"] == 2
     assert command(data, "sh", "root.sh")["modules"] == ["api", "worker"]
     assert command(data, "docker", "compose", "-f", "compose.yaml", "up", "tools")["modules"] == []

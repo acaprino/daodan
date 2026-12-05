@@ -13,6 +13,7 @@ from importlib.metadata import EntryPoint
 from pathlib import PurePosixPath
 
 import yaml
+from docker.utils.ports import PORT_SPEC
 from honcho.environ import parse_procfile
 from tree_sitter import Node
 from wcmatch import glob
@@ -199,17 +200,22 @@ class Sources:
                 self.items.append(item)
                 self.scripts[cwd, name] = item
 
-    def workspace(self, cwd: str, name: str) -> str | None:
+    def workspaces(self, cwd: str) -> dict[str, Package]:
         directory = PurePosixPath(cwd)
         for parent in (directory, *directory.parents):
             root = self.packages.get(str(parent))
             if root is None or not root.patterns:
                 continue
-            matches = [path for path, package in self.packages.items() if path != str(parent)
-                       and inside(str(parent), path) and package.document.get("name") == name
-                       and glob.globmatch(posix_relative(path, str(parent)), root.patterns, flags=GLOB_FLAGS)]
-            return matches[0] if len(matches) == 1 else None
-        return None
+            return {path: package for path, package in self.packages.items()
+                    if path != str(parent) and inside(str(parent), path)
+                    and glob.globmatch(posix_relative(path, str(parent)), root.patterns, flags=GLOB_FLAGS)}
+        return {}
+
+    def workspace(self, cwd: str, name: str) -> str | None:
+        selector = relative(cwd, name)
+        matches = [path for path, package in self.workspaces(cwd).items()
+                   if path == selector or package.document.get("name") == name]
+        return matches[0] if len(matches) == 1 else None
 
     def launcher(self, path: str, cwd: str, *, publish=False, explicit_shell: str | None = None) -> Candidate | None:
         if PurePosixPath(path).suffix.lower() in WINDOWS_LAUNCHERS:
@@ -433,10 +439,22 @@ def run_defaults(fields: dict) -> dict[str, str]:
 def published_port(ports: yaml.Node | None) -> int | None:
     if not isinstance(ports, SequenceNode):
         return None
-    numbers = {port_number(scalar(field_node(yaml_fields(item), "published"))) for item in ports.value
-               if isinstance(item, MappingNode)}
-    numbers.discard(None)
+    numbers = {number for item in ports.value if (number := published_mapping(item)) is not None}
     return next(iter(numbers)) if len(numbers) == 1 else None
+
+
+def published_mapping(item: yaml.Node) -> int | None:
+    if isinstance(item, MappingNode):
+        fields = yaml_fields(item)
+        protocol = scalar(field_node(fields, "protocol")) or "tcp"
+        return port_number(scalar(field_node(fields, "published"))) if protocol == "tcp" else None
+    if isinstance(item, ScalarNode):
+        # Docker's own pattern parses host bindings. split_port() expands
+        # ranges, which is unnecessary when we only want a fixed TCP port.
+        match = PORT_SPEC.fullmatch(item.value)
+        if match and match["proto"] in (None, "/tcp") and not (match["ext_end"] or match["int_end"]):
+            return port_number(match["ext"])
+    return None
 
 
 def toml_key(node: Node) -> tuple[str, ...]:

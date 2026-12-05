@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 from collections.abc import Iterable
 from dataclasses import asdict, replace
 from functools import cache
+from getopt import GetoptError, gnu_getopt
 from pathlib import Path, PurePosixPath
 
 import networkx as nx
@@ -143,15 +144,8 @@ class Resolver:
                 self.link(item, None)
             return
         if manager == "npm":
-            if args[0] in {"-w", "--workspace"} and len(args) > 2 and args[1]:
-                target = self.sources.workspace(cwd, args[1])
-                if target:
-                    self.package_call(item, replace(call, cwd=target, words=(manager, *args[2:])))
-                else:
-                    self.link(item, None)
-                return
-            if args[0] not in {"run", "run-script", "start", "test", "restart"}:
-                return
+            self.npm_call(item, cwd, args)
+            return
         if args[0] in {"run", "run-script"}:
             args.pop(0)
         if not args or args[0] is None or args[0].startswith("-"):
@@ -164,6 +158,35 @@ class Resolver:
             self.script_patterns(item, cwd, arguments)
         elif manager == "yarn":
             self.runtime(item, replace(call, words=tuple(args)))
+
+    def npm_call(self, item: Candidate, cwd: str, args: list[str | None]) -> None:
+        control = args[:args.index("--")] if "--" in args else args
+        if None in control:
+            self.unresolved(item, "package_context_required", "npm command or workspace uses runtime values")
+            return
+        try:
+            options, operands = gnu_getopt(control, "w:", ("workspace=", "workspaces", "if-present"))
+        except GetoptError:
+            self.unresolved(item, "package_context_required", "npm uses an unsupported command option")
+            return
+        if not operands or operands[0] not in {"run", "run-script", "start", "test", "restart"}:
+            return
+        if operands[0] in {"run", "run-script"}:
+            operands.pop(0)
+        if not operands:
+            return
+        selectors = [value for key, value in options if key in {"-w", "--workspace"}]
+        flags = {key for key, _ in options}
+        if selectors:
+            folders = [self.sources.workspace(cwd, name) for name in selectors]
+        elif "--workspaces" in flags:
+            folders = list(self.sources.workspaces(cwd))
+        else:
+            folders = [cwd]
+        for folder in folders:
+            target = self.sources.scripts.get((folder, operands[0]))
+            if target or "--if-present" not in flags:
+                self.link(item, target)
 
     def script_patterns(self, item: Candidate, cwd: str, args: list[str | None]) -> None:
         # npm-run-all uses Minimatch with colon as the segment delimiter.
