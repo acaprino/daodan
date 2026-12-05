@@ -1,0 +1,157 @@
+"""The black box `runnable` (`daodan.core.boxes.runnable`): which modules of the project start, on what Daodan knows.
+
+Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
+graph's id on each, one for no module and a second one dropped, the modules left without one told), what stays in the
+steps after it where nothing is known (a record that did not run, a module with no answer, a broken item), the registry
+(each row with the model's words) and its record beside a snapshot, from the pipeline's records.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core import boxes, mcp_service  # noqa: E402
+from daodan.core.boxes import commands, runnable  # noqa: E402
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
+from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401  (`masked`: every call's text is masked first)
+from test_codebase_map_dynamic_javascript import write  # noqa: E402
+
+
+def row(unit: str, **given) -> dict:
+    """A row of the box's input: a module the graph calls `unit`, with what `given` says of it."""
+    one = {"id": unit.lower(), "unit": unit, "root": unit.lower(), "manifest": f"{unit.lower()}/package.json",
+           "kind": "npm-package", "says": None, "languages": ["typescript"], "files": 4, "tools": ["node"],
+           "frameworks": [], "surfaces": [], "entries": [], "starts": [], "uses": [], "used_by": []}
+    return {**one, **given}
+
+
+def given(*rows) -> dict:
+    return {"schema": runnable.INPUT, "modules": list(rows)}
+
+
+def verdict(unit: str, **said) -> dict:
+    return {"unit": unit, "runnable": True, "type": None, "description": None, **said}
+
+
+def answer(*verdicts) -> str:
+    return json.dumps({"modules": list(verdicts)})
+
+
+class Judge:
+    """An engine that says every unit of a call runs, and fails the calls that hold a unit of `fails`."""
+    NAME = "judge"
+
+    def __init__(self, fails=()):
+        self.fails, self.tasks = set(fails), []
+
+    def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+        self.tasks.append(task)
+        units = [json.loads(line)["unit"] for line in task["prompt"].splitlines()[1:]]
+        failed = bool(self.fails.intersection(units))
+        return {"state": "failed" if failed else "done", "text": answer(*map(verdict, units)), "session": None,
+                "cause": "the endpoint answered 500" if failed else None}
+
+
+def test_the_modules_go_in_one_call_a_line_each_and_each_answer_gets_the_graph_s_id():
+    asked = given(row("Web", frameworks=["react"], surfaces=["web"], starts=["npm run dev"], uses=["Lib"]),
+                  row("Lib", used_by=["Web"]))
+    engine = Said(answer(verdict("Web", type="web", description="The shop's pages."),
+                         verdict("Lib", runnable=False, type="library")))
+    record = boxes.run(runnable.BOX, asked, engine)
+    assert record["state"] == "ran" and record["gaps"] == [] and len(engine.tasks) == 1
+    prompt = engine.tasks[0]["prompt"]
+    assert prompt.startswith("MODULES:\n") and len(prompt.splitlines()) == 3
+    said = json.loads(prompt.splitlines()[1])
+    assert said["unit"] == "Web" and said["starts"] == ["npm run dev"] and said["uses"] == ["Lib"]
+    assert not {"id", "says", "entries"} & set(said)  # the graph's id is Daodan's; what is empty is not sent
+    assert record["output"]["modules"] == [
+        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": "The shop's pages."},
+        {"id": "lib", "unit": "Lib", "runnable": False, "type": "library", "description": None}]
+    assert runnable.units(asked, record) == ["Web"]
+
+
+def test_what_is_not_known_stays_in():
+    """A wrong `false` takes a module away from the steps after this one: only a record that ran takes one out."""
+    asked = given(row("Web"), row("Lib"), row("Cli"))
+    everything = ["Web", "Lib", "Cli"]
+    stub = boxes.run(runnable.BOX, asked)
+    assert stub["state"] == "stub" and "DAODAN_BOX_RUNNABLE" in stub["gaps"][0]["remedy"]
+    failed = boxes.run(runnable.BOX, asked, Said(answer(), state="failed"))
+    assert failed["state"] == "failed"
+    for record in (stub, failed, None, {"state": "missing", "output": None}):
+        assert runnable.units(asked, record) == everything
+    # `Lib` does not run; `Web` is not answered; the answer for `Cli` breaks the schema and is dropped alone
+    broken = boxes.run(runnable.BOX, asked, Said(answer(verdict("Lib", runnable=False), verdict("Cli", type="daemon"))))
+    assert broken["state"] == "ran" and [one["unit"] for one in broken["output"]["modules"]] == ["Lib"]
+    assert [gap["kind"] for gap in broken["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
+    assert "2 modules" in broken["gaps"][1]["detail"] and "Web, Cli" in broken["gaps"][1]["detail"]
+    assert runnable.units(asked, broken) == ["Web", "Cli"]
+
+
+def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():
+    asked = given(row("Web"))
+    record = boxes.run(runnable.BOX, asked, Said(answer(
+        verdict("Web", type="web"), verdict("Ghost"), verdict("Web", runnable=False, type="library"))))
+    assert record["output"]["modules"] == [
+        {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": None}]
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_modules_dropped"] * 2
+    assert "'Ghost') is no module" in record["gaps"][0]["detail"] and "twice" in record["gaps"][1]["detail"]
+    # `runnable` is the model's word and stands where `type` says otherwise
+    odd = boxes.run(runnable.BOX, asked, Said(answer(verdict("Web", type="library"))))
+    assert odd["gaps"] == [] and runnable.units(asked, odd) == ["Web"]
+
+
+def test_the_registry_is_each_row_with_the_model_s_words():
+    web, lib = row("Web", surfaces=["web"]), row("Lib")
+    asked = given(web, lib)
+    record = boxes.run(runnable.BOX, asked, Said(answer(verdict("Web", type="web", description="The pages."))))
+    assert runnable.registry(asked, record) == [
+        {**web, "runnable": True, "type": "web", "description": "The pages."},
+        {**lib, "runnable": None, "type": None, "description": None}]
+    assert runnable.registry(asked, None) == [
+        {**one, "runnable": None, "type": None, "description": None} for one in (web, lib)]
+
+
+def test_more_modules_than_a_call_holds_go_in_several_and_a_failed_call_leaves_its_modules_in(monkeypatch):
+    asked = given(*(row(f"M{index}") for index in range(6)))
+    names = [one["unit"] for one in asked["modules"]]
+    monkeypatch.setattr(commands, "PIECE", 3 * len(runnable.line(asked["modules"][0])))  # three rows a call
+    engine = Judge()
+    record = boxes.run(runnable.BOX, asked, engine)
+    assert len(engine.tasks) == 2 and [one["unit"] for one in record["output"]["modules"]] == names
+    assert record["gaps"] == []
+    half = boxes.run(runnable.BOX, asked, Judge(fails={"M4"}))
+    assert half["state"] == "ran" and [one["unit"] for one in half["output"]["modules"]] == names[:3]
+    assert [gap["kind"] for gap in half["gaps"]] == ["box_engine_failed", "box_modules_unanswered"]
+    assert runnable.units(asked, half) == names
+    none = boxes.run(runnable.BOX, asked, Judge(fails={"M0", "M4"}))
+    assert none["state"] == "failed" and none["output"] is None and runnable.units(asked, none) == names
+
+
+def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_while_they_are(tmp_path):
+    """The record beside a snapshot, after the static steps: no file of the project is read for it, none is run."""
+    from daodan.core import pipeline
+    project = write(tmp_path / "shop", {"package.json": PACKAGE, "src/main.js": "console.log(1)\n"})
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
+                                    json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    asked = runnable.given(manifest)
+    assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
+    assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]
+    assert runnable.recorded(manifest)["state"] == "missing" and runnable.state(manifest, environment={}) == "missing"
+    stub = runnable.ensure(manifest, environment={})
+    assert stub["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"
+    assert runnable.path(manifest).name == runnable.FILE and runnable.recorded(manifest) == stub
+    record = runnable.ensure(manifest, environment={}, engine=Said(answer(verdict("shop", type="web"))))
+    assert record["state"] == "ran" and record["output"]["modules"][0]["id"] == asked["modules"][0]["id"]
+    assert runnable.state(manifest, environment={}) == "fresh" and runnable.ensure(manifest, environment={}) == record
+    assert runnable.registry(asked, record)[0]["type"] == "web" and runnable.units(asked, record) == ["shop"]
+    other = {"starts": [{"root": ".", "argv": ["npm", "start"]}]}  # the pre-map found another start: asked again
+    assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
+    setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
+    assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record

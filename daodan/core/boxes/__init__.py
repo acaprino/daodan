@@ -41,7 +41,8 @@ from typing import Any
 SCHEMA = "daodan/box/v1"
 STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_BOX_", "DAODAN_BOX"  # a box's own setting (`DAODAN_BOX_COMMANDS`), else every box's
-BOXES = {"commands": "daodan.core.boxes.commands"}  # each box's module: `BOX`, `given`, `project`, `ensure`
+# each box's module: `BOX`, `given`, `project`, `ensure`
+BOXES = {"commands": "daodan.core.boxes.commands", "runnable": "daodan.core.boxes.runnable"}
 GAP_TEXT = 300  # the characters of a message a gap keeps
 ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 

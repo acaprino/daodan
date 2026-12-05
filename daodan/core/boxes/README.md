@@ -78,6 +78,31 @@ dai file del modulo quelli che mancano.
   qualsiasi cosa, sul grafo statico di `link_calls`; i suoi avvii e test arrivano al passo dinamico come `proposto`,
   mai preselezionati, finché la persona non li conferma.
 
+## Il box `runnable`
+
+Il primo dei tre step che danno i comandi al passo dinamico (`benchmarks/box-context/README.md`, sezione 5): quali
+moduli del progetto si avviano e si osservano, di che tipo sono e che cosa fanno. Il modello giudica sui dati che
+Daodan ha già; nessun file del progetto si legge o si esegue.
+
+- **Ingresso** (`daodan/box/runnable-input/v1`): `modules`, una riga per modulo del grafo, con l'unità che gli dà il
+  box `commands`: id del grafo, cartella, manifest, tipo di pacchetto, la descrizione del manifest (`says`), linguaggi,
+  numero di file sorgente, strumenti, framework e superfici delle sue tecnologie, i processi che lo avviano, gli avvii
+  della pre-mappa nella sua cartella, i moduli del progetto da cui dipende e che dipendono da lui.
+- **Chiamate**: le righe, una riga JSON per modulo, quante ne stanno in 24.000 caratteri: una chiamata per quasi
+  tutti i progetti (`actual`: 17 moduli, 5.317 caratteri).
+- **Uscita**: `modules`, per ogni unità `runnable`, `type` (una superficie del registro, oppure `service`, `engine`,
+  `worker`, `cli`, `library`, `plugin`, `docs`; `null` se nessuno si presta) e `description`. Dove `runnable` e `type`
+  non vanno d'accordo vale `runnable`.
+- **Controlli**: ogni risposta riceve l'id del grafo; si scarta, con il motivo, la risposta per un modulo che il
+  progetto non ha e la seconda per lo stesso modulo; i moduli rimasti senza risposta si dicono
+  (`box_modules_unanswered`).
+- **Ciò che non si sa resta dentro** (`runnable.units`): un `false` sbagliato toglie il modulo agli step successivi,
+  quindi passano tutti i moduli se il record non è `ran`, e ogni modulo senza risposta.
+- **Registro dei moduli** (`runnable.registry`): ogni riga dell'ingresso con le parole del modello, unite per id alla
+  lettura. Il file tenuto è il record del box (`runnable-box.json`), non una terza copia del grafo.
+- **Pipeline**: non è ancora collegato. Entra, e `commands` chiede solo i suoi moduli, dopo la misura sui tredici
+  casi (regole di decisione nella stessa sezione 5).
+
 ## Comandi
 
 ```sh
@@ -85,4 +110,5 @@ daodan box commands <manifest.sqlite>                  # il record dell'analisi,
 daodan box commands <manifest.sqlite> --input          # l'ingresso, senza chiedere nulla
 daodan box commands <manifest.sqlite> --prompt         # i testi delle prime chiamate (gli indici)
 daodan box commands input.json --root <progetto> --engine '{"engine": "claude"}'
+daodan box runnable <manifest.sqlite> --prompt         # le righe dei moduli, senza chiedere nulla
 ```

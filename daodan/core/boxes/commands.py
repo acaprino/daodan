@@ -203,16 +203,24 @@ def entries(manifest: Path, graph=None) -> dict:
             for unit, found in sorted(lines.items())}
 
 
-def _modules(graph: dict) -> list[dict]:
-    """The modules a file can belong to (`modules.owners_of`), each its name, folder, first manifest and the tools of
-    its toolchains, as the graph has them."""
+def _physical(graph: dict) -> list[dict]:
+    """The graph's modules a file can belong to (`modules.owners_of`), by name."""
     from daodan.core import modules
     found = [one for one in graph.get("modules") or () if one.get("provenance") in modules.PHYSICAL]
-    return [{"name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0],
-             "manifest": (one.get("manifests") or [None])[0],
-             "tools": sorted({tool["tool"] for tool in one.get("toolchains") or ()
-                              if isinstance(tool, dict) and isinstance(tool.get("tool"), str)})}
-            for one in sorted(found, key=lambda one: (str(one.get("name") or ""), str(one["id"])))]
+    return sorted(found, key=lambda one: (str(one.get("name") or ""), str(one["id"])))
+
+
+def _module(one: dict) -> dict:
+    """A module of the graph as the model reads it: its name, folder, first manifest and the tools of its toolchains."""
+    return {"name": one.get("name") or one["id"], "root": (one.get("paths") or ["."])[0],
+            "manifest": (one.get("manifests") or [None])[0],
+            "tools": sorted({tool["tool"] for tool in one.get("toolchains") or ()
+                             if isinstance(tool, dict) and isinstance(tool.get("tool"), str)})}
+
+
+def _modules(graph: dict) -> list[dict]:
+    """The modules a file can belong to, each as `_module` gives it."""
+    return [_module(one) for one in _physical(graph)]
 
 
 def _tracked(inventory) -> tuple[dict, str | None]:
