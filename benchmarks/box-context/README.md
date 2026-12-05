@@ -399,6 +399,11 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   modulo (la regola del proprietario, 5 dicembre 2026): il suo avvio atteso è il comando che la fa rispondere e
   uscire (`--version`, `--help`), con la build che chiede, e i suoi test sono attesi. Due modi ugualmente diretti
   di fare la stessa cosa sono due voci, e chi conta li prende come alternative.
+  `build` è il comando del progetto senza il quale l'avvio non parte da un checkout con le dipendenze installate:
+  una build, una generazione di codice, o il comando di preparazione che il progetto scrive (`make init` di
+  linkding, che crea la cartella del database). Installare le dipendenze non lo è. Un modulo ha un avvio per
+  interfaccia: i suoi altri processi (un worker, uno scheduler) non sono bisogni a parte, perché la misura è per
+  modulo.
 - **Il punteggio.** Un comando copre un bisogno se ha lo stesso tipo e la stessa superficie, uno dei suoi moduli e
   le stesse parole, o cita una riga a non più di `NEAR` righe da quella del bisogno. Si contano la **completezza**
   (bisogni coperti, e moduli di interesse con tutti i loro bisogni coperti), la **pulizia** (comandi dati che coprono
