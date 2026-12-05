@@ -8,6 +8,8 @@ name: Verify
 #     cargo-workspace  the folder of the Cargo workspace the checks compile: Rust's toolchain and the cache of its
 #                      compiled dependencies (not the app's own crates); none when not set
 #     cache            folders the checks fill and reuse (a browser Playwright downloads), kept between runs
+#     sources          commands that bring code from outside the repository (another repository beside it), run before
+#                      the caches with the job's env, so that cargo-workspace can name a workspace there
 #     env              variables of the job
 #     prepare          commands run first, in order; the first that fails stops the job (npm ci)
 #     checks           the checks, in order: every one runs even after one fails, and the job fails when one did
@@ -48,7 +50,7 @@ jobs:
           const { jobs } = JSON.parse(readFileSync('.github/verify.json', 'utf8'));
           const include = Object.entries(jobs).map(([name, job]) => ({
             name, runner: job.runner ?? 'windows-latest', workspace: job['cargo-workspace'] ?? '',
-            cache: (job.cache ?? []).join('\n'), config: JSON.stringify(job),
+            cache: (job.cache ?? []).join('\n'), sources: (job.sources ?? []).join('\n'), config: JSON.stringify(job),
             artifact: job.artifact?.name ?? '', paths: [job.artifact?.path ?? []].flat().join('\n'),
           }));
           if (!include.length) throw Error('.github/verify.json has no jobs');
@@ -86,6 +88,20 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+
+      # The code the checks take from outside the repository, before the caches: a Cargo workspace there is cached like
+      # one of the repository. The job's variables hold for these commands; the step Environment gives them to the rest.
+      - name: Sources
+        if: matrix.sources != ''
+        run: |
+          $job = $env:JOB | ConvertFrom-Json
+          if ($job.env) { $job.env.PSObject.Properties | ForEach-Object { [Environment]::SetEnvironmentVariable($_.Name, "$($_.Value)") } }
+          foreach ($command in @($job.sources)) {
+            if (-not $command) { continue }
+            Write-Host "> $command"
+            if ($IsWindows) { cmd /c $command } else { bash -c $command }
+            if ($LASTEXITCODE) { exit 1 }
+          }
 
       # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
       # cache reads the compiler's version.

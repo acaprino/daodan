@@ -91,7 +91,9 @@ jobs:
 
       # Only the compiled dependencies are kept, not the app's own crates, and with no incremental state; the key
       # leaves out the versions of the workspace's own crates, so raising the version does not start a new cache.
+      # A build that compiles no Rust has no workspace, and no cache.
       - name: Rust dependencies
+        if: steps.cargo.outputs.workspaces != ''
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: ${{ steps.cargo.outputs.workspaces }}
