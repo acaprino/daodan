@@ -1,20 +1,19 @@
-"""What the v5 box can show the model of each need the pre-map alone leaves uncovered, with no model asked.
+"""Whether a command node holds each need the pre-map alone leaves uncovered, with no model asked.
 
-    python benchmarks/box-context/reach.py <work> [--out results/reach.json] [case ...]
+    python benchmarks/box-context/reach.py <work> [--out results/reach-nodes.json] [case ...]
 
 For every group of needs of `needed/<case>.json` that run A (the pre-map's starts and tests, `score.py`) does not
-cover, and for every unit the group names, it reads the input `module_commands.prepared` gives that unit and says:
+cover, and for every unit the group names, it reads the project's command nodes (`premap/command_nodes.py`, each file
+`READERS` knows among those the box reads) and the facts `module_commands.prepared` gives that unit, and says per way:
 
 - `found`: a FOUND fact of the unit (a pre-map command in its folder or above) is the need's command (`score.same`);
-- `offered`: the file the need cites is among the unit's files, the ones the model may choose from;
-- `readable`: that file fits the box's read budget (`commands.READ`), so the model can read it whole if it chooses it;
-- `all_read`: the unit's files all fit the budget, so they are all read with no choice;
-- `root`: the need's folder against the unit's (`same`, `above`, `below`, `apart`): an answer for the unit in its own
-  folder covers a need of another folder only by the line it cites;
-- and the same `offered` and `readable` for the file of the build the need asks for, where it asks for one.
+- `in_node`: a node of the project is the need: its folder with its `call` or its line, or the line of one of its
+  `runs` (`score.same`); `node` is its id;
+- `build_in_node`: the same for the build the need asks for, where it asks for one;
+- `root`: the need's folder against the unit's (`same`, `above`, `below`, `apart`).
 
-A need the box cannot reach (its file not offered, or too long to read, or none of its build) is lost before any model
-reads it: the reason is the box's input, not the model's answer. Nothing of a project runs.
+A group no node holds is printed with the file its need cites and that file's gaps, or that no reader knows the file.
+Nothing of a project runs.
 """
 from __future__ import annotations
 
@@ -40,16 +39,43 @@ def relation(need_root: str, unit_root: str) -> str:
     return "apart"
 
 
-def file_reach(cited: str | None, files: dict, size_of) -> dict:
-    file, line, _ = score.place(cited)
-    size = files.get(file) if file in files else size_of(file)
-    from daodan.core.boxes import commands
-    return {"file": file, "line": line, "offered": file in files, "size": size,
-            "readable": size is not None and size <= commands.READ}
+def nodes(manifest: Path, project) -> tuple[list[dict], dict[str, list[str]]]:
+    """The command nodes of the files the box reads (`commands.Project`: the snapshot's, and the evidence its
+    inventory leaves out, as czkawka's `justfile`), and each file's gaps."""
+    from daodan.core import premap
+    from daodan.core.premap import command_nodes, npm_start
+    from daodan.core.snapshot_store import open_snapshot
+
+    found, gaps = [], {}
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        managers = npm_start.named(npm_start._manifests(context))
+        for rel in sorted(project.files):
+            if command_nodes.reader(rel) is None:
+                continue
+            text = project.text(rel)
+            if text is None:
+                gaps[rel] = ["not readable"]
+                continue
+            runner = npm_start.runner(posixpath.dirname(rel) or ".", context.inventory, managers)
+            read, _variables, gaps[rel] = command_nodes.read(rel, text, npm=runner)
+            found += read
+    return found, gaps
+
+
+def holder(found: list[dict], wanted: dict, plain: bool = False) -> str | None:
+    """The id of the node that is the command `wanted`."""
+    for node in found:
+        places = [(node["file"], line, False) for line in (node["line"], *(line for line, _ in node["runs"]))]
+        if score.same({"root": node["root"], "argv": node["call"], "place": places[0], "confirmed_places": places[1:]},
+                      wanted, plain=plain):
+            return node["id"]
+    return None
 
 
 def reached(case: str, work: Path) -> dict:
     from daodan.core.boxes import commands, module_commands
+    from daodan.core.premap import command_nodes
 
     manifest = cases.manifest(case, work)
     graph, record = commands._graph(manifest), commands._premap(manifest)
@@ -63,53 +89,45 @@ def reached(case: str, work: Path) -> dict:
 
     def covered(index: int) -> bool:
         need = truth["needs"][index]
-        found = [one for one in premap if score.covers(one, need)]
+        held = [one for one in premap if score.covers(one, need)]
         if need.get("build"):
-            found = [one for one in found if score.brings_part(one, need, "build")]
-        return bool(found)
+            held = [one for one in held if score.brings_part(one, need, "build")]
+        return bool(held)
 
-    def size_of(rel: str) -> int | None:
-        path = project / rel
-        return path.stat().st_size if rel and path.is_file() else None
+    def why(need: dict) -> str:
+        file = score.place(need["declared_in"])[0]
+        if command_nodes.reader(file) is None:
+            return f"no reader for {file}"
+        return f"no node of {file} at {need['declared_in']}" + "".join(f"; {gap}" for gap in gaps.get(file, ()))
 
     rows = []
-    with module_commands.prepared(manifest, graph=graph, premap_record=record) as (given, _project):
+    with module_commands.prepared(manifest, graph=graph, premap_record=record) as (given, box):
+        found, gaps = nodes(manifest, box) if box else ([], {})
         for (unit, kind, surface), indexes in sorted(groups.items(), key=lambda item: [str(part) for part in item[0]]):
             if any(covered(index) for index in indexes):
                 continue
-            unit_input = given["modules"].get(unit)
-            ways = []
+            unit_input, plain, ways = given["modules"].get(unit), kind == "starts" and surface is None, []
             for index in indexes:
                 need = truth["needs"][index]
                 if unit_input is None:
                     ways.append({"need": index, "unit_missing": True})
                     continue
-                files = unit_input["files"]
                 facts = [{**fact, "place": score.place(fact.get("declared_in"), project)}
                          for fact in unit_input["found"].values() if fact["kind"] == kind]
-                way = {"need": index, "argv": " ".join(need["argv"]), "root": relation(need["root"], unit_input["module"]["root"]),
-                       "found": any(score.same(fact, need, plain=kind == "starts" and surface is None) for fact in facts),
-                       **file_reach(need["declared_in"], files, size_of),
-                       "files": len(files), "files_chars": sum(files.values()),
-                       "all_read": sum(files.values()) <= commands.READ}
+                node = holder(found, need, plain)
+                way = {"need": index, "argv": " ".join(need["argv"]), "declared_in": need["declared_in"],
+                       "root": relation(need["root"], unit_input["module"]["root"]),
+                       "found": any(score.same(fact, need, plain=plain) for fact in facts),
+                       "in_node": node is not None, "node": node, **({} if node else {"why": why(need)})}
                 if need.get("build"):
-                    built = file_reach(need["build"]["declared_in"], files, size_of)
-                    way["build"] = {"argv": " ".join(need["build"]["argv"]), "offered": built["offered"],
-                                    "readable": built["readable"], "file": built["file"]}
+                    built = holder(found, need["build"])
+                    way["build"] = {"argv": " ".join(need["build"]["argv"]), "build_in_node": built is not None,
+                                    "node": built}
                 ways.append(way)
             rows.append({"unit": unit, "kind": kind, "surface": surface,
-                         "unit_root": unit_input["module"]["root"] if unit_input else None, "ways": ways})
-    states = {one.get("source") or one.get("name"): one.get("state") for one in record.get("sources") or ()
-              if isinstance(one, dict)}
-    return {"case": case, "uncovered_by_premap": rows,
-            "premap_not_run": sorted(name for name, state in states.items() if state == "not_run")}
-
-
-def lost_before_model(row: dict) -> bool:
-    """No way of the group reaches the model: its file is not offered or not readable, or its build is not."""
-    return not any(way.get("found") or (way.get("offered") and way.get("readable")
-                                        and (not way.get("build") or (way["build"]["offered"] and way["build"]["readable"])))
-                   for way in row["ways"])
+                         "unit_root": unit_input["module"]["root"] if unit_input else None, "ways": ways,
+                         "in_node": any(way.get("in_node") for way in ways)})
+    return {"case": case, "nodes": len(found), "uncovered_by_premap": rows}
 
 
 if __name__ == "__main__":
@@ -118,14 +136,16 @@ if __name__ == "__main__":
     parser.add_argument("names", nargs="*")
     parser.add_argument("--out", type=Path)
     asked = parser.parse_args()
-    result = []
-    for case in asked.names or cases.CASES:
-        row = reached(case, asked.work.resolve())
-        for group in row["uncovered_by_premap"]:
-            group["lost_before_model"] = lost_before_model(group)
-        result.append(row)
-        lost = sum(group["lost_before_model"] for group in row["uncovered_by_premap"])
-        print(f"{case}: {len(row['uncovered_by_premap'])} groups the pre-map leaves, {lost} lost before the model",
-              flush=True)
+    result = [reached(case, asked.work.resolve()) for case in asked.names or cases.CASES]
+    groups = [(row["case"], group) for row in result for group in row["uncovered_by_premap"]]
+    for case, group in groups:
+        if not group["in_node"]:
+            print(f"{case} {group['unit']} {group['kind']} {group['surface'] or ''}: "
+                  + " | ".join(way.get("why", "the unit is not in the graph") for way in group["ways"]))
+    # a group's build: of its first way a node holds, as the group's command is that way's
+    builds = [way["build"]["build_in_node"] for _, group in groups
+              for way in [next((way for way in group["ways"] if way.get("in_node")), {})] if way.get("build")]
+    print(f"{sum(group['in_node'] for _, group in groups)} of {len(groups)} groups in a node; "
+          f"{sum(builds)} of {len(builds)} of their builds in a node; {sum(row['nodes'] for row in result)} nodes")
     if asked.out:
         asked.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -147,22 +147,27 @@ def _port(commands) -> int | None:
     return None
 
 
-def _runner(root: str, context, named: dict[str, str]) -> str:
+def runner(root: str, inventory, named: dict[str, str]) -> str:
     """The lockfile's executor, else the manager `named` (folder -> the one its `packageManager` names) gives, in the
     folder or the nearest above it; the snapshot holds no `yarn.lock` or `bun.lockb`, so each is looked for on disk, in
     a folder the snapshot holds (`origins.disk_text`)."""
     folder = root
     while True:
-        for lockfile, runner in LOCKFILES:
+        for lockfile, name in LOCKFILES:
             rel = lockfile if folder == "." else f"{folder}/{lockfile}"
-            if rel in context.inventory.headers or (folder in context.inventory.directories
-                                                    and (Path(context.root) / rel).is_file()):
-                return runner
+            if rel in inventory.headers or (folder in inventory.directories and (Path(inventory.root) / rel).is_file()):
+                return name
         if folder in named:
             return named[folder]
         if folder == ".":
             return "npm"
         folder = PurePosixPath(folder).parent.as_posix()
+
+
+def named(manifests: dict[str, dict]) -> dict[str, str]:
+    """Folder -> the manager its `packageManager` names (`<name>@<version>`, as corepack writes it)."""
+    return {folder: name for folder, manifest in manifests.items()
+            for name in [str(manifest.get("packageManager") or "").split("@")[0].strip()] if name}
 
 
 def _manifests(context) -> dict[str, dict]:
@@ -183,20 +188,19 @@ def _manifests(context) -> dict[str, dict]:
 def run(context):
     starts, builds, gaps = [], [], []
     manifests = _manifests(context)
-    named = {folder: name for folder, manifest in manifests.items()  # `<name>@<version>`, as corepack writes it
-             for name in [str(manifest.get("packageManager") or "").split("@")[0].strip()] if name}
+    managers = named(manifests)
     for root, manifest in manifests.items():
         rel = "package.json" if root == "." else f"{root}/package.json"
-        runner = _runner(root, context, named)
-        electron = _electron(root, rel, manifest, runner, context)
+        manager = runner(root, context.inventory, managers)
+        electron = _electron(root, rel, manifest, manager, context)
         starts += [electron] if electron else []
         scripts = manifest.get("scripts")
         if not isinstance(scripts, dict):
             continue
-        tauri = _tauri(root, rel, scripts, runner, context)
+        tauri = _tauri(root, rel, scripts, manager, context)
         starts += [tauri] if tauri else []
         if isinstance(scripts.get("build"), str):
-            builds.append({"root": root, "runner": runner, "argv": [runner, "run", "build"],
+            builds.append({"root": root, "runner": manager, "argv": [manager, "run", "build"],
                            "declared_in": f"{rel}#scripts.build"})
         for mode in MODES:
             script = scripts.get(mode)
@@ -212,7 +216,7 @@ def run(context):
                              "detail": f"{rel}: the `{mode}` script runs only a test runner, a checker or a CLI "
                                        "without its subcommand: it starts nothing"})
                 continue
-            starts.append({"root": root, "mode": mode, "runner": runner, "argv": [runner, "run", mode],
+            starts.append({"root": root, "mode": mode, "runner": manager, "argv": [manager, "run", mode],
                            "declared_in": f"{rel}#scripts.{mode}", "port": _port(commands),
                            "needs_build": _unbuilt(commands, root, context) or any(
                                (name, _subcommand(arguments)) in BUILT_FIRST for _, name, arguments in commands)})

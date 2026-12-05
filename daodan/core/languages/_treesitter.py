@@ -80,6 +80,11 @@ _LANG_PACK_ALIASES = {
     "less": "less",
     "angular": "angular",  # the markup the entry readers read (`daodan/data/entry-queries.json`)
     "bash": "bash",  # the scripts of a manifest (`premap/npm_start.py`)
+    "make": "make",  # the command files a project runs by (`premap/command_nodes.py`), these five
+    "just": "just",
+    "json": "json",
+    "toml": "toml",
+    "ini": "ini",
 }
 
 # Per-grammar package names for the fallback strategy.

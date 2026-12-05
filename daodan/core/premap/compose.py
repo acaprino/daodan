@@ -43,6 +43,31 @@ def is_compose_file(name: str) -> bool:
         or stem.startswith(("compose.", "compose-", "compose_", "docker-compose.", "docker-compose-", "docker-compose_")))
 
 
+def mapping(node) -> dict:
+    """The pairs of a YAML mapping node, `{key: (key node, value node)}`, with the mappings it merges (`<<`)."""
+    import yaml
+
+    # PyYAML resolves aliases to their original nodes. Walk merged mappings once each: flatten_mapping
+    # copies all nested pairs and can expand exponentially on repeated merges. Local keys win over merged
+    # keys; the first mapping in a merge sequence wins over later ones (YAML 1.1 merge key).
+    answer, pending, visited = {}, [node], set()
+    while pending:
+        current = pending.pop()
+        if not isinstance(current, yaml.MappingNode) or current.tag == "!reset" or id(current) in visited:
+            continue
+        visited.add(id(current))
+        held, inherited = {}, []
+        for key, value in current.value:
+            if key.tag == "tag:yaml.org,2002:merge":
+                inherited.extend(value.value if isinstance(value, yaml.SequenceNode) else [value])
+            elif isinstance(key, yaml.ScalarNode):
+                held[key.value] = (key, value)
+        for key, pair in held.items():
+            answer.setdefault(key, pair)
+        pending.extend(reversed(inherited))
+    return answer
+
+
 def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
     """Names and literal options in this Compose file. Compose itself resolves the runtime model in the container."""
     try:
@@ -58,34 +83,13 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
         where = f" on line {mark.line + 1}" if mark else ""
         return [], [{"kind": "compose_not_read", "path": path, "detail": f"invalid Compose YAML{where}"}]
 
-    def fields(node):
-        # PyYAML resolves aliases to their original nodes. Walk merged mappings once each: flatten_mapping
-        # copies all nested pairs and can expand exponentially on repeated merges. Local keys win over merged
-        # keys; the first mapping in a merge sequence wins over later ones (YAML 1.1 merge key).
-        answer, pending, visited = {}, [node], set()
-        while pending:
-            current = pending.pop()
-            if not isinstance(current, yaml.MappingNode) or current.tag == "!reset" or id(current) in visited:
-                continue
-            visited.add(id(current))
-            held, inherited = {}, []
-            for key, value in current.value:
-                if key.tag == "tag:yaml.org,2002:merge":
-                    inherited.extend(value.value if isinstance(value, yaml.SequenceNode) else [value])
-                elif isinstance(key, yaml.ScalarNode):
-                    held[key.value] = (key, value)
-            for key, pair in held.items():
-                answer.setdefault(key, pair)
-            pending.extend(reversed(inherited))
-        return answer
-
-    services = fields(document).get("services")
+    services = mapping(document).get("services")
     found = []
-    for name, service in (fields(services[1]).values() if services else ()):
+    for name, service in (mapping(services[1]).values() if services else ()):
         if not isinstance(service, yaml.MappingNode) or service.tag == "!reset":
             continue
         item = {"name": name.value, "declared_in": f"{path}#L{name.start_mark.line + 1}"}
-        for key, value in fields(service).values():
+        for key, value in mapping(service).values():
             if (key.value == "image" and isinstance(value, yaml.ScalarNode)
                     and value.tag in ("tag:yaml.org,2002:str", "!override") and value.value):
                 item["image"] = value.value

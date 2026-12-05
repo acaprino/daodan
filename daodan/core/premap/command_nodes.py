@@ -1,0 +1,332 @@
+"""Command nodes: what a project's command files let one run, read from their text, never run.
+
+`read(rel, text)` gives `(nodes, variables, gaps)` for a file `READERS` knows, by its name. A node is
+`{id, by, file, line, name, params, root, call, runs, needs, open}`, plus `dir` where mise or Taskfile sets one:
+`id` `<file>:<name>`; `by` `static` (a tool's node, `tool`, replaces the one with its id); `root` the file's folder
+and `call` the argv that runs the node there; `runs` its lines `[line, text]` as written (for Compose, `key: value`);
+`needs` the format's own dependencies; `open` what the text leaves unresolved (make's variable names, just's
+interpolated identifiers, a `${…}`, `{…}` or `{{…}}` marker elsewhere). `variables` is
+`{name: [(line, text as written, names it refers to)]}` for make and just. `gaps` says what was not read: the line
+of a grammar error, each file the file includes (its nodes are not read), a file that does not parse.
+
+This is the fallback: each format has a command of its own that gives the resolved model, and each of them loads
+the project's code or tools, so it belongs to Daodan's container, never to the host. A reader here resolves nothing.
+
+- make: `make -pn` (`premap/make.py` runs it in the container). It evaluates `$(shell …)`, `!=` and the included
+  files. Here: grammar `make`.
+- just: `just --dump --dump-format json`, just's own parse; just is no tool of the host. Here: grammar `just`.
+- npm: `npm pkg get scripts` prints the same pairs with no line, and no official tool reads a script's text
+  (`premap/npm_start.py`). Here: grammar `json`.
+- pyproject: `[project.scripts]` is declared data (the packaging specification); `tomllib` is its reader, the `toml`
+  grammar gives the lines `tomllib` does not keep.
+- mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
+  file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
+- Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
+  (`sh:`). Here: PyYAML nodes.
+- tox: `tox list` and `tox config`, to try in the container first; they load the project's plugins (`toxfile.py`).
+  Here: `configparser`, as `premap/python_tests.py`; the `ini` grammar errs inside a multi-line value, so it gives the
+  section's line only.
+- Compose: `docker compose config` (`premap/compose.py` runs it in the container). It merges files, profiles and
+  `.env`. Here: PyYAML nodes (`compose.mapping`), each file alone.
+"""
+from __future__ import annotations
+
+import configparser
+from functools import partial
+import json
+import posixpath
+import tomllib
+
+from daodan.core.languages import _treesitter
+from daodan.core.premap import compose, make
+
+COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "profiles")  # a service's `runs`
+
+
+def _tree(language: str, text: str):
+    """A text's syntax tree: its root, the text of a node, the nodes of some types under one (`nodes_of_types`)."""
+    loaded = _treesitter.get_parser(language)
+    if loaded is None:
+        raise LookupError(f"the {language} grammar is not available")
+    source = text.encode("utf-8")
+    return (loaded[0].parse(source).root_node, partial(_treesitter.node_text, source_bytes=source),
+            partial(_treesitter.nodes_of_types, language))
+
+
+def _line(node) -> int:
+    return node.start_point[0] + 1
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _node(file: str, line, name: str, call: list[str], runs, *, needs=(), opens=(), params=(), **more) -> dict:
+    return {"id": f"{file}:{name}", "by": "static", "file": file, "line": line, "name": name, "params": list(params),
+            "root": posixpath.dirname(file) or ".", "call": call,
+            "runs": [[at, _flat(said)] for at, said in runs if said.strip()],
+            "needs": list(dict.fromkeys(needs)), "open": list(dict.fromkeys(opens)), **more}
+
+
+def _errors(root) -> list[str]:
+    error = _treesitter.check_syntax_errors(root)
+    return [error] if error else []
+
+
+def _make(file: str, text: str, npm: str):
+    root, said, picked = _tree("make", text)
+
+    def names(under) -> list[str]:
+        return [said(word) for one in picked(under, ["variable_reference"])
+                for word in one.named_children[:1] if word.type == "word"]  # a computed name names none
+    variables: dict[str, list] = {}
+    for one in picked(root, ["variable_assignment"]):  # anywhere, also in a conditional: every branch is read
+        name = one.child_by_field_name("name")
+        if name is not None:
+            variables.setdefault(said(name), []).append((_line(one), _flat(said(one)), names(one)))
+    nodes: dict[str, dict] = {}
+    for rule in picked(root, ["rule"]):
+        needs = [said(word) for part in rule.named_children if part.type == "prerequisites"
+                 for word in part.named_children]
+        recipe = next((part for part in rule.named_children if part.type == "recipe"), None)
+        lines = picked(recipe, ["recipe_line"]) if recipe is not None else []
+        runs = [(_line(one), said(one).replace("\\\n", " ")) for one in lines]
+        opens = [name for one in lines for name in names(one)]
+        for word in next((part.named_children for part in rule.named_children if part.type == "targets"), ()):
+            name = said(word)
+            if word.type != "word" or name.startswith(".") or "%" in name:  # a special target, a pattern rule
+                continue
+            new = _node(file, _line(word), name, ["make", name], runs, needs=needs, opens=opens)
+            held = nodes.setdefault(name, new)
+            if held is not new:  # a second rule of a target adds to it, as GNU make does
+                for key in ("runs", "needs", "open"):
+                    held[key] += [item for item in new[key] if item not in held[key]]
+    gaps = _errors(root) + [f"line {_line(one)}: `{_flat(said(one))}` is not read"
+                            for one in picked(root, ["include_directive"])]
+    return [node for node in nodes.values() if node["runs"] or node["needs"]], variables, gaps
+
+
+def _just(file: str, text: str, npm: str):
+    root, said, picked = _tree("just", text)
+    variables: dict[str, list] = {}
+    for one in picked(root, ["assignment"]):  # a backtick value stays as written
+        named = [said(word) for word in picked(one, ["identifier"])]  # its name, then the names its value refers to
+        if named:
+            variables.setdefault(named[0], []).append((_line(one), _flat(said(one)), named[1:]))
+    nodes = []
+    for recipe in picked(root, ["recipe"]):
+        header = next((part for part in recipe.named_children if part.type == "recipe_header"), None)
+        if header is None or not header.named_children:
+            continue
+        name = said(header.named_children[0])
+        nodes.append(_node(
+            file, _line(header), name, ["just", name],
+            [(_line(one), said(one)) for one in picked(recipe, ["recipe_line"])],
+            params=[_flat(said(one)) for part in header.named_children if part.type == "parameters"
+                    for one in part.named_children],
+            needs=[said(found[0]) for one in picked(header, ["dependency"]) if (found := picked(one, ["identifier"]))],
+            opens=[said(word) for one in picked(recipe, ["interpolation"]) for word in picked(one, ["identifier"])]))
+    gaps = _errors(root) + [f"line {_line(one)}: `{_flat(said(one))}` is not read"
+                            for one in picked(root, ["import", "module"])]
+    return nodes, variables, gaps
+
+
+def _npm(file: str, text: str, npm: str):
+    root, said, _ = _tree("json", text)
+
+    def pairs(held):
+        """`(key, value node, line)` of an object's pairs; a key and a string are unquoted by `json` itself."""
+        for pair in held.named_children if held is not None and held.type == "object" else ():
+            key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
+            if pair.type == "pair" and key is not None and value is not None:
+                yield json.loads(said(key)), value, _line(pair)
+    top = next((part for part in root.named_children if part.type == "object"), None)
+    nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
+             for key, scripts, _ in pairs(top) if key == "scripts"
+             for name, script, line in pairs(scripts) if script.type == "string"]
+    return nodes, {}, _errors(root)
+
+
+def _toml(text: str) -> tuple[dict, dict, list[str]]:
+    """A TOML text as `tomllib` reads it, and the line of each table and pair by its key path (the `toml` grammar:
+    `tomllib` keeps no line). A key is unquoted by `tomllib` itself."""
+    root, said, _ = _tree("toml", text)
+
+    def path(key) -> tuple:
+        held, parts = tomllib.loads(f"{said(key)} = 0"), []
+        while isinstance(held, dict):
+            (part, held), = held.items()
+            parts.append(part)
+        return tuple(parts)
+    lines: dict[tuple, int] = {}
+    for table in root.named_children:
+        if table.type not in ("table", "pair") or not table.named_children:
+            continue
+        head = path(table.named_children[0])
+        lines.setdefault(head, _line(table))
+        for pair in table.named_children[1:] if table.type == "table" else ():
+            if pair.type == "pair" and pair.named_children:
+                lines.setdefault(head + path(pair.named_children[0]), _line(pair))
+    return tomllib.loads(text), lines, _errors(root)
+
+
+def _texts(value) -> list[str]:
+    return [item for item in (value if isinstance(value, list) else [value]) if isinstance(item, str)]
+
+
+def _table(held, *keys) -> dict:
+    for key in keys:
+        held = held.get(key) if isinstance(held, dict) else None
+    return held if isinstance(held, dict) else {}
+
+
+def _pyproject(file: str, text: str, npm: str):
+    data, lines, gaps = _toml(text)
+    return [_node(file, line, name, [name], [(line, target)])
+            for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
+            for line in [lines.get(("project", "scripts", name))]], {}, gaps
+
+
+def _mise(file: str, text: str, npm: str):
+    data, lines, gaps = _toml(text)
+    nodes = []
+    for name, task in _table(data, "tasks").items():
+        line = lines.get(("tasks", name))
+        held = task if isinstance(task, dict) else {"run": task}  # `[tasks] name = "…"` is its `run`
+        nodes.append(_node(file, line, name, ["mise", "run", name],
+                           [(lines.get(("tasks", name, "run"), line), said) for said in _texts(held.get("run"))],
+                           needs=_texts(held.get("depends")),
+                           **({"dir": held["dir"]} if isinstance(held.get("dir"), str) else {})))
+    return nodes, {}, gaps
+
+
+def _tox(file: str, text: str, npm: str):
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    parser.read_string(text)
+    root, said, picked = _tree("ini", text)
+    lines: dict[str, int] = {}
+    for one in picked(root, ["section_name"]):
+        for name in one.named_children:
+            lines.setdefault(said(name).strip(), _line(one))
+    nodes = []
+    for section in parser.sections():
+        head, _, env = section.partition(":")  # tox's own section name, `testenv[:<env>]`
+        commands = parser[section].get("commands", "")
+        if head == "testenv" and commands.strip():
+            nodes.append(_node(file, lines.get(section), env or head, ["tox", "-e", env] if env else ["tox"],
+                               [(lines.get(section), said) for said in commands.splitlines()],
+                               opens=["{…}"] if "{" in commands else []))  # tox's substitution: no grammar reads it
+    return nodes, {}, []
+
+
+def _yaml(text: str):
+    import yaml
+
+    try:  # nodes, also for the lines, without constructing user-tagged values (`compose.file_services`)
+        return yaml, yaml.compose(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+    except (yaml.YAMLError, RecursionError) as error:
+        mark = getattr(error, "problem_mark", None)
+        raise ValueError(f"invalid YAML on line {mark.line + 1}" if mark else "invalid YAML") from None
+
+
+def _line_of(node) -> int:
+    return node.start_mark.line + 1
+
+
+def _plain(yaml, node):
+    """A YAML node as plain data, its merges applied (`compose.mapping`), no tag constructed."""
+    if isinstance(node, yaml.SequenceNode):
+        return [_plain(yaml, item) for item in node.value]
+    if isinstance(node, yaml.MappingNode):
+        return {key: _plain(yaml, value) for key, (_, value) in compose.mapping(node).items()}
+    return node.value
+
+
+def _names(yaml, node) -> list[str]:
+    """The names of a Compose list or mapping (`environment`, `depends_on`). An item `NAME=value` has no grammar of
+    its own: the name ends at the first `=`."""
+    if isinstance(node, yaml.SequenceNode):
+        return [item.value.partition("=")[0] for item in node.value if isinstance(item, yaml.ScalarNode)]
+    return list(compose.mapping(node))
+
+
+def _compose(file: str, text: str, npm: str):
+    yaml, document = _yaml(text)
+    services = compose.mapping(document).get("services")
+    base = posixpath.basename(file)
+    nodes = []
+    for name, (key, service) in (compose.mapping(services[1]).items() if services else ()):
+        if not isinstance(service, yaml.MappingNode) or service.tag == "!reset":
+            continue
+        fields, runs = compose.mapping(service), []
+        for field in COMPOSE_KEYS:
+            if field in fields:
+                at, value = fields[field]
+                held = _names(yaml, value) if field == "environment" else _plain(yaml, value)
+                runs.append((_line_of(at), f"{field}: " + (
+                    held if isinstance(held, str) else " ".join(held) if field == "environment"
+                    else json.dumps(held, ensure_ascii=False, separators=(",", ":")))))
+        nodes.append(_node(
+            file, _line_of(key), name,
+            ["docker", "compose", *([] if base in compose.COMPOSE_FILES else ["-f", base]), "up", name], runs,
+            needs=_names(yaml, fields["depends_on"][1]) if "depends_on" in fields else (),
+            # Compose's interpolation inside a YAML scalar: no grammar reads it
+            opens=["${…}"] if any("${" in said for _, said in runs) else []))
+    return nodes, {}, []
+
+
+def _taskfile(file: str, text: str, npm: str):
+    yaml, document = _yaml(text)
+    tasks = compose.mapping(document).get("tasks")
+
+    def lines(node, task: str = "task: ") -> list[tuple[int, str]]:
+        """A task's commands or dependencies: a text, a list of them, or an item's `cmd` or `task` (another task:
+        written `task: <name>` among the commands, its name among the dependencies)."""
+        if isinstance(node, yaml.ScalarNode):
+            return [(_line_of(node), node.value)]
+        if isinstance(node, yaml.SequenceNode):
+            return [found for item in node.value for found in lines(item, task)]
+        return [(at, said if key == "cmd" else task + said) for key, (_, value) in compose.mapping(node).items()
+                if key in ("cmd", "task") for at, said in lines(value)]
+    nodes = []
+    for name, (key, task) in (compose.mapping(tasks[1]).items() if tasks else ()):
+        fields = compose.mapping(task)
+        runs = lines(fields["cmds"][1]) if "cmds" in fields else [] if fields else lines(task)  # the short forms
+        at = fields.get("dir", (None, None))[1]
+        nodes.append(_node(file, _line_of(key), name, ["task", name], runs,
+                           needs=[said for _, said in lines(fields["deps"][1], "")] if "deps" in fields else (),
+                           # Task's template inside a YAML scalar: no grammar reads it
+                           opens=["{{…}}"] if any("{{" in said for _, said in runs) else [],
+                           **({"dir": at.value} if isinstance(at, yaml.ScalarNode) else {})))
+    return nodes, {}, []
+
+
+# whether a file's name is the format's, and its reader
+READERS = (
+    (make.MAKEFILES.__contains__, _make),
+    (("justfile", "Justfile", ".justfile").__contains__, _just),
+    (("package.json",).__contains__, _npm),
+    (("pyproject.toml",).__contains__, _pyproject),
+    (("mise.toml", ".mise.toml").__contains__, _mise),
+    (("Taskfile.yml", "Taskfile.yaml").__contains__, _taskfile),
+    (("tox.ini",).__contains__, _tox),
+    (compose.is_compose_file, _compose),
+)
+
+
+def reader(rel: str):
+    """The reader of the format `rel` is a file of, by its name; None for a file of no format here."""
+    name = posixpath.basename(rel)
+    return next((one for named, one in READERS if named(name)), None)
+
+
+def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, list[str]]:
+    """`(nodes, variables, gaps)` of the file `rel` (the module's docstring); `npm` is the manager that runs the
+    scripts of a `package.json` (`npm_start.runner`). Nothing is run."""
+    one = reader(rel)
+    if one is None:
+        return [], {}, []
+    try:
+        return one(rel, text, npm)
+    except (ValueError, LookupError, ImportError, configparser.Error) as error:  # a text its format's parser refuses
+        return [], {}, [_flat(f"{type(error).__name__}: {error}")[:200]]
