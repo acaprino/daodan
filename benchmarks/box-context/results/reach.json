@@ -1,0 +1,2036 @@
+[
+ {
+  "case": "actual",
+  "uncovered_by_premap": [
+   {
+    "unit": "@actual-app/cli",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "packages/cli",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "node dist/cli.js --version",
+      "root": "same",
+      "found": false,
+      "file": "packages/cli/package.json",
+      "line": 12,
+      "offered": true,
+      "size": 1226,
+      "readable": true,
+      "files": 67,
+      "files_chars": 1281842,
+      "all_read": false,
+      "build": {
+       "argv": "yarn build:cli",
+       "offered": true,
+       "readable": true,
+       "file": "package.json"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "@actual-app/core",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/loot-core",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "root": "above",
+      "found": false,
+      "file": "package.json",
+      "line": 25,
+      "offered": true,
+      "size": 5164,
+      "readable": true,
+      "files": 543,
+      "files_chars": 4336280,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "@actual-app/sync-server",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": "packages/sync-server",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "yarn start:server-dev",
+      "root": "above",
+      "found": false,
+      "file": "package.json",
+      "line": 24,
+      "offered": true,
+      "size": 5164,
+      "readable": true,
+      "files": 234,
+      "files_chars": 1975731,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "@actual-app/web",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/desktop-client",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "root": "above",
+      "found": false,
+      "file": "package.json",
+      "line": 25,
+      "offered": true,
+      "size": 5164,
+      "readable": true,
+      "files": 1199,
+      "files_chars": 7930151,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "desktop-electron",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/desktop-electron",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "root": "above",
+      "found": false,
+      "file": "package.json",
+      "line": 25,
+      "offered": true,
+      "size": 5164,
+      "readable": true,
+      "files": 68,
+      "files_chars": 1209944,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "gradle@9.9.1",
+   "npm@bundled with Node",
+   "renovate@44.239.1",
+   "tsc@6.0.3"
+  ]
+ },
+ {
+  "case": "biff",
+  "uncovered_by_premap": [
+   {
+    "unit": "project",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "clj -M:demo",
+      "root": "below",
+      "found": false,
+      "file": "libs/authenticate/deps.edn",
+      "line": 14,
+      "offered": true,
+      "size": 1091,
+      "readable": true,
+      "files": 366,
+      "files_chars": 1129720,
+      "all_read": false
+     },
+     {
+      "need": 1,
+      "argv": "clj -M:demo",
+      "root": "below",
+      "found": false,
+      "file": "libs/datastar/deps.edn",
+      "line": 15,
+      "offered": true,
+      "size": 1021,
+      "readable": true,
+      "files": 366,
+      "files_chars": 1129720,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "project",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "clojure -M:run test",
+      "root": "same",
+      "found": false,
+      "file": "deps.edn",
+      "line": 2,
+      "offered": true,
+      "size": 2967,
+      "readable": true,
+      "files": 366,
+      "files_chars": 1129720,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "czkawka",
+  "uncovered_by_premap": [
+   {
+    "unit": "cedinia @cedinia",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "cedinia",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "cargo run -p cedinia",
+      "root": "above",
+      "found": false,
+      "file": "cedinia/TMP_INSTALL.md",
+      "line": 40,
+      "offered": true,
+      "size": 2436,
+      "readable": true,
+      "files": 129,
+      "files_chars": 1711486,
+      "all_read": false
+     },
+     {
+      "need": 5,
+      "argv": "cargo run --bin cedinia",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 43,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 129,
+      "files_chars": 1711486,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "cedinia @cedinia",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "cedinia",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 333,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 129,
+      "files_chars": 1711486,
+      "all_read": false
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 334,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 129,
+      "files_chars": 1711486,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   },
+   {
+    "unit": "czkawka_cli",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "czkawka_cli",
+    "ways": [
+     {
+      "need": 6,
+      "argv": "cargo run --bin czkawka_cli -- --version",
+      "root": "above",
+      "found": false,
+      "file": "czkawka_cli/Cargo.toml",
+      "line": 1,
+      "offered": true,
+      "size": 906,
+      "readable": true,
+      "files": 21,
+      "files_chars": 527778,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "czkawka_cli",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "czkawka_cli",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 333,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 21,
+      "files_chars": 527778,
+      "all_read": false
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 334,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 21,
+      "files_chars": 527778,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   },
+   {
+    "unit": "czkawka_gui",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "czkawka_gui",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "cargo run --bin czkawka_gui",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 43,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 137,
+      "files_chars": 2223829,
+      "all_read": false
+     },
+     {
+      "need": 3,
+      "argv": "cargo run --release --bin czkawka_gui",
+      "root": "above",
+      "found": false,
+      "file": "czkawka_gui/README.md",
+      "line": 104,
+      "offered": true,
+      "size": 6111,
+      "readable": true,
+      "files": 137,
+      "files_chars": 2223829,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "czkawka_gui",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "czkawka_gui",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 333,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 137,
+      "files_chars": 2223829,
+      "all_read": false
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 334,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 137,
+      "files_chars": 2223829,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   },
+   {
+    "unit": "krokiet",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "krokiet",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "just run krokiet",
+      "root": "above",
+      "found": false,
+      "file": "AGENTS.md",
+      "line": 365,
+      "offered": true,
+      "size": 18732,
+      "readable": true,
+      "files": 237,
+      "files_chars": 2920318,
+      "all_read": false
+     },
+     {
+      "need": 1,
+      "argv": "cargo run --bin krokiet",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 43,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 237,
+      "files_chars": 2920318,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "krokiet",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "krokiet",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 333,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 237,
+      "files_chars": 2920318,
+      "all_read": false
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "root": "above",
+      "found": false,
+      "file": "justfile",
+      "line": 334,
+      "offered": true,
+      "size": 34059,
+      "readable": false,
+      "files": 237,
+      "files_chars": 2920318,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "cargo@1.99.1",
+   "gradle@9.9.1",
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "fiber-go-template",
+  "uncovered_by_premap": [
+   {
+    "unit": "github.com/create-go-app/fiber-go-template",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make run",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 27,
+      "offered": true,
+      "size": 1863,
+      "readable": true,
+      "files": 57,
+      "files_chars": 153503,
+      "all_read": false
+     },
+     {
+      "need": 1,
+      "argv": "go run .",
+      "root": "same",
+      "found": false,
+      "file": "go.mod",
+      "line": 1,
+      "offered": true,
+      "size": 2589,
+      "readable": true,
+      "files": 57,
+      "files_chars": 153503,
+      "all_read": false
+     },
+     {
+      "need": 2,
+      "argv": "make docker.run",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 39,
+      "offered": true,
+      "size": 1863,
+      "readable": true,
+      "files": 57,
+      "files_chars": 153503,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "github.com/create-go-app/fiber-go-template",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "make test",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 20,
+      "offered": true,
+      "size": 1863,
+      "readable": true,
+      "files": 57,
+      "files_chars": 153503,
+      "all_read": false
+     },
+     {
+      "need": 4,
+      "argv": "go test -v -timeout 30s -coverprofile=cover.out -cover ./...",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 21,
+      "offered": true,
+      "size": 1863,
+      "readable": true,
+      "files": 57,
+      "files_chars": 153503,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "go@1.27.3",
+   "make@4.3",
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "healthchecks",
+  "uncovered_by_premap": [
+   {
+    "unit": "project",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "./manage.py runserver",
+      "root": "same",
+      "found": false,
+      "file": "README.md",
+      "line": 132,
+      "offered": true,
+      "size": 25319,
+      "readable": false,
+      "files": 1039,
+      "files_chars": 5260683,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   },
+   {
+    "unit": "project",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "./manage.py test",
+      "root": "same",
+      "found": false,
+      "file": "README.md",
+      "line": 126,
+      "offered": true,
+      "size": 25319,
+      "readable": false,
+      "files": 1039,
+      "files_chars": 5260683,
+      "all_read": false
+     },
+     {
+      "need": 2,
+      "argv": "python manage.py test",
+      "root": "same",
+      "found": false,
+      "file": ".github/workflows/tests.yml",
+      "line": 59,
+      "offered": true,
+      "size": 2027,
+      "readable": true,
+      "files": 1039,
+      "files_chars": 5260683,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "javapoet",
+  "uncovered_by_premap": [],
+  "premap_not_run": [
+   "maven@3.10.0",
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "linkding",
+  "uncovered_by_premap": [
+   {
+    "unit": "linkding @.",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make serve",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 11,
+      "offered": true,
+      "size": 734,
+      "readable": true,
+      "files": 379,
+      "files_chars": 1915021,
+      "all_read": false
+     },
+     {
+      "need": 1,
+      "argv": "uv run manage.py runserver 127.0.0.1:8000",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 12,
+      "offered": true,
+      "size": 734,
+      "readable": true,
+      "files": 379,
+      "files_chars": 1915021,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "linkding @.",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "make test",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 17,
+      "offered": true,
+      "size": 734,
+      "readable": true,
+      "files": 379,
+      "files_chars": 1915021,
+      "all_read": false
+     },
+     {
+      "need": 3,
+      "argv": "uv run pytest -n auto",
+      "root": "same",
+      "found": false,
+      "file": "Makefile",
+      "line": 18,
+      "offered": true,
+      "size": 734,
+      "readable": true,
+      "files": 379,
+      "files_chars": 1915021,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "make@4.3",
+   "npm@bundled with Node",
+   "renovate@44.239.1",
+   "uv@0.11.28"
+  ]
+ },
+ {
+  "case": "mealie",
+  "uncovered_by_premap": [
+   {
+    "unit": "mealie @.",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "mise run py",
+      "root": "same",
+      "found": false,
+      "file": "mise.toml",
+      "line": 86,
+      "offered": true,
+      "size": 7712,
+      "readable": true,
+      "files": 980,
+      "files_chars": 9653196,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "mealie @.",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "mise run py:test",
+      "root": "same",
+      "found": false,
+      "file": "mise.toml",
+      "line": 102,
+      "offered": true,
+      "size": 7712,
+      "readable": true,
+      "files": 980,
+      "files_chars": 9653196,
+      "all_read": false
+     },
+     {
+      "need": 5,
+      "argv": "uv run pytest -n auto --dist loadfile",
+      "root": "same",
+      "found": false,
+      "file": "mise.toml",
+      "line": 105,
+      "offered": true,
+      "size": 7712,
+      "readable": true,
+      "files": 980,
+      "files_chars": 9653196,
+      "all_read": false
+     },
+     {
+      "need": 6,
+      "argv": "uv run pytest tests/",
+      "root": "same",
+      "found": false,
+      "file": "AGENTS.md",
+      "line": 109,
+      "offered": true,
+      "size": 11694,
+      "readable": true,
+      "files": 980,
+      "files_chars": 9653196,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "npm@bundled with Node",
+   "renovate@44.239.1",
+   "tsc@6.0.3",
+   "uv@0.11.28"
+  ]
+ },
+ {
+  "case": "otel-demo",
+  "uncovered_by_premap": [
+   {
+    "unit": "Accounting",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/accounting",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 262258,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "Accounting",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/accounting",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 262258,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "cart @src/cart/src",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/cart/src",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 43,
+      "files_chars": 281067,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 43,
+      "files_chars": 281067,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "cart @src/cart/src",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/cart/src",
+    "ways": [
+     {
+      "need": 10,
+      "argv": "dotnet test",
+      "root": "above",
+      "found": false,
+      "file": "src/cart/cart.slnx",
+      "line": 8,
+      "offered": true,
+      "size": 232,
+      "readable": true,
+      "files": 43,
+      "files_chars": 281067,
+      "all_read": false
+     },
+     {
+      "need": 11,
+      "argv": "dotnet test ./tests/cart.tests.csproj",
+      "root": "above",
+      "found": false,
+      "file": "src/cart/src/Dockerfile",
+      "line": 30,
+      "offered": true,
+      "size": 2088,
+      "readable": true,
+      "files": 43,
+      "files_chars": 281067,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "currency",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/currency",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 36,
+      "files_chars": 271305,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 36,
+      "files_chars": 271305,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 4,
+      "argv": "docker compose up currency",
+      "root": "above",
+      "found": false,
+      "file": "src/currency/README.md",
+      "line": 20,
+      "offered": true,
+      "size": 635,
+      "readable": true,
+      "files": 36,
+      "files_chars": 271305,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "currency",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/currency",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 36,
+      "files_chars": 271305,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "email",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/email",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 34,
+      "files_chars": 280275,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 34,
+      "files_chars": 280275,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "email",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/email",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 34,
+      "files_chars": 280275,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "flagd_ui",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": "src/flagd-ui",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 77,
+      "files_chars": 396348,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 5,
+      "argv": "mix phx.server",
+      "root": "same",
+      "found": false,
+      "file": "src/flagd-ui/README.md",
+      "line": 19,
+      "offered": true,
+      "size": 4257,
+      "readable": true,
+      "files": 77,
+      "files_chars": 396348,
+      "all_read": false
+     },
+     {
+      "need": 6,
+      "argv": "iex -S mix phx.server",
+      "root": "same",
+      "found": false,
+      "file": "src/flagd-ui/README.md",
+      "line": 19,
+      "offered": true,
+      "size": 4257,
+      "readable": true,
+      "files": 77,
+      "files_chars": 396348,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "flagd_ui",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/flagd-ui",
+    "ways": [
+     {
+      "need": 13,
+      "argv": "mix test",
+      "root": "same",
+      "found": false,
+      "file": "src/flagd-ui/Dockerfile",
+      "line": 45,
+      "offered": true,
+      "size": 3502,
+      "readable": true,
+      "files": 77,
+      "files_chars": 396348,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "fraud-detection",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/fraud-detection",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 38,
+      "files_chars": 271244,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "fraud-detection",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/fraud-detection",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 38,
+      "files_chars": 271244,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "frontend",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/frontend",
+    "ways": [
+     {
+      "need": 14,
+      "argv": "make run-frontend-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 230,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 154,
+      "files_chars": 943555,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/checkout",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 42,
+      "files_chars": 454766,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 42,
+      "files_chars": 454766,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/checkout",
+    "ways": [
+     {
+      "need": 12,
+      "argv": "go test ./...",
+      "root": "same",
+      "found": false,
+      "file": "src/checkout/go.mod",
+      "line": 1,
+      "offered": true,
+      "size": 4100,
+      "readable": true,
+      "files": 42,
+      "files_chars": 454766,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/product-catalog",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 39,
+      "files_chars": 433159,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 39,
+      "files_chars": 433159,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/product-catalog",
+    "ways": [
+     {
+      "need": 15,
+      "argv": "go test ./...",
+      "root": "same",
+      "found": false,
+      "file": "src/product-catalog/go.mod",
+      "line": 1,
+      "offered": true,
+      "size": 4576,
+      "readable": true,
+      "files": 39,
+      "files_chars": 433159,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "opentelemetry-demo-ad",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/ad",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 292289,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 292289,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "opentelemetry-demo-ad",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/ad",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 292289,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "opentelemetry-demo-recommendation",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/recommendation",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 288504,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 40,
+      "files_chars": 288504,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 9,
+      "argv": "./gradlew bootRun",
+      "root": "same",
+      "found": false,
+      "file": "src/recommendation/build.gradle",
+      "line": 8,
+      "offered": true,
+      "size": 3685,
+      "readable": true,
+      "files": 40,
+      "files_chars": 288504,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "opentelemetry-demo-recommendation",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/recommendation",
+    "ways": [
+     {
+      "need": 16,
+      "argv": "./gradlew test",
+      "root": "same",
+      "found": false,
+      "file": "src/recommendation/build.gradle",
+      "line": 110,
+      "offered": true,
+      "size": 3685,
+      "readable": true,
+      "files": 40,
+      "files_chars": 288504,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "openteletry-demo/quote",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/quote",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 38,
+      "files_chars": 258084,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 38,
+      "files_chars": 258084,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 8,
+      "argv": "docker compose up quote",
+      "root": "above",
+      "found": false,
+      "file": "src/quote/README.md",
+      "line": 22,
+      "offered": true,
+      "size": 954,
+      "readable": true,
+      "files": 38,
+      "files_chars": 258084,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "openteletry-demo/quote",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/quote",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 38,
+      "files_chars": 258084,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "payment",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/payment",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 35,
+      "files_chars": 382024,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 35,
+      "files_chars": 382024,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "payment",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/payment",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 234,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 35,
+      "files_chars": 382024,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "shipping",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/shipping",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 313,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 39,
+      "files_chars": 346316,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "root": "above",
+      "found": false,
+      "file": "Makefile",
+      "line": 325,
+      "offered": true,
+      "size": 16972,
+      "readable": true,
+      "files": 39,
+      "files_chars": 346316,
+      "all_read": false,
+      "build": {
+       "argv": "make build",
+       "offered": true,
+       "readable": true,
+       "file": "Makefile"
+      }
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "shipping",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/shipping",
+    "ways": [
+     {
+      "need": 17,
+      "argv": "cargo test",
+      "root": "same",
+      "found": false,
+      "file": "src/shipping/README.md",
+      "line": 22,
+      "offered": true,
+      "size": 918,
+      "readable": true,
+      "files": 39,
+      "files_chars": 346316,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "cargo@1.99.1",
+   "cmake@4.4.5",
+   "compose@5.6.1",
+   "dotnet@10.0.404",
+   "go@1.27.3",
+   "gradle@9.9.1",
+   "make@4.3",
+   "npm@bundled with Node",
+   "renovate@44.239.1",
+   "tsc@6.0.3"
+  ]
+ },
+ {
+  "case": "python-semver",
+  "uncovered_by_premap": [
+   {
+    "unit": "semver",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "pysemver --version",
+      "root": "same",
+      "found": false,
+      "file": "pyproject.toml",
+      "line": 62,
+      "offered": true,
+      "size": 4406,
+      "readable": true,
+      "files": 112,
+      "files_chars": 521163,
+      "all_read": false
+     },
+     {
+      "need": 1,
+      "argv": "python3 -m semver --version",
+      "root": "same",
+      "found": false,
+      "file": "src/semver/__main__.py",
+      "line": 5,
+      "offered": true,
+      "size": 593,
+      "readable": true,
+      "files": 112,
+      "files_chars": 521163,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   },
+   {
+    "unit": "semver",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "tox",
+      "root": "same",
+      "found": false,
+      "file": "docs/contribute/run-test-suite.rst",
+      "line": 17,
+      "offered": true,
+      "size": 2011,
+      "readable": true,
+      "files": 112,
+      "files_chars": 521163,
+      "all_read": false
+     },
+     {
+      "need": 3,
+      "argv": "pytest",
+      "root": "same",
+      "found": false,
+      "file": "tox.ini",
+      "line": 21,
+      "offered": true,
+      "size": 1798,
+      "readable": true,
+      "files": 112,
+      "files_chars": 521163,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": false
+   }
+  ],
+  "premap_not_run": [
+   "make@4.3",
+   "renovate@44.239.1"
+  ]
+ },
+ {
+  "case": "simplenote-electron",
+  "uncovered_by_premap": [],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "make@4.3",
+   "npm@bundled with Node",
+   "renovate@44.239.1",
+   "tsc@6.0.3"
+  ]
+ },
+ {
+  "case": "tududi",
+  "uncovered_by_premap": [],
+  "premap_not_run": [
+   "buildkit@v0.34.2",
+   "compose@5.6.1",
+   "npm@bundled with Node",
+   "profiles@daodan/premap/v1",
+   "renovate@44.239.1",
+   "tsc@6.0.3"
+  ]
+ },
+ {
+  "case": "zls",
+  "uncovered_by_premap": [
+   {
+    "unit": "zls",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "zig-out/bin/zls",
+      "root": "same",
+      "found": false,
+      "file": "build.zig",
+      "line": 211,
+      "offered": true,
+      "size": 34732,
+      "readable": false,
+      "files": 114,
+      "files_chars": 2475763,
+      "all_read": false,
+      "build": {
+       "argv": "zig build",
+       "offered": true,
+       "readable": true,
+       "file": "CONTRIBUTING.md"
+      }
+     },
+     {
+      "need": 1,
+      "argv": "zig-out/bin/zls --version",
+      "root": "same",
+      "found": false,
+      "file": "build.zig",
+      "line": 211,
+      "offered": true,
+      "size": 34732,
+      "readable": false,
+      "files": 114,
+      "files_chars": 2475763,
+      "all_read": false,
+      "build": {
+       "argv": "zig build",
+       "offered": true,
+       "readable": true,
+       "file": "CONTRIBUTING.md"
+      }
+     }
+    ],
+    "lost_before_model": true
+   },
+   {
+    "unit": "zls",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "zig build test",
+      "root": "same",
+      "found": false,
+      "file": "build.zig",
+      "line": 256,
+      "offered": true,
+      "size": 34732,
+      "readable": false,
+      "files": 114,
+      "files_chars": 2475763,
+      "all_read": false
+     }
+    ],
+    "lost_before_model": true
+   }
+  ],
+  "premap_not_run": [
+   "renovate@44.239.1"
+  ]
+ }
+]
