@@ -21,6 +21,20 @@
       "declared_in": "package.json:25"
     },
     {
+      "units": ["@actual-app/cli"],
+      "kind": "starts",
+      "surface": null,
+      "root": "packages/cli",
+      "argv": ["node", "dist/cli.js", "--version"],
+      "port": null,
+      "declared_in": "packages/cli/package.json:12",
+      "build": {
+        "root": ".",
+        "argv": ["yarn", "build:cli"],
+        "declared_in": "package.json:45"
+      }
+    },
+    {
       "units": ["@actual-app/cli", "@actual-app/web", "desktop-electron", "@actual-app/core", "@actual-app/sync-server"],
       "kind": "tests",
       "surface": null,
@@ -76,12 +90,6 @@
     }
   ],
   "gaps": [
-    {
-      "units": ["@actual-app/cli"],
-      "kind": "starts",
-      "why": "The command line is a binary of the product (dist/cli.js), but the exploration covers web and webview only: its start is not observed. In a container the binary answers `node dist/cli.js --version` from packages/cli after `yarn build:cli` from the root.",
-      "at": "packages/cli/package.json:12"
-    },
     {
       "units": ["mobile-client", "app"],
       "kind": "starts",

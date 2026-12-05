@@ -395,7 +395,10 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
 - **Le etichette** stanno in `needed/<caso>.json`, una voce per bisogno (`units`, `kind`, `surface`, `root`, `argv`,
   `port`, `declared_in`, e `build` dove l'avvio ne chiede una) o per lacuna (`units`, `kind`, `why`, `at`). Si
   scrivono leggendo il progetto al commit di `source.json`, senza eseguire nulla; ogni voce cita il file e la riga, e
-  un secondo lettore prova a smentirla prima che entri.
+  un secondo lettore prova a smentirla prima che entri. Una riga di comando del prodotto si avvia come ogni altro
+  modulo (la regola del proprietario, 5 dicembre 2026): il suo avvio atteso è il comando che la fa rispondere e
+  uscire (`--version`, `--help`), con la build che chiede, e i suoi test sono attesi. Due modi ugualmente diretti
+  di fare la stessa cosa sono due voci, e chi conta li prende come alternative.
 - **Il punteggio.** Un comando copre un bisogno se ha lo stesso tipo e la stessa superficie, uno dei suoi moduli e
   le stesse parole, o cita una riga a non più di `NEAR` righe da quella del bisogno. Si contano la **completezza**
   (bisogni coperti, e moduli di interesse con tutti i loro bisogni coperti), la **pulizia** (comandi dati che coprono
@@ -448,6 +451,16 @@ Regole di decisione per la scatola, scritte prima della misura con il modello:
 - **Haiku basta** se con la scatola nuova la sua completezza è entro 10 punti da quella di Sonnet e la sua pulizia
   non è più bassa di 10 punti; altrimenti si guarda dove sbaglia (moduli, superfici, porte) prima di cambiare il
   contesto.
+
+### Decisioni sulla ground truth di Actual
+
+Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
+
+| Modulo | Decisione ed evidenza |
+| --- | --- |
+| `plugins-service` | Fuori dai moduli di interesse di questo commit. `start:service-plugins` richiama `watch`, che esegue `vite build --watch`. Il client copia l'artefatto durante la build e la configurazione PWA specifica per il worker è commentata. [Script della radice](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L32-L34) · [Script del worker](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/plugins-service/package.json#L7-L12) · [Build del client](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/desktop-client/vite.config.mts#L299-L303) · [Configurazione PWA](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/desktop-client/vite.config.mts#L379-L401) |
+| `@actual-app/cli` | Dentro come CLI del prodotto, con `dist/cli.js` dichiarato come binario e `yarn test` atteso da `packages/cli`. L'avvio è atteso (la regola del proprietario, 5 dicembre 2026: una riga di comando si avvia): `node dist/cli.js --version` da `packages/cli`, con la build `yarn build:cli` dalla radice. Che l'esplorazione oggi copra solo web e webview è un limite di Daodan, non della ground truth. [Manifest](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/cli/package.json#L11-L32) · [Opzione versione](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/cli/src/index.ts#L19-L25) · [Script di build](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L45) · [Superfici esplorate](../../daodan/core/dynamic/app.py#L87) |
+| `@actual-app/ci-actions` | Fuori dai moduli di interesse. Anche quando invocati dalla radice, gli script eseguono operazioni di manutenzione del repository, come generare il feed o convalidare le note di rilascio. Il test dichiarato resta disponibile alla pre-mappa. [Script del feed](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L51) · [Azione di rilascio](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/.github/actions/release-notes/check/action.yml#L10-L17) · [Manifest](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/packages/ci-actions/package.json#L2-L9) |
 
 ## Limiti di questa misura e che cosa provare dopo
 
