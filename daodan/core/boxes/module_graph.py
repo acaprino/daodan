@@ -199,7 +199,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     lines += [f"ENTRY: {entry}" for entry in entries if entry.partition(" ")[0] not in places]
     for key, fact in found.items():
         root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
-        flags = f"{' needs_build' if fact.get('needs_build') else ''}{' port %s' % fact['port'] if fact.get('port') else ''}"
+        flags = (" needs_build" if fact.get("needs_build") else "") + (
+            f" port {fact['port']}" if fact.get("port") else "")
         if twin := twins.get((root, *call)):
             citable[twin]["premap"] = key
             marks[twin] = f" [{key}{flags}]"
