@@ -141,3 +141,15 @@ I reader tree-sitter sono l'unica libreria interna utilizzabile dalla scoperta. 
 Per gli script composti, `wcmatch` gestisce i glob di workspace e task. Il reader originale di `npm-run-all` usa Minimatch con i due punti come separatore. Il prototipo adatta quel separatore a `wcmatch` e lascia irrisolti gli argomenti incorporati in un pattern. I wrapper `cross-env` e `nodemon --exec` sono letti secondo la loro semantica CLI, con risoluzione di argomenti letterali. I casi noti sono Actual e tududi per `cross-env` e `nodemon`, Actual e Simplenote per le dichiarazioni Electron da manifest e Make. [npm-run-all](https://github.com/mysticatea/npm-run-all/blob/master/lib/match-tasks.js) · [cross-env](https://github.com/kentcdodds/cross-env#usage) · [nodemon](https://github.com/remy/nodemon#running-non-node-scripts) · [Electron](https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app)
 
 La copertura sintattica è deliberatamente parziale. Un `cd` dinamico interrompe l'attribuzione successiva, anche dentro un launcher. Una catena con prova di test e avvio si classifica come test, perché l'avvio può preparare il test. Le alternative con directory o argomenti distinti restano nel catalogo.
+
+
+## Riproduzione remota
+
+Dalla radice del checkout, con Modal configurato, la prima invocazione prova le fixture in un container senza rete. La seconda misura i tredici casi. Su Windows usare una console UTF-8 per i messaggi del client Modal.
+
+```sh
+modal run benchmarks/start-discovery/modal_run.py
+modal run benchmarks/start-discovery/modal_run.py --measure
+```
+
+`benchmark.py` riusa `cases.fetched` per il checkout e `cases.analysed` per il grafo e la pre-mappa statica. I fatti `runnable` sono il segnale di una partenza della pre-mappa o di un framework nella scheda del modulo. I fatti sono input della misura e non costituiscono etichette. Ogni corsa salva i byte grezzi in `results/<caso>.json`. `results/measurement.json` contiene tempi della sola scoperta, conteggi, controllo dei byte e verifica dei due comandi di Actual. `--cases actual` consente di ripetere una prova mirata. Per la riproduzione integrale usare le opzioni predefinite, in un container Linux. GitHub Actions non avvia il corpus né raccoglie automaticamente le fixture di questo benchmark.
