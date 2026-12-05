@@ -81,8 +81,8 @@ dai file del modulo quelli che mancano.
 ## Il box `runnable`
 
 Il primo dei due step che danno i comandi al passo dinamico (`benchmarks/box-context/README.md`, sezione 5): quali
-moduli del progetto si avviano e si osservano, di che tipo sono e che cosa fanno. Il modello giudica sui dati che
-Daodan ha già; nessun file del progetto si legge o si esegue.
+moduli del progetto si avviano e si osservano, di che tipo sono e che cosa fanno. Il codice non decide nulla: raccoglie
+ciò che sa con certezza, e il giudizio è solo del modello. Nessun file del progetto si legge o si esegue.
 
 - **Ingresso** (`daodan/box/runnable-input/v1`): `modules`, una riga per modulo del grafo, con l'unità che gli dà il
   box `commands`: id del grafo, cartella, manifest, tipo di pacchetto, la descrizione del manifest (`says`), linguaggi,
@@ -95,11 +95,8 @@ Daodan ha già; nessun file del progetto si legge o si esegue.
 - **Controlli**: ogni risposta riceve l'id del grafo; si scarta, con il motivo, la risposta per un modulo che il
   progetto non ha e la seconda per lo stesso modulo; i moduli rimasti senza risposta si dicono
   (`box_modules_unanswered`).
-- **Un modulo esce solo su ciò che Daodan può controllare**: la sua riga non ha un avvio della pre-mappa, un processo
-  che lo avvia né una superficie, e il tipo detto è `library`, `plugin` o `docs`. Ogni altro `false` è rifiutato con
-  il suo gap (`box_exclusion_refused`) e il modulo resta dentro.
-- **Ciò che non si sa resta dentro** (`runnable.units`): un `false` sbagliato toglie il modulo allo step successivo,
-  quindi passano tutti i moduli se il record non è `ran`, e ogni modulo senza risposta.
+- **Dove manca il giudizio il modulo resta dentro** (`runnable.units`): passano tutti i moduli se il record non è
+  `ran`, e ogni modulo senza risposta. Ciò che il modello dice di un modulo vale com'è.
 - **Registro dei moduli** (`runnable.registry`): ogni riga dell'ingresso con le parole del modello, unite per id alla
   lettura. Il file tenuto è il record del box (`runnable-box.json`), non una terza copia del grafo.
 - **Pipeline**: non è ancora collegato. Entra, e `commands` chiede solo i suoi moduli, dopo la misura sui tredici

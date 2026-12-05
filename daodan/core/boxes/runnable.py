@@ -11,15 +11,13 @@ found in its folder; the project's modules it depends on and that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `runnable`, `type` (an interface of `registry_build.SURFACES`
-or one of `KINDS`, null where none fits) and `description` (a sentence, null where the rows do not say). `check`
-gives each answer the graph's id, drops one for no module of the project and a second one for the same module, and
-says which modules have none.
+or one of `KINDS`, null where none fits) and `description` (a sentence, null where the rows do not say).
 
-A wrong `false` takes a module away from the step after this one, so a module goes out only on what Daodan can
-check: its row has no sign of a start (`SIGNS`: a start the pre-map found in its folder, a process that starts it, a
-surface) and the type said is one that does not start (`OUT`). Any other `false` is refused with its gap and the
-module stays in (`check`). What is not known stays in too (`units`): every module where the record did not run, and
-each module the model did not answer. `registry` is the modules with all
+The code decides nothing (the owner's rule, 5 December 2026): it gathers what it can state for certain, and whether
+a module runs is the model's word alone. `check` only keeps the answer in shape: the graph's id on each, one for no
+module of the project and a second one for the same module dropped, the modules left without one told. Where there
+is no judgement the module stays in the step after this one (`units`): every module where the record did not run,
+and each module the model did not answer. `registry` is the modules with all
 that is known of each: the row and the model's words, joined by id as they are read; the file kept is the box's
 record (`FILE`, `ensure`), fresh while the rows are (`state`).
 """
@@ -35,12 +33,10 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 2
+NAME, VERSION = "runnable", 3
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
-OUT = ("library", "plugin", "docs")  # the types of a module that does not start
-KINDS = ("service", "engine", "worker", "cli", *OUT)  # what a module is, where no interface
-SIGNS = ("starts", "entries", "surfaces")  # what Daodan has of a module that starts: a `false` on one is refused
+KINDS = ("service", "engine", "worker", "cli", "library", "plugin", "docs")  # what a module is, where no interface
 TYPES = (*SURFACES, *KINDS)
 SAID = ("runnable", "type", "description")  # the model's words on a module
 LANGUAGES = 3  # the languages of a row, the ones with most files
@@ -64,8 +60,8 @@ SYSTEM = (
     "build tool declares), uses and used_by (the project's modules it depends on and that depend on it).\n"
     "- Answer every unit once, its name as written.\n"
     "- runnable true: a service, a backend, an API, an interface (web, webview, desktop, tui, android, ios, "
-    "windows), an engine, a worker, a command line. runnable false only for a library, a plugin of a tool or "
-    "documentation whose line has no starts, no entries and no surfaces. In doubt, true.\n"
+    "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
+    "configuration alone. In doubt, true.\n"
     "- type: the interface it serves, or service, engine, worker or cli; library, plugin or docs for one that does "
     "not start; null where none fits.\n"
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
@@ -134,35 +130,20 @@ def asked(given: dict, ask, project=None) -> dict | None:
     return {"modules": [one for answer in answers if answer for one in answer["modules"]]}
 
 
-def _refused(row: dict, one: dict) -> str | None:
-    """Why the model's `false` on the module of `row` does not stand, None where it does or the answer is `true`."""
-    if one["runnable"]:
-        return None
-    # shortcut: any entry counts, a CI trigger too, read the entry's shape if one keeps a library in
-    held = [sign for sign in SIGNS if row.get(sign)]
-    if held:
-        return f"Daodan has {', '.join(held)} of it"
-    return None if one["type"] in OUT else f"type {one['type']!r} is none of {', '.join(OUT)}"
-
-
 def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
     """`output` with the graph's id on each answer; one for no module of the project, or a second one for a module,
-    is dropped with its gap; a `false` Daodan cannot check is refused and the module runs (`_refused`); the modules
-    left without an answer are told."""
-    rows = {row["unit"]: row for row in given.get("modules") or ()}
+    is dropped with its gap, and the modules left without one are told. What the model says of a module stands."""
+    ids = {row["unit"]: row["id"] for row in given.get("modules") or ()}
     kept, gaps, seen = [], [], set()
     for index, one in enumerate(output["modules"]):
-        why = ("is no module of the project" if one["unit"] not in rows else
+        why = ("is no module of the project" if one["unit"] not in ids else
                "is answered twice: the first answer stays" if one["unit"] in seen else None)
         if why:
             gaps.append(boxes.gap("box_modules_dropped", f"modules[{index}] ({one['unit'][:80]!r}) {why}"))
             continue
         seen.add(one["unit"])
-        refused = _refused(rows[one["unit"]], one)
-        if refused:
-            gaps.append(boxes.gap("box_exclusion_refused", f"{one['unit'][:80]!r} stays in: {refused}"))
-        kept.append({"id": rows[one["unit"]]["id"], **one, "runnable": one["runnable"] or bool(refused)})
-    unanswered = [unit for unit in rows if unit not in seen]
+        kept.append({"id": ids[one["unit"]], **one})
+    unanswered = [unit for unit in ids if unit not in seen]
     if unanswered:
         gaps.append(boxes.gap(
             "box_modules_unanswered",

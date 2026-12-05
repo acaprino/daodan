@@ -335,27 +335,21 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
 - **I due step** (direzione del 5 dicembre 2026, dopo la lettura di un collega: prende il posto dei tre step scritti
   lo stesso giorno), ognuno un modulo a sé con il suo record: il programma prima, poi il modello sul contesto già
   preparato.
-  1. **Quali moduli.** Il codice raccoglie ciò che Daodan sa di ogni modulo del grafo (cartella, manifest,
-     tecnologie, ingressi, avvii della pre-mappa) e tiene dentro, senza chiedere, i moduli con un avvio dichiarato e
-     attribuibile. Il modello valuta gli altri, in una chiamata per progetto, e di ogni modulo dice di che tipo è
-     (`type`) e, se riesce, una riga che lo descrive. Un modulo esce solo con un'evidenza verificabile; gli incerti
-     passano. Senza motore passano tutti e restano i comandi della pre-mappa. Il registro dei moduli tiene i dati
-     del grafo e quelli del modello.
-  2. **I comandi.** Per ogni modulo passato si parte dalla pre-mappa: le build, i test e gli avvii che legge dai
-     build tool, senza eseguire nulla. In script, codice e documentazione si cerca solo il comando che ancora
-     manca: lo stesso modulo può avere un test dichiarato e un avvio da ricostruire. Ogni comando porta la sua
+  1. **Quali moduli.** Il codice raccoglie ciò che sa con certezza di ogni modulo del grafo (cartella, manifest,
+     tecnologie, ingressi, avvii della pre-mappa) e non decide nulla. Il modello giudica ogni modulo, in una
+     chiamata per progetto: se si avvia (`runnable`), di che tipo è (`type`) e, se riesce, una riga che lo
+     descrive; nel dubbio dice che si avvia. Senza motore, o dove il modello non risponde, il modulo passa e restano
+     i comandi della pre-mappa. Il registro dei moduli tiene i dati del grafo e quelli del modello.
+  2. **I comandi.** Per ogni modulo passato il codice raccoglie ciò che i build tool e le toolchain dichiarano con
+     certezza (la pre-mappa: build, test e avvii, senza eseguire nulla). Il modello conferma quei comandi, li
+     corregge, e per ciò che manca cerca in script, codice e documentazione: lo stesso modulo può avere un test
+     dichiarato e un avvio da ricostruire. Ogni comando porta la sua
      fonte; uno proposto dal modello non gira finché la persona non lo conferma. Una build entra perché un avvio la
      chiede. I comandi scritti nelle cartelle sopra il modulo, fino alla radice, sono suoi candidati; un comando si
      scrive una volta, con i moduli che avvia.
 
   Un terzo step, per la sola ricerca dei comandi non dichiarati, si valuta se la misura mostra che quella ricerca
   ha costi o errori che chiedono un flusso a parte.
-- **Due termini, proposti e da confermare.**
-  - *Avvio attribuibile*: un avvio della pre-mappa la cui cartella (`root`) è quella del modulo. Su `actual` tiene
-    dentro anche `docs` (Docusaurus) e l'unità della radice, che contano tra i moduli irrilevanti passati a valle.
-  - *Evidenza verificabile*: il «non si avvia» del modello vale solo se di quel modulo Daodan non ha un avvio, un
-    ingresso che è un processo né una superficie, e il tipo che il modello dice è `library`, `plugin` o `docs`.
-    Altrimenti il modulo passa.
 - **I dati di un modulo** sono quelli che Daodan ha già, mai un elenco di nomi: il modello li legge nello step 1.
   1. un avvio della pre-mappa nella sua cartella (`starts`, per `root`): uno script `dev` o `start` di npm, un
      binario Cargo, un pacchetto `main` di Go, un servizio Compose, un'immagine di un Dockerfile, un avvio di .NET,
@@ -431,11 +425,10 @@ Criterio di successo e confronto di riferimento, scritti prima di misurare i tre
 - **Per progetto.** Ogni misura si riporta in una tabella, una riga per caso, così un monorepo grande pesa il
   giusto; l'insieme dei tredici sta nell'ultima riga.
 - **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven e MSBuild:
-  lì la corsa A e gli avvii dichiarati dello step 1 valgono meno del vero. I casi toccati si contano dallo stato
-  delle sorgenti della pre-mappa (`sources[].state` `not_run`) e si dicono accanto alla tabella; la corsa A che
-  decide è quella con il container. Un modulo il cui strumento di build ha la sorgente non girata passa comunque:
-  senza il dato un modulo perso costa più di una chiamata (confermato dal proprietario il 5 dicembre 2026). Gli
-  script npm e i servizi Compose si leggono dai file anche senza container.
+  lì la corsa A vale meno del vero e il modello dello step 1 giudica con meno dati. I casi toccati si contano dallo
+  stato delle sorgenti della pre-mappa (`sources[].state` `not_run`) e si dicono accanto alla tabella; la corsa A
+  che decide è quella con il container. Gli script npm e i servizi Compose si leggono dai file anche senza
+  container.
 - **Da decidere prima della misura**: di quanto devono scendere i moduli irrilevanti perché la selezione entri, e
   se «la copertura non scende» vale progetto per progetto o sull'insieme.
 

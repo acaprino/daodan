@@ -1,9 +1,9 @@
 """The black box `runnable` (`daodan.core.boxes.runnable`): which modules of the project start, on what Daodan knows.
 
 Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
-graph's id on each, one for no module and a second one dropped, a `false` Daodan cannot check refused, the modules
-left without an answer told), what stays in the step after it where nothing is known (a record that did not run, a
-module with no answer, a broken item), the registry
+graph's id on each, one for no module and a second one dropped, the modules left without one told, the model's word
+on a module left as it is), what stays in the step after it where there is no judgement (a record that did not run,
+a module with no answer, a broken item), the registry
 (each row with the model's words), a row's join of the graph, the stack, the entries and the pre-map, and its record
 beside a snapshot, from the pipeline's records.
 """
@@ -102,25 +102,18 @@ def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_
         {"id": "web", "unit": "Web", "runnable": True, "type": "web", "description": None}]
     assert [gap["kind"] for gap in record["gaps"]] == ["box_modules_dropped"] * 2
     assert "'Ghost') is no module" in record["gaps"][0]["detail"] and "twice" in record["gaps"][1]["detail"]
-    # a `true` stands whatever the type says
-    odd = boxes.run(runnable.BOX, asked, Said(answer(verdict("Web", type="library"))))
-    assert odd["gaps"] == [] and runnable.units(asked, odd) == ["Web"]
 
 
-def test_a_no_stands_only_on_a_module_with_no_sign_of_a_start_and_a_type_that_does_not_start():
-    """A module goes out only on what Daodan can check: the others stay in, each with why."""
-    asked = given(row("Lib"), row("Docs", starts=["npm run start"]), row("Desk", surfaces=["desktop"]),
-                  row("Svc", entries=["svc/Cargo.toml cargo.bin svc"]), row("Odd"), row("Nul"))
-    no = lambda unit, kind: verdict(unit, runnable=False, type=kind)  # noqa: E731
+def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
+    """The owner's rule: the code gathers what is certain, and whether a module runs is the model's judgement alone,
+    also against what the row shows and against the type it says."""
+    asked = given(row("Docs", starts=["npm run start"], frameworks=["docusaurus"]), row("Desk", surfaces=["desktop"]),
+                  row("Lib"))
     record = boxes.run(runnable.BOX, asked, Said(answer(
-        no("Lib", "library"), no("Docs", "docs"), no("Desk", "library"), no("Svc", "plugin"), no("Odd", "service"),
-        no("Nul", None))))
-    assert [one["runnable"] for one in record["output"]["modules"]] == [False, True, True, True, True, True]
-    assert runnable.units(asked, record) == ["Docs", "Desk", "Svc", "Odd", "Nul"]
-    assert [gap["kind"] for gap in record["gaps"]] == ["box_exclusion_refused"] * 5
-    said = [gap["detail"] for gap in record["gaps"]]
-    assert said[0] == "'Docs' stays in: Daodan has starts of it" and "surfaces" in said[1] and "entries" in said[2]
-    assert "type 'service' is none of library, plugin, docs" in said[3] and "type None" in said[4]
+        verdict("Docs", runnable=False, type="docs"), verdict("Desk", runnable=False, type=None),
+        verdict("Lib", type="library"))))
+    assert record["gaps"] == [] and [one["runnable"] for one in record["output"]["modules"]] == [False, False, True]
+    assert runnable.units(asked, record) == ["Lib"]
 
 
 def test_the_registry_is_each_row_with_the_model_s_words():
