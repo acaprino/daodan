@@ -555,6 +555,69 @@ impediscono di concludere il confronto tra modelli.
 La selezione riduce le chiamate da B a C del 18,4% con Sonnet e del 23,3% con Haiku. C perde pulizia rispetto
 alla base con entrambi i modelli. La v4 resta in uso nella pipeline.
 
+### Perché un bisogno manca (5 dicembre 2026, `reach.py`, `results/reach.json`, `results/needed-B-sonnet-2/`)
+
+`python benchmarks/box-context/reach.py <work> --out results/reach.json` dice, senza modello, che cosa la v5 può
+mostrare di ogni gruppo di bisogni che la pre-mappa lascia scoperto: sono 54 sui tredici casi, e 7 sono persi prima
+del modello, perché l'unico file che li dichiara supera `READ` (24.000 caratteri) e un file più lungo del budget non
+si legge affatto: `justfile` di czkawka (34.059, i test dei quattro moduli), `build.zig` di zls (34.732, avvio e
+test), `README.md` di healthchecks (25.319, l'avvio).
+
+Una corsa B nuova con Sonnet su cinque casi (otel-demo, czkawka, mealie, biff, python-semver; 118 chiamate), con le
+chiamate tenute (`ask.py` salva per ognuna il modulo, i file mostrati e la risposta: `calls`), dà la prima causa che
+perde ognuno dei 33 gruppi non coperti; ogni diagnosi è stata riletta da un secondo lettore sulle risposte grezze.
+
+| Causa | Gruppi | Dove |
+| --- | ---: | --- |
+| Il file scelto non si legge: i file scelti prima hanno speso il budget (`_read_unit` legge in ordine di scelta) | 10 | otel-demo 9 (`Makefile`), mealie 1 (`mise.toml`) |
+| Il file è letto e il comando non è dato al modulo (`make start` è di tutti i servizi) | 5 | otel-demo |
+| Il comando è dato dalla cartella del modulo, il bisogno è nella radice | 4 | czkawka 3, otel-demo 1 |
+| Il comando è dato come proposta in una chiamata non ultima, e `asked` lo toglie senza dirlo | 3 | otel-demo 2, biff 1 |
+| La risposta è malformata | 3 | otel-demo |
+| L'etichetta o la regola della stessa cartella è più stretta della risposta (`cargo run --bin cedinia` da `cedinia/`) | 3 | czkawka |
+| Il file offerto non è scelto | 2 | otel-demo 1, biff 1 |
+| Parole diverse | 2 | czkawka 1, mealie 1 |
+| Il modulo dice di non avere test, e ne ha | 1 | czkawka |
+
+Altro che la corsa mostra:
+
+- Le 9 risposte malformate sono del modello, non del parser: 8 sono chiamate a strumenti scritte come testo (`Read`,
+  `Grep`, `Bash`), 7 nell'ultima chiamata del modulo, che mostra solo i file avanzati: il modello prova a rileggere
+  quelli visti prima. Una è una superficie fuori dallo schema. La corsa del 5 dicembre non ne aveva.
+- `check` tiene un comando per modulo, tipo e superficie: una proposta dell'ultima chiamata prende il posto di un
+  comando dichiarato trovato prima (sei moduli di otel-demo, biff).
+- Un test della pre-mappa non porta `argv` (`_found` copia i campi che ci sono): un test confermato non passa la
+  verifica (mealie, tre scarti).
+- In otel-demo `make start` senza `make build` non copre nulla: leggere il `Makefile` non basta.
+- python-semver: lo step 1 lo dice `library` in tre corse su tre. Lo stack nomina `setuptools` e non `python`,
+  `build-tools.json` instrada le fonti Python solo da `python`, `poetry`, `pip` e `uv`, e `[project.scripts]` non
+  viene letto. Su quanti casi del corpus succede è da misurare: i `.daodan` di `examples/` sono record di riferimento
+  senza stack.
+
+### Direzione: il sottografo del modulo al posto dei file interi (il proprietario, 5 dicembre 2026)
+
+Il modello legge un sottografo del modulo, ricco e capillare dove serve, con le metainformazioni (stack, librerie,
+build tool, toolchain, ambiente), e il testo solo attorno a una riga che il sottografo indica. Daodan ha già i dati e
+gli algoritmi; oggi la v5 ne manda solo i percorsi dei file.
+
+- **Che cosa c'è e non si manda** (inventario sui tredici snapshot): le dichiarazioni con riga (`sem_declarations`),
+  le firme (`symbols`), gli archi di chiamata (`sem_references`), le esportazioni, i servizi Compose, le toolchain e
+  le tecnologie (`premap.json`, `technologies.json`). `GRAPH` è tagliato a 6.000 caratteri in 15 moduli su 65, e
+  solo 9 moduli hanno un ingresso.
+- **Che cosa manca**: i nodi di comando. Nessuna fonte elenca i target di make fuori dal container, le ricette di
+  just, gli step di `build.zig`, tutti gli script npm (la pre-mappa prende `dev`, `start`, `test`, `build`), i
+  compiti di mise, gli alias di `deps.edn`. Le grammatiche tree-sitter del pacchetto fissato ci sono per make, just,
+  zig, toml, yaml, json, dockerfile, markdown e clojure. zls non ha grafo del codice: i suoi 90 file Zig non sono
+  nello snapshot.
+- **Che cosa recupererebbe**: dei 54 gruppi, 45 hanno il comando in un compito dichiarato, 8 solo nel modello dello
+  strumento (`cargo metadata`, `go list`, Gradle: nel container), 1 solo nella documentazione (healthchecks). Dei 33
+  persi dalla corsa B, circa 14 tornano con il solo nodo; gli altri chiedono un arco (quale comando della radice
+  avvia quale modulo, quale build chiede un avvio) o una correzione fuori dal grafo.
+
+Da scrivere prima di toccare la scatola: la regola di decisione della scatola a sottografo contro la v4, e da quale
+strumento ufficiale viene ogni nodo di comando (il comando del build tool nel container, la grammatica dove quello
+non gira).
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

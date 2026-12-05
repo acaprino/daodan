@@ -1,0 +1,1033 @@
+{
+ "mode": "B",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "misc/add_icon_exe",
+     "argv": [
+      "cargo",
+      "run"
+     ],
+     "source": "convention",
+     "declared_in": "misc/add_icon_exe/Cargo.toml:2",
+     "has": "name = \"add_icon_exe\"",
+     "rests_on": [],
+     "why": "Cargo package manifest for a small helper CLI; cargo run builds and runs it from this checkout. Its arguments are not visible in the provided files, so none are added.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "add_icon_exe": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "cedinia/android",
+     "argv": [
+      "gradle",
+      ":app:installDebug"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "cedinia/AGENTS.md:329",
+      "cedinia/AGENTS.md:15"
+     ],
+     "why": "AGENTS.md describes a gradle-built Android app at android/app with an android_main entry. The app module has a debug source set, so the standard Gradle installDebug task installs the debug build on a device or emulator. This is inferred from source and has not been run, so it needs confirmation before execution.",
+     "port": null,
+     "runner": "gradle",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "cedinia @cedinia/android": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "cedinia",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "cedinia"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "cedinia/src/bin/cedinia.rs:2",
+      "cedinia/AGENTS.md:54"
+     ],
+     "why": "cedinia/src/bin/cedinia.rs is the desktop binary wrapper that calls cedinia::run_app(), a Slint GUI. Cargo auto-discovers it as the cedinia bin target, so it runs from this checkout. The Android entry in src/lib.rs needs an APK build and cannot run as a development start.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "cedinia @cedinia": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": "cedinia",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "cedinia/Cargo.toml:2",
+     "has": "name = \"cedinia\"",
+     "rests_on": [
+      "cedinia/Cargo.toml:14"
+     ],
+     "why": "The package is a Cargo crate with a lib target, so cargo test is the standard test command.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "cedinia @cedinia": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "ci_tester",
+     "argv": [
+      "cargo",
+      "run",
+      "--",
+      "PATH_TO_CZKAWKA"
+     ],
+     "source": "convention",
+     "declared_in": "ci_tester/Cargo.toml:2",
+     "has": "name = \"ci_tester\"",
+     "rests_on": [
+      "ci_tester/src/main.rs:40 comment: App runs - ./ci_tester PATH_TO_CZKAWKA",
+      "ci_tester/src/main.rs:44 reads args[1] as the czkawka binary path"
+     ],
+     "why": "ci_tester is a binary crate with src/main.rs and no interface. It requires the path to a czkawka CLI binary as its first argument; PATH_TO_CZKAWKA is a placeholder for that binary. It also reads TestFiles.zip from the working directory.",
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "czkawka_cli",
+      "--",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "czkawka_cli/README.md:23",
+     "has": "cargo run --release --bin czkawka_cli",
+     "rests_on": [],
+     "why": "README documents running the CLI via cargo from the workspace; dev start uses the default (debug) profile and --help since the CLI requires a subcommand and directories.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "test",
+      "-p",
+      "czkawka_cli"
+     ],
+     "source": "convention",
+     "declared_in": "czkawka_cli/Cargo.toml:2",
+     "has": "name = \"czkawka_cli\"",
+     "rests_on": [
+      "Cargo.toml:2",
+      "Cargo.toml:3"
+     ],
+     "why": "Standard cargo test convention for a Rust workspace member; the package is named czkawka_cli and is a member of the root workspace. The module has source files with possible unit tests, so cargo test is the conventional runner.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": "czkawka_core",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "czkawka_core/Cargo.toml:1",
+     "has": "[package]",
+     "rests_on": [
+      "czkawka_core/Cargo.toml:125",
+      "czkawka_core/src/common/bk_tree/tests.rs",
+      "czkawka_core/src/tools/big_file/tests.rs"
+     ],
+     "why": "Cargo crate with in-tree test modules (tests.rs files in bk_tree, bad_extensions, big_file, broken_files); cargo test is the standard runner.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "czkawka_core": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "run",
+      "--package",
+      "czkawka_gui"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "czkawka_gui/src/main.rs:75",
+      "czkawka_gui/src/main.rs:98",
+      "czkawka_gui/src/main.rs:116"
+     ],
+     "why": "czkawka_gui is a Cargo binary crate whose main() at main.rs:75 creates a GTK4 Application and runs it (main.rs:98, 116). This opens a desktop window, so running the package from the workspace root starts it from this checkout. I could not read the manifest, so this comes from the source and needs confirmation before execution.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "czkawka_gui": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "e2e",
+     "argv": [
+      "cargo",
+      "run"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "e2e/.gitignore:1",
+      "e2e/src/scenarios/window_size.rs:18",
+      "e2e/src/scenarios/renderers.rs:16"
+     ],
+     "why": "The e2e module is a Cargo binary (main.rs) that runs the window_size, renderers and cli_scan scenarios against a krokiet binary under Xvfb. It has no interface of its own. Running it from this checkout is cargo run in e2e. I could not see main.rs or Cargo.toml, so no flags or help output are confirmed, and it needs confirmation before execution.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "krokiet",
+     "argv": [
+      "cargo",
+      "run"
+     ],
+     "source": "convention",
+     "declared_in": "krokiet/Cargo.toml:2",
+     "has": "name = \"krokiet\"",
+     "rests_on": [
+      "krokiet/Cargo.toml:10",
+      "krokiet/src/main.rs"
+     ],
+     "why": "Slint desktop GUI binary with a src/main.rs entry point. cargo run builds the package from this checkout, and build.rs compiles the .slint UI automatically. The README also shows 'SLINT_DEBUG_PERFORMANCE=... cargo run'.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "krokiet": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": "krokiet",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "krokiet/Cargo.toml:2",
+     "has": "name = \"krokiet\"",
+     "rests_on": [
+      "krokiet/src/test_common.rs:1"
+     ],
+     "why": "The crate has test helpers (src/test_common.rs) used by unit tests, so the standard cargo test runs them.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "krokiet": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "run",
+      "-p",
+      "czkawka_cli"
+     ],
+     "source": "convention",
+     "declared_in": "Cargo.toml:4",
+     "has": "\"czkawka_cli\",",
+     "rests_on": [],
+     "why": "czkawka_cli is a workspace member, so cargo run -p builds and runs the CLI from this checkout. It has no interface.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "run",
+      "-p",
+      "krokiet"
+     ],
+     "source": "convention",
+     "declared_in": "Cargo.toml:7",
+     "has": "\"krokiet\",",
+     "rests_on": [],
+     "why": "krokiet is a workspace member, a Slint desktop GUI app. cargo run -p builds and runs it from this checkout.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "project": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "xvfb-run",
+      "cargo",
+      "test",
+      "--all-features",
+      "--workspace",
+      "--exclude",
+      "czkawka_gui"
+     ],
+     "source": "ci",
+     "declared_in": ".github/workflows/linux.yml:274",
+     "has": "xvfb-run cargo test --all-features --workspace --exclude czkawka_gui",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "status": "added",
+     "root": ".",
+     "argv": [
+      "bash",
+      "misc/run_checks.sh"
+     ],
+     "source": "project",
+     "declared_in": "AGENTS.md:158",
+     "has": "4. `bash misc/run_checks.sh` – project-specific checks:",
+     "rests_on": [],
+     "why": "The misc module has no unit tests. This is the project's own check script for it, and AGENTS.md runs it from the repo root. It is not a conventional test suite.",
+     "port": null,
+     "runner": "bash",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "test": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "run",
+      "--",
+      "test.json"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_compilation_speed_size/README.md:8",
+     "has": "run `test_compilation_speed_size config.json`",
+     "rests_on": [
+      "misc/test_compilation_speed_size/Cargo.toml:2",
+      "misc/test_compilation_speed_size/README.md:6",
+      "misc/test_compilation_speed_size/src/main.rs:20"
+     ],
+     "why": "The README says to run the binary with a JSON config path (test.json or krokiet.json). From this checkout, cargo run builds and runs that binary. It must be run from a Cargo project root, because main.rs requires Cargo.toml in the current directory and runs git checkout on it.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "misc/test_image_perf",
+     "argv": [
+      "cargo",
+      "run",
+      "--release"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_image_perf/Cargo.toml:2",
+     "has": "name = \"test_image_perf\"",
+     "rests_on": [
+      "misc/test_image_perf/src/main.rs:79"
+     ],
+     "why": "Cargo binary crate with src/main.rs; excluded from the root workspace so it must be run from its own directory. Release mode is appropriate for a perf benchmark. The program expects a test image directory as its first argument (and root on unix), otherwise it prints a message and exits.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "test_image_perf": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "run"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_read_perf/Cargo.toml:2",
+     "has": "name = \"test_read_perf\"",
+     "rests_on": [
+      "misc/test_read_perf/src/main.rs:33"
+     ],
+     "why": "Cargo package with a single binary at src/main.rs; cargo run starts it from this checkout. It has no interface (a process). It needs root and a hardcoded directory, so confirm before execution.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "No test command, CI step or visible test source exists for add_icon_exe. The manifest declares only the editpe dependency, and the repo's checks (just fix, run_checks.sh) do not run this crate's tests.",
+     "unit": "add_icon_exe"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command or test source set for the app module appears in the graph or in AGENTS.md. The graph lists only build.gradle.kts and the two AndroidManifest.xml files, so the Gradle module has no declared tests.",
+     "unit": "app"
+    },
+    {
+     "kind": "tests",
+     "why": "No test files, test configuration or CI test command for cedinia appears in the graph or docs. The earlier proposed `cargo test` has no supporting line to cite, so I am not confirming it.",
+     "unit": "cedinia @cedinia"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command or test sources were found for the Android module. The graph shows only Gradle config files and asan_wrap.sh, and TMP_INSTALL.md lists no test step.",
+     "unit": "cedinia @cedinia/android"
+    },
+    {
+     "kind": "tests",
+     "why": "ci_tester is itself a test harness binary. It has no #[test] functions or test targets, and the manifest declares none. Running it against a czkawka binary is the start command, not a unit test suite.",
+     "unit": "ci_tester"
+    },
+    {
+     "kind": "starts",
+     "why": "czkawka_core is a library crate (src/lib.rs) with no binary target or interface. It is run through its dependents czkawka_cli, czkawka_gui, krokiet and cedinia. The README says only that it is a shared scanning library, with build instructions.",
+     "unit": "czkawka_core"
+    },
+    {
+     "kind": "tests",
+     "why": "No test target or test command is visible for czkawka_gui. The files shown contain no #[test] modules, and the manifest and CI were not available. clippy.toml mentions tests, but it applies to the whole workspace and does not show that this crate has any.",
+     "unit": "czkawka_gui"
+    },
+    {
+     "kind": "tests",
+     "why": "The e2e crate is itself the end-to-end harness. The visible sources contain only scenario runners and helpers, with no #[test] functions and no CI or manifest line declaring a test command, so I cannot confirm that it has tests.",
+     "unit": "e2e"
+    },
+    {
+     "kind": "starts",
+     "why": "misc is a collection of standalone scripts (translation, packaging, dead-code checks) with no long-running process or interface. No documented start command or verified help flag exists, so none was invented.",
+     "unit": "test"
+    },
+    {
+     "kind": "tests",
+     "why": "test_image_perf is a benchmark binary with no #[test] functions, test files, or CI test command; it is excluded from the root workspace.",
+     "unit": "test_image_perf"
+    },
+    {
+     "kind": "tests",
+     "why": "No tests found in misc/test_read_perf: src/main.rs has no #[test] functions, and the package is excluded from the workspace and not referenced by CI or run_checks.sh.",
+     "unit": "test_read_perf"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_answer_malformed",
+    "detail": "the answer holds no JSON object: \n<invoke name=\"Read\">\n<parameter name=\"file_path\">/tmp/claude-0/s/940801659058/scratchpad/work/.box-engine/daodan-engine-lf7z1bna/misc/test_compilation_speed_size/README.md</parameter>\n</invoke>\n<invo"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "project: it rests on '.github/workflows/linux.yml:238 builds the bin target with `cargo build --bin czkawka_cli --bin krokiet`', no place of the project"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "project: it rests on '.github/workflows/linux.yml:238 builds the bin target with `cargo build --bin czkawka_cli --bin krokiet`', no place of the project"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "add_icon_exe",
+  "app",
+  "cedinia @cedinia",
+  "cedinia @cedinia/android",
+  "ci_tester",
+  "czkawka_cli",
+  "czkawka_core",
+  "czkawka_gui",
+  "e2e",
+  "krokiet",
+  "project",
+  "test",
+  "test_compilation_speed_size",
+  "test_image_perf",
+  "test_read_perf"
+ ],
+ "cost": {
+  "calls": 41,
+  "sent": 577708,
+  "received": 26755,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "UNIT: cedinia @cedinia/android",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"cedinia/android/asan_wrap.sh\",\"cedinia/android/build.gradle.kts\",\"cedinia/android/gradle.properties\",\"cedinia/android/settings.gradle.kts\",\"cedinia/AGENTS.md\",\"cedinia/README.md\",\"cedinia/TMP_INSTALL.md\",\"cedinia/Cargo.toml\",\"cedinia/build.rs\",\"justfile\"]}\n"
+  },
+  {
+   "unit": "UNIT: cedinia @cedinia",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"cedinia/Cargo.toml\",\"cedinia/AGENTS.md\",\"cedinia/README.md\",\"cedinia/src/bin/cedinia.rs\"]}\n"
+  },
+  {
+   "unit": "UNIT: add_icon_exe",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"misc/add_icon_exe/Cargo.toml\",\"misc/run_checks.sh\",\"AGENTS.md\"]}\n"
+  },
+  {
+   "unit": "UNIT: app",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"cedinia/android/app/build.gradle.kts\",\"cedinia/android/build.gradle.kts\",\"cedinia/android/settings.gradle.kts\",\"cedinia/android/gradle.properties\",\"cedinia/android/asan_wrap.sh\",\"cedinia/android/app/src/main/AndroidManifest.xml\",\"cedinia/android/app/src/debug/AndroidManifest.xml\",\"cedinia/README.md\",\"cedinia/AGENTS.md\"]}\n"
+  },
+  {
+   "unit": "UNIT: cedinia @cedinia",
+   "pick": false,
+   "read": [
+    "cedinia/Cargo.toml"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"cedinia\"],\"source\":\"convention\",\"declared_in\":\"cedinia/Cargo.toml:2\",\"has\":\"name = \\\"cedinia\\\"\",\"rests_on\":[\"cedinia/src/bin/cedinia.rs\",\"cedinia/Cargo.toml:51\"],\"why\":\"Cargo auto-discovers src/bin/cedinia.rs as a binary. On non-Android targets it uses the Slint winit backend, so this starts a desktop GUI.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"cedinia\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"cedinia/Cargo.toml:2\",\"has\":\"name = \\\"cedinia\\\"\",\"rests_on\":[\"cedinia/Cargo.toml:14\"],\"why\":\"The package is a Cargo crate with a lib target, so cargo test is the standard test command.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: add_icon_exe",
+   "pick": false,
+   "read": [
+    "misc/add_icon_exe/Cargo.toml",
+    "misc/run_checks.sh",
+    "AGENTS.md"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"misc/add_icon_exe\",\"argv\":[\"cargo\",\"run\"],\"source\":\"convention\",\"declared_in\":\"misc/add_icon_exe/Cargo.toml:2\",\"has\":\"name = \\\"add_icon_exe\\\"\",\"rests_on\":[],\"why\":\"Cargo package manifest for a small helper CLI; cargo run builds and runs it from this checkout. Its arguments are not visible in the provided files, so none are added.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command, CI step or visible test source exists for add_icon_exe. The manifest declares only the editpe dependency, and the repo's checks (just fix, run_checks.sh) do not run this crate's tests.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: cedinia @cedinia/android",
+   "pick": false,
+   "read": [
+    "cedinia/android/asan_wrap.sh",
+    "cedinia/android/build.gradle.kts",
+    "cedinia/android/gradle.properties",
+    "cedinia/android/settings.gradle.kts",
+    "cedinia/AGENTS.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia/android\",\"argv\":[\"gradle\",\":app:installDebug\"],\"source\":\"convention\",\"declared_in\":\"cedinia/android/build.gradle.kts:4\",\"has\":\"id(\\\"com.android.application\\\") version \\\"8.7.3\\\" apply false\",\"rests_on\":[\"cedinia/android/settings.gradle.kts:17\"],\"why\":\"The Android Gradle Plugin application plugin provides installDebug for the :app module included in settings.gradle.kts. This installs the debug APK on a connected device or emulator. Native libraries are built outside this module, and no wrapper or just recipe was visible.\",\"surface\":\"android\",\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command or test source is declared in the visible Gradle files. The root build file only declares the AGP plugin, and app/build.gradle.kts was not provided. The Rust tests live in the parent cedinia crate, outside this unit.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: app",
+   "pick": false,
+   "read": [
+    "cedinia/android/app/build.gradle.kts",
+    "cedinia/android/build.gradle.kts",
+    "cedinia/android/settings.gradle.kts",
+    "cedinia/android/gradle.properties",
+    "cedinia/android/asan_wrap.sh",
+    "cedinia/android/app/src/main/AndroidManifest.xml",
+    "cedinia/android/app/src/debug/AndroidManifest.xml",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia/android\",\"argv\":[\"gradle\",\":app:installDebug\"],\"source\":\"convention\",\"declared_in\":\"cedinia/android/app/build.gradle.kts:15\",\"has\":\"id(\\\"com.android.application\\\")\",\"rests_on\":[\"cedinia/android/settings.gradle.kts:17 includes :app\",\"cedinia/android/app/build.gradle.kts:6 says the prebuilt libcedinia.so must be copied to src/main/jniLibs/arm64-v8a/ before Gradle runs\"],\"why\":\"The module applies the Android application plugin, which provides installDebug. It installs the debug APK on a connected device or emulator, and a debug overlay manifest exists. The libcedinia.so built from the Rust crate must be in jniLibs first, and the exact command for that step is not declared.\",\"surface\":\"android\",\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module has no test sources and no test configuration. It only wraps a prebuilt libcedinia.so into an APK or AAB, and no test command is declared in its build files.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: ci_tester",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"ci_tester/Cargo.toml\",\"ci_tester/src/main.rs\",\"justfile\",\"AGENTS.md\",\"Cargo.toml\"]}\n"
+  },
+  {
+   "unit": "UNIT: cedinia @cedinia",
+   "pick": false,
+   "read": [
+    "cedinia/AGENTS.md",
+    "cedinia/README.md",
+    "cedinia/src/bin/cedinia.rs"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"cedinia\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"cedinia/src/bin/cedinia.rs:2\",\"cedinia/AGENTS.md:54\"],\"why\":\"cedinia/src/bin/cedinia.rs is the desktop binary wrapper that calls cedinia::run_app(), a Slint GUI. Cargo auto-discovers it as the cedinia bin target, so it runs from this checkout. The Android entry in src/lib.rs needs an APK build and cannot run as a development start.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test files, test configuration or CI test command for cedinia appears in the graph or docs. The earlier proposed `cargo test` has no supporting line to cite, so I am not confirming it.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: ci_tester",
+   "pick": true,
+   "read": [
+    "ci_tester/Cargo.toml",
+    "ci_tester/src/main.rs",
+    "Cargo.toml"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"ci_tester\",\"argv\":[\"cargo\",\"run\",\"--\",\"PATH_TO_CZKAWKA\"],\"source\":\"convention\",\"declared_in\":\"ci_tester/Cargo.toml:2\",\"has\":\"name = \\\"ci_tester\\\"\",\"rests_on\":[\"ci_tester/src/main.rs:40 comment: App runs - ./ci_tester PATH_TO_CZKAWKA\",\"ci_tester/src/main.rs:44 reads args[1] as the czkawka binary path\"],\"why\":\"ci_tester is a binary crate with src/main.rs and no interface. It requires the path to a czkawka CLI binary as its first argument; PATH_TO_CZKAWKA is a placeholder for that binary. It also reads TestFiles.zip from the working directory.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"ci_tester is itself a test harness binary. It has no #[test] functions or test targets, and the manifest declares none. Running it against a czkawka binary is the start command, not a unit test suite.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: cedinia @cedinia/android",
+   "pick": false,
+   "read": [
+    "cedinia/TMP_INSTALL.md"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia/android\",\"argv\":[\"gradle\",\":app:installDebug\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"cedinia/TMP_INSTALL.md:46\",\"cedinia/TMP_INSTALL.md:51\",\"cedinia/android/build.gradle.kts:1\"],\"why\":\"The install notes describe the debug Android flow as build, install, then launch on a connected device (just android, just android_install). The module is a Gradle project, so :app:installDebug is the Gradle step that installs the debug APK. The justfile was not visible, so this is inferred and needs confirmation before it is run. It also needs a connected device or emulator, plus the JAVA_HOME and ANDROID_HOME exports from TMP_INSTALL.md:5-7.\",\"surface\":\"android\",\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command or test sources were found for the Android module. The graph shows only Gradle config files and asan_wrap.sh, and TMP_INSTALL.md lists no test step.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: app",
+   "pick": false,
+   "read": [
+    "cedinia/AGENTS.md"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"cedinia/android\",\"argv\":[\"gradle\",\":app:installDebug\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"cedinia/AGENTS.md:329\",\"cedinia/AGENTS.md:15\"],\"why\":\"AGENTS.md describes a gradle-built Android app at android/app with an android_main entry. The app module has a debug source set, so the standard Gradle installDebug task installs the debug build on a device or emulator. This is inferred from source and has not been run, so it needs confirmation before execution.\",\"surface\":\"android\",\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command or test source set for the app module appears in the graph or in AGENTS.md. The graph lists only build.gradle.kts and the two AndroidManifest.xml files, so the Gradle module has no declared tests.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_cli",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"czkawka_cli/AGENTS.md\",\"czkawka_cli/Cargo.toml\",\"czkawka_cli/README.md\",\"czkawka_cli/build.rs\",\"Cargo.toml\",\"clippy.toml\",\"czkawka_cli/src/progress.rs\"]}\n"
+  },
+  {
+   "unit": "UNIT: e2e",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"e2e/Cargo.toml\",\"e2e/src/main.rs\",\"e2e/src/scenarios/mod.rs\",\"e2e/src/scenarios/common.rs\",\"e2e/src/xvfb.rs\",\"e2e/src/krokiet.rs\",\"e2e/src/workspace.rs\",\"e2e/src/wait.rs\",\"e2e/src/report.rs\",\"e2e/src/scenarios/cli_scan.rs\",\"e2e/src/scenarios/window_size.rs\",\"e2e/src/scenarios/renderers.rs\",\"e2e/.gitignore\",\"AGENTS.md\"]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_core",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"czkawka_core/Cargo.toml\",\"czkawka_core/AGENTS.md\",\"czkawka_core/README.md\",\"czkawka_core/build.rs\"]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_gui",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"czkawka_gui/AGENTS.md\",\"czkawka_gui/Cargo.toml\",\"czkawka_gui/src/main.rs\",\"clippy.toml\",\".rustfmt.toml\"]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_cli",
+   "pick": false,
+   "read": [
+    "czkawka_cli/AGENTS.md",
+    "czkawka_cli/Cargo.toml",
+    "czkawka_cli/README.md",
+    "czkawka_cli/build.rs",
+    "Cargo.toml",
+    "clippy.toml",
+    "czkawka_cli/src/progress.rs"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"czkawka_cli\",\"--\",\"--help\"],\"source\":\"project\",\"declared_in\":\"czkawka_cli/README.md:23\",\"has\":\"cargo run --release --bin czkawka_cli\",\"rests_on\":[],\"why\":\"README documents running the CLI via cargo from the workspace; dev start uses the default (debug) profile and --help since the CLI requires a subcommand and directories.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"test\",\"-p\",\"czkawka_cli\"],\"source\":\"convention\",\"declared_in\":\"czkawka_cli/Cargo.toml:2\",\"has\":\"name = \\\"czkawka_cli\\\"\",\"rests_on\":[\"Cargo.toml:2\",\"Cargo.toml:3\"],\"why\":\"Standard cargo test convention for a Rust workspace member; the package is named czkawka_cli and is a member of the root workspace. The module has source files with possible unit tests, so cargo test is the conventional runner.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_core",
+   "pick": false,
+   "read": [
+    "czkawka_core/Cargo.toml"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"czkawka_core\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"czkawka_core/Cargo.toml:1\",\"has\":\"[package]\",\"rests_on\":[\"czkawka_core/Cargo.toml:125\",\"czkawka_core/src/common/bk_tree/tests.rs\",\"czkawka_core/src/tools/big_file/tests.rs\"],\"why\":\"Cargo crate with in-tree test modules (tests.rs files in bk_tree, bad_extensions, big_file, broken_files); cargo test is the standard runner.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a library crate (src/lib.rs, no [[bin]] or src/main.rs); it has no runnable interface. Its only binaries are the benches, which are benchmarks rather than a start. The runnable apps are czkawka_cli, czkawka_gui, krokiet and cedinia, which are separate units.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: e2e",
+   "pick": false,
+   "read": [
+    "e2e/Cargo.toml",
+    "e2e/src/main.rs",
+    "e2e/src/scenarios/mod.rs",
+    "e2e/src/scenarios/common.rs",
+    "e2e/src/xvfb.rs",
+    "e2e/src/krokiet.rs",
+    "e2e/src/workspace.rs",
+    "e2e/src/wait.rs",
+    "e2e/src/report.rs",
+    "e2e/src/scenarios/cli_scan.rs"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"e2e\",\"argv\":[\"cargo\",\"run\",\"--\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"e2e/Cargo.toml:2\",\"e2e/src/main.rs:19\",\"e2e/src/main.rs:20\"],\"why\":\"The e2e crate is a binary that prints a usage message and exits with code 2 when no krokiet binary path is given. It is a test-harness runner with no interface of its own, so running it from this checkout through cargo is the nearest development start. A krokiet binary path argument is required for a real run.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"e2e\",\"argv\":[\"cargo\",\"run\",\"--\",\"../target/debug/krokiet\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"e2e/src/main.rs:15\",\"e2e/src/main.rs:19\",\"e2e/src/main.rs:29\",\"e2e/src/scenarios/mod.rs:32\"],\"why\":\"The e2e crate has no #[test] functions. The binary itself is the test suite: it runs the window_size, renderers and cli_scan scenarios against a krokiet binary and exits non-zero on failure. The krokiet path ../target/debug/krokiet is an assumption that depends on krokiet being built beforehand in the workspace, and the run needs Xvfb, import and identify installed.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_gui",
+   "pick": false,
+   "read": [
+    "czkawka_gui/AGENTS.md",
+    "czkawka_gui/Cargo.toml"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"--package\",\"czkawka_gui\"],\"source\":\"convention\",\"declared_in\":\"czkawka_gui/Cargo.toml:2\",\"has\":\"name = \\\"czkawka_gui\\\"\",\"rests_on\":[\"czkawka_gui/src/main.rs\"],\"why\":\"czkawka_gui is a Cargo binary package (GTK4 desktop app, src/main.rs entry); cargo run with the package flag runs it from this checkout in the workspace root.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"czkawka_gui/Cargo.toml has an empty [dev-dependencies] section and the graph shows no test files or test modules in this unit, so there is no test command to propose.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: krokiet",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"krokiet/AGENTS.md\",\"krokiet/Cargo.toml\",\"krokiet/README.md\",\"krokiet/build.rs\",\"krokiet/src/test_common.rs\"]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_core",
+   "pick": false,
+   "read": [
+    "czkawka_core/AGENTS.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"czkawka_core\",\"argv\":[\"cargo\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"czkawka_core/AGENTS.md:104\",\"czkawka_core/AGENTS.md:5\"],\"why\":\"czkawka_core is a Rust library crate with unit tests in per-tool tests.rs files (AGENTS.md:104). The standard cargo test run in the crate directory covers them. I could not see Cargo.toml or CI config, so no declared command was available to cite.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a UI-free library crate (src/lib.rs, no binary target) that frontends drive through the Search trait. It has no runnable start. The runnable entry points are the dependent crates czkawka_cli, czkawka_gui, krokiet and cedinia.\"}]}\n```\n"
+  },
+  {
+   "unit": "UNIT: e2e",
+   "pick": false,
+   "read": [
+    "e2e/src/scenarios/window_size.rs",
+    "e2e/src/scenarios/renderers.rs",
+    "e2e/.gitignore"
+   ],
+   "last": true,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"e2e\",\"argv\":[\"cargo\",\"run\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"e2e/.gitignore:1\",\"e2e/src/scenarios/window_size.rs:18\",\"e2e/src/scenarios/renderers.rs:16\"],\"why\":\"The e2e module is a Cargo binary (main.rs) that runs the window_size, renderers and cli_scan scenarios against a krokiet binary under Xvfb. It has no interface of its own. Running it from this checkout is cargo run in e2e. I could not see main.rs or Cargo.toml, so no flags or help output are confirmed, and it needs confirmation before execution.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The e2e crate is itself the end-to-end harness. The visible sources contain only scenario runners and helpers, with no #[test] functions and no CI or manifest line declaring a test command, so I cannot confirm that it has tests.\"}]}\n```\n"
+  },
+  {
+   "unit": "UNIT: krokiet",
+   "pick": false,
+   "read": [
+    "krokiet/AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"krokiet\",\"argv\":[\"cargo\",\"run\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"krokiet/AGENTS.md:5\",\"krokiet/AGENTS.md:15\",\"krokiet/AGENTS.md:283\"],\"why\":\"krokiet is a Slint desktop GUI (AGENTS.md:5). Its build.rs compiles the .slint UI (AGENTS.md:15), and the default renderer features are winit_femtovg and winit_software (AGENTS.md:283). cargo run from the krokiet directory builds and launches the desktop window from this checkout. I did not see the Cargo.toml, so this is inferred from convention and needs confirmation before it is executed.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"krokiet\",\"argv\":[\"cargo\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"krokiet/src/test_common.rs:1\",\"krokiet/AGENTS.md:26\"],\"why\":\"The module has a test helper file, src/test_common.rs, and the layout in AGENTS.md describes src/ as plain Rust modules. The standard Cargo test runner is the natural way to run them. I did not see an explicit test declaration in the Cargo.toml or CI, so this is inferred and needs confirmation.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: project",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\".cargo/config.toml\",\"Cargo.toml\",\".github/workflows/linux.yml\",\".github/workflows/quality.yml\",\"clippy.toml\",\".rustfmt.toml\"]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_core",
+   "pick": false,
+   "read": [
+    "czkawka_core/README.md",
+    "czkawka_core/build.rs"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a library crate (src/lib.rs) with no binary target or interface. It is run through its dependents czkawka_cli, czkawka_gui, krokiet and cedinia. The README says only that it is a shared scanning library, with build instructions.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: test",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"misc/pyproject.toml\",\"misc/run_checks.sh\",\"misc/docker/Dockerfile\",\"AGENTS.md\"]}\n"
+  },
+  {
+   "unit": "UNIT: krokiet",
+   "pick": false,
+   "read": [
+    "krokiet/Cargo.toml",
+    "krokiet/README.md",
+    "krokiet/build.rs",
+    "krokiet/src/test_common.rs"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"krokiet\",\"argv\":[\"cargo\",\"run\"],\"source\":\"convention\",\"declared_in\":\"krokiet/Cargo.toml:2\",\"has\":\"name = \\\"krokiet\\\"\",\"rests_on\":[\"krokiet/Cargo.toml:10\",\"krokiet/src/main.rs\"],\"why\":\"Slint desktop GUI binary with a src/main.rs entry point. cargo run builds the package from this checkout, and build.rs compiles the .slint UI automatically. The README also shows 'SLINT_DEBUG_PERFORMANCE=... cargo run'.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"krokiet\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"krokiet/Cargo.toml:2\",\"has\":\"name = \\\"krokiet\\\"\",\"rests_on\":[\"krokiet/src/test_common.rs:1\"],\"why\":\"The crate has test helpers (src/test_common.rs) used by unit tests, so the standard cargo test runs them.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: test_compilation_speed_size",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"misc/test_compilation_speed_size/README.md\",\"misc/test_compilation_speed_size/Cargo.toml\",\"misc/test_compilation_speed_size/src/main.rs\",\"misc/test_compilation_speed_size/generate_md_and_plots.py\",\"misc/test_compilation_speed_size/test.json\",\"misc/test_compilation_speed_size/src/model.rs\",\"misc/test_compilation_speed_size/src/new_chart.rs\",\"justfile\"]}\n"
+  },
+  {
+   "unit": "UNIT: project",
+   "pick": false,
+   "read": [
+    ".cargo/config.toml",
+    "Cargo.toml"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"-p\",\"czkawka_cli\"],\"source\":\"convention\",\"declared_in\":\"Cargo.toml:4\",\"has\":\"\\\"czkawka_cli\\\",\",\"rests_on\":[],\"why\":\"czkawka_cli is a workspace member, so cargo run -p builds and runs the CLI from this checkout. It has no interface.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"-p\",\"krokiet\"],\"source\":\"convention\",\"declared_in\":\"Cargo.toml:7\",\"has\":\"\\\"krokiet\\\",\",\"rests_on\":[],\"why\":\"krokiet is a workspace member, a Slint desktop GUI app. cargo run -p builds and runs it from this checkout.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"test\",\"--workspace\"],\"source\":\"convention\",\"declared_in\":\"Cargo.toml:59\",\"has\":\"[profile.test]\",\"rests_on\":[],\"why\":\"The root Cargo workspace declares a test profile, so cargo test --workspace runs the tests of all member crates.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: test",
+   "pick": false,
+   "read": [
+    "misc/pyproject.toml",
+    "misc/run_checks.sh",
+    "misc/docker/Dockerfile"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"status\":\"added\",\"root\":\"misc\",\"argv\":[\"bash\",\"run_checks.sh\"],\"source\":\"project\",\"declared_in\":\"misc/run_checks.sh:1\",\"has\":\"#!/usr/bin/env bash\",\"rests_on\":[],\"why\":\"run_checks.sh is the module's check script; it runs the python lint scripts, though it expects to be run from the repository root (paths like misc/... and krokiet), so the root should be the project root.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The module is a collection of maintenance scripts (translation, packaging, lint helpers) with no long-running process or interface; no single start command is declared.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: test_compilation_speed_size",
+   "pick": false,
+   "read": [
+    "misc/test_compilation_speed_size/README.md",
+    "misc/test_compilation_speed_size/Cargo.toml",
+    "misc/test_compilation_speed_size/src/main.rs",
+    "misc/test_compilation_speed_size/generate_md_and_plots.py",
+    "misc/test_compilation_speed_size/test.json"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"misc/test_compilation_speed_size\",\"argv\":[\"cargo\",\"run\",\"--\",\"test.json\"],\"source\":\"project\",\"declared_in\":\"misc/test_compilation_speed_size/README.md:8\",\"has\":\"run `test_compilation_speed_size config.json`\",\"rests_on\":[\"misc/test_compilation_speed_size/Cargo.toml:2\",\"misc/test_compilation_speed_size/README.md:6\",\"misc/test_compilation_speed_size/src/main.rs:20\"],\"why\":\"The README says to run the binary with a JSON config path (test.json or krokiet.json). From this checkout, cargo run builds and runs that binary. It must be run from a Cargo project root, because main.rs requires Cargo.toml in the current directory and runs git checkout on it.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command found: the unit has no test files, no #[test] functions in the shown sources, and no CI or manifest test declaration.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: test_compilation_speed_size",
+   "pick": false,
+   "read": [
+    "misc/test_compilation_speed_size/src/model.rs"
+   ],
+   "last": true,
+   "answer": "\n<invoke name=\"Read\">\n<parameter name=\"file_path\">/tmp/claude-0/s/940801659058/scratchpad/work/.box-engine/daodan-engine-lf7z1bna/misc/test_compilation_speed_size/README.md</parameter>\n</invoke>\n<invoke name=\"Grep\">\n<parameter name=\"pattern\">args|json</parameter>\n<parameter name=\"path\">/tmp/claude-0/s/940801659058/scratchpad/work/.box-engine/daodan-engine-lf7z1bna/misc/test_compilation_speed_size/src/main.rs</parameter>\n<parameter name=\"output_mode\">content</parameter>\n<parameter name=\"-n\">true</parameter>\n</invoke>\n\n\n\n<invoke name=\"Read\">\n<parameter name=\"file_path\">/tmp/claude-0/s/940801659058/scratchpad/work/.box-engine/daodan-engine-lf7z1bna/misc/test_compilation_speed_size/Cargo.toml</parameter>\n</invoke>\n"
+  },
+  {
+   "unit": "UNIT: test",
+   "pick": false,
+   "read": [
+    "AGENTS.md"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"bash\",\"misc/run_checks.sh\"],\"source\":\"project\",\"declared_in\":\"AGENTS.md:158\",\"has\":\"4. `bash misc/run_checks.sh` – project-specific checks:\",\"rests_on\":[],\"why\":\"The misc module has no unit tests. This is the project's own check script for it, and AGENTS.md runs it from the repo root. It is not a conventional test suite.\",\"surface\":null,\"port\":null,\"runner\":\"bash\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"misc is a collection of standalone scripts (translation, packaging, dead-code checks) with no long-running process or interface. No documented start command or verified help flag exists, so none was invented.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: project",
+   "pick": false,
+   "read": [
+    ".github/workflows/linux.yml",
+    ".github/workflows/quality.yml",
+    "clippy.toml",
+    ".rustfmt.toml"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"czkawka_cli\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\".github/workflows/linux.yml:238 builds the bin target with `cargo build --bin czkawka_cli --bin krokiet`\"],\"why\":\"CI builds czkawka_cli as a cargo bin target in this workspace. `cargo run --bin czkawka_cli` runs the same target from the checkout, and without arguments it should print usage. This is inferred from source and needs confirmation before execution.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"krokiet\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\".github/workflows/linux.yml:238 builds the bin target with `cargo build --bin czkawka_cli --bin krokiet`\",\"krokiet is shipped as a GUI app, per .github/workflows/linux.yml:55 `linux_krokiet_femtovg_opengl_...` graphical backends\"],\"why\":\"Krokiet is the desktop GUI front end, built as a cargo bin target. `cargo run --bin krokiet` runs it from the checkout. This is inferred from source and needs confirmation before execution.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"xvfb-run\",\"cargo\",\"test\",\"--all-features\",\"--workspace\",\"--exclude\",\"czkawka_gui\"],\"source\":\"ci\",\"declared_in\":\".github/workflows/linux.yml:274\",\"has\":\"xvfb-run cargo test --all-features --workspace --exclude czkawka_gui\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n"
+  },
+  {
+   "unit": "UNIT: test_image_perf",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"misc/test_image_perf/Cargo.toml\",\"misc/test_image_perf/src/main.rs\",\"Cargo.toml\",\"justfile\",\"AGENTS.md\",\"misc/run_checks.sh\"]}\n"
+  },
+  {
+   "unit": "UNIT: test_read_perf",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"misc/test_read_perf/Cargo.toml\",\"misc/test_read_perf/src/main.rs\",\"Cargo.toml\",\"misc/run_checks.sh\"]}\n"
+  },
+  {
+   "unit": "UNIT: test_image_perf",
+   "pick": false,
+   "read": [
+    "misc/test_image_perf/Cargo.toml",
+    "misc/test_image_perf/src/main.rs",
+    "Cargo.toml",
+    "misc/run_checks.sh"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"misc/test_image_perf\",\"argv\":[\"cargo\",\"run\",\"--release\"],\"source\":\"convention\",\"declared_in\":\"misc/test_image_perf/Cargo.toml:2\",\"has\":\"name = \\\"test_image_perf\\\"\",\"rests_on\":[\"misc/test_image_perf/src/main.rs:79\"],\"why\":\"Cargo binary crate with src/main.rs; excluded from the root workspace so it must be run from its own directory. Release mode is appropriate for a perf benchmark. The program expects a test image directory as its first argument (and root on unix), otherwise it prints a message and exits.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"test_image_perf is a benchmark binary with no #[test] functions, test files, or CI test command; it is excluded from the root workspace.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: test_read_perf",
+   "pick": false,
+   "read": [
+    "misc/test_read_perf/Cargo.toml",
+    "misc/test_read_perf/src/main.rs",
+    "Cargo.toml",
+    "misc/run_checks.sh"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"misc/test_read_perf\",\"argv\":[\"cargo\",\"run\"],\"source\":\"convention\",\"declared_in\":\"misc/test_read_perf/Cargo.toml:2\",\"has\":\"name = \\\"test_read_perf\\\"\",\"rests_on\":[\"misc/test_read_perf/src/main.rs:33\"],\"why\":\"Cargo package with a single binary at src/main.rs; cargo run starts it from this checkout. It has no interface (a process). It needs root and a hardcoded directory, so confirm before execution.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No tests found in misc/test_read_perf: src/main.rs has no #[test] functions, and the package is excluded from the workspace and not referenced by CI or run_checks.sh.\"}]}\n"
+  },
+  {
+   "unit": "UNIT: czkawka_gui",
+   "pick": false,
+   "read": [
+    "czkawka_gui/src/main.rs",
+    "clippy.toml",
+    ".rustfmt.toml"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"cargo\",\"run\",\"--package\",\"czkawka_gui\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"czkawka_gui/src/main.rs:75\",\"czkawka_gui/src/main.rs:98\",\"czkawka_gui/src/main.rs:116\"],\"why\":\"czkawka_gui is a Cargo binary crate whose main() at main.rs:75 creates a GTK4 Application and runs it (main.rs:98, 116). This opens a desktop window, so running the package from the workspace root starts it from this checkout. I could not read the manifest, so this comes from the source and needs confirmation before execution.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test target or test command is visible for czkawka_gui. The files shown contain no #[test] modules, and the manifest and CI were not available. clippy.toml mentions tests, but it applies to the whole workspace and does not show that this crate has any.\"}]}\n"
+  }
+ ]
+}

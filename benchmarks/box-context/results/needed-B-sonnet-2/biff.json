@@ -1,0 +1,104 @@
+{
+ "mode": "B",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "status": "added",
+     "root": "libs/core",
+     "argv": [
+      "clojure",
+      "-M:run",
+      "-h"
+     ],
+     "source": "project",
+     "declared_in": "libs/core/deps.edn:8",
+     "has": ":main-opts   [\"-m\" \"com.biffweb.tasks.lib\"]",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "The root has no manifest, so no test command is declared at this level. The only test command found is `clojure -X:test` in libs/fx/pending-workflows/test.yml. That workflow is pending rather than active CI, and libs/fx/deps.edn was not shown, so I could not confirm a :test alias. The :run aliases in libs/core and libs/run point at the tasks library's lib entry point, but nothing shown establishes that it has a test task.",
+     "unit": "project"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 62914,
+  "received": 2301,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "UNIT: project",
+   "pick": true,
+   "read": [],
+   "last": false,
+   "answer": "{\"files\":[\"tests.edn\",\"deps.edn\",\"deps/deps.edn\",\"AGENTS.md\",\"README.md\",\".github/workflows/code-quality.yml\",\"dev/tasks.clj\",\"dev/config.edn\",\"libs/tasks/src/com/biffweb/tasks/impl/test.clj\",\"libs/tasks/deps.edn\",\"libs/tasks/test/com/biffweb/tasks/impl/test_test.clj\",\"libs/core/tests.edn\",\"libs/fx/pending-workflows/test.yml\",\"libs/tasks/dev/tasks.clj\",\"libs/core/deps.edn\",\"libs/tasks/dev/com/biffweb/tasks/e2e-app/tests.edn\",\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn\",\"libs/run/src/com/biffweb/run.clj\",\"libs/run/deps.edn\"]}\n"
+  },
+  {
+   "unit": "UNIT: project",
+   "pick": false,
+   "read": [
+    "tests.edn",
+    "deps.edn",
+    "deps/deps.edn",
+    "AGENTS.md",
+    "README.md",
+    ".github/workflows/code-quality.yml",
+    "dev/tasks.clj",
+    "dev/config.edn",
+    "libs/tasks/src/com/biffweb/tasks/impl/test.clj",
+    "libs/tasks/deps.edn",
+    "libs/tasks/test/com/biffweb/tasks/impl/test_test.clj",
+    "libs/core/tests.edn"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"clojure\",\"-M:run\",\"-h\"],\"source\":\"project\",\"declared_in\":\"README.md:40\",\"has\":\"Use `clj -M:run -h` to see the available commands.\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"status\":\"added\",\"root\":\".\",\"argv\":[\"clojure\",\"-M:run\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"tests.edn:1\",\"deps.edn:54\",\"libs/tasks/src/com/biffweb/tasks/impl/test.clj:6\",\"dev/tasks.clj:7\"],\"why\":\"The root run alias dispatches to the biff task runner, which merges in biff.tasks/lib-tasks. The tasks lib has a test task that calls kaocha.runner/-main*, and the root tests.edn configures the :unit suite. The \\\"test\\\" task name itself is inferred from the impl.test namespace and has not been confirmed.\",\"surface\":null,\"port\":null,\"runner\":\"kaocha\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[]}\n```\n"
+  },
+  {
+   "unit": "UNIT: project",
+   "pick": false,
+   "read": [
+    "libs/fx/pending-workflows/test.yml",
+    "libs/tasks/dev/tasks.clj",
+    "libs/core/deps.edn",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/tests.edn",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+    "libs/run/src/com/biffweb/run.clj",
+    "libs/run/deps.edn"
+   ],
+   "last": true,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"status\":\"added\",\"root\":\"libs/core\",\"argv\":[\"clojure\",\"-M:run\",\"-h\"],\"source\":\"project\",\"declared_in\":\"libs/core/deps.edn:8\",\"has\":\":main-opts   [\\\"-m\\\" \\\"com.biffweb.tasks.lib\\\"]\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The root has no manifest, so no test command is declared at this level. The only test command found is `clojure -X:test` in libs/fx/pending-workflows/test.yml. That workflow is pending rather than active CI, and libs/fx/deps.edn was not shown, so I could not confirm a :test alias. The :run aliases in libs/core and libs/run point at the tasks library's lib entry point, but nothing shown establishes that it has a test task.\"}]}\n"
+  }
+ ]
+}
