@@ -122,3 +122,22 @@ Il contesto di un riferimento comprende directory, dialect della shell e dichiar
 | d · Default | No, `entry_points/frameworks.py` rileva strutture dei framework. | La tabella di comandi rimane del fornitore. Il catalogo applicativo di Daodan non entra nel prototipo. |
 
 I reader tree-sitter sono l'unica libreria interna utilizzabile dalla scoperta. `cases.py` e i moduli del grafo appartengono solo all'adattatore del benchmark. Una funzione di pre-mappa che richiede il suo contesto o un processo non è una dipendenza caricabile dal prototipo.
+
+
+## Perimetro del prototipo
+
+| Fonte | Copertura del prototipo |
+| --- | --- |
+| a · npm | Invocazioni e alias in Bash, workspace dichiarati, glob di script, launcher letterali, comandi Node e wrapper documentati. La presenza di un file Node invocato lo rende un candidato anche quando il suo ruolo applicativo resta da verificare. |
+| a · Python | Entry point di packaging PEP 621 con posizioni TOML. Un comando installato richiede l'installazione in un eventuale passo successivo. |
+| a · Compose e Dockerfile | Servizi e dipendenze letterali, contesto di build locale, porte TCP in sintassi lunga. `CMD / ENTRYPOINT` isolati producono un gap sull'immagine. |
+| a · Make, Taskfile, Procfile | Ricette e comandi letterali. Il reader Procfile di Honcho viene usato anche per ottenere le posizioni con le sue stesse regole. Just resta un gap. |
+| a · Launch e CI | Configurazioni Node letterali di VS Code e step Bash o sh di GitHub Actions. Espressioni CI, GitLab, variabili di debugger e runtime non risolti restano gap. |
+| b · Launcher | `.sh` e riferimenti a launcher con shebang, inclusi file senza estensione. Batch e PowerShell producono gap di piattaforma. |
+| c / d | Pseudocodice e contratto `proposed`. Il catalogo viene usato per riconoscere invocazioni esplicite, senza produrre default. |
+
+`framework-commands.json` è la proiezione meccanica di tutti i campi `dev.command` esistenti in `src/frameworks/*.json` alla revisione `db4604fc35bcea5dfdb502571ba257ea17d877ca`. I valori sono di Netlify e la licenza MIT è accanto ai dati. La porta viene sempre dalla dichiarazione del progetto. [Catalogo fissato](https://github.com/netlify/framework-info/tree/db4604fc35bcea5dfdb502571ba257ea17d877ca/src/frameworks)
+
+Per gli script composti, `wcmatch` gestisce i glob di workspace e task. Il reader originale di `npm-run-all` usa Minimatch con i due punti come separatore. Il prototipo adatta quel separatore a `wcmatch` e lascia irrisolti gli argomenti incorporati in un pattern. I wrapper `cross-env` e `nodemon --exec` sono letti secondo la loro semantica CLI, con risoluzione di argomenti letterali. I casi noti sono Actual e tududi per `cross-env` e `nodemon`, Actual e Simplenote per le dichiarazioni Electron da manifest e Make. [npm-run-all](https://github.com/mysticatea/npm-run-all/blob/master/lib/match-tasks.js) · [cross-env](https://github.com/kentcdodds/cross-env#usage) · [nodemon](https://github.com/remy/nodemon#running-non-node-scripts) · [Electron](https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app)
+
+La copertura sintattica è deliberatamente parziale. Un `cd` dinamico interrompe l'attribuzione successiva, anche dentro un launcher. Una catena con prova di test e avvio si classifica come test, perché l'avvio può preparare il test. Le alternative con directory o argomenti distinti restano nel catalogo.
