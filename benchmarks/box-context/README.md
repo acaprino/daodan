@@ -343,7 +343,12 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   2. **I comandi.** Per ogni modulo passato il codice raccoglie ciò che i build tool e le toolchain dichiarano con
      certezza (la pre-mappa: build, test e avvii, senza eseguire nulla). Il modello conferma quei comandi, li
      corregge, e per ciò che manca cerca in script, codice e documentazione: lo stesso modulo può avere un test
-     dichiarato e un avvio da ricostruire. Ogni comando porta la sua
+     dichiarato e un avvio da ricostruire. Del modulo il codice raccoglie anche il grafo, con gli algoritmi che
+     Daodan ha già (`graph_algorithms` e le tabelle dello snapshot: `sem_edges`, `sem_rank`): i suoi ingressi e ciò
+     che ognuno raggiunge (visita del grafo), i file che nessun altro file del modulo importa, l'ordine di lettura
+     dei suoi file (PageRank sugli archi di import), i moduli da cui dipende e che dipendono da lui. Il modello
+     legge quel grafo per dire se un comando c'è, o per costruirlo. Quanto del grafo entra in una chiamata si
+     misura prima, senza modello: i caratteri per modulo sui tredici casi. Ogni comando porta la sua
      fonte; uno proposto dal modello non gira finché la persona non lo conferma. Una build entra perché un avvio la
      chiede. I comandi scritti nelle cartelle sopra il modulo, fino alla radice, sono suoi candidati; un comando si
      scrive una volta, con i moduli che avvia.
