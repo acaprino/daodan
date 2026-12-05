@@ -1,75 +1,54 @@
 # Scoperta statica di comandi di avvio e test
 
-[Box context, sezione 5](../box-context/README.md#5-gli-avvii-e-i-test-che-servono-al-passo-dinamico-da-misurare) definisce i moduli di interesse. Il primo substep decide quali moduli si possono avviare e osservare. Il secondo cerca come avviarli e testarli. Questa libreria sperimenta la parte programmatica del secondo. Un avvio associato è un segnale per il primo. Un test può appartenere anche a una libreria.
+[Box context, sezione 5](../box-context/README.md#5-gli-avvii-e-i-test-che-servono-al-passo-dinamico-da-misurare) definisce i moduli di interesse. La libreria cerca come avviarli e testarli. Un avvio attribuito è anche un segnale per il substep che decide quali moduli sono runnable. I test possono appartenere anche a librerie.
 
 ## Contratto
 
-`discover(project, modules=()) -> bytes` restituisce un documento JSON UTF-8. `project` offre due operazioni, `files() -> Iterable[str]` e `read_text(path: str) -> str`. I file costituiscono uno snapshot stabile con percorsi relativi POSIX. Ogni fatto modulo dà la sua cartella, i manifest e, quando note, le tecnologie. La libreria usa solo i file elencati e i fatti ricevuti. L'adattatore del chiamante è responsabile di leggere lo snapshot senza seguire link fuori dal perimetro.
+`discover(project, modules=()) -> bytes` riceve uno snapshot immutabile con `files() -> Iterable[str]` e `read_text(path) -> str`. I percorsi sono relativi POSIX e `.` è la radice. Il chiamante delimita lo snapshot, inclusi link ed esclusioni. `Module(folder, manifests=(), technologies=(), runnable=False)` è un fatto opzionale. `runnable=True` indica un bisogno noto al chiamante. Senza fatti, i manifest riconosciuti e i contesti di build locali forniscono cartelle attribuibili. Le tecnologie forniscono una superficie solo quando il dato è univoco e documentato.
 
-Un comando ha una directory di lavoro, un'invocazione, un tipo, una lista di moduli e una o più fonti. Ogni fonte riporta la classe di prova, il file e la riga a partire da 1. I comandi sono distinti dai moduli. Uno stesso comando dalla radice può avviare più moduli. La vista del modulo filtra il catalogo per appartenenza. Un collegamento sconosciuto resta esplicito, con una lista vuota e una lacuna quando c'è evidenza da spiegare.
+Il JSON UTF-8 contiene `commands` e `gaps`. L'identità di un comando è `(cwd, argv)`. La vista del modulo si ricava filtrando `modules`. Gli argomenti conservano la separazione originale. Quando la fonte richiede una shell, l'invocazione conserva la shell e lo script intero. Ogni provenienza dà `source`, `file` e `line` da 1. `source` vale `declared`, `launcher`, `entry_point` o `framework_default` in ordine di priorità. Un riferimento dinamico non risolto resta un gap e non diventa un argomento inventato.
 
-Esempio per un'invocazione alla radice che avvia due servizi.
+`kind` vale `start` o `test`. `status` vale `candidate` per dichiarazioni e launcher e `proposed` per ingressi nel codice e default. `proposed` richiede conferma umana prima di ogni avvio. Porte e superfici si omettono se ignote o discordanti. Una porta deve avere una fonte nel progetto. Per ogni modulo runnable privo di start si emette un gap con la causa. Nei gap `module`, `file` e `line` sono opzionali quando l'evidenza relativa manca.
 
 ```json
 {
-  "commands": [
-    {
-      "cwd": ".",
-      "argv": ["docker", "compose", "-f", "compose.yaml", "up", "api"],
-      "kind": "start",
-      "modules": ["api", "worker"],
-      "provenance": [
-        {"source": "declared", "file": "compose.yaml", "line": 2},
-        {"source": "declared", "file": "compose.yaml", "line": 6}
-      ]
-    }
-  ],
-  "gaps": []
+  "commands": [{
+    "cwd": ".", "argv": ["docker", "compose", "-f", "compose.yaml", "up", "api"],
+    "kind": "start", "status": "candidate", "modules": ["api", "worker"], "port": 8080,
+    "provenance": [{"source": "declared", "file": "compose.yaml", "line": 2}]
+  }],
+  "gaps": [{"code": "sdk_required", "module": "mobile", "why": "Serve l'SDK per la piattaforma dichiarata."}]
 }
 ```
 
-`argv` preserva i confini degli argomenti. Quando la fonte richiede una shell, l'invocazione conserva la shell e il testo originale come suoi argomenti. L'identità usa directory e argomenti. La lista dei moduli usa le cartelle relative come identificativi. Le lacune hanno un codice stabile e, quando disponibile, la posizione della prova incompleta.
+La libreria legge solo file elencati. I parser sono precaricati da artefatti fissati. La libreria non avvia processi, non importa sorgenti analizzati, non valuta configurazioni o espressioni e non consulta rete o ambiente. Ordinamento di chiavi e array, separatori fissi e un solo LF finale rendono il JSON ripetibile. I tempi appartengono alla misura, fuori dal JSON di scoperta.
 
-Il risultato registra le evidenze e le lacune statiche. Un comando è una descrizione da valutare nel passo successivo. La libreria non avvia processi, non carica codice o plugin del progetto, non valuta espressioni o configurazioni e non consulta rete o ambiente. Le versioni dei parser e di eventuali dati esterni sono fissate prima della corsa.
+## Fonti e reader
 
-## Fonti in ordine di evidenza
+| Fonte | Reader scelto |
+| --- | --- |
+| a · Script npm | `json` per dati e tree-sitter JSON per posizioni, reader Bash di Daodan per il contenuto. Semantica delle invocazioni dai manuali del package manager. |
+| a · `[project.scripts]` / `gui-scripts` | `tomllib`, grammatica TOML per le posizioni, `importlib.metadata.EntryPoint` per il riferimento dichiarato. |
+| a · Makefile / justfile | Grammatiche tree-sitter Make e Just. Un dry run di GNU Make può valutare `$(shell …)`. Si trattano solo ricette letterali. |
+| a · Taskfile / Procfile | PyYAML sui nodi del Taskfile, reader in memoria di Honcho per il Procfile. I comandi estratti vanno al reader della shell. `task --dry` può eseguire le variabili `sh`. |
+| a · Dockerfile | Parser BuildKit di Daodan quando isolabile come parser in un contenitore, oppure grammatica tree-sitter Containerfile già confezionata. Serve il contesto dell'immagine per ricavare un comando esterno da `CMD / ENTRYPOINT`. |
+| a · Compose | Nodi PyYAML con posizioni per la lettura letterale. Il modello ufficiale `compose config` perde le righe e può risolvere include e file d'ambiente. Le configurazioni che richiedono risoluzione restano gap. |
+| a · Configurazioni di lancio / CI | Albero JSONC per VS Code, nodi PyYAML per le azioni `run` della CI e i relativi `shell` e `working-directory`. Si risolvono solo valori locali letterali. |
+| b · Launcher | Reader Bash di Daodan. Grammatiche tree-sitter per Batch e PowerShell da qualificare. Con runtime incompatibile si riporta un gap. |
+| c · Entry point nel codice | Query AST tree-sitter sui costrutti definiti da Python, Java e Go. Launcher definito dalla rispettiva toolchain. |
+| d · Default | Schede JSON di Netlify Framework Info, fissate per revisione. Tecnologia locale e posizione della dichiarazione, più riferimento alla scheda di origine. |
 
-| Priorità | Fonte | Lettura statica |
-| --- | --- | --- |
-| 1 | Dichiarazione nel progetto | Script di manifest e task runner, Makefile, justfile, Taskfile, Procfile, direttive Dockerfile, servizi Compose, configurazioni di lancio e CI. Si applica la semantica documentata del formato. |
-| 2 | Launcher | File di shell, Batch o PowerShell. L'estensione seleziona il parser e l'interprete. La classificazione richiede segnali nel contenuto. |
-| 3 | Ingresso nel codice | Il parser del linguaggio individua un ingresso definito dalla sua specifica. Il launcher deriva dalla toolchain. |
-| 4 | Default di framework | Dati fissati di un catalogo mantenuto da terzi. Il progetto fornisce la prova locale da associare alla voce del catalogo. |
+Fonti dei formati [npm](https://docs.npmjs.com/cli/npm-run/) · [Yarn](https://yarnpkg.com/cli/workspace) · [PyPA](https://packaging.python.org/en/latest/specifications/pyproject-toml/#entry-points) · [Make](https://www.gnu.org/software/make/manual/make.html#Shell-Function) · [Taskfile](https://taskfile.dev/docs/guide/running-tasks) · [Honcho](https://github.com/nickstenning/honcho/blob/main/honcho/environ.py) · [BuildKit](https://github.com/moby/buildkit/tree/master/frontend/dockerfile/parser) · [Compose](https://docs.docker.com/reference/cli/docker/compose/config/) · [VS Code](https://code.visualstudio.com/docs/debugtest/debugging-configuration) · [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) · [Python](https://docs.python.org/3/library/__main__.html) · [Go](https://go.dev/ref/spec#Program_execution).
 
-Più fonti possono sostenere un'invocazione identica. La precedenza ordina la provenienza e la presentazione. Un'alternativa con un'invocazione diversa resta distinta. Il formato, la versione fissata e i limiti di ogni reader entrano nella scheda della misura prima di interpretare i risultati.
+Da Netlify riprendiamo schede dati e precedenza al comando esplicito che invoca il framework. Netlify passa poi ai nomi tipici e al default. Qui i nomi degli script servono solo per risolvere riferimenti e invocarli. Il confronto con il comando della scheda usa gli argomenti dell'AST. [Netlify Build Info](https://github.com/netlify/build/blob/main/packages/build-info/src/get-commands.ts) · [Framework Info](https://github.com/netlify/framework-info)
 
-Per codice e markup si interrogano alberi tree-sitter. Per manifest e configurazioni strutturate si usano reader esistenti che espongono i dati e le posizioni, o un albero per ottenere le posizioni esatte. I comandi che valutano il progetto sono esclusi anche quando hanno un'opzione di anteprima. GNU Make, ad esempio, può valutare `$(shell …)` quando legge un Makefile. [Manuale di GNU Make](https://www.gnu.org/software/make/manual/make.html#Shell-Function)
+Da Railpack riprendiamo il piano JSON separato dall'esecutore, il Procfile tra le fonti e il risultato esplicito quando manca uno start. Il suo fallback Node va da script a `main` a file convenzionale. Qui tutti i candidati supportati restano disponibili e il fallback di framework richiede dati mantenuti. [Railpack CLI](https://railpack.com/reference/cli/) · [Railpack Node](https://railpack.com/languages/node/) · [Railpack Procfile](https://railpack.com/config/procfile)
 
-Le CLI che materializzano il file richiedono una verifica specifica. Il JSON canonico di `docker compose config` perde le posizioni e il loader può risolvere include e file di ambiente. Un reader YAML con posizioni permette di usare le dichiarazioni letterali nello snapshot. `task --dry` può eseguire le variabili `sh`. `launch.json` distingue semanticamente `launch` da `attach`. Una CI dichiara shell e directory delle azioni `run` e permette variabili e strategie che richiedono il contesto della corsa. [Compose](https://docs.docker.com/reference/cli/docker/compose/config/) · [PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation.html) · [Task](https://taskfile.dev/docs/guide/running-tasks) · [VS Code](https://code.visualstudio.com/docs/debugtest/debugging-configuration) · [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+## Regola di decisione
 
-Per gli ingressi nel codice valgono le convenzioni pubblicate, per esempio il nome dell'ambiente top-level in Python e la combinazione di pacchetto e funzione principale in Go. I default di Netlify sono dati JSON ufficiali con comando e porta di sviluppo. L'uso di una voce richiede una corrispondenza documentata con le tecnologie del modulo e la versione del catalogo. [Python](https://docs.python.org/3/library/__main__.html) · [Go](https://go.dev/ref/spec#Program_execution) · [Netlify Framework Info](https://github.com/netlify/framework-info)
+1. Conservare le uscite grezze per i tredici casi di `box-context/cases.py`. Valutarle contro `box-context/needed/` quando saranno disponibili le etichette. Fino a quel momento conteggi e tempi descrivono il prototipo e copertura e precisione restano senza misura.
+2. Una fonte entra nel nucleo solo se trova almeno un comando atteso esclusivo in ciascuno di almeno due progetti. Per misurare l'esclusività si disabilita una fonte alla volta e si ripetono le stesse corse. Una fonte con un solo caso d'uso resta una lacuna.
+3. Controllo di regressione noto su Actual. Tra i candidati nella radice devono comparire `yarn start:server-dev` e `yarn start:desktop`. Le associazioni seguono le catene e citano le dichiarazioni lette. [Manifest fissato](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L20)
+4. Misurare il tempo della sola scoperta e controllare i byte tra due corse con file e fatti riordinati. Le fixture contengono effetti osservabili che rimangono assenti quando si analizza il loro testo.
 
-## Pseudocodice
-
-```text
-snapshot := index(project.files(), modules)
-facts, gaps := read_supported_formats(snapshot, project.read_text)
-references := resolve_literal_references(facts, snapshot)
-for each candidate in facts ordered by source priority:
-    kind, modules, evidence := classify(candidate, references)
-    if a run or test is supported:
-        add invocation with its evidence and modules
-    else if a required fact is unavailable:
-        add gap with its location and cause
-coalesce equal invocations, union modules and evidence
-sort commands, modules, evidence and gaps by stable keys
-return canonical_json_utf8(commands, gaps)
-```
-
-La risoluzione di riferimenti segue solo collegamenti letterali, con rilevazione di cicli, ambiguità e percorsi oltre la radice. Una dipendenza installata, una ricetta di preparazione o una directory comune da sole non provano che si avvii un modulo. La serializzazione usa chiavi ordinate, separatori fissi e un solo LF finale. Timestamp e misure rimangono nel report del benchmark.
-
-## Misura
-
-La porta della libreria è l'unico punto di ingresso per fixture e corpus. Nelle fixture i comandi e il codice contengono effetti osservabili se eseguiti. La prova verifica che la sola scoperta non li produca. Gli snapshot reali sono letti al commit fissato e i risultati includono i percorsi e le righe per controllare le associazioni.
-
-Il benchmark confronta i byte fra due corse con gli stessi file in ordine diverso. Riporta risultati per progetto, copertura e precisione rispetto alle etichette con fonti, lacune e tempo della sola scoperta. Le etichette descrivono bisogni verificati direttamente nelle fonti. I comandi osservati fuori dalle etichette restano da classificare se l'inventario è parziale. Un segnale può passare oltre il prototipo solo se copre bisogni in almeno due progetti, come per i moduli di interesse in box context.
+La CI di Daodan non esegue il corpus. Le etichette di verità non sono ancora nel repository.
