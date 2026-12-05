@@ -17,8 +17,8 @@
 //   secrets    names of the repository's secrets the build gets as variables of the same name
 //   cache      folders the build fills and reuses beyond Rust and npm (a model it downloads, data it computes): kept
 //              between runs, the newest copy restored before the build
-//   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>" (default "."): their
-//              compiled dependencies are kept between runs
+//   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>", the target folder
+//              relative to the workspace (default "."): their compiled dependencies are kept between runs
 //   imageBuild the commands that build the app's server images on Ubuntu and try them (release-image.yml), with
 //              VERSION and IMAGE_NOTES (a file whose Markdown goes into the release's notes) in the environment
 //   images     where they go: "<image built> -> ghcr.io/<owner>/<name>:{tag}<suffix>" ({tag}: the version and latest
