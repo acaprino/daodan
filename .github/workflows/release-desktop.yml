@@ -1,9 +1,10 @@
 name: Release desktop
 
 # The desktop program, built by the release build of the suite (.github/scripts/build.mjs --ci, from what
-# .github/release.json says: prepare, npm, build, release, exe, checks; assets, zip or files; cache, folders kept
-# between runs) and handed to release-publish.yml as the artifact release-desktop: the portable zip
-# <App>-<version>-windows-x64.zip and the installers of release\installer\, or the files of release/.
+# .github/release.json says: prepare, npm, build, release, exe, checks; assets, zip or files; sources, code from
+# outside the repository; cache, folders kept between runs) and handed to release-publish.yml as the artifact
+# release-desktop: the portable zip <App>-<version>-windows-x64.zip and the installers of release\installer\, or the
+# files of release/.
 # On main the program is built with the release profile of Cargo.toml. On any other branch with a quick
 # one: the release profile with lto = false and codegen-units = 16, Cargo's own defaults. The dependencies in the
 # cache are then finished code, and a build compiles and links only the app's own crates; with lto = true the whole
@@ -63,6 +64,17 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: |
           'CARGO_PROFILE_RELEASE_LTO=false', 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16', "CARGO_BUILD_JOBS=$([Environment]::ProcessorCount)" | Add-Content -Path $env:GITHUB_ENV
+
+      # The code the build takes from outside the repository (release.json sources), before the caches: a Cargo
+      # workspace there is cached like one of the repository.
+      - name: Sources
+        run: |
+          foreach ($command in @(node .github/scripts/release.mjs config sources)) {
+            if (-not $command) { continue }
+            Write-Host "> $command"
+            if ($IsWindows) { cmd /c $command } else { bash -c $command }
+            if ($LASTEXITCODE) { exit 1 }
+          }
 
       # rustup installs the channel, components and targets of rust-toolchain.toml, where there is one, before the
       # cache reads the compiler's version.

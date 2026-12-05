@@ -17,6 +17,8 @@
 //   secrets    names of the repository's secrets the build gets as variables of the same name
 //   cache      folders the build fills and reuses beyond Rust and npm (a model it downloads, data it computes): kept
 //              between runs, the newest copy restored before the build
+//   sources    commands that bring code from outside the repository (another repository beside this one), run by
+//              release-desktop.yml before the caches, so that cargo can name a workspace that is not in the repository
 //   cargo      the Cargo workspaces the build compiles, as "<workspace> -> <target folder>", the target folder
 //              relative to the workspace (default "."): their compiled dependencies are kept between runs
 //   imageBuild the commands that build the app's server images on Ubuntu and try them (release-image.yml), with
@@ -32,7 +34,7 @@
 //   node .github/scripts/release.mjs paths                     every file `bump` writes
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], cargo: ['.'], imageBuild: [], images: [] };
+const DEFAULTS = { build: [], release: [], exe: '', npm: '', jobs: '', checks: [], runner: 'windows-latest', assets: 'zip', prepare: [], locks: [], crates: [], cache: [], secrets: [], sources: [], cargo: ['.'], imageBuild: [], images: [] };
 const config = { ...DEFAULTS, ...JSON.parse(readFileSync('.github/release.json', 'utf8')) };
 const fail = (message) => { console.error(`release: ${message}`); process.exit(1); };
 const KNOWN = ['app', 'tagPrefix', 'files', ...Object.keys(DEFAULTS)];
