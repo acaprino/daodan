@@ -1,12 +1,21 @@
-"""Import graph facts for the commands box, read from the static snapshot."""
+"""What the commands box shows of a module: its import graph facts from the static snapshot, the command nodes
+around it (`premap/command_nodes.py`) and the names its files declare. Code orders and cuts; it never says that a
+command starts a module."""
 from __future__ import annotations
 
-import json
+import posixpath
 from collections import defaultdict
 from collections.abc import Mapping
-from itertools import zip_longest
 
-from daodan.core.graph_algorithms import reachable
+from daodan.core.graph_algorithms import breadth_first_search, reachable
+
+NODE_CHARS = 6_000  # the nodes shown with their lines; past it a node is a name under `also:`
+VAR_CHARS = 1_200  # the variable definitions the shown nodes leave open
+SKELETON_CHARS = 1_500
+SKELETON_ITEMS = 12  # the declarations of a file, then a count of the others
+SKELETON_KINDS = ("function", "method", "class")
+NEAR_LINES = 4  # the lines of a node in the unit or naming it; of another node, one
+LINE_CHARS = 160
 
 
 def available(connection) -> bool:
@@ -16,10 +25,11 @@ def available(connection) -> bool:
 
 
 def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> dict:
-    """Keep the snapshot's PageRank order and visit the imports within each module from each entry file."""
+    """Keep the snapshot's PageRank order and visit the imports within each module from each entry file and from
+    each import root (`roots`: an unimported file that imports, the one reaching most files first)."""
     from daodan.core.modules import owners_of
 
-    facts = {name: {"ranked": [], "unimported": [], "entries": {}, "uses": [], "used_by": []}
+    facts = {name: {"ranked": [], "unimported": [], "roots": [], "entries": {}, "uses": [], "used_by": []}
              for name in dict.fromkeys(names.values())}
     if not facts:
         return facts
@@ -60,38 +70,173 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
         order = {path: index for index, path in enumerate(fact["ranked"])}
         files = set(order)
         fact["unimported"] = [path for path in fact["ranked"] if incoming.get(path, set()).isdisjoint(files)]
+        inside = lambda path: imports.get(path, set()) & files  # noqa: E731
+        reach = {path: len(reachable([path], inside)) for path in fact["unimported"] if inside(path)}
+        fact["roots"] = sorted(reach, key=lambda path: (-reach[path], order[path]))
         for entry in sorted(fact["entries"]):
-            reached = reachable([entry], lambda path: imports.get(path, set()) & files)
+            reached = reachable([entry], inside)
             fact["entries"][entry] = sorted(reached - {entry}, key=order.__getitem__)
         fact["uses"] = sorted(uses[name])
         fact["used_by"] = sorted(used_by[name])
     return facts
 
 
-def lines(facts: dict):
-    """Render the facts in reading order, keeping entry files and module links first."""
-    for field in ("uses", "used_by"):
-        for unit in facts[field]:
-            yield f"{field}: {json.dumps(unit, ensure_ascii=False)}"
-    for path in sorted(facts["entries"]):
-        yield f"entry: {json.dumps(path, ensure_ascii=False)}"
-    reached = (f"reachable: {json.dumps([path, target], ensure_ascii=False, separators=(',', ':'))}"
-               for path, targets in sorted(facts["entries"].items()) for target in targets)
-    unimported = set(facts["unimported"])
-    ranked = (f"{'unimported' if path in unimported else 'file'}: {json.dumps(path, ensure_ascii=False)}"
-              for path in facts["ranked"])
-    for pair in zip_longest(ranked, reached):
-        yield from filter(None, pair)
+def links(nodes: list[dict]) -> dict[str, tuple[list[str], set[str]]]:
+    """Each node's words and the nodes it runs, by id: the words of the simple commands of its lines
+    (`shell.commands`; a Compose line is `key: value` and gives no command of use), and the edges `needs` (a name of
+    its file) and `calls` (a command whose first words are another node's `call` from the same folder)."""
+    from daodan.core.premap import shell
+
+    by_name = {(node["file"], node["name"]): node["id"] for node in nodes}
+    by_call = {(node["root"], *node["call"]): node["id"] for node in nodes}
+    found = {}
+    for node in nodes:
+        # make's recipe prefix has no node in the make grammar: stripped as `compose._made` does
+        said = [words for _, line in node["runs"] for _, words in shell.commands(line.lstrip("@-+ ")) or ()]
+        targets = {by_name.get((node["file"], name)) for name in node["needs"]}
+        targets |= {by_call.get((node["root"], *words[:size])) for words in said for size in range(1, len(words) + 1)}
+        found[node["id"]] = ([word for words in said for word in words], targets - {None, node["id"]})
+    return found
 
 
-def excerpt(facts: dict, limit: int) -> str:
-    """Keep complete lines in the context budget."""
-    if limit <= 0:
-        return ""
-    kept, size = [], 0
-    for line in lines(facts):
-        size += len(line) + 1
-        if size + 1 > limit:
-            return "\n".join([*kept, "…"])
-        kept.append(line)
-    return "\n".join(kept)
+def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
+    """Whether a word of the node is the module's name or a path at or inside its folder (`/` marks a path: a word
+    of a command has no grammar)."""
+    base = posixpath.join(node["root"], node.get("dir") or "")
+    return root != "." and any(
+        word in called or ("/" in word or word == root) and (
+            (path := posixpath.normpath(posixpath.join(base, word))) == root or path.startswith(root + "/"))
+        for word in (node["name"], *words))
+
+
+def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
+    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file), those that name it
+    (`_names`), those of a file directly in a folder above it. Breadth-first search from the first two over the
+    reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
+    line. `own` and `named` are ids; `edges` are `links`' within the pool."""
+    from daodan.core.modules import owners_of
+
+    unit, root = units[module["id"]], posixpath.normpath((module.get("paths") or ["."])[0])
+    above = {root, *(posixpath.dirname(root[:end]) or "." for end, char in enumerate(root) if char == "/"), "."}
+    called = {module.get("name"), *(module.get("aliases") or ())} - {None}
+    pool, own, named = {}, set(), set()
+    for node in nodes:
+        if unit in {units.get(owner) for owner in owners_of(graph, node["file"])}:
+            own.add(node["id"])
+        elif _names(node, linked[node["id"]][0], called, root):
+            named.add(node["id"])
+        elif node["root"] not in above:
+            continue
+        pool[node["id"]] = node
+    edges = {ident: linked[ident][1] & pool.keys() for ident in pool}
+    callers = defaultdict(set)
+    for source, targets in edges.items():
+        for target in targets:
+            callers[target].add(source)
+    depth = breadth_first_search(sorted(own | named), lambda ident: sorted(callers[ident]), limit=2)
+    ordered = sorted(pool.values(), key=lambda node: (depth.get(node["id"], (3,))[0], -len(node["root"]),
+                                                      node["file"], node["line"] or 0))
+    return {"nodes": ordered, "own": own, "named": named, "edges": edges}
+
+
+def skeleton(store, facts: dict, room: int = SKELETON_CHARS) -> list[str]:
+    """The functions, methods and classes (table `symbols`) of the unit's entry files, then of its import roots;
+    with neither, of its files in PageRank order. Whole files within `room`, then a count of the others."""
+    paths = list(dict.fromkeys([*sorted(facts["entries"]), *facts["roots"]])) or facts["ranked"]
+    lines = []
+    for index, path in enumerate(paths):
+        rows = sorted((row for row in store.iter_symbols(path=path) if row.get("kind") in SKELETON_KINDS),
+                      key=lambda row: row.get("start") or 0)
+        if not rows:
+            continue
+        block = [path]
+        for row in rows[:SKELETON_ITEMS]:
+            signature = (row.get("signatures") or [{}])[0]
+            params = "" if row["kind"] == "class" else "(%s)" % ", ".join(
+                str(one.get("name") or "") for one in signature.get("params") or ())
+            block.append(f"  {row.get('start')}| {'async ' if signature.get('async') else ''}{row['kind']} "
+                         f"{row['name']}{params}"[:LINE_CHARS])
+        if len(rows) > SKELETON_ITEMS:
+            block.append(f"  +{len(rows) - SKELETON_ITEMS}")
+        room -= sum(len(line) + 1 for line in block)
+        if room < 0:
+            lines.append(f"+{len(paths) - index} files")
+            break
+        lines += block
+    return lines
+
+
+def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> list[str]:
+    """The definitions, as written, of what the shown nodes leave open, closed over the names they refer to
+    (`reachable`), by file in line order."""
+    lines = []
+    for file in dict.fromkeys(node["file"] for node in shown):
+        table = variables.get(file) or {}
+        closure = reachable({name for node in shown if node["file"] == file for name in node["open"] if name in table},
+                            lambda name: [ref for _, _, refs in table[name] for ref in refs if ref in table])
+        rows = sorted((line, text) for name in closure for line, text, _ in table[name])
+        for row in [f"== {file}", *(f" {line}| {text[:LINE_CHARS]}" for line, text in rows)] if rows else ():
+            room -= len(row) + 1
+            if room < 0:
+                return [*lines, " …"]
+            lines.append(row)
+    return lines
+
+
+def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
+         variables: Mapping[str, dict], declared: list[str]) -> tuple[str, dict[str, dict], list[str]]:
+    """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
+    of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
+    node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
+    the node. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
+    nodes, edges = pool["nodes"], pool["edges"]
+    citable = {node["id"]: {"root": node["root"], "call": node["call"],
+                            "declared_in": f"{node['file']}:{node['line']}"} for node in nodes}
+    twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
+    lines, marks, facts = [f"UNIT: {name}", meta, *evidence], {}, []
+    lines += [f"ENTRY: {entry}" for entry in entries
+              if entry.partition(" ")[0] not in {one["declared_in"] for one in citable.values()}]
+    for key, fact in found.items():
+        root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
+        flags = (" needs_build" if fact.get("needs_build") else "") + (f" port {fact['port']}" if fact.get("port") else "")
+        if twin := twins.get((root, *call)):
+            citable[twin]["premap"] = key
+            marks[twin] = f" [{key}{flags}]"
+        else:
+            facts.append(f" {key} | {' '.join(call)} | root {root} | {fact.get('declared_in')}{flags}")
+        citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
+    lines += ["FOUND:", *facts] if facts else []
+
+    blocks, shown, room = {}, [], NODE_CHARS
+    for node in nodes:
+        ident, near = node["id"], node["id"] in pool["own"] or node["id"] in pool["named"]
+        kept = NEAR_LINES if near else 1
+        # an edge inside the file is said by name, another by id
+        needs = sorted(one.removeprefix(node["file"] + ":") for one in edges[ident])
+        block = [f" {node['name']}{'(%s)' % ' '.join(node['params']) if node['params'] else ''} @{node['line']}"
+                 f"{' needs ' + ' '.join(needs) if needs else ''}{marks.get(ident, '')}"
+                 f"{' *' if ident in pool['named'] else ''}",
+                 *(f"   {line}| {said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
+                 *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
+                 *([f"   dir: {node['dir']}"] if node.get("dir") else [])]
+        size = sum(len(line) + 1 for line in block)
+        full, also = blocks.setdefault(node["file"], ([], []))
+        if size <= room:
+            room -= size
+            full += block
+            shown.append(node)
+        else:
+            also.append(node["name"])
+    lines += ["NODES:"] if blocks else []
+    for file, (full, also) in blocks.items():
+        held = [node for node in nodes if node["file"] == file]
+        # how a node of the file runs: the call of one that ends with its name, else the call itself (tox's `tox`)
+        call = next((" ".join([*node["call"][:-1], "<name>"]) for node in held if node["call"][-1] == node["name"]),
+                    " ".join(held[0]["call"]))
+        lines += [f"== {file} | {call} | root {held[0]['root']} | {held[0]['by']}"
+                  f"{' | in UNIT' if held[0]['id'] in pool['own'] else ''}",
+                  *full, *([" also: " + " ".join(also)] if also else [])]
+    said = _variables(shown, variables, VAR_CHARS)
+    lines += ["VARS:", *said] if said else []
+    lines += ["SKELETON:", *declared] if declared else []
+    return "\n".join(lines), citable, [node["id"] for node in shown]
