@@ -181,7 +181,7 @@ def _units(graph: dict) -> dict:
     return {one["id"]: unit(one, found) for one in found}
 
 
-def entries(manifest: Path, graph=None) -> dict:
+def entries(manifest: Path, graph=None, *, rows=None) -> dict:
     """The processes that start each module, as `find_entry_points` and the pre-map left them (`flow_entries.evidence`,
     whose gaps that step told): one line each, its place, what it is and its name (a binary, a script, a service); a
     route is no start and is left out. At most `ENTRY_ITEMS` a module and a count of the others. The module is the
@@ -190,7 +190,8 @@ def entries(manifest: Path, graph=None) -> dict:
     from daodan.core.entry_points import flow_entries
     graph = _graph(Path(manifest)) if graph is None else graph
     names = _units(graph)
-    rows, _ = flow_entries.evidence(Path(manifest))
+    if rows is None:
+        rows, _ = flow_entries.evidence(Path(manifest))
     lines: dict = {}
     for row in sorted((row for row in rows if not row.get("method")), key=lambda row: str(row.get("site") or "")):
         site = str(row.get("site") or "")
@@ -249,7 +250,7 @@ def _tracked(inventory) -> tuple[dict, str | None]:
     return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
 
 
-def _evidence(inventory, graph: dict) -> tuple[dict, dict, str | None]:
+def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, dict, str | None]:
     """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
     in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
     the snapshot are not in it, where Git does not list them."""
@@ -258,7 +259,7 @@ def _evidence(inventory, graph: dict) -> tuple[dict, dict, str | None]:
     names = _units(graph)
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if header.get("language") is None and not packet.is_secret_path(rel)}
+             if (include_source or header.get("language") is None) and not packet.is_secret_path(rel)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
@@ -269,7 +270,7 @@ def _evidence(inventory, graph: dict) -> tuple[dict, dict, str | None]:
 
 
 @contextlib.contextmanager
-def _read(manifest: Path, graph: dict):
+def _read(manifest: Path, graph: dict, *, include_source=False):
     """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
     stands, a link never followed), with `_evidence`."""
     from daodan.core import confinement, source_files
@@ -277,7 +278,7 @@ def _read(manifest: Path, graph: dict):
     from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
-        found, marks, why = _evidence(inventory, graph)
+        found, marks, why = _evidence(inventory, graph, include_source=include_source)
         outside = marks.keys() - inventory.headers.keys()
 
         def text(rel: str) -> str | None:
@@ -348,11 +349,10 @@ def _packed(blocks: list[str], size: int) -> list[str]:
     return [*out, *([text] if text else [])]
 
 
-def _unit(given: dict, name: str, ask, text) -> list[dict]:
-    """The answers of the calls of one unit: its files, or those the model chose in its index where they are more than
-    `READ` characters, read within that count. Each command and gap gets the unit (null for the whole system)."""
-    files, head = given["evidence"][name], header(given, name)
-    room = max(PIECE - len(head) - FOUND_CHARS, PIECE // 2)  # a header never takes more than half a call
+def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False) -> list[dict]:
+    """Read the files of a unit, choosing from the index if they exceed the read budget."""
+    available = PIECE - len(head) - FOUND_CHARS
+    room = max(available - 32, 1) if facts_only else max(available, PIECE // 2)
     chosen: list[str] = sorted(files) if sum(files.values()) <= READ else []  # all of them where they fit: no choice
     for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room) if not chosen else ():
         picked = ask(PICK.format(read=READ), PICKED, f"{head}\nFILES:\n{part}")
@@ -367,11 +367,18 @@ def _unit(given: dict, name: str, ask, text) -> list[dict]:
         numbered += "" if numbered.endswith("\n") else "\n"
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(numbered, room - len(rel) - 9)]
     answers, texts = [], _packed(blocks, room)
+    if not texts and facts_only:
+        texts = [""]
     for index, part in enumerate(texts):
         found = " | ".join(f"{one['kind']} {' '.join(one['argv'])}" for answer in answers for one in answer["commands"])
         last = f"SO FAR: {found[:FOUND_CHARS] or '-'}\nLAST" if index == len(texts) - 1 else ""
-        output = ask(SYSTEM, OUTPUT, f"{head}\n{part}{last}")
+        output = ask(system, schema, f"{head}\n{part}{last}")
         answers += [output] if output else []
+    return answers
+
+
+def _unit(given: dict, name: str, ask, text) -> list[dict]:
+    answers = _read_unit(given["evidence"][name], header(given, name), ask, text)
     return [{field: [{**one, "unit": name or None} for one in answer[field]] for field in ("commands", "gaps")}
             for answer in answers]
 
@@ -441,8 +448,9 @@ class _Grounds:
     """What an answer may cite: the project's files and lines, and the places of what the pre-map found. Without a
     project the places are not checked (`check` says so)."""
 
-    def __init__(self, given: dict, project: Project | None):
+    def __init__(self, given: dict, project: Project | None, *, exact_manifests=False):
         self.project = project
+        self.exact_manifests = exact_manifests
         self.declared = {entry.get("declared_in") for entries in (given.get("found") or {}).values()
                          for entry in entries if entry.get("declared_in")}
 
@@ -468,16 +476,20 @@ class _Grounds:
             return place is not None
         if not place or not has:
             return False
-        _rel, line, lines = self.lines(place)
+        rel, line, lines = self.lines(place)
         if not lines or line is not None and not 0 < line <= len(lines):
             return False
-        around = lines if line is None else lines[max(0, line - 1 - NEAR):line + NEAR]  # no line: the whole file
+        exact = self.exact_manifests and posixpath.basename(rel) == "package.json"
+        if exact and line is None:
+            return False
+        distance = 0 if exact else NEAR
+        around = lines if line is None else lines[max(0, line - 1 - distance):line + distance]
         return " ".join(has.split()) in " ".join(" ".join(around).split())  # runs of white space as one
 
     def folder(self, root: str | None) -> bool:
         return root is not None and (self.project is None or root in self.project.folders)
 
-    def command(self, one: dict) -> str | None:
+    def command(self, one: dict, *, trusted=False) -> str | None:
         """Why the project does not show `one`, None where it does."""
         if not one["argv"]:
             return "no argv"
@@ -492,7 +504,9 @@ class _Grounds:
                 return "a proposal has no declared_in, rests on places of the project and says why"
             unseen = next((place for place in one["rests_on"] if not self.place(place)), None)
             return None if unseen is None else f"it rests on {unseen!r}, no place of the project"
-        return None if self.cited(one["declared_in"], one["has"]) else f"{one['declared_in']!r} does not hold {one['has']!r}"
+        if trusted or self.cited(one["declared_in"], one["has"]):
+            return None
+        return f"{one['declared_in']!r} does not hold {one['has']!r}"
 
 
 def check(given: dict, output: dict, project: Project | None) -> tuple[dict, list[dict]]:

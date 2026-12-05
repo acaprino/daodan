@@ -84,7 +84,7 @@ Da Railpack riprendiamo il piano JSON separato dall'esecutore, il Procfile tra l
 3. Controllo di regressione noto su Actual. Tra i candidati nella radice devono comparire `yarn start:server-dev` e `yarn start:desktop`. Le associazioni seguono le catene e citano le dichiarazioni lette. [Manifest fissato](https://github.com/actualbudget/actual/blob/9f046e7d638b0e775d678af3c15380fa43a2f3d3/package.json#L20)
 4. Misurare il tempo della sola scoperta e controllare i byte tra due corse con file e fatti riordinati. Le fixture contengono effetti osservabili che rimangono assenti quando si analizza il loro testo.
 
-La CI di Daodan non esegue il corpus. Le etichette di verità non sono ancora nel repository.
+La CI di Daodan non esegue il corpus. Le etichette sono in `benchmarks/box-context/needed/`.
 
 
 ## Pseudocodice
@@ -174,4 +174,26 @@ Modal, Linux x86-64, Python 3.13, py-tree-sitter 0.26.1. Dieci fixture verdi in 
 
 In Actual compaiono entrambi i comandi alla radice. `start:desktop` associa `packages/desktop-client` e `packages/desktop-electron`. `start:server-dev` associa `packages/sync-server`. La parte web di quest'ultimo passa per il launcher `bin/watch-browser` con directory calcolata in shell e rimane irrisolta. [Uscita Actual](results/actual.json) · [Misure per caso](results/measurement.json)
 
-La regola dei due progetti attende `box-context/needed/`. I conteggi dei candidati e delle lacune restano osservazioni grezze, senza giudizio di correttezza o completezza.
+### Regola dei due progetti (5 dicembre 2026)
+
+La misura statica ha letto gli oggetti Git dei tredici commit in un container Linux senza rete, usando i fatti
+modulo degli snapshot salvati. Due letture in ordine inverso hanno dato lo stesso output in ogni caso.
+
+| Fonte disattivata | Progetti che perdono un comando atteso | Soglia |
+| --- | --- | --- |
+| Dichiarazioni | Actual (`yarn start:server-dev`), Tududi (`npm start`) | Raggiunta |
+| Launcher | Tududi (`npm start`) | 1 progetto su 2 |
+
+Tududi ha bisogno sia dello script npm sia del launcher che lo script richiama. L'ablazione esclude i candidati
+della fonte e interrompe i riferimenti verso quei candidati. I metadati dei manifest restano disponibili per
+leggere workspace e package manager. Ingressi nel codice e default di framework come fonti autonome sono ancora
+da implementare. Il catalogo serve a riconoscere invocazioni già dichiarate.
+
+Il prototipo copre **2 moduli su 33 con un avvio atteso**, su 94 candidati, e **0 test su 33** con il punteggio della
+sezione 5. Gli avvii che richiedono una build restano scoperti. Il dettaglio per progetto e modulo è in
+[`results/source-comparison.json`](results/source-comparison.json).
+
+Per ripetere la misura, eseguire nel container con gli snapshot salvati e i pacchetti di `requirements.txt`.
+
+1. `python benchmarks/start-discovery/benchmark.py --work <work> --results <risultati> --saved-snapshots --ablate`
+2. `python benchmarks/start-discovery/evaluate.py <work> --results <risultati> --out <confronto.json>`

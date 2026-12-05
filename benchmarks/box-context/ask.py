@@ -28,6 +28,7 @@ import argparse
 import concurrent.futures
 import json
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -59,7 +60,7 @@ class Counted:
 def engine_of(model: str) -> Counted:
     from daodan.core import boxes
     return Counted(boxes.engine_of({"engine": "command", "argv": ["claude", "-p", "--model", model, "--tools=",
-                                                                  "--strict-mcp-config"]}, {}))
+                                                                  "--strict-mcp-config", "--no-session-persistence"]}, {}))
 
 
 def toolchains(graph: dict) -> dict:
@@ -128,25 +129,69 @@ def rescored(case: str, work: Path, model: str, variant: str) -> dict:
     return {**kept["row"], **scored(case, kept["output"], kept["tools"])}
 
 
+def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
+    """Keep the original box baseline, or ask v5 on all (B) or the selected units (C)."""
+    from daodan.core import boxes
+    from daodan.core.boxes import commands, module_commands, runnable
+
+    manifest = cases.manifest(case, work)
+    if not manifest.is_file():
+        raise ValueError(f"{case}: prepare the static snapshot before running the boxes")
+    graph, premap = commands._graph(manifest), commands._premap(manifest)
+    if not graph or not premap:
+        raise ValueError(f"{case}: missing module graph or pre-map")
+    engine, selection_record = engine_of(model), None
+    modules = runnable.given(manifest, graph=graph, premap_record=premap)
+    if mode == "C":
+        selection_record = boxes.run(runnable.BOX, modules, engine)
+    selection_calls = engine.calls
+    selection_sent = engine.instruction + engine.context
+    selection_received = engine.received
+    passed = runnable.units(modules, selection_record)
+    if mode == "base":
+        with commands._read(manifest, graph) as (project, found, _marks, why):
+            given = commands.given(manifest, graph=graph, premap_record=premap, evidence=(found, why))
+            record = boxes.run(commands.BOX, given, engine, project)
+    else:
+        with module_commands.prepared(manifest, graph=graph, premap_record=premap, units=passed) as (given, project):
+            record = boxes.run(module_commands.BOX, given, engine, project)
+    cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "received": engine.received,
+            "selection_calls": selection_calls, "selection_sent": selection_sent, "selection_received": selection_received}
+    kept = {"mode": mode, "model": model, "commands": record, "runnable": selection_record, "units": passed, "cost": cost}
+    target = work / f"needed-{mode}-{model}"
+    target.mkdir(exist_ok=True)
+    (target / f"{case}.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"case": case, "mode": mode, "model": model, "state": record["state"], **cost}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--variant", choices=("base", "toolchains"), default="base")
+    parser.add_argument("--needed-run", choices=("base", "B", "C"),
+                        help="write the records for the section 5 benchmark into the work directory")
     parser.add_argument("--read", type=int, help="the characters of a unit's files the model may read, in place of the box's")
     parser.add_argument("--jobs", type=int, default=3, help="the cases asked side by side")
     parser.add_argument("--rescore", action="store_true", help="score the kept answers again, asking nothing")
     parser.add_argument("--out", type=Path)
     said = parser.parse_args()
+    if said.needed_run and (said.rescore or said.variant != "base" or said.read):
+        parser.error("--needed-run uses the fixed box configuration; read saved answers with score.py")
     work = said.work.resolve()
+    if said.needed_run:
+        scratch = work / ".box-engine"
+        scratch.mkdir(exist_ok=True)
+        tempfile.tempdir = str(scratch)
     from daodan.core.boxes import commands as box
     if said.read:
         box.READ, said.variant = said.read, f"{said.variant}-{said.read}"  # kept apart from the box's own
 
     def one(name: str) -> dict:
         try:
-            row = (rescored if said.rescore else run)(name, work, said.model, said.variant)
+            row = (needed_run(name, work, said.model, said.needed_run) if said.needed_run else
+                   (rescored if said.rescore else run)(name, work, said.model, said.variant))
         except Exception as error:  # noqa: BLE001 - one case that fails stops no other, and is said
             row = {"case": name, "variant": said.variant, "model": said.model, "failed": f"{type(error).__name__}: {error}"}
         print(json.dumps(row), flush=True)

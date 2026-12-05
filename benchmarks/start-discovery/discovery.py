@@ -38,8 +38,9 @@ def dev_commands() -> tuple[tuple[str | None, ...], ...]:
 
 
 class Resolver:
-    def __init__(self, sources: Sources):
+    def __init__(self, sources: Sources, without: str | None = None):
         self.sources = sources
+        self.without = without
         self.snapshot = sources.snapshot
         self.edges = nx.DiGraph()
         self.hits: dict[Candidate, set[Hit]] = defaultdict(set)
@@ -49,7 +50,7 @@ class Resolver:
     def resolve(self) -> None:
         while self.pending:
             item = self.pending.popleft()
-            if item in self.seen:
+            if item in self.seen or item.place.source == self.without:
                 continue
             self.seen.add(item)
             self.edges.add_node(item)
@@ -65,7 +66,7 @@ class Resolver:
                     self.unresolved(item, "script_cycle", "The declaration chain contains a cycle")
 
     def link(self, item: Candidate, target: Candidate | None) -> None:
-        if target is None:
+        if target is None or target.place.source == self.without:
             self.unresolved(item, "reference_unresolved", "A command target is not uniquely available in the snapshot")
             return
         self.edges.add_edge(item, target)
@@ -310,7 +311,7 @@ class Resolver:
         target = relative(call.cwd, call.words[1]) if call.words[1] else None
         package = self.sources.packages.get(target)
         main = package.document.get("main") if package else None
-        if isinstance(main, str) and main and relative(target, main) is not None:
+        if self.without != "declared" and isinstance(main, str) and main and relative(target, main) is not None:
             self.hits[item].add(Hit("start", target, port, "desktop"))
             if relative(target, main) not in self.snapshot.files:
                 self.unresolved(item, "entry_file_missing", "Electron package main must be supplied or built")
@@ -370,11 +371,11 @@ def record(items: list[Candidate], resolver: Resolver, folders: tuple[str, ...])
     return row
 
 
-def discover(project: Project, modules: Iterable[Module] = ()) -> bytes:
+def discover(project: Project, modules: Iterable[Module] = (), *, without: str | None = None) -> bytes:
     snapshot = Snapshot(project, tuple(modules))
     sources = Sources(snapshot)
     sources.collect()
-    resolver = Resolver(sources)
+    resolver = Resolver(sources, without)
     resolver.resolve()
     folders = tuple(sorted(sources.contexts | {fact.folder for fact in snapshot.facts}))
     by_command: dict[tuple[str, tuple[str, ...]], list[Candidate]] = defaultdict(list)

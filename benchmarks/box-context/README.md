@@ -319,7 +319,7 @@ capo è tra i tre file mostrati per ogni gruppo vicino:
   quattro: `linkding` a 60, `mealie` a 240 e 600). In media 73% contro 70% a 60, 55% contro 49% a 240, 43% contro
   37% a 600.
 
-## 5. Gli avvii e i test che servono al passo dinamico (da misurare)
+## 5. Gli avvii e i test che servono al passo dinamico
 
 Le misure 2 e 4 contano quanti comandi del riferimento del corpus la scatola ritrova, ma il riferimento è un
 inventario (`actual`: 154 comandi; la scatola a 24.000 ne dà 221 per 17 moduli): il punteggio premia chi ne trova di
@@ -410,11 +410,11 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   - *Alternative.* I bisogni con lo stesso modulo, lo stesso tipo e la stessa superficie sono un gruppo: il gruppo è
     coperto quando lo è uno dei suoi bisogni. Non si contano mai i bisogni uno per uno.
   - *Coprire.* Un comando copre un bisogno se ha lo stesso tipo e la stessa cartella (`root`) e, in più, le stesse
-    parole oppure cita la riga del bisogno. La riga è la stessa dove il posto viene da un lettore di Daodan (la voce
-    di un manifest), a non più di `NEAR` righe dove la cita il modello: un lettore non sbaglia riga, e in un
-    `package.json` gli script vicini sono comandi diversi.
-  - *Modulo e superficie.* Un comando senza modulo (quelli della pre-mappa) vale per i moduli del bisogno che copre.
-    Un comando senza superficie copre un bisogno di qualsiasi superficie; uno che la dichiara, solo la sua.
+    parole oppure cita la riga del bisogno. In un `package.json` la riga è esatta per chiunque la citi,
+    perché gli script vicini sono comandi diversi. Negli altri file la riga del lettore è esatta e quella del
+    modello può distare fino a `NEAR` righe.
+  - *Modulo e superficie.* La pre-mappa può coprire tutti i moduli del bisogno. Una risposta che nomina solo
+    alcuni dei moduli copre quelli che nomina. Un comando senza superficie vale per qualsiasi superficie.
   - *Riga di comando.* Le parole di un avvio senza superficie si confrontano senza l'ultima `--version` o `--help`
     (e il `--` che la precede): sono l'argomento che l'etichetta aggiunge per farla rispondere e uscire.
   - *Che cosa si conta.* La **completezza**: i moduli con almeno un avvio coperto sui moduli che un avvio nomina (la
@@ -447,9 +447,9 @@ Criterio di successo e confronto di riferimento, scritti prima di misurare i tre
   B contro A dice che cosa aggiunge lo step 2. C contro B dice che cosa fa la selezione: confrontare C con A
   mescolerebbe la selezione con i comandi del modello.
 - **La selezione** (step 1) si misura anche da sola: i moduli di interesse etichettati che lascia passare, con il
-  90% come soglia provvisoria, e i moduli irrilevanti che passa a valle (quelli che nessuna etichetta nomina). Far
-  passare tutti dà già il 100%: la selezione con il modello si giustifica solo se, da B a C, i moduli irrilevanti
-  scendono e la copertura degli avvii non scende.
+  90% come soglia sul totale, e i moduli irrilevanti che passa a valle (quelli che nessuna etichetta nomina).
+  Come confermato il 5 dicembre 2026, C deve ridurre almeno del 25% i moduli irrilevanti sul totale rispetto a B
+  e conservare almeno la stessa copertura degli avvii in ogni progetto.
 - **Per progetto.** Ogni misura si riporta in una tabella, una riga per caso, così un monorepo grande pesa il
   giusto; l'insieme dei tredici sta nell'ultima riga.
 - **Dove si misura.** Senza container la pre-mappa non lancia `cargo metadata`, `go list`, Gradle, Maven e MSBuild:
@@ -457,15 +457,14 @@ Criterio di successo e confronto di riferimento, scritti prima di misurare i tre
   stato delle sorgenti della pre-mappa (`sources[].state` `not_run`) e si dicono accanto alla tabella; la corsa A
   che decide è quella con il container. Gli script npm e i servizi Compose si leggono dai file anche senza
   container.
-- **Da decidere prima della misura**: di quanto devono scendere i moduli irrilevanti perché la selezione entri, e
-  se «la copertura non scende» vale progetto per progetto o sull'insieme.
 
 Regole di decisione per la scatola, scritte prima della misura con il modello:
 
-- **La base** è la corsa B con la scatola com'è (versione 4: solo avvii e test, ogni unità che ha file), misurata
+- **La base** è la corsa separata con la scatola com'è (versione 4: solo avvii e test, ogni unità che ha file), misurata
   con questo punteggio, con Sonnet e con Haiku.
-- **La scatola nuova** (la versione 4 che chiede solo i moduli passati dallo step 1, e in cui `merged` legge
-  `status`) sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo scarto
+- **La scatola nuova** (versione 5, `module_commands.py`) tratta tutti i moduli in B e quelli passati dallo step 1
+  in C. Lega build e prepare al comando e conserva i moduli e le superfici di un comando condiviso.
+  Sostituisce la base se, con ciascuno dei due modelli, la completezza non scende di più del 5% (lo scarto
   visto nella misura 2) e la pulizia sale di almeno 10 punti, oppure se la completezza sale di più del 5% e la
   pulizia non scende; a parità, vince chi riceve meno caratteri.
 - **Haiku basta** se con la scatola nuova la sua completezza è entro 10 punti da quella di Sonnet e la sua pulizia
@@ -511,14 +510,50 @@ alla corsa, e il numero vale meno del vero. Nessun modello, nessun comando dei p
   arrivano: la pre-mappa non lega una build o una preparazione a un avvio.
 - I moduli con solo una lacuna di avvio sono 3 (le app mobili di `actual` e di `otel-demo`).
 
-Aperto, da decidere prima della corsa B:
+### Grafo per modulo e corse B/C
 
-- Una riga citata dal modello vale a non più di `NEAR` righe: in un `package.json` può coprire lo script accanto
-  (in `actual`, `start:server` alla riga 22 è la variante di produzione, il bisogno è alla 24). La scelta semplice è
-  la riga esatta in un manifest JSON, chiunque la citi.
-- `make start` di `otel-demo` avvia le immagini pubblicate, non il sorgente del commit analizzato, ed è l'unico
-  avvio di dodici moduli su 33; il progetto scrive `make build` prima (`CONTRIBUTING.md:303`). Se il passo dinamico
-  deve osservare il codice analizzato, quella build è attesa: oggi l'etichetta non la porta.
+`python benchmarks/box-context/measure_module_graph.py <work> --out benchmarks/box-context/results/module-graph.json`
+misura il testo del grafo sui tredici snapshot già salvati. Sono 67 moduli, mediana 989 caratteri, massimo 106.514.
+Il grafo completo supera 6.000 caratteri in 16 moduli e 24.000 in 7. La v5 limita il grafo di un prompt a 6.000
+caratteri, con gli ingressi e le dipendenze tra moduli all'inizio, poi i file ordinati per PageRank e le
+destinazioni raggiungibili. I dati completi si leggono nello snapshot.
+
+Su richiesta esplicita, `python benchmarks/box-context/ask.py <work> --needed-run <base|B|C> --model <sonnet|haiku>`
+salva una cartella `<work>/needed-<corsa>-<modello>`. Legge gli snapshot già preparati. Per ogni cartella,
+`python benchmarks/box-context/score.py <work> --answers <cartella> --out <punteggio.json>` misura copertura e
+costi senza chiamare il modello. Per verificare la selezione in C, aggiungere `--against <punteggio-B.json>` dello
+stesso modello. La box v4 resta quella della pipeline fino all'esito della misura.
+
+### Risultati con i modelli (5 dicembre 2026)
+
+Le corse usano gli stessi tredici snapshot della A provvisoria. Le fonti della pre-mappa che richiedono il
+container restano `not_run` come nella tabella della A. I conteggi misurano la pre-mappa unita alle risposte
+della box. I file `results/score-needed-*` riportano anche i risultati per progetto, i prerequisiti e i costi
+in caratteri. I tentativi interrotti per esaurimento del disco sono stati ripresi e i costi riportati
+appartengono ai record usati per il punteggio.
+
+| Modello | Corsa | Moduli con start | Moduli con test | Pulizia degli start | Chiamate | Casi parziali |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | [base (v4)](results/score-needed-base-sonnet.json) | 13 / 33 | 20 / 33 | 68,9% | 116 | 0 |
+| Sonnet | [B](results/score-needed-B-sonnet.json) | 14 / 33 | 21 / 33 | 60,9% | 212 | 0 |
+| Sonnet | [C](results/score-needed-C-sonnet.json) | 14 / 33 | 19 / 33 | 66,2% | 173 | 0 |
+| Haiku | [base (v4)](results/score-needed-base-haiku.json) | 13 / 33 | 20 / 33 | 76,1% | 111 | 3 |
+| Haiku | [B](results/score-needed-B-haiku.json) | 12 / 33 | 20 / 33 | 71,8% | 206 | 3 |
+| Haiku | [C](results/score-needed-C-haiku.json) | 11 / 33 | 17 / 33 | 72,3% | 158 | 2 |
+
+Con Sonnet, C conserva 34 moduli rilevanti su 36 e riduce gli irrilevanti da 31 a 16 (−48,4%). Gli avvii
+coperti restano 14 su 33, ma Mealie scende da 2 a 1 e Python SemVer da 1 a 0. In Mealie i moduli passati sono
+gli stessi di B e la box perde lo start del backend. In Python SemVer lo step 1 esclude il modulo con la CLI.
+I guadagni in OpenTelemetry Demo e ZLS compensano le due perdite nel totale. La selezione fallisce la soglia
+per progetto.
+
+Con Haiku, C conserva 33 rilevanti su 36 e riduce gli irrilevanti da 31 a 16. Perde uno start in Python SemVer
+e uno in ZLS e ne guadagna uno in Linkding. In C le risposte fuori schema rendono parziali Actual e OpenTelemetry
+Demo. I risultati osservati di Haiku C sono entro 10 punti da Sonnet C per copertura e pulizia. I casi parziali
+impediscono di concludere il confronto tra modelli.
+
+La selezione riduce le chiamate da B a C del 18,4% con Sonnet e del 23,3% con Haiku. C perde pulizia rispetto
+alla base con entrambi i modelli. La v4 resta in uso nella pipeline.
 
 ### Decisioni sulla ground truth di Actual
 
@@ -534,18 +569,18 @@ Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual
 
 Ogni file di `needed/` viene da due letture del progetto al commit di `source.json`, senza eseguire nulla: un primo
 lettore scrive le voci con file e riga, un secondo prova a smentirle. Dove la definizione non bastava, la scelta è
-questa (5 dicembre 2026; sono scelte di chi ha etichettato, da confermare dal proprietario dove è scritto).
+questa (5 dicembre 2026).
 
 | Caso | Decisione |
 | --- | --- |
-| `biff` | Una raccolta di librerie con due app demo che un comando scritto nei README avvia e tiene accese (`clj -M:demo`): le demo sono gli avvii attesi. Il runner della radice (`clojure -M:run`) è l'elenco dei compiti di manutenzione del repository: resta solo il suo compito `test`. Da confermare: se le demo di una libreria non contano, il file è vuoto come quello di `javapoet`. |
+| `biff` | Una raccolta di librerie con due app demo che un comando scritto nei README avvia e tiene accese (`clj -M:demo`): le demo sono gli avvii attesi. Il runner della radice (`clojure -M:run`) è l'elenco dei compiti di manutenzione del repository: resta solo il suo compito `test`. |
 | `czkawka` | `just run <nome>` prende il nome da chi lo scrive: conta solo dove un file scrive il comando intero (`just run krokiet`). `czkawka_gui` è deprecato ma si compila ancora: resta. Le app Gradle di `cedinia` impacchettano la libreria già compilata: l'avvio Android è una lacuna di `cedinia`. |
 | `fiber-go-template` | Tre avvii alternativi: `make run`, `go run .` e `make docker.run`, l'unico che il README documenta. Tutti chiedono un file `.env` che non è nel checkout; i test chiedono un PostgreSQL. |
 | `healthchecks`, `linkding`, `tududi` | Il modulo ha un avvio per la sua interfaccia web; gli altri suoi processi (`sendalerts`, `smtpd`, il worker Huey, il server MCP) non sono bisogni a parte. `manage.py` è lo script del framework, non una riga di comando del prodotto. |
 | `javapoet` | Libreria pura: nessun bisogno e nessuna lacuna. I suoi test (`mvn clean verify`) non sono attesi, perché il modulo non è di interesse. |
 | `linkding` | L'avvio chiede prima `make init`: il database e la coda sono file in `data/`, che il checkout non ha. Il bundle JavaScript mancante peggiora la pagina ma non ferma l'avvio: non è una build attesa. |
 | `mealie` | `uv run python mealie/app.py` scritto a mano gira come produzione (`/app/data`): vale solo `mise run py`. Lo script `mealie` avvia il server di produzione e non prende argomenti: non è una riga di comando. |
-| `otel-demo` | L'avvio è quello del progetto, `make start` (o `make start-minimal`), scritto due volte perché una voce ha una superficie sola. Gli avvii per servizio restano solo dove i file mostrano che il processo parte da solo (`flagd_ui`, `frontend`, `recommendation`, e `docker compose up` di `currency` e `quote`); gli altri chiedono una variabile senza default o un servizio (Kafka, Valkey, PostgreSQL, flagd). Compose avvia le immagini pubblicate, non il sorgente del commit: non è una build attesa. La suite di telemetria è il test dei sette servizi che non ne hanno uno proprio. `react-native-app` ha solo lacune: il README dice che gira su un simulatore o un dispositivo. |
+| `otel-demo` | Gli avvii dello stack sono `make start` e `make start-minimal`, entrambi con `make build` per osservare il sorgente del commit (`Makefile:177`, `CONTRIBUTING.md:303`). Ogni avvio è in due voci per distinguere le superfici delle app web dai servizi. Restano gli avvii per servizio documentati per `flagd_ui`, `frontend`, `recommendation`, `currency` e `quote`. La suite di telemetria è il test dei sette servizi senza uno proprio. `react-native-app` richiede un simulatore o un dispositivo. |
 | `python-semver` | Una libreria che dichiara lo script `pysemver`: è una riga di comando del prodotto, quindi di interesse. |
 | `simplenote-electron` | Un modulo con due interfacce (la finestra Electron e la pagina web), che `npm run dev` avvia insieme. `vip` è il guscio del ramo di deploy: nessun file lo avvia in sviluppo e dalla sua cartella non ha pagine da servire. |
 | `zls` | Un language server su stdio: valgono il binario da solo e con `--version`, tutti e due dopo `zig build`. |

@@ -9,7 +9,8 @@
       "root": ".",
       "argv": ["make", "start"],
       "port": 8080,
-      "declared_in": "Makefile:313"
+      "declared_in": "Makefile:313",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
       "units": ["Accounting", "cart @src/cart/src", "currency", "email", "fraud-detection", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
@@ -18,7 +19,8 @@
       "root": ".",
       "argv": ["make", "start"],
       "port": null,
-      "declared_in": "Makefile:313"
+      "declared_in": "Makefile:313",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
       "units": ["frontend"],
@@ -27,7 +29,8 @@
       "root": ".",
       "argv": ["make", "start-minimal"],
       "port": 8080,
-      "declared_in": "Makefile:325"
+      "declared_in": "Makefile:325",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
       "units": ["cart @src/cart/src", "currency", "email", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
@@ -36,7 +39,8 @@
       "root": ".",
       "argv": ["make", "start-minimal"],
       "port": null,
-      "declared_in": "Makefile:325"
+      "declared_in": "Makefile:325",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
     },
     {
       "units": ["currency"],
