@@ -18,6 +18,7 @@ sys.path[:0] = [str(REPO), str(HERE.parent / "box-context")]
 
 import cases
 from daodan.core import modules as graph_module, premap, technologies
+from daodan.core.file_inventory import write as write_inventory
 
 from discovery import discover
 from model import Module, relative
@@ -75,8 +76,14 @@ def module_facts(manifest: Path) -> tuple[Module, ...]:
 
 
 def measure(case: str, work: Path, results: Path) -> dict:
+    print(f"{case}: checkout and module inventory", flush=True)
     project = GitProject.open(cases.fetched(case, work).resolve())
+    manifest = cases.manifest(case, work)
+    if not manifest.is_file():
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        write_inventory(project.root, manifest)
     facts = module_facts(cases.analysed(case, work))
+    print(f"{case}: discover", flush=True)
     began = time.perf_counter()
     first = discover(project, facts)
     seconds = time.perf_counter() - began

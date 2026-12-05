@@ -47,7 +47,8 @@ def corpus(selected: str) -> tuple[int, dict[str, bytes]]:
 
     with tempfile.TemporaryDirectory() as work:
         result = Path(work) / "results"
-        command = [sys.executable, "-B", f"{TARGET}/benchmark.py", "--work", work, "--results", str(result)]
+        command = [sys.executable, "-B", "-X", "faulthandler", f"{TARGET}/benchmark.py",
+                   "--work", work, "--results", str(result)]
         done = subprocess.run([*command, *selected.split()], cwd=ROOT, check=False)
         return done.returncode, {path.name: path.read_bytes() for path in result.glob("*.json")}
 
