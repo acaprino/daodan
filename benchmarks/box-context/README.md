@@ -483,19 +483,19 @@ alla corsa, e il numero vale meno del vero. Nessun modello, nessun comando dei p
 
 | Caso | Moduli con l'avvio coperto | Superfici coperte | Moduli con il test coperto | Avvii dati | Avvii fuori posto | Test dati | Strumenti non lanciati |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| actual | 2 / 5 | 2 / 7 | 5 / 5 | 5 | 1 | 15 | , , , , ,  |
-| biff | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuna |
-| czkawka | 0 / 4 | 0 / 4 | 0 / 4 | 0 | 0 | 0 | , , ,  |
-| fiber-go-template | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | , , ,  |
-| healthchecks | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | , ,  |
-| javapoet | 0 / 0 | 0 / 0 | 0 / 0 | 0 | 0 | 0 | ,  |
-| linkding | 0 / 1 | 0 / 1 | 0 / 1 | 3 | 2 | 1 | , , , , ,  |
-| mealie | 1 / 2 | 1 / 2 | 1 / 2 | 3 | 0 | 2 | , , , , ,  |
-| otel-demo | 1 / 14 | 1 / 14 | 0 / 14 | 4 | 0 | 2 | , , , , , , , , , ,  |
-| python-semver | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | ,  |
-| simplenote-electron | 1 / 1 | 2 / 2 | 1 / 1 | 4 | 1 | 1 | , , , , ,  |
-| tududi | 1 / 1 | 1 / 1 | 1 / 1 | 1 | 0 | 2 | , , , , ,  |
-| zls | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuna |
+| actual | 2 / 5 | 2 / 7 | 5 / 5 | 5 | 1 | 15 | compose, tsc, npm, gradle |
+| biff | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuno |
+| czkawka | 0 / 4 | 0 / 4 | 0 / 4 | 0 | 0 | 0 | cargo, gradle |
+| fiber-go-template | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | go, make |
+| healthchecks | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | compose |
+| javapoet | 0 / 0 | 0 / 0 | 0 / 0 | 0 | 0 | 0 | maven |
+| linkding | 0 / 1 | 0 / 1 | 0 / 1 | 3 | 2 | 1 | compose, uv, npm, make |
+| mealie | 1 / 2 | 1 / 2 | 1 / 2 | 3 | 0 | 2 | compose, uv, tsc, npm |
+| otel-demo | 1 / 14 | 1 / 14 | 0 / 14 | 4 | 0 | 2 | compose, go, cargo, tsc, npm, cmake, make, gradle, dotnet |
+| python-semver | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | make |
+| simplenote-electron | 1 / 1 | 2 / 2 | 1 / 1 | 4 | 1 | 1 | compose, tsc, npm, make |
+| tududi | 1 / 1 | 1 / 1 | 1 / 1 | 1 | 0 | 2 | compose, profiles, tsc, npm |
+| zls | 0 / 1 | 0 / 1 | 0 / 1 | 0 | 0 | 0 | nessuno |
 | **tutti** | 6 / 33 | 7 / 36 | 8 / 33 | 20 | 4 | 23 |  |
 
 - La pre-mappa copre l'avvio di 6 moduli su 33 e il test di
