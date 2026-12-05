@@ -1,0 +1,643 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": "misc/add_icon_exe",
+     "argv": [
+      "cargo",
+      "run",
+      "--",
+      "--help"
+     ],
+     "source": "convention",
+     "declared_in": "misc/add_icon_exe/Cargo.toml:2",
+     "has": "name = \"add_icon_exe\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "add_icon_exe": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "misc/add_icon_exe",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "misc/add_icon_exe/Cargo.toml:2",
+     "has": "name = \"add_icon_exe\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "add_icon_exe": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "justfile:442",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "cedinia @cedinia": [
+       "android"
+      ],
+      "cedinia @cedinia/android": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "cedinia",
+     "argv": [
+      "cargo",
+      "test",
+      "-p",
+      "cedinia"
+     ],
+     "source": "convention",
+     "declared_in": "cedinia/Cargo.toml:2",
+     "has": "name = \"cedinia\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cedinia @cedinia": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "justfile:333",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cedinia @cedinia/android": [
+       null
+      ],
+      "czkawka_cli": [
+       null
+      ],
+      "czkawka_core": [
+       null
+      ],
+      "czkawka_gui": [
+       null
+      ],
+      "krokiet": [
+       null
+      ],
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "itests"
+     ],
+     "source": "project",
+     "declared_in": "justfile:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "itests"
+     ],
+     "source": "project",
+     "declared_in": "justfile:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "ci_tester",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_cli",
+      "--",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "czkawka_cli": [
+       null
+      ],
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_gui"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "czkawka_gui": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "e2e"
+     ],
+     "source": "project",
+     "declared_in": "justfile:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "runk_femtovg_o"
+     ],
+     "source": "project",
+     "declared_in": "justfile:58",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "krokiet": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "check_compilations"
+     ],
+     "source": "project",
+     "declared_in": "justfile:592",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_compilation_speed_size/Cargo.toml:2",
+     "has": "name = \"test_compilation_speed_size\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "test_read_perf"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_read_perf/Cargo.toml:2",
+     "has": "name = \"test_read_perf\"",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "No test command for the Android app module appears in the READMEs, manifest lines or nodes. The justfile `test` node runs `cargo test --workspace`, which covers the Rust crates, not this Gradle module, and no Gradle test task is declared.",
+     "unit": "app"
+    },
+    {
+     "kind": "starts",
+     "why": "czkawka_core is a pure Rust library crate with no binary or entry point of its own. The frontends (czkawka_cli, krokiet, cedinia) use it, so it has nothing to start in development.",
+     "unit": "czkawka_core"
+    },
+    {
+     "kind": "starts",
+     "why": "The e2e crate is a test harness that drives the krokiet binary, so it has no development start of its own. The only way to run it is the justfile e2e recipe, which is already given as the test command. No README or node documents a separate help or version start for it.",
+     "unit": "e2e"
+    },
+    {
+     "kind": "starts",
+     "why": "The module is the misc/ Python tooling package (translation and version scripts, ruff and mypy config). It serves no interface. The justfile nodes that use it (translate, validate_translations, change-version) need arguments or a model service, and the text does not show that the scripts accept a help or version flag, so I won't invent one.",
+     "unit": "test"
+    },
+    {
+     "kind": "tests",
+     "why": "misc/pyproject.toml lists only ruff, mypy and ty, which are linters and type checkers, and no test runner such as pytest. The justfile `test` node runs `cargo test --workspace` on the Rust workspace, not this Python package, so I did not attribute it to this module.",
+     "unit": "test"
+    },
+    {
+     "kind": "tests",
+     "why": "The module's only source file, src/main.rs, declares no test functions in SKELETON, and no node or README line runs tests for it. The justfile `test` node runs `cargo test --workspace`, but nothing here shows this module is a workspace member.",
+     "unit": "test_image_perf"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_commands_dropped",
+    "detail": "test_image_perf: 'justfile:test_resize(arg)' is no node of this module's text"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "add_icon_exe",
+  "app",
+  "cedinia @cedinia",
+  "cedinia @cedinia/android",
+  "ci_tester",
+  "czkawka_cli",
+  "czkawka_core",
+  "czkawka_gui",
+  "e2e",
+  "krokiet",
+  "project",
+  "test",
+  "test_compilation_speed_size",
+  "test_image_perf",
+  "test_read_perf"
+ ],
+ "cost": {
+  "calls": 15,
+  "sent": 489441,
+  "repeated": 223370,
+  "received": 8850,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command for the Android app module appears in the READMEs, manifest lines or nodes. The justfile `test` node runs `cargo test --workspace`, which covers the Rust crates, not this Gradle module, and no Gradle test task is declared.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"misc/add_icon_exe\",\"argv\":[\"cargo\",\"run\",\"--\",\"--help\"],\"source\":\"convention\",\"declared_in\":\"misc/add_icon_exe/Cargo.toml:2\",\"has\":\"name = \\\"add_icon_exe\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/add_icon_exe\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/add_icon_exe/Cargo.toml:2\",\"has\":\"name = \\\"add_icon_exe\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"cedinia\",\"argv\":[\"cargo\",\"test\",\"-p\",\"cedinia\"],\"source\":\"convention\",\"declared_in\":\"cedinia/Cargo.toml:2\",\"has\":\"name = \\\"cedinia\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_core/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"czkawka_core is a pure Rust library crate with no binary or entry point of its own. The frontends (czkawka_cli, krokiet, cedinia) use it, so it has nothing to start in development.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_cli/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\",\"--\",\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_gui/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_gui\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"ci_tester\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":\"justfile:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The e2e crate is a test harness that drives the krokiet binary, so it has no development start of its own. The only way to run it is the justfile e2e recipe, which is already given as the test command. No README or node documents a separate help or version start for it.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "krokiet/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:runk_femtovg_o\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"krokiet\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_cli\",\"--\",\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The module is the misc/ Python tooling package (translation and version scripts, ruff and mypy config). It serves no interface. The justfile nodes that use it (translate, validate_translations, change-version) need arguments or a model service, and the text does not show that the scripts accept a help or version flag, so I won't invent one.\"},{\"kind\":\"tests\",\"why\":\"misc/pyproject.toml lists only ruff, mypy and ty, which are linters and type checkers, and no test runner such as pytest. The justfile `test` node runs `cargo test --workspace` on the Rust workspace, not this Python package, so I did not attribute it to this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:test_resize(arg)\",\"args\":[\"<folder-to-scan>\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module's only source file, src/main.rs, declares no test functions in SKELETON, and no node or README line runs tests for it. The justfile `test` node runs `cargo test --workspace`, but nothing here shows this module is a workspace member.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "misc/test_compilation_speed_size/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:check_compilations\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/test_compilation_speed_size\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/test_compilation_speed_size/Cargo.toml:2\",\"has\":\"name = \\\"test_compilation_speed_size\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"test_read_perf\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/test_read_perf\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/test_read_perf/Cargo.toml:2\",\"has\":\"name = \\\"test_read_perf\\\"\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

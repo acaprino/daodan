@@ -763,6 +763,29 @@ Il margine su Haiku è 8.188 caratteri: ogni seconda chiamata ne consuma 6.190 p
 Haiku la regola regge una seconda chiamata e non due; si vede nella corsa. La corsa con i
 modelli è `ask.py <work> --needed-run G --model <modello>` (tutti i moduli, come B), solo su richiesta.
 
+### Risultati della v6 con i modelli (5 dicembre 2026, `results/score-needed-G-*.json`, `results/needed-G-*/`)
+
+`ask.py <work> --needed-run G --model <sonnet|haiku>` sui tredici casi, tutti i moduli, senza container; la base è
+la v4 della tabella sopra.
+
+| Modello | Corsa | Moduli con start | Moduli con test | Pulizia degli start | Chiamate | Caratteri non ripetuti | Ripetuti |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | base (v4) | 13 / 33 | 20 / 33 | 68,9% | 116 | 1.287.085 | – |
+| Sonnet | G (v6) | 14 / 33 | 23 / 33 | 50,9% | 69 | 1.190.580 | 565.736 |
+| Haiku | base (v4) | 13 / 33 | 20 / 33 | 76,1% | 111 | 1.183.790 | – |
+| Haiku | G (v6) | 14 / 33 | 22 / 33 | 51,8% | 73 | 1.258.766 | 664.929 |
+
+Con la regola scritta la v6 non sostituisce la v4: la completezza sale di un modulo (meno del 5%) e la pulizia
+scende; con Haiku i caratteri non ripetuti superano quelli della v4. Nessuna risposta malformata con Sonnet, un caso
+parziale con Haiku (czkawka); le chiamate scendono del 40%.
+
+Che cosa cambia per caso: healthchecks passa da 0 a 1 avvio (il README intero), czkawka da 0 a 1 avvio e da 0 a 3-4
+moduli con il test, mealie scende da 2 a 1 avvio e biff perde il test. otel-demo resta a 4 su 14 e porta la pulizia
+giù (10 avvii in più contro 2): la v6 dà a ogni servizio `docker compose up <servizio>` dalla radice con
+`docker compose build <servizio>`, mentre l'etichetta attende `make start` con `make build`, e un avvio nella radice
+che non copre un bisogno conta come fuori posto. Se quegli avvii partono lo dice solo il container: qui non si
+giudica. Sono da decidere dal proprietario le voci alternative delle etichette di otel-demo, non la scatola.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

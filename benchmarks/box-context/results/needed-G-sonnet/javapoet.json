@@ -1,0 +1,71 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "mvn",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "pom.xml:13",
+     "has": "<artifactId>javapoet</artifactId>",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "junit",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "javapoet": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "javapoet is a library for generating Java source files. It has no main class, server or command-line entry, and the README only shows API snippets, so nothing here starts on its own.",
+     "unit": "javapoet"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "javapoet"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 42054,
+  "repeated": 0,
+  "received": 532,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"mvn\",\"test\"],\"source\":\"convention\",\"declared_in\":\"pom.xml:13\",\"has\":\"<artifactId>javapoet</artifactId>\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"junit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"javapoet is a library for generating Java source files. It has no main class, server or command-line entry, and the README only shows API snippets, so nothing here starts on its own.\"}],\"read\":[]}\n```\n"
+  }
+ ]
+}
