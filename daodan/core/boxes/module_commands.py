@@ -13,7 +13,7 @@ from daodan.core import boxes
 from daodan.core.boxes import commands, module_graph
 
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
-ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
+ROW_ONLY = ("id", "unit", "entries", "starts")  # of a `runnable` row, not in a unit's META line
 PARTS = ("build", "prepare")  # what a command may need first, each grounded like a command
 
 
@@ -155,7 +155,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
         nodes, variables, unread = _nodes(project, manifest, store)
-        rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
+        rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record)}
         linked = module_graph.links(nodes)
         inputs = {}
         for name, one in modules.items():
@@ -202,9 +202,10 @@ def _trusted(candidates: dict, one: dict, kind: str) -> bool:
 
 def _settled(unit: dict, grounds, one: dict) -> tuple[dict, str | None]:
     """`one` as it is kept, and why it is not. A command or a part that names a node takes its folder, its words
-    (the node's call, then `args`) and its place from the node, whatever the answer wrote there; with no node it is
-    a cited line or a proposal (`_Grounds.command`). The status is derived from the pre-map fact it cites, or its
-    node is: none is `added`, the same invocation `confirmed`, another `corrected`."""
+    (the node's call, then `args`) and its place from the node, whatever the answer wrote there or of its grounds
+    (`has`, `rests_on`, `why`: emptied); with no node it is a cited line or a proposal (`_Grounds.command`). The
+    status is derived from the pre-map fact of its kind it cites, else the one its node is: none is `added`, the
+    same invocation `confirmed`, another `corrected`."""
     nodes, facts = unit["nodes"], unit["found"]
     kept = {key: value for key, value in one.items() if key not in ("node", "args")}
     for field in (None, *PARTS):
@@ -219,18 +220,16 @@ def _settled(unit: dict, grounds, one: dict) -> tuple[dict, str | None]:
             if node is None:
                 return one, f"{label}{part['node']!r} is no node of this module's text"
             part = {**part, "root": node["root"], "argv": [*node["call"], *part["args"]], "source": "project",
-                    "declared_in": node["declared_in"]}
+                    "declared_in": node["declared_in"], "has": None, "rests_on": [], "why": None}
         kind = field + "s" if field else one["kind"]
         if why := grounds.command({"port": None, **part},
                                   trusted=part["node"] is not None or _trusted(facts, part, kind)):
             return one, label + why
         said = {key: value for key, value in part.items() if key not in ("node", "args")}
         kept = {**kept, **said} if field is None else {**kept, field: said}
-    key = one["premap_id"] or nodes.get(one["node"], {}).get("premap")
-    fact = facts.get(key)
-    if not fact or fact["kind"] != one["kind"]:
-        key = None
-    status = "added" if key is None else "confirmed" if _identity(kept) == _identity(fact) else "corrected"
+    cited = one["premap_id"], nodes.get(one["node"], {}).get("premap")  # the answer's, else its node's own
+    key = next((key for key in cited if key in facts and facts[key]["kind"] == one["kind"]), None)
+    status = "added" if key is None else "confirmed" if _identity(kept) == _identity(facts[key]) else "corrected"
     return {**kept, "premap_id": key, "status": status}, None
 
 

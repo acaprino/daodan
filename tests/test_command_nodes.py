@@ -153,6 +153,15 @@ def test_a_makefile_gives_its_targets_variables_and_what_it_includes():
     assert gaps == ["line 6: `include tools.mk` is not read"]
 
 
+def test_a_makefile_variable_is_read_with_no_space_before_its_operator_and_indented_in_a_conditional():
+    text = "NAME?=one\nMORE+=$(NAME)\nifeq ($(OS),x)\n\tSEP := a\nelse\n\tSEP := b\nendif\n" \
+           "run:\n\techo $(NAME)\nifdef CI\n\tFLAG=1 ./ci\nendif\n"
+    nodes, variables, gaps = command_nodes.read("Makefile", text)
+    assert variables == {"NAME": [(1, "NAME?=one", [])], "MORE": [(2, "MORE+=$(NAME)", ["NAME"])],
+                         "SEP": [(4, "SEP := a", []), (6, "SEP := b", [])]}  # every branch; no `NAME?`, no `FLAG`
+    assert nodes[0]["runs"] == [[9, "echo $(NAME)"], [11, "FLAG=1 ./ci"]] and not gaps  # inside a rule: its recipe
+
+
 def test_a_makefile_the_grammar_does_not_read_whole_says_the_line_and_keeps_the_other_rules():
     nodes, _, gaps = command_nodes.read("Makefile", "ok:\n\techo ok\n\nV := $(shell node -e \"f(g('x').y)\")\n")
     assert [node["name"] for node in nodes] == ["ok"]
@@ -195,6 +204,10 @@ def test_a_pyproject_gives_its_project_scripts():
     assert {name: (node["line"], node["call"], node["runs"]) for name, node in nodes.items()} == {
         "tool": (5, ["tool"], [[5, "tool.cli:main"]]),
         "tool-admin": (6, ["tool-admin"], [[6, "tool.admin:main"]])}  # the key unquoted by tomllib
+    # an inline table and a dotted key have their lines too: a node's place is never without one
+    for text in ('[project]\nname = "x"\nscripts = { tool = "tool.cli:main" }\n',
+                 '[project]\nname = "x"\nscripts.tool = "tool.cli:main"\n'):
+        assert by_name("pyproject.toml", text)["tool"]["runs"] == [[3, "tool.cli:main"]]
 
 
 def test_a_mise_file_gives_its_tasks_in_both_forms():
@@ -205,6 +218,9 @@ def test_a_mise_file_gives_its_tasks_in_both_forms():
     assert fix["id"] == "mise.toml:lint:fix" and fix["call"] == ["mise", "run", "lint:fix"] and fix["line"] == 7
     assert fix["runs"] == [[10, "ruff check --fix"], [10, "ruff format"]]
     assert fix["needs"] == ["lint"] and fix["dir"] == "api" and "dir" not in nodes["lint"]
+    dotted = by_name("mise.toml", '[tasks]\nbuild.run = "cargo build"\nlint = { run = "ruff" }\n')
+    assert {name: (node["line"], node["runs"]) for name, node in dotted.items()} == {
+        "build": (2, [[2, "cargo build"]]), "lint": (3, [[3, "ruff"]])}
 
 
 def test_a_taskfile_gives_its_tasks_in_every_form():
@@ -251,4 +267,13 @@ def test_a_file_of_no_format_has_no_reader_and_one_its_parser_refuses_is_a_gap()
                       ("Taskfile.yaml", "tasks: {\n"), ("tox.ini", "no section\n")):
         nodes, variables, gaps = command_nodes.read(rel, text)
         assert (nodes, variables, len(gaps)) == ([], {}, 1), rel
+    # a YAML alias inside its own value, or the same list many times over: not followed, a gap
+    wide = "x-a: &a [x, x]\nx-b: &b [*a, *a]\nservices:\n  web:\n    command: [*b, *b]\n"
+    for rel, text in (("compose.yaml", "services:\n  web:\n    command: &a [x, *a]\n"), ("compose.yaml", wide),
+                      ("Taskfile.yml", "tasks:\n  a:\n    cmds: &c\n      - *c\n")):
+        nodes, _, gaps = command_nodes.read(rel, text)
+        assert not nodes and len(gaps) == 1 and "alias" in gaps[0], rel
+    shared = "x-c: &c [npm, start]\nservices:\n  a:\n    command: *c\n  b:\n    command: *c\n"
+    assert [node["runs"] for node in command_nodes.read("compose.yaml", shared)[0]] == [
+        [[4, 'command: ["npm","start"]']], [[6, 'command: ["npm","start"]']]]  # an alias once a value is read
     assert command_nodes.read("package.json", '{"scripts": {"a": "b"')[2] == ["syntax error: line 1"]

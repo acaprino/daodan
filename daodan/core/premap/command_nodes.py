@@ -7,7 +7,8 @@ and `call` the argv that runs the node there; `runs` its lines `[line, text]` as
 `needs` the format's own dependencies; `open` what the text leaves unresolved (make's variable names, just's
 interpolated identifiers, a `${…}`, `{…}` or `{{…}}` marker elsewhere). `variables` is
 `{name: [(line, text as written, names it refers to)]}` for make and just. `gaps` says what was not read: the line
-of a grammar error, each file the file includes (its nodes are not read), a file that does not parse.
+of a grammar error, each file the file includes (its nodes are not read), a file that does not parse (a YAML value
+an alias repeats a list or a mapping in is one), a node whose line no parser gave.
 
 This is the fallback: each format has a command of its own that gives the resolved model, and each of them loads
 the project's code or tools, so it belongs to Daodan's container, never to the host. A reader here resolves nothing.
@@ -76,14 +77,27 @@ def _errors(root) -> list[str]:
 def _make(file: str, text: str, npm: str):
     root, said, picked = _tree("make", text)
 
-    def names(under) -> list[str]:
+    def names(under, said=said) -> list[str]:
         return [said(word) for one in picked(under, ["variable_reference"])
                 for word in one.named_children[:1] if word.type == "word"]  # a computed name names none
     variables: dict[str, list] = {}
-    for one in picked(root, ["variable_assignment"]):  # anywhere, also in a conditional: every branch is read
-        name = one.child_by_field_name("name")
-        if name is not None:
-            variables.setdefault(said(name), []).append((_line(one), _flat(said(one)), names(one)))
+
+    def define(under, said=said, line=None) -> None:
+        for one in picked(under, ["variable_assignment"]):  # anywhere, also in a conditional: every branch is read
+            name, operator = one.child_by_field_name("name"), one.child_by_field_name("operator")
+            if name is not None:
+                # `NAME?=` and `NAME+=`: the grammar leaves the operator's first sign in the name, GNU make does not
+                glued = operator is not None and operator.start_byte == name.end_byte and said(operator) == "="
+                variables.setdefault(said(name).removesuffix("?").removesuffix("+") if glued else said(name),
+                                     []).append((line or _line(one), _flat(said(one)), names(one, said)))
+    define(root)
+    for one in picked(root, ["recipe_line"]):
+        held = one.parent
+        while held is not None and held.type != "recipe":
+            held = held.parent
+        if held is None:  # a tab-indented line of a conditional outside every rule: GNU make reads a makefile line
+            inner, inner_said, _ = _tree("make", said(one) + "\n")
+            define(inner, inner_said, _line(one))
     nodes: dict[str, dict] = {}
     for rule in picked(root, ["rule"]):
         needs = [said(word) for part in rule.named_children if part.type == "prerequisites"
@@ -148,8 +162,8 @@ def _npm(file: str, text: str, npm: str):
 
 
 def _toml(text: str) -> tuple[dict, dict, list[str]]:
-    """A TOML text as `tomllib` reads it, and the line of each table and pair by its key path (the `toml` grammar:
-    `tomllib` keeps no line). A key is unquoted by `tomllib` itself."""
+    """A TOML text as `tomllib` reads it, and the line of each table and pair by its key path, in a table, a dotted
+    key or an inline table (the `toml` grammar: `tomllib` keeps no line). A key is unquoted by `tomllib` itself."""
     root, said, _ = _tree("toml", text)
 
     def path(key) -> tuple:
@@ -159,14 +173,17 @@ def _toml(text: str) -> tuple[dict, dict, list[str]]:
             parts.append(part)
         return tuple(parts)
     lines: dict[tuple, int] = {}
-    for table in root.named_children:
-        if table.type not in ("table", "pair") or not table.named_children:
-            continue
-        head = path(table.named_children[0])
-        lines.setdefault(head, _line(table))
-        for pair in table.named_children[1:] if table.type == "table" else ():
-            if pair.type == "pair" and pair.named_children:
-                lines.setdefault(head + path(pair.named_children[0]), _line(pair))
+
+    def walk(held, head: tuple) -> None:
+        for one in held.named_children:
+            if one.type in ("table", "pair") and one.named_children:
+                at = (head if one.type == "pair" else ()) + path(one.named_children[0])
+                for cut in range(1, len(at) + 1):  # a dotted key is also the first line of each table on its way
+                    lines.setdefault(at[:cut], _line(one))
+                walk(one, at)
+            elif one.type == "inline_table":
+                walk(one, head)
+    walk(root, ())
     return tomllib.loads(text), lines, _errors(root)
 
 
@@ -233,12 +250,22 @@ def _line_of(node) -> int:
     return node.start_mark.line + 1
 
 
-def _plain(yaml, node):
+def _once(yaml, node, seen: set) -> None:
+    """A list or a mapping is walked once a value: an alias brings the same node again, inside itself too, and
+    following it never ends or grows without bound."""
+    if not isinstance(node, yaml.ScalarNode):
+        if id(node) in seen:
+            raise ValueError(f"line {_line_of(node)}: an alias repeats a list or a mapping inside one value")
+        seen.add(id(node))
+
+
+def _plain(yaml, node, seen: set):
     """A YAML node as plain data, its merges applied (`compose.mapping`), no tag constructed."""
+    _once(yaml, node, seen)
     if isinstance(node, yaml.SequenceNode):
-        return [_plain(yaml, item) for item in node.value]
+        return [_plain(yaml, item, seen) for item in node.value]
     if isinstance(node, yaml.MappingNode):
-        return {key: _plain(yaml, value) for key, (_, value) in compose.mapping(node).items()}
+        return {key: _plain(yaml, value, seen) for key, (_, value) in compose.mapping(node).items()}
     return node.value
 
 
@@ -262,7 +289,7 @@ def _compose(file: str, text: str, npm: str):
         for field in COMPOSE_KEYS:
             if field in fields:
                 at, value = fields[field]
-                held = _names(yaml, value) if field == "environment" else _plain(yaml, value)
+                held = _names(yaml, value) if field == "environment" else _plain(yaml, value, set())
                 runs.append((_line_of(at), f"{field}: " + (
                     held if isinstance(held, str) else " ".join(held) if field == "environment"
                     else json.dumps(held, ensure_ascii=False, separators=(",", ":")))))
@@ -279,15 +306,17 @@ def _taskfile(file: str, text: str, npm: str):
     yaml, document = _yaml(text)
     tasks = compose.mapping(document).get("tasks")
 
-    def lines(node, task: str = "task: ") -> list[tuple[int, str]]:
+    def lines(node, task: str = "task: ", seen=None) -> list[tuple[int, str]]:
         """A task's commands or dependencies: a text, a list of them, or an item's `cmd` or `task` (another task:
         written `task: <name>` among the commands, its name among the dependencies)."""
         if isinstance(node, yaml.ScalarNode):
             return [(_line_of(node), node.value)]
+        seen = set() if seen is None else seen
+        _once(yaml, node, seen)
         if isinstance(node, yaml.SequenceNode):
-            return [found for item in node.value for found in lines(item, task)]
+            return [found for item in node.value for found in lines(item, task, seen)]
         return [(at, said if key == "cmd" else task + said) for key, (_, value) in compose.mapping(node).items()
-                if key in ("cmd", "task") for at, said in lines(value)]
+                if key in ("cmd", "task") for at, said in lines(value, seen=seen)]
     nodes = []
     for name, (key, task) in (compose.mapping(tasks[1]).items() if tasks else ()):
         fields = compose.mapping(task)
@@ -327,6 +356,9 @@ def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, li
     if one is None:
         return [], {}, []
     try:
-        return one(rel, text, npm)
-    except (ValueError, LookupError, ImportError, configparser.Error) as error:  # a text its format's parser refuses
-        return [], {}, [_flat(f"{type(error).__name__}: {error}")[:200]]
+        nodes, variables, gaps = one(rel, text, npm)
+    except (ValueError, LookupError, ImportError, RecursionError, configparser.Error) as error:
+        return [], {}, [_flat(f"{type(error).__name__}: {error}")[:200]]  # a text its format's parser refuses
+    # a node is cited by its place: one whose line no parser gave is not kept
+    return ([node for node in nodes if node["line"]], variables,
+            gaps + [f"`{node['name']}`: its line is not found" for node in nodes if not node["line"]])

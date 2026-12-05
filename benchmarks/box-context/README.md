@@ -652,7 +652,7 @@ Misura (5 dicembre 2026, senza modello e senza container):
 | Gruppi con il comando in un nodo | 40 / 54 |
 | Di questi, mostrati con le righe / solo per nome | 40 / 0 |
 | Build necessarie mostrate | 13 / 13 |
-| Testo per modulo (67) | mediana 7.037, p90 9.918, massimo 11.073, somma 462.102 caratteri |
+| Testo per modulo (67) | mediana 7.073, p90 9.918, massimo 11.073, somma 462.237 caratteri |
 
 I 14 gruppi senza nodo: `deps.edn` 2 e `build.zig` 2 (lacune decise), 8 convenzioni di strumento e manifest (cargo,
 go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel container, 2 di `healthchecks`
@@ -672,9 +672,6 @@ go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel
   `runner` e dei suoi `args`.
 - **Per modulo, tipo e interfaccia resta il comando meglio fondato**: nodo, poi riga citata, poi proposta; a pari
   grado il primo.
-- **Il passo `runnable`** mostra a ogni modulo i nomi dei nodi di comando dei suoi file (`commands`, al massimo 20):
-  una libreria con una CLI dichiarata non è giudicata dal solo stack (`python-semver`: `pysemver`). Le 67 righe
-  sono 22.349 caratteri in tutto.
 
 Misura senza modello: `check` sulle risposte fisse della specifica, sugli snapshot veri (`tests/test_module_commands.py`
 porta gli stessi casi su un progetto di prova).
@@ -687,7 +684,7 @@ porta gli stessi casi su un progetto di prova).
 | czkawka `krokiet`: `justfile:run` con `args` `["krokiet"]` | `just run krokiet` da `.`, `justfile:42`, `added` |
 | czkawka `krokiet`: `justfile:test` | `just test` da `.`, `justfile:333`, `added` |
 
-L'istruzione è 2.179 caratteri e lo schema 3.043; con i 462.102 del testo, le 67 chiamate mandano circa 812.000
+L'istruzione è 2.179 caratteri e lo schema 3.043; con i 462.237 del testo, le 67 chiamate mandano circa 812.000
 caratteri (la v4 con Sonnet 1.287.085). La corsa con i modelli è `ask.py <work> --needed-run G --model <modello>`
 (tutti i moduli, come B), solo su richiesta.
 

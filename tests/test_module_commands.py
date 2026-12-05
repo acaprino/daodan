@@ -116,16 +116,18 @@ def _given(tmp_path, *units):
 def test_a_node_gives_a_command_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
     given, project = _given(tmp_path, "web", "api")
     start = _said(node="Makefile:start", premap_id="starts:0", root="apps/web", argv=["npm", "start"], surface="web",
-                  declared_in="apps/web/package.json:9", build=_part(node="Makefile:build", root="nowhere"))
+                  declared_in="apps/web/package.json:9", has="invented", rests_on=["nowhere:1"], why="so",
+                  build=_part(node="Makefile:build", root="nowhere", has="invented"))
     engine = Said(json.dumps(answer(start, _said(node="justfile:run", args=["web"]),
                                     _said(kind="tests", node="tests:0"), _said(node="Makefile:deploy", surface="tui"))))
     record = boxes.run(module_commands.BOX, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
     made, run, tests = record["output"]["commands"]
-    # what the answer wrote of root, argv and place is not read: the node says them
+    # what the answer wrote of root, argv, place and grounds is not read: the node says them
     assert (made["root"], made["argv"], made["declared_in"], made["source"]) == (".", ["make", "start"], "Makefile:3",
                                                                                 "project")
+    assert (made["has"], made["rests_on"], made["why"]) == (None, [], None)
     assert made["status"] == "corrected" and made["premap"] == {"starts:0": "corrected"}
     assert made["modules"] == {"api": ["web"], "web": ["web"]} and "node" not in made and "args" not in made
     assert made["build"] == {"root": ".", "argv": ["make", "build"], "source": "project", "declared_in": "Makefile:1",
@@ -151,13 +153,19 @@ def test_the_best_grounded_command_of_an_interface_stays_whatever_the_order(tmp_
         # the node's own fact is the one it confirms, with no premap_id in the answer
         assert (kept["argv"], kept["declared_in"], kept["premap"]) == (
             ["npm", "run", "dev"], "apps/web/package.json:4", {"starts:0": "confirmed"}) and not gaps
-    output, _ = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in (proposal, cited)],
+    other = {**cited, "premap_id": "tests:0"}  # a fact of another kind is none of a start
+    output, _ = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in (proposal, other)],
                                               "gaps": []}, project)
-    assert [(one["source"], one["status"]) for one in output["commands"]] == [("project", "added")]
-    # a pre-map id of another kind, or of no fact, is none; a build is a start's alone
-    wrong = _said(kind="tests", node="tests:0", premap_id="starts:0", build=_part(node="Makefile:build"))
-    late = _said(node="Makefile:start", premap_id="starts:7", surface="tui")
-    output, gaps = module_commands.check(given, {"commands": [{**wrong, "unit": "web"}, {**late, "unit": "web"}],
-                                                 "gaps": []}, project)
-    assert [(one["argv"], one["status"], one["premap"]) for one in output["commands"]] == [(["make", "start"], "added", {})]
+    assert [(one["source"], one["status"], one["premap"]) for one in output["commands"]] == [("project", "added", {})]
+    # with a node, a pre-map id of another kind, or of no fact, leaves the node's own fact, else none
+    answers = (_said(kind="tests", node="tests:0", premap_id="starts:0"),
+               _said(node="apps/web/package.json:dev", premap_id="starts:7", surface="web"),
+               _said(node="Makefile:start", premap_id="starts:7", surface="tui"),
+               # a build is a start's alone
+               _said(kind="tests", node="tests:0", runner="vitest", build=_part(node="Makefile:build")))
+    output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in answers], "gaps": []},
+                                         project)
+    assert [(one["argv"], one["status"], one["premap"]) for one in output["commands"]] == [
+        (["vitest", "run"], "confirmed", {"tests:0": "confirmed"}),
+        (["npm", "run", "dev"], "confirmed", {"starts:0": "confirmed"}), (["make", "start"], "added", {})]
     assert [gap["detail"] for gap in gaps] == ["web: only a start can have a build"]

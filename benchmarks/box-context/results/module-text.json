@@ -115,9 +115,9 @@
     {
       "case": "simplenote-electron",
       "modules": {
-        "project": 7028,
-        "simplenote @.": 7195,
-        "simplenote @vip": 4657
+        "project": 7073,
+        "simplenote @.": 7240,
+        "simplenote @vip": 4702
       }
     },
     {
@@ -135,8 +135,8 @@
   ],
   "all": {
     "modules": 67,
-    "characters": 462102,
-    "median": 7037,
+    "characters": 462237,
+    "median": 7073,
     "p90": 9918,
     "largest": 11073,
     "over": {
