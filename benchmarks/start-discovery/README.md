@@ -10,6 +10,39 @@ Il JSON UTF-8 contiene `commands` e `gaps`. L'identità di un comando è `(cwd, 
 
 `kind` vale `start` o `test`. `status` vale `candidate` per dichiarazioni e launcher e `proposed` per ingressi nel codice e default. `proposed` richiede conferma umana prima di ogni avvio. Porte e superfici si omettono se ignote o discordanti. Una porta deve avere una fonte nel progetto. Per ogni modulo runnable privo di start si emette un gap con la causa. Nei gap `module`, `file` e `line` sono opzionali quando l'evidenza relativa manca.
 
+Schema JSON (Draft 2020-12).
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "required": ["commands", "gaps"], "additionalProperties": false,
+  "properties": {
+    "commands": {"type": "array", "items": {"$ref": "#/$defs/command"}},
+    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}}
+  },
+  "$defs": {
+    "line": {"type": "integer", "minimum": 1},
+    "place": {"type": "object", "required": ["source", "file", "line"], "properties": {
+      "source": {"enum": ["declared", "launcher", "entry_point", "framework_default"]},
+      "file": {"type": "string"}, "line": {"$ref": "#/$defs/line"}
+    }},
+    "command": {"type": "object", "required": ["cwd", "argv", "kind", "status", "modules", "provenance"],
+      "properties": {"cwd": {"type": "string"}, "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "kind": {"enum": ["start", "test"]}, "status": {"enum": ["candidate", "proposed"]},
+        "modules": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "provenance": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/place"}},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535}, "surface": {"type": "string"}
+    }},
+    "gap": {"type": "object", "required": ["code", "why"], "properties": {
+      "code": {"type": "string"}, "why": {"type": "string"}, "module": {"type": "string"},
+      "file": {"type": "string"}, "line": {"$ref": "#/$defs/line"}
+    }}
+  }
+}
+```
+
+Esempio.
+
 ```json
 {
   "commands": [{
