@@ -349,6 +349,12 @@ def _packed(blocks: list[str], size: int) -> list[str]:
     return [*out, *([text] if text else [])]
 
 
+def _numbered(body: str, first: int = 1) -> str:
+    """`body` as the model reads a file's text: each line after its number (`first` the number of its first)."""
+    numbered = "".join(f"{number}| {line}" for number, line in enumerate(body.splitlines(keepends=True), first))
+    return numbered if numbered.endswith("\n") or not numbered else numbered + "\n"
+
+
 def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False) -> list[dict]:
     """Read the files of a unit, choosing from the index if they exceed the read budget."""
     available = PIECE - len(head) - FOUND_CHARS
@@ -363,9 +369,7 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
         if body is None or len(body) > left:
             continue  # the model knows the sizes and the count: a file over what is left is not read
         left -= len(body)
-        numbered = "".join(f"{number}| {line}" for number, line in enumerate(body.splitlines(keepends=True), 1))
-        numbered += "" if numbered.endswith("\n") else "\n"
-        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(numbered, room - len(rel) - 9)]
+        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
     answers, texts = [], _packed(blocks, room)
     if not texts and facts_only:
         texts = [""]

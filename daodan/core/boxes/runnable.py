@@ -2,12 +2,14 @@
 
 The first of the two steps that give the dynamic step its commands (`benchmarks/box-context/README.md`, section 5):
 which modules, then their commands (`commands`). Daodan knows the
-modules (the static graph); the model judges each on the facts Daodan already has, nothing of the project read or
-run. Input (`INPUT`, `given`): `modules`, one row for each module a file can belong to, under the unit the box
+modules (the static graph); the model judges each on the facts Daodan already has and the names of the commands its
+files declare (`commands`: the command nodes of `premap.command_nodes`, read and never run; the owner's rule,
+5 December 2026: a library with a declared command line is not judged from its stack alone). Input (`INPUT`,
+`given`): `modules`, one row for each module a file can belong to, under the unit the box
 `commands` gives it (`commands.unit`): the graph's id, folder, manifest, kind, the description its manifest states
 (`says`), its languages and source files, its tools; the frameworks and the surfaces of its technologies
 (`technologies`, `dynamic.app.surfaces`); the processes that start it (`commands.entries`); the starts the pre-map
-found in its folder; the project's modules it depends on and that depend on it.
+found in its folder; the names of its command nodes; the project's modules it depends on and that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `runnable`, `type` (an interface of `registry_build.SURFACES`
@@ -33,7 +35,7 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 3
+NAME, VERSION = "runnable", 4
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
 KINDS = ("service", "engine", "worker", "cli", "library", "plugin", "docs")  # what a module is, where no interface
@@ -57,7 +59,8 @@ SYSTEM = (
     "MODULES, a JSON line each: unit (its name), root (its folder), manifest, kind, says (what its manifest states "
     "of it), languages, files (its source files), tools, frameworks, surfaces (the interfaces its technologies "
     "give), entries (the processes that start it: binaries, scripts, services), starts (the start commands its "
-    "build tool declares), uses and used_by (the project's modules it depends on and that depend on it).\n"
+    "build tool declares), commands (the names its own files declare: scripts, targets, tasks, console commands, "
+    "services), uses and used_by (the project's modules it depends on and that depend on it).\n"
     "- Answer every unit once, its name as written.\n"
     "- runnable true: a service, a backend, an API, an interface (web, webview, desktop, tui, android, ios, "
     "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
@@ -67,10 +70,24 @@ SYSTEM = (
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
 
 
-def _rows(manifest: Path, graph: dict, premap_record: dict) -> list[dict]:
-    """A row for each module a file can belong to (see the module), a unit once."""
+def _nodes(manifest: Path, graph: dict) -> list[dict]:
+    """The project's command nodes as the commands box reads them (`module_commands._nodes`: nothing runs); none
+    where the snapshot cannot be read."""
+    from daodan.core.boxes import module_commands
+    from daodan.core.snapshot_store import open_snapshot
+    try:
+        with commands._read(manifest, graph) as (project, *_), open_snapshot(manifest) as store:
+            return module_commands._nodes(project, manifest, store)[0]
+    except (OSError, ValueError):
+        return []
+
+
+def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None) -> list[dict]:
+    """A row for each module a file can belong to (see the module), a unit once. `nodes` are the project's command
+    nodes where the caller holds them, else read here."""
     from daodan.core import technologies
     from daodan.core.dynamic import app
+    from daodan.core.modules import owners_of
     found, names = commands._physical(graph), commands._units(graph)
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
@@ -80,6 +97,10 @@ def _rows(manifest: Path, graph: dict, premap_record: dict) -> list[dict]:
     for entry in commands.declared(premap_record).get("starts", ()):
         words = " ".join(map(str, entry.get("argv") or ()))
         starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
+    declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
+    for node in _nodes(manifest, graph) if nodes is None else nodes:
+        for owner in owners_of(graph, node["file"]):
+            declared.setdefault(names.get(owner), {})[node["name"]] = None
     inner = {one.get("name") for one in found}
     uses = {one["id"]: sorted((set(one.get("dependencies") or ()) & inner) - {one.get("name")}) for one in found}
     rows, seen = [], set()
@@ -99,6 +120,7 @@ def _rows(manifest: Path, graph: dict, premap_record: dict) -> list[dict]:
                                  if isinstance(name, str))[:commands.LIST_ITEMS],
             "surfaces": held.get(root, []), "entries": started.get(unit, []),
             "starts": starts.get(root, [])[:commands.LIST_ITEMS],
+            "commands": list(declared.get(unit, ()))[:commands.LIST_ITEMS],
             "uses": uses[one["id"]][:commands.LIST_ITEMS],
             "used_by": sorted(other.get("name") for other in found
                               if one.get("name") in uses[other["id"]])[:commands.LIST_ITEMS],
@@ -107,8 +129,8 @@ def _rows(manifest: Path, graph: dict, premap_record: dict) -> list[dict]:
 
 
 def given(manifest: Path, *, graph=None, premap_record=None) -> dict:
-    """The box's input from the records beside `manifest` (the static graph, the stack, the entries and the pre-map);
-    nothing of the project is read or run."""
+    """The box's input from the records beside `manifest` (the static graph, the stack, the entries and the pre-map)
+    and the project's command files; nothing of the project is run."""
     manifest = Path(manifest)
     graph = commands._graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else commands._premap(manifest)

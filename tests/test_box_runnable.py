@@ -148,7 +148,7 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     from daodan.core.dynamic import app
 
     def module(ident: str, name: str, root: str, **more) -> dict:
-        return {"id": ident, "name": name, "provenance": "build", "paths": [root], "kind": "npm-package",
+        return {"id": ident, "name": name, "provenance": "build", "paths": [root], "excluded": [], "kind": "npm-package",
                 "manifests": [f"{root}/package.json"], "toolchains": [{"tool": "node"}], **more}
     graph = {"modules": [
         module("shop", "shop", ".", description="A shop", coverage={"source_files": 12},
@@ -164,6 +164,10 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     monkeypatch.setattr(technologies, "recorded", lambda manifest: stack)
     monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
     monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
+    # the names of the command nodes go to the module that holds their file, a name once
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph: [
+        {"file": "apps/desk/package.json", "name": "dev"}, {"file": "Makefile", "name": "up"},
+        {"file": "compose.yaml", "name": "up"}])
     found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
@@ -173,16 +177,16 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
         "id": "desk", "unit": "desk", "root": "apps/desk", "manifest": "apps/desk/package.json", "kind": "npm-package",
         "says": None, "languages": [], "files": 0, "tools": ["node"], "frameworks": ["electron"],
         "surfaces": ["webview"], "entries": ["apps/desk/package.json main"], "starts": ["npm run dev"],
-        "uses": ["core"], "used_by": []}
+        "commands": ["dev"], "uses": ["core"], "used_by": []}
     shop = rows["shop"]
     assert (shop["says"], shop["languages"], shop["files"]) == ("A shop", ["typescript", "css", "html"], 12)
-    assert shop["surfaces"] == [] and shop["starts"] == ["npm start"]
+    assert shop["surfaces"] == [] and shop["starts"] == ["npm start"] and shop["commands"] == ["up"]
     core = rows["core @libs/core"]
     assert (core["id"], core["used_by"], core["starts"]) == ("core", ["desk"], [])  # a test is no start
 
 
 def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_while_they_are(tmp_path):
-    """The record beside a snapshot, after the static steps: no file of the project is read for it, none is run."""
+    """The record beside a snapshot, after the static steps: of the project only its command files are read, none is run."""
     from daodan.core import pipeline
     project = write(tmp_path / "shop", {"package.json": PACKAGE, "src/main.js": "console.log(1)\n"})
     service = mcp_service.MapService(project)
@@ -193,6 +197,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     asked = runnable.given(manifest)
     assert [(one["unit"], one["root"], one["manifest"]) for one in asked["modules"]] == [("shop", ".", "package.json")]
     assert asked["modules"][0]["starts"] == ["npm run dev"] and asked["modules"][0]["languages"] == ["javascript"]
+    assert asked["modules"][0]["commands"] == ["dev", "test"]  # the scripts of its package.json, by name
     assert runnable.recorded(manifest)["state"] == "missing" and runnable.state(manifest, environment={}) == "missing"
     stub = runnable.ensure(manifest, environment={})
     assert stub["state"] == "stub" and runnable.state(manifest, environment={}) == "fresh"

@@ -10,13 +10,13 @@ from pathlib import PurePosixPath
 
 from daodan.core.graph_algorithms import breadth_first_search, reachable
 
-NODE_CHARS = 6_000  # the nodes shown with their lines; past it a node is a name under `also:`
+NODE_CHARS = 6_000  # the nodes of the folders above shown with their lines; past it one is a name under `also:`
 VAR_CHARS = 1_200  # the variable definitions the shown nodes leave open
 SKELETON_CHARS = 1_500
 SKELETON_ITEMS = 12  # the declarations of a file, then a count of the others
 SKELETON_KINDS = ("function", "method", "class")
-NEAR_LINES = 4  # the lines of a node in the unit or naming it; of another node, one
-LINE_CHARS = 160
+NEAR_LINES = 4  # the lines of a node that names the unit; of another node of the folders above, one
+LINE_CHARS = 160  # of a line of a file above the unit; a node of the unit's own files is whole, within the call
 
 
 def available(connection) -> bool:
@@ -185,11 +185,14 @@ def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> l
 
 
 def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
-         variables: Mapping[str, dict], declared: list[str]) -> tuple[str, dict[str, dict], list[str]]:
+         variables: Mapping[str, dict], declared: list[str], room: int) -> tuple[str, dict[str, dict], list[str]]:
     """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
     of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
-    the node. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
+    the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
+    the other sections take set aside); one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`, `NODE_CHARS`). A
+    node past either is a name under `also:`. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON
+    (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
     citable = {node["id"]: {"root": node["root"], "call": node["call"],
                             "declared_in": f"{node['file']}:{node['line']}"} for node in nodes}
@@ -209,22 +212,24 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
         citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
     lines += ["FOUND:", *facts] if facts else []
 
-    blocks, shown, room = {}, [], NODE_CHARS
+    blocks, shown = {}, []
+    left = {False: NODE_CHARS,  # by whether the node is of the unit's own files
+            True: room - NODE_CHARS - VAR_CHARS - sum(len(line) + 1 for line in (*lines, *declared))}
     for node in nodes:
-        ident, near = node["id"], node["id"] in pool["own"] or node["id"] in pool["named"]
-        kept = NEAR_LINES if near else 1
+        ident, own = node["id"], node["id"] in pool["own"]
+        kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
         # an edge inside the file is said by name, another by id
         needs = sorted(one.removeprefix(node["file"] + ":") for one in edges[ident])
         block = [f" {node['name']}{'(%s)' % ' '.join(node['params']) if node['params'] else ''} @{node['line']}"
                  f"{' needs ' + ' '.join(needs) if needs else ''}{marks.get(ident, '')}"
                  f"{' *' if ident in pool['named'] else ''}",
-                 *(f"   {line}| {said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
+                 *(f"   {line}| {said if own else said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
                  *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
                  *([f"   dir: {node['dir']}"] if node.get("dir") else [])]
         size = sum(len(line) + 1 for line in block)
         full, also = blocks.setdefault(node["file"], ([], []))
-        if size <= room:
-            room -= size
+        if size <= left[own]:
+            left[own] -= size
             full += block
             shown.append(node)
         else:

@@ -18,6 +18,7 @@
       "in_node": false,
       "node": null,
       "why": "no node of packages/cli/package.json at packages/cli/package.json:12",
+      "in_prose": false,
       "shown": "no",
       "build": {
        "argv": "yarn build:cli",
@@ -27,6 +28,7 @@
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -43,10 +45,12 @@
       "found": false,
       "in_node": true,
       "node": "package.json:start:desktop",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -63,10 +67,12 @@
       "found": false,
       "in_node": true,
       "node": "package.json:start:server-dev",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -83,10 +89,12 @@
       "found": false,
       "in_node": true,
       "node": "package.json:start:desktop",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -103,10 +111,12 @@
       "found": false,
       "in_node": true,
       "node": "package.json:start:desktop",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -130,6 +140,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for libs/authenticate/deps.edn",
+      "in_prose": false,
       "shown": "no"
      },
      {
@@ -141,10 +152,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for libs/datastar/deps.edn",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -162,10 +175,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for deps.edn",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    }
   ]
@@ -189,6 +204,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for cedinia/TMP_INSTALL.md",
+      "in_prose": false,
       "shown": "no"
      },
      {
@@ -199,10 +215,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:run",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -219,6 +237,7 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -229,10 +248,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -250,10 +271,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for czkawka_cli/Cargo.toml",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -270,6 +293,7 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -280,10 +304,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -300,6 +326,7 @@
       "found": false,
       "in_node": true,
       "node": "justfile:run",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -311,10 +338,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for czkawka_gui/README.md",
+      "in_prose": true,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": true,
     "shown": "full"
    },
    {
@@ -331,6 +360,7 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -341,10 +371,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -362,6 +394,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for AGENTS.md",
+      "in_prose": false,
       "shown": "no"
      },
      {
@@ -372,10 +405,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:run",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -392,6 +427,7 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -402,10 +438,12 @@
       "found": false,
       "in_node": true,
       "node": "justfile:test",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -428,6 +466,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:build",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -439,6 +478,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for go.mod",
+      "in_prose": false,
       "shown": "no"
      },
      {
@@ -449,10 +489,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:migrate.force",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -469,6 +511,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:lint",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -479,10 +522,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:lint",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -506,10 +551,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for README.md",
+      "in_prose": true,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": true,
     "shown": "no"
    },
    {
@@ -527,6 +574,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for README.md",
+      "in_prose": true,
       "shown": "no"
      },
      {
@@ -538,10 +586,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for .github/workflows/tests.yml",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": true,
     "shown": "no"
    }
   ]
@@ -569,6 +619,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:init",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -579,10 +630,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:init",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -599,6 +652,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:tasks",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -609,10 +663,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:tasks",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -635,10 +691,12 @@
       "found": false,
       "in_node": true,
       "node": "mise.toml:docs",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -655,6 +713,7 @@
       "found": false,
       "in_node": true,
       "node": "mise.toml:py:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -665,6 +724,7 @@
       "found": false,
       "in_node": true,
       "node": "mise.toml:py:test",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -676,10 +736,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for AGENTS.md",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -702,6 +764,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -711,6 +774,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -727,10 +791,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -747,6 +813,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -762,6 +829,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -771,6 +839,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -788,6 +857,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/cart/cart.slnx",
+      "in_prose": false,
       "shown": "no"
      },
      {
@@ -799,10 +869,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/cart/src/Dockerfile",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -819,6 +891,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -834,6 +907,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -849,10 +923,12 @@
       "found": false,
       "in_node": true,
       "node": "compose.yaml:currency",
+      "in_prose": true,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": true,
     "shown": "full"
    },
    {
@@ -869,10 +945,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -889,6 +967,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -904,6 +983,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -913,6 +993,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -929,10 +1010,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -949,6 +1032,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -965,6 +1049,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/flagd-ui/README.md",
+      "in_prose": true,
       "shown": "no"
      },
      {
@@ -976,10 +1061,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/flagd-ui/README.md",
+      "in_prose": true,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": true,
     "shown": "full"
    },
    {
@@ -997,10 +1084,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/flagd-ui/Dockerfile",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -1017,6 +1106,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1026,6 +1116,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1042,10 +1133,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1062,10 +1155,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1082,6 +1177,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1097,6 +1193,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1106,6 +1203,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1123,10 +1221,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/checkout/go.mod",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -1143,6 +1243,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1158,6 +1259,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1167,6 +1269,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1184,10 +1287,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/product-catalog/go.mod",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -1204,6 +1309,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1219,6 +1325,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1228,6 +1335,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1244,10 +1352,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1264,6 +1374,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1279,6 +1390,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1295,10 +1407,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/recommendation/build.gradle",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1316,10 +1430,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/recommendation/build.gradle",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -1336,6 +1452,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1351,6 +1468,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1366,10 +1484,12 @@
       "found": false,
       "in_node": true,
       "node": "compose.yaml:quote",
+      "in_prose": true,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": true,
     "shown": "full"
    },
    {
@@ -1386,10 +1506,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1406,6 +1528,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1421,6 +1544,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1430,6 +1554,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1446,10 +1571,12 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
       "shown": "full"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1466,6 +1593,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1481,6 +1609,7 @@
       "found": false,
       "in_node": true,
       "node": "Makefile:start",
+      "in_prose": false,
       "shown": "full",
       "build": {
        "argv": "make build",
@@ -1490,6 +1619,7 @@
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1507,10 +1637,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/shipping/README.md",
+      "in_prose": true,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": true,
     "shown": "no"
    }
   ]
@@ -1533,6 +1665,7 @@
       "found": false,
       "in_node": true,
       "node": "pyproject.toml:pysemver",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -1544,10 +1677,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for src/semver/__main__.py",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    },
    {
@@ -1564,6 +1699,7 @@
       "found": false,
       "in_node": true,
       "node": "tox.ini:testenv",
+      "in_prose": false,
       "shown": "full"
      },
      {
@@ -1575,10 +1711,12 @@
       "in_node": false,
       "node": null,
       "why": "no node of tox.ini at tox.ini:21",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": true,
+    "in_prose": false,
     "shown": "full"
    }
   ]
@@ -1612,6 +1750,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for build.zig",
+      "in_prose": false,
       "shown": "no",
       "build": {
        "argv": "zig build",
@@ -1628,6 +1767,7 @@
       "in_node": false,
       "node": null,
       "why": "no reader for build.zig",
+      "in_prose": false,
       "shown": "no",
       "build": {
        "argv": "zig build",
@@ -1637,6 +1777,7 @@
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    },
    {
@@ -1654,10 +1795,12 @@
       "in_node": false,
       "node": null,
       "why": "no reader for build.zig",
+      "in_prose": false,
       "shown": "no"
      }
     ],
     "in_node": false,
+    "in_prose": false,
     "shown": "no"
    }
   ]

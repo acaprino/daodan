@@ -634,13 +634,19 @@ Regole scritte prima di toccare la scatola (il proprietario, 5 dicembre 2026):
   caso solo: restano lacune (biff, zls).
 - **Quando la scatola a sottografo sostituisce la v4**: la stessa regola della v5 (con Sonnet e con Haiku, la
   completezza non scende di più del 5% e la pulizia sale di almeno 10 punti, oppure la completezza sale di più del 5%
-  e la pulizia non scende), e in più i caratteri mandati non superano quelli della v4. Si misura sui tredici casi
-  senza container e poi su Modal con il container; i nodi di comando si misurano prima da soli, senza modello,
-  con `reach.py`: quanti dei 54 gruppi hanno il loro comando in un nodo.
+  e la pulizia non scende), e in più i caratteri mandati non superano quelli della v4. Il testo ripetuto identico
+  fra i moduli di un progetto (i README della radice, in testa a ogni testo: un prefisso che un motore con cache
+  paga una volta) si conta a parte: il confronto con la v4 è sui caratteri non ripetuti, e quelli ripetuti si
+  riportano accanto (`repeated` in `measure_module_graph.py` e nel costo di `ask.py`: la somma dei prefissi meno
+  uno per progetto; con la v6 anche il testo del modulo che una seconda chiamata rimanda uguale, mentre le righe
+  sotto `READ` e `SO FAR` sono non ripetute). Si misura sui tredici casi senza container e poi su Modal con il container; i nodi di comando
+  si misurano prima da soli, senza modello, con `reach.py`: quanti dei 54 gruppi hanno il loro comando in un nodo.
 
 Regola di decisione dei nodi, scritta prima della misura: passano se almeno 40 dei 54 gruppi hanno il comando in un
 nodo (`in_node`), ognuno di quelli è nel testo del suo modulo con le sue righe (`shown: full`), ogni build che
-serve è mostrata, il testo più lungo non supera 12.000 caratteri e la somma non supera 500.000.
+serve è mostrata, il testo più lungo non supera 12.000 caratteri e la somma non supera 500.000. (Le due soglie sui
+caratteri valgono per il testo senza prosa misurato qui sotto; con i tre livelli della v6 le sostituisce la regola
+di dimensione scritta in «Tre livelli».)
 
 Misura (5 dicembre 2026, senza modello e senza container):
 `python benchmarks/box-context/reach.py <work> --out benchmarks/box-context/results/reach-nodes.json` e
@@ -663,7 +669,7 @@ go, gradle, dotnet, un `bin` di `package.json`) che arrivano dalla pre-mappa nel
 `daodan/core/boxes/module_commands.py`, versione 6; la v4 resta quella della pipeline fino alla corsa con i modelli.
 
 - **Una chiamata per modulo**, sul testo che Daodan costruisce (`prepared`, `module_graph.text`): nessuna scelta di
-  file, nessun pezzo, nessun `LAST`.
+  file, nessun pezzo, nessun `LAST`. Una seconda solo se la risposta chiede di leggere (sotto).
 - **La risposta nomina un nodo** (`node`: `<file>:<nome>` o un id di `FOUND`) e le parole che il nodo lascia aperte
   (`args`). Cartella, parole e posto li mette `check` dal nodo, qualunque cosa il modello scriva; un nodo che non è
   del modulo cade con la sua lacuna. Senza nodo resta la riga citata o la proposta, come nella v5.
@@ -684,9 +690,78 @@ porta gli stessi casi su un progetto di prova).
 | czkawka `krokiet`: `justfile:run` con `args` `["krokiet"]` | `just run krokiet` da `.`, `justfile:42`, `added` |
 | czkawka `krokiet`: `justfile:test` | `just test` da `.`, `justfile:333`, `added` |
 
-L'istruzione è 2.179 caratteri e lo schema 3.043; con i 462.237 del testo, le 67 chiamate mandano circa 812.000
-caratteri (la v4 con Sonnet 1.287.085). La corsa con i modelli è `ask.py <work> --needed-run G --model <modello>`
-(tutti i moduli, come B), solo su richiesta.
+#### Tre livelli, prosa a richiesta, riga di `runnable` (il proprietario, 5 dicembre 2026, dopo la specifica)
+
+Daodan raccoglie, il modello giudica e completa. Queste regole prevalgono sulla specifica dove differiscono.
+
+1. **Tre livelli.** Sorgenti: mai interi, la mappa del grafo (`SKELETON`, ingressi, archi). File dei build tool: il
+   grafo dei nodi di comando; i nodi dei file del modulo hanno tutte le righe, intere, fuori da `NODE_CHARS` ed entro
+   il limite della chiamata (oltre, il nodo resta un nome sotto `also:`, con la lacuna, e si può chiedere); quelli
+   delle cartelle sopra tengono il taglio. Prosa e ambiente: interi. Ogni modulo riceve i `README*` della radice,
+   di ogni cartella sopra e della sua, con le righe numerate (`percorso:riga`, citabile con `node` null); quelli
+   della radice sono in testa e identici per tutti i moduli del progetto: li limita solo il limite della chiamata,
+   mai lo spazio che resta al singolo modulo. Un comando citato da un file di prosa passa solo se le righe citate
+   scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`container.example`:
+   `.env.example`, `.env.sample`...) interi. Scelte aperte del proprietario: un `.env` vero è solo nominato
+   (`ENV:`), senza i nomi delle variabili che la regola chiede, perché Daodan lo apre solo nel container e gli
+   snapshot senza container non li hanno (lacuna `box_evidence_partial` con i file); i modelli d'ambiente con
+   un altro nome (`template.env`, `example.env`, `TEMPLATE.config.env`: mealie, simplenote-electron, biff) non
+   sono riconosciuti da `container.example` e non entrano nel testo.
+2. **Altra prosa a richiesta.** Gli altri file di prosa di quelle cartelle sono un elenco (`PROSE:`, percorso e
+   dimensione): quali contano lo decide il modello, non un elenco di nomi. La risposta ha `read`
+   (`{path, from, to}`): un file di `PROSE`, un file di comandi (le righe di un nodo tagliato o solo nominato), o un
+   sorgente di `SKELETON` (200 righe per file a chiamata; una riga già data non si ridà). Se e solo se `read` dà qualcosa, il modulo ha una seconda
+   chiamata: lo stesso testo, le righe chieste sotto `READ` e i comandi della prima come `SO FAR`; la seconda
+   risposta sostituisce la prima, e una terza non c'è. Una richiesta fuori dall'elenco cade con la lacuna
+   `box_read_dropped`.
+3. **Nessun tetto per file sui README.** Vale solo il limite della chiamata (`CALL_CHARS`, 60.000 caratteri): ciò che
+   non entra resta fuori con la lacuna che lo nomina, e si può ancora chiedere.
+4. **Riga di `runnable`.** Ogni modulo mostra i nomi dei nodi di comando dei suoi file (`commands`, al massimo 20):
+   una libreria con una riga di comando dichiarata non è giudicata dal solo stack (python-semver: `library` 3 corse
+   su 3). `runnable` è alla versione 4.
+
+Che cosa è prosa lo dice il catalogo di Linguist che Daodan già porta (`formats.detection`: tipo `prose`, cioè
+Markdown, reStructuredText, AsciiDoc, testo), più un `README` senza estensione. Lo snapshot non lo sa: a questi
+file non dà una lingua.
+
+Misura (5 dicembre 2026, senza modello, stessi comandi di sopra):
+
+| Misura | Risultato |
+| --- | --- |
+| Gruppi con il comando in un nodo, mostrati con le righe | 40 / 54, 40 |
+| Degli altri 14, con il comando in un README dato intero (`in_prose`) | 3 (healthchecks 2, otel-demo `shipping`) |
+| Build necessarie mostrate | 13 / 13 |
+| Testo delle prime chiamate (67) | 1.317.577 caratteri: 556.705 ripetuti, 760.872 non ripetuti |
+| Di cui README, ambiente ed elenco `PROSE` | 807.865 |
+| Testo per modulo | mediana 22.048, p90 28.787, massimo 45.805; nessuno oltre 60.000, nessun file lasciato fuori |
+
+| Caso | Moduli | Testo | Ripetuto | README, ambiente, elenco | Chiamata più lunga |
+| --- | --- | --- | --- | --- | --- |
+| actual | 17 | 201.541 | 75.456 | 106.598 | 21.185 |
+| biff | 1 | 6.076 | 0 | 5.965 | 6.076 |
+| czkawka | 15 | 396.591 | 223.370 | 263.656 | 44.955 |
+| fiber-go-template | 1 | 10.306 | 0 | 5.916 | 10.306 |
+| healthchecks | 1 | 30.892 | 0 | 28.329 | 30.892 |
+| javapoet | 1 | 35.864 | 0 | 33.731 | 35.864 |
+| linkding | 2 | 24.976 | 5.128 | 17.818 | 12.649 |
+| mealie | 3 | 38.238 | 13.158 | 20.034 | 13.704 |
+| otel-demo | 20 | 494.821 | 232.921 | 277.733 | 45.805 |
+| python-semver | 1 | 6.546 | 0 | 4.143 | 6.546 |
+| simplenote-electron | 3 | 29.699 | 6.672 | 10.392 | 10.850 |
+| tududi | 1 | 39.072 | 0 | 30.756 | 39.072 |
+| zls | 1 | 2.955 | 0 | 2.794 | 2.955 |
+
+Regola di dimensione, scritta prima della corsa con i modelli (sostituisce le soglie 12.000 e 500.000, che valevano
+per il testo senza prosa): nessuna chiamata supera `CALL_CHARS`; i caratteri mandati non ripetuti (istruzione e
+schema di ogni chiamata, testo delle prime chiamate meno i prefissi ripetuti, righe `READ` e `SO FAR` delle
+seconde) non superano quelli mandati dalla v4 con lo stesso modello; i ripetuti (i prefissi e il testo che una
+seconda chiamata rimanda) si riportano accanto e non entrano nel confronto. `ask.py` li conta così (`repeated`).
+
+L'istruzione è 3.119 caratteri e, come la legge il motore (`boxes.instruction`), con lo schema 6.190: le 67 prime
+chiamate mandano 1.732.307 caratteri, 1.175.602 senza i ripetuti (la v4 1.287.085 con Sonnet, 1.183.790 con Haiku).
+Il margine su Haiku è 8.188 caratteri: ogni seconda chiamata ne consuma 6.190 più le righe che chiede, quindi con
+Haiku la regola regge una seconda chiamata e non due; si vede nella corsa. La corsa con i
+modelli è `ask.py <work> --needed-run G --model <modello>` (tutti i moduli, come B), solo su richiesta.
 
 ### Decisioni sulla ground truth di Actual
 

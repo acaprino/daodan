@@ -13,9 +13,12 @@ cover, and for every unit the group names, it reads the project's command nodes 
   (`also:`, still citable), `no` otherwise;
 - `build_in_node`: the same test for the build the need asks for, where it asks for one, among the nodes the unit's
   text shows with their lines;
+- `in_prose`: the file the need cites is one the unit's text gives whole (a README of its folder or of one above,
+  each line after its number: `module_commands._around`), so the answer can cite its line;
 - `root`: the need's folder against the unit's (`same`, `above`, `below`, `apart`).
 
-A group no node holds is printed with the file its need cites and that file's gaps, or that no reader knows the file.
+A group no node holds is printed with the file its need cites and that file's gaps, or that no reader knows the
+file, and `in_prose` where a way of it is.
 Nothing of a project runs.
 """
 from __future__ import annotations
@@ -114,6 +117,7 @@ def reached(case: str, work: Path) -> dict:
                        "root": relation(need["root"], unit_input["module"]["root"]),
                        "found": any(score.same(fact, need, plain=plain) for fact in facts),
                        "in_node": node is not None, "node": node, **({} if node else {"why": why(need)}),
+                       "in_prose": score.place(need["declared_in"])[0] in unit_input["whole"],
                        "shown": "full" if holder(full, need, plain) else "name" if holder(named, need, plain) else "no"}
                 if need.get("build"):
                     built = holder(full, need["build"])
@@ -123,6 +127,7 @@ def reached(case: str, work: Path) -> dict:
             rows.append({"unit": unit, "kind": kind, "surface": surface,
                          "unit_root": unit_input["module"]["root"] if unit_input else None, "ways": ways,
                          "in_node": any(way.get("in_node") for way in ways),
+                         "in_prose": any(way.get("in_prose") for way in ways),
                          "shown": next((shown for shown in ("full", "name")
                                         if any(way.get("shown") == shown for way in ways)), "no")})
     return {"case": case, "nodes": len(found), "uncovered_by_premap": rows}
@@ -139,13 +144,16 @@ if __name__ == "__main__":
     for case, group in groups:
         if not group["in_node"]:
             print(f"{case} {group['unit']} {group['kind']} {group['surface'] or ''}: "
-                  + " | ".join(way.get("why", "the unit is not in the graph") for way in group["ways"]))
+                  + " | ".join(way.get("why", "the unit is not in the graph") for way in group["ways"])
+                  + (" (in_prose)" if group["in_prose"] else ""))
     held = [group for _, group in groups if group["in_node"]]
     # a group's build: of its first way shown in full, as the group's command is that way's
     builds = [way["build"]["build_in_node"] for group in held
               for way in [next((way for way in group["ways"] if way.get("shown") == "full"), {})] if way.get("build")]
     print(f"{len(held)} of {len(groups)} groups in a node, {sum(group['shown'] == 'full' for group in held)} shown "
           f"with their lines, {sum(group['shown'] == 'name' for group in held)} by name; "
-          f"{sum(builds)} of {len(builds)} of their builds shown; {sum(row['nodes'] for row in result)} nodes")
+          f"{sum(builds)} of {len(builds)} of their builds shown; "
+          f"{sum(group['in_prose'] for _, group in groups if not group['in_node'])} of the others in prose given "
+          f"whole; {sum(row['nodes'] for row in result)} nodes")
     if asked.out:
         asked.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

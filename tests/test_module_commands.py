@@ -8,9 +8,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import boxes  # noqa: E402
+from daodan.core import boxes, mcp_service  # noqa: E402
 from daodan.core.boxes import commands, module_commands, module_graph  # noqa: E402
-from test_boxes import PACKAGE, Said, answer, masked  # noqa: E402,F401
+from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
+from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401
+from test_codebase_map_dynamic_javascript import write  # noqa: E402
+
+
+def answer(*said, read=(), gaps=()) -> dict:
+    return {"commands": list(said), "gaps": list(gaps), "read": list(read)}
 
 
 def test_module_graph_retains_rank_and_reaches_only_within_the_module():
@@ -60,10 +66,11 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     found = {"starts:0": {"root": "apps/web", "argv": ["npm", "run", "dev"], "kind": "starts", "needs_build": True,
                           "declared_in": "apps/web/package.json#scripts.dev"},
              "tests:0": {"root": ".", "argv": ["pytest"], "kind": "tests", "declared_in": "pytest.ini"}}
-    monkeypatch.setattr(module_graph, "NODE_CHARS", 150)
+    monkeypatch.setattr(module_graph, "NODE_CHARS", 60)  # of the folders above: the unit's own nodes are outside it
     text, citable, shown = module_graph.text(
         "web", "{}", ["apps/web/package.json:2| \"name\": \"web\","],
-        ["apps/web/package.json:5 script dev", "apps/web/main.ts:1 bin"], found, pool, variables, ["apps/web/main.ts"])
+        ["apps/web/package.json:5 script dev", "apps/web/main.ts:1 bin"], found, pool, variables, ["apps/web/main.ts"],
+        60_000)
     assert text.splitlines() == [
         "UNIT: web", "{}", 'apps/web/package.json:2| "name": "web",', "ENTRY: apps/web/main.ts:1 bin",
         "FOUND:", " tests:0 | pytest | root . | pytest.ini",
@@ -77,8 +84,29 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     assert citable["Makefile:up"] == {"root": ".", "call": ["make", "up"], "declared_in": "Makefile:6"}  # by name
     assert citable["apps/web/package.json:dev"]["premap"] == "starts:0" and citable["tests:0"]["call"] == ["pytest"]
     monkeypatch.setattr(module_graph, "NODE_CHARS", 6000)
-    text, _, _ = module_graph.text("web", "{}", [], [], {}, pool, variables, [])
+    text, _, _ = module_graph.text("web", "{}", [], [], {}, pool, variables, [], 60_000)
     assert text.endswith("VARS:\n== Makefile\n 1| RUN ?= $(BIN) run\n 2| BIN := npm")
+    # a node of the unit's own file has every line, whole; one of a folder above keeps its cut
+    long = "x" * (module_graph.LINE_CHARS + 40)
+    runs = [[line, f"{long}{line}"] for line in range(2, 9)]
+    nodes = [_command("apps/web/Makefile", 1, "all", ["make", "all"], runs), _command("Makefile", 1, "all", ["make", "all"], runs)]
+    monkeypatch.setattr(module_graph, "NODE_CHARS", 400)
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, {"w": "web", "r": "root"})
+    text, _, shown = module_graph.text("web", "{}", [], [], {}, pool, {}, [], 60_000)
+    assert text.splitlines()[3:] == [
+        "== apps/web/Makefile | make <name> | root apps/web | static | in UNIT", " all @1",
+        *(f"   {line}| {long}{line}" for line in range(2, 9)),
+        "== Makefile | make <name> | root . | static", " all @1", f"   2| {long[:module_graph.LINE_CHARS]}", "   +6"]
+    assert shown == ["apps/web/Makefile:all", "Makefile:all"]
+    # the call's room bounds the unit's own nodes too: one past it is a name, as one of a folder above past its own
+    own = sum(len(line) + 1 for line in text.splitlines()[4:12])
+    rest = len("UNIT: web\n{}\n") + module_graph.NODE_CHARS + module_graph.VAR_CHARS
+    text, citable, shown = module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own - 1)
+    assert text.splitlines()[3:5] == ["== apps/web/Makefile | make <name> | root apps/web | static | in UNIT",
+                                      " also: all"]
+    assert shown == ["Makefile:all"] and "apps/web/Makefile:all" in citable
+    assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own)[2] == ["apps/web/Makefile:all",
+                                                                                        "Makefile:all"]
 
 
 def _said(**given) -> dict:
@@ -97,6 +125,9 @@ def _given(tmp_path, *units):
     (tmp_path / "apps/web").mkdir(parents=True)
     (tmp_path / "apps/web/package.json").write_text(PACKAGE, encoding="utf-8")
     (tmp_path / "Makefile").write_text("build:\n\t@true\nstart:\n\tdocker compose up\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("# Shop\n\nRun it:\n\n    ./manage.py runserver\n", encoding="utf-8")
+    (tmp_path / "GUIDE.md").write_text("".join(f"line {number}\n" for number in range(1, 301)), encoding="utf-8")
+    (tmp_path / "apps/web/main.js").write_text("".join(f"// {number}\n" for number in range(1, 301)), encoding="utf-8")
     found = module_commands._found({
         "starts": [{"root": "apps/web", "argv": ["npm", "run", "dev"], "declared_in": "apps/web/package.json#scripts.dev",
                     "needs_build": True}],
@@ -109,7 +140,8 @@ def _given(tmp_path, *units):
              **{key: {"root": fact["root"], "call": fact["argv"], "declared_in": fact["declared_in"], "premap": key}
                 for key, fact in found.items()}}
     unit = lambda name: {"module": {"root": "apps/web"}, "found": found, "text": f"UNIT: {name}", "nodes": nodes,  # noqa: E731
-                         "shown": []}
+                         "shown": [], "readable": {"GUIDE.md": True, "Makefile": True, "apps/web/main.js": False},
+                         "left": [], "prefix": 0}
     return {"modules": {name: unit(name) for name in units}, "evidence_partial": None}, commands.project(tmp_path)
 
 
@@ -169,3 +201,157 @@ def test_the_best_grounded_command_of_an_interface_stays_whatever_the_order(tmp_
         (["vitest", "run"], "confirmed", {"tests:0": "confirmed"}),
         (["npm", "run", "dev"], "confirmed", {"starts:0": "confirmed"}), (["make", "start"], "added", {})]
     assert [gap["detail"] for gap in gaps] == ["web: only a start can have a build"]
+
+
+class Asking:
+    """An engine that answers each call with what `say(prompt)` gives, and keeps the prompts."""
+    NAME = "asking"
+
+    def __init__(self, say):
+        self.say, self.prompts = say, []
+
+    def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+        self.prompts.append(task["prompt"])
+        return {"state": "done", "text": json.dumps(self.say(task["prompt"])), "session": None, "cause": None}
+
+
+def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read(tmp_path):
+    given, project = _given(tmp_path, "web", "api")
+    first = _said(node="Makefile:start", surface="web")
+    cited = _said(root=".", argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
+                  surface="web")
+    asks = [{"path": "GUIDE.md", "from": 2, "to": 3}, {"path": "apps/web/main.js", "from": 10, "to": None},
+            {"path": "apps/web/package.json", "from": None, "to": None}, {"path": "../etc/passwd", "from": 1, "to": 2},
+            {"path": "Makefile", "from": 9, "to": 12}, {"path": "apps/web/main.js", "from": 250, "to": 260},
+            {"path": "GUIDE.md", "from": 3, "to": 4}, {"path": "GUIDE.md", "from": 2, "to": 4}]
+
+    def say(prompt: str) -> dict:
+        if "\nREAD:\n" in prompt:  # the second answer: it replaces the first, and what it asks is not followed
+            return answer(cited, read=[{"path": "GUIDE.md", "from": None, "to": None}])
+        return answer(first, read=asks if prompt.startswith("UNIT: web") else ())
+    engine = Asking(say)
+    record = boxes.run(module_commands.BOX, given, engine, project)
+    web, api = (sorted(prompt for prompt in engine.prompts if prompt.startswith(f"UNIT: {unit}")) for unit in ("web", "api"))
+    assert api == ["UNIT: api"]  # nothing asked to read: one call
+    last = 10 + module_commands.SOURCE_LINES - 1
+    # the same text, the lines asked (each once), the first answer: no third call
+    assert web == ["UNIT: web", "UNIT: web\nREAD:\n=== GUIDE.md ===\n2| line 2\n3| line 3\n=== apps/web/main.js ===\n"
+                   + "".join(f"{number}| // {number}\n" for number in range(10, last + 1))
+                   + "=== GUIDE.md ===\n4| line 4\nSO FAR: starts Makefile:start"]
+    # a README line cited with no node is a command; the unit that asked has the second answer alone
+    kept = {tuple(one["argv"]): one for one in record["output"]["commands"]}
+    assert kept[("./manage.py", "runserver")]["modules"] == {"web": ["web"]}
+    assert kept[("./manage.py", "runserver")]["declared_in"] == "README.md:5"
+    assert kept[("make", "start")]["modules"] == {"api": ["web"]}
+    assert [(gap["kind"], gap["detail"]) for gap in record["gaps"]] == [
+        ("box_read_dropped", f"web: apps/web/main.js: a source file is read {module_commands.SOURCE_LINES} lines a "
+                             f"call, to line {last}"),
+        ("box_read_dropped", "web: 'apps/web/package.json' is no file this module's text offers to read"),
+        ("box_read_dropped", "web: '../etc/passwd' is no file this module's text offers to read"),
+        ("box_read_dropped", "web: Makefile: no lines 9 to 12"),
+        # the lines of a source file are of the call, not of a request; a line given is not given again
+        ("box_read_dropped", f"web: apps/web/main.js: a source file is read {module_commands.SOURCE_LINES} lines a "
+                             "call, not lines 250 to 260"),
+        ("box_read_dropped", "web: GUIDE.md: no lines 2 to 4 but those given already")]
+    # a command cited from a README has the words its lines write: other words on a true line are dropped
+    invented = {**cited, "argv": ["./manage.py", "flush", "--noinput"], "unit": "web"}
+    output, gaps = module_commands.check(given, {"commands": [invented], "gaps": []}, project)
+    assert not output["commands"] and [gap["detail"] for gap in gaps] == [
+        "web: 'README.md:5' does not write './manage.py flush --noinput'"]
+
+
+def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_cuts_with_a_gap(tmp_path, monkeypatch):
+    given, project = _given(tmp_path, "web")
+    calls = []
+
+    def ask(system, schema, text):
+        calls.append(text)
+        return answer(_said(node="Makefile:start"), read=[{"path": "nowhere.md", "from": None, "to": None}])
+    output = module_commands.asked(given, ask, project)
+    assert calls == ["UNIT: web"] and output["unread"] == ["web: 'nowhere.md' is no file this module's text offers to read"]
+    assert [one["node"] for one in output["commands"]] == ["Makefile:start"]  # the first answer stays
+    monkeypatch.setattr(module_commands, "CALL_CHARS", len("UNIT: web") + commands.FOUND_CHARS + 40)
+    more, notes = module_commands._requested(given["modules"]["web"], [{"path": "GUIDE.md", "from": None, "to": None},
+                                                                       {"path": "Makefile", "from": None, "to": None}],
+                                             project.text)
+    assert more == "=== GUIDE.md ===\n1| line 1\n2| line 2\n"
+    assert notes == [f"GUIDE.md: over the {module_commands.CALL_CHARS} characters of a call, cut",
+                     f"Makefile: over the {module_commands.CALL_CHARS} characters of a call, left out"]
+    given["modules"]["web"]["left"] = ["README.md"]  # what a unit's text left out is a gap of the record
+    _, gaps = module_commands.check(given, {"commands": [], "gaps": []}, project)
+    assert [gap["kind"] for gap in gaps] == ["box_evidence_partial"] and "README.md" in gaps[0]["detail"]
+
+
+def test_the_prose_around_a_unit_is_whole_the_root_s_first_and_the_rest_a_list(monkeypatch):
+    files = {"README.md": "# Shop\nmake start\n", "apps/README.rst": "Apps\n", "apps/web/README": "web",
+             "CONTRIBUTING.md": "x" * 30, "apps/web/package.json": "{}", "apps/web/notes.txt": "n", "LICENSE": "MIT"}
+    assert sorted(filter(module_commands._prose, files)) == [
+        "CONTRIBUTING.md", "LICENSE", "README.md", "apps/README.rst", "apps/web/README", "apps/web/notes.txt"]
+    documents = {}
+    for rel in sorted(filter(module_commands._prose, files)):
+        documents.setdefault(rel.rpartition("/")[0] or ".", []).append(rel)
+    environment = {".": [(".env", None), (".env.example", "PORT=3000\nKEY=\n")]}
+    sizes = {rel: len(body) for rel, body in files.items()}
+    around = module_commands._around([".", "apps", "apps/web"], documents, environment, sizes, files.get, 10_000)
+    root = "=== README.md ===\n1| # Shop\n2| make start\n"
+    assert around["text"] == (
+        root + "=== apps/README.rst ===\n1| Apps\n=== apps/web/README ===\n1| web\n"
+        f"ENV: .env {module_commands.UNREAD}\n=== .env.example ===\n1| PORT=3000\n2| KEY=\n"
+        "PROSE:\n CONTRIBUTING.md 30\n LICENSE 3\n apps/web/notes.txt 1\n")
+    assert around["prefix"] == len(root) and around["left"] == []
+    assert around["whole"] == ["README.md", "apps/README.rst", "apps/web/README", ".env.example"]
+    assert list(around["listed"]) == ["CONTRIBUTING.md", "LICENSE", "apps/web/notes.txt"]
+    # what the call's limit does not hold is left out, told, and still a file the answer may ask
+    tight = module_commands._around([".", "apps"], documents, {}, sizes, files.get, len(root) + 5)
+    assert tight["text"].startswith(root + "PROSE:\n apps/README.rst 5\n") and tight["left"] == ["apps/README.rst"]
+    assert tight["prefix"] == len(root) and "apps/README.rst" in tight["listed"]
+    # the root's README is of every unit, whatever room its own text leaves: the call's limit alone leaves it out
+    none = module_commands._around([".", "apps"], documents, {}, sizes, files.get, -500)
+    assert none["text"].startswith(root + "PROSE:") and none["prefix"] == len(root) and none["left"] == ["apps/README.rst"]
+    monkeypatch.setattr(module_commands, "CALL_CHARS", len(root) - 1)
+    for room in (10_000, 5):
+        assert module_commands._around([".", "apps"], documents, {}, sizes, files.get, room)["prefix"] == 0
+
+
+def test_an_example_environment_file_is_read_whole_and_a_true_one_never(tmp_path):
+    import os
+    import subprocess
+    write(tmp_path, {".env": "API_KEY=realsecret123\n", ".env.production": "KEY=prod\n", ".env.example": "API_KEY=\n",
+                     "sub/.env.local.sample": "PORT=3000\n", "sub/template.env": "A=1\n"})
+    os.symlink(tmp_path / ".env", tmp_path / "sub/.env.example")  # an example by name that leads to a true file
+    for words in (["init", "-q"], ["add", "-A"]):
+        subprocess.run(["git", *words], cwd=tmp_path, check=True)
+    assert module_commands._environment(tmp_path) == {
+        ".": [(".env", None), (".env.example", "API_KEY=\n"), (".env.production", None)],
+        "sub": [("sub/.env.local.sample", "PORT=3000\n")]}
+
+
+def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_path):
+    """On a snapshot, after the static steps: the root's README, each line after its number, opens every unit's text;
+    a module's own README follows it, and a line of it can be cited."""
+    from daodan.core import modules, pipeline
+    readme = "# Shop\n\nStart it with `npm run dev`.\n"
+    root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
+    project = write(tmp_path / "shop", {
+        "package.json": root, "src/main.js": "console.log(1)\n", "README.md": readme, "CONTRIBUTING.md": "Be kind.\n",
+        "apps/web/package.json": PACKAGE.replace("shop", "web"), "apps/web/src/main.js": "console.log(2)\n",
+        "apps/web/README.md": "# Web\n"})
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
+                                    json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
+    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    modules.ensure_graph(manifest)
+    with module_commands.prepared(manifest) as (given, read):
+        units = given["modules"]
+        head = "=== README.md ===\n1| # Shop\n2| \n3| Start it with `npm run dev`.\n"
+        assert len(units) == 2 and all(unit["text"].startswith(head) and unit["prefix"] == len(head)
+                                       for unit in units.values())
+        assert module_commands.repeated(given) == len(head)  # sent once, repeated with the other unit
+        name, web = next(item for item in units.items() if item[1]["module"]["root"] == "apps/web")
+        assert web["text"].startswith(head + "=== apps/web/README.md ===\n1| # Web\nPROSE:\n CONTRIBUTING.md 9\nUNIT: ")
+        assert web["whole"] == ["README.md", "apps/web/README.md"] and web["readable"]["CONTRIBUTING.md"] is True
+        cited = _said(root=".", argv=["npm", "run", "dev"], declared_in="README.md:3", has="npm run dev", surface="web")
+        output, gaps = module_commands.check(given, {"commands": [{**cited, "unit": name}], "gaps": []}, read)
+        assert [(one["declared_in"], one["status"]) for one in output["commands"]] == [("README.md:3", "added")]
+        assert not [gap for gap in gaps if gap["kind"] == "box_commands_dropped"]

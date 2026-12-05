@@ -46,6 +46,7 @@ class Counted:
     def __init__(self, engine):
         self.engine, self.NAME, self.lock = engine, engine.NAME, threading.Lock()
         self.calls = self.instruction = self.context = self.received = 0
+        self.resent = 0  # of `context`, a unit's text sent again by its second call (v6: what stands before `READ:`)
         self.kept: list[dict] = []  # each call's unit, the files it was shown and its answer, to tell why a need is missed
 
 
@@ -57,6 +58,8 @@ class Counted:
             self.context += len(task["prompt"])
             self.received += len(outcome.get("text") or "")
             prompt = task["prompt"]
+            again, mark, _ = prompt.partition("\nREAD:\n")
+            self.resent += len(again) if mark else 0
             self.kept.append({"unit": prompt.partition("\n")[0], "pick": "FILES:" in prompt,
                               "read": [line[4:-4] for line in prompt.splitlines() if line.startswith("=== ")
                                        and line.endswith(" ===")],
@@ -156,6 +159,9 @@ def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
     selection_sent = engine.instruction + engine.context
     selection_received = engine.received
     passed = runnable.units(modules, selection_record)
+    # of the characters sent, the root's README files sent again with each unit after the first, and a unit's text
+    # sent again by its second call
+    repeated = 0
     if mode == "base":
         with commands._read(manifest, graph) as (project, found, _marks, why):
             given = commands.given(manifest, graph=graph, premap_record=premap, evidence=(found, why))
@@ -163,7 +169,9 @@ def needed_run(case: str, work: Path, model: str, mode: str) -> dict:
     else:
         with module_commands.prepared(manifest, graph=graph, premap_record=premap, units=passed) as (given, project):
             record = boxes.run(module_commands.BOX, given, engine, project)
-    cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "received": engine.received,
+            repeated = module_commands.repeated(given) + engine.resent
+    cost = {"calls": engine.calls, "sent": engine.instruction + engine.context, "repeated": repeated,
+            "received": engine.received,
             "selection_calls": selection_calls, "selection_sent": selection_sent, "selection_received": selection_received}
     kept = {"mode": mode, "model": model, "commands": record, "runnable": selection_record, "units": passed, "cost": cost,
             "calls": engine.kept}
