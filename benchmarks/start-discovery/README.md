@@ -72,3 +72,20 @@ ordina per fonte, poi cwd e argv; serializza il JSON in UTF-8
 ```
 
 Il contesto di un riferimento comprende directory, dialect della shell e dichiarazione del package manager. In una catena si conserva il comando esterno originale. Il calcolo dei moduli usa le destinazioni attestate. La radice di un monorepo è una directory di lancio, non una prova sui moduli avviati. Decisioni condizionali opache, build mancanti, immagini esterne, SDK e piattaforme escluse possono lasciare lacune anche quando esiste un candidato.
+
+
+## Inventario Daodan
+
+| Fonte | Già in Daodan | Riutilizzo e lavoro mancante |
+| --- | --- | --- |
+| a · npm | Sì, `premap/npm_start.py`, `npm_tests.py`, `shell.py`. | Si riusa il reader tree-sitter della shell. Il reader npm attuale limita gli avvii per nome e usa il `Context` della pre-mappa. Qui servono righe JSON, catene e classificazione del contenuto. |
+| a · Python | Sì, `premap/python_build.py` e `entry_points/flow_entries.py`. | `tomllib` legge lo stesso schema PEP 621. Il collegamento esistente richiede unità di build e snapshot SQLite. Qui servono posizioni TOML nell'input in memoria. |
+| a · Make / Just / Task / Procfile | Make parziale, `premap/make.py` e `compose.makes`. | Il model di Make interroga GNU Make e il fallback di Compose scansiona il testo. Riutilizzabili come riferimento, mentre qui serve un AST. Gli altri tre formati non hanno un reader dedicato. |
+| a · Dockerfile | Sì, `premap/dockerfile_stages.go` e `dockerfile.py`. | Helper BuildKit lanciato come processo dal modello e legato al contesto di build. Il prototipo può usare un AST in-process e trattare l'immagine o la build mancante come gap. |
+| a · Compose | Sì, `premap/compose.py` e `entry_points/flow_entries.py`. | Il reader statico usa PyYAML e fornisce nomi, immagini e profili. Il modello ufficiale ricava build, porte e dipendenze in un processo. Qui i nodi PyYAML forniscono in memoria i campi letterali e le righe. |
+| a · Launch / CI | Launch no. CI sì, `premap/renovate.py` e `entry_points/flow_entries.py`. | Il reader CI in Daodan riceve un modello YAML prodotto da un processo Node. Riutilizzare il reader shell per gli step. La CI dichiara anche azioni e trigger, che da soli non sono avvii. |
+| b · Launcher | Bash sì, `premap/shell.py` e `compose.started`. Batch e PowerShell no. | Riutilizzare la decodifica dalle foglie dell'AST Bash con il visitatore di `languages/_treesitter.py`. Importare il solo reader evita l'inizializzazione della pre-mappa. |
+| c · Entry point | Parziale, `entry_points/flow_entries.py`, `entry_points/python_script.py` e `premap/go.py`. | Lettura di dichiarazioni da snapshot o dopo preparazione. I simboli tree-sitter sono disponibili. Mancano estrazione isolata dei main e generazione di proposte senza toolchain. |
+| d · Default | No, `entry_points/frameworks.py` rileva strutture dei framework. | La tabella di comandi rimane del fornitore. Il catalogo applicativo di Daodan non entra nel prototipo. |
+
+I reader tree-sitter sono l'unica libreria interna utilizzabile dalla scoperta. `cases.py` e i moduli del grafo appartengono solo all'adattatore del benchmark. Una funzione di pre-mappa che richiede il suo contesto o un processo non è una dipendenza caricabile dal prototipo.
