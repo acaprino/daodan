@@ -195,6 +195,23 @@ def _just(file: str, text: str, npm: str):
     return nodes, variables, gaps
 
 
+def json_lines(text: str) -> dict[tuple, int]:
+    """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line); a key
+    is unquoted by `json` itself."""
+    root, said, _ = _tree("json", text)
+    lines: dict[tuple, int] = {}
+
+    def walk(held, head: tuple) -> None:
+        for pair in held.named_children if held is not None and held.type == "object" else ():
+            key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
+            if pair.type == "pair" and key is not None:
+                path = (*head, json.loads(said(key)))
+                lines[path] = _line(pair)
+                walk(value, path)
+    walk(next((part for part in root.named_children if part.type == "object"), None), ())
+    return lines
+
+
 def _npm(file: str, text: str, npm: str):
     root, said, _ = _tree("json", text)
 

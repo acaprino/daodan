@@ -823,3 +823,15 @@ def test_a_nested_requirements_file_is_an_environment_of_its_own():
     assert preparation.python_environments(files) == {".": "uv", "docs": "pip", "tools/x": "pip"}
     both = ["requirements.txt", "svc/pyproject.toml", "svc/requirements.txt"]  # a pyproject beside it: the root's
     assert preparation.restores(both) == {"pip": ["."]}
+
+
+if __name__ == "__main__":  # recording a manager's answer, in a real container (Modal): `... record pip`
+    import subprocess
+    _, word, manager = sys.argv
+    assert word == "record"
+    line = preparation.restore(manager, ["good", "bad"])
+    done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
+    version = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.split()[1]
+    stored = {"versions": {"uv": version}, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
+              "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
+    (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")

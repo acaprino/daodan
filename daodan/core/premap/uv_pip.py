@@ -36,10 +36,12 @@ def _roots(members: list[str], text) -> list[str]:
 
 def commands(context):
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
+    disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
+    text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
     return [{"tool": NAME, "argv": [*COMPILE, posixpath.relpath(rel, unit["root"])], "cwd": unit["root"], "env": ENV,
              "phase": "execute"}
             for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [],
-                                                 context.inventory.text)] or None
+                                                 text)] or None
 
 
 def _graph(text: str, manifest: str) -> list[dict]:

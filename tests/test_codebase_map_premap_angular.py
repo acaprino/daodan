@@ -705,7 +705,7 @@ def test_the_script_gives_in_angular_20_the_events_and_the_rows_it_gives_in_22(t
 
 # ---------------------------------------------------------------- the workspace: how each project starts and builds
 WORKSPACE = json.loads((Path(__file__).parent / "fixtures/premap/projects.json").read_text(encoding="utf-8"))["angular_workspace"]
-WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v1"
+WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v2"
 # What `angular_workspace.mjs` prints for the case: `readWorkspace` gives each project of `angular.json` in the file's order with
 # its `root` as written and each target (written under `architect` or `targets`) with its `builder` and `options`; the script
 # keeps an integer `options.port`. Written from the script and the reader's documented model, not recorded:
@@ -744,6 +744,31 @@ def test_the_serve_and_build_targets_of_each_project_are_its_start_and_its_build
         ("projects/shop", ["npx", "--no", "ng", "build", "--project", "shop"], "angular.json#projects.shop.targets.build")]
     assert all(item["sources"] == [WORKSPACE_SOURCE] for item in record["starts"] + record["builds"])
     assert not [g for g in record["gaps"] if g.get("source") == WORKSPACE_SOURCE]
+
+
+def test_every_target_and_configuration_is_a_command_node_at_its_line_and_a_test_target_runs_once(tmp_path):
+    """`ng run <project>:<target>[:<configuration>]` for each target `readWorkspace` gives, at its key's line; the
+    `test` target is the CLI's own `ng test`, without its watcher."""
+    text = ('{\n  "version": 1,\n  "projects": {\n    "app": {\n      "root": "",\n      "architect": {\n'
+            '        "build": {\n          "builder": "@angular/build:application",\n          "configurations": {\n'
+            '            "production": {},\n            "development": {}\n          }\n        },\n'
+            '        "test": {"builder": "@angular/build:unit-test"}\n      }\n    }\n  }\n}\n')
+    answer = {"projects": [{"name": "app", "root": "", "targets": {
+        "build": {"builder": "@angular/build:application", "configurations": ["production", "development"],
+                  "defaultConfiguration": "production"},
+        "test": {"builder": "@angular/build:unit-test"}}}]}
+    record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(answer), "stderr": "", "root": "/work"},
+                       files={"angular.json": text, "package.json": '{"name": "app"}\n'})
+    [listed] = record["command_files"]
+    assert listed["path"] == "angular.json" and not listed["partial"]
+    assert [(n["name"], n["line"], n["call"]) for n in listed["nodes"]] == [
+        ("app:build", 7, ["npx", "--no", "ng", "run", "app:build"]),
+        ("app:build:production", 10, ["npx", "--no", "ng", "run", "app:build:production"]),
+        ("app:build:development", 11, ["npx", "--no", "ng", "run", "app:build:development"]),
+        ("app:test", 14, ["npx", "--no", "ng", "run", "app:test"])]
+    [test] = record["tests"]
+    assert (test["root"], test["runner"], test["argv"], test["declared_in"]) == (
+        ".", "ng", ["npx", "--no", "ng", "test", "--project", "app", "--watch=false"], "angular.json#projects.app.targets.test")
 
 
 def test_a_project_at_the_workspace_s_root_starts_there_and_a_serve_target_with_no_port_written_has_none(tmp_path):

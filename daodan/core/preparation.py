@@ -456,7 +456,7 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
     "pip": {"marks": PYTHON, "family": "python", "alone": ("requirements.txt",), "needs": ["uv"], "before": UV_ENV,
             "error": f"^error|No solution|not found|{UV_CAUSES}", "hosts": (),
             "line": f'{PIP_FILES}; uv venv -q --python python3 "{VENVS}/$f"'
-                    f' && {{ uv pip install -q --python "{VENVS}/$f" $a || uv pip install -q --python "{VENVS}/$f" -r "$r"; }}',
+                    f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ] && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}',
             "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}'},
     "go": {"marks": ("go.mod",), "nested": True, "needs": ["go"], "error": "go: |go.mod:|error", "hosts": (),
            "line": "go mod download"},  # each module is its own; the toolchain go.mod names comes from its proxy
