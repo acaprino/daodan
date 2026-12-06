@@ -64,7 +64,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [npm](npm.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | con Node `24.22.3` |
 | [pnpm](pnpm.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | via Corepack (`packageManager`) |
 | [Yarn](yarn.md) | **5/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | Corepack + `@yarnpkg/parsers@3.1.0` |
-| [Angular CLI](angular-cli.md) | **4/5** | ✅ | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | del progetto (`@angular/cli`) |
+| [Angular CLI](angular-cli.md) | **4/5** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | del progetto (`@angular/cli`) |
 | [Bun](bun.md) | **3/5** | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | fallback `1.4.4` / pin via `mise` |
 | [TypeScript (`tsc`)](tsc.md) | **3/5** | ✅ | ✅ | — | ⚠️ | ✅ | ⚠️ | `6.0.3` + `scip-typescript@0.6.2` |
 | [Lerna](lerna.md) | **3/5** | ✅ | — | ⚠️ | ✅ | ✅ | ⚠️ | del progetto (`< 7` bootstrap) |
