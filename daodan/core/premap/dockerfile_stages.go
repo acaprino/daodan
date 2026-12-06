@@ -22,7 +22,7 @@ import (
 	"strings"
 
 	"github.com/docker/buildx/commands"
-	"github.com/docker/cli/cli/command"
+	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
 	"github.com/moby/buildkit/frontend/dockerfile/linter"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
@@ -571,7 +571,7 @@ func read(path string, given map[string]string) ([]stage, error) {
 // checkout (a URL, `-`, a path outside it). An argument given without a value takes it from the environment, which
 // is not the CI's: it is left out.
 func cli(words []string) {
-	dockerCli, err := command.NewDockerCli()
+	dockerCli, err := dockercli.NewDockerCli()
 	if err != nil {
 		fail(err)
 	}
