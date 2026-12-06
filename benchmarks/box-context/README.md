@@ -1096,7 +1096,21 @@ Modal non è approvata.
   chiamate di selezione sono 13 e i caratteri non ripetuti, selezione compresa, scendono sotto la v4 (1.287.085);
   la pulizia supera quella della v4 (68,9%). Il controllo fallisce per una sola condizione: otel-demo perde un
   avvio (11 → 10) senza perdere moduli rilevanti, quindi per la risposta del modello e non per la selezione.
-  czkawka perde un test (3 → 2). Haiku non è misurato.
+  czkawka perde un test (3 → 2).
+- **Selezione C con Haiku** (`results/score-phaseA-C-haiku.json`, `results/needed-phaseA-C-haiku/`), contro la G
+  nativa di Haiku allo stesso modo:
+
+| Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G (Fase A) | 19 / 33 | 20 / 36 | 25 / 33 | 6 / 7 | 53,0% | 111 | 1.644.837 | 1.046.914 |
+| C (Fase A) | 15 / 33 | 16 / 36 | 25 / 33 | 6 / 7 | 64,9% | 109 | 1.438.168 | 892.477 |
+
+  Il controllo fallisce: avvii persi in czkawka (2 → 0), fiber-go-template, healthchecks e otel-demo (8 → 7), due
+  casi parziali (healthchecks e simplenote-electron, una voce malformata). Gli irrilevanti scendono da 50 a 36
+  (−28%), i rilevanti restano 35 su 36, ma Haiku tiene tutte le librerie di biff (37 chiamate) e i caratteri non
+  ripetuti restano sopra la v4 (1.183.790). In fiber-go-template, con entrambi i modelli, l'avvio giusto
+  (`make docker.run`) cade con tutto il comando perché il suo `prepare` non regge la verifica (`cp .env.example .env`
+  citato da `README.md:20`, che non lo scrive, o da `.env.example:1`, che non è un luogo del progetto).
 
 ### Decisioni sulla ground truth di Actual
 
