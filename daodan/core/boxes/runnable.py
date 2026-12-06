@@ -35,7 +35,7 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 4
+NAME, VERSION = "runnable", 5
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
 KINDS = ("service", "engine", "worker", "cli", "library", "plugin", "docs")  # what a module is, where no interface
@@ -64,7 +64,8 @@ SYSTEM = (
     "- Answer every unit once, its name as written.\n"
     "- runnable true: a service, a backend, an API, an interface (web, webview, desktop, tui, android, ios, "
     "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
-    "configuration alone. In doubt, true.\n"
+    "configuration alone. A module with an entry (a binary, a console script, a service) starts, whatever else its "
+    "stack says. In doubt, true.\n"
     "- type: the interface it serves, or service, engine, worker or cli; library, plugin or docs for one that does "
     "not start; null where none fits.\n"
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")

@@ -47,9 +47,14 @@ def commands(context):
         if name in COMPOSE_FILES and (folder not in chosen or COMPOSE_FILES.index(name)
                                       < COMPOSE_FILES.index(posixpath.basename(chosen[folder]))):
             chosen[folder] = rel
+    # a secondary Compose file is read with the `-f` files its listing's nodes run with (`compose._layer`)
+    secondary = {listing["path"]: node["call"][3:-2:2] for listing in (getattr(context, "stated", None) or {}).get(
+        "command_files") or () for node in listing["nodes"][:1] if node["call"][2:3] == ["-f"]}
     composed = [{"tool": TOOL, "argv": ["sh", "-c", f"cd {shlex.quote(posixpath.dirname(rel) or '.')}"
-                                        f" && exec {TOOL} --compose {shlex.quote(posixpath.basename(rel))}", rel],
-                 "cwd": ".", "env": {}, "phase": "execute"} for rel in sorted(chosen.values())]
+                                        f" && exec {TOOL} --compose {' '.join(map(shlex.quote, files))}", rel],
+                 "cwd": ".", "env": {}, "phase": "execute"}
+                for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in sorted(chosen.values())),
+                                   *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files) if posixpath.basename(rel) == "Dockerfile"]
     copies = [{**copy, "tool": TOOL} for copy in compose.env_examples(context)] if composed else []
@@ -136,6 +141,9 @@ def read(context, commands, results):
         if command["argv"][0] == "sh":  # a Compose file
             rel = command["argv"][3]
             folder = posixpath.dirname(rel)
+            # a secondary file gives the command nodes of its own services' builds; the facts are its primary's and
+            # each Dockerfile's
+            primary = posixpath.basename(rel) in COMPOSE_FILES
             if result["returncode"] != 0:
                 said = compose._named(result["stderr"] or "", {})  # a tracked .env's placeholder: its name
                 errors = " ".join(line.strip() for line in said.splitlines() if line.strip() and not WARNING.search(line))
@@ -151,13 +159,16 @@ def read(context, commands, results):
                 build = compose._named(build, names)
                 dockerfile = _under(folder, build["dockerfile"])
                 ctx = _under(folder, build["context"])
-                built.add(dockerfile)
-                facts.append({"dockerfile": dockerfile, "context": ctx,
-                              "args": build["args"], "stages": build["stages"],
-                              "declared_in": f"{rel}#services.{build['service']}.build",
-                              **({"target": build["target"]} if build.get("target") else {}),
-                              **_ignored(build, folder), **({"dotenv": names} if names else {})})
                 service = build["service"]
+                if not primary and (rel, service) not in services:
+                    continue
+                if primary:
+                    built.add(dockerfile)
+                    facts.append({"dockerfile": dockerfile, "context": ctx,
+                                  "args": build["args"], "stages": build["stages"],
+                                  "declared_in": f"{rel}#services.{build['service']}.build",
+                                  **({"target": build["target"]} if build.get("target") else {}),
+                                  **_ignored(build, folder), **({"dotenv": names} if names else {})})
                 if (origin := services.get((rel, service))) and origin.get("build_site"):
                     file, at = origin["build_site"]
                     argv = [*origin["call"][:-2], "build", service]
@@ -167,7 +178,7 @@ def read(context, commands, results):
                         node["owner_file"] = dockerfile
                     listings.setdefault(rel, []).append(node)
                 svc_decl = f"{rel}#services.{build['service']}"
-                if svc_decl not in compose_starts:
+                if primary and svc_decl not in compose_starts:
                     start_root = ctx if (ctx and not posixpath.isabs(ctx) and ctx != ".."
                                          and not ctx.startswith("../")) else (folder or ".")
                     starts.append({"root": start_root, "mode": "image", "runner": "docker", "argv": None,
@@ -181,6 +192,8 @@ def read(context, commands, results):
             for error in answer.get("errors") or ():
                 error = compose._named(error, {})
                 dockerfile = _under(folder, error["dockerfile"])
+                if not primary:
+                    continue
                 built.add(dockerfile)
                 gaps.append({"kind": "model_failed", "path": dockerfile,
                              "detail": f"{NAME}: {rel}#services.{error['service']}.build: {error['error'][-400:]}"})

@@ -1,0 +1,97 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "pysemver",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "pyproject.toml:62",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:0": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "tox"
+     ],
+     "source": "project",
+     "declared_in": "tox.ini:17",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: .: make -pn: Makefile:4: *** missing separator.  Stop.; docs/Makefile: make's database or source locations are incomplete; Makefile: syntax error: line 4"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "semver"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 13645,
+  "repeated": 0,
+  "received": 529,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.rst ===",
+   "pick": false,
+   "read": [
+    "README.rst"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"pyproject.toml:pysemver\",\"args\":[\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tox.ini:testenv\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

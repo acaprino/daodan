@@ -1,0 +1,231 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "mise",
+      "run",
+      "py"
+     ],
+     "source": "project",
+     "declared_in": "mise.toml:86",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "mise",
+       "run",
+       "setup:py"
+      ],
+      "source": "project",
+      "declared_in": "mise.toml:38",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "mealie @.": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "mise",
+      "run",
+      "py:test"
+     ],
+     "source": "project",
+     "declared_in": "mise.toml:102",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "mise",
+       "run",
+       "setup:py"
+      ],
+      "source": "project",
+      "declared_in": "mise.toml:38",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "mealie @.": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "frontend",
+     "argv": [
+      "pnpm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "frontend/package.json:6",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "nuxt",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "mise",
+       "run",
+       "setup:ui"
+      ],
+      "source": "project",
+      "declared_in": "mise.toml:44",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "confirmed",
+     "modules": {
+      "mealie @frontend": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:3": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "frontend",
+     "argv": [
+      "pnpm",
+      "run",
+      "test:ci"
+     ],
+     "source": "project",
+     "declared_in": "frontend/package.json:15",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "mise",
+       "run",
+       "setup:ui"
+      ],
+      "source": "project",
+      "declared_in": "mise.toml:44",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "mealie @frontend": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:1": "corrected"
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "tests/e2e serves no interface of its own. It is a Playwright test suite that drives the Mealie app, which the root nodes start (py at mise.toml:86, ui at mise.toml:175). Its own docker stack is started only for tests, via e2e:start-server.",
+     "unit": "e2e"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: npm@bundled with Node: 7 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "e2e: only a start can have a build"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "e2e",
+  "mealie @.",
+  "mealie @frontend"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 59271,
+  "repeated": 13158,
+  "received": 3786,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "frontend/template.env"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"frontend/package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The module's own dev script runs the Nuxt dev server; the frontend is served by it.\",\"surface\":\"web\",\"port\":null,\"runner\":\"nuxt\",\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":{\"node\":\"mise.toml:setup:ui\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"setup:ui runs pnpm install in frontend, so dependencies exist before the dev server starts.\"}},{\"kind\":\"tests\",\"node\":\"frontend/package.json:test:ci\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Vitest with watch disabled, so it runs once and exits. The plain test script stays in watch mode.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:1\",\"build\":null,\"prepare\":{\"node\":\"mise.toml:setup:ui\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"setup:ui runs pnpm install in frontend, so Vitest has its dependencies.\"}}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"mise.toml:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"mise.toml:215\",\"mise.toml:218\"],\"why\":\"Runs the module's full e2e cycle: starts the docker stack (e2e:start-server), runs Playwright (e2e:test), and tears the stack down on exit.\",\"surface\":null,\"port\":null,\"runner\":\"playwright\",\"premap_id\":null,\"build\":{\"node\":\"mise.toml:e2e:build-image\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"mise.toml:224\",\"mise.toml:227\"],\"why\":\"Builds the mealie:e2e image that the docker compose stack runs, before e2e:start-server brings it up.\"},\"prepare\":{\"node\":\"mise.toml:setup:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"mise.toml:51\",\"mise.toml:56\"],\"why\":\"Installs the tests/e2e dependencies (pnpm install) that e2e:test needs.\"}}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"tests/e2e serves no interface of its own. It is a Playwright test suite that drives the Mealie app, which the root nodes start (py at mise.toml:86, ui at mise.toml:175). Its own docker stack is started only for tests, via e2e:start-server.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"mise.toml:py\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the Mealie backend, which serves the web UI and API, via `uv run python mealie/app.py`. It is the module's own dev entry point, so surface is web. The port is not stated in the given text, so it is null. The packaged console script (pyproject.toml:mealie, starts:2) is a separate entry and is not used here.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":\"mise.toml:setup:py\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs the Python dependencies (`uv sync --extra pgsql --group dev`) before the backend runs.\"}},{\"kind\":\"tests\",\"node\":\"mise.toml:py:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the backend test suite with pytest in parallel (`uv run pytest -n auto --dist loadfile`). The pytest configuration is the FOUND tests:0 entry in pyproject.toml.\",\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"mise.toml:setup:py\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs the Python dependencies, including the dev group that pytest needs, before the suite runs.\"}}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}
