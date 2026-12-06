@@ -35,7 +35,7 @@ Walk the target repository once on the host, enforce the project perimeter and s
    - dot-directories except project config folders listed in `file_formats.READ_DOT_DIRECTORIES` (e.g. `.github`, `.maestro`);
    - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`, etc., owned by `daodan/formats/data/file-formats.json`);
    - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. Files matching forbidden or secret-name patterns (`.env`, private keys, credentials) are classified as `forbidden` from their path alone, and their bytes are never opened on the host.
+3. Files matching forbidden or secret-name patterns (`.env`, `.env.*`, private keys, credentials) are classified as `forbidden` from their path alone, and their bytes are never opened on the host. A `*.env` file is not forbidden but is no kind the snapshot records, so it is not read either; which files are environment files is `env_files.py`'s rule ([container](container-and-egress.md)).
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
