@@ -58,7 +58,7 @@ SYSTEM = (
     "written); `in UNIT` marks the module's own file. A node is `name(params) @line`, then `needs` (the nodes it "
     "runs first), `[starts:N]` (the FOUND command it is, with needs_build and port as the readers say), `*` (it "
     "names the module), then its description if the tool gave one and the lines it runs (all of them in the "
-    "module's own file) and `+N` for the others. "
+    "module's own file) and `+N` for the others. A node's `call:` gives its invocation when it differs from the header. "
     "`also:` lists more nodes by name only.\n"
     "- Give one development start per interface the module serves (surface; null for a process with none: an API, "
     "a worker, a command line, started with its help or version) and one test command (runner its test tool). A "
@@ -88,12 +88,14 @@ def premap_id(kind: str, index: int) -> str:
 
 
 def _found(record: dict) -> dict:
-    """The pre-map's commands by id; a test, which has a runner and its arguments, gets their words as argv."""
+    """The pre-map's commands by id; a test, which has a runner and its arguments, gets their words as argv. An image
+    plan with no argv is internal to the container runner and stays out without shifting later pre-map ids."""
     return {premap_id(kind, index): {
         **{field: entry[field] for field in COMMAND_FIELDS if field in entry}, "kind": kind,
         "argv": entry.get("argv") or [*str(entry.get("runner") or "").split(), *(entry.get("args") or ())]}
             for kind in (*commands.ASKED, "builds") for index, entry in enumerate(record.get(kind) or ())
-            if isinstance(entry, dict)}
+            if isinstance(entry, dict)
+            and not (kind == "starts" and entry.get("mode") == "image" and not entry.get("argv"))}
 
 
 def _parents(root: str) -> set[str]:
@@ -104,7 +106,7 @@ def _parents(root: str) -> set[str]:
 def _nodes(project: commands.Project, manifest: Path, store, record=None) -> tuple[list[dict], dict, list[str]]:
     """Prefer the pre-map's native listings. Fill absent or partial listings with static evidence."""
     from daodan.core import premap
-    from daodan.core.premap import command_nodes, npm_start
+    from daodan.core.premap import command_nodes, compose, dockerfile, npm_start
     from daodan.core.snapshot_store import inventory_digest
 
     context = premap.Context(manifest, store)
@@ -116,7 +118,10 @@ def _nodes(project: commands.Project, manifest: Path, store, record=None) -> tup
     nodes, variables, gaps = [], {}, []
     sources = {source.NAME for source in premap.SOURCES if getattr(source, "COMMAND_NODES", False)}
     for gap in record.get("gaps") or ():
-        if (gap.get("source") or "").partition("@")[0] in sources and gap.get("kind") in {
+        source = (gap.get("source") or "").partition("@")[0]
+        if source == dockerfile.NAME and not compose.is_compose_file(gap.get("path") or ""):
+            continue  # Standalone Dockerfile parsing has no command listing.
+        if source in sources and gap.get("kind") in {
                 "model_not_run", "model_failed", "model_partial", "source_failed", "source_unavailable",
                 "command_origin_missing"}:
             path = gap.get("path") or gap["source"]

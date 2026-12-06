@@ -152,8 +152,8 @@ def brings_part(command: dict, need: dict, field: str) -> bool:
 
 
 def premap_commands(record: dict, project: Path) -> list[dict]:
-    """The starts and tests of a pre-map record as `scored` reads them; a start the record says needs a build brings
-    the record's builds."""
+    """The invocable starts and tests of a pre-map record as `scored` reads them; a start the record says needs a build
+    brings the record's builds, and an image plan with no argv stays out without shifting later pre-map ids."""
     from daodan.core.boxes.module_commands import premap_id
     from daodan.core.commands import GRADES
     from daodan.core.dynamic import rank
@@ -163,7 +163,9 @@ def premap_commands(record: dict, project: Path) -> list[dict]:
         builds.setdefault(folder(one.get("root")), [located(one, project)])
     return [{**located(one, project), "kind": kind, "surface": one.get("surface"), "id": premap_id(kind, index),
              "builds": builds.get(folder(one.get("root")), []) if one.get("needs_build") else []}
-            for kind in ("starts", "tests") for index, one in enumerate(record.get(kind) or ())]
+            for kind in ("starts", "tests") for index, one in enumerate(record.get(kind) or ())
+            if isinstance(one, dict)
+            and not (kind == "starts" and one.get("mode") == "image" and not one.get("argv"))]
 
 
 def located(one: dict, project: Path) -> dict:
@@ -303,6 +305,18 @@ def self_check() -> None:
     manifest = b'{"name": "x",\n "scripts": {\n  "start": "a",\n  "start:dev.all": "b"\n },\n "main": "i.js"}'
     places = [json_line(manifest, one) for one in ("scripts.start", "scripts.start:dev.all", "main", "scripts.no", "name.x")]
     assert places == [3, 4, 6, None, None], places
+    premap = premap_commands({
+        "starts": [
+            {"root": ".", "mode": "image", "runner": "docker", "argv": None,
+             "declared_in": "compose.yaml#services.app"},
+            {"root": ".", "mode": "dev", "argv": ["make", "dev"], "declared_in": "Makefile:3"},
+            {"root": ".", "mode": "image", "runner": "docker", "argv": ["docker", "compose", "up", "app"],
+             "declared_in": "compose.yaml#services.app"},
+        ],
+        "tests": [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml"}],
+    }, Path("."))
+    assert [one["id"] for one in premap] == ["starts:1", "starts:2", "tests:0"], premap
+    assert [one["argv"] for one in premap[:2]] == [["make", "dev"], ["docker", "compose", "up", "app"]], premap
     print("self-check: the rules hold")
 
 

@@ -370,3 +370,20 @@ def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_
         output, gaps = module_commands.check(given, {"commands": [{**cited, "unit": name}], "gaps": []}, read)
         assert [(one["declared_in"], one["status"]) for one in output["commands"]] == [("README.md:3", "added")]
         assert not [gap for gap in gaps if gap["kind"] == "box_commands_dropped"]
+
+
+def test_found_skips_image_plans_without_argv_and_keeps_premap_indices():
+    found = module_commands._found({
+        "starts": [
+            {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.web"},
+            {"root": "apps/web", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],
+             "declared_in": "apps/web/package.json#scripts.dev"},
+            {"root": ".", "mode": "image", "runner": "docker", "argv": ["docker", "compose", "up", "web"],
+             "declared_in": "compose.yaml#services.web"},
+        ],
+        "tests": [{"root": "apps/web", "runner": "vitest", "args": ["run"], "declared_in": "apps/web/package.json"}],
+    })
+    assert list(found) == ["starts:1", "starts:2", "tests:0"]
+    assert found["starts:1"]["argv"] == ["npm", "run", "dev"]
+    assert found["starts:2"]["argv"] == ["docker", "compose", "up", "web"]
+    assert found["tests:0"]["argv"] == ["vitest", "run"]

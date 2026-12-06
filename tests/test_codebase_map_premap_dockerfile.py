@@ -10,11 +10,13 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
-from daodan.core.premap import dockerfile  # noqa: E402
+from daodan.core.premap import command_nodes, compose, dockerfile  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
 
@@ -62,6 +64,33 @@ def test_a_compose_file_s_builds_are_read_with_the_context_and_arguments_compose
         ".github/", "internal/", "src/currency/Dockerfile", "src/currency/README.md", "src/currency/genproto/Dockerfile"]
     missing = [g for g in out["gaps"] if g["path"] == "src/ad/Dockerfile"]
     assert missing and missing[0]["kind"] == "model_failed" and "compose.yaml#services.ad" in missing[0]["detail"]
+
+
+@pytest.mark.parametrize("build_context, build_file, owner", [
+    (".", "src/currency/Dockerfile", "src/currency/Dockerfile"),
+    ("service", "src/currency/Dockerfile", None),
+    (".", "Dockerfile", None),
+])
+def test_compose_build_cites_the_base_when_the_override_only_changes_environment(build_context, build_file, owner):
+    files = {"compose.yaml": "services:\n  currency:\n    build: .\n",
+             "compose.override.yaml": "services:\n  currency:\n    environment: [LOG_LEVEL=debug]\n",
+             build_file: "FROM scratch\n"}
+    inventory = SimpleNamespace(files=sorted(files), text=files.get)
+    ctx = SimpleNamespace(inventory=inventory, stated={})
+    argv = ["docker-compose", "-f", "compose.yaml", "-f", "compose.override.yaml", "config", "--format", "json"]
+    listing, missing = compose._command_listing(ctx, "compose.yaml", argv, {"currency": {}})
+    assert not missing
+    ctx.stated["command_files"] = [listing]
+    answer = json.loads((FIXTURES / "otel-demo-compose.json").read_text(encoding="utf-8"))
+    answer["builds"][0].update(context=build_context, dockerfile=build_file)
+    result = {"returncode": 0, "stdout": json.dumps(answer), "stderr": ""}
+    [compose_command, _] = dockerfile.commands(ctx)
+    [build_listing] = dockerfile.read(ctx, [compose_command], [result])["facts"]["command_files"]
+    listing["nodes"].extend(build_listing["nodes"])
+    up, build = command_nodes.listings(ctx.stated, files.get)["compose.yaml"]["nodes"]
+    assert command_nodes.declaration(up) == "compose.override.yaml:2"
+    assert command_nodes.declaration(build) == "compose.yaml:3"
+    assert up.get("owner_file") == build.get("owner_file") == owner
 
 
 def test_what_a_build_s_dockerignore_leaves_out_is_read_by_buildkit_s_own_matcher():

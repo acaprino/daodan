@@ -1,15 +1,19 @@
 """Verify build tools on pinned upstream checkouts through Daodan's engine on Modal."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+from threading import Event, Thread
 
 import pytest
 
 from daodan.core import container, container_runner, egress, modules, premap, preparation, snapshot
-from daodan.core.dynamic import app
+from daodan.core.boxes import commands, module_commands
+from daodan.core.dynamic import app, runner as app_runner
 from daodan.core.premap import task_commands
 from daodan.core.snapshot_store import open_snapshot
 from real_build_tools import checkout, report
@@ -52,6 +56,38 @@ def _queries(source, manifest: Path) -> list[dict]:
 def _find_target(record: dict, file: str, name: str) -> dict | None:
     return next((node for listing in record.get("command_files", ()) if listing["path"] == file
                  for node in listing["nodes"] if node["name"] == name and node["by"] == "tool"), None)
+
+
+def _assert_compose_v6_pair(manifest, graph, record, owner, service, *, start_line, build_line, sibling=None):
+    unit = commands._units(graph)[owner]
+    with module_commands.prepared(manifest, graph=graph, premap_record=record, units=[unit]) as (given, project):
+        prepared = given["modules"][unit]
+        citation = {}
+        for action, line in (("up", start_line), ("build", build_line)):
+            argv = ["docker", "compose", action, service]
+            location = f"compose.yaml:{line}"
+            [ident] = [ident for ident in prepared["shown"] if prepared["nodes"][ident]["call"] == argv]
+            evidence = prepared["nodes"][ident]
+            assert (evidence["root"], evidence["declared_in"]) == (".", location), evidence
+            citation[action] = {"node": ident, "args": [], "root": None, "argv": [], "source": "project",
+                                "declared_in": None, "has": None, "rests_on": [], "why": None}
+        assert f"docker compose build {service}" in prepared["text"]
+        if sibling:
+            calls = {tuple(node["call"]) for node in prepared["nodes"].values()}
+            assert calls.isdisjoint(("docker", "compose", action, sibling) for action in ("build", "up"))
+        answer = {"kind": "starts", "unit": unit, **citation["up"], "surface": None, "port": None,
+                  "runner": None, "premap_id": None, "build": citation["build"], "prepare": None}
+        checked, gaps = module_commands.check(given, {"commands": [answer], "gaps": []}, project)
+    assert len(checked["commands"]) == 1, gaps
+    [start] = checked["commands"]
+    assert (start["argv"], start["root"], start["declared_in"]) == (
+        ["docker", "compose", "up", service], ".", f"compose.yaml:{start_line}",
+    )
+    build = start["build"]
+    assert build and (build["argv"], build["root"], build["declared_in"]) == (
+        ["docker", "compose", "build", service], ".", f"compose.yaml:{build_line}",
+    )
+    return start
 
 
 @pytest.mark.parametrize(("source", "repository", "commit", "file", "target", "args", "needs",
@@ -120,6 +156,11 @@ def test_real_compose_service_built_and_started_with_daodan(tmp_path):
     build = next((entry for entry in record.get("docker_builds", ()) if entry["dockerfile"] == "app/Dockerfile"), None)
     assert node and node["call"] == ["docker", "compose", "up", "web"], record
     assert build and build["context"] == "app" and [stage["name"] for stage in build["stages"]][:1] == ["builder"]
+    graph = modules.write_graph(manifest, edges=False)
+    [owner] = modules.owners_of(graph, "app/Dockerfile")
+    start = _assert_compose_v6_pair(manifest, graph, record, owner, "web", start_line=2, build_line=3)
+    report("compose", COMPOSE_REPOSITORY, COMPOSE_COMMIT, "v6-pair", start["build"]["argv"], cwd="flask",
+           returncode=0, evidence="v6 uses project root . for build at compose.yaml:3 and up at compose.yaml:2")
     planned = app.plan(record, project=project)
     assert any(item["image"].get("compose_service") == "web" for item in planned["apps"]), planned
     out = tmp_path / "observe"
@@ -192,6 +233,106 @@ def test_real_otel_cart_build_is_owned_by_the_cart_module(tmp_path):
     assert cart, owners
     assert any(build["context"] == "." for build in builds), builds
     assert start and start["call"] == ["docker", "compose", "up", "cart"], record["gaps"]
+    checkout_build = _find_target(record, "compose.yaml", "build:checkout")
+    assert checkout_build and checkout_build.get("owner_file"), record["gaps"]
+    checkout_owners = modules.owners_of(graph, checkout_build["owner_file"])
+    assert checkout_owners and cart["id"] not in checkout_owners, checkout_owners
+    assert _find_target(record, "compose.yaml", "checkout")
+    start = _assert_compose_v6_pair(manifest, graph, record, cart["id"], "cart", start_line=80, build_line=83,
+                                    sibling="checkout")
+    report("compose", *OTEL_DEMO, "v6-pair", start["build"]["argv"], returncode=0,
+           evidence="v6 uses root . for build at compose.yaml:83 and up at compose.yaml:80. "
+                    "Sibling checkout commands are not citable for cart.")
+
+
+@contextmanager
+def _cart_registries(name, monkeypatch):
+    # MCR redirects blobs to changing regions under *.data.mcr.microsoft.com (Microsoft's AKS egress docs).
+    stopped, redirects = Event(), set()
+
+    def answer():
+        while not stopped.wait(egress.POLL):
+            for request in egress.pending(name):
+                host = request["host"]
+                allowed = host.endswith(".data.mcr.microsoft.com")
+                egress.respond(host, name, "once" if allowed else "no")
+                if allowed:
+                    redirects.add(host)
+
+    with egress.analysis(name), monkeypatch.context() as settings:
+        settings.setenv(egress.ANSWERS, "app")
+        for host in ("mcr.microsoft.com", "ghcr.io", "pkg-containers.githubusercontent.com"):
+            egress.respond(host, name, "once")
+        responder = Thread(target=answer, daemon=True)
+        responder.start()
+        try:
+            yield redirects
+        finally:
+            stopped.set()
+            responder.join()
+
+
+def test_real_otel_cart_builds_and_answers_grpc(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    checkout(project, *OTEL_DEMO)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.compose, premap.dockerfile),
+                          runner=container_runner.runner(manifest))
+    starts = [item for item in record["starts"] if (item.get("image") or {}).get("compose_service") == "cart"]
+    planned = app.plan({**record, "starts": starts}, project=project)
+    assert len(planned["apps"]) == 1, (planned["gaps"], record["gaps"])
+    [cart] = planned["apps"]
+    assert cart["image"]["dockerfile"] == "src/cart/src/Dockerfile", cart
+    native_gap = next((gap["detail"] for gap in record["gaps"]
+                       if gap.get("path") == "compose.yaml" and gap["kind"] == "model_failed"), "")
+    report("compose", *OTEL_DEMO, "cart-native-plan", ["docker-compose", "-f", "compose.yaml", "config"],
+           returncode=None if native_gap else 0, gap=native_gap,
+           evidence="Compose config resolved" if not native_gap else "")
+
+    # The published .env pins these two images. Supply their runtime wiring for this probe only.
+    siblings = [
+        {"name": "flagd", "host": "flagd", "image": "ghcr.io/open-feature/flagd:v0.16.0",
+         "files": [["src/flagd", "/etc/flagd"]], "command": ["start", "--uri", "file:./etc/flagd/demo.flagd.json"],
+         "wait": "ports", "ports": ["8013"]},
+        {"name": "valkey-cart", "host": "valkey-cart", "image": "ghcr.io/valkey-io/valkey:9.1.2-alpine3.24",
+         "args": ["--health-cmd", "valkey-cli ping", "--health-interval", "2s", "--health-retries", "20"]},
+    ]
+    cart["image"] = {**cart["image"], "env": {"ASPNETCORE_HTTP_PORTS": "${CART_PORT}", "VALKEY_ADDR": "${VALKEY_ADDR}",
+                                             "FLAGD_HOST": "${FLAGD_HOST}", "FLAGD_PORT": "${FLAGD_PORT}"},
+                     "dotenv": {key: ".env" for key in ("CART_PORT", "VALKEY_ADDR", "FLAGD_HOST", "FLAGD_PORT")}}
+    probe = ["/bin/grpc_health_probe", "-addr=127.0.0.1:7070", "-service=oteldemo.CartService", "-rpc-timeout=5s"]
+    out = tmp_path / "observe"
+    name = egress.name(project)
+    with _cart_registries(name, monkeypatch) as redirects, container.lease() as engine:
+        built = container.build_image(project, cart["image"], out_dir=out, engine=engine, keep_engine=True)
+        ok = built["state"] == "built"
+        refused = sorted({item["host"] for item in built.get("refused", ()) if item.get("host")})
+        # BuildKit's log may print a registry's signed blob URL. Keep the error without its query string.
+        cause = re.sub(r'(https?://[^\s"?]+)\?[^\s"]+', r'\1', str(built.get("cause") or ""))
+        report("buildkit", *OTEL_DEMO, "cart-image", ["buildctl", "build"], returncode=0 if ok else None,
+               evidence=f"Built and imported Cart's final stage. MCR redirects: {', '.join(sorted(redirects))}"
+                        if ok else "",
+               gap="" if ok else f"{cause}; refused hosts: {', '.join(refused)}")
+        assert ok, cause
+        try:
+            assert 7070 in built["exposed_ports"], built
+            service = app_runner.image_service(0, cart, built["image"], 7070, {},
+                                               [item["name"] for item in siblings])
+            # Run the bundled client from a separate container in Daodan's service pod.
+            with container.beside([*siblings, service], {}) as said:
+                result = container.run_in_container(project, probe[1:], entrypoint=probe[0], image=built["image"],
+                                                    timeout=60, out_dir=out, engine=engine, keep_engine=True)
+        finally:
+            container.remove_image(engine, built["image"], built.get("registry_entry"))
+    ready = {item["name"]: item["outcome"] for item in said.services}
+    output = (out / "execute.log").read_text(encoding="utf-8", errors="replace") if (out / "execute.log").is_file() else ""
+    passed = "status: SERVING" in output and ready == {item["name"]: "ready" for item in [*siblings, service]}
+    state = ", ".join(f"{item['name']} {ready.get(item['name'], 'missing')}" for item in siblings)
+    report("grpc-health-probe", *OTEL_DEMO, "cart-grpc", probe, returncode=result["exit_code"], verified=passed,
+           evidence=f"{output.strip()[-1000:]}\nDependencies: {state}",
+           gap="" if passed else str(said.services)[-2400:])
+    assert result["exit_code"] == 0 and passed, (result, said.services, output)
 
 
 def test_real_otel_cart_runs_its_own_tests(tmp_path):

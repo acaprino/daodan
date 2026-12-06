@@ -211,3 +211,23 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert runnable.state(manifest, premap_record=other, environment={}) == "stale"
     setting = {"DAODAN_BOX_RUNNABLE": json.dumps({"engine": "claude"})}
     assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
+
+
+def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    graph = {"modules": [
+        {"id": "shop", "name": "shop", "provenance": "build", "paths": ["."], "excluded": [], "kind": "npm-package",
+         "manifests": ["package.json"], "toolchains": [{"tool": "node"}]}]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
+    monkeypatch.setattr(app, "_surfaces", lambda: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [])
+    found = {"starts": [
+        {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.shop"},
+        {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "start"],
+         "declared_in": "package.json#scripts.start"},
+    ]}
+    [shop] = runnable.given(tmp_path / "manifest.sqlite", graph=graph, premap_record=found)["modules"]
+    assert shop["starts"] == ["npm start"]

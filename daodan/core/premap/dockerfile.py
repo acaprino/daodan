@@ -17,7 +17,8 @@ a `model_failed` gap naming it, with Compose's error and the variables it found 
 (`container.named`), and the helper writes, for an argument that names a variable of it, `${NAME}`, and for a
 context or Dockerfile one names, the tracked path it gives (else a gap naming the variable); `dotenv` names the
 file of each such variable. What a
-stage's steps need and leave is the analyzers' (`docker_build.py`): the pre-map runs none of them.
+stage's steps need and leave is the analyzers' (`docker_build.py`): the pre-map runs none of them. A resolved
+Compose build with a citable service also supplies its own command node from the same invocation folder.
 """
 from __future__ import annotations
 
@@ -25,12 +26,15 @@ import json
 import posixpath
 import re
 import shlex
+from pathlib import PurePosixPath
 
-from daodan.core.premap import compose
+from daodan.core.premap import command_nodes, compose
 
 NAME, VERSION, RANK = "buildkit", "v0.34.2", "model"  # github.com/moby/buildkit, released 2026-11-03
+COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
+COMMAND_MANIFESTS = COMPOSE_FILES
 WARNING = re.compile(r"level=warning")  # Compose's warnings, printed after its error
 UNSET = re.compile(r'The \\?"(\w+)\\?" variable is not set')  # a variable Compose interpolates blank
 
@@ -120,7 +124,12 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
 
 def read(context, commands, results):
     facts, starts, gaps, built = [], [], [], set()
-    compose_starts = {item.get("declared_in") for item in (getattr(context, "stated", None) or {}).get("starts") or ()}
+    stated = getattr(context, "stated", None) or {}
+    compose_starts = {item.get("declared_in") for item in stated.get("starts") or ()}
+    services = {(listing["path"], node["name"]): node for listing in stated.get("command_files") or ()
+                for node in listing["nodes"]
+                if node["call"][:2] == ["docker", "compose"] and node["call"][-2:] == ["up", node["name"]]}
+    listings: dict[str, list[dict]] = {}
     for command, result in zip(commands, results):
         if command["argv"][0] == "sh":  # a Compose file
             rel = command["argv"][3]
@@ -146,6 +155,15 @@ def read(context, commands, results):
                               "declared_in": f"{rel}#services.{build['service']}.build",
                               **({"target": build["target"]} if build.get("target") else {}),
                               **_ignored(build, folder), **({"dotenv": names} if names else {})})
+                service = build["service"]
+                if (origin := services.get((rel, service))) and origin.get("build_site"):
+                    file, at = origin["build_site"]
+                    argv = [*origin["call"][:-2], "build", service]
+                    node = command_nodes.tool_node(rel, file, at, f"build:{service}", argv)
+                    # Keep Compose's existing scope for a local or shared Dockerfile.
+                    if posixpath.dirname(dockerfile) != folder and PurePosixPath(dockerfile).is_relative_to(ctx):
+                        node["owner_file"] = dockerfile
+                    listings.setdefault(rel, []).append(node)
                 svc_decl = f"{rel}#services.{build['service']}"
                 if svc_decl not in compose_starts:
                     start_root = ctx if (ctx and not posixpath.isabs(ctx) and ctx != ".."
@@ -180,5 +198,7 @@ def read(context, commands, results):
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
-    out_facts = {**({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {})}
+    out_facts = {**({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
+                 **({"command_files": [{"path": path, "nodes": nodes, "partial": False}
+                                       for path, nodes in listings.items()]} if listings else {})}
     return {"facts": out_facts, **({"gaps": gaps} if gaps else {})}

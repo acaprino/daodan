@@ -303,19 +303,21 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False):
 
 
 def _calls(record: dict, project: Project, evidence: dict) -> dict[str, list[dict]]:
-    """The native invocations each unit can cite, owned by the invocation file."""
+    """The native invocations each unit can cite, assigned by the command's ownership file."""
     from daodan.core.premap import command_nodes
 
     listings = command_nodes.listings(command_nodes.bound(record, project.binding), project.text)
-    owners = {file: name for name, files in evidence.items() for file in files if file in listings}
+    anchors = {command_nodes.ownership_file(node) for listing in listings.values() for node in listing["nodes"]}
+    owners = {file: name for name, files in evidence.items() for file in files if file in anchors}
     calls = {}
-    for path, listing in listings.items():
-        if path not in owners:
-            continue
-        held = calls.setdefault(owners[path], [])
+    for listing in listings.values():
         for node in listing["nodes"]:
+            name = owners.get(command_nodes.ownership_file(node))
+            if name is None:
+                continue
+            held = calls.setdefault(name, [])
             if len(held) >= HEAD_ITEMS:
-                break
+                continue
             call = {"root": node["root"], "argv": node["call"], "declared_in": command_nodes.declaration(node),
                     **({"description": node["description"][:TEXT_CHARS]} if node.get("description") else {}),
                     **({"body": node["runs"][0][1][:TEXT_CHARS]} if node["runs"] else {})}

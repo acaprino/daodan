@@ -3,8 +3,8 @@
     python benchmarks/box-context/cases.py <work> [case ...]
 
 Each case of `examples/<case>/source.json` is fetched at its commit into `<work>/<case>/project` (one shallow fetch,
-no LFS object) and read with no container and no command of the project (`snapshot.read_project`, then the pipeline to
-`find_entry_points` with `fast_scan`, then the module graph's edges): the records stay in `<work>/<case>/out`, never
+no LFS object) and read through `find_entry_points`, then the module graph's edges. By default `fast_scan` keeps the
+container commands off. The records stay in `<work>/<case>/out`, never
 in the project. Without names, the cases are `CASES`: every ninth of the corpus of 109 cases in alphabetical order,
 chosen before any measure and kept by name since the corpus grew.
 """
@@ -48,14 +48,16 @@ def manifest(case: str, work: Path) -> Path:
     return (work / case / "out" / "manifest.sqlite").resolve()
 
 
-def analysed(case: str, work: Path) -> Path:
+def analysed(case: str, work: Path, *, fast_scan: bool = True) -> Path:
     """The manifest of `case`, its static records beside it: read once, then reused."""
     from daodan.core import modules, pipeline, snapshot
     out = manifest(case, work)
     if not out.is_file():
         out.parent.mkdir(parents=True, exist_ok=True)
         snapshot.read_project(fetched(case, work), out)
-    pipeline.run(out, stop="find_entry_points", fast_scan=True)
+    steps = pipeline.run(out, stop="find_entry_points", fast_scan=fast_scan)
+    if not fast_scan and not steps.get("find_modules", {}).get("premap"):
+        raise RuntimeError(f"{case}: no pre-map after native discovery: {steps}")
     modules.ensure_graph(out)
     return out
 

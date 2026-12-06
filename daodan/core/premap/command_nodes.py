@@ -4,6 +4,8 @@
 `{id, by, file, line, name, params, root, call, runs, needs, open}`, plus `dir` where mise or Taskfile sets one:
 `id` `<file>:<name>`; `by` `static` (a tool's node, `tool`, replaces the one with its id); `root` the file's folder
 and `call` the argv that runs the node there; `runs` its lines `[line, text]` as written (for Compose, `key: value`);
+`owner_file` is the resolved Dockerfile of a Compose service where it identifies the owning module;
+`build_site` on a native Compose service lists the file and line of its `build` key across the selected files;
 `needs` the format's own dependencies; `open` what the text leaves unresolved (make's variable names, just's
 interpolated identifiers, a `${…}`, `{…}` or `{{…}}` marker elsewhere). `variables` is
 `{name: [(line, text as written, names it refers to)]}` for make and just. `gaps` says what was not read: the line
@@ -85,6 +87,11 @@ def entry_file(node: dict) -> str:
     return node["id"].removesuffix(f":{node['name']}")
 
 
+def ownership_file(node: dict) -> str:
+    """A Compose service belongs to the module that owns the resolved Dockerfile."""
+    return node.get("owner_file") or entry_file(node)
+
+
 def declaration(node: dict) -> str:
     """The source file and the line, where the reader can establish one."""
     return f"{node['file']}:{node['line']}" if node["line"] else node["file"]
@@ -102,7 +109,12 @@ def listings(record: dict, text) -> dict:
     for item in record.get("command_files") or ():
         if text(item["path"]) is None:
             continue
-        nodes = [node for node in item["nodes"] if text(node["file"]) is not None]
+        nodes = [node for node in item["nodes"] if text(node["file"]) is not None
+                 and (not node.get("owner_file") or text(node["owner_file"]) is not None)]
+        starts = {(*node["call"][:-2], "up", node["call"][-1]): node["owner_file"] for node in nodes
+                  if node.get("owner_file") and node["call"][-2:-1] == ["build"]}
+        nodes = [{**node, "owner_file": owner} if (owner := starts.get(tuple(node["call"]))) else node
+                 for node in nodes]
         valid[item["path"]] = {**item, "nodes": nodes, "lost": len(nodes) != len(item["nodes"])}
     return valid
 

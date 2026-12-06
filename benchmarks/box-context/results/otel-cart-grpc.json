@@ -1,0 +1,55 @@
+{
+  "args": "tests/test_real_native_task_tools.py::test_real_otel_cart_builds_and_answers_grpc -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-native-plan",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "compose.yaml: docker compose config: invalid proto: ${PAYMENT_PORT}"
+    },
+    {
+      "tool": "buildkit",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-image",
+      "cwd": ".",
+      "argv": [
+        "buildctl",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Built and imported Cart's final stage. MCR redirects: eastus.data.mcr.microsoft.com",
+      "gap": ""
+    },
+    {
+      "tool": "grpc-health-probe",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-grpc",
+      "cwd": ".",
+      "argv": [
+        "/bin/grpc_health_probe",
+        "-addr=127.0.0.1:7070",
+        "-service=oteldemo.CartService",
+        "-rpc-timeout=5s"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "status: SERVING\nDependencies: flagd ready, valkey-cart ready",
+      "gap": ""
+    }
+  ]
+}

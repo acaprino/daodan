@@ -648,7 +648,7 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
     folder = posixpath.dirname(entry)
     # The project-level config commands use one or two pairs of `-f FILE`, followed by `config`.
     files = [posixpath.join(folder, name) for name in argv[2:argv.index("config"):2]]
-    declared, partial, missing = {}, False, []
+    declared, build_sites, partial, missing = {}, {}, False, []
     for path in files:
         try:
             nodes, _, gaps = command_nodes.read(path, text(path))
@@ -656,7 +656,12 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
             missing.append({"kind": "command_origin_missing", "path": path, "detail": "Compose file is not readable"})
             continue
         partial = partial or bool(gaps)
-        declared.update((node["name"], node) for node in nodes)
+        for node in nodes:
+            name = node["name"]
+            declared[name] = node
+            for line, said in node["runs"]:
+                if said.startswith("build: "):
+                    build_sites[name] = [path, line]
     nodes = []
     for name, service in sorted(services.items()):
         origin = declared.get(name)
@@ -665,9 +670,10 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
                             "detail": f"Compose service {name!r} has no declaration in the selected files"})
             continue
         # With a primary filename Compose uses the same primary and override by default from this working folder.
-        nodes.append(command_nodes.tool_node(entry, origin["file"], origin["line"], name,
-                                            ["docker", "compose", "up", name], declared=origin,
-                                            needs=None if names_only else list(service.get("depends_on") or ())))
+        node = command_nodes.tool_node(entry, origin["file"], origin["line"], name,
+                                       ["docker", "compose", "up", name], declared=origin,
+                                       needs=None if names_only else list(service.get("depends_on") or ()))
+        nodes.append({**node, "build_site": build_sites[name]} if name in build_sites else node)
     return {"path": entry, "nodes": nodes,
             "partial": names_only or partial or bool(missing) or declared.keys() != services.keys()}, missing
 

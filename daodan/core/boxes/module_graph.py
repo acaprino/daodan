@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from pathlib import PurePosixPath
 
 from daodan.core.graph_algorithms import breadth_first_search, reachable
-from daodan.core.premap.command_nodes import declaration, entry_file
+from daodan.core.premap.command_nodes import declaration, entry_file, ownership_file
 
 NODE_CHARS = 6_000  # the nodes of the folders above shown with their lines; past it one is a name under `also:`
 VAR_CHARS = 1_200  # the variable definitions the shown nodes leave open
@@ -113,7 +113,8 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
     """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file), those that name it
-    (`_names`), those of a file directly in a folder above it. Breadth-first search from the first two over the
+    (`_names`), those of a file directly in a folder above it. An explicit ownership file limits a node to its owners.
+    Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
     line. `own` and `named` are ids; `edges` are `links`' within the pool."""
     from daodan.core.modules import owners_of
@@ -123,8 +124,11 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     called = {module.get("name"), *(module.get("aliases") or ())} - {None}
     pool, own, named = {}, set(), set()
     for node in nodes:
-        if unit in {units.get(owner) for owner in owners_of(graph, entry_file(node))}:
+        owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
+        if unit in owners:
             own.add(node["id"])
+        elif node.get("owner_file") and owners:
+            continue
         elif _names(node, linked[node["id"]][0], called, root):
             named.add(node["id"])
         elif node["root"] not in above:
@@ -213,12 +217,19 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
         citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
     lines += ["FOUND:", *facts] if facts else []
 
+    heads = {}
+    for node in nodes:
+        head = heads.setdefault(entry_file(node), node)
+        if head["call"][-1] != head["name"] and node["call"][-1] == node["name"]:
+            heads[entry_file(node)] = node
     blocks, shown = {}, []
     left = {False: NODE_CHARS,  # by whether the node is of the unit's own files
             True: room - NODE_CHARS - VAR_CHARS - sum(len(line) + 1 for line in (*lines, *declared))}
     for node in nodes:
         ident, own = node["id"], node["id"] in pool["own"]
         invocation = entry_file(node)
+        head = heads[invocation]
+        expected = [*head["call"][:-1], node["name"]] if head["call"][-1] == head["name"] else head["call"]
         kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
         needs = sorted(one.removeprefix(invocation + ":") for one in edges[ident])
         origin = str(node["line"]) if node["line"] else ""
@@ -228,6 +239,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
                  f"{' @' + origin if origin else ''}{' [tool]' if node.get('by') == 'tool' else ''}"
                  f"{' needs ' + ' '.join(needs) if needs else ''}{marks.get(ident, '')}"
                  f"{' *' if ident in pool['named'] else ''}",
+                 *([f"   call: {' '.join(node['call'])}"] if node["call"] != expected else []),
                  *([f"   description: {node['description'][:LINE_CHARS]}"] if node.get("description") else []),
                  *(f"   {line}| {said if own else said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
                  *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
@@ -242,12 +254,10 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
             also.append(node["name"])
     lines += ["NODES:"] if blocks else []
     for file, (full, also) in blocks.items():
-        held = [node for node in nodes if entry_file(node) == file]
-        # how a node of the file runs: the call of one that ends with its name, else the call itself (tox's `tox`)
-        call = next((" ".join([*node["call"][:-1], "<name>"]) for node in held if node["call"][-1] == node["name"]),
-                    " ".join(held[0]["call"]))
-        lines += [f"== {file} | {call} | root {held[0]['root']} | {held[0]['by']}"
-                  f"{' | in UNIT' if held[0]['id'] in pool['own'] else ''}",
+        head = heads[file]
+        call = " ".join([*head["call"][:-1], "<name>"] if head["call"][-1] == head["name"] else head["call"])
+        lines += [f"== {file} | {call} | root {head['root']} | {head['by']}"
+                  f"{' | in UNIT' if head['id'] in pool['own'] else ''}",
                   *full, *([" also: " + " ".join(also)] if also else [])]
     said = _variables(shown, variables, VAR_CHARS)
     lines += ["VARS:", *said] if said else []

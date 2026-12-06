@@ -827,6 +827,97 @@ sia la build mirata. Haiku dà l'avvio e lascia la build da trovare. I punteggi 
 originali. Il ricalcolo misura le proposte statiche, con l'esecuzione dei servizi ancora da verificare. Della v4 sono
 archiviati i punteggi, quindi il confronto con le stesse etichette richiede le risposte grezze della v4.
 
+### Corsa 7 con gli strumenti nativi
+
+La scatola è la v6 del commit `93cb962c2`. La misura usa i tredici checkout fissati in `cases.CASES` e le stesse
+etichette, compresi gli avvii per servizio di otel-demo. Il controllo e la corsa nativa usano lo stesso percorso della
+pipeline fino a `find_entry_points`. Il controllo imposta `DAODAN_CONTAINER=off`. La corsa nativa lascia attivi gli
+strumenti nella pre-mappa. Entrambe lasciano spenti avvii, esecuzione dei test e chiamate al modello.
+
+Il punteggio della pre-mappa misura avvii, test, build e proposte fuori posto. La misura del contesto dice quali
+bisogni ancora scoperti hanno un nodo citabile e quali build richieste sono mostrate. I risultati registrano gli
+strumenti saltati e i problemi delle etichette. Un cambio di nome del modulo diventa un problema visibile nel
+confronto e richiede una verifica sul checkout.
+
+Prima di pagare una nuova corsa G, confrontare i due risultati. Si passa a Sonnet se la corsa nativa aggiunge un
+avvio o un test corretto, oppure rende citabile un nuovo comando o una build richiesta per un bisogno scoperto.
+La misura con il modello riusa la pre-mappa nativa e il punteggio v6. Haiku serve a confermare il risultato se il
+primo giro mostra un miglioramento. Le regole di promozione della scatola restano quelle del confronto v4/v6.
+
+```sh
+modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7-native --out benchmarks/box-context/results/run7-native.json" --fetch benchmarks/box-context/results/run7-native.json
+modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7-control --control --out benchmarks/box-context/results/run7-control.json" --fetch benchmarks/box-context/results/run7-control.json
+```
+
+**Risultato della corsa 7**. Entrambe le prove hanno completato 13 progetti senza problemi nelle etichette.
+
+| Misura | Controllo | Strumenti nativi |
+|---|---:|---:|
+| Moduli con avvio coperto dalla pre-mappa | 7 / 33 | 7 / 33 |
+| Moduli con test coperto dalla pre-mappa | 8 / 33 | 8 / 33 |
+| Bisogni ancora scoperti mostrati in un nodo | 39 / 53 | 39 / 53 |
+| Nodi disponibili nella scatola | 522 | 547 |
+| Avvii fuori posto sul totale riportato | 4 / 21 | 39 / 71 |
+
+Nessun nuovo comando o build richiesta diventa citabile per i bisogni scoperti. Il criterio per passare a Sonnet
+quindi non scatta. Il totale nativo include 36 piani immagine privi di `argv`, di cui 29 in otel-demo. Il punteggio
+conta anche questi record fra gli avvii. Il prossimo confronto deve riconoscere la build e l'avvio Compose del
+singolo servizio prima di attribuire un effetto sulla pulizia ai comandi proposti.
+[Controllo](results/run7-control.json) · [Corsa nativa](results/run7-native.json) · [Dettaglio dei piani immagine](results/run7-native-starts.json) · [Modal, controllo](https://modal.com/apps/alfio-caprino/main/ap-1nJ9mNEMnxk5c65vhWF01P) · [Modal, corsa nativa](https://modal.com/apps/alfio-caprino/main/ap-WIQV2tXBzJouuy9bETKxJV)
+
+Per `cart`, l'input della scatola contiene il nodo `docker compose up cart`. L'etichetta richiede anche il comando
+`docker compose build cart`, che l'input non mostra come nodo. Il punteggio lascia quindi scoperta questa via.
+
+#### Ripetizione con le build Compose per servizio
+
+Prima della misura, la prova richiede che il comando di build venga dal modello di Compose e BuildKit. La riga
+`build:` del servizio dà la fonte quando è disponibile. Il Dockerfile risolto lega i due comandi allo stesso
+modulo e la cartella di invocazione resta quella di Compose. Le etichette restano quelle della corsa 7.
+Si verificano `cart` di otel-demo e `web` di awesome-compose/Flask, poi si ripete la misura dei 13 casi.
+Per la via `docker compose up cart`, `build_in_node` deve risultare vero.
+
+```sh
+modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7-compose --jobs 3 --out benchmarks/box-context/results/run7-native-compose.json" --fetch benchmarks/box-context/results/run7-native-compose.json
+```
+
+Su Modal sono passati 140 test, con uno saltato. La scatola cita entrambi i comandi Compose di `cart` e di `web`
+di awesome-compose/Flask. I comandi di `checkout` non sono citabili per `cart`. Daodan ha costruito l'immagine
+di `web` con BuildKit e ne ha verificato la porta 8000 nel container. Per `cart` la prova riguarda l'assegnazione
+e la citazione dei comandi. [Evidenza delle due prove](results/compose-build-nodes-real.json) · [Test su Modal](https://modal.com/apps/alfio-caprino/main/ap-JBeJKrVYDMdfo1up4tFN7d)
+
+La ripetizione ha misurato gli stessi 13 commit, con zero problemi nelle etichette.
+
+| Misura | Prima | Con build Compose per servizio |
+|---|---:|---:|
+| Moduli con avvio coperto dalla pre-mappa | 7 / 33 | 7 / 33 |
+| Moduli con test coperto dalla pre-mappa | 8 / 33 | 8 / 33 |
+| Bisogni ancora scoperti mostrati in un nodo | 39 / 53 | 39 / 53 |
+| Nodi disponibili nella scatola | 547 | 566 |
+| Alternative con build richiesta citabile | 24 | 35 |
+
+Le 11 alternative aggiunte sono tutte di otel-demo. Le corrispondenze per singoli comandi e build citabili salgono
+da 93 a 104 e includono tutte le 93 precedenti. Per `cart`, `docker compose up cart`
+ha ora `build_in_node: true` con il nodo `compose.yaml:build:cart`. La misura arriva all'input della v6 e
+soddisfa il criterio per provare Sonnet. Questa ripetizione ha usato zero chiamate al modello.
+[Risultati completi](results/run7-native-compose.json) · [Corsa su Modal](https://modal.com/apps/alfio-caprino/main/ap-zqUP26Mkzrhhz9va1yBOsw)
+
+#### Avvio reale di Cart su Modal
+
+La prova usa il commit `b825c7c257268081dcfeff52d0f053fce1ef2561` di OpenTelemetry Demo. BuildKit costruisce
+lo stadio finale del Dockerfile originale. Daodan avvia Cart con Valkey e Flagd. Il client gRPC incluso
+nell'immagine interroga `oteldemo.CartService` sulla porta 7070 da un secondo container del pod. L'esito
+richiede `status: SERVING`, codice di uscita 0 e le due dipendenze pronte.
+
+Il piano automatico è ancora bloccato. Compose rifiuta i segnaposto che la pre-mappa usa per proteggere i
+valori del `.env` nei campi porta. Il fallback BuildKit riconosce il Dockerfile, ma non contiene il cablaggio di
+runtime. La prova passa quel cablaggio al container di Daodan usando le immagini pubblicate di Valkey e Flagd
+e il `.env` tracciato. La verifica riguarda l'RPC di salute e lascia fuori l'esportazione della telemetria.
+[Risultati](results/otel-cart-grpc.json) · [Prova su Modal, 1 test in 63 s](https://modal.com/apps/alfio-caprino/main/ap-NhHaSZ2VsOEP3GMNatOoBy) · [Dockerfile di Cart](https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/src/cart/src/Dockerfile)
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_native_task_tools.py::test_real_otel_cart_builds_and_answers_grpc -q --tb=short" --report benchmarks/box-context/results/otel-cart-grpc.json
+```
+
 ### Nodi di comando dagli strumenti nel container
 
 La prova vale se il record conserva il nome e la cartella da cui invocare il comando, attribuisce gli include

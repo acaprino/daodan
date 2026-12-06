@@ -45,13 +45,13 @@ def relation(need_root: str, unit_root: str) -> str:
     return "apart"
 
 
-def nodes(manifest: Path, project) -> tuple[list[dict], dict[str, list[str]]]:
+def nodes(manifest: Path, project, record: dict) -> tuple[list[dict], dict[str, list[str]]]:
     """The project's command nodes as the box reads them (`module_commands._nodes`), and each file's gaps."""
     from daodan.core.boxes import module_commands
     from daodan.core.snapshot_store import open_snapshot
 
     with open_snapshot(manifest) as store:
-        found, _variables, unread = module_commands._nodes(project, manifest, store)
+        found, _variables, unread = module_commands._nodes(project, manifest, store, record)
     gaps: dict[str, list[str]] = {}
     for gap in unread:
         file, _, why = gap.partition(": ")
@@ -98,7 +98,7 @@ def reached(case: str, work: Path) -> dict:
 
     rows = []
     with module_commands.prepared(manifest, graph=graph, premap_record=record) as (given, box):
-        found, gaps = nodes(manifest, box) if box else ([], {})
+        found, gaps = nodes(manifest, box, record) if box else ([], {})
         for (unit, kind, surface), indexes in sorted(groups.items(), key=lambda item: [str(part) for part in item[0]]):
             if any(covered(index) for index in indexes):
                 continue

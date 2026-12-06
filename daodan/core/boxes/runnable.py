@@ -88,7 +88,7 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     from daodan.core import technologies
     from daodan.core.dynamic import app
     from daodan.core.modules import owners_of
-    from daodan.core.premap.command_nodes import entry_file
+    from daodan.core.premap.command_nodes import ownership_file
     found, names = commands._physical(graph), commands._units(graph)
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
@@ -97,10 +97,11 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     starts: dict[str, list[str]] = {}
     for entry in commands.declared(premap_record).get("starts", ()):
         words = " ".join(map(str, entry.get("argv") or ()))
-        starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
+        if words:  # image plans have no argv and are not shell start commands
+            starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
     declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
     for node in _nodes(manifest, graph, premap_record) if nodes is None else nodes:
-        for owner in owners_of(graph, entry_file(node)):
+        for owner in owners_of(graph, ownership_file(node)):
             declared.setdefault(names.get(owner), {})[node["name"]] = None
     inner = {one.get("name") for one in found}
     uses = {one["id"]: sorted((set(one.get("dependencies") or ()) & inner) - {one.get("name")}) for one in found}
