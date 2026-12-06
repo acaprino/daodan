@@ -46,8 +46,9 @@ OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f05
 LINKDING = ("sissbruecker/linkding", "27b7303baf41bb28babc610ac8eaa486e1ddfab5")
 TUDUDI = ("chrisvel/tududi", "71da9d7b34dfd1600657e9c5ddf40420206fd263")
 # a stage a CI step builds by name: `docker build --target test .` in a step, and build-push-action's `target: test`
-ZNAPZEND = ("oetiker/znapzend", "f45331bf99e55f373f974ade5000f0062dd8318e")
-GITOPSCLI = ("baloise/gitopscli", "a100492c6daed4cbb76aae175f4768b4eba25463")
+# (znapzend's CPAN over plain HTTP and gitopscli's bind of `.git` are the limits buildkit.md names)
+COVID_SIM = ("mrc-ide/covid-sim", "b719de9df5909f8fc47753dd1d2baf89fc415943")
+DOCKER_CI = ("BretFisher/docker-ci-automation", "0608ac3f115b2ed4905bf1ae9a9fb168aad6c798")
 XANDIKOS = ("jelmer/xandikos", "2e5e3c583558506beafdbbfcd3c265f7d0430181")  # a `Containerfile` alone, no Compose
 # Public image origins documented at https://docs.docker.com/desktop/enterprise/allow-list/, and the S3 bucket the
 # registry redirected the blobs to on Modal (6 December 2026, compose-runtime.json's first run).
@@ -246,7 +247,7 @@ def _approving(name, monkeypatch):
             responder.join()
 
 
-@pytest.mark.parametrize("case", [ZNAPZEND, GITOPSCLI], ids=["znapzend-run", "gitopscli-action"])
+@pytest.mark.parametrize("case", [COVID_SIM, DOCKER_CI], ids=["covid-sim-run", "docker-ci-action"])
 def test_real_stage_a_ci_step_builds_by_name_is_built_as_its_tests(tmp_path, monkeypatch, case):
     project = tmp_path / "project"
     checkout(project, *case)
