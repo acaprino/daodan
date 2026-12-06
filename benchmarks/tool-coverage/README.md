@@ -2,7 +2,7 @@
 
 Il catalogo collega il registro delle tecnologie ai punti della pipeline in cui Daodan ha un adattatore esplicito. L'unità del catalogo dello stack è l'ID del registro. L'unità delle fonti è l'ingresso registrato in una fase di Daodan, che può applicarsi a più tecnologie.
 
-I risultati delle build, degli avvii e dei test su repository pubblici sono nel [report delle prove su Modal](REPORT.md).
+I risultati delle build, degli avvii e dei test su repository pubblici sono nel [report delle prove su Modal](REPORT.md). Le schede operative per singolo strumento sono in [`docs/build-tools/README.md`](../../docs/build-tools/README.md).
 
 ## Riproduzione
 
@@ -37,7 +37,7 @@ L'aggiunta di un adattatore parte dal formato originale e dalla prova dello stru
 
 ## Risultato di inventario
 
-L'[export verificato](results/catalog.json) contiene **2.653 ID**, **1.304** dei quali provengono dal catalogo della release di Stack Analyser fissata da Daodan. Il registro classifica **181 ID** come strumenti. I produttori di nodi nativi nella pre-mappa sono **10**. Un ID con `stack_rule` ha una regola di riconoscimento e può passare dalla logica comune alle tecnologie del suo ecosistema.
+L'[export verificato](results/catalog.json) contiene **2.653 ID**, **1.304** dei quali provengono dal catalogo della release di Stack Analyser fissata da Daodan. Il registro classifica **181 ID** come strumenti. I produttori di nodi nativi nella pre-mappa sono **11**. Un ID con `stack_rule` ha una regola di riconoscimento e può passare dalla logica comune alle tecnologie del suo ecosistema.
 
 | Strumento | Misura o capacità del checkout |
 |---|---|

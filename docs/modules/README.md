@@ -2,7 +2,7 @@
 
 > Step-by-step walkthrough: [How Daodan Works](../how-daodan-works.md).  
 > Normative architecture contract: [`docs/specs/architettura.md`](../specs/architettura.md).  
-> Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html).
+> Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).
 
 Daodan splits codebase analysis across separate modules. Each module owns one question, declares explicit inputs, outputs, and failure policies, and never duplicates work owned by an upstream module.
 
