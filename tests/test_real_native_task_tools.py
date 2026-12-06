@@ -11,7 +11,7 @@ from threading import Event, Thread
 
 import pytest
 
-from daodan.core import container, container_runner, egress, modules, premap, preparation, snapshot
+from daodan.core import container, container_runner, dynamic, egress, modules, premap, preparation, snapshot
 from daodan.core.boxes import commands, module_commands
 from daodan.core.dynamic import app, runner as app_runner
 from daodan.core.premap import task_commands
@@ -44,8 +44,11 @@ COMPOSE_REPOSITORY = "docker/awesome-compose"
 COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
 LINKDING = ("sissbruecker/linkding", "27b7303baf41bb28babc610ac8eaa486e1ddfab5")
-# Public image origins documented at https://docs.docker.com/desktop/enterprise/allow-list/.
-DOCKER_HUB = ("registry-1.docker.io", "auth.docker.io", "production.cloudfront.docker.com")
+TUDUDI = ("chrisvel/tududi", "71da9d7b34dfd1600657e9c5ddf40420206fd263")
+# Public image origins documented at https://docs.docker.com/desktop/enterprise/allow-list/, and the S3 bucket the
+# registry redirected the blobs to on Modal (6 December 2026, compose-runtime.json's first run).
+DOCKER_HUB = ("registry-1.docker.io", "auth.docker.io", "production.cloudfront.docker.com",
+              "docker-images-prod.s3.dualstack.us-east-1.amazonaws.com")
 
 
 def _queries(source, manifest: Path) -> list[dict]:
@@ -187,8 +190,7 @@ def test_real_compose_service_built_and_started_with_daodan(tmp_path):
 
 
 @pytest.mark.parametrize(("case", "compose_file", "service"), [
-    (OTEL_DEMO, "compose.yaml", "cart"),
-    (LINKDING, "docker-compose.yml", "linkding"),
+    (TUDUDI, "docker-compose.yml", "tududi"),  # `${DB_PASSWORD:?}`: its example leaves it to set
 ])
 def test_real_compose_lists_services_without_resolving_environment(tmp_path, case, compose_file, service):
     """Names are usable when the official CLI lists them without required values or files."""
@@ -209,6 +211,38 @@ def test_real_compose_lists_services_without_resolving_environment(tmp_path, cas
     assert verified, record["gaps"]
     assert node["root"] == "." and node["call"] == ["docker", "compose", "up", service]
     assert not any(one["declared_in"].startswith(f"{compose_file}#") for one in record.get("starts", ()))
+
+
+@pytest.mark.parametrize(("case", "compose_file", "service", "example"), [
+    (OTEL_DEMO, "compose.yaml", "cart", None),  # ports a tracked .env names
+    (LINKDING, "docker-compose.yml", "linkding", ".env.sample"),  # an env_file Git does not track
+])
+def test_real_compose_resolves_the_model_the_env_files_give(tmp_path, case, compose_file, service, example):
+    """Compose's full model where the project's .env files hold ports, or where an `env_file` it requires is not in
+    the project but its one example is beside it: no `model_failed`, the service's node from the resolved model, and
+    for a service Compose builds a start with the conditions it waits for on what it depends on."""
+    project = tmp_path / "project"
+    checkout(project, *case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    queries = _queries(premap.compose, manifest)
+    argv = next(query["argv"] for query in queries if query["argv"][:3] == ["docker-compose", "-f", compose_file])
+    record = premap.write(manifest, sources=(premap.compose,), runner=container_runner.runner(manifest))
+    failed = [gap["detail"] for gap in record["gaps"] if gap["kind"] == "model_failed" and gap["path"] == compose_file]
+    read = [gap["detail"] for gap in record["gaps"] if gap["kind"] == "model_partial" and example
+            and f"the example {example}" in gap["detail"]]
+    node = _find_target(record, compose_file, service)
+    listing = next((one for one in record.get("command_files", ()) if one["path"] == compose_file), {})
+    start = next((one for one in record.get("starts", ()) if one["declared_in"] == f"{compose_file}#services.{service}"),
+                 None)
+    verified = bool(not failed and node and not listing.get("partial") and (read or not example))
+    report("compose", *case, "model", argv, returncode=0 if verified else None,
+           evidence=" ".join(node["call"]) + (f"; {read[0]}" if read else "") + (
+               f"; start after {start['image'].get('after')}" if start else "") if node else "",
+           gap="; ".join(failed)[-1500:])
+    assert verified, record["gaps"]
+    if example is None:
+        assert start and start["port"] == 7070 and {"flagd", "valkey-cart"} <= set(start["image"]["after"]), start
 
 
 def test_real_otel_cart_build_is_owned_by_the_cart_module(tmp_path):
@@ -286,21 +320,16 @@ def test_real_otel_cart_builds_and_answers_grpc(tmp_path, monkeypatch):
     assert cart["image"]["dockerfile"] == "src/cart/src/Dockerfile", cart
     native_gap = next((gap["detail"] for gap in record["gaps"]
                        if gap.get("path") == "compose.yaml" and gap["kind"] == "model_failed"), "")
+    # Everything below comes from the plan: Compose's model (env, depends_on, siblings, the images and values its
+    # .env names) and BuildKit's reading of the same build. No wiring of the test.
+    planned_siblings = dynamic.services({"services": cart["image"].get("services") or []})
+    siblings = planned_siblings["services"]
+    names = sorted(item["name"] for item in siblings)
     report("compose", *OTEL_DEMO, "cart-native-plan", ["docker-compose", "-f", "compose.yaml", "config"],
            returncode=None if native_gap else 0, gap=native_gap,
-           evidence="Compose config resolved" if not native_gap else "")
-
-    # The published .env pins these two images. Supply their runtime wiring for this probe only.
-    siblings = [
-        {"name": "flagd", "host": "flagd", "image": "ghcr.io/open-feature/flagd:v0.16.0",
-         "files": [["src/flagd", "/etc/flagd"]], "command": ["start", "--uri", "file:./etc/flagd/demo.flagd.json"],
-         "wait": "ports", "ports": ["8013"]},
-        {"name": "valkey-cart", "host": "valkey-cart", "image": "ghcr.io/valkey-io/valkey:9.1.2-alpine3.24",
-         "args": ["--health-cmd", "valkey-cli ping", "--health-interval", "2s", "--health-retries", "20"]},
-    ]
-    cart["image"] = {**cart["image"], "env": {"ASPNETCORE_HTTP_PORTS": "${CART_PORT}", "VALKEY_ADDR": "${VALKEY_ADDR}",
-                                             "FLAGD_HOST": "${FLAGD_HOST}", "FLAGD_PORT": "${FLAGD_PORT}"},
-                     "dotenv": {key: ".env" for key in ("CART_PORT", "VALKEY_ADDR", "FLAGD_HOST", "FLAGD_PORT")}}
+           evidence=f"Compose config resolved; siblings {', '.join(names)}; after {cart['image'].get('after')}"
+           if not native_gap else "")
+    assert not native_gap and {"flagd", "valkey-cart"} <= set(names), (native_gap, planned_siblings["gaps"])
     probe = ["/bin/grpc_health_probe", "-addr=127.0.0.1:7070", "-service=oteldemo.CartService", "-rpc-timeout=5s"]
     out = tmp_path / "observe"
     name = egress.name(project)
@@ -317,8 +346,7 @@ def test_real_otel_cart_builds_and_answers_grpc(tmp_path, monkeypatch):
         assert ok, cause
         try:
             assert 7070 in built["exposed_ports"], built
-            service = app_runner.image_service(0, cart, built["image"], 7070, {},
-                                               [item["name"] for item in siblings])
+            service = app_runner.image_service(0, cart, built["image"], 7070, {}, names)
             # Run the bundled client from a separate container in Daodan's service pod.
             with container.beside([*siblings, service], {}) as said:
                 result = container.run_in_container(project, probe[1:], entrypoint=probe[0], image=built["image"],
@@ -327,7 +355,8 @@ def test_real_otel_cart_builds_and_answers_grpc(tmp_path, monkeypatch):
             container.remove_image(engine, built["image"], built.get("registry_entry"))
     ready = {item["name"]: item["outcome"] for item in said.services}
     output = (out / "execute.log").read_text(encoding="utf-8", errors="replace") if (out / "execute.log").is_file() else ""
-    passed = "status: SERVING" in output and ready == {item["name"]: "ready" for item in [*siblings, service]}
+    needed = ("flagd", "valkey-cart", service["name"])  # the collector's telemetry is not what Cart answers with
+    passed = "status: SERVING" in output and all(ready.get(name) == "ready" for name in needed)
     state = ", ".join(f"{item['name']} {ready.get(item['name'], 'missing')}" for item in siblings)
     report("grpc-health-probe", *OTEL_DEMO, "cart-grpc", probe, returncode=result["exit_code"], verified=passed,
            evidence=f"{output.strip()[-1000:]}\nDependencies: {state}",

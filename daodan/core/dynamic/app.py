@@ -278,8 +278,27 @@ def _manifest(entry: dict) -> str:
     return entry["declared_in"].partition("#")[0]
 
 
+def _compose_build(image: dict, record: dict) -> dict:
+    """A Compose service's image with BuildKit's reading of its build (`docker_builds`, `declared_in`
+    `<file>#services.<name>.build`), which resolves a Dockerfile or context a tracked .env file names: Compose's model
+    gives how it runs, BuildKit's how it builds."""
+    if not (image.get("compose_service") and image.get("compose_file")):
+        return image
+    declared = f"{image['compose_file']}#services.{image['compose_service']}.build"
+    built = next((b for b in record.get("docker_builds") or () if b.get("declared_in") == declared), None)
+    if built is None:
+        return image
+    dotenv = {**(image.get("dotenv") or {}), **(built.get("dotenv") or {})}
+    return {**image, "dockerfile": built["dockerfile"], "context": built.get("context") or ".",
+            "args": dict(built.get("args") or {}), **({"target": built["target"]} if built.get("target") else {}),
+            **({"dotenv": dotenv} if dotenv else {})}
+
+
 def _attach_docker_stages(planned_entry: dict, record: dict) -> None:
-    if planned_entry["family"] != "image" or planned_entry["image"].get("stages"):
+    if planned_entry["family"] != "image":
+        return
+    planned_entry["image"] = _compose_build(planned_entry["image"], record)
+    if planned_entry["image"].get("stages"):
         return
     df = planned_entry["image"].get("dockerfile")
     ctx = planned_entry["image"].get("context") or "."
