@@ -31,9 +31,13 @@ def command(rel, args="{}"):
 
 
 def test_each_dockerfile_is_read_with_its_folder_as_the_build_context():
-    """`docker build <folder>` reads `<folder>/Dockerfile` and sends that folder as the context."""
-    assert dockerfile.commands(context("dispatch/Dockerfile", "dispatch/main.go", "Dockerfile", "web/x.Dockerfile")
-                               ) == [command("Dockerfile"), command("dispatch/Dockerfile")]
+    """`docker build -f <file> <folder>` reads a file Linguist calls a Dockerfile (`Dockerfile`, `Containerfile`,
+    `*.Dockerfile`) and sends its folder as the context; `Dockerfile.dev`, a name Linguist does not list, is not
+    read."""
+    assert dockerfile.commands(context("dispatch/Dockerfile", "dispatch/main.go", "Dockerfile", "web/x.Dockerfile",
+                                       "api/Containerfile", "Dockerfile.dev")
+                               ) == [command("Dockerfile"), command("api/Containerfile"), command("dispatch/Dockerfile"),
+                                     command("web/x.Dockerfile")]
     assert dockerfile.commands(context("main.go")) is None
 
 

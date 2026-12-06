@@ -7,7 +7,9 @@ its words expanded with the Dockerfile's ARG and ENV values and its flags. A bui
 declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Compose picks it), Compose itself
 (`docker-compose config --format json`, the static binary `compose` pins, which the helper runs) resolves each
 service's `build`, its context, Dockerfile and arguments, and the helper reads that Dockerfile with them.
-Any other Dockerfile is read as `docker build <its folder>` reads it: that folder the context, no argument.
+Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
+`*.Dockerfile`, `*.containerfile`) is read as `docker build -f <it> <its folder>` reads it: that folder the context,
+no argument.
 `read` states each as a `docker_builds` fact: `dockerfile`, `context`, `args`, BuildKit's `stages`, for Compose's
 `declared_in` and `target`, and where an ignore file is the `dockerignore` BuildKit reads (the Dockerfile's own
 before the context's) with what it leaves out of the context (`excluded`, relative to it, a folder ending in /,
@@ -29,6 +31,7 @@ import shlex
 from pathlib import PurePosixPath
 
 from daodan.core.premap import command_nodes, compose
+from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.34.2", "model"  # github.com/moby/buildkit, released 2026-11-03
 COMMAND_NODES = True
@@ -56,7 +59,7 @@ def commands(context):
                 for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in sorted(chosen.values())),
                                    *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
-             for rel in sorted(files) if posixpath.basename(rel) == "Dockerfile"]
+             for rel in sorted(files) if detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     copies = [{**copy, "tool": TOOL} for copy in compose.env_examples(context)] if composed else []
     return [*copies, *composed, *alone] or None
 
