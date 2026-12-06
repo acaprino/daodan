@@ -998,6 +998,63 @@ nominano un `env_file`:
   copia `esempio → nome mancante` è quindi un passo di preparazione vero, provato su tre progetti.
 - tududi non risponde nemmeno con l'esempio: `DB_PASSWORD` va scelto da chi avvia, e solo il file Compose lo dice.
 
+### Fase A: tutti i bisogni dei tredici casi (6 dicembre 2026)
+
+Obiettivo: 33 / 33 moduli con l'avvio (con la build che chiede) e 33 / 33 con il test, con Sonnet e con Haiku,
+sugli snapshot della pre-mappa nativa, con pulizia e caratteri non ripetuti entro le regole v4 → v6 e nessun
+problema nelle etichette. Si parte da 18 / 33 avvii e 23 / 33 test (Sonnet, v6, con gli avvii per servizio di
+otel-demo). Ogni cambio è un meccanismo per una classe di progetti, senza nomi dei casi.
+
+1. **Punteggio e superficie.** Per un avvio senza superficie `same` toglie `--help` o `--version` (e il `--`
+   prima) dalle parole di entrambe le parti: sono due modi di far rispondere e uscire lo stesso comando. L'istruzione
+   v6 dice che un backend o un'API senza interfaccia propria ha `surface` null anche quando la pagina di un altro
+   modulo lo chiama.
+2. **Compose a più file.** Un file Compose accanto al primario della sua cartella (che non è il suo override) si
+   legge con `docker compose config` due volte: da solo e dopo il primario. Se Compose lo accetta da solo è un file a
+   sé e il nodo lo nomina da solo; altrimenti è uno strato e i nodi dei servizi che aggiunge portano
+   `-f <primario> -f <secondario>`, mentre un servizio che solo modifica resta del primario (`compose._layer`).
+   L'helper di BuildKit legge lo stesso insieme di file (`--compose <file>...`) e dà la build di quei servizi con le
+   stesse parole. Che un file sia uno strato lo dice Compose, non il nome: `docker-compose.dev.yml` di tududi e
+   `docker/docker-compose.dev.yml` di mealie sono file a sé, `compose.full.yaml` di otel-demo non regge da solo.
+   Il lettore statico resta file per file.
+3. **File di build senza nodi.** `MANIFESTS:` elenca, con percorso e dimensione, i file dell'unità che sono un
+   manifest di un modulo del grafo o un file di build per nome (il registro dei formati: `deps.edn`, `build.zig`,
+   `Dockerfile`...) e da cui non viene nessun nodo mostrato. Si chiedono con `read`, come `PROSE`; fuori elenco
+   `box_read_dropped`.
+4. **Monorepo e test di workspace.**
+   - Una parola di un nodo che è il nome di un altro nodo dello stesso file, o un modello `*` che lo prende, è un arco
+     (`npm-run-all --parallel 'start:*'`); il valore di un'opzione `--nome=valore` può nominare il modulo
+     (`--scope=@pacchetto`); un nodo che in due passi esegue un nodo che nomina il modulo porta `*` anche lui, con le
+     sue righe (ricerca in ampiezza sugli archi rovesciati). Valutato: nessuno strumento ufficiale dà il grafo degli
+     script npm; le parole di un comando non hanno grammatica.
+   - .NET: un progetto con un `PackageReference` a `Microsoft.NET.Test.Sdk` (valutato da MSBuild) dà `dotnet test`
+     nella cartella più vicina, alla sua o sopra, che ha un solo file di soluzione, citato come luogo; senza, nella
+     sua. Valutato `IsTestProject`: lo imposta il pacchetto, che una valutazione senza restore non importa.
+   - Cargo: ogni workspace dà `cargo test` dalla sua radice, con `--workspace` se ha più membri.
+   - L'istruzione v6: un test di una cartella sopra che esercita tutto il progetto è il test di un modulo senza un
+     test proprio. `runnable` v5: un modulo con un ingresso (un binario, uno script di console, un servizio) si avvia.
+   - L'istruzione v6 scende a 3.151 caratteri (3.231 al commit `896dc07`), così il testo nuovo non pesa sui
+     caratteri non ripetuti.
+
+Regole di decisione, scritte prima di ogni misura:
+
+- **Passo 1**: ricalcolo delle risposte G salvate, nessun modello. `zls` passa a 1 / 1 avvio, 1 / 1 build e
+  1 / 1 test; nessun caso perde un avvio, un test o una build.
+- **Passo 2**: corsa nativa su Modal (`native.py`). Per `Accounting` e `fraud-detection` `in_node` e `build_in_node`
+  sono veri, i problemi delle etichette sono 0 e nessun bisogno mostrato in un nodo smette di esserlo.
+- **Passi 3 e 4**: entrano se, con Sonnet sulla G nativa, nessun caso perde avvii o test rispetto alla G di partenza
+  ricalcolata con il passo 1, e i caratteri non ripetuti restano entro quelli della v4 dello stesso modello. Haiku
+  conferma con le regole «Haiku basta» sopra.
+- **Selezione C**: le soglie di sopra, contro la B dello stesso modello: almeno il 25% di irrilevanti in meno, il 90%
+  dei rilevanti, nessun progetto con meno avvii.
+- **Etichette**: alternative trovate e non applicate, in attesa di approvazione. In `needed/czkawka.json`, voce
+  `czkawka_cli` (righe 59-67), oggi solo `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli -- --version`
+  a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
+  `czkawka_cli/README.md:23`, come `czkawka_gui` dal suo README.
+
+Stato: codice e test scritti, non eseguiti su questa macchina. Le misure aspettano i controlli di Verify, la corsa
+su Modal e le corse con i modelli.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
