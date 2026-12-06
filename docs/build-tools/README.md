@@ -8,8 +8,8 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod | 13 |
-| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 3 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod | 14 |
+| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 2 |
 | **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 10 |
 | **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 10 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 1 |
@@ -76,7 +76,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | Strumento | Livello | Lettura | Modello S4 | Box | Restore | Indice S6 | Runtime/Test S7 | Versione fissata |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
 | [uv](uv.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | `0.11.28` |
-| [pip (`requirements.txt`)](pip.md) | **4/5** | ✅ | — | — | ✅ | ✅ | ✅ | `pip-requirements-parser==32.0.1` + `uv` |
+| [pip (`requirements.txt`)](pip.md) | **5/5** | ✅ | ✅ | — | ✅ | ✅ | ✅ | `pip-requirements-parser==32.0.1` + `uv` |
 | [Poetry](poetry.md) | **5/5** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | `2.5.0` (installata via `uv`) |
 | [tox](tox.md) | **1/5** | ✅ | — | ✅ | ⚠️ | — | ⚠️ | nessuna (solo lettura statica) |
 
