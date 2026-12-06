@@ -387,3 +387,22 @@ def test_found_skips_image_plans_without_argv_and_keeps_premap_indices():
     assert found["starts:1"]["argv"] == ["npm", "run", "dev"]
     assert found["starts:2"]["argv"] == ["docker", "compose", "up", "web"]
     assert found["tests:0"]["argv"] == ["vitest", "run"]
+
+
+def test_a_build_file_no_reader_turns_into_nodes_is_listed_and_read_only_where_an_answer_asks(tmp_path):
+    """A manifest of the unit's files with no shown node: a module's manifest of the graph, or a build file by its
+    name (`deps.edn`, `build.zig`); a source file, and a command file whose nodes are shown, are not. Asked, it is
+    read whole; one the list does not name is dropped as any request outside the text."""
+    files = {"deps.edn": 120, "libs/demo/deps.edn": 80, "Makefile": 30, "src/core.clj": 500, "tools/x/Cargo.toml": 10,
+             "zig/build.zig": 70}
+    assert module_commands._manifests(files, {"tools/x/Cargo.toml"}, {"Makefile"}) == {
+        "deps.edn": 120, "libs/demo/deps.edn": 80, "tools/x/Cargo.toml": 10, "zig/build.zig": 70}
+    assert module_commands._manifests(files, set(), set(files)) == {}
+    write(tmp_path, {"libs/demo/deps.edn": '{:aliases\n {:demo {:main-opts ["-m" "demo"]}}}\n'})
+    given, project = _given(tmp_path, "web")
+    given["modules"]["web"]["readable"]["libs/demo/deps.edn"] = True
+    more, notes = module_commands._requested(given["modules"]["web"], [
+        {"path": "libs/demo/deps.edn", "from": None, "to": None}, {"path": "deps.edn", "from": None, "to": None}],
+        project.text)
+    assert more == '=== libs/demo/deps.edn ===\n1| {:aliases\n2|  {:demo {:main-opts ["-m" "demo"]}}}\n'
+    assert notes == ["'deps.edn' is no file this module's text offers to read"]

@@ -440,6 +440,26 @@ def _overrides(context) -> dict[str, str]:
     return found
 
 
+def _secondaries(context) -> dict[str, str]:
+    """Each Compose file beside a folder's primary (`_primary_files`) that is neither that primary nor its override,
+    with the primary. Whether it is a file of its own or a layer over the primary Compose says (`_layer`)."""
+    files = getattr(getattr(context, "inventory", None), "files", None) or ()
+    primaries = {posixpath.dirname(rel): rel for rel in _primary_files(context)}
+    return {rel: primaries[posixpath.dirname(rel)] for rel in sorted(files)
+            if is_compose_file(name := posixpath.basename(rel)) and name not in COMPOSE_FILES
+            and name not in OVERRIDE_FILES and posixpath.dirname(rel) in primaries}
+
+
+def _secondary_commands(context) -> list[dict]:
+    """Two `config` runs for each secondary file (`_secondaries`): alone, and after its primary, in Compose's
+    order of `-f` files. `read` keeps the first Compose accepts (`_layer`)."""
+    return [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json"],
+             "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"}
+            for rel, primary in _secondaries(context).items()
+            for given in (["-f", posixpath.basename(rel)],
+                          ["-f", posixpath.basename(primary), "-f", posixpath.basename(rel)])]
+
+
 def _profile_commands(context) -> list[dict]:
     """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files; a
     primary file with its override (`_overrides`), which is never read alone."""
@@ -483,7 +503,7 @@ def commands(context):
                     for rel in _primary_files(context)]
     profile_cmds = _profile_commands(context)
     names = [{**command, "argv": [*command["argv"][:-2], *SERVICE_NAMES]} for command in project_cmds]
-    return [*ci_cmds, *project_cmds, *profile_cmds, *names] or None
+    return [*ci_cmds, *project_cmds, *profile_cmds, *names, *_secondary_commands(context)] or None
 
 
 def _relative(path: str, root: str) -> str:
@@ -639,16 +659,19 @@ def _profile_fact(compose_rel: str, prof: str, services: dict) -> dict:
 
 
 def _command_listing(context, entry: str, argv: list[str], services: dict, *, names_only=False) -> tuple[dict | None, list[dict]]:
-    """Use Compose's resolved service names and dependencies, keeping the declaration lines from the YAML."""
+    """Use Compose's resolved service names and dependencies, keeping the declaration lines from the YAML. A
+    secondary file (`entry` no primary) is run with the `-f` words of `argv`; layered over its primary, its listing
+    holds the services it adds, and a service it only changes stays the primary's node."""
     from daodan.core.premap import command_nodes
 
     text = getattr(getattr(context, "inventory", None), "text", None)
     if not callable(text):
         return None, []
     folder = posixpath.dirname(entry)
-    # The project-level config commands use one or two pairs of `-f FILE`, followed by `config`.
+    # The project-level config commands use one or more pairs of `-f FILE`, followed by `config`.
     files = [posixpath.join(folder, name) for name in argv[2:argv.index("config"):2]]
-    declared, build_sites, partial, missing = {}, {}, False, []
+    given = [] if posixpath.basename(entry) in COMPOSE_FILES else argv[1:argv.index("config")]
+    declared, build_sites, partial, missing, before = {}, {}, False, [], set()
     for path in files:
         try:
             nodes, _, gaps = command_nodes.read(path, text(path))
@@ -656,6 +679,7 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
             missing.append({"kind": "command_origin_missing", "path": path, "detail": "Compose file is not readable"})
             continue
         partial = partial or bool(gaps)
+        before |= {node["name"] for node in nodes} if given and path != entry else set()
         for node in nodes:
             name = node["name"]
             declared[name] = node
@@ -669,13 +693,37 @@ def _command_listing(context, entry: str, argv: list[str], services: dict, *, na
             missing.append({"kind": "command_origin_missing", "path": entry,
                             "detail": f"Compose service {name!r} has no declaration in the selected files"})
             continue
+        if name in before:  # a service of the primary: its node is the primary's
+            continue
         # With a primary filename Compose uses the same primary and override by default from this working folder.
         node = command_nodes.tool_node(entry, origin["file"], origin["line"], name,
-                                       ["docker", "compose", "up", name], declared=origin,
+                                       ["docker", "compose", *given, "up", name], declared=origin,
                                        needs=None if names_only else list(service.get("depends_on") or ()))
         nodes.append({**node, "build_site": build_sites[name]} if name in build_sites else node)
     return {"path": entry, "nodes": nodes,
             "partial": names_only or partial or bool(missing) or declared.keys() != services.keys()}, missing
+
+
+def _layer(context, commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The listing of each secondary file from its two `config` runs (`_secondary_commands`): alone where Compose
+    accepts it alone, a file of its own; else after its primary, where Compose accepts that, a layer; else a gap with
+    Compose's words of the layered run."""
+    listings, gaps, runs = [], [], {}
+    for command, result in zip(commands, results):
+        files = command["argv"][2:command["argv"].index("config"):2]
+        rel = posixpath.normpath(posixpath.join(command.get("cwd") or ".", files[-1]))
+        runs.setdefault(rel, []).append((command["argv"], result))
+    for rel, tried in sorted(runs.items()):
+        argv, result = next(((argv, result) for argv, result in tried if result["returncode"] == 0), tried[-1])
+        if result["returncode"] != 0:
+            said = _named((result.get("stderr") or "").strip(), {})
+            gaps.append({"kind": "model_failed", "path": rel, "detail": f"{rel}: docker compose config: {said[-400:]}"})
+            continue
+        services = (json.loads(result["stdout"]) or {}).get("services") or {}
+        listing, missing = _command_listing(context, rel, argv, services)
+        listings += [listing] if listing is not None else []
+        gaps += missing
+    return listings, gaps
 
 
 def read(context, commands, results):
@@ -697,7 +745,12 @@ def read(context, commands, results):
                 fact = _service(path, name, service, result.get("root") or "", step.get("job_env"))
                 facts.append({**fact, "source_path": step["source_path"]} if step.get("source_path") else fact)
     resolved = set()
-    for command, result in zip(commands[len(steps):], results[len(steps):]):
+    secondary = len(_secondary_commands(context))
+    ending = len(commands) - secondary
+    listings, missing = _layer(context, commands[ending:], results[ending:])
+    command_files += listings
+    gaps += missing
+    for command, result in zip(commands[len(steps):ending], results[len(steps):ending]):
         cwd = command.get("cwd") or "."
         argv = command["argv"]
         compose_rel = posixpath.normpath(posixpath.join(cwd, argv[2]))

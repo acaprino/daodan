@@ -132,12 +132,16 @@ const dotenvValues = "/daodan/state/dotenv-values.json"
 
 var reference = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`) // a variable Compose interpolates
 
-// Compose's `-f` words for `file`: under one of its default names, also the default override beside it, which
-// Compose merges by itself when no file is named (`_overrides` in premap/compose.py).
-func fileArgs(file string) []string {
-	args := []string{"-f", file}
+// Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the
+// default override beside it, which Compose merges by itself when no file is named (`_overrides` in
+// premap/compose.py). Several files are a secondary file layered over its primary (`_layer` there).
+func fileArgs(files []string) []string {
+	args := []string{}
+	for _, file := range files {
+		args = append(args, "-f", file)
+	}
 	for _, name := range []string{"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"} {
-		if name != file {
+		if len(files) != 1 || name != files[0] {
 			continue
 		}
 		for _, override := range []string{"compose.override.yml", "compose.override.yaml",
@@ -153,7 +157,7 @@ func fileArgs(file string) []string {
 // Compose's model of `file`, in its folder: once with the values of its folder's tracked .env in the environment,
 // which Compose prefers to the file's placeholders (the model the build reads), once with nothing interpolated (what
 // names a variable). An error is Compose's own words of the run without the values, which hold none.
-func models(file, root string) (real, raw composed, values map[string]string, err error) {
+func models(files []string, root string) (real, raw composed, values map[string]string, err error) {
 	known := map[string]map[string]string{}
 	if data, readErr := os.ReadFile(dotenvValues); readErr == nil {
 		_ = json.Unmarshal(data, &known)
@@ -162,7 +166,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 	env, _ := filepath.Rel(root, filepath.Join(here, ".env"))
 	values = known[filepath.ToSlash(env)]
 	run := func(into *composed, extra []string, more ...string) error {
-		command := exec.Command("docker-compose", append(append(fileArgs(file), "config", "--format", "json"), more...)...)
+		command := exec.Command("docker-compose", append(append(fileArgs(files), "config", "--format", "json"), more...)...)
 		command.Env = append(os.Environ(), extra...)
 		out, err := command.Output()
 		if err == nil {
@@ -175,7 +179,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 		given = append(given, name+"="+value)
 	}
 	if err = run(&real, given); err != nil {
-		command := exec.Command("docker-compose", append(fileArgs(file), "config", "--format", "json")...)
+		command := exec.Command("docker-compose", append(fileArgs(files), "config", "--format", "json")...)
 		if _, plain := command.Output(); plain != nil {
 			if exit, ok := plain.(*exec.ExitError); ok {
 				return real, raw, values, errors.New(strings.TrimSpace(string(exit.Stderr)))
@@ -207,7 +211,7 @@ func emit(value any) {
 	}
 }
 
-// With `--compose <file>`, each service's build of the Compose model of the file in the working folder (`models`),
+// With `--compose <file>...`, each service's build of the Compose model of the files in the working folder (`models`),
 // its paths relative to that folder: {builds: [{service, dockerfile, context, args, target, stages, dockerignore,
 // excluded, dotenv}], errors: [{service, dockerfile, error}]}, a build whose Dockerfile or ignore file does not read
 // an error; otherwise {stages, dockerignore, excluded}, the context the Dockerfile's folder. `dockerignore` and
@@ -216,12 +220,12 @@ func emit(value any) {
 // a context or a Dockerfile that does is read where it names a path of the checkout, else it is an error naming the
 // variable; `dotenv` ({name: file}) names those variables.
 func main() {
-	if len(os.Args) == 3 && os.Args[1] == "--compose" {
+	if len(os.Args) >= 3 && os.Args[1] == "--compose" {
 		root := os.Getenv("DAODAN_COPY") // the copy of the checkout
 		if root == "" {
 			root = "/work"
 		}
-		model, raw, values, err := models(os.Args[2], root)
+		model, raw, values, err := models(os.Args[2:], root)
 		if err != nil {
 			fail(err)
 		}
@@ -317,7 +321,7 @@ func main() {
 		return
 	}
 	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: daodan-dockerfile <Dockerfile> <build arguments as JSON> | --compose <compose file>")
+		fmt.Fprintln(os.Stderr, "usage: daodan-dockerfile <Dockerfile> <build arguments as JSON> | --compose <compose file>...")
 		os.Exit(2)
 	}
 	given := map[string]string{}

@@ -110,6 +110,9 @@ def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(t
             ("tools", ["docker-compose", "-f", "docker-compose.override.yml", "--profile", "lone", "config",
                        "--format", "json"]),
             (".", ["docker-compose", *both, "config", *compose.SERVICE_NAMES]),
+            # a file beside the primary: alone, then layered over the primary (`compose._layer`)
+            (".", ["docker-compose", "-f", "compose.prod.yaml", "config", "--format", "json"]),
+            (".", ["docker-compose", "-f", "compose.yaml", "-f", "compose.prod.yaml", "config", "--format", "json"]),
         ]
         model = {"services": {"web": {"image": "app:1"}, "debug": {"image": "app:debug", "profiles": ["debug"]}}}
         answer = {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}

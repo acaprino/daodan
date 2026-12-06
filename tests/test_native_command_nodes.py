@@ -1,14 +1,17 @@
 """Replay the boxes' fallback and measure the native listings in Daodan's engine on Modal."""
 from __future__ import annotations
 
+import json
 import os
+import posixpath
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from daodan.core import container_runner, premap, snapshot
 from daodan.core.boxes import commands, module_commands, module_graph, runnable
-from daodan.core.premap import command_nodes, make, task_commands
+from daodan.core.premap import command_nodes, compose, dockerfile, make, task_commands
 from daodan.core.snapshot_store import open_snapshot
 
 
@@ -119,3 +122,55 @@ def test_native_task_lists_run_in_daodan_container(tmp_path, folder):
     assert (included["file"], included["line"], included["root"], included["call"]) == (
         name("extra.yml"), 3, folder, ["task", "extra:verify"])
     assert not (project / name("make-read-marker")).exists()
+
+
+def _answered(stdout: dict | None) -> dict:
+    return {"returncode": 0 if stdout is not None else 1, "stdout": json.dumps(stdout or {}),
+            "stderr": "" if stdout is not None else 'service "checkout" has neither an image nor a build context',
+            "root": "/work"}
+
+
+@pytest.mark.parametrize("folder", [".", "deploy"])
+def test_a_secondary_compose_file_is_layered_over_its_primary_only_where_compose_refuses_it_alone(folder):
+    """Two layouts. `compose.full.yaml` adds `accounting` and changes `checkout` of the primary: Compose refuses it
+    alone, so its node runs both files, `-f` in Compose's order, and `checkout` stays the primary's node.
+    `compose.dev.yml` is a file of its own: Compose reads it alone, and its node names it alone. BuildKit's helper
+    reads the layered file with the same files and gives the build node of the service it adds."""
+    at = lambda name: posixpath.join(folder, name) if folder != "." else name  # noqa: E731
+    files = {at("compose.yaml"): "services:\n  checkout:\n    build: .\n",
+             at("compose.full.yaml"): "services:\n  accounting:\n    image: a\n    build:\n      context: ./\n"
+                                     "  checkout:\n    environment: [KAFKA_ADDR]\n",
+             at("compose.dev.yml"): "services:\n  db:\n    image: postgres\n"}
+    context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=files.get), stated={})
+    planned = compose.commands(context)
+    assert [command["argv"][1:-3] for command in planned[-4:]] == [
+        ["-f", "compose.dev.yml"], ["-f", "compose.yaml", "-f", "compose.dev.yml"],
+        ["-f", "compose.full.yaml"], ["-f", "compose.yaml", "-f", "compose.full.yaml"]]
+    assert {command["cwd"] for command in planned} == {folder}
+    merged = {"services": {"checkout": {"build": {"context": "/work"}}, "accounting": {"build": {"context": "/work"}}}}
+    results = [_answered({"services": {"checkout": {}}}) for _ in planned[:-4]]
+    results += [_answered({"services": {"db": {}}}), _answered({"services": {"db": {}, "checkout": {}}}),
+                _answered(None), _answered(merged)]
+    out = compose.read(context, planned, results)
+    listings = {listing["path"]: listing["nodes"] for listing in out["facts"]["command_files"]}
+    assert [node["call"] for node in listings[at("compose.full.yaml")]] == [
+        ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "up", "accounting"]]
+    assert [node["call"] for node in listings[at("compose.dev.yml")]] == [
+        ["docker", "compose", "-f", "compose.dev.yml", "up", "db"]]
+    assert [node["call"] for node in listings[at("compose.yaml")]] == [["docker", "compose", "up", "checkout"]]
+    assert not [gap for gap in out.get("gaps") or () if gap["kind"] == "model_failed"]
+
+    context.stated = {"command_files": out["facts"]["command_files"]}
+    helper = [command for command in dockerfile.commands(context) if command["argv"][0] == "sh"]
+    assert [command["argv"][2].rpartition("--compose ")[2] for command in helper] == [
+        "compose.yaml", "compose.dev.yml", "compose.yaml compose.full.yaml"]
+    built = lambda service: {"service": service, "dockerfile": "Dockerfile", "context": ".", "args": {},  # noqa: E731
+                             "stages": []}
+    answer = {"returncode": 0, "stdout": json.dumps({"builds": [built("accounting"), built("checkout")]}),
+              "stderr": ""}
+    read = dockerfile.read(context, helper[-1:], [answer])
+    [listing] = read["facts"]["command_files"]
+    assert [(node["id"], node["call"], node["line"]) for node in listing["nodes"]] == [
+        (f"{at('compose.full.yaml')}:build:accounting",
+         ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "build", "accounting"], 4)]
+    assert "docker_builds" not in read["facts"] and "starts" not in read["facts"]
