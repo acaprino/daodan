@@ -16,6 +16,10 @@ to the project where they lie inside it), `build` where Compose builds the image
 option here applies, and the job's `job_env`. A Compose that does not read the files is a
 `model_failed` gap naming the step, a variable it does not find a `model_partial` one.
 
+For project files, a second official query lists service names without resolving the environment.
+It supplies partial command nodes when the full model fails and inherits the declarations' source
+and dependencies. Its result has no runtime configuration.
+
 `invocations` and `options` read a step's script from its syntax tree (`premap/shell.py`): a `docker compose`
 or `docker-compose` command whose subcommand is `up`, from the variables it sets on, past `sudo` and the other
 programs that run the next word (`WRAPPERS`). `started` reads them in a script and in the shell scripts of the
@@ -102,6 +106,10 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order  # Compose's own command reads its files
+COMMAND_NODES = True
+SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
+COMMAND_MANIFESTS = COMPOSE_FILES
+MODEL_FACETS = ("services", "starts", "profiles")
 # The override Compose merges by itself into the file it picks when none is named, the first of these beside it.
 OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compose.override.yml",
                   "docker-compose.override.yaml")
@@ -474,7 +482,8 @@ def commands(context):
                      "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"}
                     for rel in _primary_files(context)]
     profile_cmds = _profile_commands(context)
-    return [*ci_cmds, *project_cmds, *profile_cmds] or None
+    names = [{**command, "argv": [*command["argv"][:-2], *SERVICE_NAMES]} for command in project_cmds]
+    return [*ci_cmds, *project_cmds, *profile_cmds, *names] or None
 
 
 def _relative(path: str, root: str) -> str:
@@ -629,9 +638,43 @@ def _profile_fact(compose_rel: str, prof: str, services: dict) -> dict:
     }
 
 
+def _command_listing(context, entry: str, argv: list[str], services: dict, *, names_only=False) -> tuple[dict | None, list[dict]]:
+    """Use Compose's resolved service names and dependencies, keeping the declaration lines from the YAML."""
+    from daodan.core.premap import command_nodes
+
+    text = getattr(getattr(context, "inventory", None), "text", None)
+    if not callable(text):
+        return None, []
+    folder = posixpath.dirname(entry)
+    # The project-level config commands use one or two pairs of `-f FILE`, followed by `config`.
+    files = [posixpath.join(folder, name) for name in argv[2:argv.index("config"):2]]
+    declared, partial, missing = {}, False, []
+    for path in files:
+        try:
+            nodes, _, gaps = command_nodes.read(path, text(path))
+        except (OSError, ValueError):
+            missing.append({"kind": "command_origin_missing", "path": path, "detail": "Compose file is not readable"})
+            continue
+        partial = partial or bool(gaps)
+        declared.update((node["name"], node) for node in nodes)
+    nodes = []
+    for name, service in sorted(services.items()):
+        origin = declared.get(name)
+        if origin is None:
+            missing.append({"kind": "command_origin_missing", "path": entry,
+                            "detail": f"Compose service {name!r} has no declaration in the selected files"})
+            continue
+        # With a primary filename Compose uses the same primary and override by default from this working folder.
+        nodes.append(command_nodes.tool_node(entry, origin["file"], origin["line"], name,
+                                            ["docker", "compose", "up", name], declared=origin,
+                                            needs=None if names_only else list(service.get("depends_on") or ())))
+    return {"path": entry, "nodes": nodes,
+            "partial": names_only or partial or bool(missing) or declared.keys() != services.keys()}, missing
+
+
 def read(context, commands, results):
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
-    facts, starts, profile_facts, gaps, seen_starts = [], [], [], [], set()
+    facts, starts, profile_facts, command_files, gaps, seen_starts = [], [], [], [], [], set()
     for step, result in zip(steps, results[:len(steps)]):
         path, said = step["declared_in"], (result.get("stderr") or "").strip()
         if result["returncode"] != 0:
@@ -647,11 +690,20 @@ def read(context, commands, results):
             if not (no_deps and named and name not in named):
                 fact = _service(path, name, service, result.get("root") or "", step.get("job_env"))
                 facts.append({**fact, "source_path": step["source_path"]} if step.get("source_path") else fact)
+    resolved = set()
     for command, result in zip(commands[len(steps):], results[len(steps):]):
         cwd = command.get("cwd") or "."
         argv = command["argv"]
         compose_rel = posixpath.normpath(posixpath.join(cwd, argv[2]))
         folder = posixpath.dirname(compose_rel)
+        if "--services" in argv:
+            if compose_rel not in resolved and result["returncode"] == 0:
+                names = {name: {} for name in result["stdout"].splitlines() if name}
+                listing, missing = _command_listing(context, compose_rel, argv, names, names_only=True)
+                if listing is not None:
+                    command_files.append(listing)
+                gaps.extend(missing)
+            continue
         said = _named((result.get("stderr") or "").strip(), {})
         prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
         if result["returncode"] != 0:
@@ -663,6 +715,11 @@ def read(context, commands, results):
         if prof is not None:
             profile_facts.append(_profile_fact(compose_rel, prof, services))
             continue
+        resolved.add(compose_rel)
+        listing, missing = _command_listing(context, compose_rel, argv, services)
+        if listing is not None:
+            command_files.append(listing)
+        gaps.extend(missing)
         for name, service in sorted(services.items()):
             entry = _build_start(compose_rel, folder, name, service, services, result.get("root") or "")
             if entry is not None:
@@ -674,5 +731,6 @@ def read(context, commands, results):
         **({"services": facts} if facts else {}),
         **({"starts": starts} if starts else {}),
         **({"profiles": profile_facts} if profile_facts else {}),
+        **({"command_files": command_files} if command_files else {}),
     }
     return {"facts": out_facts, **({"gaps": gaps} if gaps else {})}

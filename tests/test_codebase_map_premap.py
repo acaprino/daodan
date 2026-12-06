@@ -80,9 +80,12 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed",
-        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "cmake": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
-        "make": "not_needed", "project-files": "not_needed", "gradle": "not_needed", "maven": "not_needed",
+        "make": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
+        "project-files": "not_needed",
+        "gradle": "not_needed", "maven": "not_needed",
+        "just": "not_needed", "mise": "not_needed", "task": "not_needed",
         "sbt": "not_needed", "dotnet": "not_needed"}
     assert all(u["run"] == {"executes_project_code": False, "reason": ""} for u in record["units"])
     assert "needs" not in record
@@ -1303,7 +1306,7 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 
 
 # The sources with model commands that no build tool of the registry names, each with why.
-NOT_A_BUILD_TOOL = {
+STACK_INDEPENDENT_MODELS = {
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
@@ -1312,20 +1315,27 @@ NOT_A_BUILD_TOOL = {
     "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "bazel": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "just": "the command file selects the runner without a stack entry",
+    "mise": "the command file selects the runner without a stack entry",
+    "task": "the command file selects the runner without a stack entry",
+    "ant": "the build.xml selects the runner without a stack entry in the pinned catalogue",
+    "zig": "build.zig selects the compiler even when the stack has no Zig evidence",
+    "clojure": "deps.edn selects the CLI before the checkout supplies any Clojure source evidence",
+    "nx": "nx.json selects the workspace CLI even when the stack has no Nx evidence",
     "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 
 
-def test_build_tools_names_registry_tools_and_pre_map_sources_and_every_model_source_has_a_tool():
+def test_premap_model_sources_have_a_stack_route_or_run_independently():
     from daodan.core import service_registry
     tools = {e["id"] for e in service_registry.load()["entries"] if service_registry.entry_category(e) == "tool"}
     named = {name for names in premap.BUILD_TOOLS.values() for name in names}
     assert set(premap.BUILD_TOOLS) <= tools
     assert named <= {source.NAME for source in premap.SOURCES}
     modelled = {source.NAME for source in premap.SOURCES if hasattr(source, "commands")}
-    assert modelled - named == set(NOT_A_BUILD_TOOL)
+    assert modelled - named == set(STACK_INDEPENDENT_MODELS)
 
 
 def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():

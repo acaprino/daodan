@@ -1,0 +1,214 @@
+"""Package and frontend tool proofs using pinned upstream projects in Daodan's engine."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import pytest
+
+from daodan.core import container, container_runner, egress, node_preparation, premap, preparation, snapshot
+from daodan.core.dynamic import app
+from real_build_tools import checkout, report
+
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's engine on Modal")
+
+GLANCES = ("nicolargo/glances", "9c8548e8f14c91d928784b2c1897e11c6ff47cf5")
+ZUSTAND = ("pmndrs/zustand", "5d66d53be80363b94491868b41325ea058fd16bb")
+SEMVER = ("python-semver/python-semver", "b6e83e3e40d3a7570386e8d694ae8011477a55c1")
+YARN_EXAMPLE = ("yarnpkg/example-yarn-package", "0b8f43f77361ff7739bcb42de7787b09208bcece")
+BUN_APP = ("elysiajs/elysia", "e212071ad4197cadcb9d95027ba8b9d1dea9dd20")
+ANGULAR_APP = ("gothinkster/angular-realworld-example-app", "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c")
+ANGULAR_SPEC = ("realworld-apps/realworld", "4248dbe042138a357578c15a655a38c12abba353")
+PYPA_SAMPLE = ("pypa/sampleproject", "621e4974ca25ce531773def586ba3ed8e736b3fc")
+POETRY = ("python-poetry/poetry", "3cc663a738522c90dc2b50fcadc74e39ada4b73a")
+
+
+def _read(tmp_path: Path, case: tuple, sources, *, submodules=()):
+    project = tmp_path / "project"
+    checkout(project, *case)
+    for folder, repository, commit in submodules:
+        checkout(project / folder, repository, commit)
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    run = container_runner.runner(manifest)
+    return project, run, premap.write(manifest, sources=sources, runner=run)
+
+
+def _listing(record, tool: str, case: tuple, argv: list[str], cwd: str, nodes: set[str]):
+    buildfile = (Path(cwd) / "package.json").as_posix()
+    files = [one for one in record.get("command_files", ()) if one["path"] == buildfile]
+    found = {node["name"]: node for item in files for node in item["nodes"]}
+    ok = nodes <= found.keys()
+    report(tool, *case, "discovery", argv, cwd=cwd, returncode=0 if ok else None,
+           evidence=", ".join(sorted(found)), gap="" if ok else f"missing scripts: {sorted(nodes - found.keys())}")
+    assert ok, record["gaps"]
+    return found
+
+
+def _run(run, setup: str, tool: str, case: tuple, phase: str, argv: list[str], cwd: str = ".",
+         *, prepare=False, expected=""):
+    try:
+        result, = run([{"tool": setup, "argv": argv, "cwd": cwd,
+                        "phase": "prepare" if prepare else "execute"}])
+    except container.Gap as error:
+        report(tool, *case, phase, argv, cwd=cwd, gap=error.cause)
+        pytest.fail(error.cause)
+    output = result["stderr"] + "\n" + result["stdout"]
+    verified = not expected or expected in output
+    report(tool, *case, phase, argv, cwd=cwd, returncode=result["returncode"], evidence=output.strip()[-1000:],
+           verified=verified, gap="" if verified else f"missing expected output {expected!r}")
+    return result
+
+
+def _corepack(argv: list[str]) -> list[str]:
+    return [f"{preparation.T}/corepack/bin/corepack", *argv]
+
+
+def test_real_webpack_build_and_dev_server_via_npm(tmp_path):
+    project, run, record = _read(tmp_path, GLANCES, (premap.npm_start, premap.npm))
+    folder = "glances/outputs/static"
+    nodes = _listing(record, "npm", GLANCES, premap.npm.QUERY, folder, {"build", "start"})
+    assert "webpack" in nodes["build"]["runs"][0][1]
+    build = _run(run, "tsc", "webpack", GLANCES, "build", nodes["build"]["call"], folder, expected="compiled successfully")
+    assert build["returncode"] == 0 and "compiled" in build["stdout"].lower(), build
+
+    start, = [one for one in record["starts"] if one["root"] == folder and one["argv"] == nodes["start"]["call"]]
+    port = 61209  # the port defined in this project's webpack.config.js
+    plan = app.plan({**record, "starts": [{**start, "port": port, "surface": "web"}]}, project=project)
+    observed = app.observe(project, plan, tmp_path / "observe")
+    ready = any(one["state"] == "ready" and one["port"] == port for one in observed.get("apps", ()))
+    report("webpack", *GLANCES, "start", start["argv"], cwd=folder, returncode=0 if ready else None,
+           evidence=f"port {port} ready" if ready else "", gap="" if ready else str(observed.get("gaps", ()))[:1000])
+    assert ready, observed
+
+
+def test_real_pnpm_scripts_and_typescript_configuration(tmp_path):
+    _, run, record = _read(tmp_path, ZUSTAND, (premap.npm, premap.tsc))
+    nodes = _listing(record, "pnpm", ZUSTAND, premap.npm.QUERY, ".", {"test:types", "test:spec"})
+    assert nodes["test:types"]["call"] == ["pnpm", "run", "test:types"]
+    source = next(one for one in record["sources"] if one["source"].startswith("tsc@"))
+    gaps = [gap for gap in record["gaps"] if (gap.get("source") or "").startswith("tsc@")]
+    ok = source["state"] == "ran" and not any(gap["kind"] == "model_failed" for gap in gaps)
+    report("typescript", *ZUSTAND, "discovery", ["tsc", "--showConfig"], returncode=0 if ok else None,
+           evidence=source["source"], gap=str(gaps)[:1000])
+    result = _run(run, "tsc", "typescript", ZUSTAND, "check", _corepack(nodes["test:types"]["call"]))
+    assert result["returncode"] == 0, result
+    result = _run(run, "tsc", "pnpm", ZUSTAND, "test", _corepack(nodes["test:spec"]["call"]), expected="Tests ")
+    assert result["returncode"] == 0 and "Tests " in result["stdout"], result
+
+
+def test_real_uv_lock_model_and_wheel(tmp_path):
+    _, run, record = _read(tmp_path, SEMVER, (premap.uv,))
+    units = [one["name"] for one in record["units"] if one["kind"] == "python-project"]
+    report("uv", *SEMVER, "discovery", premap.uv.EXPORT, returncode=0 if "semver" in units else None,
+           evidence=", ".join(name for name in units if name), gap="" if "semver" in units else str(record["gaps"])[:1000])
+    assert "semver" in units, record["gaps"]
+    result = _run(run, "uv", "uv", SEMVER, "build", ["uv", "build", "--wheel"], prepare=True, expected=".whl")
+    assert result["returncode"] == 0 and ".whl" in result["stderr"] + result["stdout"], result
+
+
+def test_real_yarn_installs_locked_dependencies_and_runs_jest(tmp_path):
+    project, run, record = _read(tmp_path, YARN_EXAMPLE, (premap.npm,))
+    nodes = _listing(record, "yarn", YARN_EXAMPLE, premap.npm.QUERY, ".", {"test"})
+    assert nodes["test"]["call"] == ["yarn", "run", "test"]
+    scope = egress.name(project)
+    with egress.analysis(scope):
+        egress.respond("repo.yarnpkg.com", scope, "once")
+        result = _run(run, "tsc", "yarn", YARN_EXAMPLE, "test", _corepack(nodes["test"]["call"]), expected="1 test passed")
+    assert result["returncode"] == 0 and "1 test passed" in result["stderr"], result
+
+
+def test_real_bun_builds_elysia(tmp_path):
+    with node_preparation.analysis():
+        _, run, record = _read(tmp_path, BUN_APP, (premap.npm,))
+        nodes = _listing(record, "bun", BUN_APP, premap.npm.QUERY, ".", {"build"})
+        argv = nodes["build"]["call"]
+        assert argv == ["bun", "run", "build"]
+        result, files = run([{"tool": "tsc", "argv": argv}, {"tool": "tsc", "argv": ["find", "dist", "-type", "f"]}])
+    said = (result["stderr"] + "\n" + result["stdout"]).strip()[-1000:]
+    built = files["returncode"] == 0 and bool(files["stdout"].strip())
+    report("bun", *BUN_APP, "build", argv, returncode=result["returncode"],
+           evidence=f"{len(files['stdout'].splitlines())} dist files\n{said}", verified=built,
+           gap="" if built else "no build artifacts under dist")
+    assert result["returncode"] == files["returncode"] == 0 and files["stdout"].strip(), (said, files)
+
+
+def test_real_angular_workspace_resolves_build_and_serve(tmp_path):
+    project, run, record = _read(tmp_path, ANGULAR_APP, (premap.angular_workspace, premap.npm),
+                                 submodules=[("realworld", *ANGULAR_SPEC)])
+    builds = record.get("builds") or ()
+    starts = record.get("starts") or ()
+    report("angular", *ANGULAR_APP, "discovery", [premap.angular_workspace.SCRIPT],
+           returncode=0 if builds and starts else None, evidence=str(builds)[:600],
+           gap="" if builds and starts else str(record["gaps"])[:1000])
+    assert builds and starts, record["gaps"]
+    build = builds[0]
+    # This workspace's default production configuration requests Google Fonts.
+    # Its development configuration is declared by the project and builds offline.
+    answer = _run(run, "angular-workspace", "angular", ANGULAR_APP, "build",
+                  [*build["argv"], "--configuration", "development"], build["root"], expected="Output location:")
+    assert answer["returncode"] == 0 and "Output location:" in answer["stdout"], answer
+
+    start, = starts
+    port = 4200  # Angular CLI's default development server port
+    planned = app.plan({**record, "starts": [{**start, "port": port, "surface": "web"}]}, project=project)
+    observed = app.observe(project, planned, tmp_path / "observe")
+    ready = any(one["state"] == "ready" and one["port"] == port for one in observed.get("apps", ()))
+    report("angular", *ANGULAR_APP, "start", start["argv"], cwd=start["root"], returncode=0 if ready else None,
+           evidence=f"port {port} ready" if ready else "", gap="" if ready else str(observed.get("gaps", ()))[:1000])
+    assert ready, observed
+
+
+def _python_command(tmp_path: Path, case: tuple, manager: str, phase: str, argv: list[str], env=None):
+    project = tmp_path / "project"
+    checkout(project, *case)
+    plan = container_runner._python(project)
+    assert plan["needs"] == preparation.RESTORES[manager]["needs"] and plan["lines"], plan
+    setup = preparation.setup(plan["needs"])
+    prep = " && ".join(f"( {line} )" for line in plan["lines"])
+    if manager == "pip":
+        prep += f' && "{preparation.VENVS}/bin/python" -c "import peppercorn; print(\'Imported peppercorn\')"'
+    else:
+        prep += ' && poetry --version && poetry run python -c "import poetry.core; print(\'Imported poetry.core\')"'
+    commands = [{"tool": manager, "phase": "prepare", "argv": ["sh", "-c", prep]},
+                {"tool": manager, "phase": "execute", "argv": argv, **({"env": env} if env else {})}]
+    run = container.run_commands(
+        project, commands, image=container_runner.IMAGE, out_dir=tmp_path / "out", env=preparation.ENV,
+        registries=container.REGISTRIES + (*setup["hosts"], *plan["hosts"]), memory=4 * 2**30, timeout=600,
+        tools={"lines": setup["lines"], "caps": setup["caps"]},
+        inputs=lambda: {f"{preparation.IN}/{name}": preparation.fetched(url, sha, name)
+                        for url, sha, name in setup["files"]},
+    )
+    initial, measured = run["results"]
+    output = (measured["stderr"] + "\n" + measured["stdout"]).strip()[-1000:]
+    restore_gaps = preparation.restore_gaps(initial["stderr"])
+    # This operation targets the root. Poetry's deliberately broken nested fixtures remain in the report.
+    root_gaps = [gap for gap in restore_gaps if gap["path"] == "."]
+    gaps = [f"{gap['path']}: {gap['detail']}" for gap in restore_gaps]
+    expected = ("Ran " in measured["stderr"] and "Ran 0 tests" not in measured["stderr"]
+                if phase == "test" else ".whl" in measured["stdout"] + measured["stderr"])
+    if cause := run.get("cause"):
+        gaps.append(cause)
+    if not expected:
+        gaps.append("no executed tests or wheel reported")
+    evidence = "\n".join(text for text in (initial["stdout"].strip(), output) if text)
+    report(manager, *case, phase, argv, returncode=measured["returncode"], evidence=evidence,
+           verified=expected and initial["returncode"] == 0 and run["state"] == "done" and not root_gaps,
+           gap="\n".join(gaps))
+    assert initial["returncode"] == measured["returncode"] == 0, (initial["stderr"], output)
+    assert not root_gaps, root_gaps
+    return measured
+
+
+def test_real_pip_restores_pyproject_dependencies_and_runs_unittest(tmp_path):
+    python = f"{preparation.VENVS}/bin/python"
+    result = _python_command(tmp_path, PYPA_SAMPLE, "pip", "test", [python, "-m", "unittest", "discover", "-s", "tests"],
+                             env={"PYTHONPATH": "/work/src"})
+    assert "Ran " in result["stderr"] and "Ran 0 tests" not in result["stderr"], result
+
+
+def test_real_poetry_lock_and_build(tmp_path):
+    result = _python_command(tmp_path, POETRY, "poetry", "build", ["poetry", "build", "--format", "wheel"])
+    assert ".whl" in result["stdout"] + result["stderr"], result

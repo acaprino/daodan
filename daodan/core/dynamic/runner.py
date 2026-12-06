@@ -1,7 +1,7 @@
 """Reusable container process runner for Daodan dynamic runs (`builds`, `starts`, services, and pilots).
 
 Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`:
-- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `image`)
+- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `image`)
 - toolchain and dependency restoration scripts (`prepare`)
 - optional BuildKit rootless image builds and pod service specs (`container.build_image`, `container.beside`)
 - process start, port/address readiness wait, and clean process-group shutdown via `app.cjs`
@@ -42,7 +42,7 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "image")
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -62,8 +62,11 @@ def family(entry: dict, record: dict) -> str | None:
     if entry.get("image"):
         return "image"
     runner = entry["runner"]
-    if posixpath.basename(runner) in JVM:
-        return JVM[posixpath.basename(runner)]
+    program = posixpath.basename(runner)
+    if program in JVM:
+        return JVM[program]
+    if runner == "ant":
+        return "ant"
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
     if runner in preparation.RESTORES:
@@ -202,8 +205,8 @@ def command_text(entry: dict) -> str:
 def chains(planned: dict) -> dict:
     return preparation.toolchains([
         item for item in planned.get("toolchains") or ()
-        if preparation.EXACT.match(str(item.get("version") or ""))
-    ])
+        if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
+    ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
 def folder(root: str) -> str:
@@ -235,8 +238,8 @@ def restored(project: Path, planned: dict) -> dict:
     """Preparation setup, restores, hosts, paths, and JVM build scripts for non-Node runtimes."""
     stated = {
         item.get("tool") for item in planned.get("toolchains") or ()
-        if preparation.EXACT.match(str(item.get("version") or ""))
-    }
+        if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
+    } - set(chains(planned)["bundled"])
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
     paths: dict[str, str] = {}
@@ -268,7 +271,9 @@ def restored(project: Path, planned: dict) -> dict:
                         f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                         f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
                     )
-    needs = sorted({need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated)
+    needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
+    if any(one.get("family") == "ant" or (one.get("build") or {}).get("runner") == "ant" for one in planned["apps"]):
+        needs.add("ant")
     tools = preparation.setup(needs)
     std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)

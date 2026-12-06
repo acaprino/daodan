@@ -1,0 +1,205 @@
+"""Verify production build models and execute pinned upstream projects in Daodan's engine."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+
+import pytest
+
+from daodan.core import container, container_runner, egress, premap, preparation, snapshot
+from daodan.core.dynamic import go as go_observer, rust as rust_observer
+from daodan.core.snapshot_store import open_snapshot
+from real_build_tools import checkout, report
+
+
+pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
+                                reason="requires Daodan's container engine on Modal")
+BUILD = f"{preparation.STATE}/coverage-build"
+OGG = ("xiph/ogg", "be05b13e98b048f0b5a0f5fa8ce514d56db5f822")
+OPUS_RELEASE = ("https://downloads.xiph.org/releases/opus/opus-1.4.tar.gz",
+                "c9b32b4253be5ae63d1ff16eea06b94b5f0f2951b7a02aceef58e3a3ce49c51f", "opus-1.4.tar.gz")
+GTEST = "//googletest/test:gtest_unittest"
+CASES = (
+    ("go", "google/uuid", "0f11ee6918f41a04c201eceeadf612a377bc7fbc", "go-module", "github.com/google/uuid"),
+    ("cargo", "BurntSushi/byteorder", "ec068eefa042d494475db125c4b034bd8e9e34dd", "cargo-crate", "byteorder"),
+    ("cmake", *OGG, "cmake-target", "ogg"),
+    ("meson", "xiph/opus", "82ac57d9f1aaf575800cf17373348e45b7ce6c0d", "meson-target", "opus"),
+    ("bazel", "google/googletest", "063de7e9578f82b369302001269680b4b1553359", "bazel-target", GTEST),
+    ("autotools", *OGG, "autotools-project", "libogg"),
+)
+COMMANDS = {
+    "cmake": [
+        ("configure", ["cmake", "-S", ".", "-B", BUILD, "-G", "Ninja", "-DBUILD_TESTING=ON"], "execute"),
+        ("build", ["cmake", "--build", BUILD, "--parallel", "2"], "execute"),
+        ("test", [f"{BUILD}/test_bitwise"], "execute"),
+        ("test", [f"{BUILD}/test_framing"], "execute"),
+    ],
+    "meson": [
+        ("configure", ["meson", "setup", "--wrap-mode", "nodownload", BUILD], "execute"),
+        ("test", ["meson", "test", "-C", BUILD, "--print-errorlogs", "test_opus_api"], "execute"),
+    ],
+    "bazel": [
+        # Fetch and test share Bazel's private cache and one container user.
+        ("restore", ["bazel", "--batch", "fetch", GTEST], "execute"),
+        ("test", ["bazel", "--batch", "test", "--test_output=errors", GTEST], "execute"),
+    ],
+    "autotools": [
+        ("configure", ["autoreconf", "-fi"], "execute"),
+        ("configure", ["sh", "-c", f'mkdir -p "{BUILD}" && source="$PWD" && cd "{BUILD}" && exec "$source/configure"'],
+         "execute"),
+        ("test", ["make", "-C", BUILD, "-j2", "check"], "execute"),
+    ],
+}
+
+
+def _tail(answer: dict) -> str:
+    return "\n".join(filter(None, ((answer.get(key) or "").strip()[-1000:] for key in ("stdout", "stderr"))))
+
+
+def _opus_release_metadata(project):
+    """Recreate the upstream release input lost when copying a checkout without its .git directory."""
+    with tarfile.open(preparation.fetched(*OPUS_RELEASE), "r:gz") as archive:
+        with archive.extractfile("opus-1.4/package_version") as version:
+            (project / "package_version").write_bytes(version.read())
+    subprocess.run(["git", "add", "-f", "package_version"], cwd=project, check=True, timeout=30)
+
+
+def _model(manifest, source, run, repository, commit):
+    observed = []
+
+    def captured(commands, toolchains=(), refused=()):
+        answers = run(commands, toolchains=toolchains, refused=refused)
+        observed.extend(zip(commands, answers))
+        return answers
+
+    facts = premap.write(manifest, sources=(source,), runner=captured)
+    if not observed:
+        return facts
+    for command, answer in observed:
+        evidence = _tail(answer) if answer["returncode"] else f"{source.NAME} returned its model"
+        report(source.NAME, repository, commit, "model", command["argv"], cwd=command["cwd"],
+               returncode=answer["returncode"], evidence=evidence)
+    return facts
+
+
+def _observe_tests(tool, repository, commit, project, manifest, facts, out_dir):
+    observer = go_observer if tool == "go" else rust_observer
+    with open_snapshot(manifest) as store:
+        inventory = premap.Context(manifest, store).inventory
+        planned = observer.plan(facts, inventory.files, inventory.text)
+    measured = observer.observe(project, planned, out_dir)
+    runs = measured.get("runs") or []
+    gaps = json.dumps([*planned["gaps"], *measured.get("gaps", [])], ensure_ascii=False)
+    if not runs:
+        report(tool, repository, commit, "test", observer.ARGV, gap=measured.get("cause") or gaps)
+        return False
+    for run in runs:
+        evidence = json.dumps({key: run[key] for key in ("state", "packages", "tests") if key in run})
+        report(tool, repository, commit, "test", run["argv"], cwd=run["root"],
+               returncode=run["exit_code"], evidence=evidence, gap=gaps if gaps != "[]" else "")
+    return all(run["state"] == "ran" and run["exit_code"] == 0 for run in runs)
+
+
+def _commands(tool, repository, commit, run):
+    # Autoreconf and configure use the same buildpack image as the native compiler indexer.
+    commands = [{"tool": "make" if tool == "autotools" else tool, "argv": argv, "cwd": ".", "phase": stage}
+                for _, argv, stage in COMMANDS[tool]]
+    try:
+        answers = run(commands)
+    except container.Gap as error:
+        for phase, argv, _ in COMMANDS[tool]:
+            report(tool, repository, commit, phase, argv, gap=error.cause)
+        return False
+    for (phase, argv, _), answer in zip(COMMANDS[tool], answers, strict=True):
+        gaps = answer.get("gaps") or []
+        report(tool, repository, commit, phase, argv, returncode=answer["returncode"],
+               evidence=_tail(answer), gap=json.dumps(gaps) if gaps else "")
+    return all(answer["returncode"] == 0 for answer in answers)
+
+
+@pytest.mark.parametrize(("tool", "repository", "commit", "kind", "name"), CASES,
+                         ids=[case[0] for case in CASES])
+def test_compiled_build_tools_on_upstream_projects(tmp_path, tool, repository, commit, kind, name):
+    project = tmp_path / "checkout"
+    checkout(project, repository, commit)
+    if tool == "meson":
+        _opus_release_metadata(project)
+        url, digest, member = OPUS_RELEASE
+        report(tool, repository, commit, "release_input", [], returncode=0,
+               evidence=f"package_version from {member}, SHA-256 {digest}, {url}")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    if tool == "bazel":
+        # Approve only the production adapter's fixed public registries, for this disposable analysis.
+        for host in container_runner.TOOLS["bazel"]["hosts"]:
+            egress.respond(host, egress.name(project), "once")
+
+    run = container_runner.runner(manifest)
+    source = getattr(premap, tool)
+    facts = _model(manifest, source, run, repository, commit)
+    named = [unit for unit in facts["units"] if unit["kind"] == kind and unit["name"] == name]
+    evidence = ", ".join(sorted({unit["manifest"] for unit in named})) or json.dumps(facts.get("gaps") or [])
+    report(tool, repository, commit, "discovery", [], returncode=0 if named else None,
+           evidence=f"{kind} {name}: {evidence}" if named else "", gap="" if named else evidence)
+    success = (_observe_tests(tool, repository, commit, project, manifest, facts, tmp_path / "run")
+               if tool in {"cargo", "go"} else _commands(tool, repository, commit, run))
+    assert named, facts
+    assert success
+
+
+@pytest.mark.parametrize(("manager", "repository", "commit", "example", "binary", "expected"), [
+    pytest.param("vcpkg", "MicrosoftDocs/vcpkg-docs", "973c334dbb35771c50d87a294ee177303cbf3c1c",
+                 "vcpkg/examples/snippets/manifest-mode-cmake", "fibo", "fib(10) = 55", id="vcpkg"),
+    pytest.param("conan", "conan-io/examples2", "0b344688d1add58a6a4ef8d5e5f10c9f90fa1943",
+                 "tutorial/consuming_packages/simple_cmake_project", "compressor", "ZLIB VERSION: 1.3.1", id="conan"),
+])
+def test_native_cmake_package_restore_on_upstream_projects(tmp_path, manager, repository, commit, example, binary,
+                                                        expected):
+    checkout_root, project = tmp_path / "checkout", tmp_path / "example"
+    checkout(checkout_root, repository, commit)
+    shutil.copytree(checkout_root / example, project)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    run = container_runner.runner(manifest)
+    runtime = [
+        ["cmake", "-C", f"{premap.cmake.PREP}/root/init.cmake", "-S", ".", "-B", BUILD, "-G", "Ninja"],
+        ["cmake", "--build", BUILD, "--parallel", "2"],
+        [f"{BUILD}/{binary}"],
+    ]
+    results = []
+
+    def captured(commands, toolchains=(), refused=()):
+        build = [{"tool": "cmake", "argv": argv, "cwd": ".", "phase": "execute"} for argv in runtime]
+        all_commands = [*commands, *build]
+        phases = ["restore" if manager in command.get("needs", ()) else "model" for command in commands]
+        phases += ["configure", "build", "binary"]
+        try:
+            answers = run(all_commands, toolchains=toolchains, refused=refused)
+        except container.Gap as error:
+            for phase, command in zip(phases, all_commands, strict=True):
+                report(manager, repository, commit, phase, command["argv"], cwd=example, gap=error.cause)
+            raise
+        for phase, command, answer in zip(phases, all_commands, answers, strict=True):
+            verified = phase != "binary" or expected in answer["stdout"]
+            gaps = answer.get("gaps") or []
+            report(manager, repository, commit, phase, command["argv"], cwd=example, returncode=answer["returncode"],
+                   evidence="CMake codemodel returned" if phase == "model" and answer["returncode"] == 0 else _tail(answer),
+                   gap=json.dumps(gaps) if gaps else "" if verified else f"expected {expected!r}", verified=verified)
+            results.append(answer["returncode"] == 0 and verified)
+        return answers[:len(commands)]
+
+    name = egress.name(project)
+    with egress.analysis(name):
+        for host in preparation.NEEDS[manager]["hosts"]:
+            egress.respond(host, name, "once")
+        facts = premap.write(manifest, sources=(premap.cmake,), runner=captured)
+    target = next((unit for unit in facts["units"] if unit["kind"] == "cmake-target" and unit["name"] == binary), None)
+    report(manager, repository, commit, "discovery", [], cwd=example, returncode=0 if target else None,
+           evidence=f"{binary}: {target['manifest']}" if target else "",
+           gap="" if target else json.dumps(facts.get("gaps") or []))
+    assert target, facts
+    assert results and all(results)

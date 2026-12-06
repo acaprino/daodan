@@ -165,9 +165,10 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
     monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
     monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
     # the names of the command nodes go to the module that holds their file, a name once
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph: [
-        {"file": "apps/desk/package.json", "name": "dev"}, {"file": "Makefile", "name": "up"},
-        {"file": "compose.yaml", "name": "up"}])
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [
+        {"id": "apps/desk/package.json:dev", "file": "apps/desk/package.json", "name": "dev"},
+        {"id": "Makefile:up", "file": "Makefile", "name": "up"},
+        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}])
     found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,

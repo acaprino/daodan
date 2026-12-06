@@ -773,6 +773,48 @@ def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_n
             ("^6.6.2", "~7", "8.x", "v9.0.0", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, 6, None, None, None]
 
 
+def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {"version": "1.0.0"}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a", "dependencies": {"ms": "2.1.3"}},
+                 "packages/a/package-lock.json": {}}
+    legacy = prepared(manifests)
+    assert legacy["restores"] == {"npm": ["."], "lerna": ["."]}
+    assert any("packages/a" in line and "npm rebuild" in line for line in legacy["generate"])
+
+    manifests["package.json"]["devDependencies"]["lerna"] = "^7.0.0"
+    assert prepared(manifests)["restores"] == {"npm": [".", "packages/a"]}
+
+    manifests["package.json"]["devDependencies"]["lerna"] = "^6.6.2"
+    manifests["package.json"]["workspaces"] = ["packages/*"]
+    assert prepared(manifests)["restores"] == {"npm": ["."]}
+
+
+def test_legacy_lerna_keeps_independent_restores_for_filtered_names_and_other_clients():
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {"command": {"bootstrap": {"ignore": "@lrn/skip-*"}}}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
+                 "packages/b/package.json": {"name": "@lrn/skip-b"}, "packages/b/package-lock.json": {},
+                 "packages/c/package.json": {"name": "@lrn/c"}, "packages/c/pnpm-lock.yaml": ""}
+    assert prepared(manifests)["restores"] == {"npm": [".", "packages/b"], "pnpm": ["packages/c"], "lerna": ["."]}
+
+
+def test_typescript_prepared_reads_lerna_config_and_bun_lockfiles(tmp_path):
+    from daodan.core.indexers import typescript
+
+    manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}},
+                 "lerna.json": {}, "package-lock.json": {},
+                 "packages/a/package.json": {"name": "@lrn/a"}, "packages/a/package-lock.json": {},
+                 "other/package.json": {"name": "other"}, "other/bun.lock": {}}
+    for rel, content in manifests.items():
+        file = tmp_path / rel
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(content), encoding="utf-8")
+    assert typescript._prepared(tmp_path, {".", "packages/a", "other"})["restores"] == {
+        "npm": ["."], "bun": ["other"], "lerna": ["."],
+    }
+
+
 def test_a_nested_requirements_file_is_an_environment_of_its_own():
     """pip installs a requirements file where it is, and no workspace names one: `docs/requirements.txt` under a uv
     project is restored on its own; a pyproject member below the root stays the root's."""

@@ -57,7 +57,8 @@ SYSTEM = (
     "folder it runs in and its provenance (a static node resolves nothing: VARS holds the definitions, as "
     "written); `in UNIT` marks the module's own file. A node is `name(params) @line`, then `needs` (the nodes it "
     "runs first), `[starts:N]` (the FOUND command it is, with needs_build and port as the readers say), `*` (it "
-    "names the module), then the lines it runs (all of them in the module's own file) and `+N` for the others. "
+    "names the module), then its description if the tool gave one and the lines it runs (all of them in the "
+    "module's own file) and `+N` for the others. "
     "`also:` lists more nodes by name only.\n"
     "- Give one development start per interface the module serves (surface; null for a process with none: an API, "
     "a worker, a command line, started with its help or version) and one test command (runner its test tool). A "
@@ -100,27 +101,46 @@ def _parents(root: str) -> set[str]:
     return {path.as_posix(), *(parent.as_posix() for parent in path.parents)}
 
 
-def _nodes(project: commands.Project, manifest: Path, store) -> tuple[list[dict], dict, list[str]]:
-    """The command nodes of the files the box reads whose name is a command format's (`command_nodes.READERS`): the
-    tools' own files, read by the program before anything is asked. With each file's variables, and what was not
-    read. Nothing runs."""
+def _nodes(project: commands.Project, manifest: Path, store, record=None) -> tuple[list[dict], dict, list[str]]:
+    """Prefer the pre-map's native listings. Fill absent or partial listings with static evidence."""
     from daodan.core import premap
     from daodan.core.premap import command_nodes, npm_start
+    from daodan.core.snapshot_store import inventory_digest
 
     context = premap.Context(manifest, store)
+    record = commands._premap(manifest) if record is None else record
+    if record.get("binding"):
+        record = command_nodes.bound(record, (inventory_digest(store), store["root"]))
+    native = command_nodes.listings(record, project.text)
     managers = npm_start.named(npm_start._manifests(context))
     nodes, variables, gaps = [], {}, []
+    sources = {source.NAME for source in premap.SOURCES if getattr(source, "COMMAND_NODES", False)}
+    for gap in record.get("gaps") or ():
+        if (gap.get("source") or "").partition("@")[0] in sources and gap.get("kind") in {
+                "model_not_run", "model_failed", "model_partial", "source_failed", "source_unavailable",
+                "command_origin_missing"}:
+            path = gap.get("path") or gap["source"]
+            gaps.append(f"{path}: {gap['detail']}")
     for rel in sorted(project.files):
+        listing = native.get(rel)
+        if listing and listing["lost"]:
+            gaps.append(f"{rel}: some listed commands cite a file that has changed or cannot be read")
+        observed = listing["nodes"] if listing else []
         if command_nodes.reader(rel) is None:
+            nodes += observed
             continue
         text = project.text(rel)
         if text is None:
             gaps.append(f"{rel}: not readable")
             continue
-        runner = npm_start.runner(posixpath.dirname(rel) or ".", context.inventory, managers)
+        runner = (npm_start.runner(posixpath.dirname(rel) or ".", context.inventory, managers)
+                  if posixpath.basename(rel) == "package.json" else "npm")
         found, variables[rel], unread = command_nodes.read(rel, text, npm=runner)
-        nodes += found
-        gaps += [f"{rel}: {gap}" for gap in unread]
+        if listing is None or listing["partial"] or listing["lost"]:
+            kept = {node["id"] for node in observed}
+            nodes += [one for one in found if one["id"] not in kept]
+            gaps += [f"{rel}: {gap}" for gap in unread]
+        nodes += observed
     return nodes, variables, gaps
 
 
@@ -255,7 +275,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"]
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
-        nodes, variables, unread = _nodes(project, manifest, store)
+        nodes, variables, unread = _nodes(project, manifest, store, record)
         rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
         linked = module_graph.links(nodes)
         inputs = {}

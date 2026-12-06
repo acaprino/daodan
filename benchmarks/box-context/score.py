@@ -70,7 +70,8 @@ def place(declared_in: str | None, project: Path | None = None) -> tuple[str, in
 
 def same(given: dict, wanted: dict, plain: bool = False) -> bool:
     """`given` is the command `wanted`: the same folder, and the same words or the same line. With `plain`, the
-    answering word of `wanted` (`ANSWERS`, and the `--` before it) is no part of its words."""
+    answering word of `wanted` (`ANSWERS`, and the `--` before it) is no part of its words. When a label sets
+    `exact_argv`, a citation alone cannot establish that the invocation has the required arguments."""
     if folder(given.get("root")) != folder(wanted.get("root")):
         return False
     words = tuple(wanted.get("argv") or ())
@@ -79,6 +80,8 @@ def same(given: dict, wanted: dict, plain: bool = False) -> bool:
         forms.add(words[:-2] if words[-2:-1] == ("--",) else words[:-1])
     if given.get("argv") and tuple(given["argv"]) in forms:
         return True
+    if wanted.get("exact_argv"):
+        return False
     there, at, _ = place(wanted.get("declared_in"))
     places = [given.get("place"), *given.get("confirmed_places", ())]
     return any(file and file == there and line is not None and at is not None
@@ -266,6 +269,17 @@ def self_check() -> None:
     assert covers(given(argv=["yarn", "dev"], place=None), need()) and not covers(given(root="web"), need())
     assert not covers(given(kind="tests"), need()) and not covers(given(surface="webview"), need())
     assert not covers(given(unit="lib"), need()) and covers(given(unit="app"), need())
+    overlay = ["docker", "compose", "-f", "compose.yaml", "-f", "compose.extra.yaml"]
+    service = need(argv=[*overlay, "up", "worker"], declared_in="compose.extra.yaml:8", exact_argv=True)
+    build = {"root": service["root"], "argv": [*overlay, "build", "worker"],
+             "declared_in": "compose.extra.yaml:10", "exact_argv": True}
+    service["build"] = build
+    proposal = given(argv=service["argv"], builds=[dict(build, place=None)])
+    assert covers(proposal, service) and brings_part(proposal, service, "build")
+    assert not covers(dict(proposal, argv=["docker", "compose", "-f", "compose.extra.yaml", "up", "worker"],
+                           place=("compose.extra.yaml", 8, False)), service)
+    assert not brings_part(dict(proposal, builds=[dict(build, argv=["docker", "compose", "build", "worker"],
+                                                       place=("compose.extra.yaml", 10, False))]), service, "build")
     tool = need(surface=None, argv=["cargo", "run", "--bin", "tool", "--", "--version"], declared_in="Cargo.toml:1")
     assert covers(given(argv=["cargo", "run", "--bin", "tool"], place=None), tool)
     assert not covers(given(argv=["cargo", "run", "--bin", "tool"], place=None), need(argv=tool["argv"]))  # a web start keeps its words

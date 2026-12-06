@@ -1,0 +1,121 @@
+{
+  "args": "tests/test_real_monorepo_build_tools.py -k turborepo -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "discovery",
+      "cwd": "examples/with-vite",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "run",
+        "build",
+        "--dry=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"@repo/eslint-config#build\": [\"packages/eslint-config\", \"<NONEXISTENT>\"], \"@repo/typescript-config#build\": [\"packages/typescript-config\", \"<NONEXISTENT>\"], \"@repo/ui#build\": [\"packages/ui\", \"<NONEXISTENT>\"], \"docs#build\": [\"apps/docs\", \"tsc && vite build\"], \"web#build\": [\"apps/web\", \"tsc && vite build\"]}",
+      "gap": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "task-query",
+      "cwd": "examples/with-vite",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "query",
+        "query {\n  packages { items { name path tasks { items {\n    fullName script directDependencies { items { fullName } }\n  } } } }\n}"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"docs#preview\": [\"apps/docs\", \"vite preview\", null, []], \"web#build\": [\"apps/web\", \"tsc && vite build\", null, [\"@repo/eslint-config#build\", \"@repo/typescript-config#build\", \"@repo/ui#build\"]], \"web#preview\": [\"apps/web\", \"vite preview\", null, []]}",
+      "gap": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+      "tool": "turborepo",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "task-query",
+      "cwd": ".",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "query",
+        "query {\n  packages { items { name path tasks { items {\n    fullName script command directDependencies { items { fullName } }\n  } } } }\n}"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"@minurl/api#build\": [\"apps/api\", \"tsc\", \"tsc\", [\"@minurl/utils#build\"]], \"@minurl/utils#build\": [\"packages/utils\", \"tsc\", \"tsc\", []]}",
+      "gap": ""
+    },
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "task-call",
+      "cwd": "examples/with-vite",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "run",
+        "web#preview",
+        "--dry=json"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "\u2022 turbo 2.10.12\n  x Missing tasks in project\n  `->   x Could not find task `web#preview` in project",
+      "gap": "the package script listed by query is not callable as a Turbo task"
+    },
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "unscoped-catalogue",
+      "cwd": "examples/with-vite",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "run",
+        "--dry=json"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "No tasks provided, here are some potential ones\n\n  lint\n    @repo/ui, docs, web\n  build\n    docs, web\n  dev\n    docs, web\n  preview\n    docs, web\n\n\u2022 turbo 2.10.12",
+      "gap": "unscoped dry run did not return machine-readable task rows"
+    },
+    {
+      "tool": "turborepo",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "dry-run",
+      "cwd": ".",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "run",
+        "@minurl/api#build",
+        "--dry=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "@minurl/api#build depends on @minurl/utils#build",
+      "gap": ""
+    },
+    {
+      "tool": "turborepo",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "./node_modules/.bin/turbo",
+        "run",
+        "@minurl/api#build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\u2022 turbo 2.11.7\n   \u2022 Packages in scope: @minurl/api\n   \u2022 Running @minurl/api#build in 1 package\n   \u2022 Remote caching disabled\n\n@minurl/utils:build: cache miss, executing 55098245c802dd40\n@minurl/utils:build: $ tsc\n@minurl/api:build: cache miss, executing 294fec0349cb3fe0\n@minurl/api:build: $ tsc\n\n Tasks:    2 successful, 2 total\nCached:    0 cached, 2 total\n  Time:    772ms",
+      "gap": ""
+    }
+  ]
+}

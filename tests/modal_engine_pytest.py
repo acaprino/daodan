@@ -10,6 +10,8 @@ pytest's.
 """
 from __future__ import annotations
 
+import inspect
+import json
 import shlex
 import time
 from pathlib import Path
@@ -34,9 +36,12 @@ app = modal.App("daodan-engine-tests", image=image)
 
 
 @app.local_entrypoint()
-def main(args: str, smoke: str):
+def main(args: str, smoke: str, report: str = ""):
     boxes = modal.App.lookup("daodan-engine-tests-boxes", create_if_missing=True)
-    box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
+    vm = ({"runtime": "vm"} if "runtime" in inspect.signature(modal.Sandbox.create).parameters
+          else {"experimental_options": {"vm_runtime": True}})
+    box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=3600, **vm)
+    results = []
     try:
         box.exec("sh", "-c", "PATH=/opt/docker:$PATH nohup dockerd > /tmp/dockerd.log 2>&1 &")
         for _ in range(90):
@@ -47,11 +52,22 @@ def main(args: str, smoke: str):
         print("$", shlex.join(command), flush=True)
         process = box.exec("env", f"DAODAN_{smoke.upper()}_SMOKE=1", "PATH=/opt/docker:/usr/local/bin:/usr/bin:/bin",
                            *command, workdir=REMOTE, timeout=3300)
-        for line in process.stdout:
-            print(line.rstrip(), flush=True)
+        pending = ""
+        for chunk in process.stdout:
+            print(chunk, end="", flush=True)
+            if report:
+                *lines, pending = (pending + chunk).split("\n")
+                for line in lines:
+                    if line.startswith("BUILD_TOOL_RESULT "):
+                        results.append(json.loads(line.removeprefix("BUILD_TOOL_RESULT ")))
         code = process.wait()
         print(process.stderr.read()[-3000:], flush=True)
     finally:
         box.terminate()
+    if report:
+        target = Path(report)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps({"args": args, "returncode": code, "results": results}, indent=2) + "\n",
+                          encoding="utf-8")
     if code:
         raise SystemExit(code)

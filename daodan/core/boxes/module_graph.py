@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from pathlib import PurePosixPath
 
 from daodan.core.graph_algorithms import breadth_first_search, reachable
+from daodan.core.premap.command_nodes import declaration, entry_file
 
 NODE_CHARS = 6_000  # the nodes of the folders above shown with their lines; past it one is a name under `also:`
 VAR_CHARS = 1_200  # the variable definitions the shown nodes leave open
@@ -88,13 +89,13 @@ def links(nodes: list[dict]) -> dict[str, tuple[list[str], set[str]]]:
     its file) and `calls` (a command whose first words are another node's `call` from the same folder)."""
     from daodan.core.premap import shell
 
-    by_name = {(node["file"], node["name"]): node["id"] for node in nodes}
+    by_name = {(entry_file(node), node["name"]): node["id"] for node in nodes}
     by_call = {(node["root"], *node["call"]): node["id"] for node in nodes}
     found = {}
     for node in nodes:
         # make's recipe prefix has no node in the make grammar: stripped as `compose._made` does
         said = [words for _, line in node["runs"] for _, words in shell.commands(line.lstrip("@-+ ")) or ()]
-        targets = {by_name.get((node["file"], name)) for name in node["needs"]}
+        targets = {by_name.get((entry_file(node), name)) for name in node["needs"]}
         targets |= {by_call.get((node["root"], *words[:size])) for words in said for size in range(1, len(words) + 1)}
         found[node["id"]] = ([word for words in said for word in words], targets - {None, node["id"]})
     return found
@@ -122,7 +123,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     called = {module.get("name"), *(module.get("aliases") or ())} - {None}
     pool, own, named = {}, set(), set()
     for node in nodes:
-        if unit in {units.get(owner) for owner in owners_of(graph, node["file"])}:
+        if unit in {units.get(owner) for owner in owners_of(graph, entry_file(node))}:
             own.add(node["id"])
         elif _names(node, linked[node["id"]][0], called, root):
             named.add(node["id"])
@@ -194,8 +195,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     node past either is a name under `also:`. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON
     (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
-    citable = {node["id"]: {"root": node["root"], "call": node["call"],
-                            "declared_in": f"{node['file']}:{node['line']}"} for node in nodes}
+    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node)}
+               for node in nodes}
     twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
     places = {one["declared_in"] for one in citable.values()}
     lines, marks, facts = [f"UNIT: {name}", meta, *evidence], {}, []
@@ -217,17 +218,22 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
             True: room - NODE_CHARS - VAR_CHARS - sum(len(line) + 1 for line in (*lines, *declared))}
     for node in nodes:
         ident, own = node["id"], node["id"] in pool["own"]
+        invocation = entry_file(node)
         kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
-        # an edge inside the file is said by name, another by id
-        needs = sorted(one.removeprefix(node["file"] + ":") for one in edges[ident])
-        block = [f" {node['name']}{'(%s)' % ' '.join(node['params']) if node['params'] else ''} @{node['line']}"
+        needs = sorted(one.removeprefix(invocation + ":") for one in edges[ident])
+        origin = str(node["line"]) if node["line"] else ""
+        if node["file"] != invocation:
+            origin = node["file"] + (f":{origin}" if origin else "")
+        block = [f" {node['name']}{'(%s)' % ' '.join(node['params']) if node['params'] else ''}"
+                 f"{' @' + origin if origin else ''}{' [tool]' if node.get('by') == 'tool' else ''}"
                  f"{' needs ' + ' '.join(needs) if needs else ''}{marks.get(ident, '')}"
                  f"{' *' if ident in pool['named'] else ''}",
+                 *([f"   description: {node['description'][:LINE_CHARS]}"] if node.get("description") else []),
                  *(f"   {line}| {said if own else said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
                  *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
                  *([f"   dir: {node['dir']}"] if node.get("dir") else [])]
         size = sum(len(line) + 1 for line in block)
-        full, also = blocks.setdefault(node["file"], ([], []))
+        full, also = blocks.setdefault(invocation, ([], []))
         if size <= left[own]:
             left[own] -= size
             full += block
@@ -236,7 +242,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
             also.append(node["name"])
     lines += ["NODES:"] if blocks else []
     for file, (full, also) in blocks.items():
-        held = [node for node in nodes if node["file"] == file]
+        held = [node for node in nodes if entry_file(node) == file]
         # how a node of the file runs: the call of one that ends with its name, else the call itself (tox's `tox`)
         call = next((" ".join([*node["call"][:-1], "<name>"]) for node in held if node["call"][-1] == node["name"]),
                     " ".join(held[0]["call"]))

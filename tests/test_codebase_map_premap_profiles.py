@@ -55,6 +55,7 @@ def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_fail
             ["docker-compose", "-f", "docker-compose.yml", "config", "--format", "json"],
             ["docker-compose", "-f", "docker-compose.yml", "--profile", "broken", "config", "--format", "json"],
             ["docker-compose", "-f", "docker-compose.yml", "--profile", "seed", "config", "--format", "json"],
+            ["docker-compose", "-f", "docker-compose.yml", "config", *compose.SERVICE_NAMES],
         ]
         results = [
             {"returncode": 0, "stdout": json.dumps({"services": {"db": {"image": "postgres:16"}}}), "stderr": "", "root": "/work"},
@@ -70,6 +71,7 @@ def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_fail
                 "stderr": "",
                 "root": "/work",
             },
+            {"returncode": 0, "stdout": "db\n", "stderr": "", "root": "/work"},
         ]
         out = compose.read(context, cmds, results)
     assert out["facts"]["profiles"] == [{
@@ -107,6 +109,7 @@ def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(t
             # no primary file beside it: Compose merges it into nothing, it is read as the file it is
             ("tools", ["docker-compose", "-f", "docker-compose.override.yml", "--profile", "lone", "config",
                        "--format", "json"]),
+            (".", ["docker-compose", *both, "config", *compose.SERVICE_NAMES]),
         ]
         model = {"services": {"web": {"image": "app:1"}, "debug": {"image": "app:debug", "profiles": ["debug"]}}}
         answer = {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}

@@ -1,4 +1,4 @@
-"""Command nodes: what a project's command files let one run, read from their text, never run.
+"""Command nodes: what a project's command files let one run.
 
 `read(rel, text)` gives `(nodes, variables, gaps)` for a file `READERS` knows, by its name. A node is
 `{id, by, file, line, name, params, root, call, runs, needs, open}`, plus `dir` where mise or Taskfile sets one:
@@ -10,14 +10,12 @@ interpolated identifiers, a `${…}`, `{…}` or `{{…}}` marker elsewhere). `v
 of a grammar error, each file the file includes (its nodes are not read), a file that does not parse (a YAML value
 an alias repeats a list or a mapping in is one), a node whose line no parser gave.
 
-This is the fallback: each format has a command of its own that gives the resolved model, and each of them loads
-the project's code or tools, so it belongs to Daodan's container, never to the host. A reader here resolves nothing.
+These readers are the static fallback and supply source lines the native listings omit. A reader here resolves nothing.
 
 - make: `make -pn` (`premap/make.py` runs it in the container). It evaluates `$(shell …)`, `!=` and the included
   files. Here: grammar `make`.
 - just: `just --dump --dump-format json`, just's own parse; just is no tool of the host. Here: grammar `just`.
-- npm: `npm pkg get scripts` prints the same pairs with no line, and no official tool reads a script's text
-  (`premap/npm_start.py`). Here: grammar `json`.
+- npm: `npm query ":root, .workspace"` gives the scripts of each local package, without lines. Here: grammar `json`.
 - pyproject: `[project.scripts]` is declared data (the packaging specification); `tomllib` is its reader, the `toml`
   grammar gives the lines `tomllib` does not keep.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
@@ -43,6 +41,9 @@ from daodan.core.premap import compose, make
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
+JUSTFILES = ("justfile", "Justfile", ".justfile")
+MISEFILES = ("mise.toml", ".mise.toml")
+TASKFILES = ("Taskfile.yml", "Taskfile.yaml")
 
 
 def _tree(language: str, text: str):
@@ -68,6 +69,42 @@ def _node(file: str, line, name: str, call: list[str], runs, *, needs=(), opens=
             "root": posixpath.dirname(file) or ".", "call": call,
             "runs": [[at, _flat(said)] for at, said in runs if said.strip()],
             "needs": list(dict.fromkeys(needs)), "open": list(dict.fromkeys(opens)), **more}
+
+
+def tool_node(entry: str, file: str, line: int | None, name: str, call: list[str], *,
+              declared: dict | None = None, needs: list[str] | None = None) -> dict:
+    """Keep the invocation's file and folder distinct from the source cited for an included command."""
+    node = declared or _node(file, line, name, call, [])
+    return {**node, "id": f"{entry}:{name}", "by": "tool", "file": file, "line": line, "name": name,
+            "root": posixpath.dirname(entry) or ".", "call": call,
+            "needs": node["needs"] if needs is None else list(dict.fromkeys(needs))}
+
+
+def entry_file(node: dict) -> str:
+    """The file whose tool invocation owns this node, even when it comes from an include."""
+    return node["id"].removesuffix(f":{node['name']}")
+
+
+def declaration(node: dict) -> str:
+    """The source file and the line, where the reader can establish one."""
+    return f"{node['file']}:{node['line']}" if node["line"] else node["file"]
+
+
+def bound(record: dict, binding: tuple | None) -> dict:
+    """Keep old unbound records and require a bound record to match the snapshot."""
+    origin = record.get("binding")
+    return record if not origin or (origin.get("inventory_digest"), origin.get("root")) == binding else {}
+
+
+def listings(record: dict, text) -> dict:
+    """Native listings whose invocation file and declaration are still readable in the snapshot."""
+    valid = {}
+    for item in record.get("command_files") or ():
+        if text(item["path"]) is None:
+            continue
+        nodes = [node for node in item["nodes"] if text(node["file"]) is not None]
+        valid[item["path"]] = {**item, "nodes": nodes, "lost": len(nodes) != len(item["nodes"])}
+    return valid
 
 
 def _errors(root) -> list[str]:
@@ -156,9 +193,10 @@ def _npm(file: str, text: str, npm: str):
             if pair.type == "pair" and key is not None and value is not None:
                 yield json.loads(said(key)), value, _line(pair)
     top = next((part for part in root.named_children if part.type == "object"), None)
+    scripts = {key: value for key, value, _ in pairs(top)}.get("scripts")
+    declared = {name: (script, line) for name, script, line in pairs(scripts)}  # JSON's last value for a duplicate key
     nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
-             for key, scripts, _ in pairs(top) if key == "scripts"
-             for name, script, line in pairs(scripts) if script.type == "string"]
+             for name, (script, line) in declared.items() if script.type == "string"]
     return nodes, {}, _errors(root)
 
 
@@ -334,11 +372,11 @@ def _taskfile(file: str, text: str, npm: str):
 # whether a file's name is the format's, and its reader
 READERS = (
     (make.MAKEFILES.__contains__, _make),
-    (("justfile", "Justfile", ".justfile").__contains__, _just),
+    (JUSTFILES.__contains__, _just),
     (("package.json",).__contains__, _npm),
     (("pyproject.toml",).__contains__, _pyproject),
-    (("mise.toml", ".mise.toml").__contains__, _mise),
-    (("Taskfile.yml", "Taskfile.yaml").__contains__, _taskfile),
+    (MISEFILES.__contains__, _mise),
+    (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),
     (compose.is_compose_file, _compose),
 )

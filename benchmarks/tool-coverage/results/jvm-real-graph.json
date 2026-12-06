@@ -1,0 +1,214 @@
+{
+  "args": "tests/test_real_jvm_build_tools.py -k build_tool -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "maven",
+      "repository": "apache/commons-csv",
+      "commit": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "-q",
+        "org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom",
+        "-Dverbose"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "maven@3.10.0; module org.apache.commons:commons-csv at pom.xml",
+      "gap": ""
+    },
+    {
+      "tool": "maven",
+      "repository": "apache/commons-csv",
+      "commit": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Tests run: 923, Failures: 0, Errors: 0, Skipped: 11; LC_ALL=C.UTF-8",
+      "gap": ""
+    },
+    {
+      "tool": "gradle",
+      "repository": "gradle/gradle-build-scan-quickstart",
+      "commit": "23910b3662d17ba42b8f1e43b15cf415172462f4",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "gradle",
+        "--no-daemon",
+        "--console=plain",
+        "-q",
+        "--init-script",
+        "gradle_model.gradle",
+        "help"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "gradle@9.9.1; module : at build.gradle.kts; benchmark-only approval: dl.google.com",
+      "gap": ""
+    },
+    {
+      "tool": "gradle",
+      "repository": "gradle/gradle-build-scan-quickstart",
+      "commit": "23910b3662d17ba42b8f1e43b15cf415172462f4",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "gradle",
+        "--no-daemon",
+        "--no-scan",
+        "--console=plain",
+        "test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "> Task :test",
+      "gap": ""
+    },
+    {
+      "tool": "sbt",
+      "repository": "scala/scala-java8-compat",
+      "commit": "689ce22553e81f5302c9eb25ee543bc963144d49",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "sbt",
+        "-batch",
+        "-no-colors",
+        "-Dsbt.server.forcestart=false",
+        "-Dsbt.supershell=false",
+        "projects",
+        "show <project>/thisProject"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "sbt@1.13.1; module scalaJava8Compat at build.sbt; benchmark-only approval: scala.jfrog.io",
+      "gap": ""
+    },
+    {
+      "tool": "sbt",
+      "repository": "scala/scala-java8-compat",
+      "commit": "689ce22553e81f5302c9eb25ee543bc963144d49",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "sbt",
+        "-batch",
+        "-no-colors",
+        "-Dsbt.server.forcestart=false",
+        "-Dsbt.supershell=false",
+        "testOnly scala.compat.java8.FutureConvertersTest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Passed: Total 25, Failed 0, Errors 0, Passed 25",
+      "gap": ""
+    },
+    {
+      "tool": "ant",
+      "repository": "apache/ant",
+      "commit": "4cf0cdeecacdc2c4e7c33a38ed999f299b886a61",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "java",
+        "-Dant.home=/daodan/state/tools/ant",
+        "-Dant.library.dir=/daodan/state/tools/ant/lib",
+        "--class-path",
+        "/daodan/state/tools/ant/lib/*",
+        "/daodan/state/in/AntModel.java",
+        "build.xml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ant@1.10.18; module apache-ant at build.xml",
+      "gap": "src/etc/testcases/core/include/included_file_parse_error/build.xml: ant listing exited with status 1 | src/etc/testcases/core/include/included_file_task_error/build.xml: ant listing exited with status 1 | src/etc/testcases/core/include/including_file_parse_error/build.xml: ant listing exited with status 1 | src/etc/testcases/core/include/including_file_task_error/build.xml: ant listing exited with status 1"
+    },
+    {
+      "tool": "ant",
+      "repository": "apache/ant",
+      "commit": "4cf0cdeecacdc2c4e7c33a38ed999f299b886a61",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "ant",
+        "jars"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Building jar: /work/build/lib/ant.jar",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "dotnet/samples",
+      "commit": "3810558800760fc39282cc939bac645735514209",
+      "phase": "discovery",
+      "cwd": "core/console-apps/HelloMsBuild",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "Hello.csproj",
+        "-nologo",
+        "-getProperty:AssemblyName",
+        "-getProperty:OutputType",
+        "-getProperty:TargetFramework",
+        "-getProperty:TargetFrameworks",
+        "-getProperty:ManagePackageVersionsCentrally",
+        "-getItem:ProjectReference",
+        "-getItem:Compile",
+        "-getItem:PackageReference",
+        "-getItem:PackageVersion"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "dotnet@10.0.404; module Hello at Hello.csproj",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "dotnet/samples",
+      "commit": "3810558800760fc39282cc939bac645735514209",
+      "phase": "restore",
+      "cwd": "core/console-apps/HelloMsBuild",
+      "argv": [
+        "dotnet",
+        "restore",
+        "Hello.csproj"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Determining projects to restore...\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net7.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/work/Hello.csproj]\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.EolTargetFrameworks.targets(32,5): warning NETSDK1138: The target framework 'net7.0' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/dotnet-core-support for more information about the support policy. [/work/Hello.csproj]\n  Restored /work/Hello.csproj (in 914 ms).",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "dotnet/samples",
+      "commit": "3810558800760fc39282cc939bac645735514209",
+      "phase": "start",
+      "cwd": "core/console-apps/HelloMsBuild",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "Hello.csproj",
+        "--no-restore"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Hello World!; DOTNET_ROLL_FORWARD=Major",
+      "gap": ""
+    }
+  ]
+}

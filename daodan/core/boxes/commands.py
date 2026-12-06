@@ -10,7 +10,7 @@ folder where another has the same name), its folder, manifest and tools; `entrie
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
-the snapshot does not record (a `justfile`, a `build.zig`, a script without a suffix, `.devcontainer/`, `.vscode/`),
+the snapshot does not record (a script without a suffix, `.devcontainer/`, `.vscode/`),
 `evidence_partial` saying why where Git does not list them.
 
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
@@ -98,6 +98,7 @@ SYSTEM = (
     "You give, for one module of a software project, how Daodan starts it live and runs its tests. You see UNIT (a "
     "module of the project's graph, or the whole system for files no module holds), its ENTRY lines (the processes "
     "that start it), its FOUND lines (the starts and tests Daodan's build tool readers found, each with its place), "
+    "its CALL lines (commands the project's own tool lists, with their working folder, source and optional text), "
     "then files of the unit, or pieces of them, each under `=== path ===` and each line after its number.\n"
     "- Check each FOUND command against the files: status confirmed if it starts or tests the unit as written, "
     "corrected with the right words if not. Add what FOUND lacks: status added.\n"
@@ -106,7 +107,8 @@ SYSTEM = (
     "and port the TCP port it listens on where the files say it. tests: one command that runs the unit's tests, "
     "runner its test tool.\n"
     "- A command these lines write has source ci or project, declared_in that path and the number of the line that "
-    "writes it (or a FOUND place copied as it is), and has the text of that line that holds it. A tool's own command "
+    "writes it (or a FOUND place copied as it is), and has the text of that line that holds it. Copy a CALL's argv, "
+    "root and declared_in exactly when using it. A tool's own command "
     "(source convention, as `cargo test` where a Cargo.toml is) cites the manifest line that makes it apply. Only "
     "where the text ends with LAST (after SO FAR, what the unit's earlier calls gave) and nothing shows one: source "
     "proposal, declared_in null, rests_on the path:line places it is built from, why in one sentence. Never invent a "
@@ -253,10 +255,12 @@ def _tracked(inventory) -> tuple[dict, str | None]:
 def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, dict, str | None]:
     """The index of the files that may write a command, by unit (`{unit: {path: size}}`); the mark of each (its hash
     in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
-    the snapshot are not in it, where Git does not list them."""
+    the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
+    declares it; files shared by those units keep their first physical owner."""
     from daodan.core import modules
     from daodan.ui import packet
     names = _units(graph)
+    manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
              if (include_source or header.get("language") is None) and not packet.is_secret_path(rel)}
@@ -265,17 +269,18 @@ def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, di
     for rel, size in sorted({**sizes, **outside}.items()):
         owners = modules.owners_of(graph, rel) if size and graph.get("modules") else []
         if size:
-            found.setdefault(names.get(owners[0], "") if owners else "", {})[rel] = size
+            owner = next((candidate for candidate in owners if rel in manifests[candidate]), owners[0] if owners else "")
+            found.setdefault(names.get(owner, ""), {})[rel] = size
     return found, marks, why
 
 
 @contextlib.contextmanager
-def _read(manifest: Path, graph: dict, *, include_source=False):
+def _read(manifest: Path, graph: dict, *, include_source=False, bind=False):
     """The snapshot beside `manifest` as a `Project` (its files and the evidence outside it, each read where it
     stands, a link never followed), with `_evidence`."""
     from daodan.core import confinement, source_files
     from daodan.core.module_inventory import StaleSource, _Inventory
-    from daodan.core.snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import inventory_digest, open_snapshot
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
         found, marks, why = _evidence(inventory, graph, include_source=include_source)
@@ -292,21 +297,52 @@ def _read(manifest: Path, graph: dict, *, include_source=False):
         folders = {posixpath.dirname(rel) for rel in outside}
         folders = {"/".join(folder.split("/")[:depth]) for folder in folders if folder
                    for depth in range(1, folder.count("/") + 2)}
-        yield (Project(frozenset(inventory.files) | outside, frozenset(inventory.directories) | folders, text),
+        binding = (inventory_digest(store), store["root"]) if bind else None
+        yield (Project(frozenset(inventory.files) | outside, frozenset(inventory.directories) | folders, text, binding),
                found, marks, why)
 
 
-def given(manifest: Path, *, graph=None, premap_record=None, evidence=None) -> dict:
+def _calls(record: dict, project: Project, evidence: dict) -> dict[str, list[dict]]:
+    """The native invocations each unit can cite, owned by the invocation file."""
+    from daodan.core.premap import command_nodes
+
+    listings = command_nodes.listings(command_nodes.bound(record, project.binding), project.text)
+    owners = {file: name for name, files in evidence.items() for file in files if file in listings}
+    calls = {}
+    for path, listing in listings.items():
+        if path not in owners:
+            continue
+        held = calls.setdefault(owners[path], [])
+        for node in listing["nodes"]:
+            if len(held) >= HEAD_ITEMS:
+                break
+            call = {"root": node["root"], "argv": node["call"], "declared_in": command_nodes.declaration(node),
+                    **({"description": node["description"][:TEXT_CHARS]} if node.get("description") else {}),
+                    **({"body": node["runs"][0][1][:TEXT_CHARS]} if node["runs"] else {})}
+            if len(_call_text(call)) <= 2 * TEXT_CHARS:
+                held.append(call)
+    return {name: held for name, held in calls.items() if held}
+
+
+def _call_text(call: dict) -> str:
+    return json.dumps(call, ensure_ascii=False, separators=(",", ":"))
+
+
+def given(manifest: Path, *, graph=None, premap_record=None, evidence=None, calls=None) -> dict:
     """The box's input from the records beside `manifest` (the static graph and the pre-map); nothing of the project
     runs. `evidence` is `_evidence`'s index and why it is partial, read here where not given."""
     manifest = Path(manifest)
     graph = _graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else _premap(manifest)
-    if evidence is None:
-        with _read(manifest.resolve(), graph) as (_project, found, _marks, why):
-            evidence = found, why
+    if evidence is None or calls is None and record.get("command_files"):
+        with _read(manifest.resolve(), graph, bind=bool(record.get("command_files"))) as (project, found, _marks, why):
+            if evidence is None:
+                evidence = found, why
+            if calls is None:
+                calls = _calls(record, project, evidence[0])
     return {"schema": INPUT, "modules": _modules(graph), "entries": entries(manifest, graph),
-            "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1]}
+            "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1],
+            **({"calls": calls} if calls else {})}
 
 
 def header(given: dict, name: str) -> str:
@@ -324,6 +360,7 @@ def header(given: dict, name: str) -> str:
     lines += [f"FOUND {kind}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
               for kind, found in (given.get("found") or {}).items() for entry in found
               if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
+    lines += [f"CALL: {_call_text(call)}" for call in (given.get("calls") or {}).get(name, ())]
     return "\n".join(lines)
 
 
@@ -420,6 +457,7 @@ class Project:
     files: frozenset
     folders: frozenset
     text: Callable[[str], str | None]
+    binding: tuple | None = None
 
 
 def project(root: Path) -> Project:
@@ -522,9 +560,13 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         "give the project's folder")]
     if given.get("evidence_partial"):
         gaps.append(boxes.gap("box_evidence_partial", str(given["evidence_partial"])[:boxes.GAP_TEXT]))
+    calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
+             for name, group in (given.get("calls") or {}).items() for call in group}
     kept = []
     for index, one in enumerate(output["commands"]):
-        why = grounds.command(one)
+        place = one["declared_in"]
+        trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
+        why = grounds.command(one, trusted=trusted)
         if why is None:
             kept.append({**one, "root": _folder(one["root"])})
         else:
@@ -558,11 +600,13 @@ def recorded(manifest: Path) -> dict:
     return boxes.recorded(path(manifest), BOX)
 
 
-def _sources(manifest: Path, graph, premap_record, marks: dict) -> str:
+def _sources(manifest: Path, graph, premap_record, marks: dict, calls=()) -> str:
     """The digest of what the box reads: the modules, the entries, what the pre-map found and the mark of each file of
     the evidence."""
     found = declared(premap_record if premap_record is not None else _premap(manifest))
     value = [_modules(graph), entries(manifest, graph), found, marks]
+    if calls:
+        value.append(calls)
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -570,9 +614,10 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     """`fresh`, `stale` or `missing` for the record beside `manifest` (`boxes.state`)."""
     manifest = Path(manifest).resolve()
     graph = _graph(manifest) if graph is None else graph
+    record = _premap(manifest) if premap_record is None else premap_record
     try:
-        with _read(manifest, graph) as (_project, _found, marks, _why):
-            sources = _sources(manifest, graph, premap_record, marks)
+        with _read(manifest, graph, bind=bool(record.get("command_files"))) as (project, found, marks, _why):
+            sources = _sources(manifest, graph, record, marks, _calls(record, project, found))
     except (OSError, ValueError):
         return "stale"
     return boxes.state(BOX, path(manifest), sources, environment)
@@ -583,10 +628,12 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.env
     against them."""
     manifest = Path(manifest).resolve()
     graph = _graph(manifest) if graph is None else graph
-    with _read(manifest, graph) as (checked, found, marks, why):
-        sources = _sources(manifest, graph, premap_record, marks)
+    record = _premap(manifest) if premap_record is None else premap_record
+    with _read(manifest, graph, bind=bool(record.get("command_files"))) as (checked, found, marks, why):
+        calls = _calls(record, checked, found)
+        sources = _sources(manifest, graph, record, marks, calls)
         return boxes.ensure(BOX, path(manifest), sources,
-                            lambda: given(manifest, graph=graph, premap_record=premap_record, evidence=(found, why)),
+                            lambda: given(manifest, graph=graph, premap_record=record, evidence=(found, why), calls=calls),
                             checked, environment=environment, engine=engine)
 
 

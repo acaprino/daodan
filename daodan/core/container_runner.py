@@ -38,7 +38,7 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import bazel, cmake, compose, dockerfile, gradle, maven, meson, profiles, renovate, sbt  # noqa: E402
+from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, gradle, maven, meson, nx, profiles, renovate, sbt, task_commands  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -73,6 +73,9 @@ DOCKERFILE = (f"mkdir -p {STATE}/dockerfile && cp {IN}/dockerfile_stages.go {STA
 TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the registries, extra hosts, memory GB
     "noir": {"files": [noir.DOWNLOAD], "setup": [f"install -m 755 {IN}/noir {T}/bin/noir"]},
     "go": {"files": [GO], "setup": [UNPACK["go"]], "runs_on": ("go",)},
+    "zig": {"files": preparation.NEEDS["zig"]["files"], "setup": preparation.NEEDS["zig"]["setup"],
+            "runs_on": ("zig",), "memory": 4,
+            "env": {"PATH": f"{T}/bin:{T}/zig:{PATH}", "NO_COLOR": "1", "ZIG_GLOBAL_CACHE_DIR": f"{STATE}/zig-cache"}},
     # `values`: the true values of the tracked .env files beside the copy (`container.run_commands`), which Daodan's
     # helper alone reads, for Compose: it builds Daodan's own Go and runs BuildKit's parser and Compose's `config`,
     # no code of the project (D-311)
@@ -86,6 +89,9 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     "uv": {"files": [preparation.UV],
            "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
     "npm": {"files": [NODE], "setup": [UNPACK["node"]], "runs_on": ("node",)},
+    "nx": {"files": [NODE, (None, None, nx.SCRIPT)],
+           "setup": [UNPACK["node"], f"cp {IN}/{nx.SCRIPT} {T}/{nx.SCRIPT}"],
+           "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # a tsconfig extends files of the installed packages and files their install generates: `restores`, the
     # family of `preparation.RESTORES` whose packages the setup restores first, their lifecycle scripts after
     "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm("typescript@6.0.3")], "registries": True,
@@ -159,8 +165,15 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                         f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
                         f" && chmod 755 {T}/bin/meson", UNPACK["ninja"]]},
     "make": {"files": [], "setup": []},  # the image's GNU Make
+    "just": {"files": [task_commands.JUST], "setup": [f"tar -xzf {IN}/just.tar.gz -C {T}/bin just"]},
+    "mise": {"files": [preparation.MISE], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"]},
+    "task": {"files": [task_commands.TASK], "setup": [f"tar -xzf {IN}/task.tar.gz -C {T}/bin task"]},
     # the JVM build tools: on the base with Temurin's JDK (`preparation.UNPACK_JDK`, first), each command with
     # Java's proxy settings
+    "clojure": {"files": [JDK, clojure.DOWNLOAD], "setup": [preparation.UNPACK_JDK, clojure.SETUP],
+                "image": preparation.IMAGE, "java": True},
+    "ant": {"files": [*preparation.NEEDS["ant"]["files"], (None, None, ant.WRAPPER)],
+            "setup": preparation.NEEDS["ant"]["setup"], "image": preparation.IMAGE, "java": True},
     "maven": {"files": [JDK, (*maven.DOWNLOAD[0], "maven.zip")],
               "setup": [preparation.UNPACK_JDK, _jar("maven.zip", "apache-maven-3.10.0", "mvn")],
               "image": preparation.IMAGE, "java": True},
@@ -179,6 +192,7 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1"}, "runs_on": ("dotnet",)},
     "bazel": {"files": [(*bazel.DOWNLOAD[0], "bazel")],
               "setup": [f"cp {IN}/bazel {T}/bin/bazel && chmod 755 {T}/bin/bazel"],
+              "env": {"USER": "daodan"},  # Bazel's GetUserName needs a label for the preparation's numeric UID.
               "hosts": ("bcr.bazel.build", "github.com", "objects.githubusercontent.com",
                         "release-assets.githubusercontent.com", "mirror.bazel.build", "codeload.github.com"),
               "memory": 3},
@@ -196,15 +210,17 @@ def fetched(url: str | None, sha256: str | None, name: str) -> Path:
 def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), needs=()) -> tuple:
     """The setup command, the files it unpacks, the hosts beside the registries, the gaps known before it runs and the
     tools that install as root before it (`container.tool_phase`, `T3.A.6b`): the tool's own (`TOOLS`), the project's
-    toolchains it runs on (`runs_on`, installed by mise at the version `stated`), what the commands name in `needs`
+    toolchains it runs on (`runs_on`, installed by mise, with the bundled Go for unpinned minimums it satisfies),
+    what the commands name in `needs`
     (`preparation.NEEDS`), then the lines that restore the project's packages (`restores`). The setup runs as
     `container.NOBODY`; a need that installs into the image (`preparation.IMAGE_NEEDS`) keeps the preparation one, as
     root (tools None)."""
     spec = TOOLS[tool]
-    chains = preparation.toolchains([t for t in stated if t.get("tool") in spec.get("runs_on", ())])
+    bundled = {"go": preparation.NEEDS["go"]["version"]} if tool == "go" else None
+    chains = preparation.toolchains([t for t in stated if t.get("tool") in spec.get("runs_on", ())], bundled=bundled)
     asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
     needs = preparation.setup(asked)
-    phase = "prepare" if spec.get("registries") or needs["registries"] or chains["lines"] or restores or any(
+    phase = "prepare" if spec.get("registries") or needs["lines"] or chains["lines"] or restores or any(
         c.get("phase") == "prepare" for c in commands) else "execute"
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
     lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *spec["setup"], *chains["lines"],
@@ -294,7 +310,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
                     written[f"{IN}/{name}"] = Path(scratch) / name
                 return container.run_commands(
                     project, given, image=spec.get("image", IMAGE), out_dir=manifest.parent / "premap-runs" / out,
-                    values=spec.get("values", False), engine=engine,
+                    values=spec.get("values", False), engine=engine, env=ENV,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
                     memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools, **shared)

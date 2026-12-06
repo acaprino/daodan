@@ -1,0 +1,114 @@
+# Build tool su progetti reali
+
+Ogni riga riporta l'operazione arrivata fino al container di Daodan su Modal. I risultati JSON conservano repository, commit, cartella, comando, codice di uscita ed evidenza. Un avvio TCP riuscito prova l'apertura della porta indicata. Un test di Daodan con esito verde può anche verificare che un errore previsto venga riportato correttamente.
+
+Il perimetro comprende le integrazioni di build, i ripristini delle dipendenze e gli strumenti invocati dagli script del progetto. Il catalogo dello stack include anche tecnologie che Daodan riconosce a partire da file o dipendenze. I livelli sono descritti nel [catalogo](README.md).
+
+## 1. Task e container
+
+| Strumento | Progetto | Esito su Modal |
+|---|---|---|
+| GNU Make | `antirez/kilo` | `make -pnk` trova `kilo`. `make kilo` produce l'eseguibile. |
+| Just | `casey/just` | Il modello JSON trova `quine`. `just quine` compila e confronta l'output con l'originale. |
+| Mise | `alexrios/uuid` | Il modello JSON trova `test`. `mise run test` esegue i test Zig del progetto. |
+| Task | `go-task/task`, `CircleCI-Public/chunk-cli` | La CLI risolve `sleepit:run` fra 207 Taskfile. Daodan compila ed esegue `sleepit version`. Il secondo progetto produce l'eseguibile con `task build`. |
+| Docker Compose | `docker/awesome-compose`, cartella `flask` | La CLI risolve il modello e Daodan conserva il nodo `docker compose up web`. L'osservatore di Daodan avvia il servizio `web` dal modello e rileva la porta 8000. |
+| BuildKit | Stesso progetto Flask | Daodan legge il Dockerfile, risolve lo stage `builder`, costruisce e importa l'immagine. |
+| Zig | `mitchellh/libxev`, `ziglibs/ini` | I target nativi arrivano alla v6 con la cartella proprietaria. Passano 37 test epoll di libxev e 16 test di ini in `tools/ini`. La suite intera di libxev registra 107 passati, 4 saltati e 35 falliti per `io_uring`. |
+
+[Risultati task e container](results/native-real.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-0vKoWnnQNSzWdzBbNSx4d4) · [Task con verifica d'integrità](results/native-verified-task.json) · [Risultati Zig](results/zig-runtime.json) · [Modal Zig](https://modal.com/apps/alfio-caprino/main/ap-KKPSWNQ1CHD9qdLyp1fwd9) · [Profilo seccomp Docker](https://docs.docker.com/engine/security/seccomp/)
+
+Compose ha una misura separata per gli esempi `.env`. Dopo la copia, `config` riesce in tre casi su quattro. In tududi, l'esempio lascia da impostare `DB_PASSWORD`. La prova Flask verifica build, avvio e porta. Helm, Kustomize e Skaffold hanno prove separate di risoluzione dei profili e rendering su progetti pubblici. [Risultati `.env`](../box-context/results/compose-env.json) · [Prove sui profili](../project-model/README.md#strumenti-ufficiali-dei-profili-nel-container-t2f2)
+
+**`cart` è un modulo di otel-demo.** Il suo Dockerfile appartiene al modulo `cart`, con contesto di build nella radice condivisa. Compose pubblica `docker compose up cart` come candidato. Il suo progetto .NET viene compilato e passa **3 test su 3** dalla cartella `src/cart`. L'avvio Compose del servizio resta da misurare.
+
+Su otel-demo e Linkding, quando `config` con l'interpolazione fallisce, Daodan usa l'elenco ufficiale dei servizi senza risolvere l'ambiente. I nodi sono parziali e conservano le fonti e la lacuna della configurazione completa. [Risultati Compose e proprietà di cart](results/compose-env-fallback.json) · [Modal Compose](https://modal.com/apps/alfio-caprino/main/ap-AWKCdGT7PzcqxcaFE1KLfD) · [Test di cart](results/otel-cart-tests.json) · [Modal .NET](https://modal.com/apps/alfio-caprino/main/ap-S4sSCd7HJA7aAKDRvKlOFV) · [CLI Compose](https://docs.docker.com/reference/cli/docker/compose/config/)
+
+## 2. Compilazione
+
+| Strumento | Progetto | Esito su Modal |
+|---|---|---|
+| Go | `google/uuid` | Il modello nativo trova il modulo e il runner esegue `go test -vet=off ./...`. Il compilatore incluso soddisfa il minimo del progetto. |
+| Cargo | `BurntSushi/byteorder` | `cargo metadata --no-deps` recupera il modello quando manca il lockfile. Passano 802 test dell'osservatore Rust. |
+| CMake e Ninja | `xiph/ogg` | File API, configurazione e build con generatore Ninja riuscite. Passano gli eseguibili `test_bitwise` e `test_framing`. Il progetto registra zero test in CTest. |
+| Meson | `xiph/opus` | Introspezione, configurazione e `test_opus_api` riusciti. La prova include `package_version` dall'archivio ufficiale verificato. Al checkout copiato da Git manca il dato di versione. |
+| Autotools | `xiph/ogg` | `autoreconf -fi`, `configure` e `make check` riusciti. |
+| Bazel | `google/googletest` | `query` e `mod graph` risolvono il target `//googletest/test:gtest_unittest`. Il target passa quando `fetch` e `test` condividono la stessa identità nel container. La separazione delle fasi ha esposto un problema di accesso alla cache. |
+| vcpkg | `MicrosoftDocs/vcpkg-docs`, esempio ufficiale CMake | Daodan ripristina fmt, cxxopts e range-v3, modella il target `fibo` e compila il programma. L'eseguibile stampa `fib(10) = 55`. |
+| Conan | `conan-io/examples2`, esempio ufficiale CMake | Daodan ripristina zlib 1.3.1 e usa il toolchain generato da Conan. L'eseguibile comprime 207 byte in 149 byte. |
+
+[Risultati compilatori](results/compiled-real.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-pmNxCNB8dCiPJow5zsZd8T) · [Ripetizione Bazel](results/bazel-real.json) · [Modal Bazel](https://modal.com/apps/alfio-caprino/main/ap-CTAIIMdPj43fZGMUBdmcnx)
+
+L'esempio vcpkg fissa il commit del progetto e risolve i pacchetti dal registro al momento della corsa. [Risultati vcpkg e Conan](results/package-native.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-XYWMjLAkugDi8nFtlHmT63)
+
+## 3. JVM e .NET
+
+| Strumento | Progetto | Esito su Modal |
+|---|---|---|
+| Ant | `apache/ant` | Il modello Ant trova il target `jars`, che produce `ant.jar`. Le fixture XML volutamente invalide mantengono il messaggio del parser. |
+| Maven | `apache/commons-csv` | POM effettivo e `mvn test` riusciti con locale UTF-8. Maven riporta 923 casi, 11 saltati e zero fallimenti. |
+| Gradle | `gradle/gradle-build-scan-quickstart` | Modello nativo e `gradle test` riusciti. |
+| sbt | `scala/scala-java8-compat` | Modello nativo e 25 test mirati riusciti. La suite intera passa 115 casi su 116. Il caso restante richiede un download da `git.io`, bloccato dal perimetro di rete. |
+| .NET, MSBuild e NuGet | `dotnet/samples`, `core/console-apps/HelloMsBuild` | Il modello MSBuild, `dotnet restore` e l'avvio riescono. Il programma stampa `Hello World!` con roll-forward esplicito da .NET 7 alla versione disponibile. Il campione usa il framework di base. |
+| Clojure CLI | `cognitect-labs/test-runner`, `clojure/tools.namespace`, `clojure/tools.deps` | I nodi prodotti da Daodan eseguono `-M:test` con 4 test e 11 asserzioni e `-X:test` con 26 test e 62 asserzioni. L'alias `:test` che modifica solo la classpath resta fuori dai comandi. |
+
+La [prova di Stack Analyser su Modal](https://modal.com/apps/alfio-caprino/main/ap-m2IqspRXCeGrk2YbwSZ9DE) verifica Maven, Gradle, sbt e .NET. La release fissata da Daodan riconosce quei quattro strumenti. Ant parte dal manifest `build.xml`. La regola per Ant nel repository di Stack Analyser attende un rilascio e il relativo aggiornamento del pin.
+
+Clojure si attiva da `deps.edn` anche accanto a un POM Maven. Il modello ufficiale di tools.deps attribuisce i comandi al manifest proprietario e conserva la cartella di invocazione. La release fissata di Stack Analyser non emette l'ID `clojure` nei tre casi misurati. I task `-T`, le composizioni fra alias e gli argomenti obbligatori restano fuori da questa misura. [Risultati Clojure](results/clojure-integration.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-1IKeEXuFQ9cFNIZrPJiheZ) · [Rilevamento dello stack](results/clojure-stack.json)
+
+[Risultati JVM e .NET](results/jvm-real-graph.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-36fpH4Of4SLG9GLTB47l31) · [Diagnostica Ant](results/ant-real-diagnostics.json) · [Modal Ant](https://modal.com/apps/alfio-caprino/main/ap-64vC5yZiLB5hxZWE5giRr4)
+
+## 4. JavaScript e Python
+
+| Strumento | Progetto | Esito su Modal |
+|---|---|---|
+| npm e Webpack | `nicolargo/glances`, `glances/outputs/static` | Il modello npm trova la build e l'avvio del modulo. Webpack compila e l'osservatore rileva la porta 61209. |
+| pnpm e TypeScript | `pmndrs/zustand` | 289 test Vitest con pnpm. `tsc --showConfig` e `tsc --noEmit` riusciti alla radice. Due esempi restano fuori dal workspace pnpm. |
+| Yarn | `yarnpkg/example-yarn-package` | Ripristino dal lockfile ed esecuzione del test Jest riusciti con Yarn 1.22.22. |
+| Bun | `elysiajs/elysia` | Il comando restituito da Daodan, `bun run build`, produce 120 file sotto `dist`. Lo script richiama a sua volta il Bun predisposto nel container. |
+| Vite | `mutoe/vue3-realworld-example-app` | Lo script costruisce `dist/index.html`. L'avvio via pnpm raggiunge la porta 4173. |
+| Angular CLI | `gothinkster/angular-realworld-example-app` | Il modello legge il progetto `angular-conduit`. La build in configurazione `development` produce il bundle e `ng serve` raggiunge la porta 4200. |
+| Lerna | `lerna/getting-started-example`, `bitflower/stencil-lerna` | Il bootstrap di Lerna 5 e 3 collega i pacchetti locali con lockfile propri. L'esempio ufficiale passa Jest e Stencil produce `lib/index.js`. Il modulo Remix segnala ancora un rebuild fallito di `deasync` con Node 24. |
+| Nx | `nrwl/nx-recipes`, workspace `npm-workspaces` e `react-monorepo` | Lo Stack Analyser rileva `nxjs`. Daodan attribuisce i due target Vite inferiti ai rispettivi moduli. Nel primo workspace il target `build` prepara le dipendenze e il successivo `vite:build` compila il bundle senza cache. |
+| Turborepo | `vercel/turborepo`, esempio Vite, e `PallabDev/Monorepo-Setup` | Il dry-run mirato restituisce comandi e cartelle. L'API di MinURL compila insieme alla libreria dipendente e i due `index.js` risultano presenti. |
+| uv | `python-semver/python-semver` | Il modello dal lockfile individua il progetto e `uv build --wheel` produce `semver-3.1.1-py3-none-any.whl`. |
+| pip | `pypa/sampleproject` | Daodan usa `uv pip` per il restore da `pyproject.toml`. Il progetto importa `peppercorn` dall'ambiente ripristinato e passa un test. |
+| Poetry | `python-poetry/poetry` | Poetry 2.5.0 ripristina il progetto radice dal lock e produce `poetry-2.6.0.dev0-py3-none-any.whl`. Restano 11 lacune nei restore dei fixture interni del progetto. |
+
+npm espone il modello degli script in questi casi JavaScript. I package manager eseguono gli script dichiarati dal progetto.
+
+[Risultati npm, Webpack e uv](results/packages-real.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-odAZsRjOVolH13p01bj5YU) · [Risultati pnpm, TypeScript e Yarn](results/packages-managers.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-FAcGcOglrKGBmaxy0cghfr) · [Misura Bun](results/bun-pipeline.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-D0oPXygXX6Vs6ARbb9dj6F)
+
+[Risultati Lerna e Vite](results/extra-real-remediated.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-KgHdteJh6Dx3BUZhWpdLiE) · [Risultati pip e Poetry](results/packages-python.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-lWyKD3InvIKJKmdBcPafMe)
+
+La prova Angular inizializza il submodule `realworld` alla revisione dichiarata. La build di produzione tenta di scaricare Google Fonts e si ferma al proxy; la configurazione di sviluppo fornita dal progetto compila offline. [Risultati Angular](results/angular-runtime.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-h1288qfi6aO6WkPHmkhYEN) · [Configurazioni Angular](https://angular.dev/reference/configs/workspace-config#optimization-configuration)
+
+SvelteKit ha una prova separata su un'implementazione RealWorld. L'avvio usa `svelte-kit sync` e `pnpm run dev` e raggiunge il browser. Le interrogazioni di Next.js, React Router/Remix e Nuxt riportano i modelli delle route. Questi percorsi hanno prove e criteri propri. [Risultati SvelteKit](../project-model/results/explore/sveltekit-realworld-ce36ca4f.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-eiV5LEHWAkpq5PLEXXrQ53)
+
+**Turborepo conserva il percorso tramite gli script dichiarati.** La versione 2.10.12 suggerisce `web#preview` nell'elenco e nella query, ma rifiuta quel target quando le si chiede un dry-run. Nella stessa versione manca il campo `command` della query usata con 2.11.7. Daodan continua a supportare i comandi espliciti del progetto. Il catalogo automatico di tutti i target Turbo resta aperto. [Risultati Turbo](results/monorepo-turbo-verified.json) · [Modal Turbo](https://modal.com/apps/alfio-caprino/main/ap-8odogpd6AH6ar4XqBh47kt)
+
+[Risultati Nx](results/nx-real.json) · [Esecuzione Nx su Modal](https://modal.com/apps/alfio-caprino/main/ap-b1MggZzvqcx8aoHO2Rsh9T) · [Riconoscimento Nx su Modal](https://modal.com/apps/alfio-caprino/main/ap-zvsY6uuvf3zpt09YCnh1td)
+
+## 5. Code review e riproduzione
+
+1. La preparazione entra nella fase con il proxy anche quando lo strumento finale lavora offline. La generazione riceve il `PATH` del container. Quando serve Bun, il ripristino avviene nel volume del consumatore, così lo script trova l'eseguibile anche dentro un'analisi con preparazione Node condivisa.
+2. Daodan trasferisce gli script lunghi in file verificati con SHA-256. La regressione modifica il file dalla fase di preparazione e controlla che la fase successiva rifiuti di eseguirlo. La prova reale di Task copre il percorso lungo.
+3. I toolchain Go rispettano sia i pin del progetto sia i minimi superiori alla versione inclusa. Una versione minima già soddisfatta usa il toolchain incluso.
+4. I benchmark verificano un eseguibile, un artefatto, un risultato test o una porta, secondo il caso. Le prove con accesso a host aggiuntivi usano decisioni temporanee sul singolo checkout. I target del progetto analizzato girano nel container di Daodan.
+5. Il restore Lerna legacy precede quelli isolati dei membri che gestisce. I workspace moderni, i pacchetti filtrati e i lockfile di altri client mantengono il proprio percorso. Quando più moduli condividono una cartella, il comando privilegia il modulo che dichiara il suo manifest. Poetry 2.5.0 legge i gruppi dichiarati nel progetto. [Regressioni di preparazione](https://modal.com/apps/alfio-caprino/main/ap-OBNoGzkyEkkjFhhlGlzq4V) · [Release Poetry](https://pypi.org/project/poetry/2.5.0/)
+
+[Controlli del trasporto](https://modal.com/apps/alfio-caprino/main/ap-Dx2gw5X7vvlIfnFlPXBlWr) · [Controlli Go, runner e avvii](https://modal.com/apps/alfio-caprino/main/ap-eClxHAL4VlK4VNifejx4RZ)
+
+La suite di regressione che include nodi, comandi di modulo e `runnable` ha registrato **442 test passati, 39 saltati e 52 subtest passati**. Due controlli hanno segnalato le righe mancanti di Nx e Clojure nella mappa della pipeline. Dopo la rigenerazione dei dati, tutti e **6 i controlli della mappa** passano. [Suite di regressione](https://modal.com/apps/alfio-caprino/main/ap-0oV3LJ5kDw9XapuqHhHjBz) · [Controlli della mappa](https://modal.com/apps/alfio-caprino/main/ap-MMFdkrVpHCqU0nl8o7L6M5)
+
+```sh
+modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_native_task_tools.py tests/test_real_compiled_build_tools.py tests/test_real_jvm_build_tools.py tests/test_real_package_build_tools.py tests/test_real_extra_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_clojure_aliases.py -k "not real_clojure_stack and not real_nx_stack and not real_jvm_stack" -q' --report benchmarks/tool-coverage/results/replay.json
+modal run tests/modal_engine_pytest.py --smoke ZIG --args "tests/test_zig_build_steps.py -q" --report benchmarks/tool-coverage/results/zig-replay.json
+modal run tests/modal_pytest.py --args 'tests/test_real_jvm_build_tools.py tests/test_real_monorepo_build_tools.py tests/test_clojure_aliases.py -k "real_jvm_stack or real_nx_stack or real_clojure_stack" -q'
+```
+
+L'osservazione automatica dei test e la verifica degli avvii hanno un perimetro distinto per ogni strumento. Il [catalogo](README.md#fonti-native-ed-estensioni) registra le fonti native ancora da estendere.
+
+Composer, Bundler, Pub/Melos, SwiftPM, Mix, Deno, Cabal/Stack, Dune, Julia e Buf compaiono nel livello dei manifest o del riconoscimento dello stack. Il percorso di esecuzione va verificato a parte per questi strumenti. [Inventario delle integrazioni](results/catalog.json)
+
+Il punteggio delle scatole è una misura separata. Il ricalcolo sulle risposte v6 archiviate, con i comandi Compose per servizio accettati su otel-demo, porta gli avvii a **18/33 per Sonnet** e **16/33 per Haiku**. Un confronto equivalente con v4 richiede le risposte grezze v4 sulle stesse etichette. [Ricalcolo otel-demo](../box-context/README.md#avvii-per-servizio-in-otel-demo-6-dicembre-2026)

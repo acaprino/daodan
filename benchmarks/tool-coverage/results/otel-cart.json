@@ -1,0 +1,25 @@
+{
+  "args": "tests/test_real_native_task_tools.py -k otel_cart -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "module",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "[{'detail': 'compose.yaml: docker compose config: invalid proto: ${RECOMMENDATION_PORT}', 'kind': 'model_failed', 'path': 'compose.yaml', 'source': 'compose@5.6.1'}, {'detail': '5 C# files that no unit of kind dotnet-project holds', 'files': 5, 'kind': 'code_outside_units', 'language': 'C#', 'path': 'src/accounting', 'source': 'premap@daodan/premap/v1'}, {'detail': '7 C# files that no unit of kind dotnet-project holds', 'files': 7, 'kind': 'code_outside_units', 'language': 'C#', 'path': 'src/cart/src', 'source': 'premap@daodan/premap/v1'}, {'detail': '1 C# files that no unit of kind dotnet-project holds', 'files': 1, 'kind': 'code_outside_units', 'language': 'C#', 'path': 'src/cart/tests', 'source': 'premap@daodan/premap/v1'}, {'detail': '4 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds', 'files': 4, 'kind': 'code_outside_units', 'language': 'C++', 'path': 'src/currency/src', 'source': 'premap@daodan/premap/v1'}, {'detail': '1 Go files that no unit of kind go-module holds', 'files': 1, 'kind': 'code_outside_units', 'language': 'Go', 'path': 'internal/tools', 'source': 'premap@daodan/premap/v1'}, {'detail': '8 Go files that no unit of kind go-module holds', 'files': 8, 'kind': 'code_outside_units', 'language': 'Go', 'path': 'src/checkout', 'source': 'premap@daodan/premap/v1'}, {'detail': '6 Go files that no unit of kind go-module holds', 'files': 6, 'kind': 'code_outside_units', 'languag"
+    }
+  ]
+}

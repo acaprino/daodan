@@ -1486,6 +1486,36 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(self.volumes(), [])
         self.assertEqual(result["results"], [{"returncode": None, "stdout": "", "stderr": ""}])
 
+    def test_long_phase_scripts_are_copied_with_the_callers_lazy_inputs(self):
+        supplied = self.scratch / "tool.txt"
+        supplied.write_bytes(b"caller input")
+        opened = []
+
+        def inputs():
+            opened.append(True)
+            return {f"{container.STATE}/in/tool.txt": supplied}
+
+        commands = [{"argv": ["printf", "%s", "word " * 200], "phase": phase}
+                    for phase in ("prepare", "execute") for _ in range(140)]
+        with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+            result = container.run_commands(self.project, commands, image="fake/runtime:1", out_dir=self.out,
+                                            engine=self.engine, inputs=inputs)
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual(opened, [True])
+        self.assertEqual(len(result["results"]), len(commands))
+        for phase, call in zip(("prepare", "execute"), self.ran(), strict=True):
+            box = call[call.index("--name") + 1]
+            filesystem = self.state / "containers" / box / "fs"
+            self.assertEqual(call[-6:-2], ["sh", "-c", container.SCRIPT_VERIFY, "sh"])
+            path, digest = call[-2:]
+            self.assertTrue(path.startswith(f"{container.STATE}/commands/"))
+            self.assertTrue(path.endswith(f"/{phase}.sh"))
+            script = (filesystem / path.lstrip("/")).read_text(encoding="utf-8")
+            self.assertEqual(script.count("env printf"), 140)
+            self.assertGreater(len(script.encode("utf-8")), 128 * 1024)
+            self.assertEqual(digest, hashlib.sha256(script.encode("utf-8")).hexdigest())
+            self.assertEqual((filesystem / container.STATE.lstrip("/") / "in/tool.txt").read_bytes(), b"caller input")
+
     def test_a_command_outside_the_copy_or_with_an_unknown_phase_is_refused(self):
         for command in ({"argv": ["ls"], "cwd": "../elsewhere"}, {"argv": ["ls"], "cwd": "/etc"},
                         {"argv": ["ls"], "phase": "internet"}, {"argv": []}):
@@ -1924,6 +1954,22 @@ def user_settings() -> dict:
 
 @unittest.skipUnless(SMOKE, "set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 class RealEngineSmokeTest(unittest.TestCase):
+    def test_preparation_cannot_change_a_staged_execute_script(self):
+        with tempfile.TemporaryDirectory(prefix="daodan-staged-command-") as scratch:
+            project, out = Path(scratch) / "project", Path(scratch) / "out"
+            project.mkdir()
+            rewrite = (f"for file in {container.STATE}/commands/*/execute.sh; do "
+                       "printf 'exit 0\\n' > \"$file\" || exit 1; done")
+            commands = [{"argv": ["sh", "-c", rewrite], "phase": "prepare"},
+                        *({"argv": ["printf", "%s", "word " * 500]} for _ in range(8))]
+            result = container.run_commands(project, commands, image=ALPINE, out_dir=out,
+                                            memory=256 * 2**20, timeout=30, prepare_timeout=30)
+            self.assertEqual(result["state"], "failed", result)
+            self.assertEqual(result["exit_code"], container.SCRIPT_REFUSED, result)
+            self.assertIn("could not verify the staged command script",
+                          (out / "execute.log").read_text(encoding="utf-8"))
+            self.assertTrue(all(answer["returncode"] is None for answer in result["results"]))
+
     def test_one_container_on_this_machine(self):
         free = container.free_memory()
         if free is not None and free < 4 * 2**30:

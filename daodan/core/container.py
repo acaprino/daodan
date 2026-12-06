@@ -117,6 +117,20 @@ def is_app_image(name: str) -> bool:
             and all(ch in "0123456789abcdef" for ch in name[11:]))
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
 PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
+SCRIPT_ARG_CAP = 8 * 1024  # leave room for engine flags and quoting below Windows' command line and Linux's per-argument limits
+# Preparation can write the state volume. Only execute the bytes held by this shell after checking the hash
+# supplied in argv. The trusted image utilities stay off the project's tool path. Keep command stdin untouched.
+SCRIPT_REFUSED = 125
+SCRIPT_VERIFY = f"""unset _script _sum
+if ! _script=$(PATH=/usr/bin:/bin cat "$1" && printf .) ||
+   ! _sum=$(printf '%s' "${{_script%.}}" | PATH=/usr/bin:/bin sha256sum) ||
+   [ "${{_sum%% *}}" != "$2" ]; then
+    printf '%s\\n' 'Daodan could not verify the staged command script' >&2
+    exit {SCRIPT_REFUSED}
+fi
+set --
+eval "${{_script%.}}"
+"""  # the final dot preserves trailing newlines through command substitution
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
 LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole (`mask_file`); the rest is dropped
 LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
@@ -2353,11 +2367,36 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     kept_results = f"{STATE}/results"
     placed = named(values=DOTENV_VALUES if values else None)
     carry = placed + f"mkdir -p {RESULTS}\n" + (f"cp -R {kept_results}/. {RESULTS}/ 2>/dev/null\n" if early else "")
+    scripts = {"execute": carry + command_lines(late, RESULTS)}
+    if early:
+        scripts["prepare"] = placed + command_lines(early, kept_results)
+    argv = {name: ["sh", "-c", script] for name, script in scripts.items()}
+    large = {name: script for name, script in scripts.items() if len(script.encode("utf-8")) > SCRIPT_ARG_CAP}
     out_dir = Path(out_dir)
     shutil.rmtree(out_dir / Path(RESULTS).name, ignore_errors=True)
-    result = run_in_container(project, ["sh", "-c", carry + command_lines(late, RESULTS)], image=image,
-                              out_dir=out_dir, outputs=[RESULTS], blind=not values, **options,
-                              prepare=["sh", "-c", placed + command_lines(early, kept_results)] if early else None)
+    with tempfile.TemporaryDirectory(prefix="daodan-commands-") if large else contextlib.nullcontext() as scratch:
+        if large:
+            carried = options.get("inputs")
+            staged = {}
+            destination = f"{STATE}/commands/{uuid.uuid4().hex}"
+            for name, script in large.items():
+                path = Path(scratch) / f"{name}.sh"
+                encoded = script.encode("utf-8")
+                path.write_bytes(encoded)
+                path.chmod(0o644)
+                inside = f"{destination}/{path.name}"
+                staged[inside] = path
+                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", inside, hashlib.sha256(encoded).hexdigest()]
+
+            def inputs() -> dict[str, Path]:
+                given = carried() if callable(carried) else carried
+                return {**(given or {}), **staged}
+
+            options["inputs"] = inputs
+        result = run_in_container(project, argv["execute"], image=image, out_dir=out_dir, outputs=[RESULTS],
+                                  blind=not values, prepare=argv.get("prepare"), **options)
+    if "execute" in large and result.get("exit_code") == SCRIPT_REFUSED:
+        result.update(state="failed", cause="could not verify the staged execution script; see execute.log")
     folder, results = out_dir / Path(RESULTS).name, []
     for number in range(len(commands)):
         read = {name: (folder / str(number) / name).read_text(encoding="utf-8", errors="replace")

@@ -70,14 +70,14 @@ SYSTEM = (
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
 
 
-def _nodes(manifest: Path, graph: dict) -> list[dict]:
+def _nodes(manifest: Path, graph: dict, record: dict) -> list[dict]:
     """The project's command nodes as the commands box reads them (`module_commands._nodes`: nothing runs); none
     where the snapshot cannot be read."""
     from daodan.core.boxes import module_commands
     from daodan.core.snapshot_store import open_snapshot
     try:
         with commands._read(manifest, graph) as (project, *_), open_snapshot(manifest) as store:
-            return module_commands._nodes(project, manifest, store)[0]
+            return module_commands._nodes(project, manifest, store, record)[0]
     except (OSError, ValueError):
         return []
 
@@ -88,6 +88,7 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     from daodan.core import technologies
     from daodan.core.dynamic import app
     from daodan.core.modules import owners_of
+    from daodan.core.premap.command_nodes import entry_file
     found, names = commands._physical(graph), commands._units(graph)
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
@@ -98,8 +99,8 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
         words = " ".join(map(str, entry.get("argv") or ()))
         starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
     declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
-    for node in _nodes(manifest, graph) if nodes is None else nodes:
-        for owner in owners_of(graph, node["file"]):
+    for node in _nodes(manifest, graph, premap_record) if nodes is None else nodes:
+        for owner in owners_of(graph, entry_file(node)):
             declared.setdefault(names.get(owner), {})[node["name"]] = None
     inner = {one.get("name") for one in found}
     uses = {one["id"]: sorted((set(one.get("dependencies") or ()) & inner) - {one.get("name")}) for one in found}

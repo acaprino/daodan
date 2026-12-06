@@ -1,0 +1,71 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k \"bun or angular\" -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, deadcode, dev, release, test, test:cf, test:functionality, test:imports, test:node, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "120 dist files\n                  1.10 KB\nCJS dist/ws/index.js                        8.60 KB\nCJS dist/universal/file.js                  4.89 KB\nCJS dist/context.js                         725.00 B\nCJS dist/type-system/types.js               721.00 B\nCJS dist/types.js                           721.00 B\nCJS dist/ws/bun.js                          717.00 B\nCJS dist/universal/utils.js                 1.36 KB\nCJS dist/cookies.js                         8.03 KB\nCJS dist/adapter/web-standard/handler.js    16.13 KB\nCJS dist/adapter/utils.js                   13.73 KB\nCJS dist/universal/types.js                 1.37 KB\nCJS dist/adapter/index.js                   725.00 B\nCJS dist/universal/index.js                 1.10 KB\nCJS dist/adapter/bun/compose.js             5.23 KB\nCJS dist/adapter/bun/handler-native.js      2.18 KB\nCJS dist/type-system/format.js              13.50 KB\nCJS dist/adapter/bun/handler.js             13.58 KB\nCJS dist/adapter/bun/index.js               15.42 KB\nCJS \u26a1\ufe0f Build success in 59ms",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "daodan-angular-workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[{'argv': ['npx', '--no', 'ng', 'build', '--project', 'angular-conduit'], 'declared_in': 'angular.json#projects.angular-conduit.targets.build', 'root': '.', 'runner': 'npx', 'sources': ['angular-workspace@daodan/premap/v1']}]",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "build",
+        "--project",
+        "angular-conduit"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "rned status code: 403.]\n/work/node_modules/rxjs/dist/cjs/internal/util/reportUnhandledError.js:13\n            throw err;\n            ^\n\nError: Inlining of fonts failed. https://fonts.googleapis.com/css?family=Titillium+Web:700|Lora:400,400italic,700,700italic|Source+Sans+Pro:400,300,600,700,300italic,400italic,600italic,700italic returned status code: 403.\n    at ClientRequest.<anonymous> (/work/node_modules/@angular/build/src/utils/index-file/inline-fonts.js:182:28)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:28)\n    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:979:27)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n    at Socket.socketOnData (node:_http_client:814:22)\n    at Socket.emit (node:events:514:28)\n    at Readable.read (node:internal/streams/readable:794:10)\n    at Socket.read (node:net:1136:39)\n    at flow (node:internal/streams/readable:1318:53)\n\nNode.js v24.22.3\n\n\u276f Building...",
+      "gap": "missing expected output 'Output location:'"
+    }
+  ]
+}

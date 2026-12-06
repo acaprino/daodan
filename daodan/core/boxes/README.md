@@ -56,10 +56,11 @@ dai file del modulo quelli che mancano.
   file può appartenere, ognuno un'unità (il nome e, se un altro modulo ha lo stesso nome, la cartella, come
   `cedinia @cedinia/android`) con cartella, manifest e strumenti; `entries`, i processi che avviano ogni modulo (binari,
   script, servizi: una riga ciascuno, nessuna rotta, al più 8 per modulo e il conto degli altri); `found`, gli avvii e
-  i test della pre-mappa come parole; `evidence`, l'indice dei file che possono scrivere un comando, per unità (o il
+  i test della pre-mappa come parole; `calls`, le invocazioni rilevate dal tool con cartella e fonte;
+  `evidence`, l'indice dei file che possono scrivere un comando, per unità (o il
   sistema intero per ciò che nessun modulo contiene): percorso e dimensione, nessun testo. Sono i file che nessun
   analizzatore di codice legge: quelli dello snapshot senza linguaggio e i file di testo che Git traccia e lo
-  snapshot non registra (`justfile`, `build.zig`, uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza
+  snapshot non registra (uno script senza estensione, `.devcontainer/`, `.vscode/`). Senza
   Git questi ultimi mancano, e lo dice il gap `box_evidence_partial`.
 - **Chiamate**, un'unità per volta e quattro unità insieme, ognuna di al più 24.000 caratteri, con l'intestazione
   dell'unità (la sua riga, i suoi processi, ciò che la pre-mappa ha trovato): se i suoi file stanno in 24.000

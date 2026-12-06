@@ -1,0 +1,153 @@
+{
+  "args": "tests/test_real_extra_build_tools.py tests/test_codebase_map_preparation.py -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "lerna",
+      "repository": "lerna/getting-started-example",
+      "commit": "71f430ff5df8ca48de465dcb288983bf472c5cc1",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "node_modules/.bin/lerna",
+        "bootstrap",
+        "--ignore-scripts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "legacy bootstrap selected after the root's npm restore",
+      "gap": ""
+    },
+    {
+      "tool": "lerna",
+      "repository": "lerna/getting-started-example",
+      "commit": "71f430ff5df8ca48de465dcb288983bf472c5cc1",
+      "phase": "restore",
+      "cwd": ".",
+      "argv": [
+        "node_modules/.bin/lerna",
+        "bootstrap",
+        "--ignore-scripts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "/work/packages/header",
+      "gap": "npm error code 1 | npm error path /work/packages/remixapp/node_modules/deasync | npm error command failed | npm error command sh -c node ./build.js | npm error gyp info it worked if it ends with ok | npm error gyp info using node-gyp@8.4.1 | npm error gyp info using node@24.22.3 | linux | x64 | npm error (node:97) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead. | npm error (Use `node --trace-deprecation ...` to show where the warning was created) | npm error gyp info find Python using Python version 3.12.3 found at \"/usr/bin/python3\" | np"
+    },
+    {
+      "tool": "lerna",
+      "repository": "lerna/getting-started-example",
+      "commit": "71f430ff5df8ca48de465dcb288983bf472c5cc1",
+      "phase": "test",
+      "cwd": "packages/header",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--",
+        "--runInBand"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "> header@0.0.0 test\n> jest --runInBand\n\n\nPASS src/Header.spec.tsx\n  \u2713 renders header (12 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       1 passed, 1 total\nSnapshots:   0 total\nTime:        0.943 s\nRan all test suites.",
+      "gap": ""
+    },
+    {
+      "tool": "lerna",
+      "repository": "bitflower/stencil-lerna",
+      "commit": "97227ee043988c5329f31543e1e88b02eaaee6ec",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "node_modules/.bin/lerna",
+        "bootstrap",
+        "--ignore-scripts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "legacy bootstrap selected after the root's npm restore",
+      "gap": ""
+    },
+    {
+      "tool": "lerna",
+      "repository": "bitflower/stencil-lerna",
+      "commit": "97227ee043988c5329f31543e1e88b02eaaee6ec",
+      "phase": "restore",
+      "cwd": ".",
+      "argv": [
+        "node_modules/.bin/lerna",
+        "bootstrap",
+        "--ignore-scripts"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "/work/packages/pkg1",
+      "gap": ""
+    },
+    {
+      "tool": "lerna",
+      "repository": "bitflower/stencil-lerna",
+      "commit": "97227ee043988c5329f31543e1e88b02eaaee6ec",
+      "phase": "build",
+      "cwd": "packages/pkg1",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "> @ryancavanaugh/pkg1@3.0.2 build\n> tsc -b .\nlib/index.js is nonempty",
+      "gap": ""
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "package.json#scripts.build (vite build); package.json#scripts.dev (vite --port 4173)",
+      "gap": ""
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/corepack/bin/corepack",
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "   0.59 kB \u2502 gzip:  0.41 kB\ndist/assets/use-favorite-article-BnGGh3g0.js        0.65 kB \u2502 gzip:  0.41 kB\ndist/assets/use-profile-DiF83Oo2.js                 0.67 kB \u2502 gzip:  0.38 kB\ndist/assets/Home-O2J4nHRm.js                        1.53 kB \u2502 gzip:  0.80 kB\ndist/assets/Login-BsjIOD3P.js                       1.85 kB \u2502 gzip:  0.97 kB\ndist/assets/Register-B9sJn9y5.js                    2.09 kB \u2502 gzip:  1.02 kB\ndist/assets/Profile-C_UWrdUA.js                     2.14 kB \u2502 gzip:  1.06 kB\ndist/assets/EditArticle-BrLM8dEp.js                 2.64 kB \u2502 gzip:  1.17 kB\ndist/assets/Settings-DF577C22.js                    2.81 kB \u2502 gzip:  1.21 kB\ndist/assets/index-0FUQad_1.js                       3.43 kB \u2502 gzip:  1.63 kB\ndist/assets/ArticlesList-7xCnyuUF.js                6.31 kB \u2502 gzip:  2.41 kB\ndist/assets/runtime-dom.esm-bundler-DdIrJhYr.js     7.72 kB \u2502 gzip:  3.57 kB\ndist/assets/router-Da_FE6Zq.js                     10.32 kB \u2502 gzip:  4.40 kB\ndist/assets/vue-router-CLppPpmR.js                 29.77 kB \u2502 gzip: 11.12 kB\ndist/assets/Article-DgFKicBs.js                    54.12 kB \u2502 gzip: 17.24 kB\ndist/assets/runtime-core.esm-bundler-DvtSYmKL.js   61.42 kB \u2502 gzip: 23.86 kB\n\n\u2713 built in 309ms",
+      "gap": ""
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port 4173 ready",
+      "gap": ""
+    }
+  ]
+}

@@ -9,7 +9,8 @@ number of its own. `go_record.go` says how; it is built by Daodan's Go with the 
 rewrites the copy inside the container, never the project.
 
 `plan` reads the pre-map alone: `go test ./...` in each `go-module` unit that holds a `_test.go` file of its own,
-on the Go the pre-map states (`preparation.toolchains`), else Daodan's. `observe` is one container run
+on the Go the pre-map pins or requires (`preparation.toolchains`), using Daodan's when it already satisfies an
+unpinned minimum. `observe` is one container run
 (`container.run_in_container`, `IMAGE`). The preparation, with the registries: the toolchains and `go mod
 download` in each module (`preparation.restore`). The execution, behind the run's proxy: the recorder is built and
 rewrites every planned module, then each module's tests run with `-vet=off` (vet reads the rewritten sources)
@@ -91,7 +92,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     Daodan's Go, installed as root before the preparation, which runs as `container.NOBODY`)."""
     roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
-    chains = preparation.toolchains(planned.get("toolchains") or [])
+    chains = preparation.toolchains(planned.get("toolchains") or [], bundled={"go": preparation.NEEDS["go"]["version"]})
     needs = preparation.setup(["go"])  # Daodan's Go builds the recorder, and runs the tests where none is stated
     prepare = ["# dynamic-go prepare", "set -u", f"mkdir -p {T}/bin {preparation.ENV['HOME']}",
                *chains["lines"], preparation.restore("go", roots)]

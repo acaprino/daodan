@@ -1,0 +1,95 @@
+{
+  "args": "tests/test_clojure_aliases.py tests/test_codebase_map_container_runner.py::test_every_model_source_of_the_premap_has_a_setup tests/test_codebase_map_premap.py::test_premap_beside_the_manifest_every_fact_with_its_source -k \"not real_clojure_stack and not official_clojure_cli_alias_models\" -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "adapter",
+      "cwd": ".",
+      "argv": [
+        "java",
+        "-cp",
+        "/daodan/state/tools/clojure/libexec/clojure-tools-1.12.8.1686.jar",
+        "clojure.main",
+        "-e",
+        "(require '[clojure.string :as text] '[clojure.tools.deps.edn :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (println \"clojure-cli-aliases/1\")\n  (doseq [[alias data] (sort-by (comp str key) aliases)\n          :when (and (keyword? alias) (map? data))]\n    (let [main (:main-opts data) target (:exec-fn data)]\n      (when (and (sequential? main) (#{\"-m\" \"--main\"} (first main))\n                 (string? (second main)) (not (text/blank? (second main))))\n        (println (str \"-M\" alias)))\n      (when (and (symbol? target) (namespace target))\n        (println (str \"-X\" alias))))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "deps.edn owned by project. Command box carries -M:test, -X:test.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Ran 4 tests containing 11 assertions.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "adapter",
+      "cwd": "modules/namespace",
+      "argv": [
+        "java",
+        "-cp",
+        "/daodan/state/tools/clojure/libexec/clojure-tools-1.12.8.1686.jar",
+        "clojure.main",
+        "-e",
+        "(require '[clojure.string :as text] '[clojure.tools.deps.edn :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (println \"clojure-cli-aliases/1\")\n  (doseq [[alias data] (sort-by (comp str key) aliases)\n          :when (and (keyword? alias) (map? data))]\n    (let [main (:main-opts data) target (:exec-fn data)]\n      (when (and (sequential? main) (#{\"-m\" \"--main\"} (first main))\n                 (string? (second main)) (not (text/blank? (second main))))\n        (println (str \"-M\" alias)))\n      (when (and (symbol? target) (namespace target))\n        (println (str \"-X\" alias))))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "modules/namespace/deps.edn owned by namespace. Command box carries -X:test.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "test",
+      "cwd": "modules/namespace",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-X:test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Ran 26 tests containing 62 assertions.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.deps",
+      "commit": "7f0f8ac91d69103130e4a89a34a80a9ebdf0526b",
+      "phase": "adapter",
+      "cwd": ".",
+      "argv": [
+        "java",
+        "-cp",
+        "/daodan/state/tools/clojure/libexec/clojure-tools-1.12.8.1686.jar",
+        "clojure.main",
+        "-e",
+        "(require '[clojure.string :as text] '[clojure.tools.deps.edn :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (println \"clojure-cli-aliases/1\")\n  (doseq [[alias data] (sort-by (comp str key) aliases)\n          :when (and (keyword? alias) (map? data))]\n    (let [main (:main-opts data) target (:exec-fn data)]\n      (when (and (sequential? main) (#{\"-m\" \"--main\"} (first main))\n                 (string? (second main)) (not (text/blank? (second main))))\n        (println (str \"-M\" alias)))\n      (when (and (symbol? target) (namespace target))\n        (println (str \"-X\" alias))))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "deps.edn owned by project. Command box carries -M:cve, -M:lint, -M:outdated.",
+      "gap": ""
+    }
+  ]
+}

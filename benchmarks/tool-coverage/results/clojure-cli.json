@@ -1,0 +1,155 @@
+{
+  "args": "tests/test_clojure_aliases.py -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "alias-list",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-X:deps",
+        "aliases",
+        ":root",
+        "nil",
+        ":user",
+        "nil"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": ":test (project)",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "alias-model",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:deps",
+        "-e",
+        "(require '[clojure.tools.deps :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (prn (into (sorted-map)\n             (for [[alias data] aliases]\n               [alias (when (map? data) (select-keys data [:main-opts :exec-fn :ns-default]))]))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{:test {:main-opts [\"-m\" \"cognitect.test-runner\"], :exec-fn cognitect.test-runner.api/test}}",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Ran 4 tests containing 11 assertions.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "alias-list",
+      "cwd": "modules/namespace",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-X:deps",
+        "aliases",
+        ":root",
+        "nil",
+        ":user",
+        "nil"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": ":test (project)",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "alias-model",
+      "cwd": "modules/namespace",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:deps",
+        "-e",
+        "(require '[clojure.tools.deps :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (prn (into (sorted-map)\n             (for [[alias data] aliases]\n               [alias (when (map? data) (select-keys data [:main-opts :exec-fn :ns-default]))]))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{:test {:exec-fn cognitect.test-runner.api/test}}",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "test",
+      "cwd": "modules/namespace",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-X:test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Ran 26 tests containing 62 assertions.",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.deps",
+      "commit": "7f0f8ac91d69103130e4a89a34a80a9ebdf0526b",
+      "phase": "alias-list",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-X:deps",
+        "aliases",
+        ":root",
+        "nil",
+        ":user",
+        "nil"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": ":cve (project)\n:lint (project)\n:outdated (project)\n:test (project)",
+      "gap": ""
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.deps",
+      "commit": "7f0f8ac91d69103130e4a89a34a80a9ebdf0526b",
+      "phase": "alias-model",
+      "cwd": ".",
+      "argv": [
+        "clojure",
+        "-Srepro",
+        "-M:deps",
+        "-e",
+        "(require '[clojure.tools.deps :as deps])\n(let [aliases (get-in (deps/create-edn-maps {:root nil :user nil}) [:project :aliases])]\n  (prn (into (sorted-map)\n             (for [[alias data] aliases]\n               [alias (when (map? data) (select-keys data [:main-opts :exec-fn :ns-default]))]))))"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{:cve {:main-opts [\"-m\" \"clj-watson.cli\" \"scan\" \"-p\" \"deps.edn\"]}, :lint {:main-opts [\"-m\" \"clj-kondo.main\" \"--lint\" \"src/main/clojure\" \"--lint\" \"src/test/clojure\"]}, :outdated {:main-opts [\"-m\" \"antq.core\"]}, :test {}}",
+      "gap": ""
+    }
+  ]
+}

@@ -19,10 +19,10 @@
   "markup": {"extensions": [".cshtml", ".ejs", ".erb", ".ftl", ".handlebars", ".hbs", ".htm", ".html", ".j2", ".jinja", ".jsp", ".jspx", ".liquid", ".mustache", ".njk", ".razor", ".twig", ".vm", ".xhtml"], "linguist": ["HTML", "HTML+Razor", "EJS", "HTML+ERB", "FreeMarker", "Handlebars", "Jinja", "Java Server Pages", "Liquid", "Mustache", "Nunjucks", "Twig"]},
   "css": {"extensions": [".css", ".scss", ".sass", ".less", ".pcss", ".postcss"], "linguist": ["CSS", "SCSS", "Sass", "Less", "PostCSS"]}
  },
- "documents": [".bat", ".cabal", ".cfg", ".cmake", ".cmd", ".config", ".csproj", ".fsproj", ".gemspec", ".gql", ".gradle", ".graphql", ".hcl", ".ini", ".json", ".json5", ".jsonc", ".md", ".mk", ".plist", ".prisma", ".properties", ".props", ".proto", ".ps1", ".rst", ".sh", ".sln", ".slnx", ".targets", ".tf", ".tfvars", ".toml", ".txt", ".vbproj", ".vcproj", ".vcxproj", ".wsdl", ".xml", ".xsd", ".xsl", ".xslt", ".yaml", ".yml"],
+ "documents": [".bat", ".cabal", ".cfg", ".cmake", ".cmd", ".config", ".csproj", ".fsproj", ".gemspec", ".gql", ".gradle", ".graphql", ".hcl", ".ini", ".json", ".json5", ".jsonc", ".just", ".md", ".mk", ".plist", ".prisma", ".properties", ".props", ".proto", ".ps1", ".rst", ".sh", ".sln", ".slnx", ".targets", ".tf", ".tfvars", ".toml", ".txt", ".vbproj", ".vcproj", ".vcxproj", ".wsdl", ".xml", ".xsd", ".xsl", ".xslt", ".yaml", ".yml"],
  "presentation": [".jade", ".pug", ".styl", ".stylus"],
  "stack_sources": {"swift": [".swift"], "elixir": [".ex", ".exs"], "php": [".php"]},
- "manifests": ["BUILD", "BUILD.bazel", "Dockerfile", "Gemfile", "MODULE.bazel", "Package.swift", "WORKSPACE", "WORKSPACE.bazel", "build.sbt", "build.zig.zon", "dune-project", "go.mod", "go.work", "meson.build", "meson.options", "mix.exs"],
+ "manifests": [".justfile", "BUILD", "BUILD.bazel", "Dockerfile", "Gemfile", "Justfile", "MODULE.bazel", "Package.swift", "WORKSPACE", "WORKSPACE.bazel", "build.sbt", "build.xml", "build.zig", "build.zig.zon", "deps.edn", "dune-project", "go.mod", "go.work", "justfile", "meson.build", "meson.options", "mix.exs"],
  "makefiles": "(?i)^((gnu)?makefile(\\..+)?|.+\\.(mak|mms)|descrip\\.mms)$",
  "build_folders": ["profiles"],
  "dependency_directories": ["__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv"],

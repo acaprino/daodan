@@ -1,0 +1,38 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k bun -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, deadcode, dev, release, test, test:cf, test:functionality, test:imports, test:node, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "120 dist files\n                20.00 KB\nESM dist/ws/types.mjs                        0 B\nESM dist/adapter/bun/handler.mjs             12.10 KB\nESM dist/replace-schema.mjs                  4.34 KB\nESM dist/adapter/bun/compose.mjs             4.11 KB\nESM dist/compose.mjs                         62.96 KB\nESM dist/ws/index.mjs                        7.46 KB\nESM dist/context.mjs                         0 B\nESM dist/sucrose.mjs                         13.27 KB\nESM dist/cookies.mjs                         6.21 KB\nESM dist/adapter/bun/index.mjs               14.09 KB\nESM dist/index.mjs                           65.42 KB\nESM dist/schema.mjs                          41.78 KB\nESM dist/trace.mjs                           4.00 KB\nESM dist/type-system/format.mjs              12.23 KB\nESM dist/type-system/types.mjs               0 B\nESM dist/adapter/types.mjs                   0 B\nESM dist/adapter/utils.mjs                   12.34 KB\nESM dist/dynamic-handle.mjs                  21.10 KB\nESM \u26a1\ufe0f Build success in 60ms",
+      "gap": ""
+    }
+  ]
+}

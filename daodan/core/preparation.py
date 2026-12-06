@@ -42,7 +42,7 @@ UV = ("https://github.com/astral-sh/uv/releases/download/0.11.28/uv-x86_64-unkno
       "e490a6464492183c5d4534a5527fb4440f7f2bb2f228162ad7e4afe076dc0224", "uv.tar.gz")
 PATH = ":".join([f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
                  f"{STATE}/jdk/bin",  # Temurin's java and jar (`UNPACK_JDK`)
-                 "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"])
+                 "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin", f"{T}/bun/bin"])
 ENV = {"PATH": PATH, "HOME": f"{STATE}/home", "GOPATH": f"{STATE}/go", "GOCACHE": f"{STATE}/go-build",
        "GOTELEMETRY": "off", "CARGO_HOME": f"{STATE}/cargo", "UV_CACHE_DIR": f"{STATE}/uv",
        "npm_config_cache": f"{STATE}/npm-cache", "npm_config_update_notifier": "false",
@@ -52,6 +52,9 @@ NODE = ("https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.gz",
         "061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2", "node.tar.gz")  # `renovate.NODE`
 GO = ("https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
       "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40", "go.tar.gz")  # `engine_tools.GO_VERSION`
+ZIG_VERSION = "0.16.0"
+ZIG = (f"https://ziglang.org/download/{ZIG_VERSION}/zig-x86_64-linux-{ZIG_VERSION}.tar.xz",
+       "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00", "zig.tar.xz")
 RUST = [("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
          "2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f", "rustc.tar.xz"),
         ("https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -69,6 +72,12 @@ def unpacked(archive: str, home: str, program: str) -> str:
 
 
 UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
+ANT_VERSION = "1.10.18"
+ANT_HOME = f"{T}/ant"
+ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-bin.tar.gz",
+       "b45db2fdd76d639301550930d33dd7bc672c9d4fdea0fe8cfd2e6a3518388d59", "ant.tar.gz")
+UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
+POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
 # `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
@@ -79,6 +88,13 @@ NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
              "version": "24.22.3", "caps": TAR},
     "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
+    # Keep extraction under the installer UID so tar can restore modes with the tool phase's limited capabilities.
+    "zig": {"files": [ZIG], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ZIG[2]} -C {T}/zig"
+                                     " --strip-components=1 --no-same-owner"],
+            "version": ZIG_VERSION},
+    "ant": {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ANT],
+            "setup": [UNPACK_JDK.rstrip(), UNPACK_ANT.rstrip(), f"mkdir -p {T}/bin && ln -sf {ANT_HOME}/bin/ant {T}/bin/ant"],
+            "version": ANT_VERSION},
     "dotnet": {"files": [("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
                           "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d", "dotnet.tar.gz")],
                "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
@@ -110,7 +126,8 @@ NEEDS = {
               "registries": True, "hosts": ("center2.conan.io",), "version": "2.34.0", "caps": TAR},
     "poetry": {"files": [UV], "setup": [
         f"{UNPACK_UV} && uv venv -q --python python3 {T}/poetry && uv pip install -q --python {T}/poetry"
-        f" poetry==2.1.3 && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"], "registries": True, "version": "2.1.3",
+        f" poetry=={POETRY_VERSION} && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"],
+        "registries": True, "version": POETRY_VERSION,
         "caps": TAR},
     "arm-none-eabi": {
         "files": [("https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
@@ -222,11 +239,13 @@ def _release(version: str) -> tuple[int, ...]:
     return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
 
 
-def toolchains(stated: list[dict]) -> dict:
+def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None) -> dict:
     """`{files, lines, hosts, gaps}` that install with mise the toolchains the pre-map's `toolchains` facet states,
     each at the version it states: never one mise would pick. A tool mise has no entry for here, or a version that
     is a range, is a gap naming both; so is a second version of a tool, but for minimums (`MINIMUMS`): the highest
-    of them runs, which builds every module, or the version a file pins when that is newer still. An install that
+    of them runs, or the version a file pins when that is newer still. The caller can give a compiler it brings in
+    `bundled`: it satisfies an unpinned minimum it already meets. When passed, the result's `bundled` lists the
+    tools supplied by the caller for which no install is planned. An install that
     fails prints `DAODAN-MISSING tool@version` on stderr and the run goes on with what installed. A JDK of a
     vendor (`vendor`, a name of `JDK_VENDORS`) is installed under the vendor's name in mise's catalog
     (`jetbrains-21`) and reaches the hosts of its archives; a vendor mise has no JDK of is a gap naming it."""
@@ -254,13 +273,17 @@ def toolchains(stated: list[dict]) -> dict:
         elif row:
             hosts_of += row["hosts"]
     for tool, version in least.items():
+        installed = (bundled or {}).get(tool)
+        if tool not in wanted and installed and _release(installed) >= _release(version):
+            continue
         if tool not in wanted or _release(wanted[tool]) < _release(version):
             wanted[tool] = version.lstrip("v")
     gaps += [{"kind": "toolchain_unavailable", "tool": item["tool"], "version": version,
               "path": item.get("declared_in"), "detail": f"{item['tool']} {version}: {item['tool']}"
               f" {wanted[item['tool']]} runs these commands: one version per tool per run"} for item, version in second]
+    supplied = {"bundled": [tool for tool in bundled if tool not in wanted]} if bundled else {}
     if not wanted:
-        return {"files": [], "lines": [], "hosts": (), "gaps": gaps}
+        return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
     mise = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {IN}/mise"
     lines = [f"chmod 755 {IN}/mise"]
     for tool, version in sorted(wanted.items()):  # each program behind `mise x`, which sets what it needs (rustup's)
@@ -270,7 +293,7 @@ def toolchains(stated: list[dict]) -> dict:
         lines.append(f"{{ {mise} install {tool}@{version} >&2 && {wrap}; }}"
                      f" || echo 'DAODAN-MISSING {tool}@{version}' >&2")
     hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in sorted(wanted) for h in MISE_HOSTS[tool]), *hosts_of]))
-    return {"files": [MISE], "lines": lines, "hosts": hosts, "gaps": gaps}
+    return {"files": [MISE], "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
 
 
 def jdk_major(version) -> int | None:
@@ -618,15 +641,21 @@ def _workspaces(manifest: dict, yaml: str, manager: str) -> list[str]:
 LERNA_PACKAGES = ["packages/*"]  # what Lerna reads when `lerna.json` names no `packages` (lerna.js.org, configuration)
 
 
-def _lerna(text: str) -> list[str]:
-    """The package patterns of a `lerna.json`: its `packages`, Lerna's default without them; none for a file JSON does
-    not read."""
+def _lerna(text: str) -> dict:
+    """Legacy bootstrap's path patterns and options (Lerna v5's bootstrap and filter-packages contracts)."""
     try:
         data = json.loads(text)
     except ValueError:
-        return []
-    patterns = data.get("packages", LERNA_PACKAGES) if isinstance(data, dict) else []
-    return [str(p) for p in patterns if isinstance(p, str)] if isinstance(patterns, list) else []
+        return {"packages": []}
+    if not isinstance(data, dict):
+        return {"packages": []}
+    commands = data.get("command")
+    overrides = commands.get("bootstrap") if isinstance(commands, dict) else None
+    options = {**data, **(overrides if isinstance(overrides, dict) else {})}
+    patterns = data.get("packages", LERNA_PACKAGES)
+    return {"packages": [p for p in patterns if isinstance(p, str)] if isinstance(patterns, list) else [],
+            "client": options.get("npmClient", "npm"), "workspaces": options.get("useWorkspaces", False),
+            "ignore": options.get("ignore"), "scope": options.get("scope")}
 
 
 def lerna_major(manifest: dict, lock: str) -> int | None:
@@ -657,6 +686,24 @@ def _names(patterns: list[str], rel: str) -> bool:
         match(p[1:]) for p in patterns if p.startswith("!"))
 
 
+def _lerna_bootstraps(options: dict, name: str, manager: str | None) -> bool:
+    if options["workspaces"] or (manager and manager != options["client"]):
+        return False
+    for field, should_match in (("scope", True), ("ignore", False)):
+        patterns = options[field]
+        if not patterns:
+            continue
+        patterns = [patterns] if isinstance(patterns, str) else patterns
+        # Lerna's multimatch also accepts brace expansion, extglobs and negation. For those
+        # filters the workspace matcher cannot confirm ownership, so retain the package's own restore.
+        if not isinstance(patterns, list) or not isinstance(name, str) or not name or any(
+                not isinstance(p, str) or any(c in p for c in "[]{}!\\()") for p in patterns):
+            return False
+        if _names(patterns, name) != should_match:
+            return False
+    return True
+
+
 def node_prepare(files, read, stated=()) -> dict:
     """`{restores, lines, generate, hosts, gaps}` for the Node packages among `files`, `read(rel)` a file's text:
     per manager the folders its restore runs in (`node_restores`; a manifest's `packageManager`, the field corepack
@@ -667,8 +714,9 @@ def node_prepare(files, read, stated=()) -> dict:
     `restore_failed` gap for each package
     folder that declares dependencies no restore installs: one inside a restore's folder whose workspaces do not
     name it, unless the `lerna.json` of such a folder names it and its Lerna is older than 7 (`lerna_major`): then
-    Lerna's `bootstrap` installs it there, after the root's restore (`RESTORES["lerna"]`). A folder holding a local
-    dependency outside the copy (`local_dependencies`, and the pre-map's `stated` gaps, `refusals`: the `yarn.lock`
+    Lerna's `bootstrap` installs and links members it includes after the root's restore, including members with
+    a lockfile of its own client. A folder holding a local dependency outside the copy (`local_dependencies`,
+    and the pre-map's `stated` gaps, `refusals`: the `yarn.lock`
     entries Yarn's parser reads in the container) does not restore. Project code: for a container's preparation only."""
     files, named, manifests = list(files), {}, {}
     for rel in files:
@@ -692,6 +740,14 @@ def node_prepare(files, read, stated=()) -> dict:
 
         return any(root != folder and _inside(folder, root) and names(root, manager) for root, manager in roots.items())
 
+    lerna = {_folder(rel): _lerna(read(rel)) for rel in files if posixpath.basename(rel) == "lerna.json"}
+
+    def lerna_root(folder: str, owners: dict[str, str]) -> str | None:
+        return next((root for root in sorted(lerna, key=len, reverse=True) if root in owners and root != folder
+                     and _inside(folder, root) and _names(lerna[root]["packages"],
+                                                          folder if root == "." else folder[len(root) + 1:])),
+                    None)
+
     found = node_restores(files, named)
     # A folder a workspace above names is restored by that root, a lockfile of its own left in it or not: from the
     # outermost folder inward, so a root another installs names no members of its own.
@@ -707,16 +763,34 @@ def node_prepare(files, read, stated=()) -> dict:
     blocked = refused({folder for _manager, folders, _unlocked in found for folder in folders}, [*local, *stated])
     found = [(manager, kept, unlocked) for manager, folders, unlocked in found
              for kept in [[f for f in folders if f not in blocked]] if kept]
+    # Keep the existing lifecycle step for package folders whose own install Lerna will replace.
+    generate = [rebuild(manager, folders) for manager, folders, _unlocked in found]
+    lerna_versions = {}
+    for root in (lerna.keys() & roots.keys()) - blocked:
+        lock = next((posixpath.normpath(f"{root}/{name}") for name in NPM_LOCKS
+                     if posixpath.normpath(f"{root}/{name}") in files), None)
+        lerna_versions[root] = lerna_major(manifests.get(root, {}), read(lock) if lock else "")
+    owner: dict[str, str] = {}
+    bootstrap: set[str] = set()
+    for folder, manager in roots.items():
+        if folder in blocked:
+            continue
+        root = lerna_root(folder, owner)
+        major = lerna_versions.get(root)
+        if (root is not None and major is not None and major < 7
+                and _lerna_bootstraps(lerna[root], manifests.get(folder, {}).get("name") or "", manager)):
+            bootstrap.add(root)
+        else:
+            owner[folder] = manager
+    found = [(manager, kept, unlocked) for manager, folders, unlocked in found
+             for kept in [[f for f in folders if f in owner]] if kept]
     plan: dict[str, list[str]] = {}
     for manager, folders, _unlocked in found:
         plan[manager] = sorted(plan.get(manager, []) + folders)
     lines = [(f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
              + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, folders, unlocked)
              for manager, folders, unlocked in found]
-    generate = [rebuild(manager, folders) for manager, folders, _unlocked in found]
-    owner = {folder: manager for manager, folders in plan.items() for folder in folders}
-    lerna = {_folder(rel): _lerna(read(rel)) for rel in files if posixpath.basename(rel) == "lerna.json"}
-    gaps, bootstrap = list(local), set()
+    gaps = list(local)
     # Bun has no `rebuild` (`RESTORES["bun"]`): a folder its restore installs packages in, the folder's or a member's
     # its workspaces name (the frozen lockfile holds what the manifests declare), runs none of their scripts
     gaps += [{"kind": "lifecycle_scripts_not_run", "manager": "bun", "path": folder,
@@ -730,19 +804,18 @@ def node_prepare(files, read, stated=()) -> dict:
             continue
         if covered(folder, owner):
             continue
-        root = next((root for root in sorted(lerna, key=len, reverse=True) if root in owner and root != folder
-                     and _inside(folder, root) and _names(lerna[root], folder if root == "." else folder[len(root) + 1:])),
-                    None)
-        lock = next((posixpath.normpath(f"{root}/{name}") for name in NPM_LOCKS
-                     if root is not None and posixpath.normpath(f"{root}/{name}") in files), None)
-        major = lerna_major(manifests.get(root, {}), read(lock) if lock else "") if root is not None else None
-        if root is not None and (major is None or major < 7):  # a Lerna root a restore installs: its bootstrap
-            bootstrap.add(root)
-            continue
+        root = lerna_root(folder, owner)
+        major = lerna_versions.get(root)
         detail = "no workspace above names this folder"
         if root is not None:
-            detail = (f"Lerna {major} at {root} has no bootstrap (removed in Lerna 7), and the workspaces of its"
-                      " package manager do not name this folder")
+            if major is None or major < 7:
+                if _lerna_bootstraps(lerna[root], manifest.get("name") or "", named.get(folder)):
+                    bootstrap.add(root)
+                    continue
+                detail = f"the Lerna bootstrap at {root} does not cover this folder"
+            else:
+                detail = (f"Lerna {major} at {root} has no bootstrap (removed in Lerna 7), and the workspaces of its"
+                          " package manager do not name this folder")
         root = max((o for o in owner if _inside(folder, o)), key=len, default=None)
         gaps.append({"kind": "restore_failed", "manager": owner.get(root), "path": folder,
                      "detail": f"its packages are not installed: {detail}"})

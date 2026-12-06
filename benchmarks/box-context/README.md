@@ -412,7 +412,8 @@ serve al passo dinamico (`run_and_observe`), che dei suoi comandi usa solo avvii
   - *Coprire.* Un comando copre un bisogno se ha lo stesso tipo e la stessa cartella (`root`) e, in più, le stesse
     parole oppure cita la riga del bisogno. In un `package.json` la riga è esatta per chiunque la citi,
     perché gli script vicini sono comandi diversi. Negli altri file la riga del lettore è esatta e quella del
-    modello può distare fino a `NEAR` righe.
+  modello può distare fino a `NEAR` righe. Un'etichetta con `exact_argv` richiede gli argomenti dell'invocazione,
+  per esempio quando un servizio di Compose chiede sia il file base sia il file aggiuntivo.
   - *Modulo e superficie.* La pre-mappa può coprire tutti i moduli del bisogno. Una risposta che nomina solo
     alcuni dei moduli copre quelli che nomina. Un comando senza superficie vale per qualsiasi superficie.
   - *Riga di comando.* Le parole di un avvio senza superficie si confrontano senza l'ultima `--version` o `--help`
@@ -800,8 +801,48 @@ Che cosa cambia per caso: healthchecks passa da 0 a 1 avvio (il README intero), 
 moduli con il test, mealie scende da 2 a 1 avvio e biff perde il test. otel-demo resta a 4 su 14 e porta la pulizia
 giù (10 avvii in più contro 2): la v6 dà a ogni servizio `docker compose up <servizio>` dalla radice con
 `docker compose build <servizio>`, mentre l'etichetta attende `make start` con `make build`, e un avvio nella radice
-che non copre un bisogno conta come fuori posto. Se quegli avvii partono lo dice solo il container: qui non si
-giudica. Sono da decidere dal proprietario le voci alternative delle etichette di otel-demo, non la scatola.
+che non copre un bisogno conta come fuori posto. Questi sono i risultati con le etichette originali.
+
+### Avvii per servizio in otel-demo (6 dicembre 2026)
+
+Ogni servizio di interesse con una build nel modello Compose può coprire il proprio avvio con la coppia
+`docker compose build <servizio>` e `docker compose up <servizio>`, dalla radice. Il Dockerfile del servizio
+collega il comando al suo modulo. Per `accounting` e `fraud-detection` entrambe le invocazioni portano
+`-f compose.yaml -f compose.full.yaml`: il secondo file aggiunge i servizi e il primo definisce parte delle
+loro dipendenze. I test già dichiarati per servizio restano accanto al modulo che verificano, compresi quelli
+di `cart` nella soluzione .NET. [Compose](https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/compose.yaml) · [File aggiuntivo](https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/compose.full.yaml#L4-L8)
+
+Su Modal, `cases.py /tmp/otel-module-scores otel-demo` prepara la pre-mappa con `DAODAN_CONTAINER=off`.
+`score.py --check /tmp/otel-module-scores otel-demo` verifica le 31 etichette e le 3 lacune. Per ciascun modello,
+`score.py --answers benchmarks/box-context/results/needed-G-<modello> /tmp/otel-module-scores otel-demo`
+ricalcola le risposte salvate. [Risultati](results/score-otel-service-commands.json) · [Corsa Modal](https://modal.com/apps/alfio-caprino/main/ap-AccbzNFpxJYKwtJn1GCACM)
+
+| Modello | Avvii di otel-demo | Avvii fuori posto in otel-demo | Avvii sui 13 casi | Pulizia sui 13 casi |
+| --- | ---: | ---: | ---: | ---: |
+| Sonnet | 4 → 8 / 14 | 10 → 3 | 14 → 18 / 33 | 50,9% → 63,2% |
+| Haiku | 4 → 6 / 14 | 9 → 4 | 14 → 16 / 33 | 51,8% → 60,7% |
+
+Il totale sostituisce la sola riga di `otel-demo` nelle corse v6 già archiviate. Per `cart`, Sonnet dà sia l'avvio
+sia la build mirata. Haiku dà l'avvio e lascia la build da trovare. I punteggi dei test restano quelli delle corse
+originali. Il ricalcolo misura le proposte statiche, con l'esecuzione dei servizi ancora da verificare. Della v4 sono
+archiviati i punteggi, quindi il confronto con le stesse etichette richiede le risposte grezze della v4.
+
+### Nodi di comando dagli strumenti nel container
+
+La prova vale se il record conserva il nome e la cartella da cui invocare il comando, attribuisce gli include
+al file che li dichiara e lascia intatto il checkout. Entrambe le scatole devono leggere la stessa pre-mappa.
+
+| Strumento | Prova |
+| --- | --- |
+| GNU Make | Il database già raccolto espone un target calcolato e un prerequisito dopo `\|`. L'espansione che crea un file lascia il segno solo nella copia. |
+| Just | Il dump JSON espone una ricetta importata e la ricetta qualificata di un sottomodulo. Il dump appiattisce gli import, quindi la riga d'origine può mancare. |
+| Mise | La lista JSON espone i task con il file e i nomi delle loro dipendenze. |
+| Task | La lista JSON espone un task incluso con il suo nome qualificato e conserva la riga del file incluso. |
+
+`modal run tests/modal_engine_pytest.py --smoke PREMAP --args "tests/test_native_command_nodes.py -q"`
+riesegue la prova col motore di Daodan, con una configurazione alla radice e una annidata. Il test copre anche
+un include cambiato dopo lo snapshot, le analisi prive del record nativo e la resa del suo identificativo
+nella scatola dei comandi. I testi delle ricette provengono dalle dichiarazioni originali, prima delle espansioni.
 
 ### File d'ambiente: trovarli e riconoscerli (6 dicembre 2026, `measure_env_files.py`, `results/env-files.json`)
 
@@ -891,7 +932,7 @@ questa (5 dicembre 2026).
 | `javapoet` | Libreria pura: nessun bisogno e nessuna lacuna. I suoi test (`mvn clean verify`) non sono attesi, perché il modulo non è di interesse. |
 | `linkding` | L'avvio chiede prima `make init`: il database e la coda sono file in `data/`, che il checkout non ha. Il bundle JavaScript mancante peggiora la pagina ma non ferma l'avvio: non è una build attesa. |
 | `mealie` | `uv run python mealie/app.py` scritto a mano gira come produzione (`/app/data`): vale solo `mise run py`. Lo script `mealie` avvia il server di produzione e non prende argomenti: non è una riga di comando. |
-| `otel-demo` | Gli avvii dello stack sono `make start` e `make start-minimal`, entrambi con `make build` per osservare il sorgente del commit (`Makefile:177`, `CONTRIBUTING.md:303`). Ogni avvio è in due voci per distinguere le superfici delle app web dai servizi. Restano gli avvii per servizio documentati per `flagd_ui`, `frontend`, `recommendation`, `currency` e `quote`. La suite di telemetria è il test dei sette servizi senza uno proprio. `react-native-app` richiede un simulatore o un dispositivo. |
+| `otel-demo` | Gli avvii dello stack sono `make start` e `make start-minimal`, entrambi con `make build` per osservare il sorgente del commit (`Makefile:177`, `CONTRIBUTING.md:303`). Ogni avvio è in due voci per distinguere le superfici delle app web dai servizi. Le coppie mirate di build e avvio Compose si aggiungono alle alternative locali documentate. La suite di telemetria è il test dei sette servizi senza uno proprio. `react-native-app` richiede un simulatore o un dispositivo. |
 | `python-semver` | Una libreria che dichiara lo script `pysemver`: è una riga di comando del prodotto, quindi di interesse. |
 | `simplenote-electron` | Un modulo con due interfacce (la finestra Electron e la pagina web), che `npm run dev` avvia insieme. `vip` è il guscio del ramo di deploy: nessun file lo avvia in sviluppo e dalla sua cartella non ha pagine da servire. |
 | `zls` | Un language server su stdio: valgono il binario da solo e con `--version`, tutti e due dopo `zig build`. |

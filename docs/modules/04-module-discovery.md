@@ -22,8 +22,9 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/premap/__init__.py`](../../daodan/core/premap/__init__.py) | Orchestrates all 28 pre-map `SOURCES`, gates build-tool sources via `CatalogRouter` (`_chosen`), joins facts with `RANKS` precedence (`model > reader > scanner`), and records `conflicts` and `gaps` | Package in `daodan/core/` |
-| `daodan/core/premap/*.py` | 11 host readers (`module_graph`, `python_build`, `requirements`, `python_tests`, `npm_lock`, `npm_tests`, `npm_start`, `jvm_files`, `project_files`, `gitmodules`, `autotools`) and 17 container model adapters (`renovate`, `compose`, `dockerfile`, `go`, `cargo`, `uv`, `tsc`, `angular_workspace`, `npm`, `cmake`, `meson`, `bazel`, `make`, `gradle`, `maven`, `sbt`, `dotnet`) | Package in `daodan/core/` |
+| [`daodan/core/premap/__init__.py`](../../daodan/core/premap/__init__.py) | Orchestrates the pre-map `SOURCES`, gates build-tool sources via `CatalogRouter` (`_chosen`), joins facts with `RANKS` precedence (`model > reader > scanner`), and records `conflicts` and `gaps` | Package in `daodan/core/` |
+| `daodan/core/premap/*.py` | Host readers and container model adapters for the build and command files | Package in `daodan/core/` |
+| [Native command listings](../../benchmarks/tool-coverage/REPORT.md) | GNU Make, Just, Mise, Task, npm, Compose, Ant, Zig, Nx and Clojure CLI publish command nodes with their working folder and source. The command boxes use these records and fall back to available source readers when a listing is unavailable or partial. | Container |
 | [`daodan/core/modules.py`](../../daodan/core/modules.py), `module_derive.py`, `build_units.py` | Derives `modules.json` from build manifests (`confirmed`), optional `codebase-modules.json` (`declared`), and model proposals (`proposed`); syncs with `premap.json` (`sync_with_premap`) | In `daodan/core/` |
 | [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Merges Step 3 signs (`merge`) and attaches frameworks, libraries, resolved packages, configured services, and toolchains to each module (`derive`, `ensure`) | In `daodan/core/` |
 | [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
@@ -38,7 +39,8 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 3. In Wave 2 (`RANK = "model"`), each model source returns declarative command specs (`commands(context)`). `container_runner` executes them inside Daodan's isolated container behind the egress firewall, using the toolchains discovered in Wave 1:
    - `npm query ":root, .workspace"`, `tsc --showConfig`, `@angular-devkit/core` `readWorkspace`;
    - `uv` (offline from `uv.lock`), `cargo metadata`, `go`, `gradle` (init script), `maven help:effective-pom`, `sbt`, `dotnet msbuild -getProperty -getItem`;
-   - `cmake` (file API `codemodel-v2`), `meson introspect`, `bazel query` / `mod graph`, `make -pn`;
+   - `cmake` (file API `codemodel-v2`), `meson introspect`, `bazel query` / `mod graph`, `make -pn`, `zig build --list-steps`;
+   - `just --dump --dump-format json`, `mise tasks ls --json`, `task --list-all --json`;
    - `docker compose config`, BuildKit (`v0.34.2`) for Dockerfile build stages, and Renovate local extraction.
    - Each model source receives `Context.stated` containing facts already established by earlier sources (for example, `compose` reads CI steps discovered by `renovate`).
 4. Identical facts (keyed by `IDENTITY` per facet: `units`, `workspace`, `toolchains`, `tests`, `starts`, `builds`, `targets`, `services`, `configured_services`, `ci_steps`, `docker_builds`, `packages`, `package_graphs`) merge with `model > reader > scanner` precedence. Disagreements are preserved in `conflicts` with provenance; unit `registries` union cleanly.

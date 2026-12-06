@@ -215,8 +215,10 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
     # 2. Unstarted Compose file (no CI step in `stated`)
     ctx = context("docker-compose.yml", "Dockerfile")
     cmds = compose_src.commands(ctx)
-    assert cmds == [{"tool": "compose", "argv": ["docker-compose", "-f", "docker-compose.yml", "config", "--format", "json"],
-                     "cwd": ".", "env": {}, "phase": "execute"}]
+    assert [cmd["argv"] for cmd in cmds] == [
+        ["docker-compose", "-f", "docker-compose.yml", "config", "--format", "json"],
+        ["docker-compose", "-f", "docker-compose.yml", "config", *compose_src.SERVICE_NAMES],
+    ]
     secret_ph = placeholder(".env", "DB_PASS")
     cfg = {"services": {
         "api": {"build": {"context": "/work", "dockerfile": "Dockerfile", "target": "runtime",

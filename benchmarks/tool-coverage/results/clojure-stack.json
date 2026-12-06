@@ -1,0 +1,48 @@
+{
+  "args": "tests/test_clojure_aliases.py::test_real_clojure_stack tests/test_module_commands.py -q -s --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "clojure-cli",
+      "repository": "cognitect-labs/test-runner",
+      "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
+      "phase": "stack",
+      "cwd": ".",
+      "argv": [
+        "stack-analyser"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "Recognized IDs: []. Raw Clojure or .clj evidence: []. Stack gaps: []",
+      "gap": "the stack step recorded no Clojure ID"
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.namespace",
+      "commit": "28d3f5713c441bc25bed98162c1b6f15428209cd",
+      "phase": "stack",
+      "cwd": "modules/namespace",
+      "argv": [
+        "stack-analyser"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "Recognized IDs: ['maven']. Raw Clojure or .clj evidence: []. Stack gaps: [{'kind': 'evidence_outside_snapshot', 'count': 1, 'paths': ['modules/namespace/.github']}]",
+      "gap": "the stack step recorded no Clojure ID"
+    },
+    {
+      "tool": "clojure-cli",
+      "repository": "clojure/tools.deps",
+      "commit": "7f0f8ac91d69103130e4a89a34a80a9ebdf0526b",
+      "phase": "stack",
+      "cwd": ".",
+      "argv": [
+        "stack-analyser"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "Recognized IDs: ['github.actions', 'maven']. Raw Clojure or .clj evidence: []. Stack gaps: [{'kind': 'evidence_outside_snapshot', 'count': 1, 'paths': ['.github']}]",
+      "gap": "the stack step recorded no Clojure ID"
+    }
+  ]
+}

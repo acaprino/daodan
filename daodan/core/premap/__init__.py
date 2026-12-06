@@ -37,10 +37,10 @@ from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from daodan.core.premap import (angular_workspace, autotools, bazel, cargo, cmake, compose, dockerfile, dotnet,  # noqa: E402
-                    gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start,
+from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
+                    gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
-                    suffix_table, tsc, uv)
+                    suffix_table, task_commands, tsc, uv, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -49,7 +49,8 @@ RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, tsc,
-           angular_workspace, npm, cmake, meson, bazel, make, gradle, maven, sbt, dotnet)
+           angular_workspace, npm, nx, cmake, meson, bazel, make, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
+           sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
 # names runs only for a tool the stack found (`_chosen`); the others run on every project.
@@ -64,6 +65,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
+    "command_files": (("path",),),  # the native command nodes of an invocation file, for the commands boxes
     "targets": (("root", "surface"),),  # declared platform targets of an app whose surface may wait (e.g. Tauri mobile)
     "services": (("declared_in",),),  # a service container a CI job starts beside its steps: the dynamic step's too
     "configured_services": (("declared_in", "name"),),  # Compose declarations; not instructions to start containers
@@ -84,6 +86,7 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "cmake-target": "the compile commands come from cmake configure, which runs the project's CMake scripts",
     "meson-target": "the compile commands come from meson setup, which runs meson.build",
     "make-target": "the compile commands come from running make",
+    "zig-package": "Zig evaluates build.zig to list its targets",
     "autotools-project": "the compile commands come from autoreconf, configure and make, which run its scripts",
     "bazel-target": "Bazel evaluates the BUILD files and runs the repository rules",
     "bazel-module": "Bazel evaluates the BUILD files and runs the repository rules",
@@ -149,6 +152,11 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
         entry["_from"][where] = source
     elif (facet, where) == ("units", "registries"):  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
+    elif (facet, where) == ("command_files", "nodes"):  # package scripts and workspace tool targets can share a manifest
+        held = {node["id"] for node in holder[name]}
+        holder[name] = [*holder[name], *(node for node in value if node["id"] not in held)]
+    elif (facet, where) == ("command_files", "partial"):
+        holder[name] = holder[name] or value
     elif (facet, where) == ("packages", "used_in"):  # each source states some of the files that use the package
         holder[name] = _places([*holder[name], *value])
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
@@ -439,6 +447,12 @@ def _inputs(digest, root, sources) -> str:
         value.append("cargo-starts-v1")
     if go in sources:
         value.append("go-starts-v1")
+    if make in sources:
+        value.append("make-command-files-v1")
+    if npm in sources:
+        value.append("npm-command-files-v1")
+    if compose in sources:
+        value.append("compose-command-files-v2")
     if dotnet in sources:
         value.append("dotnet-starts-v1")
     if renovate in sources:

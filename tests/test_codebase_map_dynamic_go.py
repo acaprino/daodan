@@ -444,13 +444,26 @@ class ObserveTest(unittest.TestCase):
                          observer.RECORDER.read_bytes())
         self.assertEqual((carried / "work/shapes/shapes.go").read_text(encoding="utf-8"), SOURCE)
 
-    def test_a_go_version_the_pre_map_states_is_installed_by_the_preparation(self):
+    def test_a_go_version_the_pre_map_pins_is_installed_by_the_preparation(self):
         self.play_run()
-        self.observe(record(".", toolchains=[{"tool": "go", "version": "1.22.4", "declared_in": "go.mod"},
+        self.observe(record(".", toolchains=[{"tool": "go", "version": "1.22.4", "declared_in": ".go-version"},
                                              {"tool": "node", "version": "20.1.0", "declared_in": ".nvmrc"}]))
         self.assertIn("install go@1.22.4", self.script("prepare"))
         self.assertNotIn("node@", self.script("prepare"))
         self.assertIn("go.dev", self.created()[1])  # after `own`: the proxy
+
+    def test_the_bundled_go_is_kept_for_older_module_and_workspace_minimums(self):
+        stated = [{"tool": "go", "version": "1.16", "declared_in": "go.mod"},
+                  {"tool": "go", "version": "go1.22.4", "declared_in": "go.work"}]
+        script, _, needs = observer.scripts({"runs": [], "toolchains": stated})
+        self.assertNotIn("install go@", script)
+        self.assertNotIn(preparation.MISE, needs["files"])
+
+    def test_a_newer_go_minimum_is_installed(self):
+        script, _, needs = observer.scripts({"runs": [], "toolchains": [
+            {"tool": "go", "version": "99.1.0", "declared_in": "go.mod"}]})
+        self.assertIn("install go@99.1.0", script)
+        self.assertIn(preparation.MISE, needs["files"])
 
     def test_each_module_runs_in_its_folder_and_one_recorder_run_rewrites_them_all(self):
         write_project(self.project / "tools", {"go.mod": "module example.com/tools\n", "t.go": "package tools\n",

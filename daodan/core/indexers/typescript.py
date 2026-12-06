@@ -106,7 +106,6 @@ UNBOUND_CAUSES = {"any": "a member of a value of type any: only execution knows 
                   "mapped": "{}'s member has no declaration, the checker made it: the index names nothing there",
                   "undeclared": "{} declares no such member: only execution knows it"}
 T = preparation.T
-MANAGERS = ("npm", "pnpm", "yarn")  # the Node managers of `preparation.RESTORES`
 PEAK = "trap 'echo \"DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)\"' EXIT"
 # The indexer from npm without its install scripts, into `INDEXER`: its TypeScript is also the stylesheet graph's
 # (`css.tailwind_runner`).
@@ -524,9 +523,10 @@ def structure(record: dict) -> dict:
 
 def _prepared(project_dir: Path, roots, refused=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
-    lockfile and the pnpm workspace beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
-    names = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-workspace.yaml",
-             *(lock for manager in MANAGERS for lock in preparation.RESTORES[manager].get("locks", ())))
+    lockfile and workspace declarations beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
+    names = ("package.json", "pnpm-workspace.yaml", "lerna.json",
+             *(lock for spec in preparation.RESTORES.values() if spec.get("family") == "node"
+               for lock in spec.get("locks", ())))
     files = [posixpath.join(root, name) for root in sorted(roots) for name in names
              if (project_dir / root / name).is_file()]
     restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",

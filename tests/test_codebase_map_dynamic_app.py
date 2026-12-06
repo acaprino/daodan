@@ -162,6 +162,26 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     assert app._restored(Path("/nowhere"), stated)["setup"] == []  # the stated SDK, installed by mise, in place of Daodan's
 
 
+@pytest.mark.parametrize(("version", "declared_in", "installed"), [
+    ("1.16", "go.mod", None),
+    ("go1.22.4", "go.work", None),
+    ("go99.1.0", "go.work", "99.1.0"),
+    ("1.22.4", ".go-version", "1.22.4"),
+])
+def test_go_start_prepares_one_toolchain_for_the_project_requirement(version, declared_in, installed):
+    planned = app.plan({"starts": [GO], "toolchains": [
+        {"tool": "go", "version": version, "declared_in": declared_in}]})
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert (preparation.GO in own["files"]) == (installed is None)
+    assert preparation.restore("go", ["."]) in prepare
+    assert "'go run ./cmd/api'" in execute
+    if installed:
+        assert f"install go@{installed}" in prepare
+    else:
+        assert "install go@" not in prepare
+
+
 def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_installed_and_its_programs_first(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     project = write(tmp_path / "proj", {"py/pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "p"\n'

@@ -35,7 +35,7 @@ ECOSYSTEM_TOOLS: dict[str, tuple[str, ...]] = {
     "dotnet": ("dotnet",), "msbuild": ("msbuild",), "composer": ("composer", "php"),
     "bundler": ("bundler", "ruby"), "rubygems": ("rubygems", "ruby"), "pub": ("pub", "dart"),
     "melos": ("melos", "dart"), "swiftpm": ("swift",), "mix": ("mix", "elixir"), "cmake": ("cmake",),
-    "meson": ("meson",), "bazel": ("bazel",), "make": ("make",), "autotools": ("autotools",),
+    "meson": ("meson",), "bazel": ("bazel",), "make": ("make",), "autotools": ("autotools",), "ant": ("ant", "java"),
     "cabal": ("cabal", "ghc"), "stack": ("stack", "ghc"), "terraform": ("terraform",), "zig": ("zig",),
     "julia": ("julia",), "dune": ("dune", "ocaml"), "buf": ("buf",),
 }
@@ -52,7 +52,9 @@ LANGUAGE_TOOLS: dict[str, str] = {
 PREMAP_KIND_ECOSYSTEM: dict[str, str] = {
     "npm-package": "npm", "deno-project": "deno", "angular-project": "angular", "nx-project": "nx",
     "python-project": "python", "cargo-crate": "cargo", "go-module": "go", "maven-module": "maven",
-    "gradle-project": "gradle", "sbt-project": "sbt", "dotnet-project": "dotnet", "msbuild-project": "msbuild",
+    "gradle-project": "gradle", "sbt-project": "sbt", "ant-project": "ant", "dotnet-project": "dotnet",
+    "msbuild-project": "msbuild",
+    "clojure-project": "clojure",
     "cmake-target": "cmake", "meson-target": "meson", "bazel-target": "bazel", "bazel-module": "bazel",
     "make-target": "make", "autotools-project": "autotools", "composer-package": "composer", "gem": "rubygems",
     "bundler-project": "bundler", "pub-package": "pub", "swift-package": "swiftpm", "mix-project": "mix",

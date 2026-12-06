@@ -55,6 +55,19 @@ def test_each_file_a_rule_writes_is_a_unit_with_its_sources_and_edges(tmp_path):
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
+def test_native_goals_include_actions_and_a_target_computed_by_make(tmp_path):
+    [command_file] = build(tmp_path, "sys-make-plain")["command_files"]
+    assert command_file["path"] == "Makefile"
+    nodes = {node["name"]: node for node in command_file["nodes"]}
+    test = nodes["test"]
+    assert (test["id"], test["by"], test["root"], test["call"]) == ("Makefile:test", "tool", ".", ["make", "test"])
+    assert (test["file"], test["line"], test["runs"], test["needs"]) == (
+        "Makefile", 27, [[28, "./$(APP) --self-test"]], ["build/mini"])
+    assert (nodes["all"]["line"], nodes["all"]["needs"]) == (14, ["build/mini"])
+    app = nodes["build/mini"]
+    assert (app["file"], app["line"], app["call"]) == ("Makefile", 17, ["make", "build/mini"])
+
+
 def test_actions_and_steps_are_no_units_and_other_dialects_are_gaps(tmp_path):
     """`prog` links through GNU Make's built-in rule; `all`, `test` and `sublib` write no file of their name, the
     objects are steps of `prog`; `sub/` is its own folder's unit, the recursive make's database left aside;

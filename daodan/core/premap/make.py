@@ -15,9 +15,13 @@ writes, the units' manifest is the Makefile.in and their `configure` the script.
 (nmake, Watcom, Borland, MMS) or one that only a configure script turns into a makefile (`Makefile.in`,
 `Makefile.am`) is never read: a `not_executed` gap per file, but for a `Makefile.am` or `Makefile.in` of an
 Autotools build, which `premap/autotools.py` states, or of a folder whose configure runs here.
+
+The same database records command nodes for goals whose declaration or recipe lies in the inventory. The command
+uses the original invocation folder even when Make found its recipe in an included file.
 """
 from __future__ import annotations
 
+from functools import cache
 import posixpath
 import re
 from pathlib import PurePosixPath
@@ -25,6 +29,7 @@ from pathlib import PurePosixPath
 from daodan.core import graph_algorithms
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
+COMMAND_NODES = True
 DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
 OTHERS = re.compile(r"(?i)^(makefile\..+|.+\.(mak|mms)|descrip\.mms)$")  # makefiles GNU Make does not read
@@ -34,7 +39,8 @@ STANDARD = frozenset({  # the goals the GNU Coding Standards name (7.2.6), and `
     "clean", "distclean", "mostlyclean", "maintainer-clean", "TAGS", "info", "dvi", "html", "pdf", "ps", "dist",
     "check", "installcheck", "installdirs", "test"})
 START, END = "# Make data base, printed on", "# Finished Make data base on"
-RECIPE = re.compile(r"^#  recipe to execute \(from '(.+)', line \d+\):$")
+# The fixed provenance line in GNU Make's textual database.
+RECIPE = re.compile(r"^#  recipe to execute \(from '(.+)', line (\d+)\):$")
 # The project's own configure, by its own interpreter when Git marks it executable, else by sh (as
 # `indexers/clang_run.py` runs it).
 CONFIGURE = "if [ -x ./configure ]; then ./configure; else sh ./configure; fi"
@@ -69,10 +75,12 @@ def commands(context):
 
 
 def database(stdout: str) -> dict[str, dict]:
-    """The `# Files` section of the last database in `stdout`: target -> {prerequisites, phony, recipe, from}."""
+    """The `# Files` section of the last database in `stdout`, with each recipe's origin."""
     text = stdout[stdout.rfind(START):]
     text = text[:text.find(END)] if END in text else text
-    files = text[text.find("\n# Files\n"):]
+    _, marker, files = text.partition("\n# Files\n")
+    if not marker:
+        return {}
     out: dict[str, dict] = {}
     for block in files.split("\n\n"):
         lines = block.split("\n")
@@ -82,14 +90,71 @@ def database(stdout: str) -> dict[str, dict]:
         if head is None or ":" not in head:
             continue
         name, _, rest = head.partition(":")
-        rest = rest.lstrip(":").split("|", 1)[0]
-        source = next((m.group(1) for m in map(RECIPE.match, lines) if m), None)
-        entry = out.setdefault(name.strip(), {"prerequisites": [], "phony": False, "recipe": [], "from": None})
-        entry["prerequisites"] += rest.split()
+        prerequisites, _, order_only = rest.lstrip(":").partition("|")
+        source = next((m for m in map(RECIPE.match, lines) if m), None)
+        entry = out.setdefault(name.strip(), {"prerequisites": [], "order_only": [], "phony": False, "recipe": [],
+                                              "from": None, "line": None})
+        entry["prerequisites"] += prerequisites.split()
+        entry["order_only"] += order_only.split()
         entry["phony"] |= any(line.startswith("#  Phony target") for line in lines)
         entry["recipe"] += [line[1:] for line in lines if line.startswith("\t")]
-        entry["from"] = entry["from"] or source
+        if source and entry["from"] is None:
+            entry["from"], entry["line"] = source[1], int(source[2])
     return out
+
+
+def _command_file(context, entry: str, rules: dict[str, dict], result: dict, files: set[str]) -> dict:
+    """Persist citable targets from the native database, using source recipes only as written."""
+    from daodan.core.container import WORKDIR
+    from daodan.core.premap import command_nodes
+
+    @cache
+    def declared(file: str) -> tuple[int, dict[str, dict]]:
+        try:
+            text = context.inventory.text(file)
+        except (OSError, ValueError):
+            return 0, {}
+        try:
+            nodes, _, _ = command_nodes._make(file, text, "")
+        except (ImportError, LookupError, RecursionError, ValueError):
+            nodes = []
+        return len(text.splitlines()), {node["name"]: node for node in nodes}
+
+    root = PurePosixPath(result.get("root") or WORKDIR)
+    stdout = result["stdout"]
+    last = stdout[stdout.rfind(START):]
+    partial = result["returncode"] != 0 or END not in last or "\n# Files\n" not in last
+    nodes = []
+    for name, rule in sorted(rules.items()):
+        if not name or name.startswith((".", "-")) or "%" in name or "=" in name:
+            continue
+        if not (rule["from"] or rule["phony"] or rule["prerequisites"] or rule["order_only"]):
+            continue
+        file, line = entry, rule["line"]
+        if rule["from"]:
+            source = PurePosixPath(posixpath.normpath(posixpath.join(str(root), _folder(entry), rule["from"])))
+            file = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
+        size, definitions = declared(file) if file in files else (0, {})
+        written = definitions.get(name)
+        if line is None and written:
+            line = written["line"]
+        if line is None or not 1 <= line <= size:
+            partial = True
+            continue
+        if rule["from"] and written:
+            # GNU Make picks one recipe. The static reader can include other conditional definitions.
+            runs = written["runs"]
+            matching = [said for _, said in runs] == [command_nodes._flat(said) for said in rule["recipe"]]
+            if matching and (written["line"] == line or runs and runs[0][0] == line):
+                line = written["line"]
+            else:
+                written = None
+        nodes.append(command_nodes.tool_node(entry, file, line, name, ["make", name], declared=written,
+                                             needs=[*rule["prerequisites"], *rule["order_only"]]))
+    names = {node["name"] for node in nodes}
+    for node in nodes:
+        node["needs"] = [name for name in node["needs"] if name in names]
+    return {"path": entry, "nodes": nodes, "partial": partial}
 
 
 def _writes(name: str, entry: dict) -> bool:
@@ -100,7 +165,7 @@ def _writes(name: str, entry: dict) -> bool:
 
 def read(context, commands, results):
     files, own = set(context.inventory.files), configured(context)
-    units, gaps, places = [], [], {}
+    units, command_files, gaps, places = [], [], [], {}
     for command, result in zip(commands, results):
         folder, stdout = command["cwd"], result["stdout"] or ""
         ran = "./configure, then make -pn" if folder in own else "make -pn"
@@ -118,6 +183,18 @@ def read(context, commands, results):
 
         def path(name: str) -> str:
             return posixpath.normpath(posixpath.join(folder, name)).removeprefix("./")
+
+        if folder not in own:  # configure can replace the entry file with a different source
+            entry = next((path(name) for name in MAKEFILES if path(name) in files), None)
+            if entry is not None:
+                listing = _command_file(context, entry, rules, result, files)
+                command_files.append(listing)
+                if listing["partial"] and result["returncode"] == 0:
+                    gaps.append({"kind": "command_origin_missing", "path": entry,
+                                 "detail": "make's database or source locations are incomplete"})
+        else:
+            gaps.append({"kind": "command_origin_missing", "path": folder,
+                         "detail": "make read a generated Makefile whose command lines cannot cite the snapshot"})
 
         def through(item: str) -> list[str]:
             return [] if item in chosen else rules.get(item, {}).get("prerequisites", [])
@@ -147,4 +224,5 @@ def read(context, commands, results):
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": "a makefile GNU Make does not read (another make's dialect, or a template a "
                                    "configure script fills): its targets are unknown"})
-    return {"facts": {"units": units} if units else {}, "gaps": gaps}
+    return {"facts": {key: value for key, value in (("units", units), ("command_files", command_files)) if value},
+            "gaps": gaps}

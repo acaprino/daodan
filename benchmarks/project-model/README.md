@@ -42,6 +42,24 @@ Misura su container Docker reale (`docker 29.10.0` dentro una VM Sandbox di Moda
 - **Copertura lato server su Vite ESM SSR:** il registratore risponde ai segnali `SIGUSR2` (nessuna lacuna `call_tree_not_recorded`), ma `server_sites` resta `0` sotto Vite ESM SSR (limite già misurato in `T3.B.18`).
 - **API esterna (`api.realworld.show`):** su Node 20 `undici` fallisce la connessione al DNS bloccato dal container (`TypeError: fetch failed` in `app-0.log`, `src/lib/api.js:17`), mentre le risorse HTTP del browser su `code.ionicframework.com`, `fonts.googleapis.com` e `demo.productionready.io` producono la lacuna strutturata `approval_required`.
 
+## Electron su un workspace: `actual` (`T3.B.16.1`, 5 dicembre 2026)
+
+```powershell
+modal run benchmarks/project-model/modal_engine.py --fixture examples/actual --pilot electron \
+    --out benchmarks/project-model/results/explore/engine-electron-actual.json
+```
+
+Corsa `ap-PZJYM78YGb6i2VjulvhNxk`, 426,3 s, [`results/explore/engine-electron-actual.json`](results/explore/engine-electron-actual.json): l'app di `packages/desktop-electron` resta `not_started`, con `build_failed`. `yarn run build` in quella cartella esce con 1: `index.ts(15,38): error TS6305`, i tipi di `packages/loot-core` non sono costruiti. L'esplorazione costruisce la sola cartella dell'avvio (`dynamic/app.py`, `builds.get(root)`), non i pacchetti del workspace da cui dipende. Nessuna correzione è scritta: è un caso solo, e la misura sul banco qui sotto dice quanti progetti hanno la stessa causa.
+
+## L'avvio di ogni progetto del banco (non ancora misurato)
+
+```powershell
+modal run benchmarks/project-model/modal_engine.py --corpus --parallel 8 \
+    --out benchmarks/project-model/results/explore/corpus-starts.json
+```
+
+Ogni progetto di `examples/` passa dal prodotto come con `--case`, in una VM sua (4 CPU, 16 GB, al più 60 minuti); `--only a,b` ne sceglie alcuni. Parametri da provare: `--parallel`. La regola di decisione su che cosa conta come «parte» fuori da `web` e `webview` è del proprietario e non è ancora scritta; nessuna corsa è stata fatta.
+
 ## Meccanismi di profilo sul corpus (`T2.F.1`, 1 dicembre 2026)
 
 Scansione parallela su Modal (`ap-I7IPyTk0p7CxQWExfBYyTs`, driver [`modal_profiles.py`](modal_profiles.py) `--mode corpus`) di tutti i **66** repository pubblici in `examples/*/source.json` (al commit pinnato) e delle **45** fixture sintetiche in `tests/fixtures/benchmarks/project-model/fixtures/`, usando `daodan.core.premap.compose.file_services` e parser dati (`PyYAML SafeLoader`, `xml.etree.ElementTree`, `tomllib`, `json`; nessuna regex sui manifest).

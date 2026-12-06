@@ -1,0 +1,41 @@
+{
+  "args": "tests/test_real_native_task_tools.py::test_real_task_target_runs_in_daodan[task] -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "task",
+      "repository": "go-task/task",
+      "commit": "19bf8757e1f557c36fe074eb947b44d443af3016",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "--taskfile",
+        "Taskfile.yml",
+        "--list-all",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Taskfile.yml:126 \u2192 task sleepit:run",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "go-task/task",
+      "commit": "19bf8757e1f557c36fe074eb947b44d443af3016",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "sleepit:run",
+        "--",
+        "version"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "sleepit version unknown\ntask: [sleepit:build] go build -o /work/bin/sleepit ./cmd/sleepit\n",
+      "gap": ""
+    }
+  ]
+}
