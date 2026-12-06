@@ -31,6 +31,7 @@ Quando `config` con l'interpolazione fallisce (tududi), Daodan usa l'elenco uffi
 | Go | `google/uuid` | Il modello nativo trova il modulo e il runner esegue `go test -vet=off ./...`. Il compilatore incluso soddisfa il minimo del progetto. |
 | Cargo | `BurntSushi/byteorder` | `cargo metadata --no-deps` recupera il modello quando manca il lockfile. Passano 802 test dell'osservatore Rust. |
 | CMake e Ninja | `xiph/ogg` | File API, configurazione e build con generatore Ninja riuscite. Passano gli eseguibili `test_bitwise` e `test_framing`. Il progetto registra zero test in CTest. |
+| CMake, eseguibili e CTest | `madler/zlib` v1.3.1 | La File API nomina quattro eseguibili, `ctest --show-only=json-v1` due test: sei nodi di comando e quattro avvii. Il passo 7 configura in preparazione, costruisce e avvia `example`, che esce con codice 0. [Risultato](results/cmake-executables.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-7d1XqWSVi2urZnJa7fGWeo) |
 | Meson | `xiph/opus` | Introspezione, configurazione e `test_opus_api` riusciti. La prova include `package_version` dall'archivio ufficiale verificato. Al checkout copiato da Git manca il dato di versione. |
 | Autotools | `xiph/ogg` | `autoreconf -fi`, `configure` e `make check` riusciti. |
 | Bazel | `google/googletest` | `query` e `mod graph` risolvono il target `//googletest/test:gtest_unittest`. Il target passa quando `fetch` e `test` condividono la stessa identità nel container. La separazione delle fasi ha esposto un problema di accesso alla cache. |
