@@ -11,7 +11,7 @@ import tarfile
 import pytest
 
 from daodan.core import container, container_runner, egress, premap, preparation, snapshot
-from daodan.core.dynamic import go as go_observer, rust as rust_observer
+from daodan.core.dynamic import app, go as go_observer, rust as rust_observer
 from daodan.core.snapshot_store import open_snapshot
 from real_build_tools import checkout, report
 
@@ -20,6 +20,7 @@ pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1
                                 reason="requires Daodan's container engine on Modal")
 BUILD = f"{preparation.STATE}/coverage-build"
 OGG = ("xiph/ogg", "be05b13e98b048f0b5a0f5fa8ce514d56db5f822")
+ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1
 OPUS_RELEASE = ("https://downloads.xiph.org/releases/opus/opus-1.4.tar.gz",
                 "c9b32b4253be5ae63d1ff16eea06b94b5f0f2951b7a02aceef58e3a3ce49c51f", "opus-1.4.tar.gz")
 GTEST = "//googletest/test:gtest_unittest"
@@ -203,3 +204,34 @@ def test_native_cmake_package_restore_on_upstream_projects(tmp_path, manager, re
            gap="" if target else json.dumps(facts.get("gaps") or []))
     assert target, facts
     assert results and all(results)
+
+
+def test_cmake_s_own_model_declares_the_executables_and_ctest_the_tests_and_daodan_runs_one(tmp_path):
+    """zlib: CMake's File API names its executables (`minigzip` a program, `example` CTest's test), CTest lists the
+    tests (`--show-only=json-v1`); the dynamic step configures in the preparation, builds and starts the program."""
+    project = tmp_path / "checkout"
+    checkout(project, *ZLIB)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.cmake,), runner=container_runner.runner(manifest))
+    tests = [item for item in record.get("tests") or () if item["runner"] == "ctest"]
+    nodes = {node["name"]: node for listed in record.get("command_files") or () for node in listed["nodes"]}
+    starts = [item for item in record.get("starts") or () if item["runner"] == "cmake"]
+    found = bool(tests and tests[0]["count"] >= 1 and "minigzip" in nodes and "test:example" in nodes and starts)
+    report("cmake", *ZLIB, "model", ["cmake", "-S", ".", "-B", "<b>"], returncode=0 if found else None,
+           evidence=f"ctest --show-only=json-v1: {tests[0]['count']} tests; command nodes "
+                    f"{sorted(nodes)}; starts {[item['argv'][0].rsplit('/', 1)[-1] for item in starts]}"
+           if found else "", gap="" if found else json.dumps(record.get("gaps") or [])[-2000:])
+    assert found, record.get("gaps")
+    assert all(node["file"] == "CMakeLists.txt" and node["line"] for node in nodes.values()), nodes
+    planned = app.plan(record, project=project)
+    assert [one["family"] for one in planned["apps"]] == ["cmake"], planned
+    observed = app.observe(project, planned, tmp_path / "observe")
+    [one] = observed.get("apps") or [None]
+    said = json.dumps(observed.get("gaps") or [])
+    ran = bool(one) and "build_failed" not in said and "exited with code 0" in said  # a program, no port
+    report("cmake", *ZLIB, "start", [*planned["apps"][0]["build"]["argv"], "&&", *planned["apps"][0]["argv"]],
+           returncode=0 if ran else None, verified=ran,
+           evidence="configured in the preparation, built, started; exited with code 0 (a program, no port)"
+           if ran else "", gap="" if ran else said[-2400:])
+    assert ran, observed

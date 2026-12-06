@@ -20,19 +20,26 @@ CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "cmake"
 
 
-def replay(name):
+def _asked(command) -> str:
+    """A command by what it asks (the folder, the phase, the script's arguments), not by the script's own text."""
+    return json.dumps({**command, "argv": command["argv"][3:]}, sort_keys=True)
+
+
+def replay(name, extra=None):
+    """The recorded answers; `extra(command, result)` may add to one, as a newer script prints more."""
     stored = json.loads((ANSWERS / f"{name}.json").read_text(encoding="utf-8"))
-    table = {json.dumps(run["command"], sort_keys=True): run["result"] for run in stored["runs"]}
-    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+    table = {_asked(run["command"]): run["result"] for run in stored["runs"]}
+    return lambda commands: [(extra or (lambda _c, r: r))(command, dict(table[_asked(command)]))
+                             for command in commands]
 
 
-def build(tmp_path, name, sources=(cmake,)):
+def build(tmp_path, name, sources=(cmake,), extra=None):
     project = tmp_path / "proj"
     own = ANSWERS / name  # a project written for this source, beside its answers
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    return premap.write(manifest, sources=sources, runner=replay(name))
+    return premap.write(manifest, sources=sources, runner=replay(name, extra))
 
 
 def targets(record):
@@ -55,6 +62,61 @@ def test_each_target_is_a_unit_with_its_folder_sources_and_links(tmp_path):
     assert {"tool": "cmake", "version": "3.20", "declared_in": "CMakeLists.txt#cmake_minimum_required",
             "sources": ["cmake@4.4.5"]} in record["toolchains"]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+def listing(*tests, cache=()):
+    """What a newer script prints after the reply files: CTest's `--show-only=json-v1` (and a cache-v2 reply)."""
+    def extra(command, result):
+        if command["phase"] != "execute" or result["returncode"]:
+            return result
+        out = result["stdout"]
+        if cache:
+            index = next(n for n in cmake.replies(out) if n.startswith("index-"))
+            data = cmake.replies(out)[index]
+            data["objects"].append({"kind": "cache", "jsonFile": "cache-v2-0.json"})
+            parts = out.split(cmake.SEPARATOR)
+            parts = [part if not part.startswith(index) else f"{index}\n{json.dumps(data)}\n" for part in parts]
+            out = cmake.SEPARATOR.join(parts) + f"{cmake.SEPARATOR}cache-v2-0.json\n" + json.dumps(
+                {"entries": list(cache)}) + "\n"
+        ctest = {"kind": "ctestInfo", "version": {"major": 1, "minor": 0},
+                 "backtraceGraph": {"commands": ["add_test"], "files": ["/work/app/CMakeLists.txt"],
+                                    "nodes": [{"file": 0}, {"command": 0, "file": 0, "line": 4, "parent": 0}]},
+                 "tests": list(tests)}
+        return {**result, "stdout": out + f"{cmake.SEPARATOR}{cmake.CTEST}\n{json.dumps(ctest)}\n"}
+    return extra
+
+
+def test_an_executable_target_is_a_start_and_each_ctest_test_a_command_node(tmp_path):
+    """CMake's own model says what the project runs: an `EXECUTABLE` target is built by its name and started from
+    its artifact in the dynamic step's build folder; CTest's listing names the tests and their count."""
+    record = build(tmp_path, "sys-cmake-targets", extra=listing(
+        {"name": "self check", "command": ["/tmp/tmp.X/app/calc_test", "--all"], "backtrace": 1}))
+    built = cmake.build_folder(".")
+    [start] = record["starts"]
+    assert {key: start[key] for key in ("root", "mode", "runner", "declared_in", "line", "needs_build", "argv")} == {
+        "root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt", "line": 1,
+        "needs_build": True, "argv": [f"{built}/app/calc"]}
+    assert [(b["root"], b["argv"]) for b in record["builds"]] == [("app", ["cmake", "--build", built])]
+    assert [(t["root"], t["runner"], t["count"]) for t in record["tests"]] == [(".", "ctest", 1)]
+    [listed] = record["command_files"]
+    assert listed["path"] == "CMakeLists.txt"
+    assert [(n["name"], n["file"], n["line"], n["call"]) for n in listed["nodes"]] == [
+        ("calc", "app/CMakeLists.txt", 1, ["cmake", "--build", "build", "--target", "calc"]),
+        ("test:self check", "app/CMakeLists.txt", 4, ["ctest", "--test-dir", "build", "-R", "^self\\ check$"])]
+
+
+def test_a_test_s_own_program_is_no_start_and_no_test_is_a_gap_naming_the_options_left_off(tmp_path):
+    record = build(tmp_path, "sys-cmake-targets", extra=listing(
+        {"name": "calc", "command": ["/tmp/tmp.X/app/calc"], "backtrace": 1}))
+    assert not record.get("starts") and [t["count"] for t in record["tests"]] == [1]
+    record = build(tmp_path / "none", "sys-cmake-targets", extra=listing(cache=[
+        {"name": "CALC_TESTS", "type": "BOOL", "value": "OFF", "properties": [{"name": "HELPSTRING", "value": "t"}]},
+        {"name": "CALC_ON", "type": "BOOL", "value": "ON", "properties": []},
+        {"name": "CALC_HIDDEN", "type": "BOOL", "value": "OFF", "properties": [{"name": "ADVANCED", "value": "1"}]},
+        {"name": "CMAKE_COLOR_MAKEFILE", "type": "BOOL", "value": "OFF", "properties": []}]))
+    assert [t["count"] for t in record["tests"]] == [0]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "no_tests"]
+    assert gap["path"] == "CMakeLists.txt" and gap["detail"].endswith("the options it declares off: CALC_TESTS")
 
 
 def test_beside_the_file_readers_the_project_folder_without_a_target_is_superseded(tmp_path):

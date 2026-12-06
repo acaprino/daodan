@@ -162,6 +162,26 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     assert app._restored(Path("/nowhere"), stated)["setup"] == []  # the stated SDK, installed by mise, in place of Daodan's
 
 
+def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_started_from_its_build_folder():
+    """`premap.cmake`'s start and build of an `EXECUTABLE` target: CMake at Daodan's pin, the top folder configured
+    where the registries are open (FetchContent), the build and the artifact in the execution."""
+    from daodan.core.premap import cmake
+    built = cmake.build_folder(".")
+    record = {"starts": [{"root": "app", "mode": "run", "runner": "cmake", "declared_in": "app/CMakeLists.txt",
+                          "line": 1, "port": None, "needs_build": True, "argv": [f"{built}/app/calc"]}],
+              "builds": [{"root": "app", "runner": "cmake", "argv": ["cmake", "--build", built],
+                          "declared_in": "CMakeLists.txt"}]}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert one["family"] == "cmake" and planned["gaps"] == []
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup(["cmake"])["lines"])
+    assert f"( cd /work && cmake -S . -B {built} -DCMAKE_BUILD_TYPE=Debug )" in prepare
+    assert f"( cd /work/app && timeout -k 30 900 cmake --build {built} )" in execute
+    assert f"'{built}/app/calc'" in execute
+
+
 @pytest.mark.parametrize(("version", "declared_in", "installed"), [
     ("1.16", "go.mod", None),
     ("go1.22.4", "go.work", None),

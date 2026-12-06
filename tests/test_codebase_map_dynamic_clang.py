@@ -255,13 +255,14 @@ def test_a_cmake_root_that_declares_tests_is_a_run_of_ctest_after_its_build():
     assert planned["gaps"] == []
 
 
-def test_a_root_without_add_test_or_enable_testing_is_a_gap():
-    files = {"a/CMakeLists.txt": "project(a C)\nenable_testing()\nadd_executable(a a.c)\n",
-             "b/CMakeLists.txt": "project(b C)\nadd_test(NAME b COMMAND b)\n", "b/b.c": ""}
-    planned = observer.plan(record("a", "b"), sorted(files), reader(files))
-    assert planned["runs"] == []
-    assert [(gap["kind"], gap["path"]) for gap in planned["gaps"]] == [("no_tests", "a"), ("no_tests", "b")]
-    assert "add_test" in planned["gaps"][0]["detail"]
+def test_a_root_where_ctest_registers_no_test_is_left_to_the_pre_map_s_gap():
+    """The pre-map's `tests` entry carries CTest's own count (`ctest --show-only=json-v1`): zero runs nothing,
+    and the pre-map's `no_tests` gap says why; a root with no count (its configure failed) runs, and CTest says."""
+    files = {"a/CMakeLists.txt": "", "b/CMakeLists.txt": "", "c/CMakeLists.txt": ""}
+    planned = observer.plan({**record("a", "b", "c"), "tests": [
+        {"root": "a", "runner": "ctest", "declared_in": "a/CMakeLists.txt", "count": 0},
+        {"root": "b", "runner": "ctest", "declared_in": "b/CMakeLists.txt", "count": 2}]}, sorted(files), reader(files))
+    assert [run["root"] for run in planned["runs"]] == ["b", "c"] and planned["gaps"] == []
 
 
 def test_tests_a_subfolder_adds_run_from_the_top_configure():
@@ -281,12 +282,6 @@ def test_the_fixtures_tests_run_from_the_root_the_pre_map_names_by_the_empty_pat
     planned = observer.plan({**record, "workspace": []}, files, lambda rel: (fixture / rel).read_text(encoding="utf-8"))
     assert [(run["root"], run["runner"]) for run in planned["runs"]] == [(".", "ctest")]
     assert planned["gaps"] == []
-
-
-def test_tests_declared_in_an_included_cmake_file_and_by_googletest_count():
-    files = {"CMakeLists.txt": "project(a CXX)\ninclude(CTest)\ninclude(cmake/tests.cmake)\n",
-             "cmake/tests.cmake": "  gtest_discover_tests(unit_tests)\n"}
-    assert [run["root"] for run in observer.plan(record("."), sorted(files), reader(files))["runs"]] == ["."]
 
 
 def test_a_unit_another_build_makes_is_a_gap_naming_it():

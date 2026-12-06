@@ -19,8 +19,9 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
 - perf, the sampler, needs `perf_event_open`, which Docker's default seccomp profile blocks: no second source.
 
 `plan` reads the pre-map alone: each top CMake folder (a CMakeLists.txt no other one's folder holds, as
-`premap.cmake` names a top) that holds a `cmake-target` and whose CMake files declare a test (`add_test` or a test
-framework's discovery) and turn testing on (`enable_testing`, `include(CTest)`): its configure reaches what it
+`premap.cmake` names a top) that holds a `cmake-target`, but one where CTest registers no test as the project's own
+configure gives it (`ctest --show-only=json-v1`, the pre-map's `tests` entry with `count` 0, whose `no_tests` gap
+names the options left off); with no count (the configure failed) CTest says it: its configure reaches what it
 adds below it. A unit another build makes is a `runner_not_observed` gap.
 `observe` is one container run (`IMAGE`). The preparation, with the registries: CMake at the indexer's pin
 (`indexers.clang.CMAKE`, or with mise the minimum the pre-map states above it), Valgrind unpacked, and each
@@ -55,9 +56,6 @@ NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERS
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
 from daodan.core.test_runners import CLANG_RUNNER as RUNNER
 ARGV = [RUNNER, "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
-TESTS = re.compile(r"(?im)^[ \t]*(?:add_test|gtest_discover_tests|gtest_add_tests|catch_discover_tests"
-                   r"|doctest_discover_tests)[ \t]*\(")
-TESTING = re.compile(r"(?im)^[ \t]*(?:enable_testing[ \t]*\(|include[ \t]*\([ \t]*CTest\b)")
 CMAKE = (index.CMAKE[1], index.CMAKE[2], "cmake.tar.gz")
 CMAKE_SETUP = (f"{{ tar -xzf {preparation.IN}/cmake.tar.gz -C {preparation.T} && mv {preparation.T}/cmake-"
                f"{index.CMAKE[0]}-linux-x86_64 {preparation.T}/cmake ; }} >&2"
@@ -91,13 +89,10 @@ def plan(record: dict, files: list[str], read) -> dict:
     if not roots:
         return {"runs": [], "toolchains": [], "gaps": gaps or [{
             "kind": "no_tests", "detail": "the pre-map names no C or C++ unit built with CMake: no ctest to run"}]}
-    runs = []
+    runs, counted = [], {posixpath.normpath(test["root"]): test["count"] for test in record.get("tests") or ()
+                         if test.get("runner") == RUNNER and isinstance(test.get("count"), int)}
     for root in roots:
-        texts = [read(rel) or "" for rel in files if _inside(rel, root)
-                 and (posixpath.basename(rel) == premap_cmake.FILE or rel.endswith(".cmake"))]
-        if not (any(TESTS.search(text) for text in texts) and any(TESTING.search(text) for text in texts)):
-            gaps.append({"kind": "no_tests", "path": root, "detail": f"no CMake file of {root} declares a test "
-                         "(add_test, with enable_testing or include(CTest)): no ctest to run"})
+        if counted.get(posixpath.normpath(root)) == 0:  # the pre-map's gap says it, with the options left off
             continue
         chosen = dynamic.declared(record, RUNNER, root)
         runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}

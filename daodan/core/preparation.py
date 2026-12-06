@@ -50,6 +50,8 @@ ENV = {"PATH": PATH, "HOME": f"{STATE}/home", "GOPATH": f"{STATE}/go", "GOCACHE"
        "CONAN_HOME": f"{STATE}/conan-home"}  # what every container command of the preparation and after runs with
 NODE = ("https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.gz",
         "061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2", "node.tar.gz")  # `renovate.NODE`
+CMAKE = ("3.28.3", "https://github.com/Kitware/CMake/releases/download/v3.28.3/cmake-3.28.3-linux-x86_64.tar.gz",
+         "804d231460ab3c8b556a42d2660af4ac7a0e21c98a7f8ee3318a74b4a9a187a6")  # Ubuntu 24.04's own CMake
 GO = ("https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
       "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40", "go.tar.gz")  # `engine_tools.GO_VERSION`
 ZIG_VERSION = "0.16.0"
@@ -88,6 +90,9 @@ NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
              "version": "24.22.3", "caps": TAR},
     "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
+    "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],
+              "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-{CMAKE[0]}-linux-x86_64 {T}/cmake"],  # on `PATH`
+              "version": CMAKE[0], "caps": TAR},
     # Keep extraction under the installer UID so tar can restore modes with the tool phase's limited capabilities.
     "zig": {"files": [ZIG], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ZIG[2]} -C {T}/zig"
                                      " --strip-components=1 --no-same-owner"],

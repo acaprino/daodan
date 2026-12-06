@@ -78,8 +78,7 @@ CLANG_HEADERS = ("21.1.8",
                  "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/clang-21.1.8.src.tar.xz",
                  "6090e3f23720d003cdd84483a47d0eec6d01adbb5e0c714ac0c8b58de546aa62")
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
-CMAKE = ("3.28.3", "https://github.com/Kitware/CMake/releases/download/v3.28.3/cmake-3.28.3-linux-x86_64.tar.gz",
-         "804d231460ab3c8b556a42d2660af4ac7a0e21c98a7f8ee3318a74b4a9a187a6")  # Ubuntu 24.04's own CMake
+CMAKE = preparation.CMAKE  # Ubuntu 24.04's own CMake, the one pin of the configures and of the dynamic step
 TOOLS = "/daodan/state/clang"  # where the copy carries the tools (clang_run.py reads them there); under the
 # operation's state, which a preparation keeps for the run
 OUT = "/tmp/daodan-clang/out"

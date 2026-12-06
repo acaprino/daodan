@@ -42,7 +42,7 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "image")
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -67,6 +67,8 @@ def family(entry: dict, record: dict) -> str | None:
         return JVM[program]
     if runner == "ant":
         return "ant"
+    if runner == "cmake":
+        return "cmake"
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
     if runner in preparation.RESTORES:
@@ -272,6 +274,18 @@ def restored(project: Path, planned: dict) -> dict:
                         f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
                     )
     needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
+    configured = {}  # a CMake build's top folder -> its configure, in the preparation: FetchContent reaches the registries
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "cmake":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            configured.setdefault(top, (
+                f"( cd {folder(top)} && cmake -S . -B {shlex.quote(build['argv'][-1])} -DCMAKE_BUILD_TYPE=Debug )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED cmake %s\\n' {shlex.quote(top)};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if configured:
+        needs.add("cmake")
+        installs += configured.values()
     if any(one.get("family") == "ant" or (one.get("build") or {}).get("runner") == "ant" for one in planned["apps"]):
         needs.add("ant")
     tools = preparation.setup(needs)

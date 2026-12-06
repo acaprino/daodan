@@ -33,20 +33,26 @@ from pathlib import PurePosixPath
 
 from daodan.core import graph_algorithms
 from daodan.core import preparation
-from daodan.core.premap import meson
+from daodan.core.premap import command_nodes, meson
+from daodan.core.test_runners import CLANG_RUNNER
 
-NAME, VERSION, RANK = "cmake", "4.4.5", "model"  # its codemodel (2.11) lists interface libraries too
+NAME, VERSION, RANK = "cmake", "4.4.5", "model"
+COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
             meson.DOWNLOAD[1])  # what the runner carries: CMake, and Ninja, the generator a preset may name
 FILE = "CMakeLists.txt"
 LINKS = ("dependencies", "linkLibraries", "compileDependencies")  # a target's edges to the others
+FALSE = {"", "0", "OFF", "NO", "FALSE", "N", "IGNORE", "NOTFOUND"}  # CMake's false constants (`if()`)
+CTEST = "ctest.json"  # the name of CTest's listing (`ctest --show-only=json-v1`) in the output
 SEPARATOR = "\x1e"  # starts the line naming each reply file in the command's output
 PREP = preparation.STATE + "/prep"  # per top folder, what its preparation wrote: `init.cmake`
-SCRIPT = ('b=$(mktemp -d) && q="$b/.cmake/api/v1" && mkdir -p "$q/query" && : > "$q/query/codemodel-v2"'
+SCRIPT = ('b=$(mktemp -d) && q="$b/.cmake/api/v1" && mkdir -p "$q/query" && : > "$q/query/codemodel-v2" && : > "$q/query/cache-v2"'
           f' && i="{PREP}/$2/init.cmake" && if [ -f "$i" ]; then set -- "$1" -C "$i"; else set -- "$1"; fi'
           ' && p="$1" && shift && cmake "$@" -S . -B "$b" ${p:+--preset "$p"} >&2 && cd "$q/reply"'
-          ' && for f in *.json; do printf "\\036%s\\n" "$f"; cat "$f"; done')  # $1: the preset or empty, $2: key
+          ' && for f in *.json; do printf "\\036%s\\n" "$f"; cat "$f"; done'
+          f' && printf "\\036{CTEST}\\n" && {{ ctest --test-dir "$b" --show-only=json-v1 2>/dev/null || echo null; }}')
+# $1: the preset or empty, $2: key; CTest's own listing of the tests the configure registered last
 VCPKG = (f'vcpkg install --x-manifest-root=. --x-install-root="{PREP}/$1/vcpkg_installed" --triplet=x64-linux'
          ' >&2 && printf \'%s\\n\''
          ' "set(CMAKE_TOOLCHAIN_FILE \\"$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake\\" CACHE FILEPATH \\"\\")"'
@@ -107,6 +113,77 @@ def _presets(context, top: str) -> list[str]:
 
 def _key(top: str) -> str:
     return "root" if top == "." else top.replace("/", "__")
+
+
+def build_folder(top: str) -> str:
+    """The build folder of a top CMake folder in the dynamic step, outside the copy: where its executables are."""
+    return f"{preparation.STATE}/build/cmake-{_key(top)}"
+
+
+def _options_off(files: dict) -> list[str]:
+    """The options the project declares that its configure left off, as CMake's cache-v2 reply lists them: a
+    `BOOL` entry neither CMake's own (`CMAKE_`) nor advanced, false as CMake reads a boolean."""
+    index = next((files[n] for n in sorted(files) if n.startswith("index-")), None) or {}
+    entry = next((o for o in index.get("objects", []) if o.get("kind") == "cache"), None)
+    cache = files.get(entry["jsonFile"]) if entry else None
+    return sorted(item["name"] for item in (cache or {}).get("entries", ())
+                  if item.get("type") == "BOOL" and not item["name"].startswith("CMAKE_")
+                  and str(item.get("value", "")).upper() in FALSE
+                  and not any(p.get("name") == "ADVANCED" and p.get("value") not in ("0", "") for p in
+                              item.get("properties", ())))
+
+
+def _site(graph: dict, index, top: str, rel) -> tuple[str | None, int | None]:
+    """The file and line of a backtrace node of the File API's or CTest's `backtraceGraph`: the call that declares."""
+    if index is None or not graph.get("nodes"):
+        return None, None
+    node = graph["nodes"][index]
+    return rel(graph["files"][node["file"]], top), node.get("line")
+
+
+def _declared(top: str, files: dict, configuration: dict, folders: list, reached: dict, rel) -> tuple[dict, list]:
+    """What the project's own configure of `top` declares to run: each executable target (`EXECUTABLE`) a command node
+    `cmake --build build --target <name>` at its `add_executable`, and a start, its artifact in `build_folder`, but one
+    CTest runs as a test; each test CTest registers (`ctest --show-only=json-v1`) a node `ctest --test-dir build -R
+    ^<name>$` at its `add_test`; and the top's `tests` entry, with the number CTest registers (`count`), or a
+    `no_tests` gap where it registers none. `{starts, builds, tests, command_files}`, gaps."""
+    entry = posixpath.join(top, FILE).removeprefix("./")
+    listed = files.get(CTEST) or {}
+    tested = [test for test in listed.get("tests") or () if test.get("command")]
+    programs = {test["command"][0] for test in tested}
+    nodes, starts, folders_built, gaps = [], [], set(), []
+    for ref in configuration["targets"]:
+        target = files[ref["jsonFile"]]
+        folder = folders[ref["directoryIndex"]]
+        if target["type"] != "EXECUTABLE" or reached.get(folder) != top or not target.get("artifacts"):
+            continue
+        where, line = _site(target.get("backtraceGraph") or {}, target.get("backtrace"), top, rel)
+        nodes.append(command_nodes.tool_node(entry, where or entry, line, target["name"],
+                                             ["cmake", "--build", "build", "--target", target["name"]]))
+        artifact = target["artifacts"][0]["path"]
+        if any(program == artifact or program.endswith("/" + artifact) for program in programs):
+            continue  # a test's program: CTest runs it
+        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": where or entry,
+                       **({"line": line} if line else {}), "port": None, "needs_build": True,
+                       "argv": [posixpath.join(build_folder(top), artifact)]})
+        folders_built.add(folder)
+    graph = listed.get("backtraceGraph") or {}
+    for test in tested:
+        where, line = _site(graph, test.get("backtrace"), top, rel)
+        nodes.append(command_nodes.tool_node(entry, where or entry, line, f"test:{test['name']}",
+                                             ["ctest", "--test-dir", "build", "-R", f"^{re.escape(test['name'])}$"]))
+    if listed and not tested:
+        off = _options_off(files)
+        gaps.append({"kind": "no_tests", "path": entry, "detail": f"{entry}: CTest registers no test as the "
+                     "project's own configure gives it (`ctest --show-only=json-v1`): no ctest to run"
+                     + (f"; the options it declares off: {', '.join(off)}" if off else "")})
+    facts = {"starts": starts,
+             "builds": [{"root": folder, "runner": NAME, "argv": ["cmake", "--build", build_folder(top)],
+                         "declared_in": entry} for folder in sorted(folders_built)],
+             "tests": [{"root": top, "runner": CLANG_RUNNER, "declared_in": entry, "count": len(tested)}] if listed
+             else [],
+             "command_files": [{"path": entry, "nodes": nodes, "partial": False}] if nodes else []}
+    return facts, gaps
 
 
 def _preset_field(presets: dict, name: str, field: str):
@@ -201,6 +278,7 @@ def read(context, commands, results):
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
     toolchains, gaps, reached, version = [], [], {}, None  # reached: folder -> the configure that reached it first
+    declared: dict[str, list] = {}  # what the projects' own configures declare to run (`_declared`)
 
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
@@ -274,6 +352,11 @@ def read(context, commands, results):
                 unit["config"].setdefault("presets", []).append(preset)
             if profile:
                 unit["config"].setdefault("conan_profiles", []).append(profile)
+        if not variant:
+            found, said = _declared(top, files, configuration, folders, reached, rel)
+            gaps += said
+            for facet, items in found.items():
+                declared.setdefault(facet, []).extend(items)
     failed = {g["path"] for g in gaps}
     if reached:
         for rel_path in sorted(rel for rel in context.inventory.files if PurePosixPath(rel).name == FILE):
@@ -281,5 +364,6 @@ def read(context, commands, results):
                 gaps.append({"kind": "model_partial", "path": rel_path,
                              "detail": "no configure reached this CMakeLists.txt: its targets are unknown"})
     facts = {"units": list(units.values()), "toolchains": toolchains} if units or toolchains else {}
+    facts.update({facet: items for facet, items in declared.items() if items})
     return {"facts": facts, "gaps": gaps, "covers": {"cmake-target": sorted(reached)},
             **({"version": version} if version else {})}
