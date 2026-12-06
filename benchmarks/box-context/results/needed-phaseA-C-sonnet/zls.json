@@ -1,0 +1,147 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "./zig-out/bin/zls"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "build.zig:211",
+      "build.zig:217",
+      "README.md:21"
+     ],
+     "why": "ZLS is a language server with no interface of its own. `zig build` installs the `zls` executable into zig-out/bin (build.zig:211-217), and run with no arguments it serves LSP over stdio. I have not seen src/main.zig, so I add no flags.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "zig",
+       "build",
+       "-Doptimize=ReleaseSafe"
+      ],
+      "source": "project",
+      "declared_in": "README.md:21",
+      "has": "zig build -Doptimize=ReleaseSafe",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "build.zig.zon:2",
+     "has": ".name = .zls,",
+     "rests_on": [
+      "build.zig:256"
+     ],
+     "why": null,
+     "port": null,
+     "runner": "zig build test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: build.zig: /work/build.zig.zon:26:20: error: bad HTTP response code: '403 Forbidden'\n            .url = \"https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz\",\n                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "zls",
+     "unit": "zls",
+     "runnable": true,
+     "type": "cli",
+     "description": "ZLS is a Zig package built with the zig tool, which has no manifest description; its CI workflows run on push, pull request and schedule."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 60921,
+  "repeated": 3642,
+  "received": 1343,
+  "selection_calls": 1,
+  "selection_sent": 2480,
+  "selection_received": 212
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"zls\",\"runnable\":true,\"type\":\"cli\",\"description\":\"ZLS is a Zig package built with the zig tool, which has no manifest description; its CI workflows run on push, pull request and schedule.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"build.zig\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "build.zig"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./zig-out/bin/zls\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"build.zig:211\",\"build.zig:217\",\"README.md:21\"],\"why\":\"ZLS is a language server with no interface of its own. `zig build` installs the `zls` executable into zig-out/bin (build.zig:211-217), and run with no arguments it serves LSP over stdio. I have not seen src/main.zig, so I add no flags.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"-Doptimize=ReleaseSafe\"],\"source\":\"project\",\"declared_in\":\"README.md:21\",\"has\":\"zig build -Doptimize=ReleaseSafe\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"convention\",\"declared_in\":\"build.zig.zon:2\",\"has\":\".name = .zls,\",\"rests_on\":[\"build.zig:256\"],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"zig build test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

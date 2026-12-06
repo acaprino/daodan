@@ -1,0 +1,100 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:20",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/create-go-app/fiber-go-template": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": ".env.test not read: its values are read in Daodan's container alone, their variable names not known"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "github.com/create-go-app/fiber-go-template: prepare: it rests on '.env.example:1', no place of the project"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "github-com-create-go-app-fiber-go-template",
+     "unit": "github.com/create-go-app/fiber-go-template",
+     "runnable": true,
+     "type": "service",
+     "description": "A Go Fiber-based backend API template with PostgreSQL and Redis support, database migrations, Swagger docs generation, and Docker-based deployment."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "github.com/create-go-app/fiber-go-template"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 17878,
+  "repeated": 0,
+  "received": 1195,
+  "selection_calls": 1,
+  "selection_sent": 2346,
+  "selection_received": 265
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"github.com/create-go-app/fiber-go-template\",\"runnable\":true,\"type\":\"service\",\"description\":\"A Go Fiber-based backend API template with PostgreSQL and Redis support, database migrations, Swagger docs generation, and Docker-based deployment.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.example"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:docker.run\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":5000,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:docker.fiber.build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"cp\",\".env.example\",\".env\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:20\",\".env.example:1\"],\"why\":\"README step 2 says to rename .env.example to .env before running; copying keeps the example file.\"}},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

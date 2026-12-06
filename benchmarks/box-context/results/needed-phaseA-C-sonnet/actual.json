@@ -1,0 +1,628 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "node",
+      "packages/cli/dist/cli.js",
+      "--help"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "packages/cli/README.md:125",
+      "packages/cli/README.md:211"
+     ],
+     "why": "The CLI is a command line with no interface of its own. The README runs it as node packages/cli/dist/cli.js after building, and line 125 says --help lists subcommands. Running it for real needs a sync server and credentials, so it is started with its help.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build:cli"
+      ],
+      "source": "project",
+      "declared_in": "package.json:45",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "@actual-app/cli": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "packages/cli",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/cli/package.json:31",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/cli": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:4": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "packages/sync-server",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "packages/sync-server/package.json:77",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "packages/sync-server",
+      "argv": [
+       "yarn",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "packages/sync-server/package.json:79",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "@actual-app/sync-server": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:5": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/sync-server",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/sync-server/package.json:81",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/sync-server": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:14": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "package.json#scripts.start",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3001,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "@actual-app/web": [
+       "web"
+      ],
+      "actual": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/desktop-client",
+     "argv": [
+      "vitest"
+     ],
+     "source": "project",
+     "declared_in": "packages/desktop-client/package.json#scripts.test",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "@actual-app/web": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:7": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:desktop"
+     ],
+     "source": "project",
+     "declared_in": "package.json:25",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "actual": [
+       "desktop"
+      ],
+      "desktop-electron": [
+       "webview"
+      ]
+     },
+     "premap": {
+      "starts:3": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm"
+     ],
+     "source": "project",
+     "declared_in": "package.json#scripts.test",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "lage",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "actual": [
+       null
+      ],
+      "app": [
+       null
+      ],
+      "docs": [
+       null
+      ],
+      "mobile-client": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:android"
+     ],
+     "source": "project",
+     "declared_in": "package.json:38",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3001,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build:browser"
+      ],
+      "source": "project",
+      "declared_in": "package.json:40",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "mobile-client": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "packages/desktop-electron",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/desktop-electron/package.json:12",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "desktop-electron": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:9": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "packages/docs",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "packages/docs/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "docs": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:4": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:ios"
+     ],
+     "source": "project",
+     "declared_in": "package.json:37",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3001,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "mobile-client": [
+       "ios"
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: packages/sync-server/docker-compose.yml: packages/sync-server/docker-compose.yml: docker compose config: validating /work/packages/sync-server/docker-compose.yml: services.actual_server.environment must be a mapping; npm@bundled with Node: 46 model commands not run: the"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "actual-app-api",
+     "unit": "@actual-app/api",
+     "runnable": false,
+     "type": "library",
+     "description": "An API library for Actual that exposes the budget core functionality to programs."
+    },
+    {
+     "id": "actual-app-ci-actions",
+     "unit": "@actual-app/ci-actions",
+     "runnable": false,
+     "type": "library",
+     "description": "Internal TypeScript helpers for CI actions, used by the docs module."
+    },
+    {
+     "id": "actual-app-cli",
+     "unit": "@actual-app/cli",
+     "runnable": true,
+     "type": "cli",
+     "description": "Command line interface for Actual Budget built on the Actual API."
+    },
+    {
+     "id": "actual-app-components",
+     "unit": "@actual-app/components",
+     "runnable": false,
+     "type": "library",
+     "description": "A React component library with icons and Storybook, used by the web client."
+    },
+    {
+     "id": "actual-app-core",
+     "unit": "@actual-app/core",
+     "runnable": false,
+     "type": "library",
+     "description": "Core logic of Actual (loot-core), built for node and web and used by the API, web client and desktop app."
+    },
+    {
+     "id": "actual-app-crdt",
+     "unit": "@actual-app/crdt",
+     "runnable": false,
+     "type": "library",
+     "description": "CRDT layer of Actual used for syncing data."
+    },
+    {
+     "id": "actual-app-sync-server",
+     "unit": "@actual-app/sync-server",
+     "runnable": true,
+     "type": "service",
+     "description": "Express-based syncing server for Actual, run directly or through Docker compose."
+    },
+    {
+     "id": "actual-app-vite-plugin-peggy",
+     "unit": "@actual-app/vite-plugin-peggy",
+     "runnable": false,
+     "type": "plugin",
+     "description": "Vite plugin that compiles Peggy grammars (.pegjs) into ES modules."
+    },
+    {
+     "id": "actual-app-web",
+     "unit": "@actual-app/web",
+     "runnable": true,
+     "type": "web",
+     "description": "React web client of Actual, also packaged for Android through Capacitor."
+    },
+    {
+     "id": "actual",
+     "unit": "actual",
+     "runnable": true,
+     "type": "service",
+     "description": "Root workspace of Actual, a local-first personal finance system, with scripts to start the server, desktop, browser and docs."
+    },
+    {
+     "id": "android",
+     "unit": "android",
+     "runnable": false,
+     "type": null,
+     "description": "Gradle build root of the Android project for the mobile client."
+    },
+    {
+     "id": "app",
+     "unit": "app",
+     "runnable": true,
+     "type": "android",
+     "description": "Android app module of the mobile client."
+    },
+    {
+     "id": "desktop-electron",
+     "unit": "desktop-electron",
+     "runnable": true,
+     "type": "desktop",
+     "description": "Electron desktop app for Actual, a simple and powerful personal finance system."
+    },
+    {
+     "id": "docs",
+     "unit": "docs",
+     "runnable": true,
+     "type": "web",
+     "description": "Docusaurus documentation site for Actual."
+    },
+    {
+     "id": "eslint-plugin-actual",
+     "unit": "eslint-plugin-actual",
+     "runnable": false,
+     "type": "plugin",
+     "description": "ESLint plugin with custom lint rules for the Actual project."
+    },
+    {
+     "id": "mobile-client",
+     "unit": "mobile-client",
+     "runnable": true,
+     "type": "android",
+     "description": "Capacitor mobile client wrapping the web app for iOS and Android."
+    },
+    {
+     "id": "plugins-service",
+     "unit": "plugins-service",
+     "runnable": false,
+     "type": "library",
+     "description": "Plugin service worker for Actual used by the web client."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "@actual-app/cli",
+  "@actual-app/sync-server",
+  "@actual-app/web",
+  "actual",
+  "app",
+  "desktop-electron",
+  "docs",
+  "mobile-client"
+ ],
+ "cost": {
+  "calls": 9,
+  "sent": 174886,
+  "repeated": 33012,
+  "received": 8038,
+  "selection_calls": 1,
+  "selection_sent": 9411,
+  "selection_received": 2499
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"@actual-app/api\",\"runnable\":false,\"type\":\"library\",\"description\":\"An API library for Actual that exposes the budget core functionality to programs.\"},{\"unit\":\"@actual-app/ci-actions\",\"runnable\":false,\"type\":\"library\",\"description\":\"Internal TypeScript helpers for CI actions, used by the docs module.\"},{\"unit\":\"@actual-app/cli\",\"runnable\":true,\"type\":\"cli\",\"description\":\"Command line interface for Actual Budget built on the Actual API.\"},{\"unit\":\"@actual-app/components\",\"runnable\":false,\"type\":\"library\",\"description\":\"A React component library with icons and Storybook, used by the web client.\"},{\"unit\":\"@actual-app/core\",\"runnable\":false,\"type\":\"library\",\"description\":\"Core logic of Actual (loot-core), built for node and web and used by the API, web client and desktop app.\"},{\"unit\":\"@actual-app/crdt\",\"runnable\":false,\"type\":\"library\",\"description\":\"CRDT layer of Actual used for syncing data.\"},{\"unit\":\"@actual-app/sync-server\",\"runnable\":true,\"type\":\"service\",\"description\":\"Express-based syncing server for Actual, run directly or through Docker compose.\"},{\"unit\":\"@actual-app/vite-plugin-peggy\",\"runnable\":false,\"type\":\"plugin\",\"description\":\"Vite plugin that compiles Peggy grammars (.pegjs) into ES modules.\"},{\"unit\":\"@actual-app/web\",\"runnable\":true,\"type\":\"web\",\"description\":\"React web client of Actual, also packaged for Android through Capacitor.\"},{\"unit\":\"actual\",\"runnable\":true,\"type\":\"service\",\"description\":\"Root workspace of Actual, a local-first personal finance system, with scripts to start the server, desktop, browser and docs.\"},{\"unit\":\"android\",\"runnable\":false,\"type\":null,\"description\":\"Gradle build root of the Android project for the mobile client.\"},{\"unit\":\"app\",\"runnable\":true,\"type\":\"android\",\"description\":\"Android app module of the mobile client.\"},{\"unit\":\"desktop-electron\",\"runnable\":true,\"type\":\"desktop\",\"description\":\"Electron desktop app for Actual, a simple and powerful personal finance system.\"},{\"unit\":\"docs\",\"runnable\":true,\"type\":\"web\",\"description\":\"Docusaurus documentation site for Actual.\"},{\"unit\":\"eslint-plugin-actual\",\"runnable\":false,\"type\":\"plugin\",\"description\":\"ESLint plugin with custom lint rules for the Actual project.\"},{\"unit\":\"mobile-client\",\"runnable\":true,\"type\":\"android\",\"description\":\"Capacitor mobile client wrapping the web app for iOS and Android.\"},{\"unit\":\"plugins-service\",\"runnable\":false,\"type\":\"library\",\"description\":\"Plugin service worker for Actual used by the web client.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/cli/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"node\",\"packages/cli/dist/cli.js\",\"--help\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/cli/README.md:125\",\"packages/cli/README.md:211\"],\"why\":\"The CLI is a command line with no interface of its own. The README runs it as node packages/cli/dist/cli.js after building, and line 125 says --help lists subcommands. Running it for real needs a sync server and credentials, so it is started with its help.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:cli\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/cli/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:4\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/desktop-client/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:1\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":3001,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:7\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:7\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:1\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"package.json:start:desktop\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/sync-server/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/sync-server/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:5\",\"build\":{\"node\":\"packages/sync-server/package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/sync-server/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:14\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/docs/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/docs/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:4\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:desktop\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"webview\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/desktop-electron/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:9\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:browser\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"package.json:start:ios\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"ios\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}
