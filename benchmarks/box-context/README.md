@@ -1057,13 +1057,12 @@ Regole di decisione, scritte prima di ogni misura:
   conferma con le regole «Haiku basta» sopra.
 - **Selezione C**: le soglie di sopra, contro la B dello stesso modello: almeno il 25% di irrilevanti in meno, il 90%
   dei rilevanti, nessun progetto con meno avvii.
-- **Etichette**: alternative trovate e non applicate, in attesa di approvazione. In `needed/czkawka.json`, voce
-  `czkawka_cli` (righe 59-67), oggi solo `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli -- --version`
-  a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
+- **Etichette**: alternative trovate, applicate con l'approvazione del proprietario (6 dicembre 2026). In
+  `needed/czkawka.json`, voce `czkawka_cli`, oltre a `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli --
+  --version` a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
   `czkawka_cli/README.md:23`, come `czkawka_gui` dal suo README.
 
-Stato: Verify verde su `ff1c493`. I test Python nuovi non sono eseguiti: Verify non li lancia e la corsa mirata su
-Modal non è approvata.
+Stato: Verify verde su `ff1c493`. I test Python nuovi girano su Modal dopo le correzioni (sotto).
 
 #### Risultati (6 dicembre 2026)
 
@@ -1192,6 +1191,49 @@ Scoperti con Sonnet (10 avvii, 7 test), tutti senza un comando dato, nessuno per
 - otel-demo: l'avvio di `cart @src/cart/src` (`make start` con la build) e i test di `currency`,
   `fraud-detection`, `frontend`, `payment` (`make run-telemetry-tests`, `make run-frontend-tests`);
 - zls: l'avvio (`zig-out/bin/zls` con `zig build`), senza nodi perché `zig build` non scarica le dipendenze (403).
+
+#### Workspace Cargo e alternative approvate (6 dicembre 2026, `results/score-phaseA-C2w-*.json`)
+
+Cause dei 7 avvii mancanti di czkawka e actual con Sonnet, lette sulle risposte salvate senza modelli:
+
+- **Cartella del workspace** (krokiet, czkawka_gui, czkawka_cli): la risposta dà `cargo run --bin <nome>` dalla radice
+  del workspace, l'etichetta dalla cartella del membro. Cargo risolve il workspace da ognuna delle sue cartelle, e
+  `--bin`, `-p` o `--package` scelgono il binario: è lo stesso comando.
+- **Script scelto**: `desktop-electron` dà `yarn start:desktop-electron` con la superficie `desktop`, l'etichetta
+  chiede `webview`. La scatola manda `surfaces: ["webview"]` sia nella riga di `runnable` sia in `UNIT`: è un errore
+  del modello. `@actual-app/sync-server` dà il suo `yarn start`.
+- **Più superfici**: `cedinia` dà l'avvio Android, l'etichetta quello desktop.
+- **Riga di comando**: `@actual-app/cli` dà `node packages/cli/dist/cli.js` dalla radice senza citazione.
+
+Regole, scritte prima del ricalcolo:
+
+- **Workspace Cargo** (`score.py`, `same`): due cartelle dello stesso workspace Cargo che la pre-mappa dichiara (i
+  fatti `workspace` con `tool: cargo`, radice e membri da `cargo metadata`) contano come la stessa cartella solo per
+  `cargo run` con `--bin`, `-p` o `--package`. `cargo test` e `cargo run` senza bersaglio restano legati alla
+  cartella. Entra se czkawka guadagna gli avvii senza che un altro caso ne perda: il ricalcolo usa le risposte
+  salvate, nessun modello.
+- **sync-server**: `yarn start` da `packages/sync-server` (`package.json:77`: `yarn build && node build/app.js`) è
+  un avvio diretto, ma la superficie web serve `@actual-app/web/build` (`webRoot` di `load-config.js`): l'alternativa
+  chiede la build `yarn build:browser` (`package.json:40`). La risposta di Sonnet porta solo `yarn run build`: resta
+  scoperta.
+
+Ricalcolo delle risposte C2 salvate con le due regole (nessun modello):
+
+| Modello | Avvii | Superfici | Test | Build | Pulizia |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | 26 / 33 (+3, czkawka 0 → 3) | 27 / 36 | 26 / 33 | 13 / 15 | 70,7% |
+| Haiku | 17 / 33 (+2, czkawka 1 → 3) | 18 / 36 | 23 / 33 | 3 / 5 | 61,2% |
+
+Nessun altro caso cambia. Con Sonnet la completezza sale al 78,8%; con Haiku al 51,5%, con la pulizia ancora sotto la
+v4: la promozione resta non retta per Haiku, e la v4 resta il default.
+
+Scoperti con Sonnet dopo il ricalcolo (7 avvii, 7 test): actual (cli, sync-server, desktop-electron), biff (avvio e
+test della radice), czkawka (l'avvio di `cedinia`, i test di `czkawka_cli` e `krokiet`), otel-demo (l'avvio di
+`cart` e i test di quattro servizi), zls (l'avvio).
+
+I test Python di `module_commands`, `runnable`, nodi nativi, profili e .NET della pre-mappa e `cargo_resolution`
+girano su Modal (`modal run tests/modal_pytest.py --command "sh -c 'python -m pytest <i sei file> -q; python
+benchmarks/box-context/score.py --self-check'"`): 47 passati, 6 saltati, le regole del punteggio reggono.
 
 ### Decisioni sulla ground truth di Actual
 

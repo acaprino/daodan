@@ -12,6 +12,16 @@
       "declared_in": "package.json:24"
     },
     {
+      "units": ["@actual-app/sync-server"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "packages/sync-server",
+      "argv": ["yarn", "start"],
+      "port": 5006,
+      "declared_in": "packages/sync-server/package.json:77",
+      "build": {"root": ".", "argv": ["yarn", "build:browser"], "declared_in": "package.json:40"}
+    },
+    {
       "units": ["@actual-app/web", "@actual-app/core"],
       "kind": "starts",
       "surface": "web",
