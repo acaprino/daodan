@@ -167,20 +167,22 @@ def test_real_jvm_stack(tmp_path, real_stack, adapter, repository, commit, subfo
     assert routed, record["sources"]
 
 
-DUMBSTER = ("rjo1970/dumbster", "02856255a6cc7fae9648ea7d9f65cb8f30401c22")  # Ant, `<junit>`, JUnit in lib/
+# Ant alone, `<junit fork="yes">` in the target `Cryptography`, JUnit 4.13 in jar/, Java 8 sources (rjo1970/dumbster
+# needs javax.activation, which left the JDK after 8; hunterhacker/jdom compiles at source 1.5: neither builds on 17)
+CRYPTOGRAPHY = ("norkator/cryptography", "d5dd097447f36fc6b17b201b7be05cb739df62ab")
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
                     reason="requires Daodan's container engine on Modal")
 def test_real_ant_target_that_runs_junit_is_observed_by_the_jvm_recorder(tmp_path):
-    """Dumbster: Ant's model names `test`, whose own tasks run `<junit fork="yes">`; the dynamic step runs
-    `ant test` as written, Ant's forks under the JVM agent, and places the calls its tests made."""
+    """Ant's model names `Cryptography`, whose own tasks run `<junit fork="yes">`; the dynamic step runs
+    `ant Cryptography` as written, Ant's forks under the JVM agent, and places the calls its tests made."""
     from daodan.core.dynamic import jvm
-    project, manifest = _snapshot(tmp_path, *DUMBSTER, ".")
+    project, manifest = _snapshot(tmp_path, *CRYPTOGRAPHY, ".")
     record = premap.write(manifest, sources=(ant,), runner=container_runner.runner(manifest))
     tests = record.get("tests") or []
-    found = [(one["runner"], one["argv"]) for one in tests] == [("ant", ["ant", "test"])]
-    report("ant", *DUMBSTER, "discovery", ["java", ant.WRAPPER, "build.xml"], returncode=0 if found else None,
+    found = [(one["runner"], one["argv"]) for one in tests] == [("ant", ["ant", "Cryptography"])]
+    report("ant", *CRYPTOGRAPHY, "discovery", ["java", ant.WRAPPER, "build.xml"], returncode=0 if found else None,
            evidence=f"tests {tests}", gap="" if found else str(record.get("gaps"))[-1500:])
     assert found, (tests, record.get("gaps"))
     files = sorted(path.relative_to(project).as_posix() for path in project.rglob("*")
@@ -191,7 +193,7 @@ def test_real_ant_target_that_runs_junit_is_observed_by_the_jvm_recorder(tmp_pat
     [done] = observed.get("runs") or [{}]
     sites = len(observed.get("sites") or ())
     ran = observed.get("state") == "ran" and done.get("state") == "ran" and done.get("tests", 0) > 0 and sites > 0
-    report("ant", *DUMBSTER, "tests", run["argv"], returncode=done.get("exit_code"), verified=ran,
+    report("ant", *CRYPTOGRAPHY, "tests", run["argv"], returncode=done.get("exit_code"), verified=ran,
            evidence=f"{done.get('tests')} JUnit tests ({done.get('failures')} failures, {done.get('errors')} errors) "
                     f"in {done.get('jvms')} JVMs under the agent; {sites} call sites placed" if ran else "",
            gap="" if ran else str({key: observed.get(key) for key in ("state", "cause", "runs", "gaps")})[-2000:])

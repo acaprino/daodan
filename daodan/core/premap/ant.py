@@ -3,8 +3,9 @@
 The Java helper configures each default build.xml with Ant's ProjectHelper. The
 configuration evaluates top-level tasks, including imports, but requests no target.
 The model has no shell recipes: dependencies, locations and the names of each target's own tasks come from Ant
-itself. A target that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`) is a `tests` entry, `ant
-<target>` in the build file's folder (runner `ant`: a command the JVM observer runs as written, `dynamic.scripted`).
+itself. The first target, in Ant's order, that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`) is
+the folder's `tests` entry (one per folder and runner, `premap.IDENTITY`): `ant <target>` in the build file's folder,
+runner `ant`, a command the JVM observer runs as written (`dynamic.scripted`).
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
             continue
         needs = [dependency.text for dependency in target.findall("needs") if dependency.text]
         nodes.append(command_nodes.tool_node(entry, file, line, name, [NAME, name], needs=needs))
-        if any(task.text in TESTS for task in target.findall("task")):
+        if not tests and any(task.text in TESTS for task in target.findall("task")):  # one per folder, in Ant's order
             tests.append({"root": cwd, "runner": NAME, "argv": [NAME, name], "declared_in": file, "line": line})
     return nodes, gaps, tests
 

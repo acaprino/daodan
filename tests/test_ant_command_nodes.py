@@ -62,8 +62,8 @@ def test_ant_model_keeps_only_origins_in_the_snapshot(tmp_path):
 
 
 def test_a_target_whose_own_tasks_include_ant_s_junit_task_is_the_folder_s_tests(tmp_path):
-    """Ant's model names each target's own tasks (`AntModel.java`): a target with `junit` or `junitlauncher` runs as
-    `ant <target>`, the dynamic step's command for the folder."""
+    """Ant's model names each target's own tasks (`AntModel.java`): the first target with `junit` or `junitlauncher`
+    runs as `ant <target>`, the dynamic step's one command for the folder; the others stay command nodes."""
     project = tmp_path / "project"
     project.mkdir()
     (project / "build.xml").write_text("<project>\n  <target name=\"compile\"/>\n  <target name=\"test\"/>\n</project>\n",
@@ -75,6 +75,8 @@ def test_a_target_whose_own_tasks_include_ant_s_junit_task_is_the_folder_s_tests
           <target line="2"><name>compile</name><file>{container.WORKDIR}/build.xml</file><task>javac</task></target>
           <target line="3"><name>test</name><file>{container.WORKDIR}/build.xml</file><needs>compile</needs>
             <task>junit</task><task>junitreport</task></target>
+          <target line="3"><name>tests-again</name><file>{container.WORKDIR}/build.xml</file><task>junitlauncher</task>
+          </target>
         </targets>"""}])
     [test] = record["tests"]
     assert (test["root"], test["runner"], test["argv"], test["declared_in"], test["line"]) == (
