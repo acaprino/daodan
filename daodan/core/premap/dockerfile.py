@@ -225,10 +225,10 @@ def read(context, commands, results):
                 facts.append({"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
                               "stages": answer["stages"], "declared_in": step,
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
-            if answer.get("target"):  # the stage the CI builds by name: its RUN instructions are the step's check
-                tests.append({"root": ctx, "runner": NAME, "declared_in": step, "source": "ci",
-                              "image": {"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
-                                        "target": answer["target"]}})
+            image = {"dockerfile": dockerfile, "context": ctx, "args": answer["args"], "target": answer.get("target")}
+            # the stage the CI builds by name, its RUN instructions the step's check: once, where two steps build it
+            if answer.get("target") and all(test["image"] != image for test in tests):
+                tests.append({"root": ctx, "runner": NAME, "declared_in": step, "source": "ci", "image": image})
             continue
         rel = command["argv"][1]
         if rel in built:

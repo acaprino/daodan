@@ -320,19 +320,25 @@ def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
     ctx = SimpleNamespace(inventory=SimpleNamespace(files=["app/Dockerfile"]), stated={"ci_builds": [
         {"declared_in": step, "cwd": "app", "argv": ["docker", "build", "--target", "test", "."]},
         {"declared_in": step, "cwd": "app", "argv": ["docker", "push", "x"]},
+        {"declared_in": "release.yml#jobs.r.steps.0", "cwd": ".", "argv": ["docker", "build", "--target", "test",
+                                                                           "app"]},
         {"declared_in": step, "cwd": "app", "argv": ["docker", "build", "-"]}]})
     commands = dockerfile.commands(ctx)
     assert [c["argv"] for c in commands] == [
         ["daodan-dockerfile", "app/Dockerfile", "{}"],
         ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "."],
         ["daodan-dockerfile", "--cli", "docker", "push", "x"],
+        ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "app"],
         ["daodan-dockerfile", "--cli", "docker", "build", "-"]]
-    assert {c["cwd"] for c in commands[1:]} == {"app"} and commands[1]["declared_in"] == step
+    assert commands[1]["cwd"] == "app" and commands[1]["declared_in"] == step
     stages = [{"name": "base", "commands": []}, {"name": "test", "commands": []}]
     answers = [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""},
                {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "target": "test",
                                                        "args": {}, "stages": stages}), "stderr": ""},
                {"returncode": 0, "stdout": "{}\n", "stderr": ""},
+               # another workflow builds the same stage from the checkout's root: one entry, the first step's
+               {"returncode": 0, "stdout": json.dumps({"dockerfile": "app/Dockerfile", "context": "app", "target": "test",
+                                                       "args": {}, "stages": stages}), "stderr": ""},
                {"returncode": 1, "stdout": "", "stderr": "/work/app/- is no file or folder of the checkout\n"}]
     out = dockerfile.read(ctx, commands, answers)
     assert out["facts"]["tests"] == [{"root": "app", "runner": "buildkit", "declared_in": step, "source": "ci",
