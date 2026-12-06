@@ -191,10 +191,13 @@ def test_real_angular_targets_are_command_nodes_and_ng_test_runs_in_the_dynamic_
     observed = javascript.observe(project, planned, tmp_path / "tests")
     [done] = [item for item in observed.get("runs") or () if item["runner"] == "ng"] or [{}]
     ran = observed.get("state") == "ran" and done.get("state") == "ran" and done.get("exit_code") == 0
-    report("angular", *IONIC_APP, "tests", one["argv"], returncode=done.get("exit_code"), verified=ran,
-           evidence=f"{one['declared_in']}: ran, exit 0; {len(observed.get('sites') or ())} call sites recorded"
-           if ran else "", gap="" if ran else str({k: observed.get(k) for k in ("state", "cause", "runs", "gaps")})[-2000:])
-    assert ran, observed
+    sites = len(observed.get("sites") or ())
+    said = str([(gap.get("kind"), gap.get("detail", "")[:300]) for gap in observed.get("gaps") or ()])[-1500:]
+    report("angular", *IONIC_APP, "tests", one["argv"], returncode=done.get("exit_code"), verified=ran and sites > 0,
+           evidence=f"{one['declared_in']}: ran, exit 0; {sites} call sites recorded" if ran else "",
+           gap="" if ran and sites else (said if ran else str({k: observed.get(k) for k in
+                                                               ("state", "cause", "runs", "gaps")})[-2000:]))
+    assert ran and sites, observed.get("gaps")
 
     start, = record["starts"]
     port = 4200  # Angular CLI's default development server port

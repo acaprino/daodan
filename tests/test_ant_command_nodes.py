@@ -14,6 +14,26 @@ NEEDS_ENGINE = pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1",
                                  reason="requires Daodan's container engine")
 
 
+def test_without_ant_s_model_the_build_xml_s_own_targets_are_read_from_its_syntax_tree():
+    """The static fallback (`command_nodes.read`, grammar `xml`): each `<target>` and `<extension-point>` of the file at
+    its line, `depends` as its needs, each task a line of its body; a `-name` target has no CLI name, an `<import>`
+    is Ant's to resolve."""
+    from daodan.core.premap import command_nodes
+    text = ('<?xml version="1.0"?>\n<project name="p" default="jar">\n  <import file="common.xml"/>\n'
+            '  <target name="compile" depends="init, -prep" description="x &amp; y">\n'
+            '    <javac srcdir="${src}"/>\n    <echo message="a &lt; b"/>\n  </target>\n  <target name="-prep"/>\n'
+            '  <target\n     name="jar"\n     depends="compile"></target>\n  <extension-point name="ready"/>\n'
+            '</project>\n')
+    nodes, _, gaps = command_nodes.read("lib/build.xml", text)
+    assert [(n["name"], n["line"], n["call"], n["root"], n["needs"], n["runs"], n["open"]) for n in nodes] == [
+        ("compile", 4, ["ant", "compile"], "lib", ["init", "-prep"],
+         [[5, '<javac srcdir="${src}"/>'], [6, '<echo message="a &lt; b"/>']], ["${…}"]),
+        ("jar", 9, ["ant", "jar"], "lib", ["compile"], [], []),
+        ("ready", 12, ["ant", "ready"], "lib", [], [], [])]
+    assert gaps == ['line 3: `<import file="common.xml"/>` is not read']
+    assert command_nodes.read("build.xml", "<target name='a'/>\n")[2] == ["no `<project>` element"]
+
+
 def test_ant_model_keeps_only_origins_in_the_snapshot(tmp_path):
     project = tmp_path / "project"
     project.mkdir()
@@ -39,6 +59,26 @@ def test_ant_model_keeps_only_origins_in_the_snapshot(tmp_path):
     node, = listing["nodes"]
     assert (node["file"], node["line"], node["call"]) == ("build.xml", 2, ["ant", "build"])
     assert any(gap["kind"] == "command_origin_missing" and "generated" in gap["detail"] for gap in record["gaps"])
+
+
+def test_a_target_whose_own_tasks_include_ant_s_junit_task_is_the_folder_s_tests(tmp_path):
+    """Ant's model names each target's own tasks (`AntModel.java`): a target with `junit` or `junitlauncher` runs as
+    `ant <target>`, the dynamic step's command for the folder."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "build.xml").write_text("<project>\n  <target name=\"compile\"/>\n  <target name=\"test\"/>\n</project>\n",
+                                       encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(ant,), runner=lambda commands: [{"returncode": 0, "stdout": f"""
+        <targets>
+          <target line="2"><name>compile</name><file>{container.WORKDIR}/build.xml</file><task>javac</task></target>
+          <target line="3"><name>test</name><file>{container.WORKDIR}/build.xml</file><needs>compile</needs>
+            <task>junit</task><task>junitreport</task></target>
+        </targets>"""}])
+    [test] = record["tests"]
+    assert (test["root"], test["runner"], test["argv"], test["declared_in"], test["line"]) == (
+        ".", "ant", ["ant", "test"], "build.xml", 3)
 
 
 def test_ant_model_reports_why_a_build_xml_could_not_load(tmp_path):

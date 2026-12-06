@@ -85,6 +85,7 @@ _LANG_PACK_ALIASES = {
     "json": "json",
     "toml": "toml",
     "ini": "ini",
+    "xml": "xml",  # Ant's `build.xml` (`premap/command_nodes.py`)
 }
 
 # Per-grammar package names for the fallback strategy.

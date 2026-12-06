@@ -29,11 +29,15 @@ These readers are the static fallback and supply source lines the native listing
   section's line only.
 - Compose: `docker compose config` (`premap/compose.py` runs it in the container). It merges files, profiles and
   `.env`. Here: PyYAML nodes (`compose.mapping`), each file alone.
+- Ant: Ant's own `ProjectHelper` (`premap/ant.py` runs it in the container). It runs the top-level tasks and resolves
+  `<import>` and `<include>`. Here: grammar `xml`, the `<target>` and `<extension-point>` elements of the file alone,
+  each task of a target a line of its body.
 """
 from __future__ import annotations
 
 import configparser
 from functools import partial
+import html
 import json
 import posixpath
 import tomllib
@@ -312,6 +316,39 @@ def _tox(file: str, text: str, npm: str):
     return nodes, {}, []
 
 
+def _ant(file: str, text: str, npm: str):
+    root, said, _ = _tree("xml", text)
+
+    def head(element):
+        """An element's tag (`STag`, `EmptyElemTag`), its name and its attributes, unescaped as XML does."""
+        tag = next((part for part in element.named_children if part.type in ("STag", "EmptyElemTag")), None)
+        found = {}
+        for one in tag.named_children if tag is not None else ():
+            if one.type == "Attribute" and len(one.named_children) == 2:  # `Name`, `AttValue` with its quotes
+                found.setdefault(said(one.named_children[0]), html.unescape(said(one.named_children[1])[1:-1]))
+        named = next((said(part) for part in (tag.named_children if tag is not None else ()) if part.type == "Name"), "")
+        return tag, named, found
+
+    def elements(element):
+        content = next((part for part in element.named_children if part.type == "content"), None)
+        return [one for one in (content.named_children if content is not None else ()) if one.type == "element"]
+    project = next((one for one in root.named_children if one.type == "element"), None)
+    if project is None or head(project)[1] != "project":
+        return [], {}, _errors(root) + ["no `<project>` element"]
+    nodes, gaps = [], _errors(root)
+    for element in elements(project):
+        tag, kind, attributes = head(element)
+        name = attributes.get("name") or ""
+        if kind in ("import", "include"):  # Ant resolves them; their targets are the model's
+            gaps.append(f"line {_line(element)}: `{_flat(said(tag))}` is not read")
+        elif kind in ("target", "extension-point") and name and not name.startswith("-"):  # `-x`: no CLI name
+            tasks = [(_line(one), said(head(one)[0])) for one in elements(element)]
+            nodes.append(_node(file, _line(element), name, ["ant", name], tasks,
+                               needs=[part.strip() for part in attributes.get("depends", "").split(",") if part.strip()],
+                               opens=["${…}"] if any("${" in task for _, task in tasks) else []))
+    return nodes, {}, gaps
+
+
 def _yaml(text: str):
     import yaml
 
@@ -416,6 +453,7 @@ READERS = (
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),
     (compose.is_compose_file, _compose),
+    (("build.xml",).__contains__, _ant),
 )
 
 

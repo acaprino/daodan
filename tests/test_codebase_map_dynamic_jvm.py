@@ -556,6 +556,26 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(gap["kind"], "no_tests")
         self.assertIn("sbt", gap["detail"])
 
+    def test_an_ant_target_that_runs_junit_runs_as_written_with_ant_and_the_agent(self):
+        """`premap/ant.py` names the target that runs Ant's `junit` task: the run is `ant <target>` as written, Ant
+        unpacked by the preparation, which compiles nothing; an Ant build with no such target is a gap."""
+        test = {"root": ".", "runner": "ant", "argv": ["ant", "test"], "declared_in": "build.xml", "line": 12}
+        planned = jvm.plan({"units": [{"kind": "ant-project", "root": ".", "name": "fx"}], "tests": [test]},
+                           sorted(self.FILES), self.FILES.get)
+        [run] = planned["runs"]
+        self.assertEqual((run["root"], run["tool"], run["runner"], run["argv"]), ("", "ant", "ant", ["ant", "test"]))
+        self.assertEqual(planned["gaps"], [])
+        prepare, execute = jvm.scripts(run)
+        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.ANT[2]}", prepare)
+        self.assertNotIn("step compile", prepare)
+        self.assertIn(f'PATH="{jvm.preparation.ANT_HOME}/bin:$PATH"', execute)
+        self.assertIn(f"timeout -k 30 {jvm.LIMIT} ant test > $OUT/tests.log 2>&1", execute)
+        self.assertLess(execute.index("-javaagent:"), execute.index("ant test >"))
+        planned = self.plan([{"kind": "ant-project", "root": "lib", "name": "lib"}])
+        self.assertEqual(planned["runs"], [])
+        self.assertEqual([(gap["kind"], gap["path"]) for gap in planned["gaps"]], [("no_tests", "lib")])
+        self.assertIn("junit", planned["gaps"][0]["detail"])
+
     def test_a_maven_build_beside_a_gradle_one_does_not_run_on_the_jdk_of_the_gradle_daemon_file(self):
         """`gradle-daemon-jvm.properties` is the JDK Gradle's daemon runs on: no other tool's build takes it."""
         daemon = {"tool": "java", "version": "21", "vendor": "JETBRAINS",

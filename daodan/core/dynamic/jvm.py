@@ -37,7 +37,11 @@ file (one that imports JUnit, TestNG, kotlin.test, Kotest or Spock) runs its bui
 phase, Surefire's where the packaging binds it; under Gradle, in each project, its `test` task, else (Kotlin
 Multiplatform, which has none) each task of type Test it has (`jvmTest`), as Gradle names them once it has
 configured the build. A folder Gradle and Maven both build runs the same tests under each: Maven's run only when
-Gradle's did not. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
+Gradle's did not. An Ant build (`ant-project`) runs the target its pre-map names as its tests (`premap/ant.py`: one
+that runs Ant's `junit` or `junitlauncher` task), `ant <target>` as written, Ant unpacked by the preparation, which
+compiles nothing: the target's own dependencies compile in the execution, offline, so a build that fetches its
+libraries there (Ivy, `<get>`) does not reach them; its `<junit>` forks inherit JAVA_TOOL_OPTIONS unless it sets
+`newenvironment`. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
 entry that runs it there with its own words (the CI's `./gradlew test`, `mvn -B verify`: `dynamic.declared`) runs in
 place of the convention, its goals and tasks as written, with the convention's options it does not give (`OPTIONS`:
 offline, every module's tests); its preparation is the convention's, Surefire's provider resolved by its goals.
@@ -91,6 +95,7 @@ OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain
            "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"]}
 GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
+ANT = "ant"  # an Ant build's runner and tool: its `tests` entries only (`premap/ant.py`), run as written
 # The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS as RUNNERS
@@ -143,9 +148,10 @@ def plan(record: dict, files: list[str], read) -> dict:
     the command a `tests` entry declares for that runner and folder (`dynamic.declared`, with its `declared_in`)
     else the convention; a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files
     `place` reads and `toolchains` the JDKs the pre-map states."""
+    from daodan.core import premap
     common = {"sources": sorted(rel for rel in files if rel.endswith(SOURCES)), "toolchains": jvm.toolchains(record)}
-    builds = jvm.build_tools(record)
-    if not builds:
+    builds, ants = jvm.build_tools(record), premap.roots(record, {"ant-project"})
+    if not builds and not ants:
         others = ", ".join(sorted({kind.split("-")[0] for kind in jvm.other_builds(record)}))
         detail = (f"built with {others}: Daodan runs the tests of Gradle and Maven builds only" if others else
                   "the pre-map names no Gradle or Maven build: no `test` to run")
@@ -165,7 +171,13 @@ def plan(record: dict, files: list[str], read) -> dict:
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "
                              "test file (none imports JUnit, TestNG, kotlin.test, Kotest or Spock): no test runs"})
-    runs += [{**run, "tool": builds[run["root"]][0]} for run in dynamic.scripted(record, builds)]
+    # a command the pre-map declares runs as written: an Ant target that runs JUnit (`premap/ant.py`) with Ant
+    scripted = dynamic.scripted(record, {*builds, *ants})
+    runs += [{**run, "tool": ANT if run["runner"] == ANT or run["root"] not in builds else builds[run["root"]][0]}
+             for run in scripted]
+    gaps += [{"kind": "no_tests", "path": root, "detail": f"the ant build in {root or '.'} has no target that runs "
+              "Ant's junit or junitlauncher task: no test runs"}
+             for root in sorted(ants - builds.keys()) if not any(run["root"] == root for run in scripted)]
     return {"runs": runs, "gaps": gaps, **common}
 
 
@@ -184,10 +196,14 @@ def scripts(run: dict) -> tuple[str, str]:
     build = " && ".join(shlex.join(command) for command in agent_commands(AGENT, AGENT, bin=IMAGE_JDK))
     # The build compiles as declared; a Gradle one that fails and states a level under 8, which the image's JDK
     # does not compile, compiles once more with the levels raised (`jvm.RAISE_LEVELS`), a declared second attempt.
-    compile = f"step compile {COMPILE[run['tool']]}"
-    again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
-             if run["tool"] == "gradle" else "")
-    prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70", f"{{ {compile}{again}; }} || exit $?"]
+    prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70"]
+    if run["tool"] == ANT:  # Ant compiles as the target's own dependencies say, in the execution
+        prepare.append(f"step ant sh -c {shlex.quote(preparation.UNPACK_ANT)} || exit 70")
+    else:
+        compile = f"step compile {COMPILE[run['tool']]}"
+        again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
+                 if run["tool"] == "gradle" else "")
+        prepare.append(f"{{ {compile}{again}; }} || exit $?")
     words = executed(run)
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
         goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
@@ -197,11 +213,12 @@ def scripts(run: dict) -> tuple[str, str]:
                     f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
-        if run["tool"] == "maven" or run.get("declared_in") else [
+        if run["tool"] in ("maven", ANT) or run.get("declared_in") else [
         f'if [ -s "{TASKS}" ]; then', f'  {tests} $(sort -u "{TASKS}") > $OUT/tests.log 2>&1',
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
-    execute = [jvm.ON_PATH,
+    execute = [jvm.ON_PATH, *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
+                               if run["tool"] == ANT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
@@ -549,6 +566,12 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                 "facts": {}}
     carried = {f"{AGENT}/asm.jar": asm,
                **{f"{AGENT}/{path.name}": path for path in sorted(RECORD.iterdir()) if path.is_file()}}
+    if any(run["tool"] == ANT for run in runs):  # Ant's distribution, unpacked by the preparation (`scripts`)
+        try:
+            carried[f"{preparation.IN}/{preparation.ANT[2]}"] = preparation.fetched(*preparation.ANT)
+        except container.Gap as gap:
+            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
+                    "facts": {}}
 
     def text(rel: str) -> str:
         return _text(Path(project) / rel)

@@ -165,3 +165,34 @@ def test_real_jvm_stack(tmp_path, real_stack, adapter, repository, commit, subfo
                gap=f"stack-analyser emitted no {tool} ID")
         assert adapter is ant, recorded
     assert routed, record["sources"]
+
+
+DUMBSTER = ("rjo1970/dumbster", "02856255a6cc7fae9648ea7d9f65cb8f30401c22")  # Ant, `<junit>`, JUnit in lib/
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
+                    reason="requires Daodan's container engine on Modal")
+def test_real_ant_target_that_runs_junit_is_observed_by_the_jvm_recorder(tmp_path):
+    """Dumbster: Ant's model names `test`, whose own tasks run `<junit fork="yes">`; the dynamic step runs
+    `ant test` as written, Ant's forks under the JVM agent, and places the calls its tests made."""
+    from daodan.core.dynamic import jvm
+    project, manifest = _snapshot(tmp_path, *DUMBSTER, ".")
+    record = premap.write(manifest, sources=(ant,), runner=container_runner.runner(manifest))
+    tests = record.get("tests") or []
+    found = [(one["runner"], one["argv"]) for one in tests] == [("ant", ["ant", "test"])]
+    report("ant", *DUMBSTER, "discovery", ["java", ant.WRAPPER, "build.xml"], returncode=0 if found else None,
+           evidence=f"tests {tests}", gap="" if found else str(record.get("gaps"))[-1500:])
+    assert found, (tests, record.get("gaps"))
+    files = sorted(path.relative_to(project).as_posix() for path in project.rglob("*")
+                   if path.is_file() and ".git" not in path.relative_to(project).parts)
+    planned = jvm.plan(record, files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
+    [run] = planned["runs"]
+    observed = jvm.observe(project, planned, tmp_path / "observe")
+    [done] = observed.get("runs") or [{}]
+    sites = len(observed.get("sites") or ())
+    ran = observed.get("state") == "ran" and done.get("state") == "ran" and done.get("tests", 0) > 0 and sites > 0
+    report("ant", *DUMBSTER, "tests", run["argv"], returncode=done.get("exit_code"), verified=ran,
+           evidence=f"{done.get('tests')} JUnit tests ({done.get('failures')} failures, {done.get('errors')} errors) "
+                    f"in {done.get('jvms')} JVMs under the agent; {sites} call sites placed" if ran else "",
+           gap="" if ran else str({key: observed.get(key) for key in ("state", "cause", "runs", "gaps")})[-2000:])
+    assert ran, observed

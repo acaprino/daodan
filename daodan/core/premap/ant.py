@@ -2,7 +2,9 @@
 
 The Java helper configures each default build.xml with Ant's ProjectHelper. The
 configuration evaluates top-level tasks, including imports, but requests no target.
-The model has no shell recipes: dependencies and locations come from Ant itself.
+The model has no shell recipes: dependencies, locations and the names of each target's own tasks come from Ant
+itself. A target that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`) is a `tests` entry, `ant
+<target>` in the build file's folder (runner `ant`: a command the JVM observer runs as written, `dynamic.scripted`).
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ NAME, VERSION, RANK = "ant", preparation.ANT_VERSION, "model"
 COMMAND_NODES = True
 MODEL_FACETS = ("units",)
 MANIFEST, WRAPPER = "build.xml", "AntModel.java"
+TESTS = ("junit", "junitlauncher")  # Ant's own tasks that run JUnit tests (ant.apache.org/manual/Tasks/)
 
 
 def commands(context) -> list[dict]:
@@ -27,7 +30,7 @@ def commands(context) -> list[dict]:
             for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
 
 
-def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict], list[dict]]:
+def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict], list[dict], list[dict]]:
     @cache
     def line_count(file: str) -> int:
         try:
@@ -35,7 +38,7 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
         except (OSError, ValueError):
             return 0
 
-    nodes, gaps = [], []
+    nodes, gaps, tests = [], [], []
     for target in root.findall("target"):
         name = target.findtext("name")
         if not name or name.startswith("-"):
@@ -52,11 +55,13 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
             continue
         needs = [dependency.text for dependency in target.findall("needs") if dependency.text]
         nodes.append(command_nodes.tool_node(entry, file, line, name, [NAME, name], needs=needs))
-    return nodes, gaps
+        if any(task.text in TESTS for task in target.findall("task")):
+            tests.append({"root": cwd, "runner": NAME, "argv": [NAME, name], "declared_in": file, "line": line})
+    return nodes, gaps, tests
 
 
 def read(context, commands: list[dict], results: list[dict]) -> dict:
-    units, files, gaps = [], [], []
+    units, files, gaps, tests = [], [], [], []
     for command, result in zip(commands, results):
         cwd = command["cwd"]
         entry = posixpath.normpath(posixpath.join(cwd, MANIFEST))
@@ -71,7 +76,7 @@ def read(context, commands: list[dict], results: list[dict]) -> dict:
             model = ET.fromstring(result["stdout"] or "")
             if model.tag != "targets":
                 raise ValueError("unexpected Ant model document")
-            nodes, missing = _nodes(context.inventory, cwd, entry, model)
+            nodes, missing, found = _nodes(context.inventory, cwd, entry, model)
         except (ET.ParseError, KeyError, ValueError):
             gaps.append({"kind": "model_failed", "path": entry,
                          "detail": "ant listing could not be read"})
@@ -80,4 +85,5 @@ def read(context, commands: list[dict], results: list[dict]) -> dict:
         units.append({"kind": "ant-project", "root": cwd, "manifest": entry, **({"name": name} if name else {})})
         files.append({"path": entry, "nodes": nodes, "partial": bool(missing)})
         gaps.extend(missing)
-    return {"facts": {"units": units, "command_files": files}, "gaps": gaps}
+        tests += found
+    return {"facts": {"units": units, "command_files": files, **({"tests": tests} if tests else {})}, "gaps": gaps}

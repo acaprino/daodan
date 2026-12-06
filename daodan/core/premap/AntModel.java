@@ -11,6 +11,7 @@ import org.apache.tools.ant.MagicNames;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.ProjectHelper;
 import org.apache.tools.ant.Target;
+import org.apache.tools.ant.Task;
 
 /** Call Ant's own project loader, with the same build file properties as its CLI. */
 public class AntModel {
@@ -45,6 +46,10 @@ public class AntModel {
             text(output, "file", location.getFileName());
             for (String dependency : Collections.list(target.getDependencies())) {
                 text(output, "needs", dependency);
+            }
+            // The tasks the target runs itself, as Ant names them, not run: `junit` and `junitlauncher` run tests.
+            for (Task task : target.getTasks()) {
+                text(output, "task", task.getTaskName());
             }
             output.writeEndElement();
         }
