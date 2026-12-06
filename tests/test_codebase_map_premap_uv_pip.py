@@ -35,7 +35,9 @@ def test_uv_resolves_the_files_pip_is_given_and_its_via_lines_are_the_edges(tmp_
                                   "constraints.txt": "idna<4\n", "requirements.txt": "-r requirements/base.txt\n"
                                                                                      "-c constraints.txt\n",
                                   # pip-tools' layered `.in`: constrained by the lock pip is still given
-                                  "dev-requirements.in": "-c requirements.txt\npytest\n"})
+                                  "requirements/prod.in": "flask\n",
+                                  "requirements/prod.txt": "# pip-compile --output-file=prod.txt prod.in\nflask==3.1.0\n",
+                                  "requirements/dev.in": "-c prod.txt\npytest\n"})
     asked = []
 
     def run(commands, **_):
@@ -44,8 +46,9 @@ def test_uv_resolves_the_files_pip_is_given_and_its_via_lines_are_the_edges(tmp_
 
     record = premap.write(manifest, sources=(requirements, uv_pip), runner=run)
     assert [(c["cwd"], c["argv"]) for c in asked] == [(".", [*uv_pip.COMPILE, "requirements-dev.txt"]),
-                                                       (".", [*uv_pip.COMPILE, "requirements.txt"])]  # one at a time
-    graph, _ = record["package_graphs"]
+                                                       (".", [*uv_pip.COMPILE, "requirements.txt"]),
+                                                       (".", [*uv_pip.COMPILE, "requirements/prod.txt"])]  # one at a time
+    graph, _, _ = record["package_graphs"]
     assert (graph["ecosystem"], graph["path"]) == ("pypi", "requirements-dev.txt")
     nodes = graph["nodes"]
     assert nodes[0]["manifest"] == "requirements-dev.txt"

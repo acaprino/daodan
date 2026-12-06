@@ -1,7 +1,7 @@
 """Source: uv's resolution of a unit's requirements files, `uv pip compile`, in Daodan's container.
 
 For each unit the `requirements` source states (its `config.requirements`), `commands` describes, in the unit's
-folder, `uv pip compile --universal --no-header` of each `.txt` file no other `.txt` includes or constrains, one at
+folder, `uv pip compile --universal --no-header` of each `.txt` file no other of them includes or constrains, one at
 a time (a project's files may pin apart: a `tests-min.txt` beside a `dev.txt`): uv resolves it as pip would install
 it, for every platform, with the registries open, and writes nothing in the project. A local project a file names
 (`-e .`) has its metadata built there, in the container, never on the host. `read` gives one `package_graphs` entry
@@ -26,23 +26,24 @@ ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
 
 def _roots(members: list[str], text) -> list[str]:
-    """The `.txt` files of a unit that no other `.txt` of them includes (`-r`) or constrains (`-c`): what pip is
-    given. A `.in` file names nothing here: pip-tools' layered `dev.in` constrains with the lock it is compiled
-    against (`-c requirements.txt`), which pip is still given."""
+    """The `.txt` files of a unit that no other of its files includes (`-r`) and no other `.txt` constrains (`-c`):
+    what pip is given. A `.in` is pip-compile's input: the lock compiled from one that includes a file (`-r docs.txt`)
+    holds that file's packages; one it constrains (pip-tools' layered `-c requirements.txt`) is still given to pip."""
     named = set()
-    for rel in (member for member in members if member.endswith(".txt")):
+    for rel in members:
         found = requirements._parse(text(rel) or "")
         named |= {posixpath.normpath(posixpath.join(posixpath.dirname(rel), name))
-                  for name in found["includes"] + found["constraints"]}
+                  for name in found["includes"] + (found["constraints"] if rel.endswith(".txt") else [])}
     return [rel for rel in members if rel not in named and rel.endswith(".txt")]
 
 
 def commands(context):
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
+    disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
+    text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
     return [{"tool": NAME, "argv": [*COMPILE, posixpath.relpath(rel, unit["root"])], "cwd": unit["root"], "env": ENV,
              "phase": "execute"}
-            for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [],
-                                                 context.inventory.text)] or None
+            for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [], text)] or None
 
 
 def _graph(text: str, manifest: str) -> list[dict]:
