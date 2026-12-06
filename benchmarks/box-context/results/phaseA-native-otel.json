@@ -1,0 +1,1837 @@
+{
+  "given": "premap-native",
+  "container": "docker",
+  "near": 3,
+  "valid": true,
+  "cases": [
+    {
+      "case": "otel-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "start_modules": 14,
+      "start_modules_covered": 1,
+      "surfaces": 14,
+      "surfaces_covered": 1,
+      "test_modules": 14,
+      "test_modules_covered": 0,
+      "builds": 0,
+      "builds_right": 0,
+      "prepares": 0,
+      "prepares_right": 0,
+      "start_gap_only": 1,
+      "starts_given": 9,
+      "starts_stray": 0,
+      "tests_given": 3,
+      "label_problems": [],
+      "units": {
+        "Accounting": "src/accounting",
+        "cart @src/cart": "src/cart",
+        "cart @src/cart/src": "src/cart/src",
+        "cart.tests": "src/cart/tests",
+        "currency": "src/currency",
+        "currency-proto": "src/currency/genproto",
+        "email": "src/email",
+        "flagd_ui": "src/flagd-ui",
+        "fraud-detection": "src/fraud-detection",
+        "frontend": "src/frontend",
+        "github.com/open-telemetry/opentelemetry-demo/src/checkout": "src/checkout",
+        "github.com/open-telemetry/opentelemetry-specification/internal/tools": "internal/tools",
+        "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": "src/product-catalog",
+        "opentelemetry-demo": ".",
+        "opentelemetry-demo-ad": "src/ad",
+        "opentelemetry-demo-recommendation": "src/recommendation",
+        "openteletry-demo/quote": "src/quote",
+        "payment": "src/payment",
+        "react-native-app @src/react-native-app": "src/react-native-app",
+        "shipping": "src/shipping"
+      },
+      "sources": [
+        {
+          "rank": "reader",
+          "seconds": 0.082,
+          "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.002,
+          "source": "python-build@daodan/premap/v4",
+          "state": "not_needed"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.463,
+          "source": "requirements@daodan/premap/v2",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.837,
+          "source": "python-tests@daodan/premap/v1",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.018,
+          "source": "npm-files@daodan/premap/v1",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.217,
+          "source": "npm-tests@daodan/premap/v6",
+          "state": "not_needed"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.004,
+          "source": "npm-start@daodan/premap/v6",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.004,
+          "source": "jvm-files@daodan/premap/v5",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.004,
+          "source": "project-files@daodan/premap/v2",
+          "state": "ran"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.0,
+          "source": "gitmodules@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.005,
+          "source": "autotools@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "rank": "reader",
+          "seconds": 0.013,
+          "source": "profiles-files@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "reader",
+          "seconds": 33.539,
+          "source": "renovate@44.239.1",
+          "state": "ran",
+          "tools": [
+            "renovate"
+          ]
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 3.056,
+          "source": "compose@5.6.1",
+          "state": "ran",
+          "tools": [
+            "compose"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.005,
+          "source": "profiles@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 32.627,
+          "source": "buildkit@v0.35.1",
+          "state": "ran",
+          "tools": [
+            "daodan-dockerfile"
+          ]
+        },
+        {
+          "commands": 10,
+          "phases": [
+            "execute",
+            "prepare"
+          ],
+          "rank": "model",
+          "seconds": 0.007,
+          "source": "go@1.27.3",
+          "state": "not_run",
+          "tools": [
+            "go"
+          ]
+        },
+        {
+          "commands": 2,
+          "phases": [
+            "execute",
+            "prepare"
+          ],
+          "rank": "model",
+          "seconds": 0.005,
+          "source": "cargo@1.99.1",
+          "state": "not_run",
+          "tools": [
+            "cargo"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.002,
+          "source": "uv@0.11.28",
+          "state": "not_needed"
+        },
+        {
+          "commands": 2,
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 0.059,
+          "source": "tsc@6.0.3",
+          "state": "not_run",
+          "tools": [
+            "tsc"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.002,
+          "source": "angular-workspace@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "commands": 13,
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 0.008,
+          "source": "npm@bundled with Node",
+          "state": "not_run",
+          "tools": [
+            "npm"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.002,
+          "source": "nx@daodan/premap/v1",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 5.267,
+          "source": "cmake@4.4.5",
+          "state": "ran",
+          "tools": [
+            "cmake"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.002,
+          "source": "meson@1.12.1",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.002,
+          "source": "bazel@9.3.1",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 1.827,
+          "source": "make@4.3",
+          "state": "ran",
+          "tools": [
+            "make"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "just@1.59.0",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "mise@2026.11.8",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "task@3.55.0",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "zig@0.16.0",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "clojure@1.12.8.1686",
+          "state": "not_needed"
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "ant@1.10.18",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "prepare"
+          ],
+          "rank": "model",
+          "seconds": 49.261,
+          "source": "gradle@9.9.1",
+          "state": "ran",
+          "tools": [
+            "gradle"
+          ]
+        },
+        {
+          "rank": "model",
+          "seconds": 0.0,
+          "source": "sbt@1.13.1",
+          "state": "not_needed"
+        },
+        {
+          "phases": [
+            "execute"
+          ],
+          "rank": "model",
+          "seconds": 10.598,
+          "source": "dotnet@10.0.404",
+          "state": "ran",
+          "tools": [
+            "dotnet"
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "detail": "Directory scope cannot distinguish build ownership: react-native-app@src/react-native-app, react-native-app@src/react-native-app+",
+          "kind": "ownership_ambiguous",
+          "path": "src/react-native-app",
+          "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+        },
+        {
+          "detail": "install scripts are not run (cypress, protobufjs): what they generate is unknown",
+          "kind": "not_executed",
+          "path": "src/frontend/package.json",
+          "source": "npm-files@daodan/premap/v1"
+        },
+        {
+          "detail": "install scripts are not run (protobufjs): what they generate is unknown",
+          "kind": "not_executed",
+          "path": "src/payment/package.json",
+          "source": "npm-files@daodan/premap/v1"
+        },
+        {
+          "detail": "src/payment/package.json#scripts.start starts what reads compiled output and the package declares no `build` script",
+          "kind": "build_command_missing",
+          "path": "src/payment/package.json",
+          "source": "npm-start@daodan/premap/v6"
+        },
+        {
+          "detail": "the Java version of a Gradle build is declared in its build scripts, which only Gradle runs: no source states it before the build",
+          "kind": "toolchain_undeclared",
+          "path": "src/ad",
+          "source": "jvm-files@daodan/premap/v5"
+        },
+        {
+          "detail": "the Java version of a Gradle build is declared in its build scripts, which only Gradle runs: no source states it before the build",
+          "kind": "toolchain_undeclared",
+          "path": "src/fraud-detection",
+          "source": "jvm-files@daodan/premap/v5"
+        },
+        {
+          "detail": "the Java version of a Gradle build is declared in its build scripts, which only Gradle runs: no source states it before the build",
+          "kind": "toolchain_undeclared",
+          "path": "src/recommendation",
+          "source": "jvm-files@daodan/premap/v5"
+        },
+        {
+          "detail": ".github/workflows/run-agentic-telemetry-tests.yml#jobs.build-images.steps.4 runs `make build-agentic`, whose target build-agentic reaches build-agentic in Makefile, which runs Docker Compose through make (Makefile:189 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) build`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#build-agentic",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-agentic-telemetry-tests.yml#jobs.agentic-telemetry-tests.steps.5 runs `make run-telemetry-tests-agentic`, whose target run-telemetry-tests-agentic reaches run-telemetry-tests-agentic in Makefile, which runs Docker Compose through make (Makefile:272 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) up --force-recreate --remove-orphans --detach`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#run-telemetry-tests-agentic",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-agentic-telemetry-tests.yml#jobs.agentic-telemetry-tests.steps.7 runs `make stop`, whose target stop reaches stop in Makefile, which runs Docker Compose through make (Makefile:383 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#stop",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-telemetry-tests.yml#jobs.build-images.steps.4 runs `make build`, whose target build reaches build in Makefile, which runs Docker Compose through make (Makefile:179 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) build $(service)`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#build",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-telemetry-tests.yml#jobs.telemetry-tests-full.steps.5 runs `make run-telemetry-tests`, whose target run-telemetry-tests reaches stop in Makefile, which runs Docker Compose through make (Makefile:383 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#stop",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-telemetry-tests.yml#jobs.telemetry-tests-full.steps.7 runs `make stop`, whose target stop reaches stop in Makefile, which runs Docker Compose through make (Makefile:383 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#stop",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-telemetry-tests.yml#jobs.telemetry-tests-minimal.steps.5 runs `make run-telemetry-tests-minimal`, whose target run-telemetry-tests-minimal reaches stop in Makefile, which runs Docker Compose through make (Makefile:383 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#stop",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": ".github/workflows/run-telemetry-tests.yml#jobs.telemetry-tests-minimal.steps.7 runs `make stop`, whose target stop reaches stop in Makefile, which runs Docker Compose through make (Makefile:383 `$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) down --remove-orphans --volumes`): Daodan does not read it, and the services it starts do not start beside the tests",
+          "kind": "compose_not_read",
+          "path": "Makefile#stop",
+          "source": "renovate@44.239.1"
+        },
+        {
+          "detail": "compose.agent.yaml: docker compose config: service \"chatbot\" depends on undefined service \"opamp-server\": invalid compose project",
+          "kind": "model_failed",
+          "path": "compose.agent.yaml",
+          "source": "compose@5.6.1"
+        },
+        {
+          "cause": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "detail": "10 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "kind": "model_not_run",
+          "remedy": "answer in the app, then analyze again",
+          "source": "go@1.27.3"
+        },
+        {
+          "detail": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "hosts": [
+            "github.com",
+            "codeload.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+          ],
+          "kind": "approval_required",
+          "source": "go@1.27.3"
+        },
+        {
+          "cause": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "detail": "2 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "kind": "model_not_run",
+          "remedy": "answer in the app, then analyze again",
+          "source": "cargo@1.99.1"
+        },
+        {
+          "detail": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "hosts": [
+            "github.com",
+            "codeload.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+          ],
+          "kind": "approval_required",
+          "source": "cargo@1.99.1"
+        },
+        {
+          "cause": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "detail": "2 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "kind": "model_not_run",
+          "remedy": "answer in the app, then analyze again",
+          "source": "tsc@6.0.3"
+        },
+        {
+          "detail": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "hosts": [
+            "github.com",
+            "codeload.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+          ],
+          "kind": "approval_required",
+          "source": "tsc@6.0.3"
+        },
+        {
+          "cause": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "detail": "13 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "kind": "model_not_run",
+          "remedy": "answer in the app, then analyze again",
+          "source": "npm@bundled with Node"
+        },
+        {
+          "detail": "the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again",
+          "hosts": [
+            "github.com",
+            "codeload.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+          ],
+          "kind": "approval_required",
+          "source": "npm@bundled with Node"
+        },
+        {
+          "detail": "cmake configure: CMake Error at CMakeLists.txt:7 (find_package): Could not find a package configuration file provided by \"Protobuf\" with any of the following names: Protobuf.cps protobuf.cps ProtobufConfig.cmake protobuf-config.cmake Add the installation prefix of \"Protobuf\" to CMAKE_PREFIX_PATH or set \"Protobuf_DIR\" to a directory containing one of the above files. If \"Protobuf\" provides a separate development package or SDK, be sure it has been installed. -- Configuring incomplete, errors occurred!",
+          "kind": "model_failed",
+          "path": "src/currency",
+          "source": "cmake@4.4.5"
+        },
+        {
+          "detail": "cmake configure: CMake Error at CMakeLists.txt:4 (find_package): Could not find a package configuration file provided by \"Protobuf\" with any of the following names: Protobuf.cps protobuf.cps ProtobufConfig.cmake protobuf-config.cmake Add the installation prefix of \"Protobuf\" to CMAKE_PREFIX_PATH or set \"Protobuf_DIR\" to a directory containing one of the above files. If \"Protobuf\" provides a separate development package or SDK, be sure it has been installed. -- Configuring incomplete, errors occurred!",
+          "kind": "model_failed",
+          "path": "src/currency/genproto",
+          "source": "cmake@4.4.5"
+        },
+        {
+          "detail": "2 Python files that no unit of kind python-project holds",
+          "files": 2,
+          "kind": "code_outside_units",
+          "language": "Python",
+          "path": "internal/tools",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "1 Python files that no unit of kind python-project holds",
+          "files": 1,
+          "kind": "code_outside_units",
+          "language": "Python",
+          "path": "src/shared",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "21 Elixir / Euphoria files and no analyzer lists the language: their code is in no graph",
+          "files": 21,
+          "kind": "no_analyzer",
+          "language": "Elixir / Euphoria",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "6 Hack / PHP files and no analyzer lists the language: their code is in no graph",
+          "files": 6,
+          "kind": "no_analyzer",
+          "language": "Hack / PHP",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "4 Batchfile files and no analyzer lists the language: their code is in no graph",
+          "files": 4,
+          "kind": "no_analyzer",
+          "language": "Batchfile",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "2 CMake files and no analyzer lists the language: their code is in no graph",
+          "files": 2,
+          "kind": "no_analyzer",
+          "language": "CMake",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "30 Dockerfile files and no analyzer lists the language: their code is in no graph",
+          "files": 30,
+          "kind": "no_analyzer",
+          "language": "Dockerfile",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "17 Elixir files and no analyzer lists the language: their code is in no graph",
+          "files": 17,
+          "kind": "no_analyzer",
+          "language": "Elixir",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "1 Makefile files and no analyzer lists the language: their code is in no graph",
+          "files": 1,
+          "kind": "no_analyzer",
+          "language": "Makefile",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "3 Ruby files and no analyzer lists the language: their code is in no graph",
+          "files": 3,
+          "kind": "no_analyzer",
+          "language": "Ruby",
+          "source": "premap@daodan/premap/v1"
+        },
+        {
+          "detail": "5 Shell files and no analyzer lists the language: their code is in no graph",
+          "files": 5,
+          "kind": "no_analyzer",
+          "language": "Shell",
+          "source": "premap@daodan/premap/v1"
+        }
+      ],
+      "start_details": {
+        "modes": {
+          "image": 30,
+          "start": 6,
+          "run": 2,
+          "dev": 1
+        },
+        "without_argv": {
+          "image": 30
+        },
+        "image_declarations": [
+          {
+            "declared_in": "compose.yaml#services.ad",
+            "service": "ad"
+          },
+          {
+            "declared_in": "compose.yaml#services.cart",
+            "service": "cart"
+          },
+          {
+            "declared_in": "compose.yaml#services.checkout",
+            "service": "checkout"
+          },
+          {
+            "declared_in": "compose.yaml#services.currency",
+            "service": "currency"
+          },
+          {
+            "declared_in": "compose.yaml#services.email",
+            "service": "email"
+          },
+          {
+            "declared_in": "compose.yaml#services.flagd-ui",
+            "service": "flagd-ui"
+          },
+          {
+            "declared_in": "compose.yaml#services.frontend",
+            "service": "frontend"
+          },
+          {
+            "declared_in": "compose.yaml#services.frontend-proxy",
+            "service": "frontend-proxy"
+          },
+          {
+            "declared_in": "compose.yaml#services.image-provider",
+            "service": "image-provider"
+          },
+          {
+            "declared_in": "compose.yaml#services.load-generator",
+            "service": "load-generator"
+          },
+          {
+            "declared_in": "compose.yaml#services.payment",
+            "service": "payment"
+          },
+          {
+            "declared_in": "compose.yaml#services.product-catalog",
+            "service": "product-catalog"
+          },
+          {
+            "declared_in": "compose.yaml#services.quote",
+            "service": "quote"
+          },
+          {
+            "declared_in": "compose.yaml#services.recommendation",
+            "service": "recommendation"
+          },
+          {
+            "declared_in": "compose.yaml#services.shipping",
+            "service": "shipping"
+          },
+          {
+            "declared_in": "compose.yaml#services.telemetry-docs",
+            "service": "telemetry-docs"
+          },
+          {
+            "declared_in": "src/accounting/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/agent/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/chatbot/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/checkout/genproto/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/currency/genproto/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/fraud-detection/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/frontend/genproto/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/kafka/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/mcp/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/opamp-server/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/opensearch/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/product-catalog/genproto/Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "src/react-native-app/android.Dockerfile",
+            "service": null
+          },
+          {
+            "declared_in": "test/telemetry/Dockerfile",
+            "service": null
+          }
+        ]
+      },
+      "reach": {
+        "case": "otel-demo",
+        "nodes": 114,
+        "uncovered_by_premap": [
+          {
+            "unit": "Accounting",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/accounting",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 16,
+                "argv": "docker compose -f compose.yaml -f compose.full.yaml up accounting",
+                "declared_in": "compose.full.yaml:12",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.full.yaml:accounting",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose -f compose.yaml -f compose.full.yaml build accounting",
+                  "build_in_node": true,
+                  "node": "compose.full.yaml:build:accounting"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "Accounting",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/accounting",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "cart @src/cart/src",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/cart/src",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 5,
+                "argv": "docker compose up cart",
+                "declared_in": "compose.yaml:80",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:cart",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build cart",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:cart"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "cart @src/cart/src",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/cart/src",
+            "ways": [
+              {
+                "need": 22,
+                "argv": "dotnet test",
+                "declared_in": "src/cart/cart.slnx:8",
+                "root": "above",
+                "found": true,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/cart/cart.slnx",
+                "in_prose": false,
+                "shown": "no"
+              },
+              {
+                "need": 23,
+                "argv": "dotnet test ./tests/cart.tests.csproj",
+                "declared_in": "src/cart/src/Dockerfile:30",
+                "root": "above",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/cart/src/Dockerfile",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": false,
+            "shown": "no"
+          },
+          {
+            "unit": "currency",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/currency",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 7,
+                "argv": "docker compose up currency",
+                "declared_in": "compose.yaml:180",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:currency",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build currency",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:currency"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "currency",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/currency",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "email",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/email",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 8,
+                "argv": "docker compose up email",
+                "declared_in": "compose.yaml:218",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:email",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build email",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:email"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "email",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/email",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "flagd_ui",
+            "kind": "starts",
+            "surface": "web",
+            "unit_root": "src/flagd-ui",
+            "ways": [
+              {
+                "need": 0,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 15,
+                "argv": "docker compose up flagd-ui",
+                "declared_in": "compose.yaml:728",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:flagd-ui",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build flagd-ui",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:flagd-ui"
+                }
+              },
+              {
+                "need": 18,
+                "argv": "mix phx.server",
+                "declared_in": "src/flagd-ui/README.md:19",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/flagd-ui/README.md",
+                "in_prose": true,
+                "shown": "no"
+              },
+              {
+                "need": 19,
+                "argv": "iex -S mix phx.server",
+                "declared_in": "src/flagd-ui/README.md:19",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/flagd-ui/README.md",
+                "in_prose": true,
+                "shown": "no"
+              }
+            ],
+            "in_node": true,
+            "in_prose": true,
+            "shown": "full"
+          },
+          {
+            "unit": "flagd_ui",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/flagd-ui",
+            "ways": [
+              {
+                "need": 25,
+                "argv": "mix test",
+                "declared_in": "src/flagd-ui/Dockerfile:45",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/flagd-ui/Dockerfile",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": false,
+            "shown": "no"
+          },
+          {
+            "unit": "fraud-detection",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/fraud-detection",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 17,
+                "argv": "docker compose -f compose.yaml -f compose.full.yaml up fraud-detection",
+                "declared_in": "compose.full.yaml:47",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.full.yaml:fraud-detection",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose -f compose.yaml -f compose.full.yaml build fraud-detection",
+                  "build_in_node": true,
+                  "node": "compose.full.yaml:build:fraud-detection"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "fraud-detection",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/fraud-detection",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "frontend",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/frontend",
+            "ways": [
+              {
+                "need": 26,
+                "argv": "make run-frontend-tests",
+                "declared_in": "Makefile:230",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/checkout",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 6,
+                "argv": "docker compose up checkout",
+                "declared_in": "compose.yaml:118",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:checkout",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build checkout",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:checkout"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/checkout",
+            "ways": [
+              {
+                "need": 24,
+                "argv": "go test ./...",
+                "declared_in": "src/checkout/go.mod:1",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/checkout/go.mod",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": false,
+            "shown": "no"
+          },
+          {
+            "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/product-catalog",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 11,
+                "argv": "docker compose up product-catalog",
+                "declared_in": "compose.yaml:520",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:product-catalog",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build product-catalog",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:product-catalog"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/product-catalog",
+            "ways": [
+              {
+                "need": 27,
+                "argv": "go test ./...",
+                "declared_in": "src/product-catalog/go.mod:1",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/product-catalog/go.mod",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": false,
+            "shown": "no"
+          },
+          {
+            "unit": "opentelemetry-demo-ad",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/ad",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 4,
+                "argv": "docker compose up ad",
+                "declared_in": "compose.yaml:32",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:ad",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build ad",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:ad"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "opentelemetry-demo-ad",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/ad",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "opentelemetry-demo-recommendation",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/recommendation",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 13,
+                "argv": "docker compose up recommendation",
+                "declared_in": "compose.yaml:607",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:recommendation",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build recommendation",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:recommendation"
+                }
+              },
+              {
+                "need": 21,
+                "argv": "./gradlew bootRun",
+                "declared_in": "src/recommendation/build.gradle:8",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/recommendation/build.gradle",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "opentelemetry-demo-recommendation",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/recommendation",
+            "ways": [
+              {
+                "need": 28,
+                "argv": "./gradlew test",
+                "declared_in": "src/recommendation/build.gradle:110",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/recommendation/build.gradle",
+                "in_prose": false,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": false,
+            "shown": "no"
+          },
+          {
+            "unit": "openteletry-demo/quote",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/quote",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 12,
+                "argv": "docker compose up quote",
+                "declared_in": "compose.yaml:570",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:quote",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build quote",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:quote"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "openteletry-demo/quote",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/quote",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "payment",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/payment",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 10,
+                "argv": "docker compose up payment",
+                "declared_in": "compose.yaml:471",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:payment",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build payment",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:payment"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "payment",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/payment",
+            "ways": [
+              {
+                "need": 30,
+                "argv": "make run-telemetry-tests",
+                "declared_in": "Makefile:234",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:run-frontend-tests",
+                "in_prose": false,
+                "shown": "full"
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "shipping",
+            "kind": "starts",
+            "surface": null,
+            "unit_root": "src/shipping",
+            "ways": [
+              {
+                "need": 1,
+                "argv": "make start",
+                "declared_in": "Makefile:313",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 3,
+                "argv": "make start-minimal",
+                "declared_in": "Makefile:325",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "Makefile:start",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "make build",
+                  "build_in_node": true,
+                  "node": "Makefile:build"
+                }
+              },
+              {
+                "need": 14,
+                "argv": "docker compose up shipping",
+                "declared_in": "compose.yaml:653",
+                "root": "above",
+                "found": false,
+                "in_node": true,
+                "node": "compose.yaml:shipping",
+                "in_prose": false,
+                "shown": "full",
+                "build": {
+                  "argv": "docker compose build shipping",
+                  "build_in_node": true,
+                  "node": "compose.yaml:build:shipping"
+                }
+              }
+            ],
+            "in_node": true,
+            "in_prose": false,
+            "shown": "full"
+          },
+          {
+            "unit": "shipping",
+            "kind": "tests",
+            "surface": null,
+            "unit_root": "src/shipping",
+            "ways": [
+              {
+                "need": 29,
+                "argv": "cargo test",
+                "declared_in": "src/shipping/README.md:22",
+                "root": "same",
+                "found": false,
+                "in_node": false,
+                "node": null,
+                "why": "no reader for src/shipping/README.md",
+                "in_prose": true,
+                "shown": "no"
+              }
+            ],
+            "in_node": false,
+            "in_prose": true,
+            "shown": "no"
+          }
+        ]
+      },
+      "seconds": 225.89
+    }
+  ],
+  "all": {
+    "start_modules": 14,
+    "start_modules_covered": 1,
+    "surfaces": 14,
+    "surfaces_covered": 1,
+    "test_modules": 14,
+    "test_modules_covered": 0,
+    "builds": 0,
+    "builds_right": 0,
+    "prepares": 0,
+    "prepares_right": 0,
+    "start_gap_only": 1,
+    "starts_given": 9,
+    "starts_stray": 0,
+    "tests_given": 3
+  }
+}

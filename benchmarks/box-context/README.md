@@ -1151,6 +1151,12 @@ sostituito se il punto 2 lo cambia):
 - il punto 2 è chiuso se `compose.full.yaml` dà i nodi di `accounting` e `fraud-detection` con
   `-f compose.yaml -f compose.full.yaml`; altrimenti si legge il nuovo errore prima di scrivere codice.
 
+Punto 2, misurato (`native.py` su otel-demo, `results/phaseA-native-otel.json`): chiuso senza codice nuovo.
+`docker compose -f compose.yaml -f compose.full.yaml up accounting` e `... up fraud-detection` sono nodi, con
+`build_in_node` vero; nessun bisogno perso, 0 problemi delle etichette. Resta `compose.agent.yaml`, che Compose
+rifiuta da solo e sopra il primario (`chatbot` dipende da `opamp-server`, che non dichiara): nessuna etichetta lo
+chiede. Lo snapshot nuovo di otel-demo sostituisce il vecchio nelle corse che seguono.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
