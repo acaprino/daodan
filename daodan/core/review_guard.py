@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path, PurePosixPath
 
-from daodan.core import confinement, secret_mask, source_files
+from daodan.core import confinement, env_files, secret_mask, source_files
 from daodan.core.container import Gap
 
 SCHEMA = "daodan/review-guard/v1"
@@ -81,9 +81,9 @@ def _candidates(raw: str | Path, base: Path) -> list[Path]:
 
 
 def _is_name_forbidden(path: Path, *, inspect_content: bool = True) -> bool:
-    """Daodan's canonical `file-formats.json` forbidden/secret-name check plus `*.env` (e.g. `service.env`)."""
-    name = path.name.lower()
-    if name.endswith(".env"):
+    """Daodan's canonical `file-formats.json` forbidden/secret-name check plus every environment file
+    (`env_files.recognised`: `service.env` too)."""
+    if env_files.recognised(path.name):
         return True
     existing = path if (inspect_content and path.is_file() and not path.is_symlink()) else None
     return source_files.is_forbidden(path.name, existing)

@@ -718,7 +718,7 @@ Daodan raccoglie, il modello giudica e completa. Queste regole prevalgono sulla 
    di ogni cartella sopra e della sua, con le righe numerate (`percorso:riga`, citabile con `node` null); quelli
    della radice sono in testa e identici per tutti i moduli del progetto: li limita solo il limite della chiamata,
    mai lo spazio che resta al singolo modulo. Un comando citato da un file di prosa passa solo se le righe citate
-   scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`container.example`:
+   scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`env_files.example`:
    `.env.example`, `.env.sample`...) interi. Scelta aperta del proprietario: un `.env` vero è solo nominato
    (`ENV:`), senza i nomi delle variabili che la regola chiede, perché Daodan lo apre solo nel container e gli
    snapshot senza container non li hanno (lacuna `box_evidence_partial` con i file). I modelli d'ambiente con
@@ -940,9 +940,19 @@ nella scatola dei comandi. I testi delle ricette provengono dalle dichiarazioni 
 Il proprietario: i file d'ambiente vanno letti tutti, e serve un meccanismo che li riconosca; Daodan ha già in casa
 ciò che serve. `daodan/core/env_files.py` li trova tra i file che Git traccia e li riconosce dal nome, senza aprirne
 nessuno: è un file d'ambiente quello che Linguist chiama `Dotenv` (il catalogo del riconoscitore, `daodan/formats`:
-`.env`, i nomi che elenca, ogni `*.env`) o che il registro vieta come `.env.*` (`container.dotenv`, che tiene anche i
-nomi che Linguist non elenca, `.env.docker`). È un esempio pubblicato dove lo dice `container.example` di un nome
-`.env.*` (l'ultima parte, regola invariata) o dove un nome `*.env` ha una di quelle parole prima del suffisso.
+`.env`, i nomi che elenca, ogni `*.env`) o che il registro vieta come `.env.*` (che tiene anche i nomi che Linguist
+non elenca, `.env.docker`). È un esempio pubblicato un nome `.env.*` la cui ultima parte è `example`, `sample`,
+`template` o `dist` (regola invariata), o un nome `*.env` con una di quelle parole prima del suffisso.
+
+Una sola regola per tutto Daodan (il proprietario, 6 dicembre 2026: «un modulo ad hoc»; l'importante è che i valori
+non li veda il modello). Prima le regole erano quattro e non vedevano gli stessi file: il container (`.env`,
+`.env.*`), il passo dinamico (gli esempi `.env.*`), `review_guard` (anche `*.env`) e la scatola. Un `*.env` vero
+(`netbox.env`, `docker-compose.env` di paperless-ngx) entrava nel container come un file qualunque: nessun
+segnaposto, nessuna maschera, quindi i suoi valori potevano finire nei log che il modello legge. Ora
+`env_files.PATTERNS` (`.env`, `.env.*`, `*.env`) è l'unico elenco: lo usano l'host (`recognised`, `example`), la
+copia del container (`container.carried`), la shell che mette i segnaposto (`find_files` in `container.named`), il
+lettore dei valori (`container.RESOLVE`), il passo dinamico e `review_guard`. Il codice del progetto nel container
+riceve i valori dove serve per avviare, costruire e testare (`container.filled`), come già per `.env`.
 
 Regola di decisione, scritta prima della misura: un segno riceve codice solo se trova, in più di un progetto, file
 che gli altri segni non trovano.

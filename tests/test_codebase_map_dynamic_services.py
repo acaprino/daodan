@@ -32,6 +32,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
+from daodan.core import env_files  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
@@ -876,15 +877,32 @@ def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_pat
 
 def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_values_are_secret():
     """`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, with a name between (`.env.local.example`),
-    in any case, are examples the project publishes; `.env`, `.env.local`, `.env.example.local` are not."""
+    in any case, and a `*.env` name with one of those words before the suffix are examples the project publishes;
+    `.env`, `.env.local`, `.env.example.local`, `service.env` are not."""
     for name, public in ((".env.example", True), (".env.sample", True), (".env.template", True),
                          (".env.dist", True), (".env.local.example", True), (".ENV.Example", True),
                          (".env", False), (".env.local", False), (".env.example.local", False),
-                         (".env.production", False), ("env.example", False)):
-        assert container.example(name) is public, name
+                         (".env.production", False), ("env.example", False), ("template.env", True),
+                         ("service.env", False)):
+        assert env_files.example(name) is public, name
     values = {".env.example": {"URL": "http://localhost:3000"}, "web/.env.local.example": {"A": "abcdef"},
-              ".env": {"KEY": "changethis"}}
-    assert container.secret(values) == {".env": {"KEY": "changethis"}}
+              ".env": {"KEY": "changethis"}, "web/template.env": {"B": "ghijkl"}, "web/service.env": {"C": "mnopqr"}}
+    assert container.secret(values) == {".env": {"KEY": "changethis"}, "web/service.env": {"C": "mnopqr"}}
+
+
+def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
+    """`env_files.PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
+    are read in the container alone, and the shell that writes their placeholders finds it too."""
+    import subprocess
+    assert env_files.PATTERNS == (".env", ".env.*", "*.env")
+    write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
+    for rel, text in write_files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    found = subprocess.run(["sh", "-c", env_files.find_files(".")], cwd=tmp_path, capture_output=True, text=True,
+                           check=True).stdout.split()
+    assert sorted(found) == ["./.env.docker", "./app/.env", "./service.env"]
+    assert container.RESOLVE.count(repr(list(env_files.PATTERNS)).replace("'", '"')) == 1
 
 
 def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_short_one_as_a_whole_word():
