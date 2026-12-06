@@ -1,0 +1,687 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "justfile:442",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "just",
+       "android_build"
+      ],
+      "source": "project",
+      "declared_in": "justfile:398",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "just",
+       "setup_android"
+      ],
+      "source": "project",
+      "declared_in": "justfile:230",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "cedinia @cedinia": [
+       "android"
+      ]
+     },
+     "premap": {
+      "starts:1": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "justfile:333",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "app": [
+       null
+      ],
+      "cedinia @cedinia": [
+       null
+      ],
+      "czkawka_gui": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "ci_tester",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "ci_tester",
+      "path to the czkawka_cli binary"
+     ],
+     "source": "project",
+     "declared_in": "ci_tester/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo",
+     "build": {
+      "root": "ci_tester",
+      "argv": [
+       "cargo",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "ci_tester/Cargo.toml",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "ci_tester": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:2": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "just",
+      "itests"
+     ],
+     "source": "project",
+     "declared_in": "justfile:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "just",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "ci_tester": [
+       null
+      ],
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:1": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "czkawka_cli",
+     "argv": [
+      "cargo",
+      "run",
+      "--release",
+      "--bin",
+      "czkawka_cli"
+     ],
+     "source": "project",
+     "declared_in": "czkawka_cli/README.md:23",
+     "has": "cargo run --release --bin czkawka_cli",
+     "rests_on": [],
+     "why": "README compile-and-run line for the CLI; confirms the FOUND starts:3 command. The CLI has no surface, and cargo run compiles it, so no separate build is needed.",
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "czkawka_cli": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:3": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "run",
+      "czkawka_gui"
+     ],
+     "source": "project",
+     "declared_in": "justfile:42",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "czkawka_gui": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:4": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "just",
+      "e2e"
+     ],
+     "source": "project",
+     "declared_in": "justfile:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "e2e": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:5": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "krokiet",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "krokiet/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo run",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "krokiet": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:6": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "test",
+      "-p",
+      "czkawka_core",
+      "-p",
+      "krokiet"
+     ],
+     "source": "project",
+     "declared_in": "Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "krokiet": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "test_compilation_speed_size",
+      "config.json"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_compilation_speed_size/src/main.rs",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "misc/test_compilation_speed_size",
+      "argv": [
+       "cargo",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:7": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_compilation_speed_size",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "misc/test_compilation_speed_size/Cargo.toml",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_compilation_speed_size": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:3": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "run",
+      "--bin",
+      "test_read_perf"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_read_perf/Cargo.toml:2",
+     "has": "name = \"test_read_perf\"",
+     "rests_on": [
+      "misc/test_read_perf/src/main.rs:33"
+     ],
+     "why": "No justfile node runs this crate. Cargo runs its binary target, which the entry at src/main.rs:33 defines. The binary is a benchmark that takes no declared arguments, and it is not a server, so surface and port are null.",
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:9": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "misc/test_read_perf",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "misc/test_read_perf/Cargo.toml:2",
+     "has": "name = \"test_read_perf\"",
+     "rests_on": [],
+     "why": "No justfile node runs this crate's tests. Cargo's test command applies to the crate's manifest. The SKELETON lists no test functions in src/main.rs, so this will likely compile and report zero tests. The root justfile's test and ignored nodes run the workspace, not this crate.",
+     "port": null,
+     "runner": "cargo test",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "test_read_perf": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:5": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_commands_dropped",
+    "detail": "e2e: 'e2e/Cargo.toml:2' does not hold 'cargo test'"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "test_image_perf: 'misc/test_image_perf/Cargo.toml:2' does not hold 'cargo run --bin test_image_perf'"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "test_image_perf: 'misc/test_image_perf/Cargo.toml:2' does not hold 'cargo test'"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "add-icon-exe",
+     "unit": "add_icon_exe",
+     "runnable": false,
+     "type": "library",
+     "description": "Helper that embeds a PNG icon into a Windows PE executable using editpe."
+    },
+    {
+     "id": "app",
+     "unit": "app",
+     "runnable": true,
+     "type": "android",
+     "description": "Android application project built with Gradle."
+    },
+    {
+     "id": "cedinia@cedinia",
+     "unit": "cedinia @cedinia",
+     "runnable": true,
+     "type": "android",
+     "description": "Android touch-friendly GUI for Czkawka Core."
+    },
+    {
+     "id": "cedinia@cedinia/android",
+     "unit": "cedinia @cedinia/android",
+     "runnable": false,
+     "type": null,
+     "description": "Gradle build configuration for the Android part of Cedinia."
+    },
+    {
+     "id": "ci-tester",
+     "unit": "ci_tester",
+     "runnable": true,
+     "type": "cli",
+     "description": null
+    },
+    {
+     "id": "czkawka-cli",
+     "unit": "czkawka_cli",
+     "runnable": true,
+     "type": "cli",
+     "description": "Command-line frontend of Czkawka."
+    },
+    {
+     "id": "czkawka-core",
+     "unit": "czkawka_core",
+     "runnable": false,
+     "type": "library",
+     "description": "Core library of the Czkawka app."
+    },
+    {
+     "id": "czkawka-gui",
+     "unit": "czkawka_gui",
+     "runnable": true,
+     "type": "desktop",
+     "description": "GTK frontend of Czkawka."
+    },
+    {
+     "id": "e2e",
+     "unit": "e2e",
+     "runnable": true,
+     "type": "cli",
+     "description": null
+    },
+    {
+     "id": "krokiet",
+     "unit": "krokiet",
+     "runnable": true,
+     "type": "desktop",
+     "description": "Slint frontend of Czkawka Core."
+    },
+    {
+     "id": "project",
+     "unit": "project",
+     "runnable": false,
+     "type": null,
+     "description": "Cargo workspace root for the Czkawka project."
+    },
+    {
+     "id": "test",
+     "unit": "test",
+     "runnable": false,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "test-compilation-speed-size",
+     "unit": "test_compilation_speed_size",
+     "runnable": true,
+     "type": "cli",
+     "description": null
+    },
+    {
+     "id": "test-image-perf",
+     "unit": "test_image_perf",
+     "runnable": true,
+     "type": "cli",
+     "description": null
+    },
+    {
+     "id": "test-read-perf",
+     "unit": "test_read_perf",
+     "runnable": true,
+     "type": "cli",
+     "description": null
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "app",
+  "cedinia @cedinia",
+  "ci_tester",
+  "czkawka_cli",
+  "czkawka_gui",
+  "e2e",
+  "krokiet",
+  "test_compilation_speed_size",
+  "test_image_perf",
+  "test_read_perf"
+ ],
+ "cost": {
+  "calls": 11,
+  "sent": 329143,
+  "repeated": 143595,
+  "received": 12967,
+  "selection_calls": 1,
+  "selection_sent": 7033,
+  "selection_received": 1483
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"add_icon_exe\",\"runnable\":false,\"type\":\"library\",\"description\":\"Helper that embeds a PNG icon into a Windows PE executable using editpe.\"},{\"unit\":\"app\",\"runnable\":true,\"type\":\"android\",\"description\":\"Android application project built with Gradle.\"},{\"unit\":\"cedinia @cedinia\",\"runnable\":true,\"type\":\"android\",\"description\":\"Android touch-friendly GUI for Czkawka Core.\"},{\"unit\":\"cedinia @cedinia/android\",\"runnable\":false,\"type\":null,\"description\":\"Gradle build configuration for the Android part of Cedinia.\"},{\"unit\":\"ci_tester\",\"runnable\":true,\"type\":\"cli\",\"description\":null},{\"unit\":\"czkawka_cli\",\"runnable\":true,\"type\":\"cli\",\"description\":\"Command-line frontend of Czkawka.\"},{\"unit\":\"czkawka_core\",\"runnable\":false,\"type\":\"library\",\"description\":\"Core library of the Czkawka app.\"},{\"unit\":\"czkawka_gui\",\"runnable\":true,\"type\":\"desktop\",\"description\":\"GTK frontend of Czkawka.\"},{\"unit\":\"e2e\",\"runnable\":true,\"type\":\"cli\",\"description\":null},{\"unit\":\"krokiet\",\"runnable\":true,\"type\":\"desktop\",\"description\":\"Slint frontend of Czkawka Core.\"},{\"unit\":\"project\",\"runnable\":false,\"type\":null,\"description\":\"Cargo workspace root for the Czkawka project.\"},{\"unit\":\"test\",\"runnable\":false,\"type\":null,\"description\":null},{\"unit\":\"test_compilation_speed_size\",\"runnable\":true,\"type\":\"cli\",\"description\":null},{\"unit\":\"test_image_perf\",\"runnable\":true,\"type\":\"cli\",\"description\":null},{\"unit\":\"test_read_perf\",\"runnable\":true,\"type\":\"cli\",\"description\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Cedinia is an Android app. `just android` builds the APK, installs it with adb and launches it. It needs an Android device or emulator reachable by adb, and ANDROID_NDK_HOME set. The FOUND `cargo run --bin cedinia` is not the Android path, so this replaces it.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":{\"node\":\"justfile:android_build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Debug APK build, which `android` needs before android_install and android_run.\"},\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Generates the keystores (gen_keystores) that android_build reads through keystore_pass.\"}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Cedinia is a workspace member (Cargo.toml lists it). No cedinia-specific test command appears in the visible text, so the workspace test covers the module. This replaces tests:0, which only runs czkawka_core and krokiet.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_cli/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"czkawka_cli\",\"argv\":[\"cargo\",\"run\",\"--release\",\"--bin\",\"czkawka_cli\"],\"source\":\"project\",\"declared_in\":\"czkawka_cli/README.md:23\",\"has\":\"cargo run --release --bin czkawka_cli\",\"rests_on\":[],\"why\":\"README compile-and-run line for the CLI; confirms the FOUND starts:3 command. The CLI has no surface, and cargo run compiles it, so no separate build is needed.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Names czkawka_cli: builds the release binary, builds ci_tester, and runs it against target/release/czkawka_cli. The node builds its own inputs, so no separate build or prepare is listed.\",\"surface\":null,\"port\":null,\"runner\":\"ci_tester\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "cedinia/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Android surface of this module. The justfile recipe runs android_build (debug APK), android_install (adb install onto a connected device) and android_run (launches the activity). It replaces the desktop cargo start in FOUND starts:1, which belongs to the cedinia crate rather than this Android module.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"justfile:setup_android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Android toolchain and keystore setup. setup_android needs gen_keystores and install, and the README says full setup steps are missing.\"}},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"This module has no tests of its own, so the project-wide test node stands in. It runs cargo test --workspace from the root. That covers Rust workspace crates only, not the Gradle app.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:2\",\"args\":[\"path to the czkawka_cli binary\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"FOUND starts:2 runs the ci_tester binary. It is a command-line runner with no interface of its own, and it needs the czkawka_cli release binary, which the justfile itests node builds at target/release/czkawka_cli.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"starts:2\",\"build\":{\"node\":\"builds:4\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"cargo build for the ci_tester crate must run before the binary starts.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:itests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The justfile itests node names this module. It downloads TestFiles.zip if missing, builds ci_tester and czkawka_cli in release mode, then runs ci_tester against target/release/czkawka_cli. This integration run replaces the crate's plain cargo test.\",\"surface\":null,\"port\":null,\"runner\":\"just\",\"premap_id\":\"tests:1\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "krokiet/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:6\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Desktop Slint GUI. The krokiet binary entry is krokiet/src/main.rs:110, and cargo run builds and launches it. The renderer is chosen by feature flags, as in the root justfile runk_* nodes.\",\"surface\":\"desktop\",\"port\":null,\"runner\":\"cargo run\",\"premap_id\":\"starts:6\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"krokiet declares no test command of its own. The parent-level cargo test for czkawka_core and krokiet runs its tests, from the repository root.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:e2e\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Parent justfile recipe that builds krokiet (fast_release) and runs this e2e driver against it. It replaces the bare `cargo run --bin e2e` found in the module, which has no krokiet binary argument. Surface is null because the driver is a command line tool with no interface of its own.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:5\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"e2e\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"e2e/Cargo.toml:2\",\"has\":\"cargo test\",\"rests_on\":[\"e2e/Cargo.toml:2\"],\"why\":\"The module is a Cargo crate with no test node of its own, so the crate's standard test command applies. The parent justfile `test` node runs `cargo test --workspace` for the whole project, which is not this module's own test.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:2\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "czkawka_gui/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"justfile:run\",\"args\":[\"czkawka_gui\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"justfile:42\",\"czkawka_gui/src/main.rs:75\"],\"why\":\"The justfile `run(+args)` node runs `cargo run --bin {{args}}`, so `just run czkawka_gui` starts the GTK frontend. It confirms the FOUND start `cargo run --bin czkawka_gui`, whose entry is main() in czkawka_gui/src/main.rs:75. Cargo compiles the binary itself, so no separate build step is needed.\",\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:4\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"justfile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"justfile:333\"],\"why\":\"The module has no tests of its own. The justfile `test` node runs `cargo test --workspace`, which includes the czkawka_gui crate. It replaces the FOUND `cargo test -p czkawka_core -p krokiet`, which leaves czkawka_gui out.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "misc/test_compilation_speed_size/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:7\",\"args\":[\"config.json\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"misc/test_compilation_speed_size/src/main.rs:18\"],\"why\":\"Runs the crate's binary target through cargo; the README runs this tool with a JSON config path, so config.json is the open argument.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:7\",\"build\":{\"node\":\"builds:6\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"misc/test_compilation_speed_size/Cargo.toml:2\"],\"why\":\"cargo build of the module crate; FOUND marks main.rs as needing a build before the start.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:3\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"misc/test_compilation_speed_size/Cargo.toml:2\"],\"why\":\"cargo test in the module's own crate, as found by the build tool readers.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:3\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"misc/test_image_perf\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"test_image_perf\"],\"source\":\"convention\",\"declared_in\":\"misc/test_image_perf/Cargo.toml:2\",\"has\":\"cargo run --bin test_image_perf\",\"rests_on\":[\"misc/test_image_perf/src/main.rs:79\"],\"why\":\"The module is a single Cargo binary (test_image_perf) whose entry is main.rs:79. It serves no interface of its own, so surface is null. cargo run compiles the binary before running it, so no separate build step is listed. The root justfile's test_resize node also runs this binary, but it requires sudo and a path argument, so it is not used as the start.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:8\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/test_image_perf\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/test_image_perf/Cargo.toml:2\",\"has\":\"cargo test\",\"rests_on\":[\"misc/test_image_perf/Cargo.toml:2\"],\"why\":\"The module has its own Cargo manifest, and cargo test in its folder runs its four tests. The root justfile's test node runs only cargo test --workspace, so it is not used here.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:4\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"misc/test_read_perf\",\"argv\":[\"cargo\",\"run\",\"--bin\",\"test_read_perf\"],\"source\":\"convention\",\"declared_in\":\"misc/test_read_perf/Cargo.toml:2\",\"has\":\"name = \\\"test_read_perf\\\"\",\"rests_on\":[\"misc/test_read_perf/src/main.rs:33\"],\"why\":\"No justfile node runs this crate. Cargo runs its binary target, which the entry at src/main.rs:33 defines. The binary is a benchmark that takes no declared arguments, and it is not a server, so surface and port are null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:9\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"misc/test_read_perf\",\"argv\":[\"cargo\",\"test\"],\"source\":\"convention\",\"declared_in\":\"misc/test_read_perf/Cargo.toml:2\",\"has\":\"name = \\\"test_read_perf\\\"\",\"rests_on\":[],\"why\":\"No justfile node runs this crate's tests. Cargo's test command applies to the crate's manifest. The SKELETON lists no test functions in src/main.rs, so this will likely compile and report zero tests. The root justfile's test and ignored nodes run the workspace, not this crate.\",\"surface\":null,\"port\":null,\"runner\":\"cargo test\",\"premap_id\":\"tests:5\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}
