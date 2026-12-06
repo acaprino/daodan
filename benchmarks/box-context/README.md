@@ -1112,6 +1112,35 @@ Modal non è approvata.
   (`make docker.run`) cade con tutto il comando perché il suo `prepare` non regge la verifica (`cp .env.example .env`
   citato da `README.md:20`, che non lo scrive, o da `.env.example:1`, che non è un luogo del progetto).
 
+Decisione del proprietario: i passi 3 e 4 restano in `develop`; nella pipeline il default resta la v4 finché la
+promozione non è pulita.
+
+#### Tre correzioni dopo la misura (6 dicembre 2026)
+
+1. **`prepare` non vincola.** Un `prepare` che non regge la verifica cade da solo, con il suo gap
+   (`box_commands_dropped`, «the … command stays without it»), e l'avvio o il test resta; un `build` che non regge
+   fa ancora cadere l'avvio (`module_commands._settled`). Sulle risposte salvate cade per il solo `prepare` un
+   comando per corsa: fiber-go-template nella G e nella C di Sonnet e nella C di Haiku, simplenote-electron nella
+   G di Haiku. Il rigioco esatto non si fa: una risposta salvata non dice la sua unità.
+2. **Compose dopo `0abf645`.** Il container lascia in chiaro i valori che le maschere non nascondono (una porta,
+   un booleano, un valore vuoto), quindi `config` può leggere `ports:` di otel-demo. Si verifica con `native.py` su
+   otel-demo prima di scrivere codice su Compose.
+3. **`runnable` v6.** In biff ognuna delle 19 unità ha solo il comando `-M:run`, senza ingressi, avvii o
+   superfici: Haiku le dà tutte avviabili («In doubt, true»), Sonnet ne passa 3 guardando le cartelle. L'istruzione
+   dice ora che i soli nomi di comandi (script, alias, task) non fanno partire un modulo, perché li dichiara anche
+   una libreria.
+
+Regole di decisione, scritte prima della misura (C con Sonnet e con Haiku sugli snapshot nativi, otel-demo
+sostituito se il punto 2 lo cambia):
+
+- la correzione 1 entra se fiber-go-template torna a 1 / 1 avvio con Sonnet e nessun caso perde un avvio o un test
+  per un `prepare` mancante;
+- la correzione 3 entra se, con ciascun modello, il controllo della selezione regge contro la G nativa dello stesso
+  modello (almeno il 25% di irrilevanti in meno, il 90% dei rilevanti) e con Haiku i caratteri non ripetuti
+  scendono entro la v4 (1.183.790);
+- il punto 2 è chiuso se `compose.full.yaml` dà i nodi di `accounting` e `fraud-detection` con
+  `-f compose.yaml -f compose.full.yaml`; altrimenti si legge il nuovo errore prima di scrivere codice.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
