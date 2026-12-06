@@ -121,6 +121,15 @@ def linguist_name(path: Path) -> list[str]:
     return []
 
 
+def linguist_files(name: str) -> tuple[list[str], list[str]]:
+    """The file names and the extensions Linguist gives the language `name`, from its catalogue alone."""
+    catalogue = _catalogue()
+    return ([file for table in ("filenames", "unread_filenames") for file, names in catalogue[table].items()
+             if name in names],
+            [suffix for table in ("extensions", "unread_extensions") for suffix, names in catalogue[table].items()
+             if name in names])
+
+
 def linguist_type(name: str) -> str:
     """The type Linguist gives a language (programming, data, markup, prose); `Unknown` for a name it does not give."""
     return _catalogue()["types"].get(name) or "Unknown"

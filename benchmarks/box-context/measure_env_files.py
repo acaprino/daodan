@@ -14,12 +14,13 @@ calls its name, none where it knows no such name. A file Daodan never reads is n
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import posixpath
 import shlex
 from pathlib import Path
 
-from daodan.core import container, env_files, source_files
+from daodan.core import env_files, source_files
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes
 from daodan.formats import detection
@@ -59,7 +60,7 @@ def _declared(node: dict) -> list[str]:
 def measured(project: Path) -> dict:
     tracked = set(source_files.git_tracked(project)[0])
     found, why = env_files.find(project)
-    files = {rel: {"example": example, "by": "register" if container.dotenv(posixpath.basename(rel)) else "linguist"}
+    files = {rel: {"example": example, "by": "register" if fnmatch.fnmatchcase(posixpath.basename(rel).lower(), ".env*") else "linguist"}
              for rel, example in found}
     declared: dict[str, str] = {}
     for rel in sorted(filter(command_nodes.reader, tracked)):

@@ -514,13 +514,14 @@ def outcome(
 
 
 def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
-    """Git-tracked example `.env` files in the folders of `apps`, passed to `container.run_in_container`."""
-    from daodan.core import container
+    """Git-tracked example environment files (`env_files.example`) in the folders of `apps`, passed to
+    `container.run_in_container`."""
+    from daodan.core import container, env_files
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [
         ("*", path) for path in sorted(tracked)
-        if container.example(posixpath.basename(path)) and posixpath.dirname(path) in folders
+        if env_files.example(posixpath.basename(path)) and posixpath.dirname(path) in folders
     ]
 
 
