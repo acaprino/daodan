@@ -48,6 +48,7 @@ L'esempio vcpkg fissa il commit del progetto e risolve i pacchetti dal registro 
 | Strumento | Progetto | Esito su Modal |
 |---|---|---|
 | Ant | `apache/ant` | Il modello Ant trova il target `jars`, che produce `ant.jar`. Le fixture XML volutamente invalide mantengono il messaggio del parser. |
+| Ant, test JUnit | `norkator/cryptography` | Il modello di Ant dà i task di ogni target: `Cryptography` esegue `<junit fork="yes">`. Lo step dinamico lancia `ant Cryptography` con l'agente JVM: 117 test (3 errori del progetto) in 39 JVM, 1995 siti collocati. `rjo1970/dumbster` (`javax.activation`) e `hunterhacker/jdom` (`source="1.5"`) non compilano sul JDK 17. [Risultato](results/ant-junit.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-OdSgNW0GN88WlWwUzfnWqQ) |
 | Maven | `apache/commons-csv` | POM effettivo e `mvn test` riusciti con locale UTF-8. Maven riporta 923 casi, 11 saltati e zero fallimenti. |
 | Gradle | `gradle/gradle-build-scan-quickstart` | Modello nativo e `gradle test` riusciti. |
 | sbt | `scala/scala-java8-compat` | Modello nativo e 25 test mirati riusciti. La suite intera passa 115 casi su 116. Il caso restante richiede un download da `git.io`, bloccato dal perimetro di rete. |

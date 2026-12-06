@@ -53,7 +53,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | [Apache Maven](maven.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | `3.10.0` (wrapper in S6/S7) |
 | [Gradle](gradle.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | `9.9.1` (wrapper in S6/S7) |
 | [.NET / MSBuild (NuGet)](dotnet.md) | **5/5** | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | SDK `10.0.404` (`global.json` via `mise`) |
-| [Apache Ant](ant.md) | **4/5** | — | ✅ | ✅ | — | — | ⚠️ | `1.10.18` |
+| [Apache Ant](ant.md) | **4/5** | ✅ | ✅ | ✅ | — | — | ✅ | `1.10.18` |
 | [sbt](sbt.md) | **2/5** | ✅ | ✅ | — | — | — | — | launcher `1.13.1` |
 | [Clojure CLI](clojure-cli.md) | **2/5** | — | ✅ | ✅ | — | — | — | `1.12.8.1686` |
 
