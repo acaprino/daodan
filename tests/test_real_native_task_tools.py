@@ -45,6 +45,9 @@ COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
 LINKDING = ("sissbruecker/linkding", "27b7303baf41bb28babc610ac8eaa486e1ddfab5")
 TUDUDI = ("chrisvel/tududi", "71da9d7b34dfd1600657e9c5ddf40420206fd263")
+# a stage a CI step builds by name: `docker build --target test .` in a step, and build-push-action's `target: test`
+ZNAPZEND = ("oetiker/znapzend", "f45331bf99e55f373f974ade5000f0062dd8318e")
+GITOPSCLI = ("baloise/gitopscli", "a100492c6daed4cbb76aae175f4768b4eba25463")
 XANDIKOS = ("jelmer/xandikos", "2e5e3c583558506beafdbbfcd3c265f7d0430181")  # a `Containerfile` alone, no Compose
 # Public image origins documented at https://docs.docker.com/desktop/enterprise/allow-list/, and the S3 bucket the
 # registry redirected the blobs to on Modal (6 December 2026, compose-runtime.json's first run).
@@ -219,6 +222,54 @@ def test_real_containerfile_alone_is_built_and_started_with_daodan(tmp_path):
                     f"{', '.join(hosts)}" if ready else "",
            gap="" if ready else str(observed)[-2400:])
     assert ready and ready["port"] == 8000, observed
+
+
+@contextmanager
+def _approving(name, monkeypatch):
+    """Each host the build asks for, approved once on this temporary checkout: the hosts are the report's."""
+    stopped, asked = Event(), set()
+
+    def answer():
+        while not stopped.wait(egress.POLL):
+            for request in egress.pending(name):
+                egress.respond(request["host"], name, "once")
+                asked.add(request["host"])
+
+    with egress.analysis(name), monkeypatch.context() as settings:
+        settings.setenv(egress.ANSWERS, "app")
+        responder = Thread(target=answer, daemon=True)
+        responder.start()
+        try:
+            yield asked
+        finally:
+            stopped.set()
+            responder.join()
+
+
+@pytest.mark.parametrize("case", [ZNAPZEND, GITOPSCLI], ids=["znapzend-run", "gitopscli-action"])
+def test_real_stage_a_ci_step_builds_by_name_is_built_as_its_tests(tmp_path, monkeypatch, case):
+    project = tmp_path / "project"
+    checkout(project, *case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.renovate, premap.dockerfile),
+                          runner=container_runner.runner(manifest))
+    entries = [test for test in record.get("tests", ()) if test.get("runner") == "buildkit"
+               and test["image"].get("target") == "test"]
+    report("buildkit", *case, "ci-stage", ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "."],
+           returncode=0 if entries else None, evidence=f"{entries[0]['declared_in']} builds the stage test, as "
+                                                       f"Buildx reads the step" if entries else "",
+           gap="" if entries else str([gap for gap in record.get("gaps", ()) if "buildkit" in str(gap)])[-2000:])
+    assert len(entries) == 1, record.get("gaps")
+    with _approving(egress.name(project), monkeypatch) as asked:
+        seen = app_runner.stage_tests(project, {"tests": entries}, tmp_path / "observe")
+    [run] = seen["runs"]
+    report("buildkit", *case, "stage-tests", ["buildctl", "build", "--opt", "target=test"],
+           returncode=0 if run["state"] == "passed" else None if run["state"] == "not_started" else 1,
+           evidence=f"{run['declared_in']}: stage test built, its RUN instructions passed; approved once on this "
+                    f"checkout: {', '.join(sorted(asked))}" if run["state"] == "passed" else "",
+           gap="" if run["state"] == "passed" else str(seen["gaps"])[-2400:])
+    assert run["state"] == "passed", seen
 
 
 @pytest.mark.parametrize(("case", "compose_file", "service"), [

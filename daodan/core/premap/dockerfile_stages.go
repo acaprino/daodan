@@ -4,8 +4,8 @@
 // before the first FROM; each instruction with its lines, its words expanded as BuildKit expands them with the
 // stage's ARG and ENV values, the names it references that no ARG or ENV gives (`unmatched`: the base image's
 // environment may), and its flags; and what the build's .dockerignore leaves out of its context, by BuildKit's
-// own matcher. Daodan builds it with BuildKit at the version `premap/dockerfile.py` pins; it reads the files and
-// runs nothing.
+// own matcher. With `--cli`, a `docker` command a CI step runs, as Buildx's own `build` command reads it. Daodan
+// builds it with BuildKit and Buildx at the versions `premap/dockerfile.py` pins; it reads the files and runs nothing.
 package main
 
 import (
@@ -21,6 +21,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/docker/buildx/commands"
+	"github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
 	"github.com/moby/buildkit/frontend/dockerfile/linter"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
@@ -220,6 +222,10 @@ func emit(value any) {
 // a context or a Dockerfile that does is read where it names a path of the checkout, else it is an error naming the
 // variable; `dotenv` ({name: file}) names those variables.
 func main() {
+	if len(os.Args) >= 3 && os.Args[1] == "--cli" {
+		cli(os.Args[2:])
+		return
+	}
 	if len(os.Args) >= 3 && os.Args[1] == "--compose" {
 		root := os.Getenv("DAODAN_COPY") // the copy of the checkout
 		if root == "" {
@@ -555,4 +561,85 @@ func read(path string, given map[string]string) ([]stage, error) {
 		out = append(out, item)
 	}
 	return out, nil
+}
+
+// With `--cli <word>...`, a `docker` command as Buildx's own `build` command reads it: the words it is called by (its
+// path, `docker buildx build`, and the aliases it declares: `docker build`, `docker image build`...) and its flags,
+// parsed by its own flag set; the command is never run, and no engine is reached. For a build, {dockerfile, context,
+// target, args, stages, dockerignore, excluded} as the Dockerfile mode prints them, paths relative to the working
+// folder; {} for a command that is no build; an error for a build whose context or Dockerfile is no file of the
+// checkout (a URL, `-`, a path outside it). An argument given without a value takes it from the environment, which
+// is not the CI's: it is left out.
+func cli(words []string) {
+	dockerCli, err := command.NewDockerCli()
+	if err != nil {
+		fail(err)
+	}
+	build, _, err := commands.NewRootCmd("buildx", false, dockerCli).Find([]string{"build"})
+	if err != nil {
+		fail(err)
+	}
+	called := append([]string{"docker " + build.CommandPath()}, strings.Split(build.Annotations["aliases"], ", ")...)
+	var rest []string
+	found := false
+	for _, alias := range called {
+		head := strings.Fields(alias)
+		if len(head) > 0 && len(words) >= len(head) && strings.Join(words[:len(head)], " ") == strings.Join(head, " ") {
+			rest, found = words[len(head):], true
+			break
+		}
+	}
+	if !found {
+		emit(map[string]any{})
+		return
+	}
+	if err := build.ParseFlags(rest); err != nil {
+		fail(err)
+	}
+	if len(build.Flags().Args()) != 1 {
+		fail(fmt.Errorf("%s takes one context, given %d", build.CommandPath(), len(build.Flags().Args())))
+	}
+	root := os.Getenv("DAODAN_COPY")
+	if root == "" {
+		root = "/work"
+	}
+	here, _ := os.Getwd()
+	context := filepath.Join(here, build.Flags().Args()[0])
+	file, _ := build.Flags().GetString("file")
+	if file == "" {
+		file = filepath.Join(context, "Dockerfile")
+	} else if !filepath.IsAbs(file) {
+		file = filepath.Join(here, file) // the CLI's: relative to the folder it runs in
+	}
+	for _, path := range []string{context, file} {
+		rel, relErr := filepath.Rel(root, path)
+		if _, missing := os.Stat(path); relErr != nil || rel == ".." || strings.HasPrefix(rel, "../") || missing != nil {
+			fail(fmt.Errorf("%s is no file or folder of the checkout", filepath.ToSlash(path)))
+		}
+	}
+	given := map[string]string{}
+	values, _ := build.Flags().GetStringArray("build-arg")
+	for _, value := range values {
+		if key, text, ok := strings.Cut(value, "="); ok {
+			given[key] = text
+		}
+	}
+	target, _ := build.Flags().GetString("target")
+	stages, err := read(file, given)
+	if err != nil {
+		fail(err)
+	}
+	ignore, excluded, err := ignored(context, file)
+	if err != nil {
+		fail(err)
+	}
+	relContext, _ := filepath.Rel(here, context)
+	relFile, _ := filepath.Rel(here, file)
+	out := map[string]any{"dockerfile": filepath.ToSlash(relFile), "context": filepath.ToSlash(relContext),
+		"target": target, "args": given, "stages": stages}
+	if ignore != "" {
+		ignore, _ = filepath.Rel(here, ignore)
+		out["dockerignore"], out["excluded"] = filepath.ToSlash(ignore), excluded
+	}
+	emit(out)
 }

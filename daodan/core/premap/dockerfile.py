@@ -10,6 +10,12 @@ service's `build`, its context, Dockerfile and arguments, and the helper reads t
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`) is read as `docker build -f <it> <its folder>` reads it: that folder the context,
 no argument.
+A `docker` command a CI step runs (`ci_builds`, `renovate`: a `build-push-action` step as the `docker buildx build` it
+runs) is read by Buildx's own `build` command at `BUILDX` (`--cli`: the words it is called by, its flags), in the
+folder the step runs in, and its Dockerfile as BuildKit reads it with the step's arguments; one that names a stage
+(`--target`) is a `tests` entry, runner `buildkit`, its `image` the build, which the dynamic step runs
+(`dynamic.runner.stage_tests`): the stage's RUN instructions are the check the CI makes. A command that is no
+build is nothing; a build Buildx or BuildKit do not read, a `model_failed` gap naming the step.
 `read` states each as a `docker_builds` fact: `dockerfile`, `context`, `args`, BuildKit's `stages`, for Compose's
 `declared_in` and `target`, and where an ignore file is the `dockerignore` BuildKit reads (the Dockerfile's own
 before the context's) with what it leaves out of the context (`excluded`, relative to it, a folder ending in /,
@@ -33,7 +39,8 @@ from pathlib import PurePosixPath
 from daodan.core.premap import command_nodes, compose
 from daodan.formats import detection
 
-NAME, VERSION, RANK = "buildkit", "v0.34.2", "model"  # github.com/moby/buildkit, released 2026-11-03
+NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
+BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
@@ -60,8 +67,11 @@ def commands(context):
                                    *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files) if detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
+    ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",
+           "declared_in": item["declared_in"]}
+          for item in (getattr(context, "stated", None) or {}).get("ci_builds") or ()]
     copies = [{**copy, "tool": TOOL} for copy in compose.env_examples(context)] if composed else []
-    return [*copies, *composed, *alone] or None
+    return [*copies, *composed, *alone, *ci] or None
 
 
 def _under(folder: str, rel: str) -> str:
@@ -133,7 +143,7 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
 
 def read(context, commands, results):
     commands, results, _ = compose.prepared(commands, results)  # the example env_files: `compose` says so
-    facts, starts, gaps, built = [], [], [], set()
+    facts, starts, gaps, built, tests = [], [], [], set(), []
     stated = getattr(context, "stated", None) or {}
     compose_starts = {item.get("declared_in") for item in stated.get("starts") or ()}
     services = {(listing["path"], node["name"]): node for listing in stated.get("command_files") or ()
@@ -201,6 +211,25 @@ def read(context, commands, results):
                 gaps.append({"kind": "model_failed", "path": dockerfile,
                              "detail": f"{NAME}: {rel}#services.{error['service']}.build: {error['error'][-400:]}"})
             continue
+        if command["argv"][1] == "--cli":  # a CI step's `docker` command, as Buildx reads it
+            step, line = command["declared_in"], shlex.join(command["argv"][2:])
+            if result["returncode"] != 0:
+                gaps.append({"kind": "model_failed", "path": step,
+                             "detail": f"{NAME}: `{line}`: {(result['stderr'] or '').strip()[-400:]}"})
+                continue
+            answer = json.loads(result["stdout"])
+            if not answer:  # no build
+                continue
+            dockerfile, ctx = _under(command["cwd"], answer["dockerfile"]), _under(command["cwd"], answer["context"])
+            if not any(fact["dockerfile"] == dockerfile and fact["context"] == ctx for fact in facts):
+                facts.append({"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
+                              "stages": answer["stages"], "declared_in": step,
+                              **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
+            if answer.get("target"):  # the stage the CI builds by name: its RUN instructions are the step's check
+                tests.append({"root": ctx, "runner": NAME, "declared_in": step, "source": "ci",
+                              "image": {"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
+                                        "target": answer["target"]}})
+            continue
         rel = command["argv"][1]
         if rel in built:
             continue
@@ -217,6 +246,7 @@ def read(context, commands, results):
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
     out_facts = {**({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
+                 **({"tests": tests} if tests else {}),
                  **({"command_files": [{"path": path, "nodes": nodes, "partial": False}
                                        for path, nodes in listings.items()]} if listings else {})}
     return {"facts": out_facts, **({"gaps": gaps} if gaps else {})}

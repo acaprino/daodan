@@ -7,29 +7,30 @@ Motore e parser ufficiale dei `Dockerfile` di Docker/Moby: Daodan lo usa per leg
 | Campo | Valore |
 | --- | --- |
 | **Livello di supporto** | **5/5 — Modello + Indice stage + Build/Avvio immagini nel pod** |
-| **Capacità** | Lettura ⚠️ (solo `FROM`) · Modello container ✅ · Comandi box ✅ (`build:<svc>`) · Restore — · Indice S6 ✅ (stage C++/Go) · Runtime/Test S7 ✅ (build+avvio di ogni Dockerfile; i test del modulo dal suo observer) |
+| **Capacità** | Lettura ⚠️ (solo `FROM`) · Modello container ✅ · Comandi box ✅ (`build:<svc>`) · Restore — · Indice S6 ✅ (stage C++/Go) · Runtime/Test S7 ✅ (build+avvio di ogni Dockerfile; lo stage che la CI costruisce per nome, costruito come i suoi test) |
 | **Sito ufficiale** | [docs.docker.com/build/buildkit](https://docs.docker.com/build/buildkit/) · [github.com/moby/buildkit](https://github.com/moby/buildkit) |
-| **Versione fissata** | `v0.34.2` (modulo Go `github.com/moby/buildkit@v0.34.2` + immagine rootless `docker.io/moby/buildkit@sha256:c8252268...`) |
+| **Versione fissata** | Helper: modulo Go `github.com/moby/buildkit@v0.35.1` + `github.com/docker/buildx@v0.39.1` (che chiede BuildKit `v0.35.1`); Step 7: immagine rootless `docker.io/moby/buildkit:v0.34.2-rootless@sha256:c8252268...` |
 | **File trigger** | Ogni file che Linguist chiama Dockerfile (`Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`) e qualsiasi Dockerfile referenziato da `compose.{yaml,yml}` / `docker-compose.{yaml,yml}` (sempre attivo) |
 
 ## Dove entra nella pipeline (e perché)
 
 | Passo | Dove gira | Perché Daodan lo usa | Cosa produce |
 | --- | --- | --- | --- |
-| **4 · `find_modules`** | Container (`daodan-dockerfile`) | Usa il parser frontend BuildKit (espansione `ARG`/`ENV`, `.dockerignore`, multi-stage) senza eseguire istruzioni `RUN` | `docker_builds`, `starts` (`mode: "image"`), `command_files` (`build:<servizio>` con `owner_file`) |
+| **4 · `find_modules`** | Container (`daodan-dockerfile`) | Usa il parser frontend BuildKit (espansione `ARG`/`ENV`, `.dockerignore`, multi-stage) senza eseguire istruzioni `RUN` | `docker_builds`, `starts` (`mode: "image"`), `command_files` (`build:<servizio>` con `owner_file`), `tests` (runner `buildkit`: lo stage che uno step di CI costruisce con `--target`, letto dal comando `build` di Buildx) |
 | **6 · `link_calls`** | Container (`docker_build.py`) | Riproduce gli step di uno stage su immagine base fissata per digest quando CMake o Go compilano solo dentro un Dockerfile | `index.scip` con provenienza `docker` (percorsi riscritti al checkout) |
-| **7 · `run_and_observe`** | Container (`buildkitd` + `buildctl`) | Costruisce e importa (`docker load`) l'immagine rootless dietro proxy per avviare l'app nel pod e rilevare le porte | Immagine temporanea `daodan-app-<token>` (rimossa a fine corsa) |
+| **7 · `run_and_observe`** | Container (`buildkitd` + `buildctl`) | Costruisce e importa (`docker load`) l'immagine rootless dietro proxy per avviare l'app nel pod e rilevare le porte; costruisce lo stage che la CI costruisce per nome (`runner.stage_tests`) | Immagine temporanea `daodan-app-<token>` (rimossa a fine corsa); `dynamic-runs/stages/stages.json` (`passed`, `failed` alla riga del `RUN`, `not_started`) |
 
 ## Comandi eseguiti da Daodan
 
 - **Step 4 — Compilazione helper** (`phase="prepare"`, Go `1.27.3`):
   ```sh
-  go mod init daodan-dockerfile && GOFLAGS=-mod=mod go get github.com/moby/buildkit@v0.34.2 && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o /daodan/state/tools/bin/daodan-dockerfile .
+  go mod init daodan-dockerfile && GOFLAGS=-mod=mod go get github.com/moby/buildkit@v0.35.1 github.com/docker/buildx@v0.39.1 && CGO_ENABLED=0 GOFLAGS=-mod=mod go build -o /daodan/state/tools/bin/daodan-dockerfile .
   ```
 - **Step 4 — Lettura Compose e Dockerfile isolati** (`phase="execute"`, offline):
   ```sh
   cd <folder> && exec daodan-dockerfile --compose <compose-basename>
   daodan-dockerfile <rel-dockerfile> '{}'
+  daodan-dockerfile --cli docker build --target test .   # un comando di uno step di CI, nella sua cartella
   ```
 - **Step 7 — Build immagine rootless** (`buildkitd --addr tcp://0.0.0.0:1234 --oci-worker-no-process-sandbox` + `buildctl` piped in `docker load`):
   ```sh
@@ -54,7 +55,7 @@ Motore e parser ufficiale dei `Dockerfile` di Docker/Moby: Daodan lo usa per leg
 1. **Segreti `.env` protetti**: `daodan-dockerfile` usa i valori `.env` solo per risolvere percorsi `context`/`dockerfile` dentro `/work`; nei fatti esportati restano segnaposto `${NAME}`.
 2. **Fuori dal catalogo di Linguist solo via Compose**: `Dockerfile.dev` e simili (che Linguist non chiama Dockerfile) entrano solo se un Compose li referenzia.
 3. **Limiti riproduzione Step 6 (`docker_build.py`)**: rifiuta (`not_reproduced`) `FROM scratch`, `ARG` non impostati, `USER` non-root, heredoc, `COPY --from`, `ADD` remoti/archivi, mount diversi da `cache`/`tmpfs` e stage il cui ultimo `RUN` non è il build dell'indicizzatore. Valutato (6 dicembre 2026): `plan()` è già generico, perché lo schema del build lo passa il chiamante; `cmake` e `go build|install` sono i soli due indicizzatori che lo chiamano (`indexers/clang.py`, `indexers/go.py`). Estenderlo non tocca l'isolamento, che resta nel container, ma senza un indicizzatore che legga il risultato non darebbe un indice: si estende con il primo indicizzatore che ne ha bisogno.
-4. **Stage di test dichiarati**: 7 progetti su 10 dichiarano lo stage che esegue i test come target di build (3 Compose `build.target`, 2 `docker/build-push-action`, 2 `docker build --target` in CI; [misura e regola](../../benchmarks/tool-coverage/results/buildkit-test-stages.json)). Un `build.target` di Compose lo Step 7 lo costruisce già (`--opt target=`), e un `RUN` che fallisce è un gap `image_build_failed` alla sua riga. Lo stage però esegue i test senza recorder, quindi non dà chiamate osservate: i test del modulo li esegue l'observer del suo linguaggio (otel-demo/cart: `dotnet test`, 3/3). Un target dichiarato in CI non si legge: servirebbe il set di flag di buildx, una dipendenza nuova, per un build che non aggiunge nessuna chiamata osservata.
+4. **Stage di test dichiarati**: 7 progetti su 10 dichiarano lo stage che esegue i test come target di build (3 Compose `build.target`, 2 `docker/build-push-action`, 2 `docker build --target` in CI; [misura e regola](../../benchmarks/tool-coverage/results/buildkit-test-stages.json)). Un `build.target` di Compose lo Step 7 lo costruisce con l'avvio. Un comando `docker` di uno step di CI lo legge il comando `build` di Buildx (i suoi flag e gli alias che dichiara), e un `docker/build-push-action` vale il `docker buildx build` che esegue: uno stage con `--target` è una voce `tests` che lo Step 7 costruisce, e un `RUN` che fallisce è un gap `tests_failed` alla sua riga. Lo stage esegue i test senza recorder, quindi dà un esito ma nessuna chiamata osservata: le chiamate restano dell'observer del linguaggio del modulo. Non si leggono: un comando con una parola calcolata dalla shell o dalla CI (`$VAR`, `${{ }}`), opzioni globali di `docker` prima del comando (`docker --context x build`) e un contesto che non è una cartella della copia (URL, `-`).
 5. **Rootless dietro proxy in Step 7**: `buildkitd` gira come `1000:1000` (senza `--privileged`, con `seccomp=unconfined` per rootlesskit) sulla rete `--internal`; i registry delle immagini base richiedono approvazione egress.
 
 ## Test e prove su Modal

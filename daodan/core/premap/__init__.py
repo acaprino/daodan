@@ -71,6 +71,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "configured_services": (("declared_in", "name"),),  # Compose declarations; not instructions to start containers
     "workflow_triggers": (("declared_in", "event"),),
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
+    "ci_builds": (("declared_in", "argv"),),  # a `docker` command a CI step runs: what `dockerfile` reads
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
     "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)

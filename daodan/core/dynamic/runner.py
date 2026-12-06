@@ -650,6 +650,47 @@ def _build_images(
     return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, None
 
 
+STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
+
+
+def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict:
+    """Each `tests` entry of `record` whose runner is `STAGE_RUNNER`: the stage the CI builds by name, built as it does
+    (`container.build_image`: BuildKit rootless, its Dockerfile, context, arguments and `--target`), the image then
+    removed; its RUN instructions are the step's check, which no recorder enters. `{runs, gaps}`, a run `{root,
+    runner, declared_in, dockerfile, target, state}`: `passed` where the build ended, `failed` with the instruction that
+    failed (`line`, a `tests_failed` gap naming it), `not_started` where it did not start (an approval asked for)."""
+    from daodan.core import container
+    runs, gaps = [], []
+    entries = [test for test in record.get("tests") or () if test.get("runner") == STAGE_RUNNER and test.get("image")]
+    if not entries:
+        return {"runs": runs, "gaps": gaps}
+    with container.lease(engine) as found:
+        for number, test in enumerate(entries):
+            spec = test["image"]
+            run = {"root": test["root"], "runner": STAGE_RUNNER, "declared_in": test.get("declared_in"),
+                   "dockerfile": spec["dockerfile"], "target": spec.get("target")}
+            built = container.build_image(project, spec, out_dir=Path(out_dir) / f"stage-{number}", engine=found,
+                                          timeout=BUILD, memory=MEMORY, keep_engine=True)
+            gaps += list(built.get("gaps") or ())
+            if built["state"] == "built":
+                container.remove_image(found, built["image"], built.get("registry_entry"))
+                runs.append({**run, "state": "passed"})
+                continue
+            line = built.get("line")
+            where = f"{spec['dockerfile']}:{line}" if line else spec["dockerfile"]
+            if built["state"] == "gap" or built.get("asked"):
+                runs.append({**run, "state": "not_started"})
+                if built["state"] == "gap":
+                    gaps.append({"kind": "tests_not_started", "path": where,
+                                 "detail": f"{where} (stage {spec.get('target')}): {built.get('cause')}"})
+                continue
+            runs.append({**run, "state": "failed", **({"line": line} if line is not None else {})})
+            gaps.append({"kind": "tests_failed", "path": where,
+                         "detail": f"{where}: the stage {spec.get('target')} that {test.get('declared_in')} builds "
+                                   f"failed: {built.get('cause') or 'image build failed'}"})
+    return {"runs": runs, "gaps": gaps}
+
+
 def run_processes(
     project: Path,
     planned: dict,
