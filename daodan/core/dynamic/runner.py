@@ -651,6 +651,7 @@ def _build_images(
 
 
 STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
+STAGE_LIMIT = 3600  # the seconds one stage may take: it runs tests, which have the observers' limit (`clang.LIMIT`)
 
 
 def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict:
@@ -670,7 +671,7 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict
             run = {"root": test["root"], "runner": STAGE_RUNNER, "declared_in": test.get("declared_in"),
                    "dockerfile": spec["dockerfile"], "target": spec.get("target")}
             built = container.build_image(project, spec, out_dir=Path(out_dir) / f"stage-{number}", engine=found,
-                                          timeout=BUILD, memory=MEMORY, keep_engine=True)
+                                          timeout=STAGE_LIMIT, memory=MEMORY, keep_engine=True)
             gaps += list(built.get("gaps") or ())
             if built["state"] == "built":
                 container.remove_image(found, built["image"], built.get("registry_entry"))
