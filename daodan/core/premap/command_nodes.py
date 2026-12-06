@@ -249,10 +249,18 @@ def _table(held, *keys) -> dict:
 
 
 def _pyproject(file: str, text: str, npm: str):
+    """`[project.scripts]`, and Poetry's `[tool.poetry.scripts]` (a reference, or a table naming one) beside it."""
     data, lines, gaps = _toml(text)
-    return [_node(file, line, name, [name], [(line, target)])
-            for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
-            for line in [lines.get(("project", "scripts", name))]], {}, gaps
+    nodes = [_node(file, line, name, [name], [(line, target)])
+             for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
+             for line in [lines.get(("project", "scripts", name))]]
+    named = {node["name"] for node in nodes}
+    nodes += [_node(file, line, name, [name], [(line, said)])
+              for name, target in _table(data, "tool", "poetry", "scripts").items() if name not in named
+              for said in [target if isinstance(target, str) else target.get("reference")
+                           if isinstance(target, dict) else None] if isinstance(said, str)
+              for line in [lines.get(("tool", "poetry", "scripts", name))]]
+    return nodes, {}, gaps
 
 
 def _mise(file: str, text: str, npm: str):

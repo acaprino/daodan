@@ -6,6 +6,7 @@
   "nodejs": ["npm", "npm-files", "npm-tests", "npm-start"],
   "npm": ["npm", "npm-files", "npm-tests", "npm-start"],
   "pip": ["requirements"],
+  "poetry": ["poetry"],
   "pnpm": ["npm", "npm-files", "npm-tests", "npm-start"],
   "python": ["uv", "requirements", "python-tests"],
   "typescript": ["tsc"],

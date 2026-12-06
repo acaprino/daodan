@@ -87,6 +87,8 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
     "cargo": {"files": preparation.NEEDS["rust"]["files"], "setup": preparation.NEEDS["rust"]["setup"],
               "runs_on": ("rust",)},
     # uv reads the lock with no interpreter (`premap.uv`): it runs on no Python of the project
+    # Poetry reads the lock (`premap.poetry`); `preparation.NEEDS["poetry"]` installs it from PyPI: the registries
+    "poetry": {"files": [], "setup": [], "registries": True},
     "uv": {"files": [preparation.UV],
            "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
     "npm": {"files": [NODE], "setup": [UNPACK["node"]], "runs_on": ("node",)},

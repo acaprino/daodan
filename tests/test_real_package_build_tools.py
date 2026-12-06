@@ -212,3 +212,20 @@ def test_real_pip_restores_pyproject_dependencies_and_runs_unittest(tmp_path):
 def test_real_poetry_lock_and_build(tmp_path):
     result = _python_command(tmp_path, POETRY, "poetry", "build", ["poetry", "build", "--format", "wheel"])
     assert ".whl" in result["stdout"] + result["stderr"], result
+
+
+def test_real_poetry_show_gives_the_package_graph_of_the_lock(tmp_path):
+    """Poetry's own `show --format json` of python-poetry/poetry's lock: the project's node, every locked package,
+    the edges Poetry's `required_by` gives; no environment created, nothing written in the project."""
+    _, _, record = _read(tmp_path, POETRY, (premap.poetry,))
+    graph = next((one for one in record.get("package_graphs") or () if one["path"] == "poetry.lock"), None)
+    edges = sum(len(node["dependencies"]) for node in graph["nodes"]) if graph else 0
+    root = graph["nodes"][0] if graph else {}
+    found = bool(graph and root.get("manifest") == "pyproject.toml" and root["dependencies"] and edges > len(
+        root["dependencies"]))
+    names = {node["name"] for node in (graph or {}).get("nodes", ())}
+    report("poetry", *POETRY, "model", [*premap.poetry.SHOW, "--why"], returncode=0 if found else None,
+           evidence=f"{len(graph['nodes']) - 1} locked packages, {len(root['dependencies'])} the project requires, "
+                    f"{edges} edges; poetry-core: {'poetry-core' in names}" if found else "",
+           gap="" if found else str(record.get("gaps"))[-2000:])
+    assert found and "poetry-core" in names, record.get("gaps")

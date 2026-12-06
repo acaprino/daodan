@@ -40,7 +40,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start, nx,
                     npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
-                    suffix_table, task_commands, tsc, uv, zig)
+                    poetry, suffix_table, task_commands, tsc, uv, zig)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -48,7 +48,7 @@ RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
-           gitmodules, autotools, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, tsc,
+           gitmodules, autotools, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, tsc,
            angular_workspace, npm, nx, cmake, meson, bazel, make, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
