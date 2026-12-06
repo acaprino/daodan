@@ -6,11 +6,11 @@ Motore e parser ufficiale dei `Dockerfile` di Docker/Moby: Daodan lo usa per leg
 
 | Campo | Valore |
 | --- | --- |
-| **Livello di supporto** | **4/5 — Modello + Indice stage + Build/Avvio immagini (Step 7 parziale)** |
-| **Capacità** | Lettura ⚠️ (solo `FROM`) · Modello container ✅ · Comandi box ✅ (`build:<svc>`) · Restore — · Indice S6 ✅ (stage C++/Go) · Runtime/Test S7 ⚠️ (build+avvio, nessun test observer) |
+| **Livello di supporto** | **5/5 — Modello + Indice stage + Build/Avvio immagini nel pod** |
+| **Capacità** | Lettura ⚠️ (solo `FROM`) · Modello container ✅ · Comandi box ✅ (`build:<svc>`) · Restore — · Indice S6 ✅ (stage C++/Go) · Runtime/Test S7 ✅ (build+avvio di ogni Dockerfile; i test del modulo dal suo observer) |
 | **Sito ufficiale** | [docs.docker.com/build/buildkit](https://docs.docker.com/build/buildkit/) · [github.com/moby/buildkit](https://github.com/moby/buildkit) |
 | **Versione fissata** | `v0.34.2` (modulo Go `github.com/moby/buildkit@v0.34.2` + immagine rootless `docker.io/moby/buildkit@sha256:c8252268...`) |
-| **File trigger** | `Dockerfile` (esatto) e qualsiasi Dockerfile referenziato da `compose.{yaml,yml}` / `docker-compose.{yaml,yml}` (sempre attivo) |
+| **File trigger** | Ogni file che Linguist chiama Dockerfile (`Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`) e qualsiasi Dockerfile referenziato da `compose.{yaml,yml}` / `docker-compose.{yaml,yml}` (sempre attivo) |
 
 ## Dove entra nella pipeline (e perché)
 
@@ -47,15 +47,17 @@ Motore e parser ufficiale dei `Dockerfile` di Docker/Moby: Daodan lo usa per leg
 - [`daodan/core/container.py`](../../daodan/core/container.py): `build_image()` (sidecar rootless `buildkitd` + `buildctl` + `docker load` + pulizia `daodan-app-*`).
 - [`daodan/core/dynamic/runner.py`](../../daodan/core/dynamic/runner.py) e [`dynamic/app.py`](../../daodan/core/dynamic/app.py): build e avvio dei piani `mode: "image"`.
 - [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py): `TOOLS["daodan-dockerfile"]`.
+- [`daodan/formats/data/file-formats.json`](../../daodan/formats/data/file-formats.json): lo snapshot registra ogni file che Linguist chiama Dockerfile (`Containerfile` tra i `manifests`, `.dockerfile` e `.containerfile` tra i `documents`); senza, il lettore non lo vedeva mai.
 
 ## Limiti, sicurezza e gap noti
 
 1. **Segreti `.env` protetti**: `daodan-dockerfile` usa i valori `.env` solo per risolvere percorsi `context`/`dockerfile` dentro `/work`; nei fatti esportati restano segnaposto `${NAME}`.
-2. **Solo `Dockerfile` esatto da solo**: file tipo `app.Dockerfile` entrano solo se referenziati da un Compose.
-3. **Limiti riproduzione Step 6 (`docker_build.py`)**: rifiuta (`not_reproduced`) `FROM scratch`, `ARG` non impostati, `USER` non-root, heredoc, `COPY --from`, `ADD` remoti/archivi, mount diversi da `cache`/`tmpfs` e stage il cui ultimo `RUN` non è `cmake` o `go build|install`.
-4. **Rootless dietro proxy in Step 7**: `buildkitd` gira come `1000:1000` (senza `--privileged`, con `seccomp=unconfined` per rootlesskit) sulla rete `--internal`; i registry delle immagini base richiedono approvazione egress.
+2. **Fuori dal catalogo di Linguist solo via Compose**: `Dockerfile.dev` e simili (che Linguist non chiama Dockerfile) entrano solo se un Compose li referenzia.
+3. **Limiti riproduzione Step 6 (`docker_build.py`)**: rifiuta (`not_reproduced`) `FROM scratch`, `ARG` non impostati, `USER` non-root, heredoc, `COPY --from`, `ADD` remoti/archivi, mount diversi da `cache`/`tmpfs` e stage il cui ultimo `RUN` non è il build dell'indicizzatore. Valutato (6 dicembre 2026): `plan()` è già generico, perché lo schema del build lo passa il chiamante; `cmake` e `go build|install` sono i soli due indicizzatori che lo chiamano (`indexers/clang.py`, `indexers/go.py`). Estenderlo non tocca l'isolamento, che resta nel container, ma senza un indicizzatore che legga il risultato non darebbe un indice: si estende con il primo indicizzatore che ne ha bisogno.
+4. **Stage di test dichiarati**: 7 progetti su 10 dichiarano lo stage che esegue i test come target di build (3 Compose `build.target`, 2 `docker/build-push-action`, 2 `docker build --target` in CI; [misura e regola](../../benchmarks/tool-coverage/results/buildkit-test-stages.json)). Un `build.target` di Compose lo Step 7 lo costruisce già (`--opt target=`), e un `RUN` che fallisce è un gap `image_build_failed` alla sua riga. Lo stage però esegue i test senza recorder, quindi non dà chiamate osservate: i test del modulo li esegue l'observer del suo linguaggio (otel-demo/cart: `dotnet test`, 3/3). Un target dichiarato in CI non si legge: servirebbe il set di flag di buildx, una dipendenza nuova, per un build che non aggiunge nessuna chiamata osservata.
+5. **Rootless dietro proxy in Step 7**: `buildkitd` gira come `1000:1000` (senza `--privileged`, con `seccomp=unconfined` per rootlesskit) sulla rete `--internal`; i registry delle immagini base richiedono approvazione egress.
 
 ## Test e prove su Modal
 
 - Test: [`tests/test_codebase_map_premap_dockerfile.py`](../../tests/test_codebase_map_premap_dockerfile.py), [`tests/test_codebase_map_docker_build.py`](../../tests/test_codebase_map_docker_build.py), [`tests/test_codebase_map_container.py`](../../tests/test_codebase_map_container.py), [`tests/test_real_native_task_tools.py`](../../tests/test_real_native_task_tools.py).
-- Prove reali ([REPORT.md §1](../../benchmarks/tool-coverage/REPORT.md#1-task-e-container) · [otel-cart-grpc.json](../../benchmarks/box-context/results/otel-cart-grpc.json)): `awesome-compose/flask` (`target=builder`, porta 8000) e `otel-demo/cart` (stadio finale + probe gRPC `SERVING` su 7070).
+- Prove reali ([REPORT.md §1](../../benchmarks/tool-coverage/REPORT.md#1-task-e-container) · [otel-cart-grpc.json](../../benchmarks/box-context/results/otel-cart-grpc.json) · [buildkit-containerfile.json](../../benchmarks/tool-coverage/results/buildkit-containerfile.json)): `awesome-compose/flask` (`target=builder`, porta 8000), `otel-demo/cart` (stadio finale + probe gRPC `SERVING` su 7070) e `jelmer/xandikos` (un `Containerfile` da solo, senza Compose: costruito, importato e avviato dal piano, porta 8000).

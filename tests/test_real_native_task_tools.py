@@ -45,6 +45,7 @@ COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
 LINKDING = ("sissbruecker/linkding", "27b7303baf41bb28babc610ac8eaa486e1ddfab5")
 TUDUDI = ("chrisvel/tududi", "71da9d7b34dfd1600657e9c5ddf40420206fd263")
+XANDIKOS = ("jelmer/xandikos", "2e5e3c583558506beafdbbfcd3c265f7d0430181")  # a `Containerfile` alone, no Compose
 # Public image origins documented at https://docs.docker.com/desktop/enterprise/allow-list/, and the S3 bucket the
 # registry redirected the blobs to on Modal (6 December 2026, compose-runtime.json's first run).
 DOCKER_HUB = ("registry-1.docker.io", "auth.docker.io", "production.cloudfront.docker.com",
@@ -187,6 +188,37 @@ def test_real_compose_service_built_and_started_with_daodan(tmp_path):
            gap="" if ready else str(observed)[-1800:])
     assert built, (image, observed)
     assert ready, observed
+
+
+def test_real_containerfile_alone_is_built_and_started_with_daodan(tmp_path):
+    project = tmp_path / "project"
+    checkout(project, *XANDIKOS)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.dockerfile,), runner=container_runner.runner(manifest))
+    build = next((entry for entry in record.get("docker_builds", ()) if entry["dockerfile"] == "Containerfile"), None)
+    starts = [item for item in record.get("starts", ()) if item.get("declared_in") == "Containerfile"]
+    report("buildkit", *XANDIKOS, "discovery", ["daodan-dockerfile", "Containerfile", "{}"],
+           returncode=0 if build and starts else None, evidence="Containerfile read as `docker build -f Containerfile .`",
+           gap="" if build and starts else str(record.get("gaps"))[-2000:])
+    assert build and build["context"] == "." and len(starts) == 1, record.get("gaps")
+    planned = app.plan({**record, "starts": starts}, project=project)
+    assert [item["image"]["dockerfile"] for item in planned["apps"]] == ["Containerfile"], planned
+    out = tmp_path / "observe"
+    name = egress.name(project)
+    # its base image's registry, and the hosts its RUN reaches: Debian's archive (apt) and PyPI (pip)
+    hosts = (*DOCKER_HUB, "deb.debian.org", "pypi.org", "files.pythonhosted.org")
+    with egress.analysis(name):
+        for host in hosts:
+            egress.respond(host, name, "once")
+        observed = app.observe(project, planned, out)
+    ready = next((item for item in observed.get("apps", ()) if item["state"] == "ready"), None)
+    report("buildkit", *XANDIKOS, "image-start", ["buildctl", "build", "--opt", "filename=Containerfile"],
+           returncode=0 if ready else None, verified=bool(ready),
+           evidence=f"Built, imported and started; port {ready['port']} answered; on this checkout only: "
+                    f"{', '.join(hosts)}" if ready else "",
+           gap="" if ready else str(observed)[-2400:])
+    assert ready and ready["port"] == 8000, observed
 
 
 @pytest.mark.parametrize(("case", "compose_file", "service"), [
