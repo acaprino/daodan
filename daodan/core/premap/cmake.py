@@ -144,13 +144,14 @@ def _site(graph: dict, index, top: str, rel) -> tuple[str | None, int | None]:
 def _declared(top: str, files: dict, configuration: dict, folders: list, reached: dict, rel) -> tuple[dict, list]:
     """What the project's own configure of `top` declares to run: each executable target (`EXECUTABLE`) a command node
     `cmake --build build --target <name>` at its `add_executable`, and a start, its artifact in `build_folder`, but one
-    CTest runs as a test; each test CTest registers (`ctest --show-only=json-v1`) a node `ctest --test-dir build -R
+    CTest names as a test's program (it names none it has not seen built: then every executable is a start); each test CTest registers (`ctest --show-only=json-v1`) a node `ctest --test-dir build -R
     ^<name>$` at its `add_test`; and the top's `tests` entry, with the number CTest registers (`count`), or a
     `no_tests` gap where it registers none. `{starts, builds, tests, command_files}`, gaps."""
     entry = posixpath.join(top, FILE).removeprefix("./")
     listed = files.get(CTEST) or {}
-    tested = [test for test in listed.get("tests") or () if test.get("command")]
-    programs = {test["command"][0] for test in tested}
+    tested = [test for test in listed.get("tests") or () if test.get("name")]
+    # CTest gives a test's program (`command`) only once it exists: after a configure alone, none of the targets
+    programs = {test["command"][0] for test in tested if test.get("command")}
     nodes, starts, folders_built, gaps = [], [], set(), []
     for ref in configuration["targets"]:
         target = files[ref["jsonFile"]]

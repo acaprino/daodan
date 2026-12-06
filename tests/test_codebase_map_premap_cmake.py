@@ -109,6 +109,8 @@ def test_a_test_s_own_program_is_no_start_and_no_test_is_a_gap_naming_the_option
     record = build(tmp_path, "sys-cmake-targets", extra=listing(
         {"name": "calc", "command": ["/tmp/tmp.X/app/calc"], "backtrace": 1}))
     assert not record.get("starts") and [t["count"] for t in record["tests"]] == [1]
+    unbuilt = build(tmp_path / "unbuilt", "sys-cmake-targets", extra=listing({"name": "calc", "backtrace": 1}))
+    assert len(unbuilt["starts"]) == 1 and [t["count"] for t in unbuilt["tests"]] == [1]  # CTest names no program
     record = build(tmp_path / "none", "sys-cmake-targets", extra=listing(cache=[
         {"name": "CALC_TESTS", "type": "BOOL", "value": "OFF", "properties": [{"name": "HELPSTRING", "value": "t"}]},
         {"name": "CALC_ON", "type": "BOOL", "value": "ON", "properties": []},

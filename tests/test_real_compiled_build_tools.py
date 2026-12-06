@@ -207,8 +207,8 @@ def test_native_cmake_package_restore_on_upstream_projects(tmp_path, manager, re
 
 
 def test_cmake_s_own_model_declares_the_executables_and_ctest_the_tests_and_daodan_runs_one(tmp_path):
-    """zlib: CMake's File API names its executables (`minigzip` a program, `example` CTest's test), CTest lists the
-    tests (`--show-only=json-v1`); the dynamic step configures in the preparation, builds and starts the program."""
+    """zlib: CMake's File API names its executables, CTest lists the tests (`--show-only=json-v1`, no program before
+    a build); the dynamic step configures in the preparation, builds and starts the program it picks."""
     project = tmp_path / "checkout"
     checkout(project, *ZLIB)
     manifest = tmp_path / "map" / "manifest.sqlite"
@@ -232,6 +232,7 @@ def test_cmake_s_own_model_declares_the_executables_and_ctest_the_tests_and_daod
     ran = bool(one) and "build_failed" not in said and "exited with code 0" in said  # a program, no port
     report("cmake", *ZLIB, "start", [*planned["apps"][0]["build"]["argv"], "&&", *planned["apps"][0]["argv"]],
            returncode=0 if ran else None, verified=ran,
-           evidence="configured in the preparation, built, started; exited with code 0 (a program, no port)"
+           evidence=f"configured in the preparation, built, started {planned['apps'][0]['argv'][0].rsplit('/', 1)[-1]};"
+                    " exited with code 0 (a program, no port)"
            if ran else "", gap="" if ran else said[-2400:])
     assert ran, observed

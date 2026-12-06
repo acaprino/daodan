@@ -179,7 +179,7 @@ def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_star
     assert all(line in prepare for line in preparation.setup(["cmake"])["lines"])
     assert f"( cd /work && cmake -S . -B {built} -DCMAKE_BUILD_TYPE=Debug )" in prepare
     assert f"( cd /work/app && timeout -k 30 900 cmake --build {built} )" in execute
-    assert f"'{built}/app/calc'" in execute
+    assert f" {built}/app/calc > " in execute  # the artifact, as the driver's command
 
 
 @pytest.mark.parametrize(("version", "declared_in", "installed"), [
