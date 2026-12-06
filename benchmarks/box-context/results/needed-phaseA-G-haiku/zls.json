@@ -1,0 +1,90 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "build.zig:31",
+     "has": "pub fn build(b: *Build) !void {",
+     "rests_on": [
+      "build.zig:31",
+      "README.md:16"
+     ],
+     "why": "zig build runs the build step named test. That step's definition lies beyond the build.zig lines read, so it is not confirmed as a NODES entry. The project targets Zig master per README.md:16.",
+     "port": null,
+     "runner": "zig build test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "ZLS is a stdio Language Server Protocol binary with no dev server or surface of its own; editors start it. The build.zig lines read show the zls executable but no run step, and the text does not confirm a command that starts it for development.",
+     "unit": "zls"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: build.zig: /work/build.zig.zon:26:20: error: bad HTTP response code: '403 Forbidden'\n            .url = \"https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz\",\n                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 29641,
+  "repeated": 3642,
+  "received": 1684,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"convention\",\"declared_in\":\"build.zig.zon:2\",\"has\":\".name = .zls,\",\"rests_on\":[],\"why\":\"ZLS is a Zig package (build.zig.zon) with no declared test node in NODES. The Zig convention is a `test` step run with `zig build test`. Confirm the step exists in build.zig.\",\"surface\":null,\"port\":null,\"runner\":\"zig\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"ZLS is a Language Server Protocol server that speaks over stdio and is launched by editors. No NODES entry or README line gives a development start command. The README only shows `zig build -Doptimize=ReleaseSafe`, which is a build, not a start. A `run` step may be declared in build.zig, which is not in this text.\"}],\"read\":[{\"path\":\"build.zig\",\"from\":1,\"to\":200}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "build.zig"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"convention\",\"declared_in\":\"build.zig:31\",\"has\":\"pub fn build(b: *Build) !void {\",\"rests_on\":[\"build.zig:31\",\"README.md:16\"],\"why\":\"zig build runs the build step named test. That step's definition lies beyond the build.zig lines read, so it is not confirmed as a NODES entry. The project targets Zig master per README.md:16.\",\"surface\":null,\"port\":null,\"runner\":\"zig build test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"ZLS is a stdio Language Server Protocol binary with no dev server or surface of its own; editors start it. The build.zig lines read show the zls executable but no run step, and the text does not confirm a command that starts it for development.\"}],\"read\":[]}\n"
+  }
+ ]
+}
