@@ -825,10 +825,14 @@ def test_a_nested_requirements_file_is_an_environment_of_its_own():
     assert preparation.restores(both) == {"pip": ["."]}
 
 
-if __name__ == "__main__":  # recording a manager's answer, in a real container (Modal): `... record pip`
+if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
+    # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
+    #   --fetch tests/fixtures/premap/restore/pip.json
     import subprocess
     _, word, manager = sys.argv
     assert word == "record"
+    if not os.environ.get("MODAL_TASK_ID"):
+        sys.exit("the restore runs in Modal's container only: modal run tests/modal_pytest.py --command ...")
     line = preparation.restore(manager, ["good", "bad"])
     done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
     version = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.split()[1]

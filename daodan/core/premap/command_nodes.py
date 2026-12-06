@@ -199,32 +199,30 @@ def _just(file: str, text: str, npm: str):
     return nodes, variables, gaps
 
 
+def _pairs(held, said):
+    """`(key, value node, line)` of a JSON object's pairs (the `json` grammar); a key is unquoted by `json` itself."""
+    for pair in held.named_children if held is not None and held.type == "object" else ():
+        key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
+        if pair.type == "pair" and key is not None and value is not None:
+            yield json.loads(said(key)), value, _line(pair)
+
+
 def json_lines(text: str) -> dict[tuple, int]:
-    """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line); a key
-    is unquoted by `json` itself."""
+    """The line of each pair of a JSON text by its key path (the `json` grammar: `json` itself keeps no line)."""
     root, said, _ = _tree("json", text)
     lines: dict[tuple, int] = {}
 
-    def walk(held, head: tuple) -> None:
-        for pair in held.named_children if held is not None and held.type == "object" else ():
-            key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
-            if pair.type == "pair" and key is not None:
-                path = (*head, json.loads(said(key)))
-                lines[path] = _line(pair)
-                walk(value, path)
+    def walk(held, head: tuple) -> None:  # depth-first, pre-order, over the objects of the text
+        for key, value, line in _pairs(held, said):
+            lines[(*head, key)] = line
+            walk(value, (*head, key))
     walk(next((part for part in root.named_children if part.type == "object"), None), ())
     return lines
 
 
 def _npm(file: str, text: str, npm: str):
     root, said, _ = _tree("json", text)
-
-    def pairs(held):
-        """`(key, value node, line)` of an object's pairs; a key and a string are unquoted by `json` itself."""
-        for pair in held.named_children if held is not None and held.type == "object" else ():
-            key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
-            if pair.type == "pair" and key is not None and value is not None:
-                yield json.loads(said(key)), value, _line(pair)
+    pairs = partial(_pairs, said=said)
     top = next((part for part in root.named_children if part.type == "object"), None)
     scripts = {key: value for key, value, _ in pairs(top)}.get("scripts")
     declared = {name: (script, line) for name, script, line in pairs(scripts)}  # JSON's last value for a duplicate key

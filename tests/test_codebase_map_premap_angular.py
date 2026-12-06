@@ -748,14 +748,13 @@ def test_the_serve_and_build_targets_of_each_project_are_its_start_and_its_build
 
 def test_every_target_and_configuration_is_a_command_node_at_its_line_and_a_test_target_runs_once(tmp_path):
     """`ng run <project>:<target>[:<configuration>]` for each target `readWorkspace` gives, at its key's line; the
-    `test` target is the CLI's own `ng test`, without its watcher."""
+    `test` target is the CLI's own `ng test`, once for the workspace (every project that has the target), no watcher."""
     text = ('{\n  "version": 1,\n  "projects": {\n    "app": {\n      "root": "",\n      "architect": {\n'
             '        "build": {\n          "builder": "@angular/build:application",\n          "configurations": {\n'
             '            "production": {},\n            "development": {}\n          }\n        },\n'
             '        "test": {"builder": "@angular/build:unit-test"}\n      }\n    }\n  }\n}\n')
     answer = {"projects": [{"name": "app", "root": "", "targets": {
-        "build": {"builder": "@angular/build:application", "configurations": ["production", "development"],
-                  "defaultConfiguration": "production"},
+        "build": {"builder": "@angular/build:application", "configurations": ["production", "development"]},
         "test": {"builder": "@angular/build:unit-test"}}}]}
     record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(answer), "stderr": "", "root": "/work"},
                        files={"angular.json": text, "package.json": '{"name": "app"}\n'})
@@ -768,7 +767,7 @@ def test_every_target_and_configuration_is_a_command_node_at_its_line_and_a_test
         ("app:test", 14, ["npx", "--no", "ng", "run", "app:test"])]
     [test] = record["tests"]
     assert (test["root"], test["runner"], test["argv"], test["declared_in"]) == (
-        ".", "ng", ["npx", "--no", "ng", "test", "--project", "app", "--watch=false"], "angular.json#projects.app.targets.test")
+        ".", "ng", ["npx", "--no", "ng", "test", "--watch=false"], "angular.json#projects.app.targets.test")
 
 
 def test_a_project_at_the_workspace_s_root_starts_there_and_a_serve_target_with_no_port_written_has_none(tmp_path):

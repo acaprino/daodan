@@ -92,13 +92,13 @@ SYNTHETIC, BRIDGE = 0x1000, 0x40
 # What the tests need of a build tool's command line here: offline (the execution reaches no registry), every
 # module's tests whatever fails, a log to read; the convention has them, a declared command gets those it lacks.
 OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain"],
-           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"]}
+           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"], "ant": []}  # Ant: no such option
 GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
-ANT = "ant"  # an Ant build's runner and tool: its `tests` entries only (`premap/ant.py`), run as written
 # The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
-from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS as RUNNERS
+from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS
+RUNNERS = (*JVM_RUNNERS, ANT)  # an Ant build's runner and tool: a `tests` entry's command only (`premap/ant.py`)
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",
@@ -171,13 +171,17 @@ def plan(record: dict, files: list[str], read) -> dict:
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "
                              "test file (none imports JUnit, TestNG, kotlin.test, Kotest or Spock): no test runs"})
-    # a command the pre-map declares runs as written: an Ant target that runs JUnit (`premap/ant.py`) with Ant
-    scripted = dynamic.scripted(record, {*builds, *ants})
-    runs += [{**run, "tool": ANT if run["runner"] == ANT or run["root"] not in builds else builds[run["root"]][0]}
-             for run in scripted]
-    gaps += [{"kind": "no_tests", "path": root, "detail": f"the ant build in {root or '.'} has no target that runs "
-              "Ant's junit or junitlauncher task: no test runs"}
-             for root in sorted(ants - builds.keys()) if not any(run["root"] == root for run in scripted)]
+    for root in sorted(ants):  # Ant has no convention: the command a `tests` entry declares, as written
+        chosen = dynamic.declared(record, ANT, root)
+        if chosen:
+            runs.append({"root": root, "tool": ANT, "runner": ANT, "argv": chosen["argv"],
+                         "declared_in": chosen.get("declared_in")})
+        elif root not in builds:
+            gaps.append({"kind": "no_tests", "path": root, "detail": f"the ant build in {root or '.'} has no target "
+                         "whose own tasks run Ant's junit or junitlauncher task (one nested in another task, a macro or an "
+                         "antcall is not seen): no test runs"})
+    runs += [{**run, "tool": builds[run["root"]][0] if run["root"] in builds else ANT}
+             for run in dynamic.scripted(record, {*builds, *ants})]
     return {"runs": runs, "gaps": gaps, **common}
 
 

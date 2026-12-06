@@ -1,10 +1,9 @@
 // Daodan's script for `premap/angular_workspace.py`, run in Daodan's container in the folder of an Angular workspace whose
 // packages are restored. It reads the workspace with the project's own `@angular-devkit/core`, `workspaces.readWorkspace`
 // (the reader the Angular CLI runs on `angular.json` or `.angular.json`), over a host of the folder's files that writes
-// nothing, and prints, as JSON, `{projects: [{name, root, targets: {<target>: {builder, port, configurations,
-// defaultConfiguration}}}]}`: each project with its root as the workspace writes it and each target with its builder,
-// the `port` of its options where that is an integer the workspace writes, the names of its configurations and its
-// default one. Exit 3: neither the folder nor its `@angular/cli` resolves `@angular-devkit/core`.
+// nothing, and prints, as JSON, `{projects: [{name, root, targets: {<target>: {builder, port, configurations}}}]}`:
+// each project with its root as the workspace writes it and each target with its builder, the `port` of its options
+// where that is an integer the workspace writes, and the names of its configurations. Exit 3: neither the folder nor its `@angular/cli` resolves `@angular-devkit/core`.
 // Exit 4: the one it has exports no `workspaces.readWorkspace`. Exit 5: the reader refused the workspace.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -55,7 +54,6 @@ for (const [name, project] of workspace.projects) {
     targets[target] = {
       builder: definition.builder, ...(Number.isInteger(port) ? { port } : {}),
       ...(configurations.length ? { configurations } : {}),
-      ...(definition.defaultConfiguration ? { defaultConfiguration: definition.defaultConfiguration } : {}),
     };
   }
   projects.push({ name, root: project.root, targets });

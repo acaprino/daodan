@@ -11,8 +11,10 @@ from pathlib import Path
 from daodan.core import engine_tools, premap, preparation, snapshot
 from daodan.core.premap import requirements, uv_pip
 
+# `-e ./lib`: an unnamed line, whose `via` is its own; `-c constraints.txt` constrains and requires nothing
 COMPILED = ("certifi==2026.11.20\n    # via requests\nflask==3.1.0\n    # via -r requirements/base.txt\n"
-            "idna==3.21\n    # via\n    #   requests\n    #   yarl\nrequests==2.32.3\n"
+            "-e ./lib\n    # via requests\n"
+            "idna==3.21\n    # via\n    #   -c constraints.txt\n    #   requests\n    #   yarl\nrequests==2.32.3\n"
             "    # via -r requirements/base.txt\npytest==8.3.2\n    # via -r requirements-dev.txt\n"
             "yarl==1.18.0\n    # via requests[socks]\n")
 
@@ -31,7 +33,9 @@ def test_uv_resolves_the_files_pip_is_given_and_its_via_lines_are_the_edges(tmp_
     manifest = project(tmp_path, {"requirements/base.txt": "flask\nrequests\n",
                                   "requirements-dev.txt": "-r requirements/base.txt\npytest\n",
                                   "constraints.txt": "idna<4\n", "requirements.txt": "-r requirements/base.txt\n"
-                                                                                     "-c constraints.txt\n"})
+                                                                                     "-c constraints.txt\n",
+                                  # pip-tools' layered `.in`: constrained by the lock pip is still given
+                                  "dev-requirements.in": "-c requirements.txt\npytest\n"})
     asked = []
 
     def run(commands, **_):
@@ -69,4 +73,5 @@ def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path
     names = ["requirements/base.txt", "requirements-dev.txt", "requirements.in", "setup.py"]
     assert engine_tools.python_manifests(tmp_path, names) == ["requirements-dev.txt", "requirements/base.txt"]
     line = preparation.restore("pip", ["."])
-    assert "for x in requirements*.txt requirements/*.txt" in line and "$a --overrides" in line
+    # the root file, the project's own dependencies, always; every other requirements file beside it
+    assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line

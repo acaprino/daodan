@@ -9,7 +9,7 @@ CLI e workspace architect ufficiale di Angular (`angular.json` / `.angular.json`
 | **Livello di supporto** | **4/5 — Modello + Comandi box + Entry point + Build/Avvio/Test (Step 7: test eseguiti, non osservati)** |
 | **Capacità** | Lettura ✅ (`angular.json`) · Modello container ✅ (`workspaces.readWorkspace`) · Comandi box ✅ (ogni target e configurazione, `ng run`) · Restore ⚠️ (via Node restore) · Indice S6 ✅ (via `scip-typescript`) · Runtime/Test S7 ⚠️ (build, `ng serve` e `ng test --watch=false` girano; il registratore JS non vede i chunk del builder `unit-test`) |
 | **Sito ufficiale** | [angular.dev](https://angular.dev/) · [Workspace config](https://angular.dev/reference/configs/workspace-config#optimization-configuration) |
-| **Versione fissata** | Installata dal progetto (`@angular/cli`, `@angular-devkit/core`, `@angular/compiler`); adattatori `angular-workspace@daodan/premap/v1` e `angular@daodan/premap/v2` |
+| **Versione fissata** | Installata dal progetto (`@angular/cli`, `@angular-devkit/core`, `@angular/compiler`); adattatori `angular-workspace@daodan/premap/v2` e `angular@daodan/premap/v2` |
 | **File trigger** | Step 4: `angular.json`, `.angular.json` (sempre attivo). Step 5: `@angular/core` o `@angular/compiler` + `@Component` (filtrato da Step 3 `READERS["angular"]`) |
 
 ## Dove entra nella pipeline (e perché)
@@ -19,7 +19,7 @@ CLI e workspace architect ufficiale di Angular (`angular.json` / `.angular.json`
 | **3 · `recognize_stack`** | Host (`stack-analyser`) | Riconosce `angular` e abilita l'estrattore template in Step 5 | Instradamento Step 5 |
 | **4 · `find_modules`** | Host (`build_units`) + Container (`angular_workspace.mjs`) | Usa `workspaces.readWorkspace` (in sola lettura) del progetto per estrarre progetti e target `serve`/`build` con eventuale `options.port` | `units` (`angular-project`), `workspace` (`tool: "angular"`), `starts` (`ng serve`), `builds` (`ng build`), `tests` (`ng test`), `command_files` (`ng run <progetto>:<target>[:<configurazione>]` alla riga della chiave) |
 | **5 · `find_entry_points`** | Container (`angular_templates.mjs`) | Usa `@angular/compiler` (`parseTemplate` + `R3TargetBinder`) e `@angular/compiler-cli` (`getTemplateTypeChecker`) sui template | `framework_entries` (eventi e binding template) |
-| **7 · `run_and_observe`** | Container (`dynamic/runner.py`, `app.py`, `dynamic/javascript.py`) | Esegue `npx --no ng build` / `ng serve --project <name>` per osservare l'app live nel browser; `ng test --project <name> --watch=false` nella cartella del workspace sotto il registratore JS (`dynamic.scripted`) | Build + avvio HTTP osservato; test eseguiti |
+| **7 · `run_and_observe`** | Container (`dynamic/runner.py`, `app.py`, `dynamic/javascript.py`) | Esegue `npx --no ng build` / `ng serve --project <name>` per osservare l'app live nel browser; `ng test --watch=false` nella cartella del workspace (il CLI esegue il target `test` di ogni progetto che lo ha) sotto il registratore JS (`dynamic.scripted`) | Build + avvio HTTP osservato; test eseguiti |
 
 ## Comandi eseguiti da Daodan
 
@@ -36,7 +36,7 @@ CLI e workspace architect ufficiale di Angular (`angular.json` / `.angular.json`
   ```sh
   npx --no ng build --project <name>
   npx --no ng serve --project <name>
-  npx --no ng test --project <name> --watch=false   # un target `test`, nella cartella del workspace
+  npx --no ng test --watch=false   # un workspace con un target `test`, nella sua cartella
   ```
 
 ## File nel codice di Daodan
@@ -48,7 +48,7 @@ CLI e workspace architect ufficiale di Angular (`angular.json` / `.angular.json`
 
 ## Limiti, sicurezza e gap noti
 
-1. **Test non osservati con il builder `unit-test`**: `ng test` gira ed esce 0, ma il builder raggruppa i test in chunk senza source map inline; il registratore JS li segnala (`not_observed`, 42 file) e non registra siti. La porta 4200 non è indovinata se non è dichiarata.
+1. **Test non osservati con il builder `unit-test`**: `ng test` gira ed esce 0, ma il builder raggruppa i test in chunk senza source map inline; il registratore JS li segnala (`not_observed`, 42 file) e non registra siti. La porta 4200 non è indovinata se non è dichiarata. Uno script `test` di `package.json` che lancia `ng test` è anche un'esecuzione `npm` (`npm_tests`): le due non sono riconciliate.
 2. **Build di produzione offline**: l'ottimizzazione font di Angular prova a scaricare Google Fonts e viene bloccata dal proxy; `--configuration development` compila offline.
 3. **Yarn PnP**: senza `node_modules/.bin`, `npx --no ng` fallisce (`app_not_started`).
 4. **Sicurezza**: `WorkspaceHost` in `angular_workspace.mjs` è rigorosamente read-only (`writeFile` lancia errore) e `npx --no` impedisce download non autorizzati.

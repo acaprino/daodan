@@ -393,11 +393,12 @@ UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'  
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"  # uv's lines under an error: the requirement, then each cause
 WITHOUT = f"{STATE}/without-vcs.txt"  # the project's VCS requirements, as uv overrides no environment matches
 NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")  # npm's lockfiles: the one place that names them
-# A pip folder's requirements files, as the pre-map names them (`premap.requirements.is_requirements`): each
-# `requirements*.txt` beside it and in a `requirements/` folder (pip follows their `-r` itself), in `$a`; with none,
-# requirements.txt else pyproject.toml (`$r`), which is also the install again alone where they conflict together
-PIP_FILES = ('r=requirements.txt; [ -f $r ] || r=pyproject.toml; a=; for x in requirements*.txt requirements/*.txt;'
-             ' do [ -f "$x" ] && a="${a:+$a }-r $x"; done; a=${a:--r $r}')
+# A pip folder's root file, requirements.txt else pyproject.toml (`$r`: the project's own dependencies), and its
+# other requirements files as the pre-map names them (`premap.requirements.is_requirements`): each `*requirements*.txt`
+# beside it and each file of a `requirements/` folder (pip follows their `-r` itself), together in `$a`; `$r` alone is
+# the install again where they conflict together
+PIP_FILES = ('r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"; for x in *requirements*.txt'
+             ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done')
 RESTORES = {  # manager -> the files that mark where its build starts, its own restore, what in its output is an
     # error (`error`) or a failure it reports with success (`failed`), the hosts beside the registries
     "gradle": {"marks": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),

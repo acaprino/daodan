@@ -509,7 +509,7 @@ class PlanTest(unittest.TestCase):
             {"root": "", "tool": "gradle", "runner": "gradlew", "argv": gradlew["argv"],
              "declared_in": gradlew["declared_in"]},
             {"root": "api", "tool": "maven", "runner": "mvn", "argv": mvn["argv"], "declared_in": mvn["declared_in"]}])
-        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw"})
+        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw", "ant"})
         alternatives = dynamic.offered(jvm, record, sorted(files), files.get)
         self.assertEqual(sorted((one["root"], one["runner"], one["source"]) for one in alternatives), [
             (".", "gradlew", "ci"), (".", "gradlew", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
