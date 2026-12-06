@@ -306,7 +306,7 @@ def tree(decl: dict) -> dict:
             "toolchain del progetto": "se il progetto dichiara una versione", "ambienti Python": "se c'è un progetto Python", "Node di Daodan": "al primo uso",
             "JDK": "se c'è una build JVM", "SDK Android": "se una build dichiara Android", "dipendenze native": "se una radice CMake dichiara vcpkg o Conan",
             "lanciatore dei comandi": "per ogni comando di una sorgente"}
-    FOUND = {"python-build": "Python", "requirements": "Python", "python-tests": "Python", "uv": "uv", "npm-files": "Node.js", "npm-tests": "Node.js",
+    FOUND = {"requirements": "Python", "python-tests": "Python", "uv": "uv", "npm-files": "Node.js", "npm-tests": "Node.js",
              "npm-start": "Node.js", "npm": "Node.js", "tsc": "TypeScript", "angular-workspace": "Angular", "jvm-files": "Gradle o Maven", "gradle": "Gradle", "maven": "Maven", "sbt": "sbt",
              "go": "Go", "cargo": "Cargo", "dotnet": ".NET", "project-files": ".NET o Swift", "cmake": "CMake", "meson": "Meson", "bazel": "Bazel",
              "make": "Make", "autotools": "Autotools", "compose": "Docker Compose", "buildkit": "Docker", "next": "Next.js", "react-router": "React Router o Remix",

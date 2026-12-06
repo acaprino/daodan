@@ -13,7 +13,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 |---|---|
 | **Step ID** | `recognize_stack` (`RecognizeStack` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | Step 1 inventory (`inventory`: files, `excluded`, `perimeter`) |
-| **Outputs** | `stack.json` (`daodan/stack/v1`) containing `found` technologies with evidence signs, `tools` (recognized build tools), `checkers`, and `gaps` |
+| **Outputs** | `stack.json` (`daodan/stack/v2`) containing `found` technologies with evidence signs, `tools` (recognized build tools), `checkers`, and `gaps` |
 | **Executes project code** | Never (`EXECUTES = "no"`; reads files only, on Daodan's pinned Node outside the project) |
 | **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on; scan again to recognize the technologies"`): logs cause/remedy and lets downstream steps continue |
 | **Freshness** | `RecognizeStack.fresh` checks `stack_recognition.state` against `inventory_digest`, `stack_analyser.VERSION`, and `SHA256`; skips with `step.skipped` when fresh |
@@ -44,7 +44,7 @@ Every recognized item carries structured provenance:
 
 | Field | Meaning |
 |---|---|
-| `sign` | Proof kind: `package` (covers dependencies, Docker images, GitHub Actions, Terraform resources via `SIGN_OF`), `file`, `source`, `env`, `host` (`extension` proofs produce no sign) |
+| `sign` | `package` (dependencies, Docker images, GitHub Actions and Terraform resources), `file`, `source`, `env`, `host`, or `extension` with a matching file in the inventory |
 | `value` | Exact matched token (package name, image, filename, or URL host) |
 | `path` / `line` | Project-relative file and 1-based line (or `null` when file-level) |
 | `strength` | `declared` (real evidence) or `mentioned` (`env`/`host` hints, kept in `mentioned` and never promoted to module `technologies` or graph nodes) |

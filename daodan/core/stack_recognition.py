@@ -14,6 +14,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import posixpath
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
@@ -29,8 +30,9 @@ from daodan.core.registry_hosts import check_hosts  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 from daodan.core.module_inventory import _Inventory  # noqa: E402
 from daodan.core.source_files import SECRET_NAME_GLOBS, is_forbidden  # noqa: E402
+from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 
-SCHEMA, FILE = "daodan/stack/v1", "stack.json"
+SCHEMA, FILE = "daodan/stack/v2", "stack.json"
 SOURCES = ("stack-analyser", "registry_hosts")  # the sources of the signs this step makes
 SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}  # the evidence kinds that are a package sign
 _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by this process: not derived again here
@@ -101,13 +103,44 @@ def _item(item) -> tuple | None:
     return key if ok else None
 
 
-def _signs(payload: dict, files: set[str], excluded: tuple[str, ...]) -> tuple[dict[str, list[dict]], list[dict]]:
-    """The signs of each technology from the evidence of every component, once each; none from an evidence of kind
-    `extension` or under a path the snapshot leaves out. The sign is the kind of the evidence, a package for an image, an
-    action or a Terraform resource (`SIGN_OF`). Evidence stays only for a file of the snapshot, the rest is a gap with its
-    count and its first paths. Evidence that names no technology cannot name an entry: a gap with its count, and so is a
-    component or an evidence item that is malformed."""
-    seen, signs, nameless, outside, malformed, pending = set(), {}, 0, [], 0, [payload]
+def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
+                     languages: dict[str, str | None]) -> dict[tuple[str, str], str | None]:
+    """For each cited folder or file, the first inventoried file bearing each reported suffix.
+
+    The fork supplies the technology and the case-sensitive suffix, including compound suffixes.
+    None means the suffix exists but all its files were excluded or classified differently by content.
+    """
+    wanted: dict[str, set[str]] = {}
+    for tech, kind, value, path, _, _ in evidence:
+        if tech and kind == "extension" and value.startswith("."):
+            wanted.setdefault(path.removeprefix("/"), set()).add(value)
+    sites: dict[tuple[str, str], str | None] = {}
+    if not wanted:
+        return sites
+    for rel in sorted(files):
+        folder, _, name = rel.rpartition("/")
+        for location in (folder, rel):
+            missing = wanted.get(location)
+            if not missing:
+                continue
+            suffixes = [suffix for suffix in missing if name != suffix and name.endswith(suffix)]
+            if not suffixes:
+                continue
+            default = LANGUAGE_BY_EXTENSION.get(posixpath.splitext(name)[1].lower())
+            eligible = ((default is None or languages.get(rel, default) == default)
+                        and not service_registry._is_excluded(rel, excluded))
+            for suffix in suffixes:
+                sites[location, suffix] = rel if eligible else None
+            if eligible:
+                missing.difference_update(suffixes)
+    return sites
+
+
+def _signs(payload: dict, files: set[str], excluded: tuple[str, ...],
+           languages: dict[str, str | None]) -> tuple[dict[str, list[dict]], list[dict]]:
+    """Unique evidence of each component, placed on inventoried files. An excluded or contradicted sign stays out.
+    An unknown path, a missing technology or a malformed component or item is counted in the gaps."""
+    evidence, malformed, pending = {}, 0, [payload]
     while pending:
         component = pending.pop()
         childs, items = (component.get("childs") or [], component.get("evidence") or []) if isinstance(component, dict) \
@@ -120,32 +153,44 @@ def _signs(payload: dict, files: set[str], excluded: tuple[str, ...]) -> tuple[d
             key = _item(item)
             if key is None:
                 malformed += 1
-            elif key in seen:
-                continue
             else:
-                seen.add(key)
-                tech, kind, value, path, line, source = key
-                path = path.removeprefix("/")
-                if not tech:
-                    nameless += 1
-                elif kind == "extension" or service_registry._is_excluded(path, excluded):
-                    continue
-                elif path in files:
-                    signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
-                                                       "line": line, "strength": "mentioned" if kind == "env" else "declared",
-                                                       "source": source})
-                else:
-                    outside.append(path)
+                evidence[key] = None
+    sites = _extension_sites(evidence, files, excluded, languages)
+    signs, placed, nameless, outside = {}, set(), 0, []
+    for tech, kind, value, path, line, source in evidence:
+        path = path.removeprefix("/")
+        if not tech:
+            nameless += 1
+            continue
+        if service_registry._is_excluded(path, excluded):
+            continue
+        if kind == "extension":
+            if (path, value) not in sites:
+                outside.append(path or ".")
+                continue
+            path = sites[path, value]
+            if path is None:
+                continue
+        elif path not in files:
+            outside.append(path)
+            continue
+        key = tech, kind, value, path, line, source
+        if key not in placed:
+            placed.add(key)
+            signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
+                                               "line": line, "strength": "mentioned" if kind == "env" else "declared",
+                                               "source": source})
     return signs, ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
         [{"kind": "evidence_outside_snapshot", "count": len(outside), "paths": sorted(set(outside))[:5]}] if outside else []
     ) + ([{"kind": "evidence_malformed", "count": malformed}] if malformed else [])
 
 
 def found(payload: dict, registry: dict, files: set[str], excluded: tuple[str, ...],
-          mentions: list[tuple[str, dict]] = ()) -> tuple[list[dict], list[dict]]:
+          mentions: list[tuple[str, dict]] = (), *, languages: dict[str, str | None] | None = None
+          ) -> tuple[list[dict], list[dict]]:
     """The entries of the tool's `payload` as registry entries with their signs, and the gaps; `mentions`
     are signs already made, `(entry id, sign)`. An id the registry lacks comes out with its own name and a gap."""
-    signs, gaps = _signs(payload, files, excluded)
+    signs, gaps = _signs(payload, files, excluded, languages or {})
     for ident, sign in mentions:
         signs.setdefault(ident, []).append(sign)
     known, out = {entry["id"]: entry for entry in registry["entries"]}, []
@@ -177,8 +222,15 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
     checkers, gaps, payload, mentions, ran = [], [], {}, [], set()
     with open_snapshot(manifest) as store:  # the files the inventory lists: `stack` runs before `scan` and `parse`
         root, left_out = Path(store["root"]), _left_out(store)
-        files = [rel for rel in _Inventory(store).files if not service_registry._is_excluded(rel, left_out)]
+        files, languages = [], {}
+        for rel, header in store.iter_listed():
+            if not service_registry._is_excluded(rel, left_out):
+                files.append(rel)
+                if "language" in header:
+                    languages[rel] = header["language"]
+        files.sort()
     skip_dirs, ignore, more = perimeter(root, files, left_out)
+    fork_excluded = ignore + tuple(gap["entry"] for gap in more)
     gaps += more
     try:
         payload = stack_analyser.run(root, skip_dirs=skip_dirs, ignore=ignore)
@@ -200,7 +252,7 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
         gaps += [{**gap, "checker": "host"} for gap in answer.get("gaps") or ()]
     except Exception as error:  # a checker's failure is its gap, never the end of the others
         _failed("host", f"{type(error).__name__}: {error}", checkers, gaps)
-    entries, more = found(payload, registry, set(files), left_out, mentions)
+    entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": sorted(ran)}
 
 

@@ -26,13 +26,13 @@ Derive the project's build model (modules, build units, workspaces, toolchains, 
 | `daodan/core/premap/*.py` | 11 host readers (`module_graph`, `python_build`, `requirements`, `python_tests`, `npm_lock`, `npm_tests`, `npm_start`, `jvm_files`, `project_files`, `gitmodules`, `autotools`) and 17 container model adapters (`renovate`, `compose`, `dockerfile`, `go`, `cargo`, `uv`, `tsc`, `angular_workspace`, `npm`, `cmake`, `meson`, `bazel`, `make`, `gradle`, `maven`, `sbt`, `dotnet`) | Package in `daodan/core/` |
 | [`daodan/core/modules.py`](../../daodan/core/modules.py), `module_derive.py`, `build_units.py` | Derives `modules.json` from build manifests (`confirmed`), optional `codebase-modules.json` (`declared`), and model proposals (`proposed`); syncs with `premap.json` (`sync_with_premap`) | In `daodan/core/` |
 | [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Merges Step 3 signs (`merge`) and attaches frameworks, libraries, resolved packages, configured services, and toolchains to each module (`derive`, `ensure`) | In `daodan/core/` |
-| [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
+| [`daodan/data/build-tools.json`](../../daodan/data/build-tools.json) | Maps Step 3 build-tool IDs (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`python`/`uv`, `typescript`) to gated pre-map adapter names | Data catalog |
 
 ## Mechanics
 
 1. `premap._chosen` selects adapters dynamically: `CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda s: s.NAME)` reads the `tools` list from `stack.json`.
    - Gated adapters run only when Step 3 recognized their build tool (e.g. `cargo` runs only if `"cargo"` was found; `tsc` only if `"typescript"` was found).
-   - Universal sources (`module_graph`, `gitmodules`, `compose`, `dockerfile`, `renovate`, `jvm_files`, `project_files`, `autotools`, `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`, `angular_workspace`) pass through according to the files they inspect.
+   - Universal sources (`module_graph`, `python_build`, `gitmodules`, `compose`, `dockerfile`, `renovate`, `jvm_files`, `project_files`, `autotools`, `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`, `angular_workspace`) pass through according to the files they inspect.
    - If Step 3 did not run (`tools is None`), all candidates run as a safe fallback.
 2. In Wave 1 (`RANK = "reader"`), host readers inspect manifests without executing code to produce initial units, test/start/build scripts, and declared toolchains (e.g. `.python-version`, `packageManager`, Gradle/Maven JDKs).
 3. In Wave 2 (`RANK = "model"`), each model source returns declarative command specs (`commands(context)`). `container_runner` executes them inside Daodan's isolated container behind the egress firewall, using the toolchains discovered in Wave 1:

@@ -1364,6 +1364,24 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
     assert premap.state(manifest)["state"] == "stale"  # every source again
 
 
+def test_an_inventoried_pyproject_declares_its_cli_when_the_stack_only_finds_setuptools(tmp_path, real_stack):
+    from daodan.core import file_inventory, stack_recognition
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "pyproject.toml").write_text(
+        '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n'
+        '[project]\nname = "sample"\nversion = "1"\n[project.scripts]\nsample = "sample.cli:main"\n',
+        encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    file_inventory.write(project, manifest)
+    assert stack_recognition.ensure(manifest)["tools"] == ["setuptools"]
+
+    [start] = premap.ensure(manifest)["starts"]
+    assert start["argv"] == ["sample"]
+    assert start["declared_in"] == "pyproject.toml#project.scripts.sample"
+    assert start["sources"] == [premap.label(premap.python_build)]
+
+
 def test_a_bom_and_a_pom_parent_are_dependencies_with_their_role(tmp_path):
     """Renovate's maven depTypes: `import` is a BOM of `dependencyManagement`, `parent` and `parent-root` the POM parent;
     both stay dependencies, with `role`; a dependency to compile with has none."""

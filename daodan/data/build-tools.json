@@ -7,8 +7,7 @@
   "npm": ["npm", "npm-files", "npm-tests", "npm-start"],
   "pip": ["requirements"],
   "pnpm": ["npm", "npm-files", "npm-tests", "npm-start"],
-  "poetry": ["python-build"],
-  "python": ["uv", "requirements", "python-build", "python-tests"],
+  "python": ["uv", "requirements", "python-tests"],
   "typescript": ["tsc"],
   "uv": ["uv"],
   "yarn": ["npm", "npm-files", "npm-tests", "npm-start"]

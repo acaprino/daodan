@@ -198,8 +198,8 @@ def test_the_evidence_the_snapshot_lacks_is_counted_with_its_first_five_distinct
     items = [evidence("redis", "package", "redis", f"/{name}.toml", line=line)
              for name, line in (("g", 1), ("b", 1), ("b", 2), ("e", 1), ("a", 1), ("f", 1), ("c", 1), ("d", 1))]
     out, gaps = stack_recognition.found(component(*items, evidence("python", "extension", ".py", "/x/y.py")), registry(REDIS), set(), ())
-    assert out == [] and gaps == [{"kind": "evidence_outside_snapshot", "count": 8,
-                                   "paths": ["a.toml", "b.toml", "c.toml", "d.toml", "e.toml"]}]  # extension proves nothing
+    assert out == [] and gaps == [{"kind": "evidence_outside_snapshot", "count": 9,
+                                   "paths": ["a.toml", "b.toml", "c.toml", "d.toml", "e.toml"]}]
 
 
 def test_evidence_without_a_technology_is_not_counted_as_outside_the_snapshot():
@@ -207,9 +207,17 @@ def test_evidence_without_a_technology_is_not_counted_as_outside_the_snapshot():
     assert gaps == [{"kind": "evidence_without_technology", "count": 1}]
 
 
-def test_extension_evidence_alone_recognizes_nothing():
-    payload = component(evidence("python", "extension", ".py", "/app/main.py"))
-    assert stack_recognition.found(payload, registry(), {"app/main.py"}, ()) == ([], [])  # not even a gap: no entry comes out
+@pytest.mark.parametrize("locations", [("/sdk",), ("/sdk/app.d.ts",), ("/sdk", "/sdk/app.d.ts")],
+                         ids=["directory", "file", "both"])
+def test_extension_evidence_names_one_inventoried_file_with_the_reported_suffix(locations):
+    payload = component(*(evidence("typescript", "extension", ".d.ts", path) for path in locations))
+    files = {"sdk/.d.ts", "sdk/A.D.TS", "sdk/a.d.ts", "sdk/a/child.d.ts", "sdk/aa.ts",
+             "sdk/app.d.ts", "sdk/z.d.ts", "elsewhere/a.d.ts"}
+    [entry], gaps = stack_recognition.found(payload, registry({"id": "typescript"}), files, ("sdk/a.d.ts",))
+    assert gaps == []
+    assert entry["id"] == "typescript" and entry["signs"] == [
+        {"sign": "extension", "value": ".d.ts", "path": "sdk/app.d.ts", "line": None,
+         "source": "stack-analyser", "strength": "declared"}]
 
 
 def test_evidence_without_a_technology_is_one_gap_with_its_count():
@@ -275,7 +283,8 @@ def test_the_recorded_payload_gives_the_expected_technologies():
     assert {e["id"] for e in out} == {"docker", "fastapi", "postgresql", "python", "redis", "setuptools", "sqlalchemy"}
     assert gaps == []  # every rule of the release is an entry of the registry
     by_id = {e["id"]: e for e in out}
-    assert [(s["sign"], s["path"]) for s in by_id["python"]["signs"]] == [("package", "Dockerfile")]  # `.py` proves nothing
+    assert [(s["sign"], s["path"]) for s in by_id["python"]["signs"]] == [
+        ("extension", "app/__init__.py"), ("package", "Dockerfile")]
     assert [(s["sign"], s["path"]) for s in by_id["redis"]["signs"]] == [("package", "docker-compose.yml"),
                                                                          ("package", "pyproject.toml")]
     assert (by_id["redis"]["kind"], by_id["fastapi"]["kind"]) == ("service", "project")
@@ -498,6 +507,22 @@ def test_the_files_come_from_the_inventory_not_from_the_parse_table(tmp_path, st
     assert [s["value"] for s in by_id["stripe"]["signs"]] == ["api.stripe.com"]  # the host mention is read
 
 
+def test_extension_evidence_respects_content_the_perimeter_and_the_cited_folder(tmp_path, monkeypatch):
+    manifest = inventory_of(tmp_path, {
+        "i18n/app_it.ts": '<?xml version="1.0"?>\n<!DOCTYPE TS>\n<TS/>\n',
+        "i18n/generated/main.ts": "export {};\n",
+        "web/a-secret.ts": "export {};\n",
+        "web/start.ts": "export {};\n",
+    })
+    payload = component(*(evidence("typescript", "extension", ".ts", path)
+                          for path in ("/i18n", "/i18n/app_it.ts", "/web", "/web/a-secret.ts")))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    record = stack_recognition.run(manifest, registry({"id": "typescript"}))
+    assert record["gaps"] == []
+    [entry] = record["found"]
+    assert [s["path"] for s in entry["signs"]] == ["web/start.ts"]
+
+
 WORKFLOW = ".github/workflows/x.yml"
 PAGES = ("on: push\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n"
          "      - uses: actions/deploy-pages@v4\n")
@@ -592,6 +617,21 @@ def test_without_the_tool_no_build_tool_is_named_and_every_source_runs(tmp_path,
     monkeypatch.setattr(stack_analyser, "run", broken)
     record = stack_recognition.ensure(manifest, registry(PYTHON))
     assert record["tools"] is None and record["ran"] == ["registry_hosts"]
+
+
+def test_a_cached_negative_from_v1_is_replaced_with_the_grounded_extension(tmp_path, monkeypatch):
+    manifest = inventory_of(tmp_path, {"main.py": "pass\n"})
+    payload = component(evidence("python", "extension", ".py", "/"))
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: payload)
+    catalog = registry(PYTHON)
+    current = stack_recognition.ensure(manifest, catalog)
+    old = {**current, "schema": "daodan/stack/v1", "found": [], "tools": []}
+    stack_recognition.path(manifest).write_text(json.dumps(old), encoding="utf-8")
+    assert stack_recognition.state(manifest, catalog) == "stale"
+    assert stack_recognition.named(manifest, current["inventory_digest"]) is None
+    refreshed = stack_recognition.ensure(manifest, catalog)
+    assert refreshed["tools"] == ["python"]
+    assert refreshed["found"][0]["signs"][0]["path"] == "main.py"
 
 
 def test_the_real_tool_recognizes_the_python_ui_frameworks(real_stack, tmp_path):

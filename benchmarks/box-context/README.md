@@ -596,6 +596,22 @@ Altro che la corsa mostra:
   il `pyproject.toml` dichiara `[project.scripts]` (python-semver, elia): l'avvio si perde. Gli script di
   `[tool.poetry.scripts]` e di `setup.py` non sono contati.
 
+**Regola per verificare la correzione.** Ripetere la pre-mappa sui sei commit appena elencati con il fork fissato.
+Il lettore `python-build` deve essere selezionato in tutti e sei. Per `python-semver` ed `elia` lo stack deve
+riconoscere Python da un file del perimetro e la pre-mappa deve restituire, rispettivamente, gli avvii
+`pysemver` ed `elia` con il riferimento a `[project.scripts]`.
+
+Si riesegue con `modal run tests/modal_pytest.py --command "python benchmarks/box-context/measure_python_starts.py /tmp/projects"`.
+Per scegliere i casi, aggiungere i loro nomi dopo `/tmp/projects`. Prima della correzione, sia per `python-semver`
+sia per `elia`, mancavano la prova di Python, il lettore e l'avvio nell'input del classificatore.
+[Corsa prima della correzione](https://modal.com/apps/alfio-caprino/main/ap-iDMv9dHTseicqG5kRFfIbS).
+
+Dopo la correzione Python ha una prova su file in **6 casi su 6**. Il lettore risulta selezionato in tutti:
+`ran` per python-semver, elia, frogmouth e rich; `not_needed` per czkawka e atuin, dove i manifest non
+producono fatti per questo lettore. L'input del classificatore contiene `pysemver` per il modulo `semver`
+ed `elia` per `elia_chat`. La pre-mappa ne indica la provenienza in `pyproject.toml#project.scripts.pysemver`
+e `pyproject.toml#project.scripts.elia`. [Corsa sui sei progetti](https://modal.com/apps/alfio-caprino/main/ap-k9yxEVZBnyd7HGnP9YMW7r).
+
 ### Direzione: il sottografo del modulo al posto dei file interi (il proprietario, 5 dicembre 2026)
 
 Il modello legge un sottografo del modulo, ricco e capillare dove serve, con le metainformazioni (stack, librerie,
