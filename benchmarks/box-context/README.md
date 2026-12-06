@@ -810,10 +810,17 @@ casi e sui 33 progetti Python del corpus (46):
 | File dichiarati da `env_file:` di Compose o da `--env-file`, già trovati dal nome | 4 |
 | Dichiarati, tracciati e non riconosciuti dal nome | 0 |
 | Dichiarati che il progetto non porta | 6, in 5 progetti (healthchecks, linkding, tududi, paperless-ngx, polar) |
+| Altri file che il contenuto direbbe d'ambiente (`shaped`) | 13: 3 lo sono, 10 no |
 
 - La dichiarazione non è un segno per riconoscere: non trova nessun file tracciato in più. Dice però che un avvio
   chiede un file che il progetto non porta (`.env` accanto a `.env.sample`): `env_file` entra tra le righe del nodo
   di un servizio Compose (`command_nodes.COMPOSE_KEYS`), accanto all'esempio dato intero.
+- Un riconoscimento dal contenuto non entra. `shaped` conta i file tracciati, non riconosciuti dal nome, che la
+  grammatica della shell legge come sole assegnazioni di variabili (ciò che un file d'ambiente è per la shell che lo
+  carica): sono 13. Tre sono file d'ambiente, ognuno di un tipo e in un progetto diverso (`.flaskenv` di ctfd,
+  `paperless.conf.example`, `.buildkite/shared-pipeline-vars` di simplenote-electron); dieci no (sei
+  `*-wrapper.properties` di Gradle e Maven, tre file di requisiti di pip, `.codex_sdk`). Il contenuto da solo
+  sbaglierebbe dieci volte su tredici, e i tre veri non hanno un segno in comune.
 - Lacune, ognuna in un solo progetto e quindi senza codice: `.flaskenv` (ctfd), `dev/secrets.env.template` (polar),
   gli esempi con la parola dentro una parte del nome (`sample_base.env`, posting: trattati da veri, solo nominati).
 - Resta la scelta aperta: un file vero è nominato (`ENV:`) e non aperto; nomi e valori li dà il container.

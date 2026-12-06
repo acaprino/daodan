@@ -9,13 +9,21 @@
   "examples_linguist": 4,
   "found": 4,
   "unrecognised": 0,
-  "untracked": 6
+  "untracked": 6,
+  "shaped_unknown_name": 4,
+  "shaped_known_name": 9
  },
  "projects": [
   {
    "case": "actual",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    "packages/mobile-client/android/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
   },
   {
    "case": "biff",
@@ -29,12 +37,14 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "czkawka",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "fiber-go-template",
@@ -48,7 +58,8 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "healthchecks",
@@ -60,12 +71,14 @@
    },
    "declared": {
     "docker/.env": "untracked"
-   }
+   },
+   "shaped": {}
   },
   {
    "case": "javapoet",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "linkding",
@@ -77,7 +90,8 @@
    },
    "declared": {
     ".env": "untracked"
-   }
+   },
+   "shaped": {}
   },
   {
    "case": "mealie",
@@ -87,7 +101,8 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "otel-demo",
@@ -108,12 +123,28 @@
    "declared": {
     ".env": "found",
     ".env.override": "found"
+   },
+   "shaped": {
+    "src/ad/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "src/fraud-detection/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "src/recommendation/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "test/telemetry/requirements.in": []
    }
   },
   {
    "case": "python-semver",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "simplenote-electron",
@@ -123,7 +154,10 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    ".buildkite/shared-pipeline-vars": []
+   }
   },
   {
    "case": "tududi",
@@ -144,17 +178,20 @@
    "declared": {
     ".env": "untracked",
     "docs/examples/.env": "untracked"
-   }
+   },
+   "shaped": {}
   },
   {
    "case": "zls",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "atuin",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "bank-of-anthos",
@@ -164,32 +201,49 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    ".mvn/wrapper/maven-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
   },
   {
    "case": "ctfd",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    ".flaskenv": [
+     "Shell"
+    ]
+   }
   },
   {
    "case": "ctk-theme-builder",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    ".codex_sdk": []
+   }
   },
   {
    "case": "customtkinter-lib",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "dialect",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "elia",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "fastapi-forge",
@@ -199,17 +253,20 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "flower",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "frogmouth",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "full-stack-fastapi",
@@ -223,22 +280,26 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "geolibre",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "glances",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "harlequin",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "kotaemon",
@@ -248,12 +309,19 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "kuvasz",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    "gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
   },
   {
    "case": "litestar-fullstack",
@@ -277,17 +345,20 @@
    },
    "declared": {
     "tools/deploy/docker/.env.docker": "found"
-   }
+   },
+   "shaped": {}
   },
   {
    "case": "locust",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "mitmproxy",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "netbox",
@@ -297,7 +368,14 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    "requirements_testing.txt": [
+     "Adblock Filter List",
+     "Text",
+     "Vim Help File"
+    ]
+   }
   },
   {
    "case": "normcap",
@@ -307,7 +385,8 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "paperless-ngx",
@@ -328,6 +407,9 @@
    "declared": {
     "docker/compose/docker-compose.env": "found",
     "docker/compose/stack.env": "untracked"
+   },
+   "shaped": {
+    "paperless.conf.example": []
    }
   },
   {
@@ -368,7 +450,8 @@
    },
    "declared": {
     "server/.env": "untracked"
-   }
+   },
+   "shaped": {}
   },
   {
    "case": "posting",
@@ -390,42 +473,54 @@
      "by": "linguist"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "pyfa",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "pywebview-lib",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "radicale",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "requests",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {
+    "docs/requirements.txt": [
+     "Pip Requirements"
+    ]
+   }
   },
   {
    "case": "rich",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "sqlmodel",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "tqdm",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "typer",
@@ -435,12 +530,14 @@
      "by": "register"
     }
    },
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   },
   {
    "case": "wger",
    "files": {},
-   "declared": {}
+   "declared": {},
+   "shaped": {}
   }
  ]
 }
