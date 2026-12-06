@@ -1157,6 +1157,42 @@ Punto 2, misurato (`native.py` su otel-demo, `results/phaseA-native-otel.json`):
 rifiuta da solo e sopra il primario (`chatbot` dipende da `opamp-server`, che non dichiara): nessuna etichetta lo
 chiede. Lo snapshot nuovo di otel-demo sostituisce il vecchio nelle corse che seguono.
 
+#### C con le correzioni (6 dicembre 2026, `results/score-phaseA-C2-*.json`, `results/needed-phaseA-C2-*/`)
+
+`ask.py /tmp/phase-a-native --needed-run C --model <haiku|sonnet>` con `runnable` v6, il `prepare` che cade da
+solo e lo snapshot di otel-demo dopo `0abf645`. Il controllo della selezione è contro la G nativa dello stesso
+modello, ricalcolata sullo stesso snapshot.
+
+| Modello | Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti | Selezione |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Sonnet | base (v4) | 13 / 33 | – | 20 / 33 | – | 68,9% | 116 | 1.287.085 | – | – |
+| Sonnet | C con le correzioni | 23 / 33 | 24 / 36 | 26 / 33 | 13 / 14 | 70,7% | 67 | 1.023.421 | 464.478 | regge: 34 / 36 rilevanti, irrilevanti 50 → 16 |
+| Haiku | base (v4) | 13 / 33 | – | 20 / 33 | – | 76,1% | 111 | 1.183.790 | – | – |
+| Haiku | C con le correzioni | 15 / 33 | 16 / 36 | 23 / 33 | 3 / 4 | 61,2% | 55 | 819.107 | 334.622 | non regge: 30 / 36 rilevanti |
+
+- **Correzione 1** entra: fiber-go-template torna a 1 / 1 avvio con entrambi i modelli, nessun caso perde per un
+  `prepare`.
+- **Correzione 3** non entra con la regola scritta: con Sonnet la selezione regge, con Haiku no. La riga toglie le
+  librerie di biff (Haiku da 37 a 1 chiamata, i caratteri entro la v4) ma Haiku scarta anche moduli che partono:
+  zls, currency, checkout, product-catalog e la radice di otel-demo (da 8 a 4 avvii), che hanno solo comandi e
+  nessun ingresso nel loro testo.
+- **Promozione contro la v4** (completezza = moduli con un avvio coperto): con Sonnet la completezza sale da 39,4% a
+  69,7% e la pulizia da 68,9% a 70,7%, con meno caratteri: regge. Con Haiku sale da 39,4% a 45,5% ma la pulizia
+  scende da 76,1% a 61,2%: non regge, e la regola chiede entrambi i modelli. Haiku non basta: 24 punti sotto
+  Sonnet. La v4 resta il default.
+- Il confronto con la v4 resta approssimato: la v4 è misurata sugli snapshot statici e con le etichette di allora.
+
+Scoperti con Sonnet (10 avvii, 7 test), tutti senza un comando dato, nessuno per una build mancante:
+
+- actual: `@actual-app/cli` (`node dist/cli.js --version` con la build), `@actual-app/sync-server`
+  (`yarn start:server-dev`), `desktop-electron` (`yarn start:desktop`);
+- biff: l'avvio e il test della radice (`clj -M:demo`, `clojure -M:run test`);
+- czkawka: gli avvii di `cedinia`, `czkawka_cli`, `czkawka_gui`, `krokiet` e i test di `czkawka_cli` e `krokiet`
+  (`just test`, `cargo test --workspace` da `justfile:333-334`);
+- otel-demo: l'avvio di `cart @src/cart/src` (`make start` con la build) e i test di `currency`,
+  `fraud-detection`, `frontend`, `payment` (`make run-telemetry-tests`, `make run-frontend-tests`);
+- zls: l'avvio (`zig-out/bin/zls` con `zig build`), senza nodi perché `zig build` non scarica le dipendenze (403).
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).
