@@ -66,6 +66,24 @@
       "declared_in": "czkawka_cli/Cargo.toml:1"
     },
     {
+      "units": ["czkawka_cli"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "czkawka_cli", "--", "--version"],
+      "port": null,
+      "declared_in": "justfile:43"
+    },
+    {
+      "units": ["czkawka_cli"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["cargo", "run", "--release", "--bin", "czkawka_cli", "--", "--version"],
+      "port": null,
+      "declared_in": "czkawka_cli/README.md:23"
+    },
+    {
       "units": ["czkawka_cli", "czkawka_gui", "krokiet", "cedinia @cedinia"],
       "kind": "tests",
       "surface": null,

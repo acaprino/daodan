@@ -1,0 +1,135 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "docker.run"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:39",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 5000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "docker.fiber.build"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:45",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/create-go-app/fiber-go-template": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:20",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/create-go-app/fiber-go-template": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": ".env.test not read: its values are read in Daodan's container alone, their variable names not known"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "github.com/create-go-app/fiber-go-template: prepare: it rests on 'README.md:73-109', no place of the project; the starts command stays without it"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "github-com-create-go-app-fiber-go-template",
+     "unit": "github.com/create-go-app/fiber-go-template",
+     "runnable": true,
+     "type": "service",
+     "description": "A Go project template built on the Fiber web framework, with Docker setup for Fiber, PostgreSQL and Redis, plus database migration and Swagger tooling."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "github.com/create-go-app/fiber-go-template"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 17961,
+  "repeated": 0,
+  "received": 2145,
+  "selection_calls": 1,
+  "selection_sent": 2429,
+  "selection_received": 269
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"github.com/create-go-app/fiber-go-template\",\"runnable\":true,\"type\":\"service\",\"description\":\"A Go project template built on the Fiber web framework, with Docker setup for Fiber, PostgreSQL and Redis, plus database migration and Swagger tooling.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.example"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:docker.run\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:29-32\",\"Makefile:39\"],\"why\":\"The README quick start runs `make docker.run`. The node starts the postgres and redis containers, applies migrations (migrate.up) and runs the Fiber app in a container. The API listens on 5000 (SERVER_PORT in .env.example). The module is a backend API, so surface is null.\",\"surface\":null,\"port\":5000,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:docker.fiber.build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:45-46\"],\"why\":\"Builds the `fiber` image before docker.fiber starts the container. The node needs `build`, which runs `test` first, so the chain is heavy.\"},\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"cp\",\".env.example\",\".env\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:20\",\"README.md:73-109\"],\"why\":\"README step 2 says to rename .env.example to .env and fill it in. No node or README command writes this step, so the copy is a proposal.\"}},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:20-22\"],\"why\":\"`make test` runs clean, critic, lint and security first (gocritic, golangci-lint and gosec, which the README asks to install), then `go test -v -timeout 30s -coverprofile=cover.out -cover ./...` and the coverage report. The NODES listing says lint needs run. That is probably a parser match on `golangci-lint run ./...`, but I have not confirmed it against the Makefile. If it is a real dependency, test -> lint -> run -> build -> test forms a cycle.\",\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

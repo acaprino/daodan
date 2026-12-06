@@ -1,0 +1,122 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "pysemver",
+      "--help"
+     ],
+     "source": "project",
+     "declared_in": "pyproject.toml#project.scripts.pysemver",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:0": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "pytest"
+     ],
+     "source": "project",
+     "declared_in": ".pytest.ini",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "semver": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: .: make -pn: Makefile:4: *** missing separator.  Stop.; docs/Makefile: make's database or source locations are incomplete; Makefile: syntax error: line 4"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "semver",
+     "unit": "semver",
+     "runnable": true,
+     "type": "cli",
+     "description": "Python helper library for Semantic Versioning that also provides the pysemver command line tool."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "semver"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 16366,
+  "repeated": 0,
+  "received": 698,
+  "selection_calls": 1,
+  "selection_sent": 2721,
+  "selection_received": 174
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"semver\",\"runnable\":true,\"type\":\"cli\",\"description\":\"Python helper library for Semantic Versioning that also provides the pysemver command line tool.\"}]}\n"
+  },
+  {
+   "unit": "=== README.rst ===",
+   "pick": false,
+   "read": [
+    "README.rst"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"starts:0\",\"args\":[\"--help\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:0\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

@@ -718,7 +718,7 @@ Daodan raccoglie, il modello giudica e completa. Queste regole prevalgono sulla 
    di ogni cartella sopra e della sua, con le righe numerate (`percorso:riga`, citabile con `node` null); quelli
    della radice sono in testa e identici per tutti i moduli del progetto: li limita solo il limite della chiamata,
    mai lo spazio che resta al singolo modulo. Un comando citato da un file di prosa passa solo se le righe citate
-   scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`container.example`:
+   scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`env_files.example`:
    `.env.example`, `.env.sample`...) interi. Scelta aperta del proprietario: un `.env` vero è solo nominato
    (`ENV:`), senza i nomi delle variabili che la regola chiede, perché Daodan lo apre solo nel container e gli
    snapshot senza container non li hanno (lacuna `box_evidence_partial` con i file). I modelli d'ambiente con
@@ -940,9 +940,19 @@ nella scatola dei comandi. I testi delle ricette provengono dalle dichiarazioni 
 Il proprietario: i file d'ambiente vanno letti tutti, e serve un meccanismo che li riconosca; Daodan ha già in casa
 ciò che serve. `daodan/core/env_files.py` li trova tra i file che Git traccia e li riconosce dal nome, senza aprirne
 nessuno: è un file d'ambiente quello che Linguist chiama `Dotenv` (il catalogo del riconoscitore, `daodan/formats`:
-`.env`, i nomi che elenca, ogni `*.env`) o che il registro vieta come `.env.*` (`container.dotenv`, che tiene anche i
-nomi che Linguist non elenca, `.env.docker`). È un esempio pubblicato dove lo dice `container.example` di un nome
-`.env.*` (l'ultima parte, regola invariata) o dove un nome `*.env` ha una di quelle parole prima del suffisso.
+`.env`, i nomi che elenca, ogni `*.env`) o che il registro vieta come `.env.*` (che tiene anche i nomi che Linguist
+non elenca, `.env.docker`). È un esempio pubblicato un nome `.env.*` la cui ultima parte è `example`, `sample`,
+`template` o `dist` (regola invariata), o un nome `*.env` con una di quelle parole prima del suffisso.
+
+Una sola regola per tutto Daodan (il proprietario, 6 dicembre 2026: «un modulo ad hoc»; l'importante è che i valori
+non li veda il modello). Prima le regole erano quattro e non vedevano gli stessi file: il container (`.env`,
+`.env.*`), il passo dinamico (gli esempi `.env.*`), `review_guard` (anche `*.env`) e la scatola. Un `*.env` vero
+(`netbox.env`, `docker-compose.env` di paperless-ngx) entrava nel container come un file qualunque: nessun
+segnaposto, nessuna maschera, quindi i suoi valori potevano finire nei log che il modello legge. Ora
+`env_files.PATTERNS` (`.env`, `.env.*`, `*.env`) è l'unico elenco: lo usano l'host (`recognised`, `example`), la
+copia del container (`container.carried`), la shell che mette i segnaposto (`find_files` in `container.named`), il
+lettore dei valori (`container.RESOLVE`), il passo dinamico e `review_guard`. Il codice del progetto nel container
+riceve i valori dove serve per avviare, costruire e testare (`container.filled`), come già per `.env`.
 
 Regola di decisione, scritta prima della misura: un segno riceve codice solo se trova, in più di un progetto, file
 che gli altri segni non trovano.
@@ -1047,13 +1057,12 @@ Regole di decisione, scritte prima di ogni misura:
   conferma con le regole «Haiku basta» sopra.
 - **Selezione C**: le soglie di sopra, contro la B dello stesso modello: almeno il 25% di irrilevanti in meno, il 90%
   dei rilevanti, nessun progetto con meno avvii.
-- **Etichette**: alternative trovate e non applicate, in attesa di approvazione. In `needed/czkawka.json`, voce
-  `czkawka_cli` (righe 59-67), oggi solo `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli -- --version`
-  a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
+- **Etichette**: alternative trovate, applicate con l'approvazione del proprietario (6 dicembre 2026). In
+  `needed/czkawka.json`, voce `czkawka_cli`, oltre a `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli --
+  --version` a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
   `czkawka_cli/README.md:23`, come `czkawka_gui` dal suo README.
 
-Stato: Verify verde su `ff1c493`. I test Python nuovi non sono eseguiti: Verify non li lancia e la corsa mirata su
-Modal non è approvata.
+Stato: Verify verde su `ff1c493`. I test Python nuovi girano su Modal dopo le correzioni (sotto).
 
 #### Risultati (6 dicembre 2026)
 
@@ -1096,7 +1105,135 @@ Modal non è approvata.
   chiamate di selezione sono 13 e i caratteri non ripetuti, selezione compresa, scendono sotto la v4 (1.287.085);
   la pulizia supera quella della v4 (68,9%). Il controllo fallisce per una sola condizione: otel-demo perde un
   avvio (11 → 10) senza perdere moduli rilevanti, quindi per la risposta del modello e non per la selezione.
-  czkawka perde un test (3 → 2). Haiku non è misurato.
+  czkawka perde un test (3 → 2).
+- **Selezione C con Haiku** (`results/score-phaseA-C-haiku.json`, `results/needed-phaseA-C-haiku/`), contro la G
+  nativa di Haiku allo stesso modo:
+
+| Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G (Fase A) | 19 / 33 | 20 / 36 | 25 / 33 | 6 / 7 | 53,0% | 111 | 1.644.837 | 1.046.914 |
+| C (Fase A) | 15 / 33 | 16 / 36 | 25 / 33 | 6 / 7 | 64,9% | 109 | 1.438.168 | 892.477 |
+
+  Il controllo fallisce: avvii persi in czkawka (2 → 0), fiber-go-template, healthchecks e otel-demo (8 → 7), due
+  casi parziali (healthchecks e simplenote-electron, una voce malformata). Gli irrilevanti scendono da 50 a 36
+  (−28%), i rilevanti restano 35 su 36, ma Haiku tiene tutte le librerie di biff (37 chiamate) e i caratteri non
+  ripetuti restano sopra la v4 (1.183.790). In fiber-go-template, con entrambi i modelli, l'avvio giusto
+  (`make docker.run`) cade con tutto il comando perché il suo `prepare` non regge la verifica (`cp .env.example .env`
+  citato da `README.md:20`, che non lo scrive, o da `.env.example:1`, che non è un luogo del progetto).
+
+Decisione del proprietario: i passi 3 e 4 restano in `develop`; nella pipeline il default resta la v4 finché la
+promozione non è pulita.
+
+#### Tre correzioni dopo la misura (6 dicembre 2026)
+
+1. **`prepare` non vincola.** Un `prepare` che non regge la verifica cade da solo, con il suo gap
+   (`box_commands_dropped`, «the … command stays without it»), e l'avvio o il test resta; un `build` che non regge
+   fa ancora cadere l'avvio (`module_commands._settled`). Sulle risposte salvate cade per il solo `prepare` un
+   comando per corsa: fiber-go-template nella G e nella C di Sonnet e nella C di Haiku, simplenote-electron nella
+   G di Haiku. Il rigioco esatto non si fa: una risposta salvata non dice la sua unità.
+2. **Compose dopo `0abf645`.** Il container lascia in chiaro i valori che le maschere non nascondono (una porta,
+   un booleano, un valore vuoto), quindi `config` può leggere `ports:` di otel-demo. Si verifica con `native.py` su
+   otel-demo prima di scrivere codice su Compose.
+3. **`runnable` v6.** In biff ognuna delle 19 unità ha solo il comando `-M:run`, senza ingressi, avvii o
+   superfici: Haiku le dà tutte avviabili («In doubt, true»), Sonnet ne passa 3 guardando le cartelle. L'istruzione
+   dice ora che i soli nomi di comandi (script, alias, task) non fanno partire un modulo, perché li dichiara anche
+   una libreria.
+
+Regole di decisione, scritte prima della misura (C con Sonnet e con Haiku sugli snapshot nativi, otel-demo
+sostituito se il punto 2 lo cambia):
+
+- la correzione 1 entra se fiber-go-template torna a 1 / 1 avvio con Sonnet e nessun caso perde un avvio o un test
+  per un `prepare` mancante;
+- la correzione 3 entra se, con ciascun modello, il controllo della selezione regge contro la G nativa dello stesso
+  modello (almeno il 25% di irrilevanti in meno, il 90% dei rilevanti) e con Haiku i caratteri non ripetuti
+  scendono entro la v4 (1.183.790);
+- il punto 2 è chiuso se `compose.full.yaml` dà i nodi di `accounting` e `fraud-detection` con
+  `-f compose.yaml -f compose.full.yaml`; altrimenti si legge il nuovo errore prima di scrivere codice.
+
+Punto 2, misurato (`native.py` su otel-demo, `results/phaseA-native-otel.json`): chiuso senza codice nuovo.
+`docker compose -f compose.yaml -f compose.full.yaml up accounting` e `... up fraud-detection` sono nodi, con
+`build_in_node` vero; nessun bisogno perso, 0 problemi delle etichette. Resta `compose.agent.yaml`, che Compose
+rifiuta da solo e sopra il primario (`chatbot` dipende da `opamp-server`, che non dichiara): nessuna etichetta lo
+chiede. Lo snapshot nuovo di otel-demo sostituisce il vecchio nelle corse che seguono.
+
+#### C con le correzioni (6 dicembre 2026, `results/score-phaseA-C2-*.json`, `results/needed-phaseA-C2-*/`)
+
+`ask.py /tmp/phase-a-native --needed-run C --model <haiku|sonnet>` con `runnable` v6, il `prepare` che cade da
+solo e lo snapshot di otel-demo dopo `0abf645`. Il controllo della selezione è contro la G nativa dello stesso
+modello, ricalcolata sullo stesso snapshot.
+
+| Modello | Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti | Selezione |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Sonnet | base (v4) | 13 / 33 | – | 20 / 33 | – | 68,9% | 116 | 1.287.085 | – | – |
+| Sonnet | C con le correzioni | 23 / 33 | 24 / 36 | 26 / 33 | 13 / 14 | 70,7% | 67 | 1.023.421 | 464.478 | regge: 34 / 36 rilevanti, irrilevanti 50 → 16 |
+| Haiku | base (v4) | 13 / 33 | – | 20 / 33 | – | 76,1% | 111 | 1.183.790 | – | – |
+| Haiku | C con le correzioni | 15 / 33 | 16 / 36 | 23 / 33 | 3 / 4 | 61,2% | 55 | 819.107 | 334.622 | non regge: 30 / 36 rilevanti |
+
+- **Correzione 1** entra: fiber-go-template torna a 1 / 1 avvio con entrambi i modelli, nessun caso perde per un
+  `prepare`.
+- **Correzione 3** non entra con la regola scritta: con Sonnet la selezione regge, con Haiku no. La riga toglie le
+  librerie di biff (Haiku da 37 a 1 chiamata, i caratteri entro la v4) ma Haiku scarta anche moduli che partono:
+  zls, currency, checkout, product-catalog e la radice di otel-demo (da 8 a 4 avvii), che hanno solo comandi e
+  nessun ingresso nel loro testo.
+- **Promozione contro la v4** (completezza = moduli con un avvio coperto): con Sonnet la completezza sale da 39,4% a
+  69,7% e la pulizia da 68,9% a 70,7%, con meno caratteri: regge. Con Haiku sale da 39,4% a 45,5% ma la pulizia
+  scende da 76,1% a 61,2%: non regge, e la regola chiede entrambi i modelli. Haiku non basta: 24 punti sotto
+  Sonnet. La v4 resta il default.
+- Il confronto con la v4 resta approssimato: la v4 è misurata sugli snapshot statici e con le etichette di allora.
+
+Scoperti con Sonnet (10 avvii, 7 test), tutti senza un comando dato, nessuno per una build mancante:
+
+- actual: `@actual-app/cli` (`node dist/cli.js --version` con la build), `@actual-app/sync-server`
+  (`yarn start:server-dev`), `desktop-electron` (`yarn start:desktop`);
+- biff: l'avvio e il test della radice (`clj -M:demo`, `clojure -M:run test`);
+- czkawka: gli avvii di `cedinia`, `czkawka_cli`, `czkawka_gui`, `krokiet` e i test di `czkawka_cli` e `krokiet`
+  (`just test`, `cargo test --workspace` da `justfile:333-334`);
+- otel-demo: l'avvio di `cart @src/cart/src` (`make start` con la build) e i test di `currency`,
+  `fraud-detection`, `frontend`, `payment` (`make run-telemetry-tests`, `make run-frontend-tests`);
+- zls: l'avvio (`zig-out/bin/zls` con `zig build`), senza nodi perché `zig build` non scarica le dipendenze (403).
+
+#### Workspace Cargo e alternative approvate (6 dicembre 2026, `results/score-phaseA-C2w-*.json`)
+
+Cause dei 7 avvii mancanti di czkawka e actual con Sonnet, lette sulle risposte salvate senza modelli:
+
+- **Cartella del workspace** (krokiet, czkawka_gui, czkawka_cli): la risposta dà `cargo run --bin <nome>` dalla radice
+  del workspace, l'etichetta dalla cartella del membro. Cargo risolve il workspace da ognuna delle sue cartelle, e
+  `--bin`, `-p` o `--package` scelgono il binario: è lo stesso comando.
+- **Script scelto**: `desktop-electron` dà `yarn start:desktop-electron` con la superficie `desktop`, l'etichetta
+  chiede `webview`. La scatola manda `surfaces: ["webview"]` sia nella riga di `runnable` sia in `UNIT`: è un errore
+  del modello. `@actual-app/sync-server` dà il suo `yarn start`.
+- **Più superfici**: `cedinia` dà l'avvio Android, l'etichetta quello desktop.
+- **Riga di comando**: `@actual-app/cli` dà `node packages/cli/dist/cli.js` dalla radice senza citazione.
+
+Regole, scritte prima del ricalcolo:
+
+- **Workspace Cargo** (`score.py`, `same`): due cartelle dello stesso workspace Cargo che la pre-mappa dichiara (i
+  fatti `workspace` con `tool: cargo`, radice e membri da `cargo metadata`) contano come la stessa cartella solo per
+  `cargo run` con `--bin`, `-p` o `--package`. `cargo test` e `cargo run` senza bersaglio restano legati alla
+  cartella. Entra se czkawka guadagna gli avvii senza che un altro caso ne perda: il ricalcolo usa le risposte
+  salvate, nessun modello.
+- **sync-server**: `yarn start` da `packages/sync-server` (`package.json:77`: `yarn build && node build/app.js`) è
+  un avvio diretto, ma la superficie web serve `@actual-app/web/build` (`webRoot` di `load-config.js`): l'alternativa
+  chiede la build `yarn build:browser` (`package.json:40`). La risposta di Sonnet porta solo `yarn run build`: resta
+  scoperta.
+
+Ricalcolo delle risposte C2 salvate con le due regole (nessun modello):
+
+| Modello | Avvii | Superfici | Test | Build | Pulizia |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | 26 / 33 (+3, czkawka 0 → 3) | 27 / 36 | 26 / 33 | 13 / 15 | 70,7% |
+| Haiku | 17 / 33 (+2, czkawka 1 → 3) | 18 / 36 | 23 / 33 | 3 / 5 | 61,2% |
+
+Nessun altro caso cambia. Con Sonnet la completezza sale al 78,8%; con Haiku al 51,5%, con la pulizia ancora sotto la
+v4: la promozione resta non retta per Haiku, e la v4 resta il default.
+
+Scoperti con Sonnet dopo il ricalcolo (7 avvii, 7 test): actual (cli, sync-server, desktop-electron), biff (avvio e
+test della radice), czkawka (l'avvio di `cedinia`, i test di `czkawka_cli` e `krokiet`), otel-demo (l'avvio di
+`cart` e i test di quattro servizi), zls (l'avvio).
+
+I test Python di `module_commands`, `runnable`, nodi nativi, profili e .NET della pre-mappa e `cargo_resolution`
+girano su Modal (`modal run tests/modal_pytest.py --command "sh -c 'python -m pytest <i sei file> -q; python
+benchmarks/box-context/score.py --self-check'"`): 47 passati, 6 saltati, le regole del punteggio reggono.
 
 ### Decisioni sulla ground truth di Actual
 

@@ -24,10 +24,28 @@ import cases  # noqa: E402
 NEEDED = Path(__file__).resolve().parent / "needed"
 NEAR = 3  # the lines around a line a model cites that count as it (`ask.NEAR`); a reader's place is exact
 ANSWERS = ("--version", "--help")  # what a label adds to a command line to make it answer and leave (README)
+TARGETED = ("--bin", "-p", "--package")  # `cargo run` options that name a target Cargo finds in its whole workspace
 
 
 def folder(root: str | None) -> str:
     return posixpath.normpath(root or ".")
+
+
+def cargo_workspaces(record: dict) -> list[set[str]]:
+    """The folders of each Cargo workspace the pre-map states (`workspace`, from `cargo metadata`): its root and its
+    members."""
+    return [{folder(one.get("root")), *map(folder, one.get("members") or ())}
+            for one in record.get("workspace") or () if isinstance(one, dict) and one.get("tool") == "cargo"]
+
+
+def one_workspace(given: dict, wanted: dict, spaces) -> bool:
+    """Whether two `cargo run` commands that name their target (`TARGETED`) stand in folders of one Cargo workspace
+    (`cargo_workspaces`): Cargo resolves the workspace, and the target in it, from any of its folders. A `cargo test`
+    or a `cargo run` with no target is the package of its folder, and is not one of these."""
+    targeted = lambda argv: argv[:2] == ("cargo", "run") and any(word in TARGETED for word in argv)  # noqa: E731
+    roots = {folder(given.get("root")), folder(wanted.get("root"))}
+    return (targeted(tuple(given.get("argv") or ())) and targeted(tuple(wanted.get("argv") or ()))
+            and any(roots <= space for space in spaces))
 
 
 def json_line(source: bytes, pointer: str) -> int | None:
@@ -75,12 +93,13 @@ def answered(words: tuple, plain: bool) -> tuple:
     return words
 
 
-def same(given: dict, wanted: dict, plain: bool = False) -> bool:
-    """`given` is the command `wanted`: the same folder, and the same words or the same line. With `plain`, the
+def same(given: dict, wanted: dict, plain: bool = False, spaces=()) -> bool:
+    """`given` is the command `wanted`: the same folder (or one Cargo workspace, `one_workspace`), and the same words
+    or the same line. With `plain`, the
     answering word (`ANSWERS`, and the `--` before it) is no part of the words of either: `--help` and `--version`
     make the same command answer and leave. When a label sets `exact_argv`, a citation alone cannot establish that
     the invocation has the required arguments."""
-    if folder(given.get("root")) != folder(wanted.get("root")):
+    if folder(given.get("root")) != folder(wanted.get("root")) and not one_workspace(given, wanted, spaces):
         return False
     words = tuple(wanted.get("argv") or ())
     if given.get("argv") and answered(tuple(given["argv"]), plain) in {words, answered(words, plain)}:
@@ -94,12 +113,12 @@ def same(given: dict, wanted: dict, plain: bool = False) -> bool:
                for file, line, exact in filter(None, places))
 
 
-def covers(command: dict, need: dict) -> bool:
+def covers(command: dict, need: dict, spaces=()) -> bool:
     if command["kind"] != need["kind"]:
         return False
     if not covered_units(command, need):
         return False
-    return same(command, need, plain=need["kind"] == "starts" and need["surface"] is None)
+    return same(command, need, plain=need["kind"] == "starts" and need["surface"] is None, spaces=spaces)
 
 
 def covered_units(command: dict, need: dict) -> set[str]:
@@ -116,9 +135,10 @@ def covered_units(command: dict, need: dict) -> set[str]:
     return {unit for unit in need["units"] if not command.get("unit") or unit == command["unit"]}
 
 
-def scored(truth: dict, commands: list[dict], roots: dict[str, str]) -> dict:
-    """The counts of a case: `truth` is its `needed/` file, `roots` the folder of each unit."""
-    found = {index: [one for one in commands if covers(one, need)] for index, need in enumerate(truth["needs"])}
+def scored(truth: dict, commands: list[dict], roots: dict[str, str], spaces=()) -> dict:
+    """The counts of a case: `truth` is its `needed/` file, `roots` the folder of each unit, `spaces` the folders of
+    each Cargo workspace (`cargo_workspaces`)."""
+    found = {index: [one for one in commands if covers(one, need, spaces)] for index, need in enumerate(truth["needs"])}
     brings = lambda index, key: [one for one in found[index]  # noqa: E731
                                  if brings_part(one, truth["needs"][index], key)]
     # a start that asks for a build is covered by a command that brings that build (README, «La misura principale»)
@@ -295,6 +315,15 @@ def self_check() -> None:
         plain = need(surface=None, argv=["cargo", "run", "--bin", "tool"])
         assert covers(given(argv=[*plain["argv"], *answer], place=None), plain)
     assert not covers(given(argv=["yarn", "dev", "--help"], place=None), need())  # a web start keeps its words
+    spaces = cargo_workspaces({"workspace": [{"tool": "cargo", "root": ".", "members": ["tool", "core"]},
+                                             {"tool": "gradle", "root": "android", "members": ["android/app"]}]})
+    member = given(root="tool", argv=["cargo", "run", "--bin", "tool", "--help"], place=None)
+    assert covers(member, tool, spaces) and not covers(member, tool)  # one workspace, as the pre-map states it
+    assert not covers(dict(member, root="other"), tool, spaces)  # a folder outside it
+    tested = need(kind="tests", surface=None, argv=["cargo", "test"], declared_in="Cargo.toml:1")
+    assert not covers(given(kind="tests", root="tool", argv=["cargo", "test"], place=None), tested, spaces)
+    assert not covers(given(root="tool", argv=["cargo", "run"], place=None), need(surface=None, argv=["cargo", "run"]),
+                      spaces)  # no target: the package of its own folder
     truth = {"needs": [need(), need(argv=["make", "dev"], declared_in="Makefile:3"),  # two ways: one group
                        need(units=["app", "api"], surface=None, argv=["make", "up"], declared_in="Makefile:9",
                             build={"root": ".", "argv": ["make", "gen"], "declared_in": "Makefile:1"}),
@@ -363,8 +392,9 @@ if __name__ == "__main__":
             bad += len(found)
             print(f"{case}: {len(truth['needs'])} needs, {len(truth['gaps'])} gaps, {len(found)} problems", *found, sep="\n  ")
             continue
-        premap = premap_commands(box._premap(manifest), project)
-        row = {"case": case, **scored(truth, premap, roots)}
+        record = box._premap(manifest)
+        premap, spaces = premap_commands(record, project), cargo_workspaces(record)
+        row = {"case": case, **scored(truth, premap, roots, spaces)}
         if asked.answers:
             answer = json.loads((asked.answers / f"{case}.json").read_text(encoding="utf-8"))
             identity = {field: answer[field] for field in ("mode", "model")}
@@ -372,10 +402,10 @@ if __name__ == "__main__":
                 parser.error("saved answers must belong to the same run and model")
             run = identity
             output = box_commands(answer["commands"], project)
-            row.update(scored(truth, combined(premap, output), roots))
+            row.update(scored(truth, combined(premap, output), roots, spaces))
             row.update(selection(truth, roots, answer["units"]))
-            row.update(answer["cost"], box_only=scored(truth, output, roots),
-                       premap_only=scored(truth, premap, roots),
+            row.update(answer["cost"], box_only=scored(truth, output, roots, spaces),
+                       premap_only=scored(truth, premap, roots, spaces),
                        states={"commands": run_state(answer["commands"]), "runnable": run_state(answer.get("runnable"))})
         rows.append(row)
         print(json.dumps(rows[-1]))

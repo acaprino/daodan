@@ -1,0 +1,968 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": "libs/authenticate",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:demo"
+     ],
+     "source": "project",
+     "declared_in": "libs/authenticate/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "authenticate": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/background",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "tool"
+     ],
+     "source": "project",
+     "declared_in": "libs/background/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "background": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/datastar",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:demo"
+     ],
+     "source": "project",
+     "declared_in": "libs/datastar/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "datastar": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/run/demo",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run"
+     ],
+     "source": "project",
+     "declared_in": "libs/run/demo/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "demo": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "deps",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "deps/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "deps": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e-app": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "libs/tasks",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "libs/tasks/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "kaocha",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e-app": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/run",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "-h"
+     ],
+     "source": "project",
+     "declared_in": "libs/run/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "run": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "libs/admin is a Clojure library with no app of its own. Its only entry is the :run alias in libs/admin/deps.edn, which runs biff.tasks (`-m tasks`) from the external ../tasks lib, not this module. The admin dashboard is served by a host app at /_biff/admin, so this module has no development start.",
+     "unit": "admin"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/admin/deps.edn declares :extra-paths [\"test\" \"dev\"] on :run, which hints at a test directory, but no test alias or runner is declared in the text shown. Any test command would be invented. The module's AGENTS.md may document how tests run.",
+     "unit": "admin"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node or test alias is declared for libs/authenticate. Its deps.edn :run alias adds the test and dev paths but runs com.biffweb.tasks.lib, whose task list is not in this text, and no README line gives a test command. Reading the root AGENTS.md may settle it.",
+     "unit": "authenticate"
+    },
+    {
+     "kind": "tests",
+     "why": "No test runner is declared. libs/background/deps.edn adds test/ to the :run alias paths (line 7), but there is no test alias and no test node, and no read file names a test command. AGENTS.md (PROSE, 150 bytes) may name one, so it is requested below.",
+     "unit": "background"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/config is a library (biff.config, a Biff module that apps require), not a process with its own interface. Its deps.edn declares no main class or server. Its only node, `-M:run`, starts the biff.tasks command-line runner, which is not a development start for this module.",
+     "unit": "config"
+    },
+    {
+     "kind": "tests",
+     "why": "No test runner is declared. libs/config/deps.edn has no :test alias and no test node. The :run alias only adds a test directory to the classpath, and the README names no test command.",
+     "unit": "config"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/core/deps.edn declares no test alias and no test runner dependency (such as cognitect test-runner). Its :run alias only adds a \"test\" folder to the classpath, and no test command is written in the README or the NODES. The module has no test command that can be confirmed from the text.",
+     "unit": "core"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/datastar/deps.edn declares no test node and no test alias. The :run alias adds a test path but runs biff.tasks, not a test runner. AGENTS.md is not in this text and may state how tests run.",
+     "unit": "datastar"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/defaults is a wrapper/alias library: its deps.edn only pulls in the biff sub-libraries (com.biffweb/core and others) and declares no entry process or interface of its own. The only nodes declared are the `-M:run [tool]` task-runner nodes, which launch the project's tasks, not this module, so there is no development start to give.",
+     "unit": "defaults"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command is declared for this module. Its deps.edn shows no test alias or test node, and the only NODES are the `-M:run [tool]` task-runner nodes. The root's `-M:run` does not name this module, so it is not its test command either.",
+     "unit": "defaults"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node, test alias or test command is declared in libs/run/demo/deps.edn, libs/run/deps.edn or the root deps.edn. The root only declares the -M:run alias, so the demo has no tests of its own.",
+     "unit": "demo"
+    },
+    {
+     "kind": "tests",
+     "why": "deps/deps.edn declares no test node or test alias, and no README line gives a test command. kaocha is listed as a dependency but nothing here invokes it.",
+     "unit": "deps"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/fx is a library with no entry point, server or interface of its own. The README describes it as a set of functions, and its only declared node is `-M:run [tool]`, which runs the biff.tasks dispatcher with a task name. No task name here is a dev start for this module.",
+     "unit": "fx"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node is declared in libs/fx/deps.edn. Its `:run` alias adds `test` to extra-paths, but the test task that biff.tasks provides is not named in the text, so the test command cannot be settled yet. AGENTS.md (150 bytes) may state how tests run.",
+     "unit": "fx"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/graph is a library (biff.graph) with no server, UI or port of its own. Its only run alias, `:run` in libs/graph/deps.edn, starts the task runner com.biffweb.graph.tasks, and its help (`-h`) is the only start the text shows, so it is not a development start.",
+     "unit": "graph"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/graph/deps.edn has no test alias. `:run` only adds the test and dev directories to the classpath, and no test runner (such as cognitect test-runner) is declared. The test namespaces and any test task in com.biffweb.graph.tasks are not among the files shown, so no test command can be confirmed from this text.",
+     "unit": "graph"
+    },
+    {
+     "kind": "tests",
+     "why": "deps.edn declares no test alias or test node, though :paths lists libs/*/test. The CI workflow .github/workflows/code-quality.yml is the only entry and its contents are not in this text, so the test command cannot be settled yet.",
+     "unit": "project"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/ring is a library with no entry point or server of its own. Its deps.edn defines only the :run alias, which loads com.biffweb.tasks.lib (the biff.tasks task runner from ../tasks), and the README describes it as helpers for Ring, Reitit, and Jetty. The Jetty server starts only inside an application that registers biff.ring/module, and that application lives outside this module.",
+     "unit": "ring"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/ring/deps.edn declares no test alias and no test runner dependency. Its :run alias adds \"test\" to the extra paths, but no test files or test task appear in the text. The root deps.edn NODES list only a -M:run tool, so no declared command runs tests for this module.",
+     "unit": "ring"
+    },
+    {
+     "kind": "tests",
+     "why": "Neither libs/run/deps.edn nor the root deps.edn declares a test node, a test alias, or a test runner. The :run alias only adds the test folder to the classpath. AGENTS.md (150 bytes) may state a test command, so it is requested below.",
+     "unit": "run"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/sqlite is a library with no entry of its own and no surface. Its only declared node is `-M:run [tool]` in its deps.edn, which runs biff.tasks with a task name, and the README's `clj -M:run dev` belongs to the starter app at the root. No ENTRY or SKELETON is present for this module, so no development start can be confirmed.",
+     "unit": "sqlite"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node is declared in libs/sqlite/deps.edn or the root deps.edn. The deps.edn has no test alias; its `:run` alias only adds the test and dev paths to the biff.tasks runner. No test runner is named in the manifest, and README and AGENTS.md name no test command, so no test command can be confirmed from this text.",
+     "unit": "sqlite"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/stuff has no entry of its own: no ENTRY and no FOUND start. Its only node is the :run alias, which runs com.biffweb.tasks.lib with a task name, so it is a task runner, not an interface this module serves. Its README says it is not meant for public consumption.",
+     "unit": "stuff"
+    },
+    {
+     "kind": "tests",
+     "why": "No test runner is declared. libs/stuff/deps.edn has no test alias, the :run alias only adds test/ to extra-paths, and there is no FOUND test node or README test command for this module.",
+     "unit": "stuff"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/tasks is a Clojure library (com.biffweb/tasks) with no interface of its own. Its tasks run through `-M:run` in application projects, and the library's README and deps.edn show no dev or serve start for it.",
+     "unit": "tasks"
+    },
+    {
+     "kind": "starts",
+     "why": "libs/xtdb is a library with no entry process or interface of its own (no ENTRY, no SKELETON). Its only node, `-M:run`, starts the biff.tasks runner from the `:run` alias, which loads the `test` and `dev` paths of a host application and is not this module's own start.",
+     "unit": "xtdb"
+    },
+    {
+     "kind": "tests",
+     "why": "libs/xtdb/deps.edn declares no test alias and no test node. The `:run` alias lists `test` as an extra path, but no test runner is declared, and there is no FOUND entry or CI command for tests.",
+     "unit": "xtdb"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_read_dropped",
+    "detail": "run: 'libs/run/AGENTS.md' is no file this module's text offers to read"
+   },
+   {
+    "kind": "box_read_dropped",
+    "detail": "stuff: 'libs/stuff/AGENTS.md' is no file this module's text offers to read"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "core: 'libs/core/deps.edn:dev' is no node of this module's text"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "core: no argv"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "tasks: 'libs/tasks/deps.edn:-M:run [tool]' is no node of this module's text"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "admin",
+     "unit": "admin",
+     "runnable": true,
+     "type": "service",
+     "description": null
+    },
+    {
+     "id": "authenticate",
+     "unit": "authenticate",
+     "runnable": true,
+     "type": "service",
+     "description": null
+    },
+    {
+     "id": "background",
+     "unit": "background",
+     "runnable": true,
+     "type": "worker",
+     "description": null
+    },
+    {
+     "id": "config",
+     "unit": "config",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "core",
+     "unit": "core",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "datastar",
+     "unit": "datastar",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "defaults",
+     "unit": "defaults",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "demo",
+     "unit": "demo",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "deps",
+     "unit": "deps",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "e2e-app",
+     "unit": "e2e-app",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "fx",
+     "unit": "fx",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "graph",
+     "unit": "graph",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "project@.",
+     "unit": "project",
+     "runnable": true,
+     "type": "service",
+     "description": "Root project; declares a run alias and a code-quality workflow triggered on push."
+    },
+    {
+     "id": "ring",
+     "unit": "ring",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "run",
+     "unit": "run",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "sqlite",
+     "unit": "sqlite",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "stuff",
+     "unit": "stuff",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "tasks",
+     "unit": "tasks",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "xtdb",
+     "unit": "xtdb",
+     "runnable": true,
+     "type": null,
+     "description": null
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "admin",
+  "authenticate",
+  "background",
+  "config",
+  "core",
+  "datastar",
+  "defaults",
+  "demo",
+  "deps",
+  "e2e-app",
+  "fx",
+  "graph",
+  "project",
+  "ring",
+  "run",
+  "sqlite",
+  "stuff",
+  "tasks",
+  "xtdb"
+ ],
+ "cost": {
+  "calls": 37,
+  "sent": 700539,
+  "repeated": 320714,
+  "received": 26233,
+  "selection_calls": 1,
+  "selection_sent": 4294,
+  "selection_received": 1342
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"admin\",\"runnable\":true,\"type\":\"service\",\"description\":null},{\"unit\":\"authenticate\",\"runnable\":true,\"type\":\"service\",\"description\":null},{\"unit\":\"background\",\"runnable\":true,\"type\":\"worker\",\"description\":null},{\"unit\":\"config\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"core\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"datastar\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"defaults\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"demo\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"deps\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"e2e-app\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"fx\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"graph\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"project\",\"runnable\":true,\"type\":\"service\",\"description\":\"Root project; declares a run alias and a code-quality workflow triggered on push.\"},{\"unit\":\"ring\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"run\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"sqlite\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"stuff\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"tasks\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"xtdb\",\"runnable\":true,\"type\":null,\"description\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/authenticate/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/authenticate/deps.edn:-M:demo\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Demo sign-in app declared as the -M:demo alias; README says to start it from libs/authenticate and open localhost:8080.\",\"surface\":\"web\",\"port\":8080,\"runner\":\"clojure\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node or README test command is visible. NODES lists only -M:demo and -M:run, and libs/authenticate/deps.edn is shown only up to line 1, so a test alias there cannot be ruled out.\"}],\"read\":[{\"path\":\"libs/authenticate/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/config/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/config is a Biff library (a Clojure module with only :paths [\\\"src\\\"] shown in its deps.edn). It serves no interface of its own: no server, UI, or command-line entry. Its only NODES are the `-M:run [tool]` alias, which runs biff.run tasks rather than starting a surface, and the root README's `clj -M:run dev` belongs to the starter app, not this module.\"},{\"kind\":\"tests\",\"why\":\"Not settled from this text. libs/config/deps.edn is shown only at line 1, so any test alias it declares is unseen, and no test runner or test node appears in NODES, README, or the PROSE list. Reading the full manifest and AGENTS.md is needed to decide whether a test command exists.\"}],\"read\":[{\"path\":\"libs/config/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/background/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/background is a library with no interface or entry of its own. Its deps.edn declares only the -M:run [tool] task runner, which is not a start, and no parent node runs this module.\"}],\"read\":[{\"path\":\"libs/background/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/admin/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/admin is a Biff library (com.biffweb/admin), not an application, and it has no process of its own. Its dashboard at /_biff/admin is served by a host Biff app that registers admin-module (README lines 31-58). The only node in its files is the biff.run task runner `clojure -M:run [tool]`, which names no task that starts this module. No README line and no FOUND id starts it.\"}],\"read\":[{\"path\":\"libs/admin/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/config/README.md",
+    "libs/config/deps.edn",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/config is a library (biff.config, a Biff module that apps require), not a process with its own interface. Its deps.edn declares no main class or server. Its only node, `-M:run`, starts the biff.tasks command-line runner, which is not a development start for this module.\"},{\"kind\":\"tests\",\"why\":\"No test runner is declared. libs/config/deps.edn has no :test alias and no test node. The :run alias only adds a test directory to the classpath, and the README names no test command.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/admin/README.md",
+    "libs/admin/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/admin is a Clojure library with no app of its own. Its only entry is the :run alias in libs/admin/deps.edn, which runs biff.tasks (`-m tasks`) from the external ../tasks lib, not this module. The admin dashboard is served by a host app at /_biff/admin, so this module has no development start.\"},{\"kind\":\"tests\",\"why\":\"libs/admin/deps.edn declares :extra-paths [\\\"test\\\" \\\"dev\\\"] on :run, which hints at a test directory, but no test alias or runner is declared in the text shown. Any test command would be invented. The module's AGENTS.md may document how tests run.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":1,\"to\":200}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/authenticate/README.md",
+    "libs/authenticate/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/authenticate/deps.edn:-M:demo\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node or test alias is declared for libs/authenticate. Its deps.edn :run alias adds the test and dev paths but runs com.biffweb.tasks.lib, whose task list is not in this text, and no README line gives a test command. Reading the root AGENTS.md may settle it.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/defaults is a wrapper/alias library: its deps.edn only pulls in the biff sub-libraries (com.biffweb/core and others) and declares no entry process or interface of its own. The only nodes declared are the `-M:run [tool]` task-runner nodes, which launch the project's tasks, not this module, so there is no development start to give.\"},{\"kind\":\"tests\",\"why\":\"No test command is declared for this module. Its deps.edn shows no test alias or test node, and the only NODES are the `-M:run [tool]` task-runner nodes. The root's `-M:run` does not name this module, so it is not its test command either.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/core/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"libs/core\",\"argv\":[\"clj\",\"-A:demo\"],\"source\":\"project\",\"declared_in\":\"libs/core/README.md:33\",\"has\":\"$ clj -A:demo\",\"rests_on\":[],\"why\":\"The README's demo app: after (require 'com.example) and (start) at the REPL, it serves on localhost:8080.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"git\",\"checkout\",\"v2.x\"],\"source\":\"project\",\"declared_in\":\"libs/core/README.md:31\",\"has\":\"$ git checkout v2.x\",\"rests_on\":[],\"why\":\"The README checks out the v2.x branch of the cloned biff repo before running the demo.\"}}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node, README line or test alias is visible in the text. The only deps.edn line shown is line 1, and the -M:run tool node does not show that it runs tests. The full libs/core/deps.edn is needed to settle this.\"}],\"read\":[{\"path\":\"libs/core/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/background/README.md",
+    "libs/background/deps.edn",
+    "deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/background/deps.edn:-M:run\",\"args\":[\"tool\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"libs/background/deps.edn:7\",\"libs/background/deps.edn:9\"],\"why\":\"Library with no interface of its own. Its only runnable entry is the module's :run alias, which runs the biff.tasks runner (-m com.biffweb.tasks.lib) with the module's dev and test paths. The tool word is the task name, left open. Any web server belongs to the parent project, not to this module.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test runner is declared. libs/background/deps.edn adds test/ to the :run alias paths (line 7), but there is no test alias and no test node, and no read file names a test command. AGENTS.md (PROSE, 150 bytes) may name one, so it is requested below.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/core/README.md",
+    "libs/core/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/core/deps.edn:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":\"libs/core/deps.edn:6\",\"has\":null,\"rests_on\":[\"libs/core/deps.edn:6\",\"libs/core/README.md:26-33\"],\"why\":\"The module's own README starts the demo app with `clj -A:demo`, which the SO FAR answer confirms.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"libs/core\",\"argv\":[],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"libs/core/deps.edn:1-14\"],\"why\":\"No test alias or test node is declared. The :run alias adds a \\\"test\\\" extra path, but nothing in the text names a test runner, so no test command can be settled from this text.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"libs/core/deps.edn declares no test alias and no test runner dependency (such as cognitect test-runner). Its :run alias only adds a \\\"test\\\" folder to the classpath, and no test command is written in the README or the NODES. The module has no test command that can be confirmed from the text.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/datastar/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/datastar/deps.edn:-M:demo\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the demo chat app, the module's own web interface, for realtime SSE updates across tabs.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node is declared. libs/datastar/deps.edn lists only -M:demo and -M:run, and the README names no test command. The purpose of -M:run is not shown here, so deps.edn is read to check whether it or another alias runs tests.\"}],\"read\":[{\"path\":\"libs/datastar/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/run/demo/deps.edn:-M:run\",\"args\":[\"-h\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The demo's :run alias launches biff.run's task map; -h lists the available tasks (a, b), as the libs/run README shows for this demo.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node is declared for the demo. Its deps.edn is shown only at line 1, so a test alias could be hidden there. The parent folders' declared nodes (libs/run/deps.edn and the root deps.edn) list only the -M:run tool, and no test runner appears in the text.\"}],\"read\":[{\"path\":\"libs/run/demo/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"libs/tasks/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md",
+    "libs/run/demo/deps.edn"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/run/demo/deps.edn:-M:run\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The demo's :run alias runs the tasks namespace through biff.run (main-opts -m tasks). It is a command line with no server, so surface is null. The README documents `clj -M:run -h` for listing the available tasks.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node, test alias or test command is declared in libs/run/demo/deps.edn, libs/run/deps.edn or the root deps.edn. The root only declares the -M:run alias, so the demo has no tests of its own.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/datastar/README.md",
+    "libs/datastar/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/datastar/deps.edn:-M:demo\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"libs/datastar/deps.edn:15\"],\"why\":\"Runs the demo chat app (com.biffweb.datastar.demo) through the :demo alias. The app is a server-rendered page served by Jetty, so the surface is web. The port is not stated in the text, so it is null.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"libs/datastar/deps.edn declares no test node and no test alias. The :run alias adds a test path but runs biff.tasks, not a test runner. AGENTS.md is not in this text and may state how tests run.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"deps/deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"deps/deps.edn:1\",\"README.md:32\",\"README.md:36\"],\"why\":\"The module's own deps/deps.edn declares a -M:run node, which the README documents as the dev start (`clj -M:run dev`, then localhost:8080). The open word `[tool]` is filled with `dev`.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node appears in NODES. deps/deps.edn is shown only at line 1, so a :test alias could exist unseen. The file needs to be read before a test command can be given.\"}],\"read\":[{\"path\":\"deps/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/fx/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"biff.fx is a pure library with no server, UI or interface of its own. Its only declared node is the deps.edn :run tool task runner, which is not a development start.\"},{\"kind\":\"tests\",\"why\":\"No test node or test alias is visible in this text. The deps.edn is shown only at line 1 and its only node is -M:run [tool]. Reading the full deps.edn to find a test alias.\"}],\"read\":[{\"path\":\"libs/fx/deps.edn\",\"from\":1,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/graph/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/graph is a Clojure library (biff.graph), not an app or service, so it serves no interface. Its only node in its own deps.edn is `-M:run [tool]`, which is a task-runner invocation with no FOUND start marker. The root `-M:run [tool]` is the whole-project biff.run runner, not a start of this module.\"},{\"kind\":\"tests\",\"why\":\"Not settled from this text. The README Testing section shows deftest examples but names no runner or command. libs/graph/deps.edn is shown only at line 1, so any test alias it declares is not visible. Reading the manifest and the root AGENTS.md is requested.\"}],\"read\":[{\"path\":\"libs/graph/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "deps/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"deps/deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The README starts the dev server with `clj -M:run dev` and serves the app at localhost:8080; the :run alias in deps/deps.edn runs biff tasks, with `dev` as the tool argument.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"deps/deps.edn declares no test node or test alias, and no README line gives a test command. kaocha is listed as a dependency but nothing here invokes it.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/fx/README.md",
+    "libs/fx/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/fx is a library with no entry point, server or interface of its own. The README describes it as a set of functions, and its only declared node is `-M:run [tool]`, which runs the biff.tasks dispatcher with a task name. No task name here is a dev start for this module.\"},{\"kind\":\"tests\",\"why\":\"No test node is declared in libs/fx/deps.edn. Its `:run` alias adds `test` to extra-paths, but the test task that biff.tasks provides is not named in the text, so the test command cannot be settled yet. AGENTS.md (150 bytes) may state how tests run.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+    "libs/tasks/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:7-9\"],\"why\":\"Runs the biff.tasks `dev` task through this module's :run alias: init, CSS watch, eval-on-save, then -main of :biff.tasks/main-ns. The alias's :extra-deps uses {:local/root \\\"TASKS_ROOT\\\"}, a placeholder that must be replaced with the path to libs/tasks before it resolves. The `tasks` namespace and the config are not shown in this text. The port is not stated here.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"libs/tasks/deps.edn:-M:run\",\"args\":[\"test\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"libs/tasks/deps.edn:21-22\"],\"why\":\"e2e-app declares no test node of its own, so this is the parent libs/tasks `test` task, which runs Kaocha. Whether that suite exercises e2e-app is not shown in this text.\",\"surface\":null,\"port\":null,\"runner\":\"kaocha\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/graph/README.md",
+    "libs/graph/deps.edn",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/graph is a library (biff.graph) with no server, UI or port of its own. Its only run alias, `:run` in libs/graph/deps.edn, starts the task runner com.biffweb.graph.tasks, and its help (`-h`) is the only start the text shows, so it is not a development start.\"},{\"kind\":\"tests\",\"why\":\"libs/graph/deps.edn has no test alias. `:run` only adds the test and dev directories to the classpath, and no test runner (such as cognitect test-runner) is declared. The test namespaces and any test task in com.biffweb.graph.tasks are not among the files shown, so no test command can be confirmed from this text.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/ring/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/ring is a library (biff.ring), not an application. Its deps.edn declares only :paths, its README gives no run command, and ENTRY lists no processes. The only declared runner nodes are the -M:run [tool] nodes, which belong to the root project's biff.run tasks, not to this module.\"},{\"kind\":\"tests\",\"why\":\"No test node appears in the NODES shown for libs/ring/deps.edn, and the README mentions no test command. The shown text is only the first line of deps.edn, so a test alias could still be declared there. Reading that file and the root AGENTS.md to settle it.\"}],\"read\":[{\"path\":\"libs/ring/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"This root is the Biff monorepo of libraries and has no web, desktop, or other surface of its own. The only start command in the text is `clj -M:run dev` (README.md:33), which the README gives for the separate biff-starter project. The root deps.edn has a `-M:run [tool]` node, but the text does not show whether a `dev` task is defined here, so the start cannot be confirmed until deps.edn is read.\"},{\"kind\":\"tests\",\"why\":\"The text shows no test node, test alias, or test runner. Only the first line of deps.edn is visible, and the CI workflow (.github/workflows/code-quality.yml) is not in the text, so no test command can be confirmed.\"}],\"read\":[{\"path\":\"deps.edn\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/run is a library (biff.run), not a process. It has no ENTRY, no interface surface, and its only NODES are the `-M:run [tool]` alias, which belongs to the consuming project's tasks map rather than to this module.\"}],\"read\":[{\"path\":\"libs/run/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"libs/run/AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/sqlite/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"biff.sqlite is a library with no server, UI, or command line of its own. The only declared node is the `-M:run [tool]` task runner, which belongs to the Biff project tooling and does not start this module. No ENTRY or FOUND start is listed.\"}],\"read\":[{\"path\":\"libs/sqlite/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/ring/README.md",
+    "libs/ring/deps.edn",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/ring is a library with no entry point or server of its own. Its deps.edn defines only the :run alias, which loads com.biffweb.tasks.lib (the biff.tasks task runner from ../tasks), and the README describes it as helpers for Ring, Reitit, and Jetty. The Jetty server starts only inside an application that registers biff.ring/module, and that application lives outside this module.\"},{\"kind\":\"tests\",\"why\":\"libs/ring/deps.edn declares no test alias and no test runner dependency. Its :run alias adds \\\"test\\\" to the extra paths, but no test files or test task appear in the text. The root deps.edn NODES list only a -M:run tool, so no declared command runs tests for this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/sqlite/README.md",
+    "libs/sqlite/deps.edn",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/sqlite is a library with no entry of its own and no surface. Its only declared node is `-M:run [tool]` in its deps.edn, which runs biff.tasks with a task name, and the README's `clj -M:run dev` belongs to the starter app at the root. No ENTRY or SKELETON is present for this module, so no development start can be confirmed.\"},{\"kind\":\"tests\",\"why\":\"No test node is declared in libs/sqlite/deps.edn or the root deps.edn. The deps.edn has no test alias; its `:run` alias only adds the test and dev paths to the biff.tasks runner. No test runner is named in the manifest, and README and AGENTS.md name no test command, so no test command can be confirmed from this text.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md",
+    "libs/run/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/run/deps.edn:-M:run\",\"args\":[\"-h\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Command-line task runner with no surface of its own. Its help lists the available tasks. The :run alias runs com.biffweb.tasks.lib from ../tasks, which is another module, so this shows that module's task list rather than biff.run's own.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"Neither libs/run/deps.edn nor the root deps.edn declares a test node, a test alias, or a test runner. The :run alias only adds the test folder to the classpath. AGENTS.md (150 bytes) may state a test command, so it is requested below.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/stuff/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/stuff is a library with no entry, no SKELETON, and no ENTRY. Its only node is the deps.edn `-M:run [tool]` task runner, which is a command runner, not a process that serves an interface. Unless AGENTS.md or deps.edn says otherwise, the module has no development start.\"},{\"kind\":\"tests\",\"why\":\"No test alias, test node, or test command is visible in the text. deps.edn is shown only at line 1, so a :test alias could exist beyond what was read. AGENTS.md may also document how to run tests.\"}],\"read\":[{\"path\":\"libs/stuff/deps.edn\",\"from\":null,\"to\":null},{\"path\":\"libs/stuff/AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "deps.edn"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"README.md:32\"],\"why\":\"README gives `clj -M:run dev` for starting the dev app on localhost:8080. The root deps.edn :run alias runs the biff.tasks `dev` task. The README describes this for a project cloned from biff-starter, and the first run prompts for a namespace, so it is not confirmed to serve a web app from this repo root.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"deps.edn declares no test alias or test node, though :paths lists libs/*/test. The CI workflow .github/workflows/code-quality.yml is the only entry and its contents are not in this text, so the test command cannot be settled yet.\"}],\"read\":[{\"path\":\".github/workflows/code-quality.yml\",\"from\":1,\"to\":200}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"libs/tasks/deps.edn:-M:run [tool]\",\"args\":[\"test\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The module's own deps.edn declares the `:run` alias node, which runs the biff.run task tool. The README lists `test` as the Kaocha test task, so `test` fills the tool argument.\",\"surface\":null,\"port\":null,\"runner\":\"kaocha\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/tasks is a Clojure library (com.biffweb/tasks) with no interface of its own. Its tasks run through `-M:run` in application projects, and the library's README and deps.edn show no dev or serve start for it.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/xtdb/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/xtdb is a Clojure library (biff.xtdb) with no interface of its own; it is a wrapper that starts an in-process XTDB node inside a host Biff application. The only node in its manifest is a biff.run tool invocation (`-M:run [tool]`) that is not named, and it is not shown to launch this module on its own. The root `-M:run [tool]` runs tasks of the parent starter project, not this module.\"},{\"kind\":\"tests\",\"why\":\"No test node or test alias is visible in the text. deps.edn is shown only at line 1, and the README gives no test command, only a note to use :memory storage and log for tests. A test runner alias, if any, would be in deps.edn.\"}],\"read\":[{\"path\":\"libs/xtdb/deps.edn\",\"from\":1,\"to\":null},{\"path\":\"AGENTS.md\",\"from\":1,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/stuff/README.md",
+    "libs/stuff/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/stuff has no entry of its own: no ENTRY and no FOUND start. Its only node is the :run alias, which runs com.biffweb.tasks.lib with a task name, so it is a task runner, not an interface this module serves. Its README says it is not meant for public consumption.\"},{\"kind\":\"tests\",\"why\":\"No test runner is declared. libs/stuff/deps.edn has no test alias, the :run alias only adds test/ to extra-paths, and there is no FOUND test node or README test command for this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/xtdb/README.md",
+    "libs/xtdb/deps.edn",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"libs/xtdb is a library with no entry process or interface of its own (no ENTRY, no SKELETON). Its only node, `-M:run`, starts the biff.tasks runner from the `:run` alias, which loads the `test` and `dev` paths of a host application and is not this module's own start.\"},{\"kind\":\"tests\",\"why\":\"libs/xtdb/deps.edn declares no test alias and no test node. The `:run` alias lists `test` as an extra path, but no test runner is declared, and there is no FOUND entry or CI command for tests.\"}],\"read\":[]}\n"
+  }
+ ]
+}

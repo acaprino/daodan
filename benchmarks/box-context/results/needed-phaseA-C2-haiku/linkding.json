@@ -1,0 +1,165 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "serve"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:11",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "npm",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "package.json:4",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "init"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:5",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "linkding @.": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:0": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:17",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "init"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:5",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "linkding @.": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker-compose.yml: docker-compose.yml: docker compose config: env file /work/.env not found: stat /work/.env: no such file or directory; docker-compose.yml: buildkit: docker compose config: env file /work/.env not found: stat /work/.env: no such file or directory; npm@"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "linkding@.",
+     "unit": "linkding @.",
+     "runnable": true,
+     "type": "web",
+     "description": "A self-hosted bookmark manager built with Django and a JavaScript frontend, started as a service through Docker Compose."
+    },
+    {
+     "id": "linkding-docs",
+     "unit": "linkding-docs",
+     "runnable": false,
+     "type": "docs",
+     "description": "Documentation site for linkding, built with Astro."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "linkding @."
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 23419,
+  "repeated": 0,
+  "received": 1780,
+  "selection_calls": 1,
+  "selection_sent": 3228,
+  "selection_received": 326
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"linkding @.\",\"runnable\":true,\"type\":\"web\",\"description\":\"A self-hosted bookmark manager built with Django and a JavaScript frontend, started as a service through Docker Compose.\"},{\"unit\":\"linkding-docs\",\"runnable\":false,\"type\":\"docs\",\"description\":\"Documentation site for linkding, built with Astro.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.sample"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:serve\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the Django development server (runserver) on BIND, which defaults to 127.0.0.1:8000, as the README's 'make serve' step describes.\",\"surface\":\"web\",\"port\":8000,\"runner\":null,\"premap_id\":\"starts:0\",\"build\":{\"node\":\"package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Bundles bookmarks/static/bundle.js and the theme CSS that the served pages load. The README's 'make frontend' is the esbuild watch variant of this step.\"},\"prepare\":{\"node\":\"Makefile:init\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Creates the uv virtualenv, data directories and database, and installs npm dependencies that the build and server need.\"}},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the whole project's pytest suite in parallel through uv.\",\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:init\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs the Python environment with uv sync and runs migrations, which the test run depends on.\"}}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

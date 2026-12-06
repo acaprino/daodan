@@ -231,3 +231,32 @@ def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
     ]}
     [shop] = runnable.given(tmp_path / "manifest.sqlite", graph=graph, premap_record=found)["modules"]
     assert shop["starts"] == ["npm start"]
+
+
+def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp_path):
+    """A Compose service's plan goes to the owner of its node's resolved Dockerfile, a lone Dockerfile's to that
+    file's owner; a service no node builds, and a plan with no image, give none."""
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
+
+    module = lambda ident, root: {"id": ident, "name": ident, "provenance": "build", "paths": [root],  # noqa: E731
+                                  "excluded": [], "kind": "go-module", "manifests": [f"{root}/go.mod"]}
+    graph = {"modules": [module("root", "."), module("currency", "src/currency"), module("proto", "src/proto")]}
+    monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
+    monkeypatch.setattr(app, "_surfaces", lambda: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    nodes = [{"id": "compose.yaml:currency", "name": "currency", "file": "compose.yaml", "line": 3,
+              "owner_file": "src/currency/Dockerfile", "call": ["docker", "compose", "up", "currency"], "root": "."}]
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: nodes)
+    image = lambda **given: {"root": ".", "mode": "image", "runner": "docker", "argv": None, **given}  # noqa: E731
+    found = {"starts": [
+        image(declared_in="compose.yaml#services.currency",
+              image={"compose_file": "compose.yaml", "compose_service": "currency", "dockerfile": "${DOCKERFILE}"}),
+        image(declared_in="compose.yaml#services.cache", image={"compose_file": "compose.yaml", "compose_service": "cache"}),
+        image(root="src/proto", declared_in="src/proto/Dockerfile", image={"dockerfile": "src/proto/Dockerfile"}),
+        image(declared_in="compose.yaml#services.old")]}
+    rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
+                                                         premap_record=found)["modules"]}
+    assert rows["currency"]["entries"] == ["compose.yaml#services.currency service currency"]
+    assert rows["proto"]["entries"] == ["src/proto/Dockerfile image"]
+    assert rows["root"]["entries"] == [] and rows["root"]["starts"] == []

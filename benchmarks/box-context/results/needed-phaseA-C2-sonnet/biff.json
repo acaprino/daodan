@@ -1,0 +1,298 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": "libs/run/demo",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "-h"
+     ],
+     "source": "project",
+     "declared_in": "libs/run/demo/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "demo": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:prod"
+     ],
+     "source": "project",
+     "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e-app": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "libs/tasks",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "libs/tasks/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "kaocha",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e-app": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "The demo has no test command. Its deps.edn declares only the -M:run alias, and the parent deps.edn files declare only -M:run too. None of the README files mention tests.",
+     "unit": "demo"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "admin",
+     "unit": "admin",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "authenticate",
+     "unit": "authenticate",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "background",
+     "unit": "background",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "config",
+     "unit": "config",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "core",
+     "unit": "core",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "datastar",
+     "unit": "datastar",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "defaults",
+     "unit": "defaults",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "demo",
+     "unit": "demo",
+     "runnable": true,
+     "type": null,
+     "description": null
+    },
+    {
+     "id": "deps",
+     "unit": "deps",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "e2e-app",
+     "unit": "e2e-app",
+     "runnable": true,
+     "type": "web",
+     "description": "An end-to-end test application that can be started with a production alias."
+    },
+    {
+     "id": "fx",
+     "unit": "fx",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "graph",
+     "unit": "graph",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "project@.",
+     "unit": "project",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "ring",
+     "unit": "ring",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "run",
+     "unit": "run",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "sqlite",
+     "unit": "sqlite",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "stuff",
+     "unit": "stuff",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "tasks",
+     "unit": "tasks",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    },
+    {
+     "id": "xtdb",
+     "unit": "xtdb",
+     "runnable": false,
+     "type": "library",
+     "description": null
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "demo",
+  "e2e-app"
+ ],
+ "cost": {
+  "calls": 4,
+  "sent": 64852,
+  "repeated": 20563,
+  "received": 2600,
+  "selection_calls": 1,
+  "selection_sent": 4377,
+  "selection_received": 1420
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"admin\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"authenticate\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"background\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"config\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"core\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"datastar\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"defaults\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"demo\",\"runnable\":true,\"type\":null,\"description\":null},{\"unit\":\"deps\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"e2e-app\",\"runnable\":true,\"type\":\"web\",\"description\":\"An end-to-end test application that can be started with a production alias.\"},{\"unit\":\"fx\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"graph\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"project\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"ring\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"run\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"sqlite\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"stuff\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"tasks\",\"runnable\":false,\"type\":\"library\",\"description\":null},{\"unit\":\"xtdb\",\"runnable\":false,\"type\":\"library\",\"description\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/run/demo/deps.edn:-M:run\",\"args\":[\"-h\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The demo has no test command. Its deps.edn declares only the -M:run alias, and the parent deps.edn files declare only -M:run too. None of the README files mention tests.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:-M:prod\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"libs/tasks/deps.edn:-M:run\",\"args\":[\"test\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"kaocha\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

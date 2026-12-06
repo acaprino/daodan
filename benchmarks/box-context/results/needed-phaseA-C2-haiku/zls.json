@@ -1,0 +1,54 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "zls",
+     "unit": "zls",
+     "runnable": false,
+     "type": "library",
+     "description": "A Zig package with GitHub Actions workflows for artifacts, coverage, and main CI."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [],
+ "cost": {
+  "calls": 1,
+  "sent": 2563,
+  "repeated": 0,
+  "received": 173,
+  "selection_calls": 1,
+  "selection_sent": 2563,
+  "selection_received": 173
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "```json\n{\"modules\":[{\"unit\":\"zls\",\"runnable\":false,\"type\":\"library\",\"description\":\"A Zig package with GitHub Actions workflows for artifacts, coverage, and main CI.\"}]}\n```\n"
+  }
+ ]
+}

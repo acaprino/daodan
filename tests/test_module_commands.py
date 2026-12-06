@@ -333,7 +333,7 @@ def test_an_example_environment_file_is_read_whole_and_a_true_one_never(tmp_path
 def test_an_environment_file_is_recognised_by_its_name_and_an_example_by_a_word_of_it():
     from daodan.core import env_files
     names = {".env": False, ".ENV.docker": False, ".env.example": True, ".env.local.sample": True,
-             ".env.example.local": False,  # of an `.env.*` name the last part alone says it (`container.example`)
+             ".env.example.local": False,  # of an `.env.*` name the last part alone says it
              "docker-compose.env": False, "template.env": True, "TEMPLATE.config.prod.env": True,
              "sample_base.env": False}  # a word is a part between dots
     assert {name: env_files.example(name) for name in names if env_files.recognised(name)} == names
@@ -431,3 +431,19 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
     assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
+
+
+def test_a_prepare_that_does_not_hold_is_dropped_alone_and_a_build_that_does_not_drops_its_start(tmp_path):
+    given, project = _given(tmp_path, "web")
+    wrong = _part(root=".", argv=["cp", ".env.example", ".env"], declared_in="README.md:5", has="cp .env.example .env")
+    answers = (_said(node="Makefile:start", surface="web", prepare=wrong),
+               _said(node="justfile:run", surface="tui", build=_part(node="Makefile:deploy")))
+    output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in answers], "gaps": []},
+                                         project)
+    [kept] = output["commands"]
+    assert (kept["argv"], kept["prepare"]) == (["make", "start"], None)
+    unprepared, unbuilt = gaps
+    assert unprepared["kind"] == unbuilt["kind"] == "box_commands_dropped"
+    assert unprepared["detail"].startswith("web: prepare: ")
+    assert unprepared["detail"].endswith("; the starts command stays without it")
+    assert unbuilt["detail"] == "web: build: 'Makefile:deploy' is no node of this module's text"

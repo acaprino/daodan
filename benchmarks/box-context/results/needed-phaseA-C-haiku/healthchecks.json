@@ -1,0 +1,99 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "README.md:126",
+     "has": "./manage.py test",
+     "rests_on": [],
+     "why": "Test command from the README's development setup. Django's test runner creates its own test database, so no separate prepare step is needed. The CI workflow tests.yml was not read here and may run a different command.",
+     "port": null,
+     "runner": "django",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_item_malformed",
+    "detail": "commands[0]: prepare: {'node': None, 'args': [], 'root': '.', 'argv': ['./manage.py', 'migrate'], 'source': 'project', 'declared_in': 'README.md:116', 'has': './manage.py migrate', 'rests_on': [], 'why': \"Creates the database tables the server needs before it starts. The README's earlier step that i"
+   },
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker/docker-compose.yml: docker/docker-compose.yml: docker compose config: time=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_NAME\\\" variable is not set. Defaulting to a blank string.\"\ntime=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_PASSWORD\\\" variable is"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "project",
+     "unit": "project",
+     "runnable": true,
+     "type": "web",
+     "description": "A Django web project, with CI workflows that run tests, mypy and coverage, and publish a Docker image, and with `web` and `db` commands to start it."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 39954,
+  "repeated": 0,
+  "received": 1529,
+  "selection_calls": 1,
+  "selection_sent": 2584,
+  "selection_received": 227
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"project\",\"runnable\":true,\"type\":\"web\",\"description\":\"A Django web project, with CI workflows that run tests, mypy and coverage, and publish a Docker image, and with `web` and `db` commands to start it.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"runserver\"],\"source\":\"project\",\"declared_in\":\"README.md:132\",\"has\":\"./manage.py runserver\",\"rests_on\":[],\"why\":\"Django development server, documented in the README's development setup. README.md:135 gives the site address as http://localhost:8000.\",\"surface\":\"web\",\"port\":8000,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"migrate\"],\"source\":\"project\",\"declared_in\":\"README.md:116\",\"has\":\"./manage.py migrate\",\"rests_on\":[],\"why\":\"Creates the database tables the server needs before it starts. The README's earlier step that installs requirements (README.md:97) also precedes this and is not expressed as a single command here.\",\"runner\":null}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"test\"],\"source\":\"project\",\"declared_in\":\"README.md:126\",\"has\":\"./manage.py test\",\"rests_on\":[],\"why\":\"Test command from the README's development setup. Django's test runner creates its own test database, so no separate prepare step is needed. The CI workflow tests.yml was not read here and may run a different command.\",\"surface\":null,\"port\":null,\"runner\":\"django\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}
