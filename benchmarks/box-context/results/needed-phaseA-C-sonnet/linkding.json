@@ -1,0 +1,183 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "serve"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:11",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "npm",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "package.json:4",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "linkding @.": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:17",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "pytest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "linkding @.": [
+       null
+      ],
+      "linkding-docs": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "docs",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "docs/package.json:6",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 4321,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "linkding-docs": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker-compose.yml: docker-compose.yml: docker compose config: env file /work/.env not found: stat /work/.env: no such file or directory; docker-compose.yml: buildkit: docker compose config: env file /work/.env not found: stat /work/.env: no such file or directory; npm@"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "linkding@.",
+     "unit": "linkding @.",
+     "runnable": true,
+     "type": "web",
+     "description": "A Django web application (with a REST API and Lit-based frontend) for saving and managing bookmarks, run via Docker compose services and an npm dev start command."
+    },
+    {
+     "id": "linkding-docs",
+     "unit": "linkding-docs",
+     "runnable": true,
+     "type": "web",
+     "description": "An npm-based documentation site for linkding built with Astro, started with dev and start commands."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "linkding @.",
+  "linkding-docs"
+ ],
+ "cost": {
+  "calls": 3,
+  "sent": 42023,
+  "repeated": 5128,
+  "received": 1581,
+  "selection_calls": 1,
+  "selection_sent": 3145,
+  "selection_received": 415
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"linkding @.\",\"runnable\":true,\"type\":\"web\",\"description\":\"A Django web application (with a REST API and Lit-based frontend) for saving and managing bookmarks, run via Docker compose services and an npm dev start command.\"},{\"unit\":\"linkding-docs\",\"runnable\":true,\"type\":\"web\",\"description\":\"An npm-based documentation site for linkding built with Astro, started with dev and start commands.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "docs/README.md",
+    ".env.sample"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"docs/package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":4321,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.sample"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:serve\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8000,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"pytest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

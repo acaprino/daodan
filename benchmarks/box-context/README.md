@@ -1083,8 +1083,20 @@ Modal non è approvata.
   `libs/*`), la partenza una, e le chiamate passano da 2 a 36; senza biff Sonnet manda 1.308.033 caratteri non
   ripetuti, Haiku 1.273.148, ancora sopra. Il confronto non è pulito: le risposte di partenza sono state date su
   snapshot statici con un altro grafo. Haiku risponde 6 volte con lo schema al posto della risposta (4 in biff, 2 in czkawka).
-- **Selezione C**: non misurata (corsa non approvata). Toglierebbe le librerie di biff, che sono la parte maggiore
-  dei caratteri in più.
+- **Selezione C** (Sonnet, `runnable` v5, `results/score-phaseA-C-sonnet.json`, `results/needed-phaseA-C-sonnet/`):
+  il confronto è con la G nativa di Sonnet, che come la B dà tutti i moduli (le risposte B salvate sono di snapshot
+  con un altro grafo); `score.py --against` vuole una corsa B, quindi riceve la G con `mode` B.
+
+| Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G (Fase A) | 20 / 33 | 21 / 36 | 27 / 33 | 9 / 10 | 51,4% | 108 | 1.683.385 | 964.832 |
+| C (Fase A) | 20 / 33 | 21 / 36 | 28 / 33 | 9 / 10 | 69,6% | 71 | 1.080.110 | 514.926 |
+
+  I moduli irrilevanti passati scendono da 50 a 17 (−66%), i rilevanti restano 35 su 36 (uno di actual), le
+  chiamate di selezione sono 13 e i caratteri non ripetuti, selezione compresa, scendono sotto la v4 (1.287.085);
+  la pulizia supera quella della v4 (68,9%). Il controllo fallisce per una sola condizione: otel-demo perde un
+  avvio (11 → 10) senza perdere moduli rilevanti, quindi per la risposta del modello e non per la selezione.
+  czkawka perde un test (3 → 2). Haiku non è misurato.
 
 ### Decisioni sulla ground truth di Actual
 

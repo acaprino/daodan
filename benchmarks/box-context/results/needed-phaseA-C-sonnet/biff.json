@@ -1,0 +1,303 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": "libs/run/demo",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "-h"
+     ],
+     "source": "project",
+     "declared_in": "libs/run/demo/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "demo": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+     "argv": [
+      "clojure",
+      "-Srepro",
+      "-M:run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "e2e-app": [
+       "web"
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "The demo module has no test command in its README, nodes or manifest lines, and no parent node tests the whole project.",
+     "unit": "demo"
+    },
+    {
+     "kind": "tests",
+     "why": "The e2e-app is a fixture app for biff.tasks. Its deps.edn has no test alias and no test files or test nodes are shown. The README test task (Kaocha) needs a tests.edn that this text does not show.",
+     "unit": "e2e-app"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_read_dropped",
+    "detail": "project: '.github/workflows/code-quality.yml' is no file this module's text offers to read"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "admin",
+     "unit": "admin",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library module (admin) of the Biff project, with a few source files."
+    },
+    {
+     "id": "authenticate",
+     "unit": "authenticate",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for authentication, with a demo alias."
+    },
+    {
+     "id": "background",
+     "unit": "background",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for background processing."
+    },
+    {
+     "id": "config",
+     "unit": "config",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for configuration."
+    },
+    {
+     "id": "core",
+     "unit": "core",
+     "runnable": false,
+     "type": "library",
+     "description": "Core Clojure library of the project."
+    },
+    {
+     "id": "datastar",
+     "unit": "datastar",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for Datastar integration, with a demo alias."
+    },
+    {
+     "id": "defaults",
+     "unit": "defaults",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library providing default settings."
+    },
+    {
+     "id": "demo",
+     "unit": "demo",
+     "runnable": true,
+     "type": "web",
+     "description": "Demo application of the run module, started via the -M:run alias."
+    },
+    {
+     "id": "deps",
+     "unit": "deps",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure project holding dependency declarations."
+    },
+    {
+     "id": "e2e-app",
+     "unit": "e2e-app",
+     "runnable": true,
+     "type": "web",
+     "description": "End-to-end test application for the Biff tasks, with a prod alias to start it."
+    },
+    {
+     "id": "fx",
+     "unit": "fx",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for effects."
+    },
+    {
+     "id": "graph",
+     "unit": "graph",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for graph handling."
+    },
+    {
+     "id": "project@.",
+     "unit": "project",
+     "runnable": true,
+     "type": null,
+     "description": "Root Clojure project of the repository, with a GitHub workflow triggered on push for code quality."
+    },
+    {
+     "id": "ring",
+     "unit": "ring",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for Ring integration."
+    },
+    {
+     "id": "run",
+     "unit": "run",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for running applications."
+    },
+    {
+     "id": "sqlite",
+     "unit": "sqlite",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for SQLite integration."
+    },
+    {
+     "id": "stuff",
+     "unit": "stuff",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library of miscellaneous utilities."
+    },
+    {
+     "id": "tasks",
+     "unit": "tasks",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library of development tasks."
+    },
+    {
+     "id": "xtdb",
+     "unit": "xtdb",
+     "runnable": false,
+     "type": "library",
+     "description": "Clojure library for XTDB integration."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "demo",
+  "e2e-app",
+  "project"
+ ],
+ "cost": {
+  "calls": 6,
+  "sent": 92867,
+  "repeated": 32680,
+  "received": 3822,
+  "selection_calls": 1,
+  "selection_sent": 4294,
+  "selection_received": 2235
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"admin\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library module (admin) of the Biff project, with a few source files.\"},{\"unit\":\"authenticate\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for authentication, with a demo alias.\"},{\"unit\":\"background\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for background processing.\"},{\"unit\":\"config\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for configuration.\"},{\"unit\":\"core\",\"runnable\":false,\"type\":\"library\",\"description\":\"Core Clojure library of the project.\"},{\"unit\":\"datastar\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for Datastar integration, with a demo alias.\"},{\"unit\":\"defaults\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library providing default settings.\"},{\"unit\":\"demo\",\"runnable\":true,\"type\":\"web\",\"description\":\"Demo application of the run module, started via the -M:run alias.\"},{\"unit\":\"deps\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure project holding dependency declarations.\"},{\"unit\":\"e2e-app\",\"runnable\":true,\"type\":\"web\",\"description\":\"End-to-end test application for the Biff tasks, with a prod alias to start it.\"},{\"unit\":\"fx\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for effects.\"},{\"unit\":\"graph\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for graph handling.\"},{\"unit\":\"project\",\"runnable\":true,\"type\":null,\"description\":\"Root Clojure project of the repository, with a GitHub workflow triggered on push for code quality.\"},{\"unit\":\"ring\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for Ring integration.\"},{\"unit\":\"run\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for running applications.\"},{\"unit\":\"sqlite\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for SQLite integration.\"},{\"unit\":\"stuff\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library of miscellaneous utilities.\"},{\"unit\":\"tasks\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library of development tasks.\"},{\"unit\":\"xtdb\",\"runnable\":false,\"type\":\"library\",\"description\":\"Clojure library for XTDB integration.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/run/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/run/demo/deps.edn:-M:run\",\"args\":[\"-h\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The demo module has no test command in its README, nodes or manifest lines, and no parent node tests the whole project.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[{\"path\":\"deps.edn\",\"from\":null,\"to\":null},{\"path\":\".github/workflows/code-quality.yml\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "deps.edn"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "libs/tasks/README.md",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:-M:run\",\"args\":[\"dev\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The e2e-app is a fixture app for biff.tasks. Its deps.edn has no test alias and no test files or test nodes are shown. The README test task (Kaocha) needs a tests.edn that this text does not show.\"}],\"read\":[]}\n"
+  }
+ ]
+}
