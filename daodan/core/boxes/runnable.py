@@ -8,8 +8,9 @@ files declare (`commands`: the command nodes of `premap.command_nodes`, read and
 `given`): `modules`, one row for each module a file can belong to, under the unit the box
 `commands` gives it (`commands.unit`): the graph's id, folder, manifest, kind, the description its manifest states
 (`says`), its languages and source files, its tools; the frameworks and the surfaces of its technologies
-(`technologies`, `dynamic.app.surfaces`); the processes that start it (`commands.entries`); the starts the pre-map
-found in its folder; the names of its command nodes; the project's modules it depends on and that depend on it.
+(`technologies`, `dynamic.app.surfaces`); the processes that start it (`commands.entries`) and the images the
+pre-map plans of it (`_images`); the starts the pre-map found in its folder; the names of its command nodes; the
+project's modules it depends on and that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `runnable`, `type` (an interface of `registry_build.SURFACES`
@@ -35,7 +36,7 @@ from daodan.core import boxes
 from daodan.core.boxes import commands
 from daodan.core.registry_build import SURFACES
 
-NAME, VERSION = "runnable", 6
+NAME, VERSION = "runnable", 5
 INPUT = "daodan/box/runnable-input/v1"
 FILE = "runnable-box.json"
 KINDS = ("service", "engine", "worker", "cli", "library", "plugin", "docs")  # what a module is, where no interface
@@ -65,8 +66,7 @@ SYSTEM = (
     "- runnable true: a service, a backend, an API, an interface (web, webview, desktop, tui, android, ios, "
     "windows), an engine, a worker, a command line. runnable false: a library, a plugin of a tool, documentation, "
     "configuration alone. A module with an entry (a binary, a console script, a service) starts, whatever else its "
-    "stack says. Commands alone (a script, alias or task name) do not: a library declares them too. In doubt, "
-    "true.\n"
+    "stack says. In doubt, true.\n"
     "- type: the interface it serves, or service, engine, worker or cli; library, plugin or docs for one that does "
     "not start; null where none fits.\n"
     "- description: one sentence on what the module does, from these lines alone; null where they do not say.")
@@ -84,6 +84,29 @@ def _nodes(manifest: Path, graph: dict, record: dict) -> list[dict]:
         return []
 
 
+def _images(record: dict, nodes: list[dict], graph: dict) -> dict[str, list[str]]:
+    """The image plans of the pre-map (`mode` image: no argv, so no `starts`) as entries of the module each builds:
+    a Compose service's is the owner of its command node's resolved Dockerfile (`ownership_file`), a lone
+    Dockerfile's that file's. One line each, as `commands.entries` gives one: its place, what it is and its name."""
+    from daodan.core.modules import owners_of
+    from daodan.core.premap.command_nodes import entry_file, ownership_file
+    built = {(entry_file(node), node["name"]): ownership_file(node) for node in nodes}
+    names, found = commands._units(graph), {}
+    for plan in record.get("starts") or () if graph.get("modules") else ():
+        image = plan.get("image") if isinstance(plan, dict) and plan.get("mode") == "image" else None
+        if not isinstance(image, dict):
+            continue
+        service = image.get("compose_service")
+        compose = posixpath.normpath(posixpath.join(str(plan.get("root") or "."), str(image.get("compose_file") or "")))
+        owner = built.get((compose, service)) if service else image.get("dockerfile") or plan.get("declared_in")
+        if not owner:
+            continue
+        words = (plan.get("declared_in"), "service" if service else "image", service)
+        for module in owners_of(graph, str(owner)):
+            found.setdefault(names.get(module, ""), {})[" ".join(str(word) for word in words if word)] = None
+    return {unit: list(lines) for unit, lines in found.items()}
+
+
 def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None) -> list[dict]:
     """A row for each module a file can belong to (see the module), a unit once. `nodes` are the project's command
     nodes where the caller holds them, else read here."""
@@ -95,14 +118,17 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
     held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack])
-    started = commands.entries(manifest, graph)
+    nodes = _nodes(manifest, graph, premap_record) if nodes is None else nodes
+    started, images = commands.entries(manifest, graph), _images(premap_record, nodes, graph)
+    started = {unit: [*started.get(unit, []), *images.get(unit, [])][:commands.ENTRY_ITEMS]
+               for unit in started.keys() | images.keys()}
     starts: dict[str, list[str]] = {}
     for entry in commands.declared(premap_record).get("starts", ()):
         words = " ".join(map(str, entry.get("argv") or ()))
         if words:  # image plans have no argv and are not shell start commands
             starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
     declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
-    for node in _nodes(manifest, graph, premap_record) if nodes is None else nodes:
+    for node in nodes:
         for owner in owners_of(graph, ownership_file(node)):
             declared.setdefault(names.get(owner), {})[node["name"]] = None
     inner = {one.get("name") for one in found}
