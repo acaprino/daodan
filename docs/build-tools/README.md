@@ -8,8 +8,8 @@ Indice operativo delle **37 schede** dei build tool, task runner e package manag
 
 | Voto | Significato | Quanti |
 | --- | --- | ---: |
-| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod | 12 |
-| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 4 |
+| **5/5** | **End-to-end completo** — Step 4 (modello/lettura), Step 6 (indice chiamate `scip-*`) e Step 7 (restore + test osservati + avvio app); per un orchestratore di container, modello + box + build/avvio automatici nel pod | 13 |
+| **4/5** | **Fino a Step 7 parziale** — arriva a runtime/test, ma copre solo avvio/build oppure solo test, oppure manca il modello CLI in Step 4 | 3 |
 | **3/5** | **Modello + Restore o Indice (Step 6)** — ripristina dipendenze/toolchain e/o genera il grafo chiamate semantico | 10 |
 | **2/5** | **Modello nativo nel container** — interroga lo strumento in Step 4 per target, nodi comando o profili (o supporta solo script dedicati) | 10 |
 | **1/5** | **Solo lettura statica** — legge il file sull'host senza mai eseguire la CLI dello strumento | 1 |
@@ -23,7 +23,7 @@ Legenda colonne: `✅` supportato · `⚠️` parziale / indiretto · `—` asse
 | Strumento | Livello | Lettura | Modello S4 | Box | Restore | Indice S6 | Runtime/Test S7 | Versione fissata |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
 | [Docker Compose](docker-compose.md) | **5/5** | ✅ | ✅ | ✅ | — | — | ✅ | `5.6.1` |
-| [BuildKit (Dockerfile)](buildkit.md) | **4/5** | ⚠️ | ✅ | ✅ | — | ✅ | ⚠️ | `v0.34.2` |
+| [BuildKit (Dockerfile)](buildkit.md) | **5/5** | ✅ | ✅ | ✅ | — | ✅ | ✅ | `v0.35.1` + buildx `v0.39.1` (S7 `v0.34.2`) |
 | [GNU Make](make.md) | **3/5** | ✅ | ✅ | ✅ | — | ✅ | — | `4.3` (base) |
 | [Mise](mise.md) | **3/5** | ✅ | ✅ | ✅ | ✅ | — | ⚠️ | `2026.11.8` |
 | [Just](just.md) | **2/5** | ✅ | ✅ | ✅ | — | — | — | `1.59.0` |
