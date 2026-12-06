@@ -1,0 +1,124 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "runserver"
+     ],
+     "source": "project",
+     "declared_in": "README.md:132",
+     "has": "./manage.py runserver",
+     "rests_on": [],
+     "why": "Development server from the README's dev setup, served at http://localhost:8000 (README.md:135). Needs the prepare command and `./manage.py migrate` (README.md:116) before it works.",
+     "port": 8000,
+     "runner": "django",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "pip",
+       "install",
+       "-r",
+       "healthchecks/requirements.txt",
+       "-r",
+       "healthchecks/requirements-dev.txt"
+      ],
+      "source": "project",
+      "declared_in": "README.md:97",
+      "has": "pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt",
+      "rests_on": [],
+      "why": "Installs runtime and dev requirements into the virtualenv. The README runs it from the folder above the checkout, so the argv paths are relative to that folder."
+     },
+     "status": "added",
+     "modules": {
+      "project": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "README.md:126",
+     "has": "./manage.py test",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "django",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "pip",
+       "install",
+       "-r",
+       "healthchecks/requirements.txt",
+       "-r",
+       "healthchecks/requirements-dev.txt"
+      ],
+      "source": "project",
+      "declared_in": "README.md:97",
+      "has": "pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt",
+      "rests_on": [],
+      "why": "Installs runtime and dev requirements into the virtualenv. The README runs it from the folder above the checkout, so the argv paths are relative to that folder."
+     },
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker/docker-compose.yml: docker/docker-compose.yml: docker compose config: time=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_NAME\\\" variable is not set. Defaulting to a blank string.\"\ntime=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_PASSWORD\\\" variable is"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 37370,
+  "repeated": 0,
+  "received": 1672,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"runserver\"],\"source\":\"project\",\"declared_in\":\"README.md:132\",\"has\":\"./manage.py runserver\",\"rests_on\":[],\"why\":\"Development server from the README's dev setup, served at http://localhost:8000 (README.md:135). Needs the prepare command and `./manage.py migrate` (README.md:116) before it works.\",\"surface\":\"web\",\"port\":8000,\"runner\":\"django\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"pip\",\"install\",\"-r\",\"healthchecks/requirements.txt\",\"-r\",\"healthchecks/requirements-dev.txt\"],\"source\":\"project\",\"declared_in\":\"README.md:97\",\"has\":\"pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt\",\"rests_on\":[],\"why\":\"Installs runtime and dev requirements into the virtualenv. The README runs it from the folder above the checkout, so the argv paths are relative to that folder.\"}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"test\"],\"source\":\"project\",\"declared_in\":\"README.md:126\",\"has\":\"./manage.py test\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"django\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"pip\",\"install\",\"-r\",\"healthchecks/requirements.txt\",\"-r\",\"healthchecks/requirements-dev.txt\"],\"source\":\"project\",\"declared_in\":\"README.md:97\",\"has\":\"pip install -r healthchecks/requirements.txt -r healthchecks/requirements-dev.txt\",\"rests_on\":[],\"why\":\"Installs runtime and dev requirements into the virtualenv. The README runs it from the folder above the checkout, so the argv paths are relative to that folder.\"}}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

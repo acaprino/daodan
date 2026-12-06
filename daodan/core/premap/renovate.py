@@ -151,6 +151,8 @@ NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 SETUP = re.compile(r"(?:^|[-_])setup(?:$|[-_])")  # a toolchain's setup action (`setup-node`, `action-setup`)
 PACKAGE_MANAGERS = ("npm", "yarn", "pnpm", "bun", "npx")  # programs that run a package's scripts, not tests
+# the action's inputs (github.com/docker/build-push-action, action.yml) as the `docker buildx build` options it passes
+BUILD_ACTION = ("docker/build-push-action", {"file": "--file", "target": "--target", "build-args": "--build-arg"})
 COMPOSE_KEPT = ("up", "down", "pull", "build", "ps", "logs", "config", "stop", "rm")  # what `compose` reads, or none
 COMPOSE_RUN_VALUED = {"-e", "--env", "--env-from-file", "--entrypoint", "-l", "--label", "--name", "-p", "--publish",
                       "-u", "--user", "-v", "--volume", "-w", "--workdir", "--pull", "--cap-add", "--cap-drop",
@@ -459,6 +461,40 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) -> lis
                 continue
             entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, cwd, [*tests, *found], read, runners)
             found += [entry] if entry else []
+    return found
+
+
+def _ci_builds(rel: str, doc) -> list[dict]:
+    """Each `docker` command a step of the workflow `doc` runs (Docker Compose's aside), and each step that uses
+    `docker/build-push-action` as the `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout),
+    as the `ci_builds` facet states them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which
+    of them builds, and what, Buildx's own `build` command reads (`premap/dockerfile.py`). A command with a word the
+    shell or the CI computes is not one: what it builds is not written."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
+        return []
+    found, where = [], _directory(doc)
+    for job_id, job in doc["jobs"].items():
+        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
+            continue
+        folder = _directory(job) or where
+        for index, step in enumerate(job["steps"]):
+            if not isinstance(step, dict):
+                continue
+            path, uses, script = f"{rel}#jobs.{job_id}.steps.{index}", step.get("uses"), step.get("run")
+            given = step.get("with") if isinstance(step.get("with"), dict) else {}
+            if isinstance(uses, str) and uses.split("@")[0] == BUILD_ACTION[0]:
+                options = [word for key, flag in BUILD_ACTION[1].items() for value in _text(given.get(key) or "")
+                           .splitlines() if value.strip() for word in (flag, value.strip())]
+                argv = ["docker", "buildx", "build", *options, _text(given.get("context") or ".")]
+                found += [{"declared_in": path, "cwd": ".", "argv": argv}] if "${{" not in " ".join(argv) else []
+                continue
+            cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
+            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")):
+                continue
+            for sets, words, _line, whole in shell.written(script) or ():
+                if (whole and not sets and words[:1] == ["docker"] and words[1:2] != ["compose"]
+                        and not any("$" in word or "`" in word for word in words)):
+                    found.append({"declared_in": path, "cwd": cwd, "argv": words})
     return found
 
 
@@ -814,7 +850,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     if answer["returncode"] != 0:
         return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
-    services, steps, triggers, gaps, before, claimed, declared = [], [], [], [], [], set(), []
+    services, steps, triggers, gaps, before, claimed, declared, builds = [], [], [], [], [], set(), [], []
     runners = _runners()
     for rel, text in zip(lines[::2], lines[1::2]):
         doc = json.loads(text)
@@ -835,8 +871,10 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
             declared += _ci_tests(rel, doc, [*tests, *declared], read, runners)
             before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
+            builds += _ci_builds(rel, doc)
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
-                                            ("compose", steps), ("ci_steps", before), ("tests", declared))
+                                            ("compose", steps), ("ci_steps", before), ("tests", declared),
+                                            ("ci_builds", builds))
             if facts}, gaps
 
 

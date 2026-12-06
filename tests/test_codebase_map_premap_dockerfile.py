@@ -31,9 +31,13 @@ def command(rel, args="{}"):
 
 
 def test_each_dockerfile_is_read_with_its_folder_as_the_build_context():
-    """`docker build <folder>` reads `<folder>/Dockerfile` and sends that folder as the context."""
-    assert dockerfile.commands(context("dispatch/Dockerfile", "dispatch/main.go", "Dockerfile", "web/x.Dockerfile")
-                               ) == [command("Dockerfile"), command("dispatch/Dockerfile")]
+    """`docker build -f <file> <folder>` reads a file Linguist calls a Dockerfile (`Dockerfile`, `Containerfile`,
+    `*.Dockerfile`) and sends its folder as the context; `Dockerfile.dev`, a name Linguist does not list, is not
+    read."""
+    assert dockerfile.commands(context("dispatch/Dockerfile", "dispatch/main.go", "Dockerfile", "web/x.Dockerfile",
+                                       "api/Containerfile", "Dockerfile.dev")
+                               ) == [command("Dockerfile"), command("api/Containerfile"), command("dispatch/Dockerfile"),
+                                     command("web/x.Dockerfile")]
     assert dockerfile.commands(context("main.go")) is None
 
 
@@ -283,3 +287,93 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
         {"returncode": 0, "stdout": json.dumps(answer), "stderr": ""},
     ])
     assert "starts" not in df_out["facts"]
+
+
+def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buildx_to_read():
+    """Renovate's reading of a workflow states each `docker` command a step runs where its words are written
+    (Compose's aside, and one whose words the shell computes), and a `docker/build-push-action` step as the
+    `docker buildx build` its inputs give; which builds, and what, is Buildx's to say."""
+    from daodan.core.premap import renovate
+    doc = {"jobs": {
+        "test": {"steps": [
+            {"uses": "actions/checkout@v4"},
+            {"run": "docker build --target runtime .\ndocker build --target test .", "working-directory": "app"},
+            {"run": "docker compose up -d\ndocker push $IMAGE"},
+            {"uses": "docker/build-push-action@v7", "with": {"context": ".", "target": "test",
+                                                             "build-args": "A=1\nB=2"}},
+            {"uses": "docker/build-push-action@v7", "with": {"tags": "${{ env.TAG }}", "file": "${{ env.F }}"}},
+        ]}}}
+    assert renovate._ci_builds(".github/workflows/t.yml", doc) == [
+        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.1", "cwd": "app",
+         "argv": ["docker", "build", "--target", "runtime", "."]},
+        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.1", "cwd": "app",
+         "argv": ["docker", "build", "--target", "test", "."]},
+        {"declared_in": ".github/workflows/t.yml#jobs.test.steps.3", "cwd": ".",
+         "argv": ["docker", "buildx", "build", "--target", "test", "--build-arg", "A=1", "--build-arg", "B=2", "."]}]
+
+
+def test_a_stage_a_ci_step_builds_by_name_is_a_tests_entry_of_buildkit():
+    """Each `ci_builds` command is read by Buildx's `build` command (`--cli`) in the step's folder: a build with
+    `--target` is a `tests` entry, runner `buildkit`, with the build; its Dockerfile a `docker_builds` fact unless
+    already one; a command that is no build is nothing; one Buildx does not read is a gap naming the step."""
+    step = ".github/workflows/t.yml#jobs.test.steps.1"
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=["app/Dockerfile"]), stated={"ci_builds": [
+        {"declared_in": step, "cwd": "app", "argv": ["docker", "build", "--target", "test", "."]},
+        {"declared_in": step, "cwd": "app", "argv": ["docker", "push", "x"]},
+        {"declared_in": "release.yml#jobs.r.steps.0", "cwd": ".", "argv": ["docker", "build", "--target", "test",
+                                                                           "app"]},
+        {"declared_in": step, "cwd": "app", "argv": ["docker", "build", "-"]}]})
+    commands = dockerfile.commands(ctx)
+    assert [c["argv"] for c in commands] == [
+        ["daodan-dockerfile", "app/Dockerfile", "{}"],
+        ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "."],
+        ["daodan-dockerfile", "--cli", "docker", "push", "x"],
+        ["daodan-dockerfile", "--cli", "docker", "build", "--target", "test", "app"],
+        ["daodan-dockerfile", "--cli", "docker", "build", "-"]]
+    assert commands[1]["cwd"] == "app" and commands[1]["declared_in"] == step
+    stages = [{"name": "base", "commands": []}, {"name": "test", "commands": []}]
+    answers = [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""},
+               {"returncode": 0, "stdout": json.dumps({"dockerfile": "Dockerfile", "context": ".", "target": "test",
+                                                       "args": {}, "stages": stages}), "stderr": ""},
+               {"returncode": 0, "stdout": "{}\n", "stderr": ""},
+               # another workflow builds the same stage from the checkout's root: one entry, the first step's
+               {"returncode": 0, "stdout": json.dumps({"dockerfile": "app/Dockerfile", "context": "app", "target": "test",
+                                                       "args": {}, "stages": stages}), "stderr": ""},
+               {"returncode": 1, "stdout": "", "stderr": "/work/app/- is no file or folder of the checkout\n"}]
+    out = dockerfile.read(ctx, commands, answers)
+    assert out["facts"]["tests"] == [{"root": "app", "runner": "buildkit", "declared_in": step, "source": "ci",
+                                      "image": {"dockerfile": "app/Dockerfile", "context": "app", "args": {},
+                                                "target": "test"}}]
+    assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [("app/Dockerfile", "app")]
+    [gap] = out["gaps"]
+    assert gap["kind"] == "model_failed" and gap["path"] == step and "docker build -" in gap["detail"]
+
+
+def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_it_ended(monkeypatch, tmp_path):
+    """`runner.stage_tests` builds each `buildkit` entry with BuildKit (`container.build_image`), the image then
+    removed: `passed` where it built, `failed` with the instruction's line and a `tests_failed` gap, `not_started`
+    where an approval was asked for."""
+    from contextlib import contextmanager
+    from daodan.core import container
+    from daodan.core.dynamic import runner
+    answers = iter([{"state": "built", "image": "daodan-app-1", "registry_entry": None, "gaps": []},
+                    {"state": "failed", "line": 9, "cause": "RUN ./test.sh: exit code 1", "gaps": []},
+                    {"state": "failed", "asked": ["pypi.org"], "gaps": [{"kind": "egress_approval"}]}])
+    built, removed = [], []
+
+    @contextmanager
+    def lease(engine=None):
+        yield "engine"
+    monkeypatch.setattr(container, "lease", lease)
+    monkeypatch.setattr(container, "build_image", lambda project, spec, **options: built.append(spec) or next(answers))
+    monkeypatch.setattr(container, "remove_image", lambda engine, tag, entry=None: removed.append(tag))
+    entry = {"root": ".", "runner": "buildkit", "declared_in": "w.yml#jobs.t.steps.1",
+             "image": {"dockerfile": "Dockerfile", "context": ".", "args": {}, "target": "test"}}
+    record = {"tests": [entry, {**entry, "declared_in": "w.yml#jobs.t.steps.2"},
+                        {**entry, "declared_in": "w.yml#jobs.t.steps.3"}, {"root": ".", "runner": "pytest"}]}
+    seen = runner.stage_tests(tmp_path, record, tmp_path / "out")
+    assert len(built) == 3 and removed == ["daodan-app-1"]
+    assert [(run["state"], run.get("line")) for run in seen["runs"]] == [("passed", None), ("failed", 9),
+                                                                          ("not_started", None)]
+    assert [gap["kind"] for gap in seen["gaps"]] == ["tests_failed", "egress_approval"]
+    assert seen["gaps"][0]["path"] == "Dockerfile:9" and "w.yml#jobs.t.steps.2" in seen["gaps"][0]["detail"]

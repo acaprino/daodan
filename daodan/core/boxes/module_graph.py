@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import posixpath
 from collections import defaultdict
+from fnmatch import fnmatchcase
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
@@ -86,29 +87,40 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
 def links(nodes: list[dict]) -> dict[str, tuple[list[str], set[str]]]:
     """Each node's words and the nodes it runs, by id: the words of the simple commands of its lines
     (`shell.commands`; a Compose line is `key: value` and gives no command of use), and the edges `needs` (a name of
-    its file) and `calls` (a command whose first words are another node's `call` from the same folder)."""
+    its file), `calls` (a command whose first words are another node's `call` from the same folder) and `names` (a
+    word that is the name of another node of its file, or a pattern `*` matches it with: the argument of a runner of
+    names, as `npm-run-all --parallel 'start:*'`; a word of a command has no grammar)."""
     from daodan.core.premap import shell
 
     by_name = {(entry_file(node), node["name"]): node["id"] for node in nodes}
     by_call = {(node["root"], *node["call"]): node["id"] for node in nodes}
+    of_file = defaultdict(dict)
+    for node in nodes:
+        of_file[entry_file(node)][node["name"]] = node["id"]
     found = {}
     for node in nodes:
         # make's recipe prefix has no node in the make grammar: stripped as `compose._made` does
         said = [words for _, line in node["runs"] for _, words in shell.commands(line.lstrip("@-+ ")) or ()]
+        words = [word for one in said for word in one]
+        siblings = of_file[entry_file(node)]
         targets = {by_name.get((entry_file(node), name)) for name in node["needs"]}
-        targets |= {by_call.get((node["root"], *words[:size])) for words in said for size in range(1, len(words) + 1)}
-        found[node["id"]] = ([word for words in said for word in words], targets - {None, node["id"]})
+        targets |= {by_call.get((node["root"], *one[:size])) for one in said for size in range(1, len(one) + 1)}
+        targets |= {siblings.get(word) for word in words}
+        targets |= {ident for word in words if "*" in word
+                    for name, ident in siblings.items() if fnmatchcase(name, word)}
+        found[node["id"]] = (words, targets - {None, node["id"]})
     return found
 
 
 def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
-    """Whether a word of the node is the module's name or a path at or inside its folder (`/` marks a path: a word
-    of a command has no grammar)."""
+    """Whether a word of the node, or the value of an option `--name=value`, is the module's name or a path at or
+    inside its folder (`/` marks a path: a word of a command has no grammar)."""
     base = posixpath.join(node["root"], node.get("dir") or "")
+    said = (node["name"], *words, *(word.partition("=")[2] for word in words if word.startswith("-") and "=" in word))
     return root != "." and any(
         word in called or ("/" in word or word == root) and (
             (path := posixpath.normpath(posixpath.join(base, word))) == root or path.startswith(root + "/"))
-        for word in (node["name"], *words))
+        for word in said)
 
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
@@ -116,7 +128,8 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     (`_names`), those of a file directly in a folder above it. An explicit ownership file limits a node to its owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
-    line. `own` and `named` are ids; `edges` are `links`' within the pool."""
+    line. `own` and `named` are ids, `named` with what runs a node that names the unit within those two steps (a
+    command of the root that starts several modules); `edges` are `links`' within the pool."""
     from daodan.core.modules import owners_of
 
     unit, root = units[module["id"]], posixpath.normpath((module.get("paths") or ["."])[0])
@@ -140,6 +153,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
         for target in targets:
             callers[target].add(source)
     depth = breadth_first_search(sorted(own | named), lambda ident: sorted(callers[ident]), limit=2)
+    named |= set(breadth_first_search(sorted(named), lambda ident: sorted(callers[ident]), limit=2)) - own
     ordered = sorted(pool.values(), key=lambda node: (depth.get(node["id"], (3,))[0], -len(node["root"]),
                                                       node["file"], node["line"] or 0))
     return {"nodes": ordered, "own": own, "named": named, "edges": edges}

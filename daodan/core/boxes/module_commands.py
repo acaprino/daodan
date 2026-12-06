@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import boxes
 from daodan.core.boxes import commands, module_graph
+from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
@@ -47,37 +48,36 @@ def _schema() -> dict:
 OUTPUT = _schema()
 SYSTEM = (
     "You give, for one module of a software project, how it starts in development and how its tests run. You have "
-    "no tools. The text opens with files given whole, each under `=== path ===` and each line after its number: "
-    "the README files of the project's root, of the folders above the module and of the module, then their example "
-    "environment files (ENV names one that is not read). PROSE lists the other documents of those folders, path "
-    "and size, not shown. Then UNIT, the module, a JSON line of what is known of it, manifest lines (`path:line| "
-    "text`), ENTRY (the processes that start it), FOUND (commands the build tool readers found: `id | words | root "
-    "| place`), NODES, VARS and SKELETON (what its entry files declare, each after its line).\n"
-    "NODES are the commands the project's files declare. A `==` header gives a file, how a node of it runs, the "
-    "folder it runs in and its provenance (a static node resolves nothing: VARS holds the definitions, as "
-    "written); `in UNIT` marks the module's own file. A node is `name(params) @line`, then `needs` (the nodes it "
-    "runs first), `[starts:N]` (the FOUND command it is, with needs_build and port as the readers say), `*` (it "
-    "names the module), then its description if the tool gave one and the lines it runs (all of them in the "
-    "module's own file) and `+N` for the others. A node's `call:` gives its invocation when it differs from the header. "
-    "`also:` lists more nodes by name only.\n"
-    "- Give one development start per interface the module serves (surface; null for a process with none: an API, "
-    "a worker, a command line, started with its help or version) and one test command (runner its test tool). A "
-    "node of a parent folder that runs this module is this module's command.\n"
-    "- Answer with node: `<file>:<name>` as the header and the node write them, or a FOUND id. args are the words "
-    "to add for what the node leaves open (a parameter, a service). Root, argv, declared_in and has then come from "
-    "the node: leave them null and argv empty.\n"
+    "no tools. The text opens with files given whole, each under `=== path ===`, each line after its number: the "
+    "README files of the root, of the folders above the module and of the module, then their example environment "
+    "files (ENV names one not read). PROSE lists the other documents there, path and size, not shown. Then UNIT, a "
+    "JSON line of what is known of the module, manifest lines (`path:line| text`), ENTRY (the processes that start "
+    "it), FOUND (what the build tool readers found: `id | words | root | place`), NODES, VARS, SKELETON (what its "
+    "entry files declare, each after its line) and MANIFESTS (its build files with no NODES, path and size, not "
+    "shown).\n"
+    "NODES are the commands the project's files declare. A `==` header gives a file, how its nodes run, their "
+    "folder and provenance (a static node resolves nothing: VARS holds the definitions as written); `in UNIT` marks "
+    "the module's own file. A node is `name(params) @line`, then `needs` (nodes it runs first), `[starts:N]` (the "
+    "FOUND command it is), `*` (it names the module or runs a node that does), its description, the lines it runs "
+    "(all in the module's own file) and `+N` for the others; `call:` gives its invocation where the header does "
+    "not; `also:` lists more nodes by name.\n"
+    "- Give one development start per interface the module serves (surface; null where it has none of its own: an "
+    "API or backend, even one another module's page calls, a worker, a command line started with its help or "
+    "version) and one test command (runner its test tool). A node of a parent folder that runs this module is its "
+    "command; a parent's test of the whole project is the test of a module with none of its own.\n"
+    "- Answer with node: `<file>:<name>` as written, or a FOUND id; args the words for what the node leaves open (a "
+    "parameter, a service). Root, argv, declared_in and has come from the node: leave them null, argv empty.\n"
     "- premap_id: the FOUND id this command confirms or replaces, else null.\n"
     "- build: the command a start needs first (needs_build, a build node, an image built before `up`), a node "
     "where one is; prepare: a setup command a start or test needs. No dependency install, no standalone build.\n"
-    "- With no node (node null): a command a README line writes has source project, its root, argv the words as "
-    "that line writes them, declared_in that path:line and has the text of that line; a tool's own command has "
-    "source convention, declared_in the manifest line that makes it apply and has its text; otherwise source "
-    "proposal, declared_in null, rests_on the path:line places of this text it is built from and why.\n"
-    "- read: empty, unless a start or a test cannot be settled from this text. Then the lines to read first, each "
-    "a path with from and to (null for the whole file): a PROSE file, a NODES file (the lines of a node cut or "
-    "shown by name), or a SKELETON file from the line of an entry (200 lines of a file at most). You are asked "
-    "once more, with those lines under READ and your commands as SO FAR: that answer replaces this one, and its "
-    "read is not followed.\n"
+    "- With no node: a command a README line writes has source project, its root, argv as the line writes it, "
+    "declared_in that path:line and has its text; a tool's own command has source convention, declared_in the "
+    "manifest line that makes it apply and has its text; else source proposal, declared_in null, rests_on the "
+    "path:line places it is built from, and why.\n"
+    "- read: empty, unless a start or test cannot be settled from this text. Then the lines to read, each a path "
+    "with from and to (null for the whole file): a PROSE or MANIFESTS file, a NODES file (a node cut or by name), "
+    "or a SKELETON file from an entry's line (200 lines a file at most). You are asked once more with them under "
+    "READ and your commands as SO FAR: that answer replaces this one; its read is not followed.\n"
     "- Never invent a flag, file, script or port. A module that does not start or has no tests: a gap with kind "
     "and why."
 )
@@ -217,6 +217,17 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
             "left": left, "listed": listed}
 
 
+def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[str, int]:
+    """The unit's build files (`files`, path and size) that no shown node comes from: a manifest of a module of the
+    graph (`known`) or a file the snapshot records as a build file by its name (`source_files.is_build_file`), the
+    first `FACT_ITEMS`. A format with no command reader (`deps.edn`, `build.zig`) is read only where an answer asks."""
+    from daodan.core import source_files
+
+    found = [rel for rel in sorted(files) if rel not in shown
+             and (rel in known or source_files.is_build_file(posixpath.basename(rel)))]
+    return {rel: files[rel] for rel in found[:commands.FACT_ITEMS]}
+
+
 def _meta(row: dict, tools: list[str], stack: dict) -> str:
     """A unit's facts as one JSON line: the runnable step's row, its tools with their versions, and the stack step's
     technologies and libraries (`name version`); what is empty left out."""
@@ -283,6 +294,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         nodes, variables, unread = _nodes(project, manifest, store, record)
         rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
         linked = module_graph.links(nodes)
+        known = {rel for module in graph.get("modules") or () for rel in module.get("manifests") or ()}
         inputs = {}
         for name, one in modules.items():
             module = commands._module(one)
@@ -297,13 +309,18 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
                 name, _meta(rows[name], tools, stack.get(one["id"], {})), _evidence(one, project.text),
                 entries.get(name, []), dict(list(candidates.items())[:commands.HEAD_ITEMS]), pool, variables,
                 declared, CALL_CHARS - head)
+            from_nodes = {path for node in pool["nodes"]
+                          for path in (node["file"], entry_file(node), ownership_file(node))}
+            built = _manifests(index.get(name, {}), known, from_nodes)
+            text += "".join(["\nMANIFESTS:", *(f"\n {rel} {size}" for rel, size in built.items())]) if built else ""
             cut = [node["id"] for node in pool["nodes"] if node["id"] in pool["own"] and node["id"] not in shown]
             folder = PurePosixPath(posixpath.normpath(module["root"]))
             above = [parent.as_posix() for parent in (*reversed(folder.parents), folder)]
             around = _around(above, documents, environment, sizes, project.text, CALL_CHARS - len(text))
             # what an answer may ask: a listed file or a command file in any lines, a file of the skeleton in few
             readable = {**{line: False for line in declared if line in project.files},
-                        **{node["file"]: True for node in pool["nodes"]}, **{rel: True for rel in around["listed"]}}
+                        **{node["file"]: True for node in pool["nodes"]}, **{rel: True for rel in around["listed"]},
+                        **{rel: True for rel in built}}
             inputs[name] = {"module": {**module, "tools": tools}, "found": candidates,
                             "text": around["text"] + text, "nodes": citable, "shown": shown, "readable": readable,
                             "before": len(around["text"]), "prefix": around["prefix"], "whole": around["whole"],

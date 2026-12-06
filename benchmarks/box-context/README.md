@@ -1008,6 +1008,120 @@ nominano un `env_file`:
   copia `esempio → nome mancante` è quindi un passo di preparazione vero, provato su tre progetti.
 - tududi non risponde nemmeno con l'esempio: `DB_PASSWORD` va scelto da chi avvia, e solo il file Compose lo dice.
 
+### Fase A: tutti i bisogni dei tredici casi (6 dicembre 2026)
+
+Obiettivo: 33 / 33 moduli con l'avvio (con la build che chiede) e 33 / 33 con il test, con Sonnet e con Haiku,
+sugli snapshot della pre-mappa nativa, con pulizia e caratteri non ripetuti entro le regole v4 → v6 e nessun
+problema nelle etichette. Si parte da 18 / 33 avvii e 23 / 33 test (Sonnet, v6, con gli avvii per servizio di
+otel-demo). Ogni cambio è un meccanismo per una classe di progetti, senza nomi dei casi.
+
+1. **Punteggio e superficie.** Per un avvio senza superficie `same` toglie `--help` o `--version` (e il `--`
+   prima) dalle parole di entrambe le parti: sono due modi di far rispondere e uscire lo stesso comando. L'istruzione
+   v6 dice che un backend o un'API senza interfaccia propria ha `surface` null anche quando la pagina di un altro
+   modulo lo chiama.
+2. **Compose a più file.** Un file Compose accanto al primario della sua cartella (che non è il suo override) si
+   legge con `docker compose config` due volte: da solo e dopo il primario. Se Compose lo accetta da solo è un file a
+   sé e il nodo lo nomina da solo; altrimenti è uno strato e i nodi dei servizi che aggiunge portano
+   `-f <primario> -f <secondario>`, mentre un servizio che solo modifica resta del primario (`compose._layer`).
+   L'helper di BuildKit legge lo stesso insieme di file (`--compose <file>...`) e dà la build di quei servizi con le
+   stesse parole. Che un file sia uno strato lo dice Compose, non il nome: `docker-compose.dev.yml` di tududi e
+   `docker/docker-compose.dev.yml` di mealie sono file a sé, `compose.full.yaml` di otel-demo non regge da solo.
+   Il lettore statico resta file per file.
+3. **File di build senza nodi.** `MANIFESTS:` elenca, con percorso e dimensione, i file dell'unità che sono un
+   manifest di un modulo del grafo o un file di build per nome (il registro dei formati: `deps.edn`, `build.zig`,
+   `Dockerfile`...) e da cui non viene nessun nodo mostrato. Si chiedono con `read`, come `PROSE`; fuori elenco
+   `box_read_dropped`.
+4. **Monorepo e test di workspace.**
+   - Una parola di un nodo che è il nome di un altro nodo dello stesso file, o un modello `*` che lo prende, è un arco
+     (`npm-run-all --parallel 'start:*'`); il valore di un'opzione `--nome=valore` può nominare il modulo
+     (`--scope=@pacchetto`); un nodo che in due passi esegue un nodo che nomina il modulo porta `*` anche lui, con le
+     sue righe (ricerca in ampiezza sugli archi rovesciati). Valutato: nessuno strumento ufficiale dà il grafo degli
+     script npm; le parole di un comando non hanno grammatica.
+   - .NET: un progetto con un `PackageReference` a `Microsoft.NET.Test.Sdk` (valutato da MSBuild) dà `dotnet test`
+     nella cartella più vicina, alla sua o sopra, che ha un solo file di soluzione, citato come luogo; senza, nella
+     sua. Valutato `IsTestProject`: lo imposta il pacchetto, che una valutazione senza restore non importa.
+   - Cargo: ogni workspace dà `cargo test` dalla sua radice, con `--workspace` se ha più membri.
+   - L'istruzione v6: un test di una cartella sopra che esercita tutto il progetto è il test di un modulo senza un
+     test proprio. `runnable` v5: un modulo con un ingresso (un binario, uno script di console, un servizio) si avvia.
+   - L'istruzione v6 scende a 3.151 caratteri (3.231 al commit `896dc07`), così il testo nuovo non pesa sui
+     caratteri non ripetuti.
+
+Regole di decisione, scritte prima di ogni misura:
+
+- **Passo 1**: ricalcolo delle risposte G salvate, nessun modello. `zls` passa a 1 / 1 avvio, 1 / 1 build e
+  1 / 1 test; nessun caso perde un avvio, un test o una build.
+- **Passo 2**: corsa nativa su Modal (`native.py`). Per `Accounting` e `fraud-detection` `in_node` e `build_in_node`
+  sono veri, i problemi delle etichette sono 0 e nessun bisogno mostrato in un nodo smette di esserlo.
+- **Passi 3 e 4**: entrano se, con Sonnet sulla G nativa, nessun caso perde avvii o test rispetto alla G di partenza
+  ricalcolata con il passo 1, e i caratteri non ripetuti restano entro quelli della v4 dello stesso modello. Haiku
+  conferma con le regole «Haiku basta» sopra.
+- **Selezione C**: le soglie di sopra, contro la B dello stesso modello: almeno il 25% di irrilevanti in meno, il 90%
+  dei rilevanti, nessun progetto con meno avvii.
+- **Etichette**: alternative trovate e non applicate, in attesa di approvazione. In `needed/czkawka.json`, voce
+  `czkawka_cli` (righe 59-67), oggi solo `czkawka_cli/Cargo.toml:1`: `cargo run --bin czkawka_cli -- --version`
+  a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
+  `czkawka_cli/README.md:23`, come `czkawka_gui` dal suo README.
+
+Stato: Verify verde su `ff1c493`. I test Python nuovi non sono eseguiti: Verify non li lancia e la corsa mirata su
+Modal non è approvata.
+
+#### Risultati (6 dicembre 2026)
+
+- **Passo 1** (ricalcolo, `zls` sugli snapshot statici): Sonnet 1 / 1 avvio, 1 / 1 build, 1 / 1 test; Haiku 0 / 1
+  avvio (dà `zig build -Doptimize=ReleaseSafe` da `README.md:21`, alternativa candidata, non applicata). Regge con
+  Sonnet.
+- **Passo 2** (`native.py` su Modal, `results/phaseA-native.json`): `Accounting` e `fraud-detection` hanno
+  `in_node` e `build_in_node` veri (`make start`, `make build`), 0 problemi delle etichette, nessun bisogno perso
+  rispetto alla corsa 7 e 11 build per servizio in più in otel-demo. Regge, ma lo strato Compose non dà nulla:
+  in otel-demo ogni `docker compose config` fallisce (`invalid proto: ${PAYMENT_PORT}`, la porta è il segnaposto che
+  il container mette al posto di un valore di `.env`); il primario ha il ripiego `--services --no-interpolate`, i
+  file secondari no, quindi `docker compose -f compose.yaml -f compose.full.yaml up accounting` resta senza nodo.
+- **Passi 3 e 4** (G sugli snapshot nativi, `results/score-phaseA-G-*.json`, `results/needed-phaseA-G-*/`; la
+  partenza è la G salvata ricalcolata con il passo 1 sugli stessi snapshot):
+
+| Modello | Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | partenza | 17 / 33 | 18 / 36 | 23 / 33 | 7 / 11 | 64,9% | 69 | 1.190.580 | 565.736 |
+| Sonnet | Fase A | 20 / 33 | 21 / 36 | 27 / 33 | 9 / 10 | 51,4% | 108 | 1.683.385 | 964.832 |
+| Haiku | partenza | 15 / 33 | 16 / 36 | 22 / 33 | 4 / 9 | 64,0% | 73 | 1.258.766 | 664.929 |
+| Haiku | Fase A | 19 / 33 | 20 / 36 | 25 / 33 | 6 / 7 | 53,0% | 111 | 1.644.837 | 1.046.914 |
+
+  Con la regola scritta i passi 3 e 4 non entrano. Con Sonnet perdono un avvio `czkawka` (1 → 0), `fiber-go-template`
+  (1 → 0, nessun avvio dato) e `zls` (1 → 0: `zig build run`; lo snapshot nativo di zls non ha nodi, `zig build`
+  non scarica le dipendenze, 403); con Haiku `czkawka` perde 3 test. I caratteri non ripetuti superano la v4 con
+  entrambi i modelli (1.287.085 e 1.183.790). Il grosso viene da `biff`: lo snapshot nativo ne fa 19 unità (una per
+  `libs/*`), la partenza una, e le chiamate passano da 2 a 36; senza biff Sonnet manda 1.308.033 caratteri non
+  ripetuti, Haiku 1.273.148, ancora sopra. Il confronto non è pulito: le risposte di partenza sono state date su
+  snapshot statici con un altro grafo. Haiku risponde 6 volte con lo schema al posto della risposta (4 in biff, 2 in czkawka).
+- **Selezione C** (Sonnet, `runnable` v5, `results/score-phaseA-C-sonnet.json`, `results/needed-phaseA-C-sonnet/`):
+  il confronto è con la G nativa di Sonnet, che come la B dà tutti i moduli (le risposte B salvate sono di snapshot
+  con un altro grafo); `score.py --against` vuole una corsa B, quindi riceve la G con `mode` B.
+
+| Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G (Fase A) | 20 / 33 | 21 / 36 | 27 / 33 | 9 / 10 | 51,4% | 108 | 1.683.385 | 964.832 |
+| C (Fase A) | 20 / 33 | 21 / 36 | 28 / 33 | 9 / 10 | 69,6% | 71 | 1.080.110 | 514.926 |
+
+  I moduli irrilevanti passati scendono da 50 a 17 (−66%), i rilevanti restano 35 su 36 (uno di actual), le
+  chiamate di selezione sono 13 e i caratteri non ripetuti, selezione compresa, scendono sotto la v4 (1.287.085);
+  la pulizia supera quella della v4 (68,9%). Il controllo fallisce per una sola condizione: otel-demo perde un
+  avvio (11 → 10) senza perdere moduli rilevanti, quindi per la risposta del modello e non per la selezione.
+  czkawka perde un test (3 → 2).
+- **Selezione C con Haiku** (`results/score-phaseA-C-haiku.json`, `results/needed-phaseA-C-haiku/`), contro la G
+  nativa di Haiku allo stesso modo:
+
+| Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G (Fase A) | 19 / 33 | 20 / 36 | 25 / 33 | 6 / 7 | 53,0% | 111 | 1.644.837 | 1.046.914 |
+| C (Fase A) | 15 / 33 | 16 / 36 | 25 / 33 | 6 / 7 | 64,9% | 109 | 1.438.168 | 892.477 |
+
+  Il controllo fallisce: avvii persi in czkawka (2 → 0), fiber-go-template, healthchecks e otel-demo (8 → 7), due
+  casi parziali (healthchecks e simplenote-electron, una voce malformata). Gli irrilevanti scendono da 50 a 36
+  (−28%), i rilevanti restano 35 su 36, ma Haiku tiene tutte le librerie di biff (37 chiamate) e i caratteri non
+  ripetuti restano sopra la v4 (1.183.790). In fiber-go-template, con entrambi i modelli, l'avvio giusto
+  (`make docker.run`) cade con tutto il comando perché il suo `prepare` non regge la verifica (`cp .env.example .env`
+  citato da `README.md:20`, che non lo scrive, o da `.env.example:1`, che non è un luogo del progetto).
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

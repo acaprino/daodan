@@ -36,6 +36,7 @@ from daodan.core import env_files  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
+from daodan.core.dynamic import app, runner  # noqa: E402
 from daodan.core.premap import compose, renovate  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
@@ -809,21 +810,25 @@ def test_the_copy_carries_the_env_files_git_tracks_and_names_each_file_it_withho
 def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name(tmp_path):
     """The pre-map keeps no value of a tracked `.env` file: before its commands, its container writes in each such
     file of the copy, in place of each value, a placeholder naming the file and the variable (`container.named`),
-    which Compose interpolates as it would the value; comments stay, the further lines of a value over several go."""
+    which Compose interpolates as it would the value; comments stay, the further lines of a value over several go.
+    A value the masks never hide (`container.UNMASKED`: a port, a boolean word; an empty one) stays, without its
+    quotes or comment, so that Compose reads a port where one must be and `${NAME:?}` fails on an empty value; a
+    longer number does not."""
     work = tmp_path / "work"
     (work / "deploy").mkdir(parents=True)
-    (work / ".env").write_text("# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n",
-                               encoding="utf-8", newline="\n")
+    (work / ".env").write_text("# the stack\nexport SECRET_KEY='s3cr3t value'\nMULTI=\"a\nb=c\nd\"\n\nPORT = 8000\n"
+                               "GRPC='4317'\nDEBUG=true # on\nPIN=123456\nEMPTY=\n", encoding="utf-8", newline="\n")
     (work / "deploy" / ".env.ci").write_text("TOKEN=abc\n", encoding="utf-8", newline="\n")
     kept = tmp_path / "state" / "dotenv-values.json"
     subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)
     assert json.loads(kept.read_text(encoding="utf-8")) == {  # in the container only, before the names
-        ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000"}, "deploy/.env.ci": {"TOKEN": "abc"}}
+        ".env": {"SECRET_KEY": "s3cr3t value", "MULTI": "a\nb=c\nd", "PORT": "8000", "GRPC": "4317", "DEBUG": "true",
+                 "PIN": "123456", "EMPTY": ""}, "deploy/.env.ci": {"TOKEN": "abc"}}
     subprocess.run(["sh", "-c", container.named(str(work), str(kept))], check=True)  # again: the values stay
     assert json.loads(kept.read_text(encoding="utf-8"))[".env"]["SECRET_KEY"] == "s3cr3t value"
     assert (work / ".env").read_text(encoding="utf-8") == (
         f"# the stack\nexport SECRET_KEY={placed('.env', 'SECRET_KEY')}\nMULTI={placed('.env', 'MULTI')}\n"
-        f"b={placed('.env', 'b')}\n\nPORT ={placed('.env', 'PORT')}\n")
+        f"b={placed('.env', 'b')}\n\nPORT =8000\nGRPC=4317\nDEBUG=true\nPIN={placed('.env', 'PIN')}\nEMPTY=\n")
     assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
@@ -857,6 +862,53 @@ def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_a
                               {".env": {"POSTGRES_PASSWORD": "changethis"}})
     assert filled["env"]["POSTGRES_PASSWORD"] == "changethis" and filled["args"][1] == "pg_isready -U changethis ${OTHER}"
     assert container.filled(SPEC, {".env": {"POSTGRES_PASSWORD": "x"}}) == SPEC
+
+
+def test_a_service_compose_builds_starts_after_what_it_depends_on_with_no_wiring_of_daodan():
+    """Compose's model of a service it builds (`build:`, `depends_on`), with the images, the Dockerfile and the values
+    a tracked .env names (otel-demo's cart): the start keeps each condition `up` waits for, the plan builds the
+    Dockerfile BuildKit resolves for the same build, the siblings start from the images the .env names, which the
+    run pulls with the value (`container.filled`) while the record keeps the name, and their bind mounts inside the
+    project only."""
+    model = {"services": {
+        "cart": {"build": {"context": "/work", "dockerfile": placed(".env", "CART_DOCKERFILE")},
+                 "image": "demo:cart", "ports": [{"target": 7070, "published": "7070", "protocol": "tcp"}],
+                 "environment": {"CART_PORT": "7070", "FLAGD_HOST": placed(".env", "FLAGD_HOST")},
+                 "depends_on": {"valkey": {"condition": "service_healthy", "required": True},
+                                "flagd": {"condition": "service_started", "required": True}}},
+        "flagd": {"image": placed(".env", "FLAGD_IMAGE"), "command": ["start", "--uri", "file:./etc/flagd/x.json"],
+                  "ports": [{"target": 8013, "published": "8013", "protocol": "tcp"}],
+                  "volumes": [{"type": "bind", "source": "/work/src/flagd", "target": "/etc/flagd"},
+                              {"type": "bind", "source": placed(".env", "HOST_FILESYSTEM"), "target": "/hostfs"}]},
+        "valkey": {"image": placed(".env", "VALKEY_IMAGE"),
+                   "healthcheck": {"test": ["CMD-SHELL", "valkey-cli ping"], "interval": "5s"}},
+        "lone": {"image": "${UNSET_IMAGE}"}}}
+    command = {"tool": compose.NAME, "argv": ["docker-compose", "-f", "compose.yaml", "config", "--format", "json"],
+               "cwd": ".", "env": {}, "phase": "execute"}
+    out = compose.read(SimpleNamespace(stated={}), [command],
+                       [{"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}])
+    [start] = out["facts"]["starts"]
+    assert (start["root"], start["port"], start["image"]["dockerfile"]) == (".", 7070, "${CART_DOCKERFILE}")
+    assert start["image"]["after"] == {"valkey": "service_healthy", "flagd": "service_started"}
+    built = {"dockerfile": "src/cart/Dockerfile", "context": ".", "args": {}, "stages": [],
+             "declared_in": "compose.yaml#services.cart.build"}
+    [cart] = app.plan({"starts": [start], "docker_builds": [built]})["apps"]
+    assert (cart["image"]["dockerfile"], cart["image"]["context"]) == ("src/cart/Dockerfile", ".")
+    assert cart["image"]["env"] == {"CART_PORT": "7070", "FLAGD_HOST": "${FLAGD_HOST}"}
+    siblings = dynamic.services({"services": cart["image"]["services"]})
+    assert not [gap for gap in siblings["gaps"] if gap["kind"] == "service_unavailable"], siblings["gaps"]
+    flagd, valkey = siblings["services"]
+    assert (flagd["image"], valkey["image"]) == ("${FLAGD_IMAGE}", "${VALKEY_IMAGE}")
+    assert flagd["files"] == [["src/flagd", "/etc/flagd"], ["${HOST_FILESYSTEM}", "/hostfs"]]
+    service = runner.image_service(0, cart, "daodan-app-0", 7070, {}, ["flagd", "valkey"])
+    assert service["after"] == {"valkey": "service_healthy", "flagd": "service_started"}
+    values = {".env": {"FLAGD_IMAGE": "ghcr.io/open-feature/flagd:v1", "HOST_FILESYSTEM": "/"}}
+    ready = container.filled(flagd, values)
+    assert (ready["image"], ready["pull"]) == ("${FLAGD_IMAGE}", "ghcr.io/open-feature/flagd:v1")
+    assert ready["files"] == flagd["files"]  # `/` is no file of the project: it stays a name, an empty folder
+    lone = dynamic.services({"services": [compose._service("compose.yaml", "lone", model["services"]["lone"],
+                                                           "/work", None)]})
+    assert [gap["kind"] for gap in lone["gaps"]] == ["service_unavailable"] and not lone["services"]
 
 
 def test_the_values_of_a_tracked_env_file_are_read_as_compose_reads_them(tmp_path):

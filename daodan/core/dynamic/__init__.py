@@ -94,6 +94,7 @@ from pathlib import Path
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
+STAGES = "stages"  # the stages the CI builds by name (`runner.stage_tests`): its record is `RUNS/STAGES/STAGES.json`
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
 OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
 EXAMPLES = 20
@@ -548,6 +549,8 @@ def services(record: dict) -> dict:
     starts without part of what its job declares (a port mapped to another, volumes, bind mounts outside the
     project, options other than its health check, Compose keys no option applies, variables the CI computes or two
     jobs set apart)."""
+    from daodan.core import container
+
     planned, env, gaps, jobs, first, apart = [], {}, [], set(), {}, set()
     for entry in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
         name, image, path = entry["name"], entry["image"], entry["declared_in"]
@@ -571,7 +574,10 @@ def services(record: dict) -> dict:
             gap("service_unavailable", [f"Compose builds its image from {entry['build']}: Daodan starts no image the "
                                         "project builds", *notes])
             continue
-        if EXPRESSION.search(image) or "$" in image:  # an expression, or a GitLab variable the CI defines
+        # an expression, or a GitLab variable the CI defines; a tracked .env file's `${NAME}` the run fills (`filled`)
+        held = container.MARKER.sub(lambda found: "" if found.group(1) in (entry.get("dotenv") or {}) else
+                                    found.group(), image)
+        if EXPRESSION.search(image) or "$" in held:
             gap("service_unavailable", ["the CI computes its image, which Daodan does not evaluate: it does not "
                                         "start", *notes])
             continue
@@ -1334,10 +1340,41 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 say(detail, {"kind": "runner_not_observed", "path": slot(test)[0], "runner": test["runner"],
                              "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
+        staged = _stage_tests(manifest, snapshot, bus, say, record)
         explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
                         declared["gaps"] if declared else (), choices=choices)
-    return {"languages": outcomes, "app": explored, **({"ui_controls": ui_controls} if ui_controls else {}),
+    return {"languages": outcomes, "app": explored, **({"stages": staged} if staged else {}),
+            **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
+
+
+def _stage_tests(manifest: Path, snapshot, bus, say, record: dict) -> dict | None:
+    """The stages the CI builds by name (`runner.stage_tests`), built in the container, their hosts asked about as an
+    observer's: `{state, passed, failed, not_started}` and the runs in `RUNS/STAGES/STAGES.json`, each failure or stage
+    that did not start a gap said; None where the pre-map states none."""
+    from daodan.core import container, egress
+    from daodan.core.run_store import _write_json_atomic
+    from . import runner
+    if not any(test.get("runner") == runner.STAGE_RUNNER for test in record.get("tests") or ()):
+        return None
+    out = manifest.parent / RUNS / STAGES
+    bus.emit("analyzer.started", f"{STAGES}: the stages the CI builds by name", step=STEP, analyzer=STAGES)
+    try:
+        with egress.asking(STAGES), egress.within(str(Path(snapshot.store["root"]).resolve())):
+            seen = runner.stage_tests(Path(snapshot.root), record, out)
+    except container.Gap as gap:
+        say(f"{STAGES}: {gap.cause}", {"kind": "tests_not_started", "detail": f"{STAGES}: {gap.cause}"}, STAGES)
+        bus.emit("analyzer.unavailable", f"{STAGES} cannot run here", step=STEP, analyzer=STAGES, level="warning",
+                 cause=gap.cause, remedy=gap.remedy)
+        return {"state": "unavailable", "cause": gap.cause}
+    out.mkdir(parents=True, exist_ok=True)
+    _write_json_atomic(out / f"{STAGES}.json", seen)
+    for gap in seen["gaps"]:
+        say(gap["detail"], gap, STAGES)
+    counts = {state: sum(run["state"] == state for run in seen["runs"]) for state in ("passed", "failed", "not_started")}
+    bus.emit("analyzer.finished", f"{STAGES}: " + ", ".join(f"{n} {state}" for state, n in counts.items() if n),
+             step=STEP, analyzer=STAGES)
+    return {"state": "ran", **counts}
 
 
 def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),

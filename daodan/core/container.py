@@ -927,17 +927,28 @@ def named(root: str = WORKDIR, values: str | None = None) -> str:
     each value naming the file and the variable, `./daodan-dotenv-<file>-<name>` both in hexadecimal (no colon or
     brace a short syntax of Compose splits on; a path, so a volume's source stays a bind mount), which a tool
     interpolates as it would the value; comments
-    and blank lines stay, any other line goes (the rest of a value over several). The pre-map's commands run after
-    it (`run_commands`): what they print holds no value of those files. With `values`, a path outside the copy,
+    and blank lines stay, any other line goes (the rest of a value over several). A value the masks never hide
+    (`UNMASKED`: a boolean word, a number of five digits at most, a port; or none at all), plain or in quotes, stays
+    as Compose reads it, without its quotes or comment: a port or a flag must be one for Compose to read the file
+    (`ports:`), an empty value must stay empty for `${NAME:?}` to fail as it does on the project's own file, and it
+    says nothing the run's masks would keep from a log. The pre-map's commands run after
+    it (`run_commands`): what they print holds no other value of those files. With `values`, a path outside the copy,
     the files' values are written there first (`RESOLVE`, by file), once: the container's own, never an output,
     for Daodan's helper that resolves a placeholder to a path of the checkout (`docker_build`), in its container
     alone (`run_commands`' `values`), where no code of the project runs."""
     awk = ('function hex(s, out, i) { out = ""; for (i = 1; i <= length(s); i++) '
            'out = out sprintf("%02x", ord[substr(s, i, 1)]); return out } '
-           'BEGIN { for (i = 1; i < 256; i++) ord[sprintf("%c", i)] = i; file = hex(ENVIRON["REL"]) } '
+           'BEGIN { for (i = 1; i < 256; i++) ord[sprintf("%c", i)] = i; file = hex(ENVIRON["REL"]); '
+           'q = sprintf("%c", 39) } '
            '/^[ \\t]*(#.*)?$/ { print; next } '
            'match($0, /^[ \\t]*(export[ \\t]+)?[A-Za-z_][A-Za-z0-9_.-]*[ \\t]*=/) { head = substr($0, 1, RLENGTH); '
            'name = head; sub(/^[ \\t]*(export[ \\t]+)?/, "", name); sub(/[ \\t]*=$/, "", name); '
+           # the value as `RESOLVE` reads a plain one (its comment off) or a quoted one: `UNMASKED`'s kept as it is
+           'v = substr($0, RLENGTH + 1); sub(/^[ \\t]+/, "", v); sub(/[ \\t]+#.*$/, "", v); sub(/[ \\t]+$/, "", v); '
+           'if (length(v) > 1 && (substr(v, 1, 1) == "\\"" || substr(v, 1, 1) == q) '
+           '&& substr(v, length(v), 1) == substr(v, 1, 1)) v = substr(v, 2, length(v) - 2); '
+           'if (v == "" || tolower(v) ~ /^(true|false|yes|no|on|off)$/ || (v ~ /^[0-9]+$/ && length(v) <= 5)) '
+           '{ print head v; next } '
            'print head "./daodan-dotenv-" file "-" hex(name) }')
     found = env_files.find_files(".")
     into = shlex.quote(values or "")
@@ -1129,7 +1140,9 @@ def mask_row(row: dict, hide: Callable[[str], str] | None) -> dict:
 def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     """A service whose `dotenv` names the tracked `.env` file of each variable it reads, with each value in place
     of its `${NAME}` (`MARKER`), as Compose interpolates it, in its variables, options and command: only in the run
-    that starts it."""
+    that starts it. An image it names so is pulled as `pull` (`image` stays as declared, for the record), and a bind
+    mount's source so named is the project's file it gives, where that lies inside the project (else it stays: a
+    source the copy does not hold, an empty folder, `bound`)."""
     names = service.get("dotenv") or {}
     if not names:
         return service
@@ -1138,9 +1151,17 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
         return MARKER.sub(lambda found: values.get(names[found.group(1)], {}).get(found.group(1), found.group())
                           if found.group(1) in names else found.group(), str(text))
 
+    def inside(source: str) -> str:
+        given = posixpath.normpath(put(source))
+        return source if posixpath.isabs(given) or given.split("/")[0] == ".." else given
+
+    image = put(service.get("image") or "")
     return {**service, "env": {key: put(value) for key, value in (service.get("env") or {}).items()},
             "args": [put(arg) for arg in service.get("args") or ()],
-            "command": [put(word) for word in service.get("command") or ()]}
+            "command": [put(word) for word in service.get("command") or ()],
+            **({"files": [[inside(source), target] for source, target in service["files"]]}
+               if service.get("files") else {}),
+            **({"pull": image} if image != (service.get("image") or "") else {})}
 
 
 proxy_environment = egress_proxy.proxy_environment
@@ -1837,8 +1858,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
     items: dict[int, dict] = {}
     for number in order:
         service, box = services[number], f"daodan-svc-{token}-{number}"
-        row = {"phase": "service", "name": service["name"], "image": service["image"], "pinned": service["pinned"],
-               "network": network}
+        row = {"phase": "service", "name": service["name"], "image": service["image"], "network": network,
+               # an image a tracked .env names: its digest alone on record (`filled`)
+               "pinned": service["pinned"].rpartition("@")[2] if service.get("pull") else service["pinned"]}
         items[number] = item = {"row": row, "box": box, "every": None, "due": 0.0, "wait": service.get("wait"),
                                 "once": service["name"] in once,
                                 "ports": [str(p) for p in service["ports"]] if service.get("ports") else None,
@@ -2091,15 +2113,6 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             return cli(found, *args, timeout=timeout, stdin=stdin)
 
         pinned, served = [], []
-        for service in services:  # pulled with the engine's network, before anything of the project runs
-            if service.get("local_image"):
-                pinned.append({**service, "pinned": service["image"]})
-                continue
-            try:
-                pinned.append({**service, "pinned": pin(engine_cli, service["image"], prepare_timeout)})
-            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-                served.append({"phase": "service", "name": service["name"], "image": service["image"],
-                               "outcome": "failed", "cause": str(error)})
         with tempfile.TemporaryDirectory(prefix="daodan-copy-") as scratch:
             copy = Path(scratch) / "copy.tar"
             given = inputs() if callable(inputs) else inputs
@@ -2116,7 +2129,16 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):  # what the masks leave, said once
                 result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
-            pinned = [filled(item, values) for item in pinned]  # the values only here, never on record
+            for service in (filled(item, values) for item in services):  # the values only here, never on record
+                if service.get("local_image"):  # pulled with the engine's network, before anything of the project
+                    pinned.append({**service, "pinned": service["image"]})  # runs (the .env reader is Daodan's)
+                    continue
+                try:
+                    pinned.append({**service, "pinned": pin(engine_cli, service.get("pull") or service["image"],
+                                                            prepare_timeout)})
+                except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                    served.append({"phase": "service", "name": service["name"], "image": service["image"],
+                                   "outcome": "failed", "cause": str(error)})
             exported_values = exported(dotenv_env, values)
             run_copy, mounts, env = copy, [], {"HOME": HOME, **(env or {})} if prepare else dict(env or {})
             joined, said_steps, steps = None, [], list(steps)

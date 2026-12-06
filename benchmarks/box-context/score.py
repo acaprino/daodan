@@ -68,17 +68,22 @@ def place(declared_in: str | None, project: Path | None = None) -> tuple[str, in
     return (file, int(line), False) if file and line.isdecimal() else (text, None, False)
 
 
+def answered(words: tuple, plain: bool) -> tuple:
+    """`words` without the answering word (`ANSWERS`, and the `--` before it) when `plain`; else as they are."""
+    if plain and words and words[-1] in ANSWERS:
+        return words[:-2] if words[-2:-1] == ("--",) else words[:-1]
+    return words
+
+
 def same(given: dict, wanted: dict, plain: bool = False) -> bool:
     """`given` is the command `wanted`: the same folder, and the same words or the same line. With `plain`, the
-    answering word of `wanted` (`ANSWERS`, and the `--` before it) is no part of its words. When a label sets
-    `exact_argv`, a citation alone cannot establish that the invocation has the required arguments."""
+    answering word (`ANSWERS`, and the `--` before it) is no part of the words of either: `--help` and `--version`
+    make the same command answer and leave. When a label sets `exact_argv`, a citation alone cannot establish that
+    the invocation has the required arguments."""
     if folder(given.get("root")) != folder(wanted.get("root")):
         return False
     words = tuple(wanted.get("argv") or ())
-    forms = {words}
-    if plain and words and words[-1] in ANSWERS:
-        forms.add(words[:-2] if words[-2:-1] == ("--",) else words[:-1])
-    if given.get("argv") and tuple(given["argv"]) in forms:
+    if given.get("argv") and answered(tuple(given["argv"]), plain) in {words, answered(words, plain)}:
         return True
     if wanted.get("exact_argv"):
         return False
@@ -285,6 +290,11 @@ def self_check() -> None:
     tool = need(surface=None, argv=["cargo", "run", "--bin", "tool", "--", "--version"], declared_in="Cargo.toml:1")
     assert covers(given(argv=["cargo", "run", "--bin", "tool"], place=None), tool)
     assert not covers(given(argv=["cargo", "run", "--bin", "tool"], place=None), need(argv=tool["argv"]))  # a web start keeps its words
+    for answer in (["--help"], ["--", "--help"], ["--", "--version"]):  # either answering word, on either side
+        assert covers(given(argv=["cargo", "run", "--bin", "tool", *answer], place=None), tool)
+        plain = need(surface=None, argv=["cargo", "run", "--bin", "tool"])
+        assert covers(given(argv=[*plain["argv"], *answer], place=None), plain)
+    assert not covers(given(argv=["yarn", "dev", "--help"], place=None), need())  # a web start keeps its words
     truth = {"needs": [need(), need(argv=["make", "dev"], declared_in="Makefile:3"),  # two ways: one group
                        need(units=["app", "api"], surface=None, argv=["make", "up"], declared_in="Makefile:9",
                             build={"root": ".", "argv": ["make", "gen"], "declared_in": "Makefile:1"}),

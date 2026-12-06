@@ -1,0 +1,139 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "package.json:9",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "-f",
+       "docker-compose.dev.yml",
+       "up",
+       "db"
+      ],
+      "source": "project",
+      "declared_in": "docker-compose.dev.yml:11",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "confirmed",
+     "modules": {
+      "tududi": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "jest"
+     ],
+     "source": "project",
+     "declared_in": "package.json#scripts.test",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "tududi": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker-compose.yml: docker-compose.yml: docker compose config: time=\"2026-12-06T17:48:01Z\" level=warning msg=\"The \\\"DB_PASSWORD\\\" variable is not set. Defaulting to a blank string.\"\nerror while interpolating services.db.environment.POSTGRES_PASSWORD: required variable D"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "tududi",
+     "unit": "tududi",
+     "runnable": true,
+     "type": "web",
+     "description": "Self-hosted task management app with hierarchical organization, multi-language support, and Telegram integration, built with an Express backend and React frontend."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "tududi"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 48630,
+  "repeated": 0,
+  "received": 892,
+  "selection_calls": 1,
+  "selection_sent": 3010,
+  "selection_received": 241
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"tududi\",\"runnable\":true,\"type\":\"web\",\"description\":\"Self-hosted task management app with hierarchical organization, multi-language support, and Telegram integration, built with an Express backend and React frontend.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    ".env.example"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"docker-compose.dev.yml:db\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

@@ -139,3 +139,31 @@ def test_a_central_package_the_registry_knows_is_used_by_each_project_that_names
     arrows = sorted(unit["technology_evidence"]["json-net"]["path"] for unit in stack["modules"]
                     if "json-net" in unit["technology_evidence"])
     assert arrows == ["src/Api/Api.csproj", "src/Core/Core.csproj"]
+
+
+def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_path):
+    """Two layouts. A project that references Microsoft.NET.Test.Sdk (the package `dotnet test` needs) runs with
+    `dotnet test` in the nearest folder at or above it that holds one solution file, which declares it: the solution
+    holds the project it tests, so the app's folder below is one of those it reaches. With no solution above, in the
+    project's own folder. A project with no reference to the package is no test."""
+    from types import SimpleNamespace
+
+    def evaluated(*packages):
+        return {"returncode": 0, "stderr": "", "root": str(tmp_path), "stdout": json.dumps(
+            {"Properties": {"OutputType": "Library"}, "Items": {"PackageReference": [
+                {"Identity": name} for name in packages]}})}
+    files = ["src/cart/cart.slnx", "src/cart/src/cart.csproj", "src/cart/tests/cart.tests.csproj",
+             "tools/check/check.tests.csproj", "two/a.sln", "two/b.sln", "two/t/t.csproj"]
+    context = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=files, directories=set()))
+    commands = dotnet.commands(context)
+    projects = [f"{c['cwd']}/{c['argv'][2]}" for c in commands]
+    answers = {"src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
+               "src/cart/tests/cart.tests.csproj": evaluated("Microsoft.NET.Test.Sdk", "xunit"),
+               "tools/check/check.tests.csproj": evaluated("microsoft.net.test.sdk"),
+               "two/t/t.csproj": evaluated("Microsoft.NET.Test.Sdk")}
+    facts = dotnet.read(context, commands, [answers[one] for one in projects])["facts"]
+    assert facts["tests"] == [
+        {"root": "src/cart", "runner": "dotnet test", "declared_in": "src/cart/cart.slnx"},
+        {"root": "tools/check", "runner": "dotnet test", "declared_in": "tools/check/check.tests.csproj"},
+        # two solutions in a folder: `dotnet test` there asks which, so the project's own folder
+        {"root": "two/t", "runner": "dotnet test", "declared_in": "two/t/t.csproj"}]
