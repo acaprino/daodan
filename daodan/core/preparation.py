@@ -397,7 +397,7 @@ NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")  # npm's lockfiles: the
 # `requirements*.txt` beside it and in a `requirements/` folder (pip follows their `-r` itself), in `$a`; with none,
 # requirements.txt else pyproject.toml (`$r`), which is also the install again alone where they conflict together
 PIP_FILES = ('r=requirements.txt; [ -f $r ] || r=pyproject.toml; a=; for x in requirements*.txt requirements/*.txt;'
-             ' do [ -f "$x" ] && a="$a -r $x"; done; a=${a:--r $r}')
+             ' do [ -f "$x" ] && a="${a:+$a }-r $x"; done; a=${a:--r $r}')
 RESTORES = {  # manager -> the files that mark where its build starts, its own restore, what in its output is an
     # error (`error`) or a failure it reports with success (`failed`), the hosts beside the registries
     "gradle": {"marks": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),

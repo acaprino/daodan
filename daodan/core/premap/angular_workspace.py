@@ -13,8 +13,8 @@ and the target in the CLI's model (`angular.json#projects.<name>.targets.serve`;
 that is not the script's JSON is a `model_failed` gap with the script's words. Every target of every project is a command
 node of the workspace file, `npx --no ng run <project>:<target>`, and each of its configurations one more
 (`<project>:<target>:<configuration>`), at the line of its key (`command_nodes.json_lines`); a `test` target is a
-`tests` entry, `npx --no ng test --project <name> --watch=false` (runner `ng`: a command Daodan runs as written,
-`dynamic.scripted`).
+`tests` entry, `npx --no ng test --project <name> --watch=false` in the workspace's folder, where its `package.json`
+is (runner `ng`: a command Daodan runs as written, by the observer of that package, `dynamic.scripted`).
 
 shortcut: a workspace on Yarn's Plug'n'Play has no `node_modules/.bin`, so `npx --no ng` finds no CLI there (the
 exploration's `app_not_started` gap carries the log). Upgrade when a project needs it.
@@ -72,7 +72,7 @@ def read(context, commands, results):
                                                   f"{name}:{target}:{one}", [*CLI, "run", f"{name}:{target}:{one}"])
                           for one in spec.get("configurations") or ()]
             if "test" in targets:  # the CLI's own test command, once: no watcher
-                tests.append({"root": root, "runner": "ng", "argv": [*CLI, "test", "--project", name, "--watch=false"],
+                tests.append({"root": folder, "runner": "ng", "argv": [*CLI, "test", "--project", name, "--watch=false"],
                               "declared_in": f"{where}.test"})
             if "serve" in targets:
                 starts.append({"root": root, "mode": "dev", "runner": CLI[0], "argv": [*CLI, "serve", "--project", name],

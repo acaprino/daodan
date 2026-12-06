@@ -21,6 +21,7 @@ YARN_EXAMPLE = ("yarnpkg/example-yarn-package", "0b8f43f77361ff7739bcb42de7787b0
 BUN_APP = ("elysiajs/elysia", "e212071ad4197cadcb9d95027ba8b9d1dea9dd20")
 ANGULAR_APP = ("gothinkster/angular-realworld-example-app", "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c")
 ANGULAR_SPEC = ("realworld-apps/realworld", "4248dbe042138a357578c15a655a38c12abba353")
+IONIC_APP = ("ionic-team/ionic-conference-app", "bfc859271135290d6f448e16ab3a7c40069a6374")  # unit-test: Vitest, jsdom
 PYPA_SAMPLE = ("pypa/sampleproject", "621e4974ca25ce531773def586ba3ed8e736b3fc")
 POETRY = ("python-poetry/poetry", "3cc663a738522c90dc2b50fcadc74e39ada4b73a")
 FLASK = ("pallets/flask", "c12a5d874c5a014495eb2db8a73f40037bc813ac")  # 3.0.3: requirements/*.txt from pip-compile
@@ -162,6 +163,49 @@ def test_real_angular_workspace_resolves_build_and_serve(tmp_path):
     assert ready, observed
 
 
+def test_real_angular_targets_are_command_nodes_and_ng_test_runs_in_the_dynamic_step(tmp_path):
+    """The Ionic conference app: every target and configuration `readWorkspace` gives is a command node of
+    `angular.json`; its `test` target (`@angular/build:unit-test`, Vitest on jsdom) is `ng test --watch=false`, which
+    the dynamic step runs as written, under the recorder; its build and its `ng serve` as the CLI declares them."""
+    from daodan.core.dynamic import javascript
+    project, run, record = _read(tmp_path, IONIC_APP, (premap.angular_workspace, premap.npm))
+    nodes = {node["name"]: node for listed in record.get("command_files") or () if listed["path"] == "angular.json"
+             for node in listed["nodes"]}
+    tests = [one for one in record.get("tests") or () if one["runner"] == "ng"]
+    found = {"app:test", "app:build:ci", "app:serve:production"} <= nodes.keys() and len(tests) == 1
+    report("angular", *IONIC_APP, "discovery", [premap.angular_workspace.SCRIPT], returncode=0 if found else None,
+           evidence=f"command nodes {sorted(nodes)}; tests {[one['argv'] for one in tests]}",
+           gap="" if found else str(record["gaps"])[:1000])
+    assert found, record["gaps"]
+    assert all(node["line"] for node in nodes.values()), nodes
+
+    build, = record["builds"]
+    answer = _run(run, "angular-workspace", "angular", IONIC_APP, "build", build["argv"], build["root"],
+                  expected="Output location:")
+    assert answer["returncode"] == 0, answer
+
+    files = sorted(path.relative_to(project).as_posix() for path in project.rglob("*")
+                   if path.is_file() and ".git" not in path.relative_to(project).parts)
+    planned = javascript.plan(record, files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
+    [one] = [item for item in planned["runs"] if item["runner"] == "ng"]
+    observed = javascript.observe(project, planned, tmp_path / "tests")
+    [done] = [item for item in observed.get("runs") or () if item["runner"] == "ng"] or [{}]
+    ran = observed.get("state") == "ran" and done.get("state") == "ran" and done.get("exit_code") == 0
+    report("angular", *IONIC_APP, "tests", one["argv"], returncode=done.get("exit_code"), verified=ran,
+           evidence=f"{one['declared_in']}: ran, exit 0; {len(observed.get('sites') or ())} call sites recorded"
+           if ran else "", gap="" if ran else str({k: observed.get(k) for k in ("state", "cause", "runs", "gaps")})[-2000:])
+    assert ran, observed
+
+    start, = record["starts"]
+    port = 4200  # Angular CLI's default development server port
+    planned = app.plan({**record, "starts": [{**start, "port": port, "surface": "web"}]}, project=project)
+    observed = app.observe(project, planned, tmp_path / "observe")
+    ready = any(one["state"] == "ready" and one["port"] == port for one in observed.get("apps", ()))
+    report("angular", *IONIC_APP, "start", start["argv"], cwd=start["root"], returncode=0 if ready else None,
+           evidence=f"port {port} ready" if ready else "", gap="" if ready else str(observed.get("gaps", ()))[:1000])
+    assert ready, observed
+
+
 def _python_command(tmp_path: Path, case: tuple, manager: str, phase: str, argv: list[str], env=None):
     project = tmp_path / "project"
     checkout(project, *case)
@@ -233,16 +277,18 @@ def test_real_poetry_show_gives_the_package_graph_of_the_lock(tmp_path):
 
 
 def test_real_uv_resolves_each_requirements_file_pip_is_given(tmp_path):
-    """pallets/flask 3.0.3: its requirements files live in `requirements/`, compiled by pip-compile, some pinning apart
-    (`tests-min.txt`); uv resolves each, in the container, and its `via` lines are the graph's edges."""
+    """pallets/flask 3.0.3: its requirements files live in `requirements/`, compiled by pip-compile; `dev.txt` includes
+    `docs.txt`, `tests.txt` and `typing.txt`, so pip is given `build.txt` and `dev.txt`; uv resolves each, in the
+    container, and its `via` lines are the graph's edges."""
     _, _, record = _read(tmp_path, FLASK, (premap.requirements, premap.uv_pip))
     graphs = {one["path"]: one for one in record.get("package_graphs") or ()}
-    tests = graphs.get("requirements/tests.txt")
+    tests = graphs.get("requirements/dev.txt")
     names = {node["name"] for node in (tests or {}).get("nodes", ())}
     edges = sum(len(node["dependencies"]) for node in tests["nodes"]) if tests else 0
-    found = bool(tests and "pytest" in names and edges >= len(tests["nodes"]) - 1)
-    report("pip", *FLASK, "model", [*premap.uv_pip.COMPILE, "requirements/tests.txt"], returncode=0 if found else None,
-           evidence=f"{len(graphs)} requirements files resolved ({', '.join(sorted(graphs))}); tests.txt: "
+    found = bool(set(graphs) == {"requirements/build.txt", "requirements/dev.txt", "examples/celery/requirements.txt"}
+                 and tests and "pytest" in names and edges >= len(tests["nodes"]) - 1)
+    report("pip", *FLASK, "model", [*premap.uv_pip.COMPILE, "requirements/dev.txt"], returncode=0 if found else None,
+           evidence=f"{len(graphs)} requirements files resolved ({', '.join(sorted(graphs))}); dev.txt: "
                     f"{len(names) - 1} packages, {edges} edges" if found else "",
-           gap="" if found else str(record.get("gaps"))[-2000:])
-    assert found, record.get("gaps")
+           gap="" if found else f"graphs {sorted(graphs)}; gaps {record.get('gaps')}"[-2000:])
+    assert found, (sorted(graphs), record.get("gaps"))
