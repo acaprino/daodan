@@ -1,0 +1,76 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "mvn",
+      "--no-transfer-progress",
+      "verify",
+      "source:jar",
+      "javadoc:jar"
+     ],
+     "source": "project",
+     "declared_in": ".github/workflows/build.yml#jobs.build.steps.2",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "maven",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "javapoet": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "confirmed"
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "JavaPoet is a code-generation library with no entry point, server or CLI; it is used as a dependency and has no development start.",
+     "unit": "javapoet"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "javapoet"
+ ],
+ "cost": {
+  "calls": 1,
+  "sent": 42437,
+  "repeated": 0,
+  "received": 420,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"tests:0\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"ci\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"maven\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"JavaPoet is a code-generation library with no entry point, server or CLI; it is used as a dependency and has no development start.\"}],\"read\":[]}\n"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "run"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "build.zig:210",
+      "build.zig:217"
+     ],
+     "why": "ZLS is a language server (stdio), no interface of its own. build.zig installs the zls exe but declares no run step, so it is built with `zig build` and the binary is launched from zig-out/bin/zls.",
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "build.zig:256",
+     "has": "const test_step = b.step(\"test\", \"Run all the tests\");",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "zig test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: build.zig: /work/build.zig.zon:26:20: error: bad HTTP response code: '403 Forbidden'\n            .url = \"https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz\",\n                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 58441,
+  "repeated": 3642,
+  "received": 895,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"build.zig\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "build.zig"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"run\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"build.zig:210\",\"build.zig:217\"],\"why\":\"ZLS is a language server (stdio), no interface of its own. build.zig installs the zls exe but declares no run step, so it is built with `zig build` and the binary is launched from zig-out/bin/zls.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"convention\",\"declared_in\":\"build.zig:256\",\"has\":\"const test_step = b.step(\\\"test\\\", \\\"Run all the tests\\\");\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"zig test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

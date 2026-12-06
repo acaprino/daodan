@@ -1052,8 +1052,39 @@ Regole di decisione, scritte prima di ogni misura:
   a `justfile:43`, come gli altri tre binari, e `cargo run --release --bin czkawka_cli -- --version` a
   `czkawka_cli/README.md:23`, come `czkawka_gui` dal suo README.
 
-Stato: codice e test scritti, non eseguiti su questa macchina. Le misure aspettano i controlli di Verify, la corsa
-su Modal e le corse con i modelli.
+Stato: Verify verde su `ff1c493`. I test Python nuovi non sono eseguiti: Verify non li lancia e la corsa mirata su
+Modal non è approvata.
+
+#### Risultati (6 dicembre 2026)
+
+- **Passo 1** (ricalcolo, `zls` sugli snapshot statici): Sonnet 1 / 1 avvio, 1 / 1 build, 1 / 1 test; Haiku 0 / 1
+  avvio (dà `zig build -Doptimize=ReleaseSafe` da `README.md:21`, alternativa candidata, non applicata). Regge con
+  Sonnet.
+- **Passo 2** (`native.py` su Modal, `results/phaseA-native.json`): `Accounting` e `fraud-detection` hanno
+  `in_node` e `build_in_node` veri (`make start`, `make build`), 0 problemi delle etichette, nessun bisogno perso
+  rispetto alla corsa 7 e 11 build per servizio in più in otel-demo. Regge, ma lo strato Compose non dà nulla:
+  in otel-demo ogni `docker compose config` fallisce (`invalid proto: ${PAYMENT_PORT}`, la porta è il segnaposto che
+  il container mette al posto di un valore di `.env`); il primario ha il ripiego `--services --no-interpolate`, i
+  file secondari no, quindi `docker compose -f compose.yaml -f compose.full.yaml up accounting` resta senza nodo.
+- **Passi 3 e 4** (G sugli snapshot nativi, `results/score-phaseA-G-*.json`, `results/needed-phaseA-G-*/`; la
+  partenza è la G salvata ricalcolata con il passo 1 sugli stessi snapshot):
+
+| Modello | Corsa | Avvii | Superfici | Test | Build | Pulizia | Chiamate | Non ripetuti | Ripetuti |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sonnet | partenza | 17 / 33 | 18 / 36 | 23 / 33 | 7 / 11 | 64,9% | 69 | 1.190.580 | 565.736 |
+| Sonnet | Fase A | 20 / 33 | 21 / 36 | 27 / 33 | 9 / 10 | 51,4% | 108 | 1.683.385 | 964.832 |
+| Haiku | partenza | 15 / 33 | 16 / 36 | 22 / 33 | 4 / 9 | 64,0% | 73 | 1.258.766 | 664.929 |
+| Haiku | Fase A | 19 / 33 | 20 / 36 | 25 / 33 | 6 / 7 | 53,0% | 111 | 1.644.837 | 1.046.914 |
+
+  Con la regola scritta i passi 3 e 4 non entrano. Con Sonnet perdono un avvio `czkawka` (1 → 0), `fiber-go-template`
+  (1 → 0, nessun avvio dato) e `zls` (1 → 0: `zig build run`; lo snapshot nativo di zls non ha nodi, `zig build`
+  non scarica le dipendenze, 403); con Haiku `czkawka` perde 3 test. I caratteri non ripetuti superano la v4 con
+  entrambi i modelli (1.287.085 e 1.183.790). Il grosso viene da `biff`: lo snapshot nativo ne fa 19 unità (una per
+  `libs/*`), la partenza una, e le chiamate passano da 2 a 36; senza biff Sonnet manda 1.308.033 caratteri non
+  ripetuti, Haiku 1.273.148, ancora sopra. Il confronto non è pulito: le risposte di partenza sono state date su
+  snapshot statici con un altro grafo. Haiku risponde 6 volte con lo schema al posto della risposta (4 in biff, 2 in czkawka).
+- **Selezione C**: non misurata (corsa non approvata). Toglierebbe le librerie di biff, che sono la parte maggiore
+  dei caratteri in più.
 
 ### Decisioni sulla ground truth di Actual
 
