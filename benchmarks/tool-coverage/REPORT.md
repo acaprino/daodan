@@ -75,6 +75,7 @@ Clojure si attiva da `deps.edn` anche accanto a un POM Maven. Il modello ufficia
 | uv | `python-semver/python-semver` | Il modello dal lockfile individua il progetto e `uv build --wheel` produce `semver-3.1.1-py3-none-any.whl`. |
 | pip | `pypa/sampleproject` | Daodan usa `uv pip` per il restore da `pyproject.toml`. Il progetto importa `peppercorn` dall'ambiente ripristinato e passa un test. |
 | Poetry | `python-poetry/poetry` | Poetry 2.5.0 ripristina il progetto radice dal lock e produce `poetry-2.6.0.dev0-py3-none-any.whl`. Restano 11 lacune nei restore dei fixture interni del progetto. |
+| Poetry, grafo del lock | `python-poetry/poetry` | `poetry show --format json` dà 77 pacchetti del lock, 32 richiesti dal progetto e 112 archi, senza creare ambienti. I fixture interni con lock non aggiornato restano gap `model_failed`. [Risultato](results/poetry-graph.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-0lj73PLSqcV7ThPB31j1U3) |
 
 npm espone il modello degli script in questi casi JavaScript. I package manager eseguono gli script dichiarati dal progetto.
 
