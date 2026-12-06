@@ -406,3 +406,28 @@ def test_a_build_file_no_reader_turns_into_nodes_is_listed_and_read_only_where_a
         project.text)
     assert more == '=== libs/demo/deps.edn ===\n1| {:aliases\n2|  {:demo {:main-opts ["-m" "demo"]}}}\n'
     assert notes == ["'deps.edn' is no file this module's text offers to read"]
+
+
+def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
+    """The root's scripts of a workspace: one names the unit's package (`yarn workspace`), one names it as an option's
+    value (`--scope=`), one runs the first by a pattern of names (`npm-run-all`), one runs that by name. All are the
+    unit's commands (`*`, with their lines); a script that runs none of them is not."""
+    graph = {"modules": [{"id": "w", "name": "@shop/web", "paths": ["apps/web"], "excluded": [], "provenance": "build"},
+                         {"id": "r", "name": "shop", "paths": ["."], "excluded": [], "provenance": "build"}]}
+    nodes = [
+        _command("package.json", 2, "start", ["yarn", "run", "start"], [[2, "yarn start:browser"]]),
+        _command("package.json", 3, "start:browser", ["yarn", "run", "start:browser"],
+                 [[3, "npm-run-all --parallel 'start:browser-*'"]]),
+        _command("package.json", 4, "start:browser-frontend", ["yarn", "run", "start:browser-frontend"],
+                 [[4, "yarn workspace @shop/web start"]]),
+        _command("package.json", 5, "build:web", ["yarn", "run", "build:web"], [[5, "yarn build --scope=@shop/web"]]),
+        _command("package.json", 6, "lint", ["yarn", "run", "lint"], [[6, "eslint ."]]),
+    ]
+    linked = module_graph.links(nodes)
+    assert linked["package.json:start"][1] == {"package.json:start:browser"}  # a name of its file
+    assert linked["package.json:start:browser"][1] == {"package.json:start:browser-frontend"}  # a pattern of names
+    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "@shop/web", "r": "shop"})
+    assert pool["named"] == {"package.json:start", "package.json:start:browser", "package.json:start:browser-frontend",
+                             "package.json:build:web"}
+    text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
+    assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
