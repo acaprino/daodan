@@ -41,7 +41,8 @@ import tomllib
 from daodan.core.languages import _treesitter
 from daodan.core.premap import compose, make
 
-COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "profiles")  # a service's `runs`
+COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
+                "profiles")  # a service's `runs`
 
 
 def _tree(language: str, text: str):

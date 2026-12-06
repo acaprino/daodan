@@ -138,26 +138,25 @@ def _prose(rel: str) -> bool:
         not path.suffix and _readme(rel))
 
 
-def _environment(root: Path) -> dict[str, list[tuple[str, str | None]]]:
-    """The environment files Git tracks, by folder: an example the project publishes (`container.example`) with its
-    text, as the dynamic step reads it; any other with none, since Daodan opens a true `.env` in its container alone
+def _environment(root: Path) -> tuple[dict[str, list[tuple[str, str | None]]], str | None]:
+    """The environment files Git tracks (`env_files.find`), by folder: an example the project publishes with its
+    text, as the dynamic step reads it; any other with none, since Daodan opens a true one in its container alone
     (`container.dotenv_values`), so its variable names are not known here (`prepared` says so). An example that is
-    a link is skipped: it may lead to a true one."""
-    from daodan.core import confinement, container, source_files
+    a link is skipped: it may lead to a true one. And why Git did not name the files, if it did not."""
+    from daodan.core import confinement, env_files, source_files
 
     found: dict[str, list] = {}
-    for rel in sorted(source_files.git_tracked(root)[0]):
-        name, body = posixpath.basename(rel), None
-        if not container.dotenv(name):
-            continue
-        if container.example(name):
+    files, why = env_files.find(root)
+    for rel, example in files:
+        body = None
+        if example:
             try:
                 confinement.reject_link_chain(root / rel)
                 body = source_files.read_text(root / rel)
             except (OSError, ValueError):
                 continue
         found.setdefault(posixpath.dirname(rel) or ".", []).append((rel, body))
-    return found
+    return found, why and f"environment files not found: {why}"
 
 
 def _around(folders: list[str], documents: dict, environment: dict, sizes: dict, text, room: int) -> dict:
@@ -250,7 +249,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):
             documents.setdefault(posixpath.dirname(rel) or ".", []).append(rel)
-        environment = _environment(Path(store["root"]))
+        environment, untracked = _environment(Path(store["root"]))
         unnamed = [rel for held in environment.values() for rel, body in held if body is None]
         # the root's README files, the same head of every unit: what they take is no room of a unit's own nodes
         head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"]
@@ -286,7 +285,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
                             "left": [*around["left"], *cut]}
         missing = [*(["the snapshot has no import graph or PageRank"] if not semantic else []),
                    *(["command files not read whole: " + "; ".join(unread)] if unread else []),
-                   *([f"{', '.join(unnamed)} {UNREAD}, their variable names not known"] if unnamed else [])]
+                   *([f"{', '.join(unnamed)} {UNREAD}, their variable names not known"] if unnamed else []),
+                   *([untracked] if untracked else [])]
         yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None}, project
 
 

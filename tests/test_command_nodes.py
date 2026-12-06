@@ -127,6 +127,10 @@ services:
     image: postgres:16
     profiles: [data]
     entrypoint: docker-entrypoint.sh postgres
+    env_file:
+      - .env
+      - path: extra.env
+        required: false
 """
 
 
@@ -255,6 +259,7 @@ def test_a_compose_file_gives_its_services_with_the_file_named_unless_compose_fi
                            [14, "environment: PORT KEY"]]  # the names only, the service's own list
     assert api["needs"] == ["db"] and api["open"] == ["${…}"]
     assert db["runs"] == [[23, "entrypoint: docker-entrypoint.sh postgres"], [21, "image: postgres:16"],
+                          [24, 'env_file: [".env",{"path":"extra.env","required":"false"}]'],  # the files it reads
                           [22, 'profiles: ["data"]']] and db["open"] == []
     assert by_name("compose.yaml", COMPOSE)["db"]["call"] == ["docker", "compose", "up", "db"]
 

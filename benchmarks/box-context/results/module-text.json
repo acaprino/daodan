@@ -77,12 +77,12 @@
     {
       "case": "healthchecks",
       "modules": {
-        "project": 30892
+        "project": 30918
       },
-      "characters": 30892,
+      "characters": 30918,
       "repeated": 0,
       "before": 28329,
-      "largest": 30892,
+      "largest": 30918,
       "left": []
     },
     {
@@ -99,13 +99,13 @@
     {
       "case": "linkding",
       "modules": {
-        "linkding @.": 12649,
+        "linkding @.": 12674,
         "linkding-docs": 12327
       },
-      "characters": 24976,
+      "characters": 25001,
       "repeated": 5128,
       "before": 17818,
-      "largest": 12649,
+      "largest": 12674,
       "left": []
     },
     {
@@ -113,12 +113,12 @@
       "modules": {
         "e2e": 10830,
         "mealie @.": 13704,
-        "mealie @frontend": 13704
+        "mealie @frontend": 14366
       },
-      "characters": 38238,
+      "characters": 38900,
       "repeated": 13158,
-      "before": 20034,
-      "largest": 13704,
+      "before": 20696,
+      "largest": 14366,
       "left": []
     },
     {
@@ -178,12 +178,12 @@
     {
       "case": "tududi",
       "modules": {
-        "tududi": 39072
+        "tududi": 39196
       },
-      "characters": 39072,
+      "characters": 39196,
       "repeated": 0,
       "before": 30756,
-      "largest": 39072,
+      "largest": 39196,
       "left": []
     },
     {
@@ -200,9 +200,9 @@
   ],
   "all": {
     "modules": 67,
-    "characters": 1317577,
+    "characters": 1318414,
     "repeated": 556705,
-    "before": 807865,
+    "before": 808527,
     "median": 22048,
     "p90": 28787,
     "largest": 45805,
@@ -211,6 +211,6 @@
       "24000": 22,
       "60000": 0
     },
-    "not_repeated": 760872
+    "not_repeated": 761709
   }
 }

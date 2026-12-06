@@ -702,11 +702,11 @@ Daodan raccoglie, il modello giudica e completa. Queste regole prevalgono sulla 
    della radice sono in testa e identici per tutti i moduli del progetto: li limita solo il limite della chiamata,
    mai lo spazio che resta al singolo modulo. Un comando citato da un file di prosa passa solo se le righe citate
    scrivono le sue parole (`argv`), oltre a `has`. Poi i file d'ambiente di esempio (`container.example`:
-   `.env.example`, `.env.sample`...) interi. Scelte aperte del proprietario: un `.env` vero è solo nominato
+   `.env.example`, `.env.sample`...) interi. Scelta aperta del proprietario: un `.env` vero è solo nominato
    (`ENV:`), senza i nomi delle variabili che la regola chiede, perché Daodan lo apre solo nel container e gli
-   snapshot senza container non li hanno (lacuna `box_evidence_partial` con i file); i modelli d'ambiente con
-   un altro nome (`template.env`, `example.env`, `TEMPLATE.config.env`: mealie, simplenote-electron, biff) non
-   sono riconosciuti da `container.example` e non entrano nel testo.
+   snapshot senza container non li hanno (lacuna `box_evidence_partial` con i file). I modelli d'ambiente con
+   un altro nome (`template.env`, `example.env`, `TEMPLATE.config.env`: mealie, simplenote-electron, biff) li
+   riconosce dal 6 dicembre `env_files.py` («File d'ambiente», sotto).
 2. **Altra prosa a richiesta.** Gli altri file di prosa di quelle cartelle sono un elenco (`PROSE:`, percorso e
    dimensione): quali contano lo decide il modello, non un elenco di nomi. La risposta ha `read`
    (`{path, from, to}`): un file di `PROSE`, un file di comandi (le righe di un nodo tagliato o solo nominato), o un
@@ -724,15 +724,16 @@ Che cosa è prosa lo dice il catalogo di Linguist che Daodan già porta (`format
 Markdown, reStructuredText, AsciiDoc, testo), più un `README` senza estensione. Lo snapshot non lo sa: a questi
 file non dà una lingua.
 
-Misura (5 dicembre 2026, senza modello, stessi comandi di sopra):
+Misura (senza modello, stessi comandi di sopra; rifatta il 6 dicembre 2026 dopo «File d'ambiente», che aggiunge 837
+caratteri al testo del 5 dicembre, quello delle corse con i modelli):
 
 | Misura | Risultato |
 | --- | --- |
 | Gruppi con il comando in un nodo, mostrati con le righe | 40 / 54, 40 |
 | Degli altri 14, con il comando in un README dato intero (`in_prose`) | 3 (healthchecks 2, otel-demo `shipping`) |
 | Build necessarie mostrate | 13 / 13 |
-| Testo delle prime chiamate (67) | 1.317.577 caratteri: 556.705 ripetuti, 760.872 non ripetuti |
-| Di cui README, ambiente ed elenco `PROSE` | 807.865 |
+| Testo delle prime chiamate (67) | 1.318.414 caratteri: 556.705 ripetuti, 761.709 non ripetuti |
+| Di cui README, ambiente ed elenco `PROSE` | 808.527 |
 | Testo per modulo | mediana 22.048, p90 28.787, massimo 45.805; nessuno oltre 60.000, nessun file lasciato fuori |
 
 | Caso | Moduli | Testo | Ripetuto | README, ambiente, elenco | Chiamata più lunga |
@@ -741,14 +742,14 @@ Misura (5 dicembre 2026, senza modello, stessi comandi di sopra):
 | biff | 1 | 6.076 | 0 | 5.965 | 6.076 |
 | czkawka | 15 | 396.591 | 223.370 | 263.656 | 44.955 |
 | fiber-go-template | 1 | 10.306 | 0 | 5.916 | 10.306 |
-| healthchecks | 1 | 30.892 | 0 | 28.329 | 30.892 |
+| healthchecks | 1 | 30.918 | 0 | 28.329 | 30.918 |
 | javapoet | 1 | 35.864 | 0 | 33.731 | 35.864 |
-| linkding | 2 | 24.976 | 5.128 | 17.818 | 12.649 |
-| mealie | 3 | 38.238 | 13.158 | 20.034 | 13.704 |
+| linkding | 2 | 25.001 | 5.128 | 17.818 | 12.674 |
+| mealie | 3 | 38.900 | 13.158 | 20.696 | 14.366 |
 | otel-demo | 20 | 494.821 | 232.921 | 277.733 | 45.805 |
 | python-semver | 1 | 6.546 | 0 | 4.143 | 6.546 |
 | simplenote-electron | 3 | 29.699 | 6.672 | 10.392 | 10.850 |
-| tududi | 1 | 39.072 | 0 | 30.756 | 39.072 |
+| tududi | 1 | 39.196 | 0 | 30.756 | 39.196 |
 | zls | 1 | 2.955 | 0 | 2.794 | 2.955 |
 
 Regola di dimensione, scritta prima della corsa con i modelli (sostituisce le soglie 12.000 e 500.000, che valevano
@@ -758,8 +759,8 @@ seconde) non superano quelli mandati dalla v4 con lo stesso modello; i ripetuti 
 seconda chiamata rimanda) si riportano accanto e non entrano nel confronto. `ask.py` li conta così (`repeated`).
 
 L'istruzione è 3.119 caratteri e, come la legge il motore (`boxes.instruction`), con lo schema 6.190: le 67 prime
-chiamate mandano 1.732.307 caratteri, 1.175.602 senza i ripetuti (la v4 1.287.085 con Sonnet, 1.183.790 con Haiku).
-Il margine su Haiku è 8.188 caratteri: ogni seconda chiamata ne consuma 6.190 più le righe che chiede, quindi con
+chiamate mandano 1.733.144 caratteri, 1.176.439 senza i ripetuti (la v4 1.287.085 con Sonnet, 1.183.790 con Haiku).
+Il margine su Haiku è 7.351 caratteri: ogni seconda chiamata ne consuma 6.190 più le righe che chiede, quindi con
 Haiku la regola regge una seconda chiamata e non due; si vede nella corsa. La corsa con i
 modelli è `ask.py <work> --needed-run G --model <modello>` (tutti i moduli, come B), solo su richiesta.
 
@@ -785,6 +786,40 @@ giù (10 avvii in più contro 2): la v6 dà a ogni servizio `docker compose up <
 `docker compose build <servizio>`, mentre l'etichetta attende `make start` con `make build`, e un avvio nella radice
 che non copre un bisogno conta come fuori posto. Se quegli avvii partono lo dice solo il container: qui non si
 giudica. Sono da decidere dal proprietario le voci alternative delle etichette di otel-demo, non la scatola.
+
+### File d'ambiente: trovarli e riconoscerli (6 dicembre 2026, `measure_env_files.py`, `results/env-files.json`)
+
+Il proprietario: i file d'ambiente vanno letti tutti, e serve un meccanismo che li riconosca; Daodan ha già in casa
+ciò che serve. `daodan/core/env_files.py` li trova tra i file che Git traccia e li riconosce dal nome, senza aprirne
+nessuno: è un file d'ambiente quello che Linguist chiama `Dotenv` (il catalogo del riconoscitore, `daodan/formats`:
+`.env`, i nomi che elenca, ogni `*.env`) o che il registro vieta come `.env.*` (`container.dotenv`, che tiene anche i
+nomi che Linguist non elenca, `.env.docker`). È un esempio pubblicato dove lo dice `container.example` di un nome
+`.env.*` (l'ultima parte, regola invariata) o dove un nome `*.env` ha una di quelle parole prima del suffisso.
+
+Regola di decisione, scritta prima della misura: un segno riceve codice solo se trova, in più di un progetto, file
+che gli altri segni non trovano.
+
+`python benchmarks/box-context/measure_env_files.py <work> <work-python> --out results/env-files.json`, sui tredici
+casi e sui 33 progetti Python del corpus (46):
+
+| Misura | Risultato |
+| --- | --- |
+| Progetti con file d'ambiente tracciati | 19 / 46 |
+| File trovati | 41: 30 dal nome del registro, 11 solo da Linguist (`*.env`, 7 progetti) |
+| Esempi | 20, di cui 4 da una parola di un nome `*.env` (biff, mealie, simplenote-electron) |
+| File dichiarati da `env_file:` di Compose o da `--env-file`, già trovati dal nome | 4 |
+| Dichiarati, tracciati e non riconosciuti dal nome | 0 |
+| Dichiarati che il progetto non porta | 6, in 5 progetti (healthchecks, linkding, tududi, paperless-ngx, polar) |
+
+- La dichiarazione non è un segno per riconoscere: non trova nessun file tracciato in più. Dice però che un avvio
+  chiede un file che il progetto non porta (`.env` accanto a `.env.sample`): `env_file` entra tra le righe del nodo
+  di un servizio Compose (`command_nodes.COMPOSE_KEYS`), accanto all'esempio dato intero.
+- Lacune, ognuna in un solo progetto e quindi senza codice: `.flaskenv` (ctfd), `dev/secrets.env.template` (polar),
+  gli esempi con la parola dentro una parte del nome (`sample_base.env`, posting: trattati da veri, solo nominati).
+- Resta la scelta aperta: un file vero è nominato (`ENV:`) e non aperto; nomi e valori li dà il container.
+- Valutato python-dotenv: legge le variabili di un file, quindi lo apre; qui serve solo dire quali file lo sono.
+- Sul testo della v6: 837 caratteri in più (mealie 662 per `frontend/template.env`, 175 per le righe `env_file` di
+  healthchecks, linkding e tududi); `reach.py` non cambia (40 gruppi su 54 in un nodo).
 
 ### Decisioni sulla ground truth di Actual
 

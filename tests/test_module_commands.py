@@ -317,13 +317,28 @@ def test_an_example_environment_file_is_read_whole_and_a_true_one_never(tmp_path
     import os
     import subprocess
     write(tmp_path, {".env": "API_KEY=realsecret123\n", ".env.production": "KEY=prod\n", ".env.example": "API_KEY=\n",
-                     "sub/.env.local.sample": "PORT=3000\n", "sub/template.env": "A=1\n"})
+                     "sub/.env.local.sample": "PORT=3000\n", "sub/template.env": "A=1\n", "sub/service.env": "B=2\n",
+                     "sub/environment.py": "", "sub/env.txt": "C=3\n"})
     os.symlink(tmp_path / ".env", tmp_path / "sub/.env.example")  # an example by name that leads to a true file
+    assert module_commands._environment(tmp_path) == ({}, "environment files not found: no Git work tree holds the "
+                                                           "project: the files it tracks are not known")
     for words in (["init", "-q"], ["add", "-A"]):
         subprocess.run(["git", *words], cwd=tmp_path, check=True)
-    assert module_commands._environment(tmp_path) == {
+    assert module_commands._environment(tmp_path) == ({
         ".": [(".env", None), (".env.example", "API_KEY=\n"), (".env.production", None)],
-        "sub": [("sub/.env.local.sample", "PORT=3000\n")]}
+        "sub": [("sub/.env.local.sample", "PORT=3000\n"), ("sub/service.env", None), ("sub/template.env", "A=1\n")]},
+        None)
+
+
+def test_an_environment_file_is_recognised_by_its_name_and_an_example_by_a_word_of_it():
+    from daodan.core import env_files
+    names = {".env": False, ".ENV.docker": False, ".env.example": True, ".env.local.sample": True,
+             ".env.example.local": False,  # of an `.env.*` name the last part alone says it (`container.example`)
+             "docker-compose.env": False, "template.env": True, "TEMPLATE.config.prod.env": True,
+             "sample_base.env": False}  # a word is a part between dots
+    assert {name: env_files.example(name) for name in names if env_files.recognised(name)} == names
+    assert not any(map(env_files.recognised, ("env.txt", "environment.py", ".envrc", ".flaskenv", "env")))
+    assert not env_files.example("example.txt")
 
 
 def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_path):
