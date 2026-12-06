@@ -431,3 +431,19 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
     assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
+
+
+def test_a_prepare_that_does_not_hold_is_dropped_alone_and_a_build_that_does_not_drops_its_start(tmp_path):
+    given, project = _given(tmp_path, "web")
+    wrong = _part(root=".", argv=["cp", ".env.example", ".env"], declared_in="README.md:5", has="cp .env.example .env")
+    answers = (_said(node="Makefile:start", surface="web", prepare=wrong),
+               _said(node="justfile:run", surface="tui", build=_part(node="Makefile:deploy")))
+    output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in answers], "gaps": []},
+                                         project)
+    [kept] = output["commands"]
+    assert (kept["argv"], kept["prepare"]) == (["make", "start"], None)
+    unprepared, unbuilt = gaps
+    assert unprepared["kind"] == unbuilt["kind"] == "box_commands_dropped"
+    assert unprepared["detail"].startswith("web: prepare: ")
+    assert unprepared["detail"].endswith("; the starts command stays without it")
+    assert unbuilt["detail"] == "web: build: 'Makefile:deploy' is no node of this module's text"

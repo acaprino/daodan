@@ -414,46 +414,57 @@ def _trusted(candidates: dict, one: dict, kind: str) -> bool:
         _identity(fact) == key and fact.get("declared_in") == one["declared_in"] for fact in candidates.values())
 
 
-def _settled(unit: dict, grounds, one: dict) -> tuple[dict, str | None]:
-    """`one` as it is kept, and why it is not. A command or a part that names a node takes its folder, its words
-    (the node's call, then `args`) and its place from the node, whatever the answer wrote there or of its grounds
-    (`has`, `rests_on`, `why`: emptied); with no node it is a cited line or a proposal (`_Grounds.command`), and one
-    cited from a prose file has its words in the lines it cites. The
-    status is derived from the pre-map fact of its kind it cites, else the one its node is: none is `added`, the
-    same invocation `confirmed`, another `corrected`."""
+def _part_failed(nodes: dict, facts: dict, grounds, part: dict, kind: str) -> tuple[dict, str | None]:
+    """`part` (a command, a build or a prepare) with its folder, words and place, and why it does not hold. One that
+    names a node takes them from the node, whatever the answer wrote there or of its grounds (`has`, `rests_on`,
+    `why`: emptied); with no node it is a cited line or a proposal (`_Grounds.command`), and one cited from a prose
+    file has its words in the lines it cites."""
+    if part["node"] is not None:
+        node = nodes.get(part["node"])
+        if node is None:
+            return part, f"{part['node']!r} is no node of this module's text"
+        part = {**part, "root": node["root"], "argv": [*node["call"], *part["args"]], "source": "project",
+                "declared_in": node["declared_in"], "has": None, "rests_on": [], "why": None}
+    trusted = part["node"] is not None or _trusted(facts, part, kind)
+    if why := grounds.command({"port": None, **part}, trusted=trusted):
+        return part, why
+    if not trusted and part["source"] == "project" and _prose(grounds.lines(part["declared_in"])[0]) and (
+            not grounds.cited(part["declared_in"], " ".join(part["argv"]))):
+        return part, f"{part['declared_in']!r} does not write {' '.join(part['argv'])!r}"
+    return part, None
+
+
+def _settled(unit: dict, grounds, one: dict) -> tuple[dict, str | None, str | None]:
+    """`one` as it is kept, why it is not, and why its prepare is not. The command and each part hold as
+    `_part_failed` says. A build that does not hold drops the command, which needs it; a prepare that does not hold
+    drops itself alone, and the command stays without it. The status is derived from the pre-map fact of its kind it
+    cites, else the one its node is: none is `added`, the same invocation `confirmed`, another `corrected`."""
     nodes, facts = unit["nodes"], unit["found"]
-    kept = {key: value for key, value in one.items() if key not in ("node", "args")}
+    kept, unprepared = {key: value for key, value in one.items() if key not in ("node", "args")}, None
     for field in (None, *PARTS):
         part = one if field is None else one[field]
         if part is None:
             continue
         label = f"{field}: " if field else ""
         if field == "build" and one["kind"] != "starts":
-            return one, "only a start can have a build"
-        if part["node"] is not None:
-            node = nodes.get(part["node"])
-            if node is None:
-                return one, f"{label}{part['node']!r} is no node of this module's text"
-            part = {**part, "root": node["root"], "argv": [*node["call"], *part["args"]], "source": "project",
-                    "declared_in": node["declared_in"], "has": None, "rests_on": [], "why": None}
-        kind = field + "s" if field else one["kind"]
-        trusted = part["node"] is not None or _trusted(facts, part, kind)
-        if why := grounds.command({"port": None, **part}, trusted=trusted):
-            return one, label + why
-        # a command cited from prose is the one the lines write: the cited text holds its words, as it holds `has`
-        if not trusted and part["source"] == "project" and _prose(grounds.lines(part["declared_in"])[0]) and (
-                not grounds.cited(part["declared_in"], " ".join(part["argv"]))):
-            return one, f"{label}{part['declared_in']!r} does not write {' '.join(part['argv'])!r}"
+            return one, "only a start can have a build", None
+        part, why = _part_failed(nodes, facts, grounds, part, field + "s" if field else one["kind"])
+        if why and field == "prepare":
+            kept, unprepared = {**kept, "prepare": None}, label + why
+            continue
+        if why:
+            return one, label + why, None
         said = {key: value for key, value in part.items() if key not in ("node", "args")}
         kept = {**kept, **said} if field is None else {**kept, field: said}
     cited = one["premap_id"], nodes.get(one["node"], {}).get("premap")  # the answer's, else its node's own
     key = next((key for key in cited if key in facts and facts[key]["kind"] == one["kind"]), None)
     status = "added" if key is None else "confirmed" if _identity(kept) == _identity(facts[key]) else "corrected"
-    return {**kept, "premap_id": key, "status": status}, None
+    return {**kept, "premap_id": key, "status": status}, None, unprepared
 
 
 def check(given: dict, output: dict, project: commands.Project | None) -> tuple[dict, list[dict]]:
-    """`output` with each command settled (`_settled`) or dropped with its gap; for a unit, kind and surface the
+    """`output` with each command settled (`_settled`) or dropped with its gap (a prepare that does not hold is
+    dropped alone, with its gap); for a unit, kind and surface the
     best stays (node-backed, then cited, then proposal; the first given of a tie); the same invocation is one
     command of all its modules, a different build or prepare among them a gap. What a unit's text left out (`left`:
     a README, the lines of a node of its own files) and what an answer asked to read and was not given (`unread`)
@@ -473,10 +484,13 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     chosen = {}
     for one in output["commands"]:
         rank = 0 if one["node"] is not None else 2 if one["source"] == "proposal" else 1
-        one, why = _settled(given["modules"][one["unit"]], grounds, one)
+        one, why, unprepared = _settled(given["modules"][one["unit"]], grounds, one)
         if why:
             gaps.append(boxes.gap("box_commands_dropped", f"{one['unit']}: {why}"[:boxes.GAP_TEXT]))
             continue
+        if unprepared:
+            detail = f"{one['unit']}: {unprepared}; the {one['kind']} command stays without it"
+            gaps.append(boxes.gap("box_commands_dropped", detail[:boxes.GAP_TEXT]))
         surface = one["surface"] if one["kind"] == "starts" else None
         key = one["unit"], one["kind"], surface
         if key not in chosen or rank < chosen[key][0]:
