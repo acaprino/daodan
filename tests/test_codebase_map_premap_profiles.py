@@ -7,7 +7,7 @@ from pathlib import Path
 from daodan.core import container_runner
 from daodan.core import premap
 from daodan.core import snapshot
-from daodan.core.premap import compose, profiles
+from daodan.core.premap import compose, dockerfile, profiles
 from daodan.core.snapshot_store import open_snapshot
 
 
@@ -86,6 +86,42 @@ def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_fail
         },
     }]
     assert any(g["kind"] == "model_failed" and "broken" in g["detail"] for g in out["gaps"])
+
+
+def test_compose_reads_the_one_example_beside_an_env_file_the_project_does_not_hold(tmp_path):
+    """An `env_file` the project does not hold is not in the container's copy, and `config` fails without it: with the one
+    example the project publishes beside it, a copy of it is made there before Compose reads the files, in each
+    source that runs Compose, and the model says it read the example; two examples are the project's choice, and a
+    file Compose does not require (`required: false`) or one it interpolates is left alone."""
+    files = {
+        "compose.yaml": "services:\n  web:\n    image: app:1\n    env_file: .env\n  db:\n    image: pg:1\n"
+                        "    env_file:\n      - path: db/.env\n      - path: opt.env\n        required: false\n"
+                        "      - ${STAGE}.env\n",
+        ".env.sample": "PORT=8000\n", "db/.env.example": "A=1\n", "db/.env.dist": "A=2\n",
+    }
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    copy = {"argv": ["cp", ".env.sample", ".env"], "cwd": ".", "env": {}, "phase": "execute",
+            "declared_in": "compose.yaml"}
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds = compose.commands(context)
+        assert cmds[0] == {"tool": compose.NAME, **copy} and not any(c["argv"][0] == "cp" for c in cmds[1:])
+        assert dockerfile.commands(context)[0] == {"tool": dockerfile.TOOL, **copy}
+        model = {"services": {"web": {"image": "app:1", "environment": {"PORT": "8000"}}}}
+        answer = {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}
+        names = {"returncode": 0, "stdout": "web\n", "stderr": "", "root": "/work"}
+        out = compose.read(context, cmds, [{"returncode": 0, "stdout": "", "stderr": ""},
+                                           *(names if "--services" in c["argv"] else answer for c in cmds[1:])])
+    assert [gap for gap in out.get("gaps", ()) if gap["kind"] == "model_partial"] == [{
+        "kind": "model_partial", "path": "compose.yaml",
+        "detail": "compose.yaml: .env is not in the project: Compose reads the example .env.sample beside it, which "
+                  "the project publishes, in its place"}]
+    assert [one["path"] for one in out["facts"]["command_files"]] == ["compose.yaml"]
 
 
 def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(tmp_path):

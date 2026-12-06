@@ -548,6 +548,8 @@ def services(record: dict) -> dict:
     starts without part of what its job declares (a port mapped to another, volumes, bind mounts outside the
     project, options other than its health check, Compose keys no option applies, variables the CI computes or two
     jobs set apart)."""
+    from daodan.core import container
+
     planned, env, gaps, jobs, first, apart = [], {}, [], set(), {}, set()
     for entry in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
         name, image, path = entry["name"], entry["image"], entry["declared_in"]
@@ -571,7 +573,10 @@ def services(record: dict) -> dict:
             gap("service_unavailable", [f"Compose builds its image from {entry['build']}: Daodan starts no image the "
                                         "project builds", *notes])
             continue
-        if EXPRESSION.search(image) or "$" in image:  # an expression, or a GitLab variable the CI defines
+        # an expression, or a GitLab variable the CI defines; a tracked .env file's `${NAME}` the run fills (`filled`)
+        held = container.MARKER.sub(lambda found: "" if found.group(1) in (entry.get("dotenv") or {}) else
+                                    found.group(), image)
+        if EXPRESSION.search(image) or "$" in held:
             gap("service_unavailable", ["the CI computes its image, which Daodan does not evaluate: it does not "
                                         "start", *notes])
             continue

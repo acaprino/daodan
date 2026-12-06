@@ -6,8 +6,8 @@ Orchestratore multi-container (`compose.yaml` / `docker-compose.yml`): Daodan in
 
 | Campo | Valore |
 | --- | --- |
-| **Livello di supporto** | **4/5 — Modello + Avvio servizi/app (Step 7 parziale)** |
-| **Capacità** | Lettura ✅ · Modello container ✅ · Comandi box ✅ · Restore — · Indice S6 — · Runtime/Test S7 ⚠️ (avvio servizi/app, nessun test observer) |
+| **Livello di supporto** | **5/5 — Modello + Box + build/avvio automatici nel pod (orchestratore: nessun indice di linguaggio)** |
+| **Capacità** | Lettura ✅ · Modello container ✅ · Comandi box ✅ · Restore — · Indice S6 — (non è un compilatore) · Runtime/Test S7 ✅ (build + avvio con `depends_on`, servizi accanto ai test) |
 | **Sito ufficiale** | [docs.docker.com/compose](https://docs.docker.com/compose/) · [CLI `compose config`](https://docs.docker.com/reference/cli/docker/compose/config/) |
 | **Versione fissata** | `5.6.1` (binario statico `docker-compose-linux-x86_64` con SHA-256) |
 | **File trigger** | `compose.{yaml,yml}`, `docker-compose.{yaml,yml}` + override (`*.override.*`) + varianti `compose[.-_]*` + invocazioni CI/npm lette da Renovate (sempre attivo) |
@@ -23,7 +23,11 @@ Orchestratore multi-container (`compose.yaml` / `docker-compose.yml`): Daodan in
 
 ## Comandi eseguiti da Daodan
 
-- **Step 4 — File principali + eventuale override** (offline, senza daemon Docker, `.env` mascherati):
+- **Step 4 — `env_file` mancante con un solo esempio accanto** (nella copia del container, prima di `config`):
+  ```sh
+  cp <dir>/.env.example <dir>/.env
+  ```
+- **Step 4 — File principali + eventuale override** (offline, senza daemon Docker, `.env` mascherati tranne i valori che le maschere non nascondono mai: porte, booleani, vuoti):
   ```sh
   docker-compose -f <primary> [-f <override>] config --format json
   ```
@@ -52,12 +56,14 @@ Orchestratore multi-container (`compose.yaml` / `docker-compose.yml`): Daodan in
 
 ## Limiti, sicurezza e gap noti
 
-1. **Segnaposto `.env` nei campi porta**: Daodan maschera i valori di `.env` (`container.named`) prima di chiamare `docker-compose`; se una variabile sta in `ports:` Compose fallisce (`model_failed`, es. `otel-demo`) e scatta il fallback `--services` (nodi parziali, nessun piano runtime automatico).
-2. **File `.env` assenti o variabili obbligatorie**: bloccano `docker-compose config` (`model_failed` in `healthchecks`, `linkding`, `tududi`).
-3. **Invocazioni non lette (`compose_not_read`)**: comandi dinamici con `$`/backtick, script con `cd`/`pushd`, target `make` che lanciano Compose, GitLab CI e test `docker compose run|exec`.
-4. **Runtime isolato**: i servizi girano nel pod `--internal` con capability ridotte (`SERVICE`), mai sul daemon dell'host; i servizi CI con `build:` restano `service_unavailable` accanto ai test.
+1. **Valori `.env` nel modello**: nella copia del container ogni valore diventa un segnaposto (`container.named`), tranne quelli che le maschere non nascondono mai (`UNMASKED`: un numero fino a cinque cifre, un booleano) e quelli vuoti. Compose legge così le porte (`ports:`) e fallisce su `${NAME:?}` come sul file del progetto; nei fatti restano `${NAME}` e il file di origine (`dotenv`).
+2. **`env_file` assente**: se accanto c'è un solo esempio pubblicato (`.env.example`, `.env.sample`, …), la copia lo usa al suo posto e il modello lo dice (`model_partial`). Con due esempi, o con una variabile obbligatoria che l'esempio lascia vuota (`tududi`), resta `model_failed` e scatta il fallback `--services`.
+3. **Avvio dal modello**: un servizio con `build:` parte nel pod con i fratelli di `depends_on` e le loro condizioni (`service_started`, `service_healthy`); immagini, variabili e sorgenti dei bind mount scritti nel `.env` si risolvono solo nella corsa (`container.filled`), il record tiene il nome e il solo digest. Dockerfile e contesto scritti nel `.env` vengono dalla lettura di BuildKit della stessa build (`docker_builds`).
+4. **Bind mount fuori dal progetto** (`/`, socket Docker): diventano cartelle vuote; un fratello che ne ha bisogno può fallire (`otel-collector` su otel-demo) senza fermare chi lo attende con `service_started`.
+5. **Invocazioni non lette (`compose_not_read`)**: comandi dinamici con `$`/backtick, script con `cd`/`pushd`, target `make` che lanciano Compose, GitLab CI e test `docker compose run|exec`.
+6. **Test**: Compose avvia i servizi accanto ai test; i test li osserva lo strumento del modulo (su otel-demo `dotnet test` di cart, 3/3).
 
 ## Test e prove su Modal
 
 - Test: [`tests/test_codebase_map_dynamic_services.py`](../../tests/test_codebase_map_dynamic_services.py), [`tests/test_codebase_map_premap_profiles.py`](../../tests/test_codebase_map_premap_profiles.py), [`tests/test_native_command_nodes.py`](../../tests/test_native_command_nodes.py), [`tests/test_real_native_task_tools.py`](../../tests/test_real_native_task_tools.py).
-- Prove reali ([REPORT.md §1](../../benchmarks/tool-coverage/REPORT.md#1-task-e-container)): `docker/awesome-compose` (`flask`, build + avvio + porta 8000), fallback `--services` su `otel-demo` e `linkding`, e pairing `build`/`up` per `cart` di `otel-demo`.
+- Prove reali ([REPORT.md §1](../../benchmarks/tool-coverage/REPORT.md#1-task-e-container) · [compose-runtime.json](../../benchmarks/tool-coverage/results/compose-runtime.json) · [Modal](https://modal.com/apps/alfio-caprino/main/ap-cM7Tz1H8wtDcInLMxexVpk)): `docker/awesome-compose` (`flask`, build + avvio + porta 8000); modello completo su `otel-demo` (porte da `.env`) e `linkding` (`.env.sample` al posto di `.env`); fallback `--services` su `tududi`; `cart` di `otel-demo` costruito e avviato dal solo piano di Daodan con flagd e valkey-cart, probe gRPC `SERVING` su 7070, e i suoi test .NET 3/3.

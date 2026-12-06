@@ -532,8 +532,11 @@ def image_service(
     beside_env: dict,
     sibling_names: list[str],
 ) -> dict:
-    """Create a `container.beside` service spec for a BuildKit-built project image."""
+    """Create a `container.beside` service spec for a BuildKit-built project image: it starts after its siblings
+    with the conditions Compose's `depends_on` gives (`after`), else once each is healthy."""
     spec = one["image"]
+    declared = {name: how for name, how in (spec.get("after") or {}).items() if name in sibling_names}
+    after = declared if spec.get("after") else {name: "service_healthy" for name in sibling_names}
     ep = spec.get("entrypoint")
     ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
     cmd = spec.get("command")
@@ -555,7 +558,7 @@ def image_service(
         "wait": "ports",
         "ports": [str(port)],
         "wait_seconds": READY,
-        **({"after": {name: "service_healthy" for name in sibling_names}} if sibling_names else {}),
+        **({"after": after} if after else {}),
         **({"files": files} if files else {}),
         **({"dotenv": dict(spec["dotenv"])} if spec.get("dotenv") else {}),
     }

@@ -57,7 +57,8 @@ def commands(context):
                                    *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files) if posixpath.basename(rel) == "Dockerfile"]
-    return [*composed, *alone] or None
+    copies = [{**copy, "tool": TOOL} for copy in compose.env_examples(context)] if composed else []
+    return [*copies, *composed, *alone] or None
 
 
 def _under(folder: str, rel: str) -> str:
@@ -128,6 +129,7 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
 
 
 def read(context, commands, results):
+    commands, results, _ = compose.prepared(commands, results)  # the example env_files: `compose` says so
     facts, starts, gaps, built = [], [], [], set()
     stated = getattr(context, "stated", None) or {}
     compose_starts = {item.get("declared_in") for item in stated.get("starts") or ()}

@@ -1,0 +1,270 @@
+{
+  "args": "tests/test_real_native_task_tools.py -k 'compose or otel_cart' -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 command_files entries",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "sh",
+        "-c",
+        "cd . && exec daodan-dockerfile --compose compose.yaml",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 docker_builds entries",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "v6-pair",
+      "cwd": "flask",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "web"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "v6 uses project root . for build at compose.yaml:3 and up at compose.yaml:2",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "image",
+      "cwd": "flask",
+      "argv": [
+        "buildctl",
+        "build",
+        "--opt",
+        "target=builder"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Build and image import; on this temporary checkout only: registry-1.docker.io, auth.docker.io, production.cloudfront.docker.com, docker-images-prod.s3.dualstack.us-east-1.amazonaws.com",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "service",
+      "cwd": "flask",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "web"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Daodan checks web readiness on port 8000",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "chrisvel/tududi",
+      "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "config",
+        "--services",
+        "--no-interpolate",
+        "--no-normalize",
+        "--no-consistency",
+        "--no-env-resolution"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "docker compose up tududi",
+      "gap": "docker-compose.yml: docker compose config: error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable DB_PASSWORD is missing a value: set DB_PASSWORD in .env"
+    },
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "docker compose up cart; start after {'flagd': 'service_started', 'otel-collector': 'service_started', 'valkey-cart': 'service_healthy'}",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "sissbruecker/linkding",
+      "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "docker compose up linkding; docker-compose.yml: .env is not in the project: Compose reads the example .env.sample beside it, which the project publishes, in its place",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "module",
+      "cwd": ".",
+      "argv": [
+        "daodan-dockerfile",
+        "--compose",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cart owns src/cart/src/Dockerfile; build context: .",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "v6-pair",
+      "cwd": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "cart"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "v6 uses root . for build at compose.yaml:83 and up at compose.yaml:80. Sibling checkout commands are not citable for cart.",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-native-plan",
+      "cwd": ".",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Compose config resolved; siblings flagd, otel-collector, valkey-cart; after {'flagd': 'service_started', 'otel-collector': 'service_started', 'valkey-cart': 'service_healthy'}",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-image",
+      "cwd": ".",
+      "argv": [
+        "buildctl",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Built and imported Cart's final stage. MCR redirects: eastus.data.mcr.microsoft.com",
+      "gap": ""
+    },
+    {
+      "tool": "grpc-health-probe",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "cart-grpc",
+      "cwd": ".",
+      "argv": [
+        "/bin/grpc_health_probe",
+        "-addr=127.0.0.1:7070",
+        "-service=oteldemo.CartService",
+        "-rpc-timeout=5s"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "status: SERVING\nDependencies: flagd ready, otel-collector failed, valkey-cart ready",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "restore",
+      "cwd": "src/cart",
+      "argv": [
+        "dotnet",
+        "restore",
+        "./tests/cart.tests.csproj"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Determining projects to restore...\n/work/src/cart/tests/cart.tests.csproj : warning NU1902: Package 'System.Formats.Cbor' 8.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-vmv3-wvjp-wqpj\n  Restored /work/src/cart/src/cart.csproj (in 2.03 sec).\n  Restored /work/src/cart/tests/cart.tests.csproj (in 2.02 sec).",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "test",
+      "cwd": "src/cart",
+      "argv": [
+        "dotnet",
+        "test",
+        "./tests/cart.tests.csproj",
+        "--no-restore",
+        "--configuration",
+        "Release"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "he locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): warning NETSDK1188: Package Microsoft.TestPlatform.TestHost 18.11.0 has a resource with the locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): warning NETSDK1188: Package Microsoft.TestPlatform.TestHost 18.11.0 has a resource with the locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/work/src/cart/tests/cart.tests.csproj : warning NU1902: Package 'System.Formats.Cbor' 8.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-vmv3-wvjp-wqpj\n  cart -> /work/src/cart/src/bin/Release/net10.0/linux-x64/cart.dll\n  cart.tests -> /work/src/cart/tests/bin/Release/net10.0/cart.tests.dll\nTest run for /work/src/cart/tests/bin/Release/net10.0/cart.tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 201 ms - cart.tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "gap": ""
+    }
+  ]
+}
