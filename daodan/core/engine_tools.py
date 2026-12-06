@@ -238,11 +238,13 @@ _REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[^\]]*\])?\s*([<>=!~].
 
 
 def python_manifests(project_root: Path, names) -> list[str]:
-    """The snapshot's files that declare Python packages: lockfiles, pyproject and requirements files."""
+    """The snapshot's files that declare Python packages: lockfiles, pyproject and requirements files, these as the
+    pre-map names them (`premap.requirements.is_requirements`: `requirements-dev.txt`, `requirements/base.txt`)."""
+    from daodan.core.premap.requirements import is_requirements
     found = []
     for name in names:
         base = PurePosixPath(name).name
-        if base in ("pyproject.toml", "uv.lock") or (base.startswith("requirements") and base.endswith(".txt")):
+        if base in ("pyproject.toml", "uv.lock") or (is_requirements(name) and base.endswith(".txt")):
             if (project_root / name).is_file():
                 found.append(name)
     return sorted(found)

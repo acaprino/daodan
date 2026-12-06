@@ -5,10 +5,10 @@
   "maven": ["maven"],
   "nodejs": ["npm", "npm-files", "npm-tests", "npm-start"],
   "npm": ["npm", "npm-files", "npm-tests", "npm-start"],
-  "pip": ["requirements"],
+  "pip": ["requirements", "uv-pip"],
   "poetry": ["poetry"],
   "pnpm": ["npm", "npm-files", "npm-tests", "npm-start"],
-  "python": ["uv", "requirements", "python-tests"],
+  "python": ["uv", "requirements", "uv-pip", "python-tests"],
   "typescript": ["tsc"],
   "uv": ["uv"],
   "yarn": ["npm", "npm-files", "npm-tests", "npm-start"]

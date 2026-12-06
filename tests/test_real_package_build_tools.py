@@ -23,6 +23,7 @@ ANGULAR_APP = ("gothinkster/angular-realworld-example-app", "a7a19c511b0b25aab1d
 ANGULAR_SPEC = ("realworld-apps/realworld", "4248dbe042138a357578c15a655a38c12abba353")
 PYPA_SAMPLE = ("pypa/sampleproject", "621e4974ca25ce531773def586ba3ed8e736b3fc")
 POETRY = ("python-poetry/poetry", "3cc663a738522c90dc2b50fcadc74e39ada4b73a")
+FLASK = ("pallets/flask", "c12a5d874c5a014495eb2db8a73f40037bc813ac")  # 3.0.3: requirements/*.txt from pip-compile
 
 
 def _read(tmp_path: Path, case: tuple, sources, *, submodules=()):
@@ -229,3 +230,19 @@ def test_real_poetry_show_gives_the_package_graph_of_the_lock(tmp_path):
                     f"{edges} edges; poetry-core: {'poetry-core' in names}" if found else "",
            gap="" if found else str(record.get("gaps"))[-2000:])
     assert found and "poetry-core" in names, record.get("gaps")
+
+
+def test_real_uv_resolves_each_requirements_file_pip_is_given(tmp_path):
+    """pallets/flask 3.0.3: its requirements files live in `requirements/`, compiled by pip-compile, some pinning apart
+    (`tests-min.txt`); uv resolves each, in the container, and its `via` lines are the graph's edges."""
+    _, _, record = _read(tmp_path, FLASK, (premap.requirements, premap.uv_pip))
+    graphs = {one["path"]: one for one in record.get("package_graphs") or ()}
+    tests = graphs.get("requirements/tests.txt")
+    names = {node["name"] for node in (tests or {}).get("nodes", ())}
+    edges = sum(len(node["dependencies"]) for node in tests["nodes"]) if tests else 0
+    found = bool(tests and "pytest" in names and edges >= len(tests["nodes"]) - 1)
+    report("pip", *FLASK, "model", [*premap.uv_pip.COMPILE, "requirements/tests.txt"], returncode=0 if found else None,
+           evidence=f"{len(graphs)} requirements files resolved ({', '.join(sorted(graphs))}); tests.txt: "
+                    f"{len(names) - 1} packages, {edges} edges" if found else "",
+           gap="" if found else str(record.get("gaps"))[-2000:])
+    assert found, record.get("gaps")

@@ -393,6 +393,11 @@ UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'  
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"  # uv's lines under an error: the requirement, then each cause
 WITHOUT = f"{STATE}/without-vcs.txt"  # the project's VCS requirements, as uv overrides no environment matches
 NPM_LOCKS = ("package-lock.json", "npm-shrinkwrap.json")  # npm's lockfiles: the one place that names them
+# A pip folder's requirements files, as the pre-map names them (`premap.requirements.is_requirements`): each
+# `requirements*.txt` beside it and in a `requirements/` folder (pip follows their `-r` itself), in `$a`; with none,
+# requirements.txt else pyproject.toml (`$r`), which is also the install again alone where they conflict together
+PIP_FILES = ('r=requirements.txt; [ -f $r ] || r=pyproject.toml; a=; for x in requirements*.txt requirements/*.txt;'
+             ' do [ -f "$x" ] && a="$a -r $x"; done; a=${a:--r $r}')
 RESTORES = {  # manager -> the files that mark where its build starts, its own restore, what in its output is an
     # error (`error`) or a failure it reports with success (`failed`), the hosts beside the registries
     "gradle": {"marks": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
@@ -450,10 +455,9 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
     # where it is (`pip install -r`), and no workspace names one (uv's and Poetry's members are pyproject projects)
     "pip": {"marks": PYTHON, "family": "python", "alone": ("requirements.txt",), "needs": ["uv"], "before": UV_ENV,
             "error": f"^error|No solution|not found|{UV_CAUSES}", "hosts": (),
-            "line": f'r=requirements.txt; [ -f $r ] || r=pyproject.toml; uv venv -q --python python3 "{VENVS}/$f"'
-                    f' && uv pip install -q --python "{VENVS}/$f" -r "$r"',
-            "without": f'r=requirements.txt; [ -f $r ] || r=pyproject.toml; uv pip install -q --python "{VENVS}/$f"'
-                       f' -r "$r" --overrides {WITHOUT}'},
+            "line": f'{PIP_FILES}; uv venv -q --python python3 "{VENVS}/$f"'
+                    f' && {{ uv pip install -q --python "{VENVS}/$f" $a || uv pip install -q --python "{VENVS}/$f" -r "$r"; }}',
+            "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}'},
     "go": {"marks": ("go.mod",), "nested": True, "needs": ["go"], "error": "go: |go.mod:|error", "hosts": (),
            "line": "go mod download"},  # each module is its own; the toolchain go.mod names comes from its proxy
     "dotnet": {"marks": (), "suffixes": (".sln", ".slnx", ".csproj", ".fsproj", ".vbproj"), "needs": ["dotnet"],

@@ -79,7 +79,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
-        "uv": "not_needed", "poetry": "not_needed",
+        "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed",
         "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
