@@ -7,7 +7,7 @@
   "pip": ["pypi.org", "files.pythonhosted.org"],
   "Maven": ["repo1.maven.org", "repo.maven.apache.org"],
   "Gradle": ["plugins.gradle.org", "plugins-artifacts.gradle.org"],
-  "Go modules": ["proxy.golang.org", "sum.golang.org"],
+  "Go modules": ["proxy.golang.org", "sum.golang.org", "storage.googleapis.com"],
   "Cargo": ["index.crates.io", "static.crates.io"],
   "NuGet": ["api.nuget.org"],
   "RubyGems": ["rubygems.org", "index.rubygems.org"],
