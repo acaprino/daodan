@@ -828,6 +828,28 @@ casi e sui 33 progetti Python del corpus (46):
 - Sul testo della v6: 837 caratteri in più (mealie 662 per `frontend/template.env`, 175 per le righe `env_file` di
   healthchecks, linkding e tududi); `reach.py` non cambia (40 gruppi su 54 in un nodo).
 
+#### Che cosa dà Compose stesso (6 dicembre 2026, su Modal, `compose_env.py`, `results/compose-env.json`)
+
+Vale solo dove c'è Compose: 7 dei 19 progetti con file d'ambiente ne dichiarano uno a Compose o con `--env-file`;
+negli altri 12 lo carica la libreria o il framework dell'app, per convenzione, e nessuno strumento unico lo dice.
+
+`docker-compose -f <file> config --format json` (5.6.1, senza motore) sui 13 file Compose dei cinque progetti che
+nominano un `env_file`:
+
+| Esito | File |
+| --- | --- |
+| Risponde così com'è | 7: sei di paperless-ngx (file tracciato), `docker-compose.dev.yml` di tududi (`required: false`) |
+| Rifiuta: il file d'ambiente non c'è | 4: healthchecks, linkding, polar, `docker-compose.portainer.yml` di paperless-ngx |
+| Rifiuta: una variabile obbligatoria senza valore | 2, di tududi (`DB_PASSWORD`) |
+| Dei 4, con un solo esempio accanto: risponde dopo averlo copiato al nome mancante | 3 su 3 (healthchecks, linkding, polar) |
+
+- Compose non restituisce il legame col file: nel modello `env_file` è vuoto per ogni servizio e le variabili del
+  file stanno in `environment` (85 nomi per `web` di healthchecks, 20 per linkding, 75-77 per polar). Il legame
+  scritto resta quello che legge il parser (la riga `env_file` del nodo).
+- Un file d'ambiente che manca ferma Compose stesso: senza copiare l'esempio non c'è né il modello né l'avvio. La
+  copia `esempio → nome mancante` è quindi un passo di preparazione vero, provato su tre progetti.
+- tududi non risponde nemmeno con l'esempio: `DB_PASSWORD` va scelto da chi avvia, e solo il file Compose lo dice.
+
 ### Decisioni sulla ground truth di Actual
 
 Fonti al commit fissato in [`examples/actual/source.json`](../../examples/actual/source.json).

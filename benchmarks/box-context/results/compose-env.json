@@ -1,0 +1,267 @@
+[
+ {
+  "case": "healthchecks",
+  "files": [
+   {
+    "file": "docker/docker-compose.yml",
+    "declared": {
+     "docker/.env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "env file ./docker/.env not found: stat ./docker/.env: no such file or directory"
+    },
+    "with_example": {
+     "copied": {
+      "docker/.env": "docker/.env.example"
+     },
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 2
+      },
+      "web": {
+       "env_file": [],
+       "environment": 85
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "case": "linkding",
+  "files": [
+   {
+    "file": "docker-compose.yml",
+    "declared": {
+     ".env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "env file ./.env not found: stat ./.env: no such file or directory"
+    },
+    "with_example": {
+     "copied": {
+      ".env": ".env.sample"
+     },
+     "exit": 0,
+     "services": {
+      "linkding": {
+       "env_file": [],
+       "environment": 20
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "case": "tududi",
+  "files": [
+   {
+    "file": "docker-compose.dev.yml",
+    "declared": {
+     ".env": false
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 3
+      },
+      "tududi": {
+       "env_file": [],
+       "environment": 1
+      }
+     }
+    }
+   },
+   {
+    "file": "docker-compose.yml",
+    "declared": {
+     ".env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable DB_PASSWORD is missing a value: set DB_PASSWORD in .env"
+    },
+    "with_example": {
+     "copied": {
+      ".env": ".env.example"
+     },
+     "exit": 1,
+     "error": "error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable DB_PASSWORD is missing a value: set DB_PASSWORD in .env"
+    }
+   },
+   {
+    "file": "docs/examples/docker-compose.hosted.yml",
+    "declared": {
+     "docs/examples/.env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable DB_PASSWORD is missing a value: set DB_PASSWORD in .env"
+    }
+   }
+  ]
+ },
+ {
+  "case": "paperless-ngx",
+  "files": [
+   {
+    "file": "docker/compose/docker-compose.mariadb-tika.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 4
+      },
+      "webserver": {
+       "env_file": [],
+       "environment": 10
+      }
+     }
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.mariadb.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 4
+      },
+      "webserver": {
+       "env_file": [],
+       "environment": 7
+      }
+     }
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.portainer.yml",
+    "declared": {
+     "docker/compose/stack.env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "env file ./docker/compose/stack.env not found: stat ./docker/compose/stack.env: no such file or directory"
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.postgres-tika.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 3
+      },
+      "webserver": {
+       "env_file": [],
+       "environment": 7
+      }
+     }
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.postgres.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "db": {
+       "env_file": [],
+       "environment": 3
+      },
+      "webserver": {
+       "env_file": [],
+       "environment": 4
+      }
+     }
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.sqlite-tika.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "webserver": {
+       "env_file": [],
+       "environment": 6
+      }
+     }
+    }
+   },
+   {
+    "file": "docker/compose/docker-compose.sqlite.yml",
+    "declared": {
+     "docker/compose/docker-compose.env": true
+    },
+    "config": {
+     "exit": 0,
+     "services": {
+      "webserver": {
+       "env_file": [],
+       "environment": 3
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "case": "polar",
+  "files": [
+   {
+    "file": "dev/docker/docker-compose.dev.yml",
+    "declared": {
+     "server/.env": false
+    },
+    "config": {
+     "exit": 1,
+     "error": "env file ./server/.env not found: stat ./server/.env: no such file or directory"
+    },
+    "with_example": {
+     "copied": {
+      "server/.env": "server/.env.template"
+     },
+     "exit": 0,
+     "services": {
+      "api": {
+       "env_file": [],
+       "environment": 75
+      },
+      "web": {
+       "env_file": [],
+       "environment": 77
+      },
+      "worker": {
+       "env_file": [],
+       "environment": 75
+      }
+     }
+    }
+   }
+  ]
+ }
+]
