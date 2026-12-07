@@ -742,10 +742,11 @@ def _job_prefix(declared_in: str) -> str:
 
 
 def _example_files(project: Path | str | None, root: str, tracked: dict | None = None) -> list[tuple[str, dict[str, str]]]:
-    """Git-tracked example environment files (`env_files.example`) in exact folder `root`, parsed into `{name: value}`."""
+    """Git-tracked example environment files (`secrets.is_env_example`) in exact folder `root`, parsed into `{name: value}`."""
     if project is None:
         return []
-    from daodan.core import container, env_files
+    from daodan import secrets
+    from daodan.core import container
     base = Path(project)
     if tracked is None:
         try:
@@ -755,7 +756,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None =
     folder = "" if root == "." else root
     out = []
     for rel in sorted(tracked):
-        if env_files.example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
+        if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
             try:
                 text = (base / rel).read_text(encoding="utf-8", errors="replace")
             except OSError:
@@ -788,7 +789,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
       and are NEVER preselected.
     - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
       files give values, else None."""
-    from daodan.core import container, env_files
+    from daodan import secrets
+    from daodan.core import container
     norm = posixpath.normpath(root or ".")
     slot_runner = runner if kind == "tests" else None
     test_roots = {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
@@ -868,7 +870,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
     for facet in ("services", "docker_builds"):
         for item in record.get(facet) or ():
             for key, rel in sorted((item.get("dotenv") or {}).items()):
-                if not isinstance(rel, str) or not rel or env_files.example(posixpath.basename(rel)):
+                if not isinstance(rel, str) or not rel or secrets.is_env_example(posixpath.basename(rel)):
                     continue
                 file_root = posixpath.normpath(posixpath.dirname(rel) or ".")
                 is_other = file_root != norm

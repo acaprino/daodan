@@ -10,7 +10,7 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 
 | # | Step ID | Module spec | Key code location | Runs project code | Packaging status |
 |---|---|---|---|---|---|
-| 1 | `list_files` | [01 · File Inventory](01-file-inventory.md) | `daodan/core/file_inventory.py`, `tree_scope.py`, `source_files.py` + [`daodan/formats/`](../../daodan/formats/README.md) | No (host) | Standalone format engine (`daodan.formats`); walk in `daodan/core/` |
+| 1 | `list_files` | [01 · File Inventory](01-file-inventory.md) | `daodan/core/file_inventory.py`, `tree_scope.py`, `source_files.py` + [`daodan/formats/`](../../daodan/formats/README.md) + [`daodan/secrets/`](../../daodan/secrets/README.md) | No (host) | Standalone format & secrets engines (`daodan.formats`, `daodan.secrets`); walk in `daodan/core/` |
 | 2 | `read_code` | [02 · Code Reader](02-code-reader.md) | `daodan/core/snapshot.py`, `daodan/core/languages/`, `resolution.py`, `snapshot_store.py`, `semantic_store.py`, `retrieval.py` | No (host) | In `daodan/core/` |
 | 3 | `recognize_stack` | [03 · Stack Recognition](03-stack-recognition.md) | `daodan/core/stack_recognition.py`, `stack_analyser.py` (fork `acaprino/stack-analyzer-daodan`), `registry_hosts.py`, `service_registry.py` | No (host, pinned Node) | External pinned fork + adapter in `daodan/core/` |
 | 4 | `find_modules` | [04 · Module Discovery](04-module-discovery.md) | `daodan/core/premap/`, `modules.py`, `build_units.py`, `technologies.py` | Container (build tools) | Package in `daodan/core/` |
@@ -24,6 +24,7 @@ Daodan splits codebase analysis across separate modules. Each module owns one qu
 | Module | Spec | Key code location | Packaging status |
 |---|---|---|---|
 | Format registry & language disambiguation | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `daodan/formats/` (`register.py`, `catalog.py`, `detection.py`, `rules/`, `data/`) | Standalone (zero imports from `daodan.core`) |
+| Secret & environment file classifier | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `daodan/secrets/` (`__init__.py`, `__main__.py`, `data/secret-files.json`) | Standalone (zero imports from `daodan.core`) |
 | Dynamic planner, router & orchestrator | [Dynamic Planner & Router](dynamic-planner.md) | `daodan/core/pipeline/`, `daodan/core/router.py`, `daodan/core/pipeline_tree.py` | In `daodan/core/` |
 | Outbound egress firewall proxy | [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md) | `daodan/core/egress_proxy.py` | Standalone (zero dependencies, zero regex, zero default whitelist) |
 | Container isolation, preparation & secret masking | [Container & Egress](container-and-egress.md) | `daodan/core/container.py`, `container_runner.py`, `preparation.py`, `docker_build.py`, `egress.py`, `secret_mask.py` | In `daodan/core/` |

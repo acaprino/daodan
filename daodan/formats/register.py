@@ -1,5 +1,6 @@
 """Daodan's register of file formats, read from `data/file-formats.json`: the one place that says which files the
-snapshot records, with which language, and which names it never descends into or opens.
+snapshot records, with which language, and which directories it descends into. Secret and environment file rules live in
+`daodan.secrets`.
 
 The register is data, kept by hand: what Daodan accepts is Daodan's choice. What Linguist calls each accepted
 extension and file name is beside it, in `data/linguist-catalog.json`, written by `catalog.py` from Linguist's
@@ -42,5 +43,3 @@ DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
 # `premap.task_commands`), and `.mise`, mise's own (`.mise/config.toml`, `command_nodes.MISEFILES`). Every other dot
 # directory (`.git`, caches, environments, tools' output) stays out.
 READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
-FORBIDDEN = tuple(_register["forbidden"])
-SECRET_NAMES = tuple(_register["secret_names"])

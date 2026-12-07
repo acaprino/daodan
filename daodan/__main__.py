@@ -3,6 +3,7 @@
     daodan app [--work DIR] [--port N]        the standalone app (`--desktop`: as Daodan's window starts it)
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
     daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
+    daodan secrets check | classify PATH...   the standalone secret and environment file classifier
     daodan ui check | detect <stack.json>     the standalone UI detection and start-command module
     daodan box commands MANIFEST|INPUT.json   a black box of the analysis, with any engine behind it (`core/boxes`)
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`
@@ -30,6 +31,9 @@ def main(argv: list[str] | None = None) -> None:
         from daodan.core import languages  # binds Daodan's sha256-pinned tree-sitter loader on header.PARSER
         from daodan.formats import catalog
         raise SystemExit(catalog.main(words[1:], supported=languages.SUPPORTED_LANGUAGES, prog="daodan formats"))
+    if name == "secrets":
+        from daodan import secrets
+        raise SystemExit(secrets.main(words[1:], prog="daodan secrets"))
     if name == "ui":
         from daodan import ui
         raise SystemExit(ui.main(words[1:], prog="daodan ui"))

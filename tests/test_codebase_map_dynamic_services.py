@@ -30,9 +30,9 @@ import pytest
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
 
+from daodan import secrets  # noqa: E402
 from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
-from daodan.core import env_files  # noqa: E402
 from daodan.core import premap  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
@@ -807,6 +807,33 @@ def test_the_copy_carries_the_env_files_git_tracks_and_names_each_file_it_withho
     assert "*.pem" in withheld["certs/server.pem"] and "Git does not track it" in withheld[".env.local"]
 
 
+def test_untracked_star_env_is_withheld_and_tracked_star_env_is_carried(tmp_path):
+    """Under `daodan.secrets`, a tracked `*.env` (`api/service.env`) reaches the copy as a `dotenv` file while an
+    untracked `*.env` (`local.env`) and path-based credential files (`.aws/credentials`, `.kube/config`) are
+    withheld as `file_withheld`."""
+    project = git_project(
+        tmp_path / "p",
+        {
+            "api/service.env": "KEY=one\n",
+            "local.env": "KEY=untracked\n",
+            ".aws/credentials": "[default]\naws_secret_access_key=x\n",
+            ".kube/config": "apiVersion: v1\n",
+            "app.py": "print(1)\n",
+        },
+        ["api/service.env", ".aws/credentials", ".kube/config", "app.py"],
+    )
+    digest = container.copy_perimeter(project, tmp_path / "copy.tar")
+    with tarfile.open(tmp_path / "copy.tar") as bundle:
+        assert {member.name for member in bundle.getmembers() if member.isfile()} == {
+            "work/api/service.env", "work/app.py"}
+    assert digest["dotenv"] == ["api/service.env"]
+    withheld = {gap["path"]: gap["detail"] for gap in digest["gaps"] if gap["kind"] == "file_withheld"}
+    assert sorted(withheld) == [".aws/credentials", ".kube/config", "local.env"]
+    assert "*.env" in withheld["local.env"] and "Git does not track it" in withheld["local.env"]
+    assert ".aws/credentials" in withheld[".aws/credentials"]
+    assert ".kube/config" in withheld[".kube/config"]
+
+
 def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name(tmp_path):
     """The pre-map keeps no value of a tracked `.env` file: before its commands, its container writes in each such
     file of the copy, in place of each value, a placeholder naming the file and the variable (`container.named`),
@@ -936,25 +963,25 @@ def test_an_example_env_file_is_public_by_its_name_and_only_the_true_files_value
                          (".env", False), (".env.local", False), (".env.example.local", False),
                          (".env.production", False), ("env.example", False), ("template.env", True),
                          ("service.env", False)):
-        assert env_files.example(name) is public, name
+        assert secrets.is_env_example(name) is public, name
     values = {".env.example": {"URL": "http://localhost:3000"}, "web/.env.local.example": {"A": "abcdef"},
               ".env": {"KEY": "changethis"}, "web/template.env": {"B": "ghijkl"}, "web/service.env": {"C": "mnopqr"}}
     assert container.secret(values) == {".env": {"KEY": "changethis"}, "web/service.env": {"C": "mnopqr"}}
 
 
 def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_container_s_shell(tmp_path):
-    """`env_files.PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
+    """`secrets.ENV_PATTERNS` is the one rule: the copy names a tracked `service.env` among the files whose values
     are read in the container alone, and the shell that writes their placeholders finds it too."""
     import subprocess
-    assert env_files.PATTERNS == (".env", ".env.*", "*.env")
+    assert secrets.ENV_PATTERNS == (".env", ".env.*", "*.env")
     write_files = {"service.env": "KEY=one\n", ".env.docker": "A=b\n", "app/.env": "C=d\n", "env.txt": "E=f\n"}
     for rel, text in write_files.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding="utf-8")
-    found = subprocess.run(["sh", "-c", env_files.find_files(".")], cwd=tmp_path, capture_output=True, text=True,
+    found = subprocess.run(["sh", "-c", secrets.find_env_shell(".")], cwd=tmp_path, capture_output=True, text=True,
                            check=True).stdout.split()
     assert sorted(found) == ["./.env.docker", "./app/.env", "./service.env"]
-    assert container.RESOLVE.count(repr(list(env_files.PATTERNS)).replace("'", '"')) == 1
+    assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
 def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_short_one_as_a_whole_word():

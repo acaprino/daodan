@@ -4,7 +4,7 @@ Modulo autonomo per l'anagrafica dei formati, il catalogo statico di base estrat
 
 ## Struttura
 
-- `data/file-formats.json` (`register.py`): l'anagrafica curata da Daodan — i linguaggi letti con simboli (`languages`), i file registrati senza simboli (`documents`, `presentation`, `stack_sources`, `manifests`, `makefiles`), le cartelle escluse (`dependency_directories`, `build_folders`, `read_dot_directories`) e i pattern vietati/segreti (`forbidden`, `secret_names`).
+- `data/file-formats.json` (`register.py`): l'anagrafica curata da Daodan — i linguaggi letti con simboli (`languages`), i file registrati senza simboli (`documents`, `presentation`, `stack_sources`, `manifests`, `makefiles`) e le cartelle escluse (`dependency_directories`, `build_folders`, `read_dot_directories`). I pattern dei file di segreti e configurazioni d'ambiente vivono in `daodan.secrets`.
 - `data/linguist-catalog.json` (`catalog.py`): nucleo statico estratto dai soli file YAML (`languages.yml`, `vendor.yml`, `documentation.yml`) del gem `github-linguist` fissato per versione e SHA-256. Nessun codice, grammatica o euristica di Linguist viene installato o eseguito; fornisce nomi/tipi per i file `unread` e le espressioni di percorso `vendor`/`documentation`.
 - `data/language-rules.toml` e `rules/` (`detection.py`): disambiguazione sul contenuto per le estensioni condivise prima del ripiego sull'estensione:
   - schede letterali in `data/language-rules.toml` (`ts.xml-document`, `sql.oracle-words`), ognuna con `why`, `source` e campioni `yes`/`no`;

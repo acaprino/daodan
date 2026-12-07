@@ -19,7 +19,8 @@ HELD = ("daodan/__main__.py", "daodan/core/__init__.py", "daodan/core/mcp_server
         "daodan/data/registry-additions.json", "daodan/data/service-registry.json",
         "daodan/data/package-managers.json", "daodan/formats/__init__.py", "daodan/formats/__main__.py",
         "daodan/formats/data/file-formats.json", "daodan/formats/data/linguist-catalog.json",
-        "daodan/formats/data/language-rules.toml", "daodan/assets/app/index.html", "daodan/assets/viewer/index.html",
+        "daodan/formats/data/language-rules.toml", "daodan/secrets/__init__.py", "daodan/secrets/__main__.py",
+        "daodan/secrets/data/secret-files.json", "daodan/assets/app/index.html", "daodan/assets/viewer/index.html",
         "daodan/references/system-map.md", "daodan/core/composition.py", "daodan/core/project_schema.sql", "daodan/review/catalog.toml",
         "daodan/review/roles/premise-auditor.md", "daodan/review/contracts/reviewer-binding.toml",
         "daodan/review/reviewer-common.md")

@@ -87,6 +87,7 @@ def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_cod
         "Dockerfile": "FROM node:20\nWORKDIR /app\nEXPOSE 5173\nCMD [\"npm\", \"run\", \"dev\"]\n",
         "setup.py": f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n",
         ".env": "API_SECRET=ultra-sensitive-token-999\n",
+        "service.env": "DB_PASSWORD=top-secret-service-999\n",
         "src/App.tsx": "export function App() { return <button>Buy</button>; }\n",
     })
     _git_commit(project)
@@ -103,7 +104,9 @@ def test_ui_context_build_packet_excludes_secrets_and_never_executes_project_cod
     assert packet.to_dict()["schema"] == ui.CONTEXT_SCHEMA
     assert not marker.exists(), "project code must never execute on host"
     assert "ultra-sensitive-token-999" not in serialized
+    assert "top-secret-service-999" not in serialized
     assert ".env" not in packet.paths
+    assert "service.env" not in packet.paths
     snippet_paths = {s.path for s in packet.files}
     assert {"package.json", "README.md", "Dockerfile"} <= snippet_paths
     pkg_snippet = next(s.content for s in packet.files if s.path == "package.json")

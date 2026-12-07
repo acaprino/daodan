@@ -10,7 +10,7 @@ checked by its sha256) reads the files and prints the model `up` would start.
 Each case is fetched at its commit (`cases.fetched`). Per Compose file whose services name an `env_file` (the command
 nodes): `declared`, each file with whether the project carries it; `config`, Compose's exit code, its last line where
 it fails, and per service the environment files of its model (relative to the project) and how many variables its
-`environment` holds. Where it fails and a file it misses has one example beside it (`env_files.find`), `with_example`
+`environment` holds. Where it fails and a file it misses has one example beside it (`secrets.filter_env_paths`), `with_example`
 is the same after the example is copied to the missing name, the copy removed afterwards: whether the pair is what
 the start needs. No value of a variable is kept.
 """
@@ -26,7 +26,8 @@ import tempfile
 from pathlib import Path
 
 import cases
-from daodan.core import env_files, preparation, source_files
+from daodan import secrets
+from daodan.core import preparation, source_files
 from daodan.core.premap import command_nodes, compose
 
 SECONDS = 120
@@ -64,8 +65,9 @@ def _config(binary: Path, project: Path, rel: str, home: str) -> dict:
 
 def asked(case: str, work: Path, binary: Path, home: str) -> dict:
     project = cases.fetched(case, work)
-    tracked = set(source_files.git_tracked(project)[0])
-    examples = [rel for rel, example in env_files.find(project)[0] if example]
+    tracked_list, _ = source_files.git_tracked(project)
+    tracked = set(tracked_list)
+    examples = [rel for rel, example in secrets.filter_env_paths(tracked_list) if example]
     rows = []
     for rel in sorted(rel for rel in tracked if compose.is_compose_file(posixpath.basename(rel))):
         try:

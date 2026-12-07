@@ -1,4 +1,4 @@
-"""Measure which files of fetched projects are environment files (`daodan/core/env_files.py`), and by which sign.
+"""Measure which files of fetched projects are environment files (`daodan/secrets`), and by which sign.
 No file of a project is opened but its command files, read as the box reads them; nothing runs and no model is asked.
 
     python benchmarks/box-context/measure_env_files.py <work> [<work> ...] [--out results/env-files.json]
@@ -20,7 +20,8 @@ import posixpath
 import shlex
 from pathlib import Path
 
-from daodan.core import env_files, source_files
+from daodan import secrets
+from daodan.core import source_files
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes
 from daodan.formats import detection
@@ -58,8 +59,9 @@ def _declared(node: dict) -> list[str]:
 
 
 def measured(project: Path) -> dict:
-    tracked = set(source_files.git_tracked(project)[0])
-    found, why = env_files.find(project)
+    tracked_list, why = source_files.git_tracked(project)
+    tracked = set(tracked_list)
+    found = secrets.filter_env_paths(tracked_list)
     files = {rel: {"example": example, "by": "register" if fnmatch.fnmatchcase(posixpath.basename(rel).lower(), ".env*") else "linguist"}
              for rel, example in found}
     declared: dict[str, str] = {}

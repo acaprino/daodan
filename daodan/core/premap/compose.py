@@ -124,13 +124,13 @@ def _env_files(yaml, node) -> list[str]:
 def env_examples(context) -> list[dict]:
     """For each environment file a Compose file of the project requires (`env_file`) that the project does not hold,
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
-    (`env_files.example`, D-291: its values are no secret), as the command that copies it there before Compose reads
+    (`secrets.is_env_example`, D-291: its values are no secret), as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
     the snapshot names by their path alone (`excluded`, `forbidden`: nothing opens them) and those it lists, by
-    their names (`env_files.recognised`): no program starts on the host. Measured on four projects before this rule
+    their names (`secrets.is_env_file`): no program starts on the host. Measured on four projects before this rule
     (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None where two examples are beside
     it: which one is the project's choice."""
-    from daodan.core import env_files
+    from daodan import secrets
 
     inventory = getattr(context, "inventory", None)
     read_text = getattr(inventory, "text", None)
@@ -139,9 +139,9 @@ def env_examples(context) -> list[dict]:
         return []
     named = {str(entry.get("path") or "") for entry in store.get("excluded") or () if entry.get("why") == "forbidden"}
     held = sorted(rel for rel in {*named, *(getattr(inventory, "files", None) or ())}
-                  if env_files.recognised(posixpath.basename(rel)))
+                  if secrets.is_env_file(posixpath.basename(rel)))
     present = set(held)
-    examples = [rel for rel in held if env_files.example(posixpath.basename(rel))]
+    examples = [rel for rel in held if secrets.is_env_example(posixpath.basename(rel))]
     pairs: dict[str, tuple[str, str]] = {}
     for rel in sorted(getattr(inventory, "files", None) or ()):
         if not is_compose_file(posixpath.basename(rel)):

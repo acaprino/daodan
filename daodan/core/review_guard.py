@@ -3,8 +3,8 @@
 Active only during a review — when an active `.team-review/guard.json` (or `DAODAN_REVIEW_GUARD`) exists,
 or when invoked by `senior-review:isolated-worker`. Outside a review it exits 0 without touching anything.
 
-Secret detection reuses Daodan's own `source_files.is_forbidden` (`file-formats.json` + secret-name entropy)
-plus `*.env` filenames and `secret_mask` (Secretlint 14.0.1). At `write`, the target tree is walked under
+Secret detection reuses Daodan's single `daodan.secrets` classifier (`secret-files.json`, Linguist `Dotenv` +
+secret-name entropy) alongside `secret_mask` (Secretlint 14.0.1). At `write`, the target tree is walked under
 Daodan's `Perimeter` and scanned in batches with Secretlint so forbidden files are blocked before `Read` or
 `Grep` opens them; unscanned or modified files are checked live with Secretlint on `Read` (fail-closed).
 
@@ -23,7 +23,8 @@ import os
 import sys
 from pathlib import Path, PurePosixPath
 
-from daodan.core import confinement, env_files, secret_mask, source_files
+from daodan import secrets
+from daodan.core import confinement, secret_mask, source_files
 from daodan.core.container import Gap
 
 SCHEMA = "daodan/review-guard/v1"
@@ -81,12 +82,9 @@ def _candidates(raw: str | Path, base: Path) -> list[Path]:
 
 
 def _is_name_forbidden(path: Path, *, inspect_content: bool = True) -> bool:
-    """Daodan's canonical `file-formats.json` forbidden/secret-name check plus every environment file
-    (`env_files.recognised`: `service.env` too)."""
-    if env_files.recognised(path.name):
-        return True
+    """Daodan's single secret and environment-file check (`daodan.secrets`: `.env`, `.env.*`, `*.env`, keys, paths, entropy)."""
     existing = path if (inspect_content and path.is_file() and not path.is_symlink()) else None
-    return source_files.is_forbidden(path.name, existing)
+    return secrets.is_forbidden(path.as_posix(), existing)
 
 
 def _expand_braces(token: str) -> list[str]:
@@ -322,9 +320,8 @@ def _collect_name_forbidden_under(root: Path) -> list[Path]:
     if not root.is_dir():
         return []
     found: list[Path] = []
-    for path in source_files.iter_walked(root, forbidden=found):
-        if path.name.lower().endswith(".env"):
-            found.append(path)
+    for _ in source_files.iter_walked(root, forbidden=found):
+        pass
     return found
 
 
@@ -444,9 +441,6 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
             if rel is None:
                 continue
             if _rel_key(rel) in skip_keys:
-                continue
-            if path.name.lower().endswith(".env"):
-                name_forbidden.append(path)
                 continue
             text, skip = _read_text_for_scan(path)
             if skip is not None or text is None:

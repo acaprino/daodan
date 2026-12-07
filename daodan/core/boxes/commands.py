@@ -229,16 +229,16 @@ def _modules(graph: dict) -> list[dict]:
 def _tracked(inventory) -> tuple[dict, str | None]:
     """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
     them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never a file Daodan
-    forbids (`source_files.is_forbidden`, `packet.is_secret_path`), one in a dependency folder, a link, one longer
+    forbids (`daodan.secrets.is_forbidden`), one in a dependency folder, a link, one longer
     than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
+    from daodan import secrets
     from daodan.core import source_files
     from daodan.core.tree_scope import DEPENDENCY_DIRS
-    from daodan.ui import packet
     names, why = source_files.git_tracked(inventory.root)
     sizes = {}
     for rel in names:
         parts = rel.split("/")
-        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts) or packet.is_secret_path(rel):
+        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts) or secrets.is_forbidden(rel):
             continue
         path = inventory.root.joinpath(*parts)
         try:
@@ -246,7 +246,7 @@ def _tracked(inventory) -> tuple[dict, str | None]:
         except OSError:
             continue
         if stat.S_ISREG(status.st_mode) and 0 < status.st_size <= source_files.MAX_FILE_BYTES \
-                and not source_files.is_forbidden(parts[-1], path):
+                and not secrets.is_forbidden(rel, path):
             sizes[rel] = status.st_size
     binary, unknown = source_files.git_binary(inventory.root, sorted(sizes))
     return ({} if unknown else {rel: size for rel, size in sizes.items() if rel not in binary}), why or unknown
@@ -257,13 +257,13 @@ def _evidence(inventory, graph: dict, *, include_source=False) -> tuple[dict, di
     in the snapshot, else its size), which is what a record's freshness reads; and why the files outside
     the snapshot are not in it, where Git does not list them. Of colocated units, a manifest goes to the unit that
     declares it; files shared by those units keep their first physical owner."""
+    from daodan import secrets
     from daodan.core import modules
-    from daodan.ui import packet
     names = _units(graph)
     manifests = {module["id"]: set(module.get("manifests") or ()) for module in graph.get("modules", ())}
     outside, why = _tracked(inventory)
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
-             if (include_source or header.get("language") is None) and not packet.is_secret_path(rel)}
+             if (include_source or header.get("language") is None) and not secrets.is_secret_for_model(rel)}
     marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):

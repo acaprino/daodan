@@ -21,7 +21,8 @@ import sys
 from html import escape
 from pathlib import Path
 
-from daodan.core import secret_mask, source_files
+from daodan import secrets
+from daodan.core import secret_mask
 from daodan.core.container import Gap
 
 SEVERITIES = ["Critical", "High", "Medium", "Low"]
@@ -125,7 +126,7 @@ def rank(finding):
 
 def source_lines(root, finding):
     """The cited line with its neighbours as escaped HTML, or None when the file is not under `root`. The page is
-    shared: a file the map never reads (`source_files.is_forbidden`) and one Secretlint could not check give the
+    shared: a file `daodan.secrets` forbids and one Secretlint could not check give the
     reason in place of their lines, and the secrets it finds in the others are masked."""
     file, line = finding.get("file"), finding.get("line")
     if root is None or not isinstance(file, str) or not isinstance(line, int):
@@ -133,7 +134,7 @@ def source_lines(root, finding):
     path = (root / file).resolve()
     if not path.is_relative_to(root.resolve()) or not path.is_file():
         return None
-    if source_files.is_forbidden(path.name, path):
+    if secrets.is_forbidden(path.as_posix(), path):
         return escape(f"Not shown: {path.name} is a credential file.")
     try:
         lines = secret_mask.masked(path.read_text(encoding="utf-8", errors="replace"), path.name)["text"].splitlines()

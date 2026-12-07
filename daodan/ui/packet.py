@@ -1,6 +1,6 @@
 """Shared 20k-char prompt formatter, file tiering, and manifest trimmers for `daodan.ui`.
 
-Standard library only: zero dependencies on `daodan.core`.
+Zero dependencies on `daodan.core` (uses `daodan.secrets` for secret and environment path classification).
 Used by `daodan.core.ui_context` for runtime inference prompt formatting, file tiering, and budget
 rules (training datasets live in the standalone `minicpm-training` repository).
 """
@@ -10,6 +10,8 @@ from collections.abc import Callable, Iterable, Sequence
 import json
 from pathlib import PurePosixPath
 from typing import Any
+
+from daodan import secrets
 
 from .context import ContextPacket, FileSnippet, ModuleEdge, ModuleNode
 
@@ -100,7 +102,6 @@ UI_TECH_HINTS = frozenset({
     "docsify", "sphinx", "streamlit", "gradio", "nicegui", "reflex", "dash",
     "django", "rails", "laravel", "phoenix", "spring-boot", "quarkus",
 })
-_SECRET_TOKENS = (".pem", ".key", "id_rsa", "credentials.json")
 _XML_MARKERS = (
     "outputtype", "targetframework", "usemaui", "usewinui", "usewpf", "usewindowsforms",
     "sdk=", "packagereference", "projectreference", "artifactid", "groupid", "plugin",
@@ -109,11 +110,8 @@ _XML_MARKERS = (
 
 
 def is_secret_path(rel: str) -> bool:
-    """Return True when `rel` looks like a secret file that must never enter a ContextPacket."""
-    name = PurePosixPath(rel.lower()).name
-    if name.startswith(".env") and "example" not in name and "sample" not in name:
-        return True
-    return any(tok in name for tok in _SECRET_TOKENS)
+    """Return True when `rel` looks like a secret or non-example environment file that must never enter a ContextPacket."""
+    return secrets.is_secret_for_model(rel)
 
 
 def ui_module_roots(modules: Iterable[ModuleNode]) -> set[str]:

@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 
+from daodan import secrets
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.formats import detection as format_detection, register as format_register
 
@@ -42,11 +43,13 @@ def parser_fingerprint() -> str:
                 "semantic_store.py", "resolution.py", "store_graph.py", "store_graph_metrics.py",
                 "store_consumers.py")]
     helpers += sorted((SCRIPT_DIR / "languages").rglob("*.py"))
-    # Which files are read, and as what (`daodan.formats`): the register and the rules of the content.
+    # Which files are read, and as what (`daodan.formats`), and which are secrets/env (`daodan.secrets`).
     formats_dir = SCRIPT_DIR.parent / "formats"
+    secrets_dir = SCRIPT_DIR.parent / "secrets"
     helpers += [formats_dir / "__init__.py", formats_dir / "register.py", formats_dir / "detection.py",
                 *sorted((formats_dir / "rules").rglob("*.py")),
-                format_register.PATH, format_detection.RULES_PATH]
+                format_register.PATH, format_detection.RULES_PATH,
+                secrets_dir / "__init__.py", secrets.PATH]
     for helper in helpers:
         if helper.is_file():
             try:

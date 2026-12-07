@@ -164,14 +164,17 @@ def _prose(rel: str) -> bool:
 
 
 def _environment(root: Path) -> tuple[dict[str, list[tuple[str, str | None]]], str | None]:
-    """The environment files Git tracks (`env_files.find`), by folder: an example the project publishes with its
+    """The environment files Git tracks (`source_files.git_tracked` filtered by `daodan.secrets.filter_env_paths`),
+    by folder: an example the project publishes with its
     text, as the dynamic step reads it; any other with none, since Daodan opens a true one in its container alone
     (`container.dotenv_values`), so its variable names are not known here (`prepared` says so). An example that is
     a link is skipped: it may lead to a true one. And why Git did not name the files, if it did not."""
-    from daodan.core import confinement, env_files, source_files
+    from daodan import secrets
+    from daodan.core import confinement, source_files
 
     found: dict[str, list] = {}
-    files, why = env_files.find(root)
+    tracked, why = source_files.git_tracked(root)
+    files = secrets.filter_env_paths(tracked)
     for rel, example in files:
         body = None
         if example:

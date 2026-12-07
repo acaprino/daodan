@@ -16,11 +16,10 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
 
-from daodan import ui
+from daodan import secrets, ui
 from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
-from daodan.core import source_files
 from daodan.core import stack_recognition
 from daodan.core import technologies
 from daodan.core.module_inventory import StaleSource, _Inventory
@@ -70,7 +69,7 @@ def recorded(manifest: Path) -> dict[str, object]:
 
 
 def _is_secret_path(rel: str) -> bool:
-    return ui_packet.is_secret_path(rel) or bool(source_files.is_forbidden(PurePosixPath(rel).name))
+    return secrets.is_forbidden(rel)
 
 
 def _path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:

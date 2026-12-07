@@ -56,7 +56,6 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
-import fnmatch
 import hashlib
 import io
 import json
@@ -79,15 +78,13 @@ from typing import Callable, NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
+from daodan import secrets  # noqa: E402
 from daodan.core import confinement  # noqa: E402
-from daodan.core import env_files  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
-from daodan.core.snapshot import is_forbidden  # noqa: E402
-from daodan.core.source_files import FORBIDDEN_GLOBS  # noqa: E402
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
 
 RECORD_NAME = "container-runs.jsonl"
@@ -205,7 +202,7 @@ MARKER = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_.-]*)\}")  # where a fact names a
 # values the other files under the folder hold, in their path or their content (`.env*` files aside), read by
 # pieces of 1 MiB: one pass, bounded in memory by the piece and in time by the seconds.
 RESOLVE = r'''import fnmatch, json, os, re, sys, time
-PATTERNS = @@PATTERNS@@  # env_files.PATTERNS: the environment files, whose values the project does not publish
+PATTERNS = @@PATTERNS@@  # secrets.ENV_PATTERNS: the environment files, whose values the project does not publish
 LINE = re.compile(r"[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.-]*)[ \t]*=[ \t]*(.*)")
 REF = re.compile(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?[-+?])([^}]*))?\}|([A-Za-z_][A-Za-z0-9_]*))")
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
@@ -272,7 +269,7 @@ print("@@daodan-dotenv " + json.dumps(found))
 if os.environ.get("DAODAN_PUBLIC"):
     print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in public(
         found, float(os.environ["DAODAN_PUBLIC"])))))
-'''.replace("@@PATTERNS@@", json.dumps(env_files.PATTERNS))
+'''.replace("@@PATTERNS@@", json.dumps(secrets.ENV_PATTERNS))
 _DOTENV_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
 
 
@@ -798,7 +795,7 @@ def secret(values: dict[str, dict[str, str]], public=()) -> dict[str, dict[str, 
     a tracked file whose name holds `global`, D-311). A value an example shares with a true file stays, by the true file's
     variable."""
     kept = {path: {name: value for name, value in found.items() if value not in public}
-            for path, found in values.items() if not env_files.example(posixpath.basename(path))}
+            for path, found in values.items() if not secrets.is_env_example(posixpath.basename(path))}
     return {path: found for path, found in kept.items() if found}
 
 
@@ -812,12 +809,12 @@ def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
     return out
 
 
-def _withheld(relative: str, path: Path, mode: int | None) -> dict:
+def _withheld(relative: str, hit: secrets.Classification, mode: int | None) -> dict:
     """The gap of a file the copy leaves out because Daodan never reads it, with the rule its name or content
     meets."""
-    pattern = next((glob for glob in FORBIDDEN_GLOBS if fnmatch.fnmatchcase(path.name.lower(), glob)), None)
-    rule = f"its name matches {pattern}" if pattern else "its name speaks of secrets and it holds a generated value"
-    why = ("Git does not track it, so the CI's checkout has no such file" if mode is None and env_files.recognised(path.name)
+    rule = (f"its name matches {hit.pattern}" if hit.pattern and hit.kind != "secret_content"
+            else "its name speaks of secrets and it holds a generated value")
+    why = ("Git does not track it, so the CI's checkout has no such file" if mode is None and hit.env
            else "only the .env files Git tracks reach the copy")
     return {"kind": "file_withheld", "path": relative,
             "detail": f"{relative} is a file Daodan never reads ({rule}) and {why}: the copy leaves it out, and what "
@@ -858,11 +855,12 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
                 confinement.reject_link(path)
             except confinement.ConfinementError:
                 plain = False
-        if is_forbidden(path.name, path if plain else None):
-            if plain and mode not in (None, LINK) and env_files.recognised(path.name):  # as the CI's checkout holds it
+        hit = secrets.classify(relative, path if plain else None)
+        if hit.forbidden:
+            if plain and mode not in (None, LINK) and hit.env:  # as the CI's checkout holds it
                 kept.append((relative, path, mode))
             elif plain or path.is_symlink():
-                gaps.append(_withheld(relative, path, mode))
+                gaps.append(_withheld(relative, hit, mode))
             continue
         link = _link(path, sha) if mode == LINK else None
         if link is not None and _within(relative, link):
@@ -888,8 +886,8 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     their values may stand (`dotenv_values`); any other file the snapshot never reads is a `file_withheld` gap.
     """
     walked, files, tracked_links, gaps = carried(project)
-    secrets = [relative for relative, path, _ in files if env_files.recognised(path.name)]
-    published = [relative for relative, path, mode in files if mode is not None and not env_files.recognised(path.name)]
+    dotenv_files = [relative for relative, path, _ in files if secrets.is_env_file(path.name)]
+    published = [relative for relative, path, mode in files if mode is not None and not secrets.is_env_file(path.name)]
     folders = {"work", *(f"work/{folder}" for folder in walked if folder != ".")}
     kept = [(f"work/{relative}", path, mode) for relative, path, mode in files]
     links = [(f"work/{relative}", path, link) for relative, path, link in tracked_links]
@@ -919,11 +917,11 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     with target.open("rb") as handle:
         return {"files": len(kept) - len(inputs or {}), "inputs": len(inputs or {}), "links": len(links),
                 "sha256": hashlib.file_digest(handle, "sha256").hexdigest(), "gaps": gaps,
-                **({"dotenv": secrets, "published": published} if secrets else {})}
+                **({"dotenv": dotenv_files, "published": published} if dotenv_files else {})}
 
 
 def named(root: str = WORKDIR, values: str | None = None) -> str:
-    """POSIX sh that writes in each environment file under `root` (`env_files.find_files`), the copy in a container, a placeholder in place of
+    """POSIX sh that writes in each environment file under `root` (`secrets.find_env_shell`), the copy in a container, a placeholder in place of
     each value naming the file and the variable, `./daodan-dotenv-<file>-<name>` both in hexadecimal (no colon or
     brace a short syntax of Compose splits on; a path, so a volume's source stays a bind mount), which a tool
     interpolates as it would the value; comments
@@ -950,14 +948,14 @@ def named(root: str = WORKDIR, values: str | None = None) -> str:
            'if (v == "" || tolower(v) ~ /^(true|false|yes|no|on|off)$/ || (v ~ /^[0-9]+$/ && length(v) <= 5)) '
            '{ print head v; next } '
            'print head "./daodan-dotenv-" file "-" hex(name) }')
-    found = env_files.find_files(".")
+    found = secrets.find_env_shell(".")
     into = shlex.quote(values or "")
     kept = "" if values is None else (
         f"[ -e {into} ] || {{ mkdir -p {shlex.quote(posixpath.dirname(values))} && (cd {shlex.quote(root)} && "
         f"DAODAN_RESOLVE={shlex.quote(RESOLVE)} {found} -exec sh -c 'exec python3 -c \"$DAODAN_RESOLVE\" \"$@\"' sh "
         f"{{}} +) | sed -n 's/^@@daodan-dotenv //p' > {into}; "
         f"[ -s {into} ] || echo '{{}}' > {into}; }}\n")
-    return kept + (f"{env_files.find_files(root)} | while IFS= read -r f; "
+    return kept + (f"{secrets.find_env_shell(root)} | while IFS= read -r f; "
                    f"do REL=\"${{f#{root}/}}\" awk '{awk}' \"$f\" > \"$f.daodan\" && mv -f \"$f.daodan\" \"$f\"; done\n")
 
 

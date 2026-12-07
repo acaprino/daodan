@@ -10,7 +10,6 @@ error: the others still come out.
 """
 from __future__ import annotations
 
-import fnmatch
 import hashlib
 import json
 import os
@@ -28,8 +27,8 @@ from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.languages._treesitter import get_parser  # noqa: E402
 from daodan.core.registry_hosts import check_hosts  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
+from daodan import secrets  # noqa: E402
 from daodan.core.module_inventory import _Inventory  # noqa: E402
-from daodan.core.source_files import SECRET_NAME_GLOBS, is_forbidden  # noqa: E402
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 
 SCHEMA, FILE = "daodan/stack/v2", "stack.json"
@@ -75,8 +74,7 @@ def perimeter(root: Path, files: list[str], excluded: tuple[str, ...]) -> tuple[
             continue
         for name, is_folder, link in listed:
             rel = (PurePosixPath(folder) / name).as_posix()
-            if link or (not is_folder and (is_forbidden(name) or any(
-                    fnmatch.fnmatchcase(name.lower(), glob) for glob in SECRET_NAME_GLOBS))):
+            if link or (not is_folder and secrets.should_ignore_by_name(rel)):
                 ignore.add(rel)
             elif not is_folder:
                 continue
