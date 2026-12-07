@@ -38,13 +38,13 @@ Riferimenti: `references/run.md`, `references/snapshot.md`, `references/update.m
 
 Il plugin non ha comandi propri: un entry point dell'host carica `codebase-map:map` e sceglie fra due ingressi.
 
-**Analyze** (`references/entry-analyze.md`). Il coordinatore risolve scope e flag, scrive lo snapshot iniziale, prepara il run (`snapshot.py prepare`) e dispaccia un solo `codebase-map:map-analyst` isolato, che esegue le fasi dichiarate e scrive gli artefatti. Il coordinatore non legge le sorgenti; verifica la consegna con `snapshot.py check` e pubblica.
+**Analyze** (`references/entry-analyze.md`). Il coordinatore risolve scope e flag, scrive lo snapshot iniziale, prepara il run (`snapshot.py prepare`) e dispaccia un solo `codebase-map:map-analyst` isolato, che esegue le fasi dichiarate e scrive gli artefatti. Il coordinatore non legge le sorgenti; verifica la consegna con `snapshot.py check` e pubblica. Alla fine di ogni run consegnato, pubblicato o parziale, dispaccia `codebase-map:system-mapper` sull'intero sistema.
 
 Controlli dell'ingresso analyze: `--critical` (priorità ad autenticazione, pagamenti e persistenza nelle fasi 3 e 4), `--format sqlite|json`, `--run-name`, `--update`, `--no-update`, `--comments` (audit dei commenti in fase 6), `--docs-only` (fasi 0 e 6), `--phase N` con N da 1 a 6 (fasi 0 e N; 0 e 7 rifiutate), `--stop-after N` e `--resume-from [N]` con `--run-name` esatto.
 
 **Team** (`references/entry-team-analyze.md`), per monorepo, repository multilinguaggio e target oltre un contesto. Dopo la Phase 0 globale, rileva le partizioni: manifest di workspace (pnpm, npm, Lerna, Nx, Turbo, Cargo, uv), layout per convenzione (`apps/`, `packages/`, `services/`), divisione per layer (`backend`/`frontend`), divisione per linguaggio (almeno due linguaggi con almeno 20 file; i fogli di stile non formano mai una partizione), altrimenti una partizione `root`.
 
-L'ingresso team mostra l'anteprima dello scope con il conteggio reale di worker e procede se la scelta è già autorizzata. Onda 1: uno `partition-structure-worker` per partizione. Onda 2: `partition-behavior-worker` e `partition-quality-worker` per partizione, che leggono l'output dell'onda 1 di tutte le partizioni per citare i confini incrociati. Poi `partition-synthesizer` consolida in `01..07.md` e `semantic-interconnect-mapper` scrive `08-interconnect-map.md` sulla superficie fra partizioni.
+L'ingresso team mostra l'anteprima dello scope con il conteggio reale di worker e procede se la scelta è già autorizzata. Onda 1: uno `partition-structure-worker` per partizione. Onda 2: `partition-behavior-worker` e `partition-quality-worker` per partizione, che leggono l'output dell'onda 1 di tutte le partizioni per citare i confini incrociati. Poi `partition-synthesizer` consolida in `01..07.md` e `semantic-interconnect-mapper` scrive `08-interconnect-map.md` sulla superficie fra partizioni. Alla fine di ogni run consegnato, pubblicato o parziale, l'ingresso dispaccia `codebase-map:system-mapper` sull'intero sistema.
 
 Controlli in più dell'ingresso team: `--depth=lite|full`, `--partition <path>` e `--partition-name`, `--skip-interconnect`, `--skip-synthesis`, `--yes`; `--phase` e `--docs-only` sono rifiutati.
 
@@ -68,8 +68,9 @@ Il rapporto `07-final-report.md` è la vista per le persone: non esiste un rende
 | `partition-quality-worker` | inherit; Read, Glob, Grep, Bash, Write | ingresso team, onda 2 | `partitions/<nome>/05-risks.md`, `06-documentation.md` (solo 05 in lite) |
 | `partition-synthesizer` | inherit; Read, Glob, Grep, Write | ingresso team, dopo l'onda 2 | `01-structure.md` fino a `07-final-report.md` del run |
 | `semantic-interconnect-mapper` | inherit; Read, Write, Glob, Grep, Bash | ingresso team dopo la sintesi, o un workflow di documentazione dell'host | `08-interconnect-map.md`, o il percorso che il prompt nomina |
+| `system-mapper` | inherit; `codebase_map_flows`, `codebase_map_search`, `codebase_map_read`, `codebase_map_modules` | i due ingressi, alla fine di ogni run consegnato, pubblicato o parziale | la mappa del sistema (nodi, flussi, aree, corrispondenze) e le regole dei legami quando il run non ne ha |
 
-Ogni ruolo dichiara una tabella `Method loads`: quali sezioni dei riferimenti legge e quando. I worker scrivono solo i file che possiedono e non toccano `state.json` né la radice `.daodan/map/`; l'analista non pubblica e non pone domande. Il mapper produce una mappa di contratti, invarianti, regole di dominio, assunzioni e punti di integrazione, ogni riga con `file:line` e uno stato (`verified`, `documented`, `unverified`, `disputed`), e si dichiara un indice di ipotesi fallibile. senior-review non lo dispaccia: la sua Phase 1 legge il run completo con i tool della mappa.
+Ogni ruolo, salvo `system-mapper`, dichiara una tabella `Method loads`: quali sezioni dei riferimenti legge e quando. I worker scrivono solo i file che possiedono e non toccano `state.json` né la radice `.daodan/map/`; l'analista non pubblica e non pone domande. `semantic-interconnect-mapper` produce una mappa di contratti, invarianti, regole di dominio, assunzioni e punti di integrazione, ogni riga con `file:line` e uno stato (`verified`, `documented`, `unverified`, `disputed`), e si dichiara un indice di ipotesi fallibile. senior-review non lo dispaccia: la sua Phase 1 legge il run completo con i tool della mappa.
 
 ## Linguaggi e parser
 
@@ -93,7 +94,7 @@ Un'estensione che più linguaggi condividono la decide il contenuto, in `daodan/
 | C# | `.cs` | tree-sitter, altrimenti regex |
 | C, C++ | `.c`, `.h`; `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.hxx` | tree-sitter, altrimenti i soli include; un `.h` è C++ se il testo lo dice |
 | Vue, Svelte | `.vue`, `.svelte` | blocco `<script>` estratto e passato agli adattatori JS/TS; il template letto con la grammatica del framework, le sue espressioni con quella dello script (`languages/sfc.py`) |
-| CSS, SCSS, Sass, LESS, PostCSS | `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss` | tokenizer della libreria standard; un simbolo per regola applicata; `@apply` di Tailwind espanso; il Sass indentato letto come SCSS |
+| CSS, SCSS, Sass, LESS, PostCSS | `.css`, `.scss`, `.sass`, `.less`, `.pcss`, `.postcss` | tree-sitter (`css`, `scss`, `less`), altrimenti il tokenizer di recupero (`_parse_sheet_recovery`) dove la grammatica dà errore o manca; un simbolo per regola applicata; `@apply` di Tailwind espanso; il Sass indentato tradotto in SCSS prima del parse |
 | Markup | `.html`, `.htm`, `.xhtml`, `.ejs`, `.erb`, `.astro` e altri 14 di template | le regole dei blocchi `<style>`, nel loro dialetto |
 
 Un `.sql` con marcatori Oracle è PL/SQL.
@@ -268,9 +269,11 @@ Un build script che fallisce, o una macro che non si costruisce, è una lacuna c
   - La lacuna `build_edited` dice che cosa il secondo tentativo ha cambiato e l'errore della build dichiarata.
   - Una build ferma su un file che il progetto tiene fuori dal repository (`google-services.json`) è `build_input_missing`.
 
-**Dockerfile.** La pre-mappa legge ogni Dockerfile con il frontend di BuildKit v0.34.2 (fatto `docker_builds`), con contesto e argomenti da Compose dove un file Compose lo dichiara.
+**Dockerfile.** La pre-mappa legge ogni Dockerfile con il frontend di BuildKit v0.35.1 (`VERSION` in `premap/dockerfile.py`; fatto `docker_builds`), con contesto e argomenti da Compose dove un file Compose lo dichiara.
 
-Per i file che solo uno stadio di build porta in un'unità, `docker_build.py` riproduce nella preparazione quello stadio, e quelli da cui parte, fino al suo ultimo `RUN`, la build: l'immagine di base per il digest che il registro dà, la rete aperta anche agli host che i `RUN` nominano in un URL, l'esecuzione che parte da ciò che la preparazione ha scritto (`keep_root`: il suo container salvato come immagine con `commit` su Docker, Podman e il Kiri di Daodan, un motore che non lo salva una lacuna). Un'istruzione che non riproduce è una lacuna `not_reproduced` con la sua riga.
+Per i file che solo uno stadio di build porta in un'unità, `docker_build.py` riproduce nella preparazione quello stadio, e quelli da cui parte, fino al suo ultimo `RUN`, la build: l'immagine di base per il digest che il registro dà, la rete aperta anche agli host che i `RUN` nominano in un URL, l'esecuzione che parte da ciò che la preparazione ha scritto (`keep_root`: il suo container salvato come immagine con `commit` su Docker, Podman e il Kiri di Daodan, un motore che non lo salva una lacuna; sul driver di Modal lo snapshot del sandbox, `tests/fixtures/benchmarks/project-model/modal_pipeline.py`).
+
+Un'istruzione che non riproduce è una lacuna `not_reproduced` con la sua riga.
 
 Un argomento che nomina una variabile di un `.env` tracciato resta `${NOME}` nel fatto, e un Dockerfile o un contesto che una tale variabile nomina vale solo se dà un percorso tracciato, altrimenti è una lacuna che nomina la variabile (`premap/dockerfile.py`). I valori arrivano alla preparazione e all'esecuzione dello stadio solo nel container, come BuildKit dà un ARG a ogni `RUN` (`container.py`).
 
@@ -325,7 +328,8 @@ Niente di ciò che il fork incontra ferma lo step: diventa un controllore `faile
 | Che cosa conserva | I segni di quella delle due che questa volta non ha girato, finché il loro file esiste (`technologies.merge`, lacuna `signs_kept`) | Lo stesso |
 | Da quale record parte | Quello della completa, copiato nel run di lavoro quando questo nasce (`snapshot._working_state`) | Quello accanto al manifest (`technologies.recorded`) |
 | Dove va il tempo | I lettori, l'avvio di Node, il fork | In più i comandi nel container |
-| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | — |
+| Tempo misurato, piano 2 (rilascio `.2`, Linux, 178 fixture) | Mediana 0,523 s, massimo 5,791 s (`fork_fast`); col registro di prima 0,013 s | Il riconoscimento dello stack da solo: mediana 0,548 s, massimo 16,736 s |
+| Tempo misurato (`T0.A.3`, corpus di 186 fixture: `docs/verification/2026-11-25-baseline-t0.md`) | Mediana `fast_seconds` 0,454 s; al riferimento `614c940` era 0,523 s | Non misurato |
 
 **I campi di un segno** (`stack_recognition._signs`, `found`; `technologies.merge`):
 
@@ -367,7 +371,6 @@ Le variabili d'ambiente nei sorgenti non danno più menzioni. I servizi generici
 | --- | --- |
 | `premap/` | I fatti della pre-mappa e lo stato di ogni fonte (`premap.ensure`) |
 | `stack_recognition.py` | Lo step `recognize_stack`: perimetro, prove in segni, menzioni di host (`run`), il record e gli strumenti di build (`ensure`, `tools`) |
-
 | `stack_analyser.py` | Il rilascio fissato: installarlo, lanciarlo, leggerne il catalogo (`cli`, `node`, `run`, `catalogue`) |
 | `indexers/runtime.py` | Il Node di Daodan (`node`) |
 | `registry_hosts.py` | Gli host negli URL dei sorgenti, letti con tree-sitter, come menzioni (`check_hosts`) |
@@ -432,7 +435,7 @@ Lo step pianifica sempre, senza eseguire nulla, e scrive le alternative di ogni 
 
 ## Script
 
-In `daodan/core/`, Python con sola libreria standard salvo gli opzionali detti. Punti d'ingresso (`SKILL.md`, sezione Resources):
+In `daodan/core/`, Python con sola libreria standard, salvo gli opzionali delle sezioni [Linguaggi e parser](#linguaggi-e-parser) (`tree-sitter`, `tree-sitter-language-pack`, `sqlglot`) ed [Embedding opzionali](#embedding-opzionali). Punti d'ingresso (`SKILL.md`, sezione Resources):
 
 - `snapshot.py`: `scope`, `write`, `index`, `search`, `resolve`, `runtime`, `diff`, `carry`, `prepare`, `check`, `publish`, `register`, `unregister`, `meta-query`, `meta-upsert`, `edit-impact`, `symbols-at`, `stale-callers`, `context`, `technologies`, `files`, `plan`, `refresh`, `hook`.
 - `source_reader.py`: `outline` (metadati dei simboli), `graph` (chiamanti e chiamati dal manifest, 1-3 salti: una visita in ampiezza, BFS, con limite di profondità), `read` (blocchi di sorgente verificati per simbolo, intervallo o file intero).
@@ -490,19 +493,19 @@ Il classificatore considera alta complessità un file oltre 300 righe e hub un f
 
 Il risolutore lessicale (`resolution.py`) lega solo un binding unico e non inferisce tipi. Il resto lo risolve l'analyzer del linguaggio, nello step `link_calls` della pipeline: l'indice SCIP di un indicizzatore (Go, TypeScript e JavaScript con Vue e Svelte, Rust, Python, Java e Kotlin, C#, C e C++) o il grafo dei fogli di stile; il passo dinamico aggiunge gli archi osservati.
 
-Il passaggio motore è uno store derivato dello snapshot come l'indice lessicale: `snapshot.py write` e `codebase_map_create_run` lo avviano in background (`--no-engine`, `engine=false` per saltarlo), `codebase_map_status` ne riporta lo stato (`running`, `fresh`, `stale`, `failed`, `unavailable`, `stopped`, `off`) e `codebase_map_index` lo riavvia se non è fresco.
+Il passaggio motore è uno store derivato dello snapshot come l'indice lessicale: `snapshot.py write` e `codebase_map_create_run` lo avviano in background (`--no-engine`, `engine=false` per saltarlo), `codebase_map_status` ne riporta lo stato (`running`, `fresh`, `missing`, `stale`, `failed`, `unavailable`, `stopped`, `off`) e `codebase_map_index` lo riavvia se non è fresco.
 
 Il passo dinamico esegue i comandi del progetto solo se chiesto: `run_commands` di `codebase_map_create_run` e `codebase_map_index`, `--run-commands` di `snapshot.py write`, `none` di partenza o `preselected` (il comando preselezionato di ogni cartella); la scelta della persona (`chosen`) è solo dell'app. Costa tempo e memoria, e la descrizione degli strumenti dice all'assistente di chiederlo prima alla persona.
 
 Nell'app il pulsante (`/api/app/run`, `App.run`) tiene la scelta della persona o le preselezioni (`commands.choose`), riavvia il passaggio con `chosen` (`MapService.index`) e ne segue di nuovo la fine (`App._follow`): legami, mappa e file del progetto si aggiornano. Un comando impostato, confermato o tolto, anche quello dell'assistente (`codebase_map_set_command`), ripianifica le alternative (`MapService.offer`: il passo dinamico che non esegue niente), e l'elenco lo segue.
 
-Ogni stadio gira con l'uv che Daodan scarica e fissa, mai quello del PATH (`engine_tools.uv_binary`), e con gli stessi pacchetti di parsing dello snapshot, così l'impronta del parser coincide; senza quell'uv gira sull'interprete di Daodan se ha i pacchetti dello stadio, altrimenti lo stato è `unavailable` con la causa.
+Ogni stadio gira in un processo suo sull'interprete di Daodan (`engine_pass.stage_command`), con gli stessi pacchetti di parsing dello snapshot, così l'impronta del parser coincide. Se quell'interprete non importa il modulo dello stadio, lo stato è `unavailable` con la causa. L'uv che Daodan scarica e fissa, mai quello del PATH (`engine_tools.uv_binary`), prepara l'ambiente di scip-python.
 
 Per Python scip-python gira una volta per progetto Python: dalla radice, se dichiara i suoi pacchetti, altrimenti da ogni cartella più esterna che li dichiara; un file fuori da tutte non ha documento. Ogni esecuzione legge i pacchetti che Daodan installa dai manifest di quel progetto, solo wheel, in un ambiente senza ciò che il suo interprete eseguirebbe all'avvio (le righe di import dei `.pth`, i `sitecustomize`), con l'uv di Daodan, senza configurazioni (`--no-config`), con la sua cache e fuori dal progetto.
 
 Un requisito senza una ruota pubblicata (uno con il solo sdist) è `restore_failed` con il pacchetto. L'ambiente del progetto (`.venv`, `venv`, `VIRTUAL_ENV`) e le cartelle che il progetto mette su `sys.path` a runtime non entrano. L'interprete è quello di Daodan, o, dove il progetto ne dichiara uno che quello non soddisfa (un file di versione, altrimenti `requires-python`, come li legge uv), quello che uv risolve per l'ambiente (`uv venv --python`); un rifiuto di uv è `restore_failed` con le sue parole, e la corsa dice con quale Python gira e da dove viene.
 
-Ogni arco nomina il proprio risolutore (`builtin-lexical` o `<engine>@<versione>`) e la confidenza (`confirmed`, `candidate`); `edge_view.py` unisce gli archi ai riferimenti lessicali tenendo questi ultimi come autorità e mostrando le divergenze in `conflicts`.
+Ogni arco nomina il proprio risolutore (`builtin-lexical` o `<engine>@<versione>`) e la confidenza (`confirmed`, `uncertain`, `observed`). `edge_view.py` dà a ogni riferimento una sola fonte: le righe dello store degli archi quando ne ha, altrimenti il risolutore lessicale. Dove lo store nomina un'altra dichiarazione vince lo store, e la differenza si conta in `coverage.lexical_disagreements`. Un bersaglio lessicale che il chiamante impone resta, e la sua divergenza dallo store sta in `conflicts`.
 
 ### Copertura
 
@@ -590,7 +593,7 @@ Tre fatti dell'host non sono misurati: le suite girano su Linux, dove nessuno de
 
 - **`daodan` per nome.** Le righe di avvio (`.mcp.json`, `hooks/hooks.json`, `plugin.toml`) nominano `daodan` senza percorso e lo risolve l'host, che parte nella cartella del progetto; su Windows la creazione di un processo cerca lì prima che nel `PATH`. Prova: in un progetto con `daodan.exe` e `daodan.cmd` nella radice che lasciano un segno, una sessione con il plugin attivo e una modifica a un file (l'hook) non lo lasciano, e `claude mcp list` dà il server connesso.
 - **DLL dalla cartella di lavoro.** Un processo cerca le DLL che carica per nome anche nella sua cartella di lavoro: `daodan` la eredita dall'host, ed è quella del progetto. Prova: una traccia di Process Monitor su un avvio di sessione e una modifica, filtrata sui percorsi sotto la radice del progetto, senza caricamenti di immagine né ricerche di `.dll`.
-- **`core.hooksPath=/dev/null`.** `tree_scope.GIT_OPTIONS` spegne così gli hook di Git a ogni comando; non è misurato come Git for Windows legge quel percorso: nessuna cartella, oppure `\dev\null` sul disco corrente. Prova: `git -c core.hooksPath=/dev/null rev-parse --git-path hooks` dice la cartella che Git usa; con un `post-index-change` che lascia un segno in `.git/hooks` e in quella cartella, i comandi di `tree_scope`, `source_files.git_info` e `run_store.tracked` non lo lasciano.
+- **`core.hooksPath=/dev/null`.** `tree_scope.GIT_OPTIONS` spegne così gli hook di Git a ogni comando. Non è misurato come Git for Windows legge quel percorso: nessuna cartella, oppure `\dev\null` sul disco corrente. Prova: `git -c core.hooksPath=/dev/null rev-parse --git-path hooks` dice la cartella che Git usa; con un `post-index-change` che lascia un segno in `.git/hooks` e in quella cartella, i comandi di `tree_scope`, `source_files.git_info` e `run_store.tracked` non lo lasciano.
 
 ## Test
 

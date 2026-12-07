@@ -13,7 +13,7 @@ Plan every runnable test command and application start declared by the project. 
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
 | **Inputs** | `RunAndObserve.INPUTS`: Step 2 `snapshot`, Step 4 `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies` and `modules`, Step 5 `entry_points`, Step 6 `edges` (`engine-edges.sqlite`); also user/assistant commands (`commands.py`), `run_commands` mode (`none` \| `preselected` \| `chosen`) |
-| **Outputs** | Before anything runs, the `commands` box's record `commands-box.json` (`RunAndObserve.commands_box`, a stub until an engine is set for it); always writes `dynamic-runs/offered.json`; when enabled, writes observed edges into `engine-edges.sqlite` (`code_graph.write_observed`) and UI control traces into `observed-controls.json` |
+| **Outputs** | Before anything runs, writes the `commands` box's record `commands-box.json` (`RunAndObserve.commands_box`, a stub until an engine is set for it); always writes `dynamic-runs/offered.json`; when enabled, writes observed edges into `engine-edges.sqlite` (`code_graph.write_observed`) and UI control traces into `observed-controls.json` |
 | **Executes project code?** | Always only inside Daodan's container (`EXECUTES = "container"` via `container.run_in_container` + pod services) |
 | **Failure policy** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
 | **Default behavior** | Opt-in (`run_commands = "none"`): plans all alternatives without starting containers, then ends with `step.skipped` |
@@ -29,16 +29,16 @@ Plan every runnable test command and application start declared by the project. 
 | `daodan/core/dynamic/go.py` | `dynamic-record-go`: instruments a disposable copy of Go sources and runs `go test` | Package in `daodan/core/` |
 | `daodan/core/dynamic/dotnet.py` | `dynamic-record-dotnet`: runs `dotnet test` under Daodan's recorder (C#) | Package in `daodan/core/` |
 | `daodan/core/dynamic/rust.py`, `clang.py`, `callgrind.py`, `callgrind_sites.py` | `dynamic-callgrind-rust` (`cargo test`) & `dynamic-callgrind-clang` (`ctest`, `meson test`, `bazel test`, Make's `check` or `test` goal): exact call recording under Valgrind Callgrind | Package in `daodan/core/` |
-| `daodan/core/dynamic/app.py`, `runner.py`, `app.cjs`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs` | Launches declared `web` / `webview` apps (the runner families of `runner.FAMILIES`, the task runners of `runner.TASK_RUNNERS` and container `image` starts included) and presses UI controls via Playwright/Chromium, Playwright's `_electron` pilot, or Tauri WebKitGTK Web Inspector on Xvfb | Package in `daodan/core/` |
+| `daodan/core/dynamic/app.py`, `runner.py`, `app.cjs`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs` | Launches declared `web` / `webview` apps (the runner families of `runner.FAMILIES`, with the task runners of `runner.TASK_RUNNERS`: Node with npm, pnpm, Yarn and Bun, Angular's `ng serve`, Cargo, Go, .NET, Python, Gradle, Maven and the others it lists; container `image` starts of a Dockerfile or a Compose service, built with BuildKit) and presses UI controls via Playwright/Chromium, Playwright's `_electron` pilot, or Tauri WebKitGTK Web Inspector on Xvfb | Package in `daodan/core/` |
 | [`daodan/core/commands.py`](../../daodan/core/commands.py), `dynamic/execution_cache.py`, [`observed_entries.py`](../../daodan/core/observed_entries.py) | Command precedence/persistence (in `.daodan` `commands` / `command_choice`), execution reuse/retry policy, and observed UI entry extraction | In `daodan/core/` |
 
 ## Mechanics
 
-1. Every run plans alternatives first and executes only on opt-in. The planning executes nothing:
-   - It calls `plan()` of each observer whose language has a fresh static graph. The others are the gaps `no-observer` and `no-static-graph`.
-   - It lists the pre-map's app starts as they are.
-   - It writes every slot's runnable alternatives into `dynamic-runs/offered.json`.
-   - Command order (`dynamic.SOURCES`): user, assistant, CI workflow step, project file script, build-tool convention (`dynamic.PRECEDENCE` is its first three: who states a command). A proposal (the assistant's or another author's, grade `proposto`) is offered and never preselected, so the preselected command is the first of user, CI, project, convention. Commands are never guessed.
+1. Every run plans alternatives and executes only on opt-in. Each observer plans before its own picked commands run, and the planning itself executes nothing.
+   - It calls `plan()` of each observer that has a language with a fresh static graph. When the step runs, a language with a fresh graph and no observer is the gap `no-observer`, and an observer's language with no fresh graph is the gap `no-static-graph`. A run that only plans says neither.
+   - It lists the app starts as they are.
+   - After the observers it writes every slot's runnable alternatives into `dynamic-runs/offered.json`, before the Dockerfile stage tests and the app start.
+   - Command order (`dynamic.SOURCES`): user, assistant, CI workflow step, project file script, build-tool convention (`dynamic.PRECEDENCE` is its first three: who states a command). A proposal (the assistant's or another author's, grade `proposto`) is offered and never preselected until the person confirms it in the App (`commands.confirm`), which makes it the user's (`confermato`). So the preselected command is the first of user, CI, project, convention. Commands are never guessed.
    - Generic project scripts (`./scripts/check.sh`) run verbatim with recorder hooks injected via environment in supported languages (Python, JS/TS, Go, Rust, C/C++, Java/Kotlin).
    - With `run_commands = "none"` (default), execution stops here as `step.skipped`. With `"preselected"` or `"chosen"`, only selected slots launch containers; `chosen` with no saved choice ends as `step.skipped` too.
 2. Before running tests or an app:
