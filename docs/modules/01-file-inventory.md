@@ -12,11 +12,11 @@ Walk the target repository once on the host, enforce the project perimeter and s
 | Aspect | Value |
 |---|---|
 | **Step ID** | `list_files` |
-| **Inputs** | Target directory (or single file) path and optional scope boundary |
-| **Outputs** | Inventory rows `{path, size, mtime, raw_hash, language}` in SQLite (`reading: "not-started"`), plus header fields `scope`, `unread`, `excluded`, `excluded_unknown` |
+| **Inputs** | Target directory (or single file) path; optionally `parse_results` (content the caller supplies) and a `progress` callback |
+| **Outputs** | Inventory rows `{path, size, mtime, raw_hash, language}` in SQLite (`reading: "not-started"`), plus header fields `schema`, `target`, `root`, `git`, `metrics`, `scope`, `unread`, `excluded`, `excluded_unknown` and, when a file was left out, `gaps`. Inside `snapshot.read_project` this inventory is a staged temporary file: Step 2 copies its rows and part of its header into the published snapshot (see «Known defects») |
 | **Executes project code** | Never (host only; Git runs with `core.fsmonitor=false` and `core.hooksPath=/dev/null`) |
 | **Failure policy** | Fatal: stops the run |
-| **Downstream fingerprint** | `snapshot_store.inventory_digest` (covers perimeter + every file's path, `raw_hash`, and `language`) |
+| **Downstream fingerprint** | `snapshot_store.inventory_digest`, computed on demand and stored by each record that binds to it: the header's `schema`, `root` and `target` plus every file's path, `raw_hash` and `language` (not `excluded`) |
 
 ## Source modules and data catalogs
 
@@ -32,27 +32,31 @@ Walk the target repository once on the host, enforce the project perimeter and s
 1. `tree_scope.program()` resolves executables (`git`, `docker`, `uv`) only from absolute `PATH` entries, never from bare names or the current working directory (on Windows, `CreateProcess` searches the analyzed repo's CWD first). Every `git` invocation prepends `GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")` so repo-local Git configs cannot execute hooks or monitors on the host.
 2. Below the target root, `tree_scope.Perimeter` never descends into:
    - paths ignored by Git (when inside a work tree that does not ignore the target itself);
-   - dot-directories except project config folders listed in `file_formats.READ_DOT_DIRECTORIES` (e.g. `.github`, `.maestro`);
-   - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`, etc., owned by `daodan/formats/data/file-formats.json`);
+   - dot-directories except project config folders listed in `READ_DOT_DIRECTORIES` of `daodan.formats` (`.github`, `.maestro`);
+   - dependency and build folders (`node_modules`, `dist`, `build`, `target`, `vendor`, `venv`, `__pycache__`: the whole list, owned by `daodan/formats/data/file-formats.json`);
    - symlinks and Windows junctions (never followed, whether the target exists or not).
-3. Files matching forbidden or secret-name patterns (`.env`, private keys, credentials) are classified as `forbidden` from their path alone, and their bytes are never opened on the host.
+3. Files matching the `forbidden` globs (`.env`, private keys, `credentials.*`) are `forbidden` from their name alone and never opened. A file whose name only speaks of secrets (`SECRET_NAME_GLOBS`: `*secret*`, `*credential*`) has its first 2 MiB scanned on the host and is `forbidden` only when it holds a generated value (a high-entropy run of 20 characters or more); otherwise it is read like any other file.
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
    - extension fallback across 17 parsed languages and 63 extensions.
-5. `file_inventory.excluded` marks non-project paths with precedence `vendored > generated > documentation > binary > forbidden`. It combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible. Folders whose files share one reason collapse into a single `folder/` entry (`grouped`). Files with no code reader are counted in `unread` by Linguist name and type without reading their content.
+5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`. It combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`). `unread` counts, by Linguist name and type, every walked file no language reader reads: files of a kind the snapshot does not record (never opened) and inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed). A row is written only for the kinds `source_files.is_inventory_path` accepts.
 
 ## Explicit gaps and edge cases
 
-- Oversized (`> MAX_FILE_BYTES`) or unreadable files are skipped and recorded instead of failing silently.
+- Oversized (`> MAX_FILE_BYTES`, 20,000,000 bytes) or unreadable files get no inventory row; `file_inventory.write` lists them as `file_too_large` / `file_unreadable` under `gaps` in the staged inventory header.
 - If `git` cannot read `.gitattributes` or identify binary files, `excluded_unknown` explains why.
 - A generated file is detected only via `.gitattributes` (`linguist-generated`): Linguist's Ruby `generated.rb` code is never executed.
 - `excluded` is metadata for downstream consumers (such as `recognize_stack` and the UI): Step 2 still reads files in the inventory unless forbidden.
+
+## Known defects
+
+- **The gaps of the walk do not reach the snapshot.** `snapshot.read_project` stages the inventory in a temporary file and builds the published header from `target`, `root`, `scope`, `unread`, `excluded`, `excluded_unknown` and `metrics` only (`snapshot._reading_of`): `gaps` is dropped, and nothing in the repository reads `file_too_large` or `file_unreadable`. Step 2 adds a second silent drop: a file that vanished, became unreadable or grew past the limit after the walk has its row removed with no gap (`_SnapshotPass.sources`). Both contradict «No silent drops».
 
 ## Handoffs
 
 - **Upstream:** Local repository path from CLI (`daodan snapshot write`), MCP (`codebase_map_create_run`), or App (`App._prepare`).
 - **Downstream:**
-  - [02 · Code Reader](02-code-reader.md) reads files in exact inventory order and language.
+  - [02 · Code Reader](02-code-reader.md) reads the inventory's files in its order and language (C and C++ are parsed last, once their include context is known).
   - [03 · Stack Recognition](03-stack-recognition.md) reads the inventory and exclusion perimeter (`stack_recognition.perimeter`).
   - [04 · Module Discovery](04-module-discovery.md) binds `premap.json` and `modules.json` to `inventory_digest`.

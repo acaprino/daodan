@@ -25,8 +25,8 @@ Two mechanisms decide which adapters enter the execution graph, and one query fu
 
 `CatalogRouter(name, catalog, key_of).select(sources, detected)` filters an ordered tuple of candidate adapters using a catalog mapping:
 
-- **Step 4 (`find_modules`):** `daodan/data/build-tools.json` maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to their pre-map adapter names.
-- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors.
+- **Step 4 (`find_modules`):** `daodan/data/build-tools.json` maps recognized build-tool IDs from Step 3 (`cargo`, `golang`, `gradle`, `maven`, `nodejs`/`npm`/`pnpm`/`yarn`, `pip`/`poetry`/`python`/`uv`, `typescript`) to 13 pre-map source names; the other 17 sources are not named there and always pass (see [04 · Module Discovery](04-module-discovery.md), «Known defects»).
+- **Step 5 (`find_entry_points`):** `registry_build.READERS` maps recognized framework IDs (`nextjs`, `nuxtjs`, `sveltekit`, `reactrouterdom`, `remixrun`, `angular`, `astro`) to their entry-point introspectors; its other three ids (`sveltejs`, `tailwind`, `vue`) name CSS readers and gate nothing in Step 5.
 
 Routing rules:
 1. Any source claimed by the catalog runs only if at least one of its owning IDs is in `detected`.
@@ -44,7 +44,7 @@ flowchart LR
 ```
 
 - **Node schema:** `{id, step, adapter, [version], on: {languages, files, [unit_kinds]}, container, needs}`.
-- **Resolver ownership:** the first analyzer in `indexers.analyzers()` (sorted by `(MIN_FREE, NAME)`) that lists a language owns it; analyzers declaring `SNAPSHOT_LANGUAGES` (like `stylesheet` reading `.vue`/`.svelte`/`.astro`/`.html`) activate whenever any source language is present.
+- **Resolver ownership:** the first analyzer in `indexers.analyzers()` (sorted by `(MIN_FREE, NAME)`) that lists a language owns it; analyzers declaring `SNAPSHOT_LANGUAGES` (like `stylesheet` reading `.vue`/`.svelte`/`.astro`/`.html`) activate whenever the snapshot holds a file of one of those languages (`css`, `markup`, `vue`, `svelte`, `astro`).
 - **Dependency blocking (`plan.blocked`):** if a parser failed (`engine_pass.unparsed`) or a resolver failed, downstream nodes waiting on it do not start and report the exact blocking node and cause.
 - **Explicit gaps:** any snapshot language with no owning resolver produces `no-analyzer`; any resolved language with no runtime observer produces `no-observer`.
 
@@ -54,7 +54,7 @@ The plan is a function, never a pipeline step or a separate mutable file. Every 
 
 - **Consumed identically by:** the App (`run.plan` via `viewer/app/plan.ts`), MCP (`codebase_map_status`), and CLI (`daodan snapshot plan`).
 - **Action kinds (closed list `ACTIONS`):** `read`, `recognize`, `model`, `entries`, `resolve`, `observe`, `explore`, `assemble`.
-- **Action states (`ACTION_STATES`):** `pending`, `running`, `done`, `failed`, `skipped`, `not_possible`, `awaiting_approval` (carries waiting `hosts` / `downloads` from `egress`).
+- **Action states (`ACTION_STATES`):** `pending`, `running`, `done`, `failed`, `skipped`, `not_possible`, `awaiting_approval` (carries the waiting `hosts` from `egress`). The size of what a run downloads is not known in advance: every plan carries the gap `download_size_unknown`.
 - **Incremental detail:** steps and policy are complete before execution starts; concrete actions expand as Steps 3–5 discover tools, modules, routes, and runnable commands (`alternatives` from `offered.json`).
 
 ## Orchestration & freshness rules (`pipeline.run`)
@@ -62,4 +62,4 @@ The plan is a function, never a pipeline step or a separate mutable file. Every 
 1. Opens shared analysis scopes: `node_preparation.analysis()` and `egress.analysis(project)` (so `"once"` / `"no"` network decisions last for the entire analysis and end cleanly afterward).
 2. Runs `STEPS` in strict order (`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`), or a requested `[start..stop]` slice.
 3. Checks `_fresh(step, context)` before executing Steps 3–5: when records are fresh, emits `step.skipped` (`reason: "inputs unchanged"`) and reuses their summary. Steps 6–7 skip per analyzer/slot; Step 8 always runs.
-4. Enforces each step's `WITHOUT` policy: `None` stops the pipeline on `StepFailed` or unexpected exception (`step.failed`); a non-`None` remedy logs the failure and lets downstream steps proceed. Every interruption (`BaseException`) records `step.failed` so the journal never leaves an open step.
+4. Enforces each step's `WITHOUT` policy: a `StepFailed` always ends the run, whatever the step (`step.failed`, result `{failed, remedy}`); any other exception reaches the caller when `WITHOUT` is `None`, else it is logged with `WITHOUT` as its remedy (`step.finished` carries `failed`) and the run goes on. After the last step the report is marked `pipeline_complete` when `link_calls` passed and `assemble_graph` did not fail. A `warning` or `error` event must carry both `cause` and `remedy` (`Bus.emit` refuses it otherwise). Every interruption (`BaseException`) records `step.failed` so the journal never leaves an open step.
