@@ -58,7 +58,14 @@
       },
       "what": "Runs the tests of the five packages that have a do-test script, through the root script.",
       "note": "The Rust tests and the back end's end-to-end spec are in no CI workflow.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "hoppscotch-backend",
+        "@hoppscotch/cli",
+        "@hoppscotch/common",
+        "@hoppscotch/js-sandbox",
+        "hoppscotch-desktop"
+      ]
     },
     {
       "kind": "tests",
@@ -85,7 +92,14 @@
         ]
       },
       "what": "Runs do-test in every workspace package that declares it: hoppscotch-backend, @hoppscotch/cli, @hoppscotch/common, @hoppscotch/js-sandbox and the npm module hoppscotch-desktop.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "hoppscotch-backend",
+        "@hoppscotch/cli",
+        "@hoppscotch/common",
+        "@hoppscotch/js-sandbox",
+        "hoppscotch-desktop"
+      ]
     },
     {
       "kind": "prepares",
@@ -344,7 +358,10 @@
       },
       "what": "Starts the development server of the web app.",
       "note": "Only @hoppscotch/selfhost-web declares do-dev: the back end and the dashboard are not started.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@hoppscotch/selfhost-web"
+      ]
     },
     {
       "kind": "starts",
@@ -373,7 +390,10 @@
         ]
       },
       "what": "Serves the built web app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@hoppscotch/selfhost-web"
+      ]
     },
     {
       "kind": "builds",
@@ -389,7 +409,11 @@
       "declared_in": "package.json:14",
       "has": "pnpm -r do-build-prod",
       "what": "Builds the packages that declare do-build-prod: @hoppscotch/js-sandbox and @hoppscotch/selfhost-web.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@hoppscotch/selfhost-web",
+        "@hoppscotch/js-sandbox"
+      ]
     },
     {
       "kind": "starts",
@@ -5165,6 +5189,37 @@
       "why": "The module is a Go program with its main package at the root, and dlv debug is the documented way to start one under the debugger.",
       "what": "Builds and starts the bundle server under Delve.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tauri-plugin-relay",
+      "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay/Cargo.toml:2",
+      "has": "name = \"tauri-plugin-relay\"",
+      "what": "Compiles the plugin crate; it has no tests of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "webapp-bundler",
+      "root": "packages/hoppscotch-desktop/crates/webapp-bundler",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "packages/hoppscotch-desktop/crates/webapp-bundler/Cargo.toml:2",
+      "has": "name = \"webapp-bundler\"",
+      "what": "Runs the bundler's command line from source.",
+      "note": "It ends after writing the bundle; the desktop's prepare-web script runs the release binary with --input, --output and --manifest.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -7374,12 +7429,6 @@
       "unit": "@hoppscotch/codemirror-lang-graphql",
       "what": "never started on its own",
       "why": "a library"
-    },
-    {
-      "class": "not_started",
-      "unit": "webapp-bundler",
-      "what": "never started on its own",
-      "why": "a build tool that ends: the prepares entries run it before the desktop app is built"
     },
     {
       "class": "not_started",

@@ -56,7 +56,10 @@
         "declared_in": "package.json:21",
         "runner": "jest",
         "source": "project"
-      }
+      },
+      "runnable": false,
+      "type": null,
+      "description": "Root package of AnythingLLM: the scripts that set up, start, test and lint the server, the frontend and the collector, with the Jest tests run from here."
     },
     {
       "name": "anything-llm-server",
@@ -122,7 +125,10 @@
         "command": "yarn dev",
         "declared_in": "server/package.json:13",
         "port": 3001
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Express and Prisma API server of AnythingLLM: endpoints to process or create content for chatting, workspaces, agents and vector storage."
     },
     {
       "name": "anything-llm-frontend",
@@ -162,7 +168,10 @@
         "command": "yarn dev",
         "declared_in": "frontend/package.json:8",
         "port": 3000
-      }
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "React and Vite web interface of AnythingLLM."
     },
     {
       "name": "anything-llm-document-collector",
@@ -206,7 +215,10 @@
         "command": "yarn dev",
         "declared_in": "collector/package.json:13",
         "port": 8888
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Document collector server: Express endpoints that parse files and links into documents for the server."
     },
     {
       "name": "anythingllm",
@@ -222,7 +234,10 @@
       "technologies": [
         "helm",
         "kubernetes"
-      ]
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Helm chart that deploys the AnythingLLM container on Kubernetes."
     },
     {
       "name": null,
@@ -243,7 +258,10 @@
       "technologies": [
         "terraform",
         "digitalocean"
-      ]
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Terraform configuration that creates a DigitalOcean droplet running the AnythingLLM container."
     }
   ],
   "module_edges": [

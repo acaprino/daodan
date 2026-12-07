@@ -64,7 +64,10 @@
       "test": {
         "command": "cargo nextest run --lib --bins --tests \"$@\"",
         "declared_in": "devenv.nix"
-      }
+      },
+      "runnable": false,
+      "type": null,
+      "description": "Virtual Cargo workspace root: the manifest of the thirteen crates, the CI pipelines, the container and Nix files."
     },
     {
       "name": "atuin",
@@ -114,7 +117,10 @@
       "test": {
         "command": "cargo nextest run -p atuin --test 'e2e_*'",
         "declared_in": "crates/atuin/tests/README.md"
-      }
+      },
+      "runnable": true,
+      "type": "tui",
+      "description": "The atuin program: shell history with a Ratatui search interface, sync, daemon and AI subcommands."
     },
     {
       "name": "atuin-ai",
@@ -157,7 +163,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-ai/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "AI integration for the Atuin CLI: the inline assistant and the thread picker its subcommands open."
     },
     {
       "name": "atuin-client",
@@ -205,7 +214,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-client/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Client library of Atuin: settings, the local history database, records and sync."
     },
     {
       "name": "atuin-common",
@@ -247,7 +259,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-common/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Common library of Atuin: shared types, records, encryption and helpers."
     },
     {
       "name": "atuin-daemon",
@@ -290,7 +305,10 @@
       "test": {
         "command": "cargo nextest run -p atuin-daemon --test nightly --run-ignored all",
         "declared_in": ".buildkite/pipeline.yml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The daemon crate of Atuin: the gRPC background service that atuin daemon start runs."
     },
     {
       "name": "atuin-domain",
@@ -324,7 +342,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-domain/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Core domain and API types shared across Atuin's client, daemon and server."
     },
     {
       "name": "atuin-dotfiles",
@@ -354,7 +375,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-dotfiles/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The dotfiles crate of Atuin: synced shell aliases and variables."
     },
     {
       "name": "atuin-history",
@@ -381,7 +405,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-history/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The history crate of Atuin: statistics and sorting of the shell history."
     },
     {
       "name": "atuin-kv",
@@ -413,7 +440,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-kv/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The key-value store crate of Atuin."
     },
     {
       "name": "atuin-octavo",
@@ -451,7 +481,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-octavo/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Client for the Atuin hub's gRPC API."
     },
     {
       "name": "atuin-pty-proxy",
@@ -484,7 +517,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-pty-proxy/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "A PTY proxy for Atuin, run by the atuin pty-proxy subcommand."
     },
     {
       "name": "atuin-scripts",
@@ -519,7 +555,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-scripts/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "The scripts crate of Atuin: stored and templated shell scripts."
     },
     {
       "name": "atuin-server",
@@ -567,7 +606,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "crates/atuin-server/Cargo.toml"
-      }
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "Axum sync server of Atuin, with the atuin-server binary and its administration commands."
     },
     {
       "name": "axoasset",
@@ -597,7 +639,10 @@
       "test": {
         "command": "cargo test",
         "declared_in": "vendor/axoasset/Cargo.toml"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Vendored copy of the axoasset crate, patched in by the root manifest: reads, writes and copies local and remote assets."
     },
     {
       "name": "atuin-cli-docs",
@@ -635,7 +680,10 @@
         "command": "uv run mkdocs serve",
         "declared_in": "CONTRIBUTING.md"
       },
-      "test": null
+      "test": null,
+      "runnable": false,
+      "type": "docs",
+      "description": "Atuin CLI documentation, a MkDocs Material site."
     }
   ],
   "module_edges": [

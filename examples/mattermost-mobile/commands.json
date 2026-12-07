@@ -768,7 +768,8 @@
       "declared_in": "package.json:191",
       "has": "e2e:ios-test",
       "what": "Runs the Detox tests on iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -868,7 +869,8 @@
         ]
       },
       "what": "Builds, installs and opens the iOS debug app in the simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -965,7 +967,12 @@
       "declared_in": "package.json:184",
       "has": "build.sh ipa",
       "what": "Builds the iOS package with fastlane.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -981,7 +988,12 @@
       "declared_in": "package.json:185",
       "has": "ipa simulator",
       "what": "Builds the iOS app for the simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -997,7 +1009,12 @@
       "declared_in": "package.json:186",
       "has": "ipa unsigned",
       "what": "Builds the unsigned iOS package.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NotificationService",
+        "MattermostShare",
+        "Gekidou"
+      ]
     },
     {
       "kind": "builds",
@@ -1246,7 +1263,15 @@
         }
       ],
       "what": "Release package with the JavaScript inside, for Maestro.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "android",
+        "@mattermost/calls-native",
+        "mattermost-hardware-keyboard",
+        "@mattermost/rnshare",
+        "@mattermost/rnutils",
+        "@mattermost/secure-pdf-viewer"
+      ]
     },
     {
       "kind": "builds",
@@ -1918,7 +1943,8 @@
       "declared_in": "detox/package.json:54",
       "has": "test -c ios.sim.debug",
       "what": "Detox tests on the iPhone simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -1944,7 +1970,8 @@
       "declared_in": "detox/package.json:55",
       "has": "test -c ios.ipad.debug",
       "what": "Detox tests on the iPad simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -1970,7 +1997,8 @@
       "declared_in": "detox/package.json:57",
       "has": "test -c ios.sim.release",
       "what": "Detox tests on the iOS release app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -2015,7 +2043,8 @@
         }
       ],
       "what": "One shard of the Detox tests on iPhone.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -2040,7 +2069,8 @@
       "declared_in": ".github/workflows/e2e-ios-template.yml:777",
       "has": "npm run e2e:ios-ipad-test",
       "what": "One shard of the Detox tests on iPad.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -2275,7 +2305,8 @@
       "declared_in": "detox/maestro/package.json:7",
       "has": "--platform ios",
       "what": "Maestro flows on the iOS simulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "tests",
@@ -2330,7 +2361,8 @@
         }
       ],
       "what": "Batches of Maestro flows on iOS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     }
   ],
   "environment": [
@@ -7737,12 +7769,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_established",
-      "unit": "Mattermost",
-      "what": "the iOS target has no surface",
-      "why": "the closed list of surfaces (web, webview, desktop, android, windows) has none for iOS, so its starts and its tests are written without surface"
-    },
     {
       "class": "port_not_declared",
       "unit": ":app",

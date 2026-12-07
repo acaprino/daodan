@@ -8,13 +8,38 @@
       "tool": "pnpm",
       "manifest": "package.json",
       "lockfile": "pnpm-lock.yaml",
-      "languages": ["javascript", "svelte", "html", "css"],
+      "languages": [
+        "javascript",
+        "svelte",
+        "html",
+        "css"
+      ],
       "toolchains": [
-        {"tool": "node", "version": "20", "declared_in": ".nvmrc"},
-        {"tool": "pnpm", "version": "10.20.0", "declared_in": "package.json"},
-        {"tool": "pnpm-lockfile", "version": "9.0", "declared_in": "pnpm-lock.yaml"},
-        {"tool": "typescript", "version": "^5.9.3", "declared_in": "package.json"},
-        {"tool": "vite", "version": "^7.3.2", "declared_in": "package.json"}
+        {
+          "tool": "node",
+          "version": "20",
+          "declared_in": ".nvmrc"
+        },
+        {
+          "tool": "pnpm",
+          "version": "10.20.0",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "pnpm-lockfile",
+          "version": "9.0",
+          "declared_in": "pnpm-lock.yaml"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5.9.3",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "vite",
+          "version": "^7.3.2",
+          "declared_in": "package.json"
+        }
       ],
       "technologies": [
         "svelte",
@@ -33,12 +58,32 @@
         "ionicons",
         "google-fonts"
       ],
-      "start": {"command": "vite dev", "declared_in": "package.json", "port": null},
-      "build": {"command": "vite build", "declared_in": "package.json"},
-      "preview": {"command": "vite preview", "declared_in": "package.json", "port": null},
-      "lint": {"command": "prettier --check .", "declared_in": "package.json"},
-      "format": {"command": "prettier --write .", "declared_in": "package.json"},
-      "test": null
+      "start": {
+        "command": "vite dev",
+        "declared_in": "package.json",
+        "port": null
+      },
+      "build": {
+        "command": "vite build",
+        "declared_in": "package.json"
+      },
+      "preview": {
+        "command": "vite preview",
+        "declared_in": "package.json",
+        "port": null
+      },
+      "lint": {
+        "command": "prettier --check .",
+        "declared_in": "package.json"
+      },
+      "format": {
+        "command": "prettier --write .",
+        "declared_in": "package.json"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "web",
+      "description": "SvelteKit implementation of the RealWorld blogging app (articles, comments, profiles, sign-in), whose pages and server routes call an external REST API."
     }
   ],
   "module_edges": [],
@@ -47,7 +92,9 @@
       "name": "RealWorld API",
       "type": "servizio o API",
       "url": "https://api.realworld.show/api",
-      "declared_in": ["src/lib/api.js:3"],
+      "declared_in": [
+        "src/lib/api.js:3"
+      ],
       "used_by": [
         "src/lib/api.js::send",
         "src/lib/api.js::get",
@@ -61,30 +108,48 @@
       "name": "Vercel",
       "registry": "vercel",
       "type": "servizio o API",
-      "declared_in": ["package.json:15", "svelte.config.js:1", "svelte.config.js:9"],
-      "used_by": ["svelte.config.js"]
+      "declared_in": [
+        "package.json:15",
+        "svelte.config.js:1",
+        "svelte.config.js:9"
+      ],
+      "used_by": [
+        "svelte.config.js"
+      ]
     },
     {
       "name": "Ionicons",
       "registry": "ionicons",
       "type": "servizio o API",
       "url": "https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css",
-      "declared_in": ["src/app.html:10"],
-      "used_by": ["src/app.html"]
+      "declared_in": [
+        "src/app.html:10"
+      ],
+      "used_by": [
+        "src/app.html"
+      ]
     },
     {
       "name": "Google Fonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com/css",
-      "declared_in": ["src/app.html:15"],
-      "used_by": ["src/app.html"]
+      "declared_in": [
+        "src/app.html:15"
+      ],
+      "used_by": [
+        "src/app.html"
+      ]
     },
     {
       "name": "ProductionReady static CDN",
       "type": "servizio o API",
       "url": "https://static.productionready.io/images/smiley-cyrus.jpg",
-      "declared_in": ["src/lib/constants.js:2"],
-      "used_by": ["src/routes/article/[slug]/CommentInput.svelte"]
+      "declared_in": [
+        "src/lib/constants.js:2"
+      ],
+      "used_by": [
+        "src/routes/article/[slug]/CommentInput.svelte"
+      ]
     }
   ],
   "entry_points": {
@@ -329,7 +394,10 @@
         "route": "/",
         "title": "Conduit",
         "layout": "src/routes/+layout.svelte",
-        "components": ["ArticleList", "Pagination"],
+        "components": [
+          "ArticleList",
+          "Pagination"
+        ],
         "rendered_by": "src/routes/+page.server.js::load"
       },
       {
@@ -338,7 +406,10 @@
         "route": "/article/[slug]",
         "title": "{data.article.title}",
         "layout": "src/routes/+layout.svelte",
-        "components": ["ArticleMeta", "CommentContainer"],
+        "components": [
+          "ArticleMeta",
+          "CommentContainer"
+        ],
         "rendered_by": "src/routes/article/[slug]/+page.server.js::load"
       },
       {
@@ -347,7 +418,9 @@
         "route": "/editor",
         "title": null,
         "layout": "src/routes/+layout.svelte",
-        "components": ["Editor"],
+        "components": [
+          "Editor"
+        ],
         "rendered_by": "src/routes/editor/+page.server.js::load"
       },
       {
@@ -356,7 +429,9 @@
         "route": "/editor/[slug]",
         "title": null,
         "layout": "src/routes/+layout.svelte",
-        "components": ["Editor"],
+        "components": [
+          "Editor"
+        ],
         "rendered_by": "src/routes/editor/[slug]/+page.server.js::load"
       },
       {
@@ -365,7 +440,9 @@
         "route": "/login",
         "title": "Sign in • Conduit",
         "layout": "src/routes/+layout.svelte",
-        "components": ["ListErrors"],
+        "components": [
+          "ListErrors"
+        ],
         "rendered_by": "src/routes/login/+page.server.js::load"
       },
       {
@@ -374,7 +451,9 @@
         "route": "/register",
         "title": "Sign up • Conduit",
         "layout": "src/routes/+layout.svelte",
-        "components": ["ListErrors"],
+        "components": [
+          "ListErrors"
+        ],
         "rendered_by": "src/routes/register/+page.server.js::load"
       },
       {
@@ -392,7 +471,9 @@
         "route": "/profile/@[user]",
         "title": "{data.profile.username} • Conduit",
         "layout": "src/routes/profile/@[user]/+layout.svelte",
-        "components": ["ArticleList"],
+        "components": [
+          "ArticleList"
+        ],
         "rendered_by": "src/routes/profile/@[user]/+page.server.js::load"
       },
       {
@@ -401,7 +482,9 @@
         "route": "/profile/@[user]/favorites",
         "title": "{data.profile.username} • Conduit",
         "layout": "src/routes/profile/@[user]/+layout.svelte",
-        "components": ["ArticleList"],
+        "components": [
+          "ArticleList"
+        ],
         "rendered_by": "src/routes/profile/@[user]/favorites/+page.server.js::load"
       },
       {
@@ -410,7 +493,9 @@
         "route": "/settings",
         "title": "Settings • Conduit",
         "layout": "src/routes/+layout.svelte",
-        "components": ["ListErrors"],
+        "components": [
+          "ListErrors"
+        ],
         "rendered_by": "src/routes/settings/+page.server.js::load"
       },
       {
@@ -428,7 +513,10 @@
         "template": "src/routes/+layout.svelte",
         "handler": "src/routes/+layout.server.js::load",
         "at": "src/routes/+layout.server.js:2",
-        "components": ["Nav", "PreloadingIndicator"]
+        "components": [
+          "Nav",
+          "PreloadingIndicator"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -445,7 +533,9 @@
         "route": "/article/[slug]?/createComment",
         "handler": "src/routes/article/[slug]/+page.server.js::actions.createComment",
         "at": "src/routes/article/[slug]/+page.server.js:21",
-        "used_by": ["src/routes/article/[slug]/CommentInput.svelte:8"]
+        "used_by": [
+          "src/routes/article/[slug]/CommentInput.svelte:8"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -453,7 +543,9 @@
         "route": "/article/[slug]?/deleteComment",
         "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteComment",
         "at": "src/routes/article/[slug]/+page.server.js:37",
-        "used_by": ["src/routes/article/[slug]/Comment.svelte:24"]
+        "used_by": [
+          "src/routes/article/[slug]/Comment.svelte:24"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -461,7 +553,9 @@
         "route": "/article/[slug]?/deleteArticle",
         "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteArticle",
         "at": "src/routes/article/[slug]/+page.server.js:46",
-        "used_by": ["src/routes/article/[slug]/ArticleMeta.svelte:25"]
+        "used_by": [
+          "src/routes/article/[slug]/ArticleMeta.svelte:25"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -469,7 +563,9 @@
         "route": "/article/[slug]?/toggleFavorite",
         "handler": "src/routes/article/[slug]/+page.server.js::actions.toggleFavorite",
         "at": "src/routes/article/[slug]/+page.server.js:53",
-        "used_by": ["src/lib/ArticleList/ArticlePreview.svelte:21"]
+        "used_by": [
+          "src/lib/ArticleList/ArticlePreview.svelte:21"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -477,7 +573,9 @@
         "route": "/editor",
         "handler": "src/routes/editor/+page.server.js::actions.default",
         "at": "src/routes/editor/+page.server.js:11",
-        "used_by": ["src/routes/editor/Editor.svelte:18"]
+        "used_by": [
+          "src/routes/editor/Editor.svelte:18"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -485,7 +583,9 @@
         "route": "/editor/[slug]",
         "handler": "src/routes/editor/[slug]/+page.server.js::actions.default",
         "at": "src/routes/editor/[slug]/+page.server.js:13",
-        "used_by": ["src/routes/editor/Editor.svelte:18"]
+        "used_by": [
+          "src/routes/editor/Editor.svelte:18"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -493,7 +593,9 @@
         "route": "/login",
         "handler": "src/routes/login/+page.server.js::actions.default",
         "at": "src/routes/login/+page.server.js:11",
-        "used_by": ["src/routes/login/+page.svelte:23"]
+        "used_by": [
+          "src/routes/login/+page.svelte:23"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -501,7 +603,9 @@
         "route": "/register",
         "handler": "src/routes/register/+page.server.js::actions.default",
         "at": "src/routes/register/+page.server.js:12",
-        "used_by": ["src/routes/register/+page.svelte:23"]
+        "used_by": [
+          "src/routes/register/+page.svelte:23"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -509,7 +613,9 @@
         "route": "/profile/@[user]?/toggleFollow",
         "handler": "src/routes/profile/@[user]/+page.server.js::actions.toggleFollow",
         "at": "src/routes/profile/@[user]/+page.server.js:13",
-        "used_by": ["src/routes/profile/@[user]/+layout.svelte:33"]
+        "used_by": [
+          "src/routes/profile/@[user]/+layout.svelte:33"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -517,7 +623,9 @@
         "route": "/settings?/logout",
         "handler": "src/routes/settings/+page.server.js::actions.logout",
         "at": "src/routes/settings/+page.server.js:10",
-        "used_by": ["src/routes/settings/+page.svelte:86"]
+        "used_by": [
+          "src/routes/settings/+page.svelte:86"
+        ]
       },
       {
         "module": "realworld.svelte.dev",
@@ -525,7 +633,9 @@
         "route": "/settings?/save",
         "handler": "src/routes/settings/+page.server.js::actions.save",
         "at": "src/routes/settings/+page.server.js:15",
-        "used_by": ["src/routes/settings/+page.svelte:28"]
+        "used_by": [
+          "src/routes/settings/+page.svelte:28"
+        ]
       }
     ],
     "hook": [
@@ -537,47 +647,261 @@
       }
     ],
     "action": [
-      {"label": "Conduit logo", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:8", "does": "GET /"},
-      {"label": "Home", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:13", "does": "GET /"},
-      {"label": "New Post", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:18", "does": "GET /editor (signed-in users only)"},
-      {"label": "Settings", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:24", "does": "GET /settings (signed-in users only)"},
-      {"label": "Username profile link", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:30", "does": "GET /profile/@{username} (signed-in users only)"},
-      {"label": "Sign in", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:36", "does": "GET /login (visitors only)"},
-      {"label": "Sign up", "in": "src/routes/Nav.svelte", "at": "src/routes/Nav.svelte:42", "does": "GET /register (visitors only)"},
-      {"label": "Global Feed", "in": "src/routes/+page.svelte", "at": "src/routes/+page.svelte:37", "does": "GET /?tab=all"},
-      {"label": "Your Feed", "in": "src/routes/+page.svelte", "at": "src/routes/+page.svelte:44", "does": "GET /?tab=feed (signed-in users only)"},
-      {"label": "Sign in to see your Feed", "in": "src/routes/+page.svelte", "at": "src/routes/+page.svelte:48", "does": "GET /login (visitors only)"},
-      {"label": "Active tag tab", "in": "src/routes/+page.svelte", "at": "src/routes/+page.svelte:54", "does": "GET /?tag={tag}"},
-      {"label": "Popular tag pill", "in": "src/routes/+page.svelte", "at": "src/routes/+page.svelte:72", "does": "GET /?tag={tag}"},
-      {"label": "Page number", "in": "src/routes/Pagination.svelte", "at": "src/routes/Pagination.svelte:17", "does": "GET /?{page_link_base}&page={n}"},
-      {"label": "Author avatar", "in": "src/lib/ArticleList/ArticlePreview.svelte", "at": "src/lib/ArticleList/ArticlePreview.svelte:9", "does": "GET /profile/@{author}"},
-      {"label": "Author name", "in": "src/lib/ArticleList/ArticlePreview.svelte", "at": "src/lib/ArticleList/ArticlePreview.svelte:14", "does": "GET /profile/@{author}"},
-      {"label": "Favorite heart button", "in": "src/lib/ArticleList/ArticlePreview.svelte", "at": "src/lib/ArticleList/ArticlePreview.svelte:21", "does": "POST /article/{slug}?/toggleFavorite with optimistic toggle (signed-in users only)", "handler": "src/routes/article/[slug]/+page.server.js::actions.toggleFavorite"},
-      {"label": "Article preview (Read more...)", "in": "src/lib/ArticleList/ArticlePreview.svelte", "at": "src/lib/ArticleList/ArticlePreview.svelte:51", "does": "GET /article/{slug}"},
-      {"label": "Article author avatar", "in": "src/routes/article/[slug]/ArticleMeta.svelte", "at": "src/routes/article/[slug]/ArticleMeta.svelte:8", "does": "GET /profile/@{author}"},
-      {"label": "Article author name", "in": "src/routes/article/[slug]/ArticleMeta.svelte", "at": "src/routes/article/[slug]/ArticleMeta.svelte:13", "does": "GET /profile/@{author}"},
-      {"label": "Edit Article", "in": "src/routes/article/[slug]/ArticleMeta.svelte", "at": "src/routes/article/[slug]/ArticleMeta.svelte:21", "does": "GET /editor/{slug} (article author only)"},
-      {"label": "Delete Article", "in": "src/routes/article/[slug]/ArticleMeta.svelte", "at": "src/routes/article/[slug]/ArticleMeta.svelte:25", "does": "POST /article/{slug}?/deleteArticle (article author only)", "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteArticle"},
-      {"label": "Sign in to comment", "in": "src/routes/article/[slug]/CommentContainer.svelte", "at": "src/routes/article/[slug]/CommentContainer.svelte:15", "does": "GET /login (visitors only)"},
-      {"label": "Sign up to comment", "in": "src/routes/article/[slug]/CommentContainer.svelte", "at": "src/routes/article/[slug]/CommentContainer.svelte:17", "does": "GET /register (visitors only)"},
-      {"label": "Post Comment", "in": "src/routes/article/[slug]/CommentInput.svelte", "at": "src/routes/article/[slug]/CommentInput.svelte:8", "does": "POST /article/{slug}?/createComment (signed-in users only)", "handler": "src/routes/article/[slug]/+page.server.js::actions.createComment"},
-      {"label": "Comment author avatar", "in": "src/routes/article/[slug]/Comment.svelte", "at": "src/routes/article/[slug]/Comment.svelte:13", "does": "GET /profile/@{author}"},
-      {"label": "Comment author name", "in": "src/routes/article/[slug]/Comment.svelte", "at": "src/routes/article/[slug]/Comment.svelte:17", "does": "GET /profile/@{author}"},
-      {"label": "Delete comment", "in": "src/routes/article/[slug]/Comment.svelte", "at": "src/routes/article/[slug]/Comment.svelte:24", "does": "POST /article/{slug}?/deleteComment&id={id} (comment author only)", "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteComment"},
-      {"label": "Add tag on Enter", "in": "src/routes/editor/Editor.svelte", "at": "src/routes/editor/Editor.svelte:51", "does": "appends the entered tag to the client-side tagList state"},
-      {"label": "Remove tag", "in": "src/routes/editor/Editor.svelte", "at": "src/routes/editor/Editor.svelte:71", "does": "removes the clicked tag from the client-side tagList state"},
-      {"label": "Publish Article", "in": "src/routes/editor/Editor.svelte", "at": "src/routes/editor/Editor.svelte:18", "does": "POST /editor or POST /editor/{slug} depending on the host page"},
-      {"label": "Need an account?", "in": "src/routes/login/+page.svelte", "at": "src/routes/login/+page.svelte:18", "does": "GET /register"},
-      {"label": "Sign in", "in": "src/routes/login/+page.svelte", "at": "src/routes/login/+page.svelte:23", "does": "POST /login", "handler": "src/routes/login/+page.server.js::actions.default"},
-      {"label": "Have an account?", "in": "src/routes/register/+page.svelte", "at": "src/routes/register/+page.svelte:18", "does": "GET /login"},
-      {"label": "Sign up", "in": "src/routes/register/+page.svelte", "at": "src/routes/register/+page.svelte:23", "does": "POST /register", "handler": "src/routes/register/+page.server.js::actions.default"},
-      {"label": "Edit Profile Settings", "in": "src/routes/profile/@[user]/+layout.svelte", "at": "src/routes/profile/@[user]/+layout.svelte:26", "does": "GET /settings (own profile only)"},
-      {"label": "Follow / Unfollow", "in": "src/routes/profile/@[user]/+layout.svelte", "at": "src/routes/profile/@[user]/+layout.svelte:33", "does": "POST /profile/@{username}?/toggleFollow with optimistic toggle (signed-in users viewing another profile)", "handler": "src/routes/profile/@[user]/+page.server.js::actions.toggleFollow"},
-      {"label": "Sign in to follow", "in": "src/routes/profile/@[user]/+layout.svelte", "at": "src/routes/profile/@[user]/+layout.svelte:59", "does": "GET /login (visitors only)"},
-      {"label": "Articles tab", "in": "src/routes/profile/@[user]/+layout.svelte", "at": "src/routes/profile/@[user]/+layout.svelte:73", "does": "GET /profile/@{username}"},
-      {"label": "Favorites tab", "in": "src/routes/profile/@[user]/+layout.svelte", "at": "src/routes/profile/@[user]/+layout.svelte:83", "does": "GET /profile/@{username}/favorites"},
-      {"label": "Update Settings", "in": "src/routes/settings/+page.svelte", "at": "src/routes/settings/+page.svelte:28", "does": "POST /settings?/save", "handler": "src/routes/settings/+page.server.js::actions.save"},
-      {"label": "Or click here to logout.", "in": "src/routes/settings/+page.svelte", "at": "src/routes/settings/+page.svelte:86", "does": "POST /settings?/logout", "handler": "src/routes/settings/+page.server.js::actions.logout"}
+      {
+        "label": "Conduit logo",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:8",
+        "does": "GET /"
+      },
+      {
+        "label": "Home",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:13",
+        "does": "GET /"
+      },
+      {
+        "label": "New Post",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:18",
+        "does": "GET /editor (signed-in users only)"
+      },
+      {
+        "label": "Settings",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:24",
+        "does": "GET /settings (signed-in users only)"
+      },
+      {
+        "label": "Username profile link",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:30",
+        "does": "GET /profile/@{username} (signed-in users only)"
+      },
+      {
+        "label": "Sign in",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:36",
+        "does": "GET /login (visitors only)"
+      },
+      {
+        "label": "Sign up",
+        "in": "src/routes/Nav.svelte",
+        "at": "src/routes/Nav.svelte:42",
+        "does": "GET /register (visitors only)"
+      },
+      {
+        "label": "Global Feed",
+        "in": "src/routes/+page.svelte",
+        "at": "src/routes/+page.svelte:37",
+        "does": "GET /?tab=all"
+      },
+      {
+        "label": "Your Feed",
+        "in": "src/routes/+page.svelte",
+        "at": "src/routes/+page.svelte:44",
+        "does": "GET /?tab=feed (signed-in users only)"
+      },
+      {
+        "label": "Sign in to see your Feed",
+        "in": "src/routes/+page.svelte",
+        "at": "src/routes/+page.svelte:48",
+        "does": "GET /login (visitors only)"
+      },
+      {
+        "label": "Active tag tab",
+        "in": "src/routes/+page.svelte",
+        "at": "src/routes/+page.svelte:54",
+        "does": "GET /?tag={tag}"
+      },
+      {
+        "label": "Popular tag pill",
+        "in": "src/routes/+page.svelte",
+        "at": "src/routes/+page.svelte:72",
+        "does": "GET /?tag={tag}"
+      },
+      {
+        "label": "Page number",
+        "in": "src/routes/Pagination.svelte",
+        "at": "src/routes/Pagination.svelte:17",
+        "does": "GET /?{page_link_base}&page={n}"
+      },
+      {
+        "label": "Author avatar",
+        "in": "src/lib/ArticleList/ArticlePreview.svelte",
+        "at": "src/lib/ArticleList/ArticlePreview.svelte:9",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Author name",
+        "in": "src/lib/ArticleList/ArticlePreview.svelte",
+        "at": "src/lib/ArticleList/ArticlePreview.svelte:14",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Favorite heart button",
+        "in": "src/lib/ArticleList/ArticlePreview.svelte",
+        "at": "src/lib/ArticleList/ArticlePreview.svelte:21",
+        "does": "POST /article/{slug}?/toggleFavorite with optimistic toggle (signed-in users only)",
+        "handler": "src/routes/article/[slug]/+page.server.js::actions.toggleFavorite"
+      },
+      {
+        "label": "Article preview (Read more...)",
+        "in": "src/lib/ArticleList/ArticlePreview.svelte",
+        "at": "src/lib/ArticleList/ArticlePreview.svelte:51",
+        "does": "GET /article/{slug}"
+      },
+      {
+        "label": "Article author avatar",
+        "in": "src/routes/article/[slug]/ArticleMeta.svelte",
+        "at": "src/routes/article/[slug]/ArticleMeta.svelte:8",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Article author name",
+        "in": "src/routes/article/[slug]/ArticleMeta.svelte",
+        "at": "src/routes/article/[slug]/ArticleMeta.svelte:13",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Edit Article",
+        "in": "src/routes/article/[slug]/ArticleMeta.svelte",
+        "at": "src/routes/article/[slug]/ArticleMeta.svelte:21",
+        "does": "GET /editor/{slug} (article author only)"
+      },
+      {
+        "label": "Delete Article",
+        "in": "src/routes/article/[slug]/ArticleMeta.svelte",
+        "at": "src/routes/article/[slug]/ArticleMeta.svelte:25",
+        "does": "POST /article/{slug}?/deleteArticle (article author only)",
+        "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteArticle"
+      },
+      {
+        "label": "Sign in to comment",
+        "in": "src/routes/article/[slug]/CommentContainer.svelte",
+        "at": "src/routes/article/[slug]/CommentContainer.svelte:15",
+        "does": "GET /login (visitors only)"
+      },
+      {
+        "label": "Sign up to comment",
+        "in": "src/routes/article/[slug]/CommentContainer.svelte",
+        "at": "src/routes/article/[slug]/CommentContainer.svelte:17",
+        "does": "GET /register (visitors only)"
+      },
+      {
+        "label": "Post Comment",
+        "in": "src/routes/article/[slug]/CommentInput.svelte",
+        "at": "src/routes/article/[slug]/CommentInput.svelte:8",
+        "does": "POST /article/{slug}?/createComment (signed-in users only)",
+        "handler": "src/routes/article/[slug]/+page.server.js::actions.createComment"
+      },
+      {
+        "label": "Comment author avatar",
+        "in": "src/routes/article/[slug]/Comment.svelte",
+        "at": "src/routes/article/[slug]/Comment.svelte:13",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Comment author name",
+        "in": "src/routes/article/[slug]/Comment.svelte",
+        "at": "src/routes/article/[slug]/Comment.svelte:17",
+        "does": "GET /profile/@{author}"
+      },
+      {
+        "label": "Delete comment",
+        "in": "src/routes/article/[slug]/Comment.svelte",
+        "at": "src/routes/article/[slug]/Comment.svelte:24",
+        "does": "POST /article/{slug}?/deleteComment&id={id} (comment author only)",
+        "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteComment"
+      },
+      {
+        "label": "Add tag on Enter",
+        "in": "src/routes/editor/Editor.svelte",
+        "at": "src/routes/editor/Editor.svelte:51",
+        "does": "appends the entered tag to the client-side tagList state"
+      },
+      {
+        "label": "Remove tag",
+        "in": "src/routes/editor/Editor.svelte",
+        "at": "src/routes/editor/Editor.svelte:71",
+        "does": "removes the clicked tag from the client-side tagList state"
+      },
+      {
+        "label": "Publish Article",
+        "in": "src/routes/editor/Editor.svelte",
+        "at": "src/routes/editor/Editor.svelte:18",
+        "does": "POST /editor or POST /editor/{slug} depending on the host page"
+      },
+      {
+        "label": "Need an account?",
+        "in": "src/routes/login/+page.svelte",
+        "at": "src/routes/login/+page.svelte:18",
+        "does": "GET /register"
+      },
+      {
+        "label": "Sign in",
+        "in": "src/routes/login/+page.svelte",
+        "at": "src/routes/login/+page.svelte:23",
+        "does": "POST /login",
+        "handler": "src/routes/login/+page.server.js::actions.default"
+      },
+      {
+        "label": "Have an account?",
+        "in": "src/routes/register/+page.svelte",
+        "at": "src/routes/register/+page.svelte:18",
+        "does": "GET /login"
+      },
+      {
+        "label": "Sign up",
+        "in": "src/routes/register/+page.svelte",
+        "at": "src/routes/register/+page.svelte:23",
+        "does": "POST /register",
+        "handler": "src/routes/register/+page.server.js::actions.default"
+      },
+      {
+        "label": "Edit Profile Settings",
+        "in": "src/routes/profile/@[user]/+layout.svelte",
+        "at": "src/routes/profile/@[user]/+layout.svelte:26",
+        "does": "GET /settings (own profile only)"
+      },
+      {
+        "label": "Follow / Unfollow",
+        "in": "src/routes/profile/@[user]/+layout.svelte",
+        "at": "src/routes/profile/@[user]/+layout.svelte:33",
+        "does": "POST /profile/@{username}?/toggleFollow with optimistic toggle (signed-in users viewing another profile)",
+        "handler": "src/routes/profile/@[user]/+page.server.js::actions.toggleFollow"
+      },
+      {
+        "label": "Sign in to follow",
+        "in": "src/routes/profile/@[user]/+layout.svelte",
+        "at": "src/routes/profile/@[user]/+layout.svelte:59",
+        "does": "GET /login (visitors only)"
+      },
+      {
+        "label": "Articles tab",
+        "in": "src/routes/profile/@[user]/+layout.svelte",
+        "at": "src/routes/profile/@[user]/+layout.svelte:73",
+        "does": "GET /profile/@{username}"
+      },
+      {
+        "label": "Favorites tab",
+        "in": "src/routes/profile/@[user]/+layout.svelte",
+        "at": "src/routes/profile/@[user]/+layout.svelte:83",
+        "does": "GET /profile/@{username}/favorites"
+      },
+      {
+        "label": "Update Settings",
+        "in": "src/routes/settings/+page.svelte",
+        "at": "src/routes/settings/+page.svelte:28",
+        "does": "POST /settings?/save",
+        "handler": "src/routes/settings/+page.server.js::actions.save"
+      },
+      {
+        "label": "Or click here to logout.",
+        "in": "src/routes/settings/+page.svelte",
+        "at": "src/routes/settings/+page.svelte:86",
+        "does": "POST /settings?/logout",
+        "handler": "src/routes/settings/+page.server.js::actions.logout"
+      }
     ],
     "main": [],
     "scheduled": [],
@@ -585,89 +909,562 @@
     "test": []
   },
   "routes": [
-    {"caller": "src/routes/Nav.svelte:8", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:13", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:18", "module": "realworld.svelte.dev", "method": "GET", "path": "/editor", "handler": "src/routes/editor/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:24", "module": "realworld.svelte.dev", "method": "GET", "path": "/settings", "handler": "src/routes/settings/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:30", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:36", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load"},
-    {"caller": "src/routes/Nav.svelte:42", "module": "realworld.svelte.dev", "method": "GET", "path": "/register", "handler": "src/routes/register/+page.server.js::load"},
-    {"caller": "src/routes/+page.svelte:37", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "address": "/?tab=all", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/routes/+page.svelte:44", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "address": "/?tab=feed", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/routes/+page.svelte:48", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load"},
-    {"caller": "src/routes/+page.svelte:54", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "address": "/?tag={tag}", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/routes/+page.svelte:64", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "address": "/?{page_link_base}&page={p}", "handler": "src/routes/+page.server.js::load", "how": "Pagination href callback rendered at src/routes/Pagination.svelte:17"},
-    {"caller": "src/routes/+page.svelte:72", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "address": "/?tag={tag}", "handler": "src/routes/+page.server.js::load"},
-    {"caller": "src/lib/ArticleList/ArticlePreview.svelte:9", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/lib/ArticleList/ArticlePreview.svelte:14", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/lib/ArticleList/ArticlePreview.svelte:21", "module": "realworld.svelte.dev", "method": "POST", "path": "/article/[slug]?/toggleFavorite", "handler": "src/routes/article/[slug]/+page.server.js::actions.toggleFavorite", "how": "enhanced form submission"},
-    {"caller": "src/lib/ArticleList/ArticlePreview.svelte:51", "module": "realworld.svelte.dev", "method": "GET", "path": "/article/[slug]", "handler": "src/routes/article/[slug]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/ArticleMeta.svelte:8", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/ArticleMeta.svelte:13", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/ArticleMeta.svelte:21", "module": "realworld.svelte.dev", "method": "GET", "path": "/editor/[slug]", "handler": "src/routes/editor/[slug]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/ArticleMeta.svelte:25", "module": "realworld.svelte.dev", "method": "POST", "path": "/article/[slug]?/deleteArticle", "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteArticle", "how": "enhanced relative form action"},
-    {"caller": "src/routes/article/[slug]/CommentContainer.svelte:15", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/CommentContainer.svelte:17", "module": "realworld.svelte.dev", "method": "GET", "path": "/register", "handler": "src/routes/register/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/CommentInput.svelte:8", "module": "realworld.svelte.dev", "method": "POST", "path": "/article/[slug]?/createComment", "handler": "src/routes/article/[slug]/+page.server.js::actions.createComment", "how": "enhanced relative form action"},
-    {"caller": "src/routes/article/[slug]/Comment.svelte:13", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/Comment.svelte:17", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/article/[slug]/Comment.svelte:24", "module": "realworld.svelte.dev", "method": "POST", "path": "/article/[slug]?/deleteComment", "address": "?/deleteComment&id={comment.id}", "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteComment", "how": "enhanced relative form action"},
-    {"caller": "src/routes/editor/Editor.svelte:18", "module": "realworld.svelte.dev", "method": "POST", "path": "/editor", "handler": "src/routes/editor/+page.server.js::actions.default", "how": "enhanced default form action when mounted by src/routes/editor/+page.svelte"},
-    {"caller": "src/routes/editor/Editor.svelte:18", "module": "realworld.svelte.dev", "method": "POST", "path": "/editor/[slug]", "handler": "src/routes/editor/[slug]/+page.server.js::actions.default", "how": "enhanced default form action when mounted by src/routes/editor/[slug]/+page.svelte"},
-    {"caller": "src/routes/login/+page.svelte:18", "module": "realworld.svelte.dev", "method": "GET", "path": "/register", "handler": "src/routes/register/+page.server.js::load"},
-    {"caller": "src/routes/login/+page.svelte:23", "module": "realworld.svelte.dev", "method": "POST", "path": "/login", "handler": "src/routes/login/+page.server.js::actions.default", "how": "enhanced default form action"},
-    {"caller": "src/routes/register/+page.svelte:18", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load"},
-    {"caller": "src/routes/register/+page.svelte:23", "module": "realworld.svelte.dev", "method": "POST", "path": "/register", "handler": "src/routes/register/+page.server.js::actions.default", "how": "enhanced default form action"},
-    {"caller": "src/routes/profile/@[user]/+layout.svelte:26", "module": "realworld.svelte.dev", "method": "GET", "path": "/settings", "handler": "src/routes/settings/+page.server.js::load"},
-    {"caller": "src/routes/profile/@[user]/+layout.svelte:33", "module": "realworld.svelte.dev", "method": "POST", "path": "/profile/@[user]?/toggleFollow", "handler": "src/routes/profile/@[user]/+page.server.js::actions.toggleFollow", "how": "enhanced form submission"},
-    {"caller": "src/routes/profile/@[user]/+layout.svelte:59", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load"},
-    {"caller": "src/routes/profile/@[user]/+layout.svelte:73", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load"},
-    {"caller": "src/routes/profile/@[user]/+layout.svelte:83", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]/favorites", "handler": "src/routes/profile/@[user]/favorites/+page.server.js::load"},
-    {"caller": "src/routes/settings/+page.svelte:28", "module": "realworld.svelte.dev", "method": "POST", "path": "/settings?/save", "handler": "src/routes/settings/+page.server.js::actions.save", "how": "enhanced relative form action"},
-    {"caller": "src/routes/settings/+page.svelte:86", "module": "realworld.svelte.dev", "method": "POST", "path": "/settings?/logout", "handler": "src/routes/settings/+page.server.js::actions.logout", "how": "enhanced relative form action"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:50", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "redirect 307 after deleteArticle"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:65", "module": "realworld.svelte.dev", "method": "GET", "path": "/article/[slug]", "handler": "src/routes/article/[slug]/+page.server.js::load", "how": "redirect 307 fallback after toggleFavorite when referer header is absent"},
-    {"caller": "src/routes/editor/+page.server.js:6", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load", "how": "redirect 302 when unauthenticated"},
-    {"caller": "src/routes/editor/+page.server.js:31", "module": "realworld.svelte.dev", "method": "GET", "path": "/article/[slug]", "handler": "src/routes/article/[slug]/+page.server.js::load", "how": "redirect 303 after creating article"},
-    {"caller": "src/routes/editor/[slug]/+page.server.js:5", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load", "how": "redirect 302 when unauthenticated"},
-    {"caller": "src/routes/editor/[slug]/+page.server.js:33", "module": "realworld.svelte.dev", "method": "GET", "path": "/article/[slug]", "handler": "src/routes/article/[slug]/+page.server.js::load", "how": "redirect 303 after updating article"},
-    {"caller": "src/routes/login/+page.server.js:6", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "redirect 307 when already signed in"},
-    {"caller": "src/routes/login/+page.server.js:28", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "redirect 307 after sign-in"},
-    {"caller": "src/routes/profile/+page.js:5", "module": "realworld.svelte.dev", "method": "GET", "path": "/profile/@[user]", "handler": "src/routes/profile/@[user]/+page.server.js::load", "how": "redirect 307 when signed in"},
-    {"caller": "src/routes/profile/+page.js:5", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load", "how": "redirect 307 when unauthenticated"},
-    {"caller": "src/routes/register/+page.server.js:7", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "redirect 307 when already signed in"},
-    {"caller": "src/routes/register/+page.server.js:30", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "redirect 307 after sign-up"},
-    {"caller": "src/routes/settings/+page.server.js:5", "module": "realworld.svelte.dev", "method": "GET", "path": "/login", "handler": "src/routes/login/+page.server.js::load", "how": "redirect 302 when unauthenticated"},
-    {"caller": "src/app.html:6", "module": "realworld.svelte.dev", "method": "GET", "path": "/*", "address": "/manifest.json", "static": "static/manifest.json"},
-    {"caller": "src/app.html:20", "module": "realworld.svelte.dev", "method": "GET", "path": "/*", "address": "/conduit-theme.css", "static": "static/conduit-theme.css"},
-    {"caller": "static/manifest.json:7", "module": "realworld.svelte.dev", "method": "GET", "path": "/", "handler": "src/routes/+page.server.js::load", "how": "PWA start_url"},
-    {"caller": "static/manifest.json:10", "module": "realworld.svelte.dev", "method": "GET", "path": "/*", "address": "/logo-256.png", "static": "static/logo-256.png"}
+    {
+      "caller": "src/routes/Nav.svelte:8",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:13",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:18",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/editor",
+      "handler": "src/routes/editor/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:24",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/settings",
+      "handler": "src/routes/settings/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:30",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:36",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/Nav.svelte:42",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/register",
+      "handler": "src/routes/register/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/+page.svelte:37",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "address": "/?tab=all",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/+page.svelte:44",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "address": "/?tab=feed",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/+page.svelte:48",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/+page.svelte:54",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "address": "/?tag={tag}",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/+page.svelte:64",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "address": "/?{page_link_base}&page={p}",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "Pagination href callback rendered at src/routes/Pagination.svelte:17"
+    },
+    {
+      "caller": "src/routes/+page.svelte:72",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "address": "/?tag={tag}",
+      "handler": "src/routes/+page.server.js::load"
+    },
+    {
+      "caller": "src/lib/ArticleList/ArticlePreview.svelte:9",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/lib/ArticleList/ArticlePreview.svelte:14",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/lib/ArticleList/ArticlePreview.svelte:21",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/article/[slug]?/toggleFavorite",
+      "handler": "src/routes/article/[slug]/+page.server.js::actions.toggleFavorite",
+      "how": "enhanced form submission"
+    },
+    {
+      "caller": "src/lib/ArticleList/ArticlePreview.svelte:51",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/article/[slug]",
+      "handler": "src/routes/article/[slug]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/ArticleMeta.svelte:8",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/ArticleMeta.svelte:13",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/ArticleMeta.svelte:21",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/editor/[slug]",
+      "handler": "src/routes/editor/[slug]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/ArticleMeta.svelte:25",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/article/[slug]?/deleteArticle",
+      "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteArticle",
+      "how": "enhanced relative form action"
+    },
+    {
+      "caller": "src/routes/article/[slug]/CommentContainer.svelte:15",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/CommentContainer.svelte:17",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/register",
+      "handler": "src/routes/register/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/CommentInput.svelte:8",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/article/[slug]?/createComment",
+      "handler": "src/routes/article/[slug]/+page.server.js::actions.createComment",
+      "how": "enhanced relative form action"
+    },
+    {
+      "caller": "src/routes/article/[slug]/Comment.svelte:13",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/Comment.svelte:17",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/article/[slug]/Comment.svelte:24",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/article/[slug]?/deleteComment",
+      "address": "?/deleteComment&id={comment.id}",
+      "handler": "src/routes/article/[slug]/+page.server.js::actions.deleteComment",
+      "how": "enhanced relative form action"
+    },
+    {
+      "caller": "src/routes/editor/Editor.svelte:18",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/editor",
+      "handler": "src/routes/editor/+page.server.js::actions.default",
+      "how": "enhanced default form action when mounted by src/routes/editor/+page.svelte"
+    },
+    {
+      "caller": "src/routes/editor/Editor.svelte:18",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/editor/[slug]",
+      "handler": "src/routes/editor/[slug]/+page.server.js::actions.default",
+      "how": "enhanced default form action when mounted by src/routes/editor/[slug]/+page.svelte"
+    },
+    {
+      "caller": "src/routes/login/+page.svelte:18",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/register",
+      "handler": "src/routes/register/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/login/+page.svelte:23",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::actions.default",
+      "how": "enhanced default form action"
+    },
+    {
+      "caller": "src/routes/register/+page.svelte:18",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/register/+page.svelte:23",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/register",
+      "handler": "src/routes/register/+page.server.js::actions.default",
+      "how": "enhanced default form action"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.svelte:26",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/settings",
+      "handler": "src/routes/settings/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.svelte:33",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/profile/@[user]?/toggleFollow",
+      "handler": "src/routes/profile/@[user]/+page.server.js::actions.toggleFollow",
+      "how": "enhanced form submission"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.svelte:59",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.svelte:73",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.svelte:83",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]/favorites",
+      "handler": "src/routes/profile/@[user]/favorites/+page.server.js::load"
+    },
+    {
+      "caller": "src/routes/settings/+page.svelte:28",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/settings?/save",
+      "handler": "src/routes/settings/+page.server.js::actions.save",
+      "how": "enhanced relative form action"
+    },
+    {
+      "caller": "src/routes/settings/+page.svelte:86",
+      "module": "realworld.svelte.dev",
+      "method": "POST",
+      "path": "/settings?/logout",
+      "handler": "src/routes/settings/+page.server.js::actions.logout",
+      "how": "enhanced relative form action"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:50",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "redirect 307 after deleteArticle"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:65",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/article/[slug]",
+      "handler": "src/routes/article/[slug]/+page.server.js::load",
+      "how": "redirect 307 fallback after toggleFavorite when referer header is absent"
+    },
+    {
+      "caller": "src/routes/editor/+page.server.js:6",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load",
+      "how": "redirect 302 when unauthenticated"
+    },
+    {
+      "caller": "src/routes/editor/+page.server.js:31",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/article/[slug]",
+      "handler": "src/routes/article/[slug]/+page.server.js::load",
+      "how": "redirect 303 after creating article"
+    },
+    {
+      "caller": "src/routes/editor/[slug]/+page.server.js:5",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load",
+      "how": "redirect 302 when unauthenticated"
+    },
+    {
+      "caller": "src/routes/editor/[slug]/+page.server.js:33",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/article/[slug]",
+      "handler": "src/routes/article/[slug]/+page.server.js::load",
+      "how": "redirect 303 after updating article"
+    },
+    {
+      "caller": "src/routes/login/+page.server.js:6",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "redirect 307 when already signed in"
+    },
+    {
+      "caller": "src/routes/login/+page.server.js:28",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "redirect 307 after sign-in"
+    },
+    {
+      "caller": "src/routes/profile/+page.js:5",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/profile/@[user]",
+      "handler": "src/routes/profile/@[user]/+page.server.js::load",
+      "how": "redirect 307 when signed in"
+    },
+    {
+      "caller": "src/routes/profile/+page.js:5",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load",
+      "how": "redirect 307 when unauthenticated"
+    },
+    {
+      "caller": "src/routes/register/+page.server.js:7",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "redirect 307 when already signed in"
+    },
+    {
+      "caller": "src/routes/register/+page.server.js:30",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "redirect 307 after sign-up"
+    },
+    {
+      "caller": "src/routes/settings/+page.server.js:5",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/login",
+      "handler": "src/routes/login/+page.server.js::load",
+      "how": "redirect 302 when unauthenticated"
+    },
+    {
+      "caller": "src/app.html:6",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/*",
+      "address": "/manifest.json",
+      "static": "static/manifest.json"
+    },
+    {
+      "caller": "src/app.html:20",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/*",
+      "address": "/conduit-theme.css",
+      "static": "static/conduit-theme.css"
+    },
+    {
+      "caller": "static/manifest.json:7",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/",
+      "handler": "src/routes/+page.server.js::load",
+      "how": "PWA start_url"
+    },
+    {
+      "caller": "static/manifest.json:10",
+      "module": "realworld.svelte.dev",
+      "method": "GET",
+      "path": "/*",
+      "address": "/logo-256.png",
+      "static": "static/logo-256.png"
+    }
   ],
   "external_calls": [
-    {"caller": "src/routes/+page.server.js:19", "to": "RealWorld API", "what": "GET /api/articles?limit=10&offset=...&tag=... (global or tagged feed, optional auth token)"},
-    {"caller": "src/routes/+page.server.js:19", "to": "RealWorld API", "what": "GET /api/articles/feed?limit=10&offset=... (personal feed when tab=feed, optional auth token)"},
-    {"caller": "src/routes/+page.server.js:20", "to": "RealWorld API", "what": "GET /api/tags"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:9", "to": "RealWorld API", "what": "GET /api/articles/{slug} (optional auth token)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:10", "to": "RealWorld API", "what": "GET /api/articles/{slug}/comments (optional auth token)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:26", "to": "RealWorld API", "what": "POST /api/articles/{slug}/comments (create comment, auth token)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:41", "to": "RealWorld API", "what": "DELETE /api/articles/{slug}/comments/{id} (delete comment, auth token)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:49", "to": "RealWorld API", "what": "DELETE /api/articles/{slug} (delete article, auth token)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:60", "to": "RealWorld API", "what": "POST /api/articles/{slug}/favorite (favorite article, auth token, not awaited)"},
-    {"caller": "src/routes/article/[slug]/+page.server.js:62", "to": "RealWorld API", "what": "DELETE /api/articles/{slug}/favorite (unfavorite article, auth token, not awaited)"},
-    {"caller": "src/routes/editor/+page.server.js:16", "to": "RealWorld API", "what": "POST /api/articles (publish new article, auth token)"},
-    {"caller": "src/routes/editor/[slug]/+page.server.js:7", "to": "RealWorld API", "what": "GET /api/articles/{slug} (load article for editing, auth token)"},
-    {"caller": "src/routes/editor/[slug]/+page.server.js:18", "to": "RealWorld API", "what": "PUT /api/articles/{slug} (update existing article, auth token)"},
-    {"caller": "src/routes/login/+page.server.js:14", "to": "RealWorld API", "what": "POST /api/users/login (authenticate user)"},
-    {"caller": "src/routes/profile/@[user]/+layout.server.js:4", "to": "RealWorld API", "what": "GET /api/profiles/{user} (optional auth token)"},
-    {"caller": "src/routes/profile/@[user]/+page.server.js:20", "to": "RealWorld API", "what": "POST /api/profiles/{user}/follow (follow author, auth token)"},
-    {"caller": "src/routes/profile/@[user]/+page.server.js:21", "to": "RealWorld API", "what": "DELETE /api/profiles/{user}/follow (unfollow author, auth token)"},
-    {"caller": "src/routes/profile/@[user]/get_articles.js:12", "to": "RealWorld API", "what": "GET /api/articles?limit=10&offset=...&author={user} (authored articles, called from +page.server.js:7)"},
-    {"caller": "src/routes/profile/@[user]/get_articles.js:12", "to": "RealWorld API", "what": "GET /api/articles?limit=10&offset=...&favorited={user} (favorited articles, called from favorites/+page.server.js:5)"},
-    {"caller": "src/routes/register/+page.server.js:21", "to": "RealWorld API", "what": "POST /api/users (register new account)"},
-    {"caller": "src/routes/settings/+page.server.js:28", "to": "RealWorld API", "what": "PUT /api/user (update current user settings, auth token)"},
-    {"caller": "src/app.html:10", "to": "Ionicons", "what": "GET //code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css (from browser)"},
-    {"caller": "src/app.html:15", "to": "Google Fonts", "what": "GET //fonts.googleapis.com/css?family=Titillium+Web|Source+Serif+Pro|Merriweather+Sans|Source+Sans+Pro (from browser)"},
-    {"caller": "src/routes/article/[slug]/CommentInput.svelte:15", "to": "ProductionReady static CDN", "what": "GET https://static.productionready.io/images/smiley-cyrus.jpg when user.image is empty (from browser)"}
+    {
+      "caller": "src/routes/+page.server.js:19",
+      "to": "RealWorld API",
+      "what": "GET /api/articles?limit=10&offset=...&tag=... (global or tagged feed, optional auth token)"
+    },
+    {
+      "caller": "src/routes/+page.server.js:19",
+      "to": "RealWorld API",
+      "what": "GET /api/articles/feed?limit=10&offset=... (personal feed when tab=feed, optional auth token)"
+    },
+    {
+      "caller": "src/routes/+page.server.js:20",
+      "to": "RealWorld API",
+      "what": "GET /api/tags"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:9",
+      "to": "RealWorld API",
+      "what": "GET /api/articles/{slug} (optional auth token)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:10",
+      "to": "RealWorld API",
+      "what": "GET /api/articles/{slug}/comments (optional auth token)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:26",
+      "to": "RealWorld API",
+      "what": "POST /api/articles/{slug}/comments (create comment, auth token)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:41",
+      "to": "RealWorld API",
+      "what": "DELETE /api/articles/{slug}/comments/{id} (delete comment, auth token)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:49",
+      "to": "RealWorld API",
+      "what": "DELETE /api/articles/{slug} (delete article, auth token)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:60",
+      "to": "RealWorld API",
+      "what": "POST /api/articles/{slug}/favorite (favorite article, auth token, not awaited)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/+page.server.js:62",
+      "to": "RealWorld API",
+      "what": "DELETE /api/articles/{slug}/favorite (unfavorite article, auth token, not awaited)"
+    },
+    {
+      "caller": "src/routes/editor/+page.server.js:16",
+      "to": "RealWorld API",
+      "what": "POST /api/articles (publish new article, auth token)"
+    },
+    {
+      "caller": "src/routes/editor/[slug]/+page.server.js:7",
+      "to": "RealWorld API",
+      "what": "GET /api/articles/{slug} (load article for editing, auth token)"
+    },
+    {
+      "caller": "src/routes/editor/[slug]/+page.server.js:18",
+      "to": "RealWorld API",
+      "what": "PUT /api/articles/{slug} (update existing article, auth token)"
+    },
+    {
+      "caller": "src/routes/login/+page.server.js:14",
+      "to": "RealWorld API",
+      "what": "POST /api/users/login (authenticate user)"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+layout.server.js:4",
+      "to": "RealWorld API",
+      "what": "GET /api/profiles/{user} (optional auth token)"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+page.server.js:20",
+      "to": "RealWorld API",
+      "what": "POST /api/profiles/{user}/follow (follow author, auth token)"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/+page.server.js:21",
+      "to": "RealWorld API",
+      "what": "DELETE /api/profiles/{user}/follow (unfollow author, auth token)"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/get_articles.js:12",
+      "to": "RealWorld API",
+      "what": "GET /api/articles?limit=10&offset=...&author={user} (authored articles, called from +page.server.js:7)"
+    },
+    {
+      "caller": "src/routes/profile/@[user]/get_articles.js:12",
+      "to": "RealWorld API",
+      "what": "GET /api/articles?limit=10&offset=...&favorited={user} (favorited articles, called from favorites/+page.server.js:5)"
+    },
+    {
+      "caller": "src/routes/register/+page.server.js:21",
+      "to": "RealWorld API",
+      "what": "POST /api/users (register new account)"
+    },
+    {
+      "caller": "src/routes/settings/+page.server.js:28",
+      "to": "RealWorld API",
+      "what": "PUT /api/user (update current user settings, auth token)"
+    },
+    {
+      "caller": "src/app.html:10",
+      "to": "Ionicons",
+      "what": "GET //code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css (from browser)"
+    },
+    {
+      "caller": "src/app.html:15",
+      "to": "Google Fonts",
+      "what": "GET //fonts.googleapis.com/css?family=Titillium+Web|Source+Serif+Pro|Merriweather+Sans|Source+Sans+Pro (from browser)"
+    },
+    {
+      "caller": "src/routes/article/[slug]/CommentInput.svelte:15",
+      "to": "ProductionReady static CDN",
+      "what": "GET https://static.productionready.io/images/smiley-cyrus.jpg when user.image is empty (from browser)"
+    }
   ],
   "stores": {
     "cookies/jwt": {
@@ -694,7 +1491,9 @@
     "locals/user": {
       "node_type": "entità",
       "kind": "SvelteKit per-request server locals slot",
-      "declared_in": ["src/hooks.server.js:4"],
+      "declared_in": [
+        "src/hooks.server.js:4"
+      ],
       "holds": "decoded user object with API bearer token, or null",
       "writes": [
         "src/hooks.server.js::handle",
@@ -747,14 +1546,20 @@
       "key": "base",
       "kind": "literal constant",
       "value": "https://api.realworld.show/api",
-      "declared_in": ["src/lib/api.js:3"],
-      "reads": ["src/lib/api.js:17"]
+      "declared_in": [
+        "src/lib/api.js:3"
+      ],
+      "reads": [
+        "src/lib/api.js:17"
+      ]
     },
     {
       "key": "page_size",
       "kind": "literal constant",
       "value": 10,
-      "declared_in": ["src/lib/constants.js:1"],
+      "declared_in": [
+        "src/lib/constants.js:1"
+      ],
       "reads": [
         "src/routes/+page.server.js:14",
         "src/routes/+page.server.js:15",
@@ -768,42 +1573,58 @@
       "key": "placeholder",
       "kind": "literal constant",
       "value": "https://static.productionready.io/images/smiley-cyrus.jpg",
-      "declared_in": ["src/lib/constants.js:2"],
-      "reads": ["src/routes/article/[slug]/CommentInput.svelte:15"]
+      "declared_in": [
+        "src/lib/constants.js:2"
+      ],
+      "reads": [
+        "src/routes/article/[slug]/CommentInput.svelte:15"
+      ]
     },
     {
       "key": "compilerOptions.runes",
       "kind": "framework configuration",
       "value": true,
-      "declared_in": ["svelte.config.js:6"],
+      "declared_in": [
+        "svelte.config.js:6"
+      ],
       "reads": []
     },
     {
       "key": "kit.adapter",
       "kind": "framework configuration",
       "value": "@sveltejs/adapter-vercel",
-      "declared_in": ["svelte.config.js:9"],
+      "declared_in": [
+        "svelte.config.js:9"
+      ],
       "reads": []
     },
     {
       "key": "engine-strict",
       "kind": "package manager configuration",
       "value": true,
-      "declared_in": [".npmrc:1"],
+      "declared_in": [
+        ".npmrc:1"
+      ],
       "reads": []
     },
     {
       "key": "onlyBuiltDependencies",
       "kind": "package manager configuration",
-      "value": ["esbuild"],
-      "declared_in": ["pnpm-workspace.yaml:1"],
+      "value": [
+        "esbuild"
+      ],
+      "declared_in": [
+        "pnpm-workspace.yaml:1"
+      ],
       "reads": []
     },
     {
       "key": "data-sveltekit-preload-data",
       "kind": "framework configuration",
       "value": "hover",
-      "declared_in": ["src/app.html:24"],
+      "declared_in": [
+        "src/app.html:24"
+      ],
       "reads": []
     }
   ],

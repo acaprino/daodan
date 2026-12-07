@@ -29,7 +29,10 @@
         "Skia",
         "Tokio",
         "nvim-rs"
-      ]
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Neovide, a graphical user interface for Neovim rendered with Skia in a winit window."
     },
     {
       "name": "neovide-derive",
@@ -44,7 +47,10 @@
         "Rust",
         "procedural macros",
         "syn"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Derive macros for the settings of the Neovide GUI."
     }
   ],
   "module_edges": [

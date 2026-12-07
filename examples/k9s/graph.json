@@ -19,7 +19,10 @@
         "kubernetes",
         "client-go",
         "make"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "K9s, a terminal interface in Go (tview and tcell) to navigate, observe and manage the resources of Kubernetes clusters."
     }
   ],
   "module_edges": [],

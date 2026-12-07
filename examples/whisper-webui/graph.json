@@ -1,413 +1,1198 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "whisper-webui",
- "modules": [
-  {
-   "name": null,
-   "root": ".",
-   "tool": "pip",
-   "manifest": "requirements.txt",
-   "lockfile": null,
-   "languages": ["python", "yaml", "shell", "batchfile", "dockerfile", "jupyter-notebook"],
-   "toolchains": [
-    {"tool": "python", "version": "3.10", "declared_in": ".github/workflows/ci.yml:20"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/ci.yml:20"},
-    {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/ci.yml:20"}
-   ],
-   "technologies": [
-    "python", "gradio", "gradio-i18n", "pytorch", "torchaudio", "faster-whisper", "ctranslate2",
-    "openai-whisper", "transformers", "huggingface-hub", "pyannote-audio", "ultimatevocalremover-api",
-    "silero-vad", "pytubefix", "deepl", "ruamel-yaml", "pyyaml", "pydantic", "fastapi", "requests",
-    "numpy", "pandas", "scipy", "soundfile", "rich", "matplotlib", "pyrubberband", "pytest", "jiwer",
-    "ffmpeg", "docker", "docker-compose", "bash", "batch", "jupyter", "google-colab", "github-actions"
-   ],
-   "start": {"command": "python app.py", "declared_in": "Dockerfile:34", "port": 7860},
-   "test": {"command": "python -m pytest -rs tests", "declared_in": ".github/workflows/ci.yml:42", "runner": "pytest", "source": "ci"}
-  },
-  {
-   "name": null,
-   "root": "backend",
-   "tool": "pip",
-   "manifest": "backend/requirements-backend.txt",
-   "lockfile": null,
-   "languages": ["python", "yaml", "dockerfile", "nginx"],
-   "toolchains": [
-    {"tool": "python", "version": "3.10", "declared_in": ".github/workflows/ci.yml:48"},
-    {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/ci.yml:48"},
-    {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/ci.yml:48"}
-   ],
-   "technologies": [
-    "python", "fastapi", "starlette", "uvicorn", "pydantic", "sqlalchemy", "sqlmodel", "sqlite",
-    "python-dotenv", "httpx", "gradio", "faster-whisper", "silero-vad", "ultimatevocalremover-api",
-    "pytorch", "numpy", "requests", "pyyaml", "pytest", "pytest-asyncio", "jiwer", "nginx",
-    "ffmpeg", "docker", "docker-compose", "github-actions"
-   ],
-   "start": {"command": "uvicorn backend.main:app --host 0.0.0.0 --port 8000", "declared_in": "backend/Dockerfile:36", "port": 8000},
-   "test": {"command": "python -m pytest -rs backend/tests", "declared_in": ".github/workflows/ci.yml:71", "runner": "pytest", "source": "ci"}
-  }
- ],
- "module_edges": [
-  {
-   "from": "backend",
-   "to": ".",
-   "kind": "includes ../requirements.txt and imports modules.*",
-   "declared_in": [
-    "backend/requirements-backend.txt:2",
-    "backend/main.py:18",
-    "backend/common/config_loader.py:3",
-    "backend/routers/transcription/router.py:13",
-    "backend/routers/vad/router.py:12",
-    "backend/routers/bgm_separation/router.py:14"
-   ]
-  }
- ],
- "externals": [
-  {
-   "registry": "huggingface",
-   "type": "servizio o API",
-   "declared_in": [
-    "modules/whisper/faster_whisper_inference.py:142",
-    "modules/whisper/insanely_fast_whisper_inference.py:201",
-    "modules/translation/nllb_inference.py:55",
-    "modules/diarize/diarize_pipeline.py:25"
-   ],
-   "used_by": [
-    "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
-    "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.download_model",
-    "modules/translation/nllb_inference.py::NLLBInference.update_model",
-    "modules/diarize/diarize_pipeline.py::DiarizationPipeline.__init__"
-   ]
-  },
-  {
-   "registry": "youtube",
-   "type": "servizio o API",
-   "declared_in": ["requirements.txt:20", "modules/utils/youtube_manager.py:1"],
-   "used_by": [
-    "modules/utils/youtube_manager.py::get_ytdata",
-    "modules/utils/youtube_manager.py::get_ytmetas",
-    "modules/utils/youtube_manager.py::get_ytaudio"
-   ]
-  },
-  {
-   "registry": "deepl",
-   "type": "servizio o API",
-   "url": "https://api.deepl.com/v2/translate",
-   "declared_in": ["modules/translation/deepl_api.py:190"],
-   "used_by": ["modules/translation/deepl_api.py::DeepLAPI.request_deepl_translate"]
-  },
-  {
-   "registry": "sqlite",
-   "type": "database",
-   "declared_in": ["backend/db/db_instance.py:16", "backend/configs/.env.example:2"],
-   "used_by": ["backend/db/db_instance.py::init_db"]
-  },
-  {
-   "registry": "nginx",
-   "type": "gateway",
-   "declared_in": ["backend/nginx/nginx.conf:15"],
-   "used_by": []
-  },
-  {
-   "registry": "github",
-   "type": "servizio o API",
-   "declared_in": ["requirements.txt:15", "requirements.txt:23", "requirements.txt:24", "tests/test_config.py:11", "backend/tests/test_backend_config.py:23"],
-   "used_by": ["tests/test_config.py::download_file", "backend/tests/test_backend_config.py::setup_test_file", "notebook/whisper-webui.ipynb"]
-  },
-  {
-   "name": "PyPI",
-   "type": "servizio o API",
-   "declared_in": ["Dockerfile:14", "backend/Dockerfile:15", "requirements.txt:1"],
-   "used_by": ["Dockerfile", "backend/Dockerfile", "Install.sh", "Install.bat"]
-  },
-  {
-   "registry": "docker-hub",
-   "type": "servizio o API",
-   "declared_in": ["Dockerfile:1", "backend/Dockerfile:1", ".github/workflows/publish-docker.yml:69"],
-   "used_by": ["Dockerfile", "backend/Dockerfile", ".github/workflows/publish-docker.yml"]
-  },
-  {
-   "name": "GitHub Container Registry",
-   "type": "servizio o API",
-   "url": "ghcr.io",
-   "declared_in": [".github/workflows/publish-ghcr.yml:72"],
-   "used_by": [".github/workflows/publish-ghcr.yml"]
-  },
-  {
-   "name": "Google Colab",
-   "type": "servizio o API",
-   "declared_in": ["notebook/whisper-webui.ipynb:82"],
-   "used_by": ["notebook/whisper-webui.ipynb"]
-  },
-  {
-   "registry": "google.drive",
-   "type": "servizio o API",
-   "declared_in": ["notebook/whisper-webui.ipynb:84"],
-   "used_by": ["notebook/whisper-webui.ipynb"]
-  }
- ],
- "entry_points": {
-  "route": [
-   {"module": "backend", "method": "GET", "path": "/", "handler": "backend/main.py::index", "at": "backend/main.py:86"},
-   {"module": "backend", "method": "POST", "path": "/transcription/", "literal": "/", "handler": "backend/routers/transcription/router.py::transcription", "at": "backend/routers/transcription/router.py:96", "prefix_at": "backend/routers/transcription/router.py:26"},
-   {"module": "backend", "method": "POST", "path": "/vad/", "literal": "/", "handler": "backend/routers/vad/router.py::vad", "at": "backend/routers/vad/router.py:65", "prefix_at": "backend/routers/vad/router.py:19"},
-   {"module": "backend", "method": "POST", "path": "/bgm-separation/", "literal": "/", "handler": "backend/routers/bgm_separation/router.py::bgm_separation", "at": "backend/routers/bgm_separation/router.py:86", "prefix_at": "backend/routers/bgm_separation/router.py:26"},
-   {"module": "backend", "method": "GET", "path": "/task/{identifier}", "literal": "/{identifier}", "handler": "backend/routers/task/router.py::get_task", "at": "backend/routers/task/router.py:28", "prefix_at": "backend/routers/task/router.py:24"},
-   {"module": "backend", "method": "GET", "path": "/task/file/{identifier}", "literal": "/file/{identifier}", "handler": "backend/routers/task/router.py::get_file_task", "at": "backend/routers/task/router.py:50", "prefix_at": "backend/routers/task/router.py:24"},
-   {"module": "backend", "method": "GET", "path": "/docs", "literal": "FastAPI(", "kind": "Swagger UI served by FastAPI", "at": "backend/main.py:58"},
-   {"module": "backend", "method": "GET", "path": "/redoc", "literal": "FastAPI(", "kind": "ReDoc documentation served by FastAPI", "at": "backend/main.py:58"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "whisper-webui",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "yaml",
+        "shell",
+        "batchfile",
+        "dockerfile",
+        "jupyter-notebook"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/ci.yml:20"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/ci.yml:20"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/ci.yml:20"
+        }
+      ],
+      "technologies": [
+        "python",
+        "gradio",
+        "gradio-i18n",
+        "pytorch",
+        "torchaudio",
+        "faster-whisper",
+        "ctranslate2",
+        "openai-whisper",
+        "transformers",
+        "huggingface-hub",
+        "pyannote-audio",
+        "ultimatevocalremover-api",
+        "silero-vad",
+        "pytubefix",
+        "deepl",
+        "ruamel-yaml",
+        "pyyaml",
+        "pydantic",
+        "fastapi",
+        "requests",
+        "numpy",
+        "pandas",
+        "scipy",
+        "soundfile",
+        "rich",
+        "matplotlib",
+        "pyrubberband",
+        "pytest",
+        "jiwer",
+        "ffmpeg",
+        "docker",
+        "docker-compose",
+        "bash",
+        "batch",
+        "jupyter",
+        "google-colab",
+        "github-actions"
+      ],
+      "start": {
+        "command": "python app.py",
+        "declared_in": "Dockerfile:34",
+        "port": 7860
+      },
+      "test": {
+        "command": "python -m pytest -rs tests",
+        "declared_in": ".github/workflows/ci.yml:42",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Gradio web interface for Whisper: transcribes files, YouTube links and microphone audio to subtitles, with voice activity detection, background music separation, speaker diarization and subtitle translation."
+    },
+    {
+      "name": null,
+      "root": "backend",
+      "tool": "pip",
+      "manifest": "backend/requirements-backend.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "yaml",
+        "dockerfile",
+        "nginx"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.10",
+          "declared_in": ".github/workflows/ci.yml:48"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/ci.yml:48"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/ci.yml:48"
+        }
+      ],
+      "technologies": [
+        "python",
+        "fastapi",
+        "starlette",
+        "uvicorn",
+        "pydantic",
+        "sqlalchemy",
+        "sqlmodel",
+        "sqlite",
+        "python-dotenv",
+        "httpx",
+        "gradio",
+        "faster-whisper",
+        "silero-vad",
+        "ultimatevocalremover-api",
+        "pytorch",
+        "numpy",
+        "requests",
+        "pyyaml",
+        "pytest",
+        "pytest-asyncio",
+        "jiwer",
+        "nginx",
+        "ffmpeg",
+        "docker",
+        "docker-compose",
+        "github-actions"
+      ],
+      "start": {
+        "command": "uvicorn backend.main:app --host 0.0.0.0 --port 8000",
+        "declared_in": "backend/Dockerfile:36",
+        "port": 8000
+      },
+      "test": {
+        "command": "python -m pytest -rs backend/tests",
+        "declared_in": ".github/workflows/ci.yml:71",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "runnable": true,
+      "type": "service",
+      "description": "FastAPI REST API over the same modules: transcription, VAD and background music separation tasks, polled through task records in a database."
+    }
   ],
-  "page": [
-   {"module": ".", "title": "File", "in": "app.py", "at": "app.py:114", "kind": "Gradio TabItem"},
-   {"module": ".", "title": "Youtube", "in": "app.py", "at": "app.py:148", "kind": "Gradio TabItem"},
-   {"module": ".", "title": "Mic", "in": "app.py", "at": "app.py:176", "kind": "Gradio TabItem"},
-   {"module": ".", "title": "T2T Translation", "in": "app.py", "at": "app.py:197", "kind": "Gradio TabItem (with DeepL API subtab at app.py:201 and NLLB subtab at app.py:236)"},
-   {"module": ".", "title": "BGM Separation", "in": "app.py", "at": "app.py:272", "kind": "Gradio TabItem"}
+  "module_edges": [
+    {
+      "from": "backend",
+      "to": ".",
+      "kind": "includes ../requirements.txt and imports modules.*",
+      "declared_in": [
+        "backend/requirements-backend.txt:2",
+        "backend/main.py:18",
+        "backend/common/config_loader.py:3",
+        "backend/routers/transcription/router.py:13",
+        "backend/routers/vad/router.py:12",
+        "backend/routers/bgm_separation/router.py:14"
+      ]
+    }
   ],
-  "action": [
-   {"module": ".", "label": "GENERATE SUBTITLE FILE (File)", "in": "app.py", "at": "app.py:143", "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file", "does": "runs transcription pipeline on uploaded files or Colab folder and writes subtitles"},
-   {"module": ".", "label": "Open outputs folder (File)", "in": "app.py", "at": "app.py:146", "handler": "app.py::App.open_folder", "does": "opens outputs directory on host"},
-   {"module": ".", "label": "GENERATE SUBTITLE FILE (Youtube)", "in": "app.py", "at": "app.py:169", "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube", "does": "downloads YouTube audio, transcribes it, and writes subtitles"},
-   {"module": ".", "label": "Youtube Link change", "in": "app.py", "at": "app.py:172", "handler": "modules/utils/youtube_manager.py::get_ytmetas", "does": "loads YouTube thumbnail, title, and description preview"},
-   {"module": ".", "label": "Open outputs folder (Youtube)", "in": "app.py", "at": "app.py:174", "handler": "app.py::App.open_folder", "does": "opens outputs directory on host"},
-   {"module": ".", "label": "GENERATE SUBTITLE FILE (Mic)", "in": "app.py", "at": "app.py:192", "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_mic", "does": "transcribes recorded microphone audio and writes subtitles"},
-   {"module": ".", "label": "Open outputs folder (Mic)", "in": "app.py", "at": "app.py:195", "handler": "app.py::App.open_folder", "does": "opens outputs directory on host"},
-   {"module": ".", "label": "TRANSLATE SUBTITLE FILE (DeepL API)", "in": "app.py", "at": "app.py:226", "handler": "modules/translation/deepl_api.py::DeepLAPI.translate_deepl", "does": "translates uploaded subtitle files via DeepL REST API"},
-   {"module": ".", "label": "Open translations folder (DeepL API)", "in": "app.py", "at": "app.py:231", "handler": "app.py::App.open_folder", "does": "opens outputs/translations directory on host"},
-   {"module": ".", "label": "TRANSLATE SUBTITLE FILE (NLLB)", "in": "app.py", "at": "app.py:262", "handler": "modules/translation/translation_base.py::TranslationBase.translate_file", "does": "translates uploaded subtitle files with local Facebook NLLB-200 model"},
-   {"module": ".", "label": "Open translations folder (NLLB)", "in": "app.py", "at": "app.py:267", "handler": "app.py::App.open_folder", "does": "opens outputs/translations directory on host"},
-   {"module": ".", "label": "SEPARATE BACKGROUND MUSIC", "in": "app.py", "at": "app.py:291", "handler": "modules/uvr/music_separator.py::MusicSeparator.separate_files", "does": "separates uploaded audio into instrumental and vocal WAV files"},
-   {"module": ".", "label": "Open instrumental folder", "in": "app.py", "at": "app.py:295", "handler": "app.py::App.open_folder", "does": "opens outputs/UVR/instrumental directory on host"},
-   {"module": ".", "label": "Open vocals folder", "in": "app.py", "at": "app.py:300", "handler": "app.py::App.open_folder", "does": "opens outputs/UVR/vocals directory on host"}
+  "externals": [
+    {
+      "registry": "huggingface",
+      "type": "servizio o API",
+      "declared_in": [
+        "modules/whisper/faster_whisper_inference.py:142",
+        "modules/whisper/insanely_fast_whisper_inference.py:201",
+        "modules/translation/nllb_inference.py:55",
+        "modules/diarize/diarize_pipeline.py:25"
+      ],
+      "used_by": [
+        "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
+        "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.download_model",
+        "modules/translation/nllb_inference.py::NLLBInference.update_model",
+        "modules/diarize/diarize_pipeline.py::DiarizationPipeline.__init__"
+      ]
+    },
+    {
+      "registry": "youtube",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:20",
+        "modules/utils/youtube_manager.py:1"
+      ],
+      "used_by": [
+        "modules/utils/youtube_manager.py::get_ytdata",
+        "modules/utils/youtube_manager.py::get_ytmetas",
+        "modules/utils/youtube_manager.py::get_ytaudio"
+      ]
+    },
+    {
+      "registry": "deepl",
+      "type": "servizio o API",
+      "url": "https://api.deepl.com/v2/translate",
+      "declared_in": [
+        "modules/translation/deepl_api.py:190"
+      ],
+      "used_by": [
+        "modules/translation/deepl_api.py::DeepLAPI.request_deepl_translate"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "backend/db/db_instance.py:16",
+        "backend/configs/.env.example:2"
+      ],
+      "used_by": [
+        "backend/db/db_instance.py::init_db"
+      ]
+    },
+    {
+      "registry": "nginx",
+      "type": "gateway",
+      "declared_in": [
+        "backend/nginx/nginx.conf:15"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:15",
+        "requirements.txt:23",
+        "requirements.txt:24",
+        "tests/test_config.py:11",
+        "backend/tests/test_backend_config.py:23"
+      ],
+      "used_by": [
+        "tests/test_config.py::download_file",
+        "backend/tests/test_backend_config.py::setup_test_file",
+        "notebook/whisper-webui.ipynb"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:14",
+        "backend/Dockerfile:15",
+        "requirements.txt:1"
+      ],
+      "used_by": [
+        "Dockerfile",
+        "backend/Dockerfile",
+        "Install.sh",
+        "Install.bat"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:1",
+        "backend/Dockerfile:1",
+        ".github/workflows/publish-docker.yml:69"
+      ],
+      "used_by": [
+        "Dockerfile",
+        "backend/Dockerfile",
+        ".github/workflows/publish-docker.yml"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "url": "ghcr.io",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:72"
+      ],
+      "used_by": [
+        ".github/workflows/publish-ghcr.yml"
+      ]
+    },
+    {
+      "name": "Google Colab",
+      "type": "servizio o API",
+      "declared_in": [
+        "notebook/whisper-webui.ipynb:82"
+      ],
+      "used_by": [
+        "notebook/whisper-webui.ipynb"
+      ]
+    },
+    {
+      "registry": "google.drive",
+      "type": "servizio o API",
+      "declared_in": [
+        "notebook/whisper-webui.ipynb:84"
+      ],
+      "used_by": [
+        "notebook/whisper-webui.ipynb"
+      ]
+    }
   ],
-  "main": [
-   {"module": ".", "at": "app.py:371", "symbol": "app.py::App.launch", "kind": "Gradio Web UI CLI entrypoint"},
-   {"module": "backend", "at": "backend/main.py:58", "symbol": "backend/main.py::app", "kind": "FastAPI ASGI app run by Uvicorn"},
-   {"module": ".", "at": "Install.sh:1", "kind": "Unix venv installer script"},
-   {"module": ".", "at": "Install.bat:1", "kind": "Windows venv installer script"},
-   {"module": ".", "at": "start-webui.sh:1", "kind": "Unix launcher script"},
-   {"module": ".", "at": "start-webui.bat:1", "kind": "Windows launcher script"},
-   {"module": ".", "at": "user-start-webui.bat:1", "kind": "Windows customizable argument launcher"},
-   {"module": ".", "at": "notebook/whisper-webui.ipynb:153", "kind": "Google Colab notebook launcher"}
-  ],
-  "scheduled": [
-   {"module": "backend", "at": "backend/main.py:21", "handler": "backend/common/cache_manager.py::cleanup_old_files", "kind": "daemon thread looping every cache.frequency seconds (default 60s) to delete files past cache.ttl (default 600s)"}
-  ],
-  "event": [
-   {"module": "backend", "at": "backend/main.py:35", "handler": "backend/main.py::lifespan", "kind": "FastAPI lifespan startup/shutdown handler"},
-   {"module": "backend", "at": "backend/routers/transcription/router.py:131", "handler": "backend/routers/transcription/router.py::run_transcription", "kind": "FastAPI BackgroundTasks worker"},
-   {"module": "backend", "at": "backend/routers/vad/router.py:97", "handler": "backend/routers/vad/router.py::run_vad", "kind": "FastAPI BackgroundTasks worker"},
-   {"module": "backend", "at": "backend/routers/bgm_separation/router.py:110", "handler": "backend/routers/bgm_separation/router.py::run_bgm_separation", "kind": "FastAPI BackgroundTasks worker"}
-  ],
-  "test": [
-   {"module": ".", "at": "tests/test_transcription.py:95", "symbol": "tests/test_transcription.py::test_transcribe", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_vad.py:20", "symbol": "tests/test_vad.py::test_vad_pipeline", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_vad.py:35", "symbol": "tests/test_vad.py::test_vad", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_bgm_separation.py:25", "symbol": "tests/test_bgm_separation.py::test_bgm_separation_pipeline", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_bgm_separation.py:46", "symbol": "tests/test_bgm_separation.py::test_bgm_separation_with_vad_pipeline", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_diarization.py:24", "symbol": "tests/test_diarization.py::test_diarization_pipeline", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_translation.py:13", "symbol": "tests/test_translation.py::test_nllb_inference", "runner": "pytest"},
-   {"module": ".", "at": "tests/test_translation.py:39", "symbol": "tests/test_translation.py::test_deepl_api", "runner": "pytest"},
-   {"module": "backend", "at": "backend/tests/test_backend_transcription.py:19", "symbol": "backend/tests/test_backend_transcription.py::test_transcription_endpoint", "runner": "pytest"},
-   {"module": "backend", "at": "backend/tests/test_backend_vad.py:19", "symbol": "backend/tests/test_backend_vad.py::test_transcription_endpoint", "runner": "pytest"},
-   {"module": "backend", "at": "backend/tests/test_backend_bgm_separation.py:22", "symbol": "backend/tests/test_backend_bgm_separation.py::test_transcription_endpoint", "runner": "pytest"}
-  ]
- },
- "routes": [
-  {"caller": "backend/main.py:92", "module": "backend", "method": "GET", "path": "/docs", "kind": "redirect from GET /"},
-  {"caller": "backend/tests/test_backend_transcription.py:27", "module": "backend", "method": "POST", "path": "/transcription/", "handler": "backend/routers/transcription/router.py::transcription", "kind": "TestClient call (posts to /transcription, matched via FastAPI trailing-slash redirect)"},
-  {"caller": "backend/tests/test_backend_vad.py:27", "module": "backend", "method": "POST", "path": "/vad/", "handler": "backend/routers/vad/router.py::vad", "kind": "TestClient call (posts to /vad)"},
-  {"caller": "backend/tests/test_backend_bgm_separation.py:30", "module": "backend", "method": "POST", "path": "/bgm-separation/", "handler": "backend/routers/bgm_separation/router.py::bgm_separation", "kind": "TestClient call (posts to /bgm-separation)"},
-  {"caller": "backend/tests/test_task_status.py:13", "module": "backend", "method": "GET", "path": "/task/{identifier}", "handler": "backend/routers/task/router.py::get_task", "kind": "TestClient polling helper"},
-  {"caller": "backend/tests/test_task_status.py:24", "module": "backend", "method": "GET", "path": "/task/file/{identifier}", "handler": "backend/routers/task/router.py::get_file_task", "kind": "TestClient file download helper"}
- ],
- "external_calls": [
-  {"caller": "modules/translation/deepl_api.py:199", "to": "deepl", "method": "POST", "path": "/v2/translate", "what": "translates up to 50 subtitle segments per request against api.deepl.com or api-free.deepl.com", "used_by": ["modules/translation/deepl_api.py:151", "app.py:226", "tests/test_translation.py:46"]},
-  {"caller": "modules/utils/youtube_manager.py:11", "to": "youtube", "what": "fetches YouTube video thumbnail, title, and description via pytubefix", "used_by": ["app.py:172"]},
-  {"caller": "modules/utils/youtube_manager.py:19", "to": "youtube", "what": "downloads audio-only stream via pytubefix into modules/yt_tmp.wav", "used_by": ["modules/whisper/base_transcription_pipeline.py:420", "tests/test_config.py:39"]},
-  {"caller": "modules/whisper/faster_whisper_inference.py:142", "to": "huggingface", "what": "downloads custom Faster-Whisper model repository via huggingface_hub.snapshot_download", "used_by": ["modules/whisper/faster_whisper_inference.py:72", "backend/routers/transcription/router.py:49"]},
-  {"caller": "modules/whisper/faster_whisper_inference.py:159", "to": "huggingface", "what": "downloads official Systran/faster-whisper model when not cached locally", "used_by": ["modules/whisper/faster_whisper_inference.py:72", "backend/routers/transcription/router.py:49"]},
-  {"caller": "modules/whisper/insanely_fast_whisper_inference.py:201", "to": "huggingface", "what": "downloads openai/whisper-* or distil-whisper/* safetensors and tokenizer files via hf_hub_download", "used_by": ["modules/whisper/insanely_fast_whisper_inference.py:137"]},
-  {"caller": "modules/translation/nllb_inference.py:55", "to": "huggingface", "what": "downloads Facebook NLLB-200 seq2seq model weights via transformers", "used_by": ["modules/translation/translation_base.py:91"]},
-  {"caller": "modules/translation/nllb_inference.py:58", "to": "huggingface", "what": "downloads Facebook NLLB-200 tokenizer files via transformers", "used_by": ["modules/translation/translation_base.py:91"]},
-  {"caller": "modules/diarize/diarize_pipeline.py:25", "to": "huggingface", "what": "downloads gated pyannote/speaker-diarization-3.1 pipeline using HF auth token", "used_by": ["modules/diarize/diarizer.py:120"]},
-  {"caller": "backend/common/audio.py:29", "to": "arbitrary URL (unused file_url parameter)", "method": "GET", "what": "downloads remote audio bytes via httpx.AsyncClient when file_url is supplied (no router passes file_url)"},
-  {"caller": "tests/test_config.py:54", "to": "github", "method": "GET", "what": "downloads jfk.wav sample audio fixture for pytest"},
-  {"caller": "backend/tests/test_backend_config.py:41", "to": "github", "method": "GET", "what": "downloads jfk.wav sample audio fixture for backend pytest"},
-  {"caller": "Dockerfile:1", "to": "docker-hub", "what": "pulls debian:bookworm-slim base image for Web UI container build"},
-  {"caller": "backend/Dockerfile:1", "to": "docker-hub", "what": "pulls debian:bookworm-slim base image for backend container build"},
-  {"caller": "Dockerfile:14", "to": "PyPI", "what": "installs requirements.txt packages (including PyTorch CUDA wheel index and GitHub VCS packages)"},
-  {"caller": "backend/Dockerfile:15", "to": "PyPI", "what": "installs backend/requirements-backend.txt packages"},
-  {"caller": ".github/workflows/publish-docker.yml:89", "to": "docker-hub", "what": "pushes versioned and latest Web UI and backend Docker images"},
-  {"caller": ".github/workflows/publish-ghcr.yml:91", "to": "GitHub Container Registry", "what": "pushes versioned and latest Web UI and backend images to ghcr.io"},
-  {"caller": "notebook/whisper-webui.ipynb:84", "to": "google.drive", "what": "mounts Google Drive at /content/drive in Google Colab"}
- ],
- "stores": {
-  "database/tasks": {
-   "node_type": "entità",
-   "kind": "SQLite/SQLModel table tasks",
-   "declared_in": ["backend/db/task/models.py:75", "backend/db/db_instance.py:18"],
-   "writes": [
-    "backend/db/task/dao.py::add_task_to_db",
-    "backend/db/task/dao.py::update_task_status_in_db",
-    "backend/db/task/dao.py::delete_task_from_db"
-   ],
-   "reads": [
-    "backend/db/task/dao.py::get_task_status_from_db",
-    "backend/db/task/dao.py::get_all_tasks_status_from_db"
-   ],
-   "through": {
-    "writes": [
-     "backend/routers/transcription/router.py::transcription",
-     "backend/routers/transcription/router.py::run_transcription",
-     "backend/routers/transcription/router.py::create_progress_callback",
-     "backend/routers/vad/router.py::vad",
-     "backend/routers/vad/router.py::run_vad",
-     "backend/routers/bgm_separation/router.py::bgm_separation",
-     "backend/routers/bgm_separation/router.py::run_bgm_separation"
+  "entry_points": {
+    "route": [
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/",
+        "handler": "backend/main.py::index",
+        "at": "backend/main.py:86"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/transcription/",
+        "literal": "/",
+        "handler": "backend/routers/transcription/router.py::transcription",
+        "at": "backend/routers/transcription/router.py:96",
+        "prefix_at": "backend/routers/transcription/router.py:26"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/vad/",
+        "literal": "/",
+        "handler": "backend/routers/vad/router.py::vad",
+        "at": "backend/routers/vad/router.py:65",
+        "prefix_at": "backend/routers/vad/router.py:19"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/bgm-separation/",
+        "literal": "/",
+        "handler": "backend/routers/bgm_separation/router.py::bgm_separation",
+        "at": "backend/routers/bgm_separation/router.py:86",
+        "prefix_at": "backend/routers/bgm_separation/router.py:26"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/task/{identifier}",
+        "literal": "/{identifier}",
+        "handler": "backend/routers/task/router.py::get_task",
+        "at": "backend/routers/task/router.py:28",
+        "prefix_at": "backend/routers/task/router.py:24"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/task/file/{identifier}",
+        "literal": "/file/{identifier}",
+        "handler": "backend/routers/task/router.py::get_file_task",
+        "at": "backend/routers/task/router.py:50",
+        "prefix_at": "backend/routers/task/router.py:24"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/docs",
+        "literal": "FastAPI(",
+        "kind": "Swagger UI served by FastAPI",
+        "at": "backend/main.py:58"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/redoc",
+        "literal": "FastAPI(",
+        "kind": "ReDoc documentation served by FastAPI",
+        "at": "backend/main.py:58"
+      }
     ],
-    "reads": [
-     "backend/routers/task/router.py::get_task",
-     "backend/routers/task/router.py::get_file_task"
+    "page": [
+      {
+        "module": ".",
+        "title": "File",
+        "in": "app.py",
+        "at": "app.py:114",
+        "kind": "Gradio TabItem"
+      },
+      {
+        "module": ".",
+        "title": "Youtube",
+        "in": "app.py",
+        "at": "app.py:148",
+        "kind": "Gradio TabItem"
+      },
+      {
+        "module": ".",
+        "title": "Mic",
+        "in": "app.py",
+        "at": "app.py:176",
+        "kind": "Gradio TabItem"
+      },
+      {
+        "module": ".",
+        "title": "T2T Translation",
+        "in": "app.py",
+        "at": "app.py:197",
+        "kind": "Gradio TabItem (with DeepL API subtab at app.py:201 and NLLB subtab at app.py:236)"
+      },
+      {
+        "module": ".",
+        "title": "BGM Separation",
+        "in": "app.py",
+        "at": "app.py:272",
+        "kind": "Gradio TabItem"
+      }
+    ],
+    "action": [
+      {
+        "module": ".",
+        "label": "GENERATE SUBTITLE FILE (File)",
+        "in": "app.py",
+        "at": "app.py:143",
+        "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file",
+        "does": "runs transcription pipeline on uploaded files or Colab folder and writes subtitles"
+      },
+      {
+        "module": ".",
+        "label": "Open outputs folder (File)",
+        "in": "app.py",
+        "at": "app.py:146",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs directory on host"
+      },
+      {
+        "module": ".",
+        "label": "GENERATE SUBTITLE FILE (Youtube)",
+        "in": "app.py",
+        "at": "app.py:169",
+        "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
+        "does": "downloads YouTube audio, transcribes it, and writes subtitles"
+      },
+      {
+        "module": ".",
+        "label": "Youtube Link change",
+        "in": "app.py",
+        "at": "app.py:172",
+        "handler": "modules/utils/youtube_manager.py::get_ytmetas",
+        "does": "loads YouTube thumbnail, title, and description preview"
+      },
+      {
+        "module": ".",
+        "label": "Open outputs folder (Youtube)",
+        "in": "app.py",
+        "at": "app.py:174",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs directory on host"
+      },
+      {
+        "module": ".",
+        "label": "GENERATE SUBTITLE FILE (Mic)",
+        "in": "app.py",
+        "at": "app.py:192",
+        "handler": "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_mic",
+        "does": "transcribes recorded microphone audio and writes subtitles"
+      },
+      {
+        "module": ".",
+        "label": "Open outputs folder (Mic)",
+        "in": "app.py",
+        "at": "app.py:195",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs directory on host"
+      },
+      {
+        "module": ".",
+        "label": "TRANSLATE SUBTITLE FILE (DeepL API)",
+        "in": "app.py",
+        "at": "app.py:226",
+        "handler": "modules/translation/deepl_api.py::DeepLAPI.translate_deepl",
+        "does": "translates uploaded subtitle files via DeepL REST API"
+      },
+      {
+        "module": ".",
+        "label": "Open translations folder (DeepL API)",
+        "in": "app.py",
+        "at": "app.py:231",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs/translations directory on host"
+      },
+      {
+        "module": ".",
+        "label": "TRANSLATE SUBTITLE FILE (NLLB)",
+        "in": "app.py",
+        "at": "app.py:262",
+        "handler": "modules/translation/translation_base.py::TranslationBase.translate_file",
+        "does": "translates uploaded subtitle files with local Facebook NLLB-200 model"
+      },
+      {
+        "module": ".",
+        "label": "Open translations folder (NLLB)",
+        "in": "app.py",
+        "at": "app.py:267",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs/translations directory on host"
+      },
+      {
+        "module": ".",
+        "label": "SEPARATE BACKGROUND MUSIC",
+        "in": "app.py",
+        "at": "app.py:291",
+        "handler": "modules/uvr/music_separator.py::MusicSeparator.separate_files",
+        "does": "separates uploaded audio into instrumental and vocal WAV files"
+      },
+      {
+        "module": ".",
+        "label": "Open instrumental folder",
+        "in": "app.py",
+        "at": "app.py:295",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs/UVR/instrumental directory on host"
+      },
+      {
+        "module": ".",
+        "label": "Open vocals folder",
+        "in": "app.py",
+        "at": "app.py:300",
+        "handler": "app.py::App.open_folder",
+        "does": "opens outputs/UVR/vocals directory on host"
+      }
+    ],
+    "main": [
+      {
+        "module": ".",
+        "at": "app.py:371",
+        "symbol": "app.py::App.launch",
+        "kind": "Gradio Web UI CLI entrypoint"
+      },
+      {
+        "module": "backend",
+        "at": "backend/main.py:58",
+        "symbol": "backend/main.py::app",
+        "kind": "FastAPI ASGI app run by Uvicorn"
+      },
+      {
+        "module": ".",
+        "at": "Install.sh:1",
+        "kind": "Unix venv installer script"
+      },
+      {
+        "module": ".",
+        "at": "Install.bat:1",
+        "kind": "Windows venv installer script"
+      },
+      {
+        "module": ".",
+        "at": "start-webui.sh:1",
+        "kind": "Unix launcher script"
+      },
+      {
+        "module": ".",
+        "at": "start-webui.bat:1",
+        "kind": "Windows launcher script"
+      },
+      {
+        "module": ".",
+        "at": "user-start-webui.bat:1",
+        "kind": "Windows customizable argument launcher"
+      },
+      {
+        "module": ".",
+        "at": "notebook/whisper-webui.ipynb:153",
+        "kind": "Google Colab notebook launcher"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "backend",
+        "at": "backend/main.py:21",
+        "handler": "backend/common/cache_manager.py::cleanup_old_files",
+        "kind": "daemon thread looping every cache.frequency seconds (default 60s) to delete files past cache.ttl (default 600s)"
+      }
+    ],
+    "event": [
+      {
+        "module": "backend",
+        "at": "backend/main.py:35",
+        "handler": "backend/main.py::lifespan",
+        "kind": "FastAPI lifespan startup/shutdown handler"
+      },
+      {
+        "module": "backend",
+        "at": "backend/routers/transcription/router.py:131",
+        "handler": "backend/routers/transcription/router.py::run_transcription",
+        "kind": "FastAPI BackgroundTasks worker"
+      },
+      {
+        "module": "backend",
+        "at": "backend/routers/vad/router.py:97",
+        "handler": "backend/routers/vad/router.py::run_vad",
+        "kind": "FastAPI BackgroundTasks worker"
+      },
+      {
+        "module": "backend",
+        "at": "backend/routers/bgm_separation/router.py:110",
+        "handler": "backend/routers/bgm_separation/router.py::run_bgm_separation",
+        "kind": "FastAPI BackgroundTasks worker"
+      }
+    ],
+    "test": [
+      {
+        "module": ".",
+        "at": "tests/test_transcription.py:95",
+        "symbol": "tests/test_transcription.py::test_transcribe",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_vad.py:20",
+        "symbol": "tests/test_vad.py::test_vad_pipeline",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_vad.py:35",
+        "symbol": "tests/test_vad.py::test_vad",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_bgm_separation.py:25",
+        "symbol": "tests/test_bgm_separation.py::test_bgm_separation_pipeline",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_bgm_separation.py:46",
+        "symbol": "tests/test_bgm_separation.py::test_bgm_separation_with_vad_pipeline",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_diarization.py:24",
+        "symbol": "tests/test_diarization.py::test_diarization_pipeline",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_translation.py:13",
+        "symbol": "tests/test_translation.py::test_nllb_inference",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "at": "tests/test_translation.py:39",
+        "symbol": "tests/test_translation.py::test_deepl_api",
+        "runner": "pytest"
+      },
+      {
+        "module": "backend",
+        "at": "backend/tests/test_backend_transcription.py:19",
+        "symbol": "backend/tests/test_backend_transcription.py::test_transcription_endpoint",
+        "runner": "pytest"
+      },
+      {
+        "module": "backend",
+        "at": "backend/tests/test_backend_vad.py:19",
+        "symbol": "backend/tests/test_backend_vad.py::test_transcription_endpoint",
+        "runner": "pytest"
+      },
+      {
+        "module": "backend",
+        "at": "backend/tests/test_backend_bgm_separation.py:22",
+        "symbol": "backend/tests/test_backend_bgm_separation.py::test_transcription_endpoint",
+        "runner": "pytest"
+      }
     ]
-   }
   },
-  "files/records.db": {
-   "node_type": "filesystem",
-   "kind": "SQLite database file at backend/records.db by default unless DB_URL overrides it",
-   "declared_in": ["backend/db/db_instance.py:16"],
-   "writes": ["backend/db/db_instance.py::init_db"],
-   "reads": ["backend/db/db_instance.py::init_db"]
+  "routes": [
+    {
+      "caller": "backend/main.py:92",
+      "module": "backend",
+      "method": "GET",
+      "path": "/docs",
+      "kind": "redirect from GET /"
+    },
+    {
+      "caller": "backend/tests/test_backend_transcription.py:27",
+      "module": "backend",
+      "method": "POST",
+      "path": "/transcription/",
+      "handler": "backend/routers/transcription/router.py::transcription",
+      "kind": "TestClient call (posts to /transcription, matched via FastAPI trailing-slash redirect)"
+    },
+    {
+      "caller": "backend/tests/test_backend_vad.py:27",
+      "module": "backend",
+      "method": "POST",
+      "path": "/vad/",
+      "handler": "backend/routers/vad/router.py::vad",
+      "kind": "TestClient call (posts to /vad)"
+    },
+    {
+      "caller": "backend/tests/test_backend_bgm_separation.py:30",
+      "module": "backend",
+      "method": "POST",
+      "path": "/bgm-separation/",
+      "handler": "backend/routers/bgm_separation/router.py::bgm_separation",
+      "kind": "TestClient call (posts to /bgm-separation)"
+    },
+    {
+      "caller": "backend/tests/test_task_status.py:13",
+      "module": "backend",
+      "method": "GET",
+      "path": "/task/{identifier}",
+      "handler": "backend/routers/task/router.py::get_task",
+      "kind": "TestClient polling helper"
+    },
+    {
+      "caller": "backend/tests/test_task_status.py:24",
+      "module": "backend",
+      "method": "GET",
+      "path": "/task/file/{identifier}",
+      "handler": "backend/routers/task/router.py::get_file_task",
+      "kind": "TestClient file download helper"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "modules/translation/deepl_api.py:199",
+      "to": "deepl",
+      "method": "POST",
+      "path": "/v2/translate",
+      "what": "translates up to 50 subtitle segments per request against api.deepl.com or api-free.deepl.com",
+      "used_by": [
+        "modules/translation/deepl_api.py:151",
+        "app.py:226",
+        "tests/test_translation.py:46"
+      ]
+    },
+    {
+      "caller": "modules/utils/youtube_manager.py:11",
+      "to": "youtube",
+      "what": "fetches YouTube video thumbnail, title, and description via pytubefix",
+      "used_by": [
+        "app.py:172"
+      ]
+    },
+    {
+      "caller": "modules/utils/youtube_manager.py:19",
+      "to": "youtube",
+      "what": "downloads audio-only stream via pytubefix into modules/yt_tmp.wav",
+      "used_by": [
+        "modules/whisper/base_transcription_pipeline.py:420",
+        "tests/test_config.py:39"
+      ]
+    },
+    {
+      "caller": "modules/whisper/faster_whisper_inference.py:142",
+      "to": "huggingface",
+      "what": "downloads custom Faster-Whisper model repository via huggingface_hub.snapshot_download",
+      "used_by": [
+        "modules/whisper/faster_whisper_inference.py:72",
+        "backend/routers/transcription/router.py:49"
+      ]
+    },
+    {
+      "caller": "modules/whisper/faster_whisper_inference.py:159",
+      "to": "huggingface",
+      "what": "downloads official Systran/faster-whisper model when not cached locally",
+      "used_by": [
+        "modules/whisper/faster_whisper_inference.py:72",
+        "backend/routers/transcription/router.py:49"
+      ]
+    },
+    {
+      "caller": "modules/whisper/insanely_fast_whisper_inference.py:201",
+      "to": "huggingface",
+      "what": "downloads openai/whisper-* or distil-whisper/* safetensors and tokenizer files via hf_hub_download",
+      "used_by": [
+        "modules/whisper/insanely_fast_whisper_inference.py:137"
+      ]
+    },
+    {
+      "caller": "modules/translation/nllb_inference.py:55",
+      "to": "huggingface",
+      "what": "downloads Facebook NLLB-200 seq2seq model weights via transformers",
+      "used_by": [
+        "modules/translation/translation_base.py:91"
+      ]
+    },
+    {
+      "caller": "modules/translation/nllb_inference.py:58",
+      "to": "huggingface",
+      "what": "downloads Facebook NLLB-200 tokenizer files via transformers",
+      "used_by": [
+        "modules/translation/translation_base.py:91"
+      ]
+    },
+    {
+      "caller": "modules/diarize/diarize_pipeline.py:25",
+      "to": "huggingface",
+      "what": "downloads gated pyannote/speaker-diarization-3.1 pipeline using HF auth token",
+      "used_by": [
+        "modules/diarize/diarizer.py:120"
+      ]
+    },
+    {
+      "caller": "backend/common/audio.py:29",
+      "to": "arbitrary URL (unused file_url parameter)",
+      "method": "GET",
+      "what": "downloads remote audio bytes via httpx.AsyncClient when file_url is supplied (no router passes file_url)"
+    },
+    {
+      "caller": "tests/test_config.py:54",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads jfk.wav sample audio fixture for pytest"
+    },
+    {
+      "caller": "backend/tests/test_backend_config.py:41",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads jfk.wav sample audio fixture for backend pytest"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls debian:bookworm-slim base image for Web UI container build"
+    },
+    {
+      "caller": "backend/Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls debian:bookworm-slim base image for backend container build"
+    },
+    {
+      "caller": "Dockerfile:14",
+      "to": "PyPI",
+      "what": "installs requirements.txt packages (including PyTorch CUDA wheel index and GitHub VCS packages)"
+    },
+    {
+      "caller": "backend/Dockerfile:15",
+      "to": "PyPI",
+      "what": "installs backend/requirements-backend.txt packages"
+    },
+    {
+      "caller": ".github/workflows/publish-docker.yml:89",
+      "to": "docker-hub",
+      "what": "pushes versioned and latest Web UI and backend Docker images"
+    },
+    {
+      "caller": ".github/workflows/publish-ghcr.yml:91",
+      "to": "GitHub Container Registry",
+      "what": "pushes versioned and latest Web UI and backend images to ghcr.io"
+    },
+    {
+      "caller": "notebook/whisper-webui.ipynb:84",
+      "to": "google.drive",
+      "what": "mounts Google Drive at /content/drive in Google Colab"
+    }
+  ],
+  "stores": {
+    "database/tasks": {
+      "node_type": "entità",
+      "kind": "SQLite/SQLModel table tasks",
+      "declared_in": [
+        "backend/db/task/models.py:75",
+        "backend/db/db_instance.py:18"
+      ],
+      "writes": [
+        "backend/db/task/dao.py::add_task_to_db",
+        "backend/db/task/dao.py::update_task_status_in_db",
+        "backend/db/task/dao.py::delete_task_from_db"
+      ],
+      "reads": [
+        "backend/db/task/dao.py::get_task_status_from_db",
+        "backend/db/task/dao.py::get_all_tasks_status_from_db"
+      ],
+      "through": {
+        "writes": [
+          "backend/routers/transcription/router.py::transcription",
+          "backend/routers/transcription/router.py::run_transcription",
+          "backend/routers/transcription/router.py::create_progress_callback",
+          "backend/routers/vad/router.py::vad",
+          "backend/routers/vad/router.py::run_vad",
+          "backend/routers/bgm_separation/router.py::bgm_separation",
+          "backend/routers/bgm_separation/router.py::run_bgm_separation"
+        ],
+        "reads": [
+          "backend/routers/task/router.py::get_task",
+          "backend/routers/task/router.py::get_file_task"
+        ]
+      }
+    },
+    "files/records.db": {
+      "node_type": "filesystem",
+      "kind": "SQLite database file at backend/records.db by default unless DB_URL overrides it",
+      "declared_in": [
+        "backend/db/db_instance.py:16"
+      ],
+      "writes": [
+        "backend/db/db_instance.py::init_db"
+      ],
+      "reads": [
+        "backend/db/db_instance.py::init_db"
+      ]
+    },
+    "files/default_parameters.yaml": {
+      "node_type": "filesystem",
+      "kind": "YAML file configs/default_parameters.yaml storing last-used UI defaults",
+      "declared_in": [
+        "modules/utils/paths.py:12",
+        "configs/default_parameters.yaml"
+      ],
+      "writes": [
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.cache_parameters",
+        "modules/translation/deepl_api.py::DeepLAPI.cache_parameters",
+        "modules/translation/translation_base.py::TranslationBase.cache_parameters",
+        "modules/uvr/music_separator.py::MusicSeparator.cache_parameters"
+      ],
+      "reads": [
+        "app.py::App.__init__",
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.cache_parameters",
+        "modules/translation/deepl_api.py::DeepLAPI.cache_parameters",
+        "modules/translation/translation_base.py::TranslationBase.cache_parameters",
+        "modules/uvr/music_separator.py::MusicSeparator.cache_parameters"
+      ]
+    },
+    "files/translation.yaml": {
+      "node_type": "filesystem",
+      "kind": "YAML i18n message catalogue for 14 UI locales loaded by gradio-i18n",
+      "declared_in": [
+        "modules/utils/paths.py:13",
+        "configs/translation.yaml"
+      ],
+      "writes": [],
+      "reads": [
+        "app.py::App.__init__"
+      ]
+    },
+    "files/backend_config.yaml": {
+      "node_type": "filesystem",
+      "kind": "YAML server configuration at backend/configs/config.yaml; rewritten with tiny/float32 when TEST_ENV=true",
+      "declared_in": [
+        "modules/utils/paths.py:20",
+        "backend/configs/config.yaml"
+      ],
+      "writes": [
+        "backend/common/config_loader.py::load_server_config"
+      ],
+      "reads": [
+        "backend/common/config_loader.py::load_server_config"
+      ]
+    },
+    "files/models": {
+      "node_type": "filesystem",
+      "kind": "local model cache tree under models/ for Whisper, Faster-Whisper, Insanely-Fast-Whisper, NLLB, Diarization, and UVR",
+      "declared_in": [
+        "modules/utils/paths.py:4"
+      ],
+      "writes": [
+        "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
+        "modules/whisper/whisper_Inference.py::WhisperInference.update_model",
+        "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.download_model",
+        "modules/translation/nllb_inference.py::NLLBInference.update_model",
+        "modules/diarize/diarize_pipeline.py::DiarizationPipeline.__init__",
+        "modules/uvr/music_separator.py::MusicSeparator.update_model"
+      ],
+      "reads": [
+        "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.get_model_paths",
+        "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
+        "modules/whisper/whisper_Inference.py::WhisperInference.update_model",
+        "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.get_model_paths",
+        "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.update_model",
+        "modules/translation/nllb_inference.py::NLLBInference.is_model_exists",
+        "modules/translation/nllb_inference.py::NLLBInference.update_model",
+        "modules/diarize/diarizer.py::Diarizer.update_pipe",
+        "modules/uvr/music_separator.py::MusicSeparator.update_model"
+      ]
+    },
+    "files/outputs": {
+      "node_type": "filesystem",
+      "kind": "output directory tree under outputs/ for subtitles, translations, and UVR separated WAV tracks",
+      "declared_in": [
+        "modules/utils/paths.py:14"
+      ],
+      "writes": [
+        "modules/utils/subtitle_manager.py::ResultWriter.__call__",
+        "modules/uvr/music_separator.py::MusicSeparator.separate"
+      ],
+      "reads": [
+        "modules/utils/subtitle_manager.py::generate_file",
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file"
+      ],
+      "through": {
+        "writes": [
+          "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file",
+          "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_mic",
+          "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
+          "modules/translation/deepl_api.py::DeepLAPI.translate_deepl",
+          "modules/translation/translation_base.py::TranslationBase.translate_file",
+          "modules/uvr/music_separator.py::MusicSeparator.separate_files"
+        ]
+      }
+    },
+    "files/backend_cache": {
+      "node_type": "filesystem",
+      "kind": "TTL-managed temporary directory backend/cache for separated UVR WAV tracks and download ZIPs",
+      "declared_in": [
+        "modules/utils/paths.py:22"
+      ],
+      "writes": [
+        "backend/routers/bgm_separation/router.py::run_bgm_separation",
+        "backend/common/compresser.py::compress_files",
+        "backend/common/cache_manager.py::cleanup_old_files"
+      ],
+      "reads": [
+        "backend/common/compresser.py::find_file_by_hash",
+        "backend/common/cache_manager.py::cleanup_old_files"
+      ]
+    },
+    "files/yt_tmp.wav": {
+      "node_type": "filesystem",
+      "kind": "temporary WAV files modules/yt_tmp.wav and modules/yt_tmp_fixed.wav written during YouTube audio conversion and removed after transcription",
+      "declared_in": [
+        "modules/utils/youtube_manager.py:19"
+      ],
+      "writes": [
+        "modules/utils/youtube_manager.py::get_ytaudio",
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube"
+      ],
+      "reads": [
+        "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
+        "tests/test_config.py::is_pytube_detected_bot"
+      ]
+    }
   },
-  "files/default_parameters.yaml": {
-   "node_type": "filesystem",
-   "kind": "YAML file configs/default_parameters.yaml storing last-used UI defaults",
-   "declared_in": ["modules/utils/paths.py:12", "configs/default_parameters.yaml"],
-   "writes": [
-    "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.cache_parameters",
-    "modules/translation/deepl_api.py::DeepLAPI.cache_parameters",
-    "modules/translation/translation_base.py::TranslationBase.cache_parameters",
-    "modules/uvr/music_separator.py::MusicSeparator.cache_parameters"
-   ],
-   "reads": [
-    "app.py::App.__init__",
-    "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.cache_parameters",
-    "modules/translation/deepl_api.py::DeepLAPI.cache_parameters",
-    "modules/translation/translation_base.py::TranslationBase.cache_parameters",
-    "modules/uvr/music_separator.py::MusicSeparator.cache_parameters"
-   ]
-  },
-  "files/translation.yaml": {
-   "node_type": "filesystem",
-   "kind": "YAML i18n message catalogue for 14 UI locales loaded by gradio-i18n",
-   "declared_in": ["modules/utils/paths.py:13", "configs/translation.yaml"],
-   "writes": [],
-   "reads": ["app.py::App.__init__"]
-  },
-  "files/backend_config.yaml": {
-   "node_type": "filesystem",
-   "kind": "YAML server configuration at backend/configs/config.yaml; rewritten with tiny/float32 when TEST_ENV=true",
-   "declared_in": ["modules/utils/paths.py:20", "backend/configs/config.yaml"],
-   "writes": ["backend/common/config_loader.py::load_server_config"],
-   "reads": ["backend/common/config_loader.py::load_server_config"]
-  },
-  "files/models": {
-   "node_type": "filesystem",
-   "kind": "local model cache tree under models/ for Whisper, Faster-Whisper, Insanely-Fast-Whisper, NLLB, Diarization, and UVR",
-   "declared_in": ["modules/utils/paths.py:4"],
-   "writes": [
-    "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
-    "modules/whisper/whisper_Inference.py::WhisperInference.update_model",
-    "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.download_model",
-    "modules/translation/nllb_inference.py::NLLBInference.update_model",
-    "modules/diarize/diarize_pipeline.py::DiarizationPipeline.__init__",
-    "modules/uvr/music_separator.py::MusicSeparator.update_model"
-   ],
-   "reads": [
-    "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.get_model_paths",
-    "modules/whisper/faster_whisper_inference.py::FasterWhisperInference.update_model",
-    "modules/whisper/whisper_Inference.py::WhisperInference.update_model",
-    "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.get_model_paths",
-    "modules/whisper/insanely_fast_whisper_inference.py::InsanelyFastWhisperInference.update_model",
-    "modules/translation/nllb_inference.py::NLLBInference.is_model_exists",
-    "modules/translation/nllb_inference.py::NLLBInference.update_model",
-    "modules/diarize/diarizer.py::Diarizer.update_pipe",
-    "modules/uvr/music_separator.py::MusicSeparator.update_model"
-   ]
-  },
-  "files/outputs": {
-   "node_type": "filesystem",
-   "kind": "output directory tree under outputs/ for subtitles, translations, and UVR separated WAV tracks",
-   "declared_in": ["modules/utils/paths.py:14"],
-   "writes": [
-    "modules/utils/subtitle_manager.py::ResultWriter.__call__",
-    "modules/uvr/music_separator.py::MusicSeparator.separate"
-   ],
-   "reads": [
-    "modules/utils/subtitle_manager.py::generate_file",
-    "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file"
-   ],
-   "through": {
-    "writes": [
-     "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file",
-     "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_mic",
-     "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
-     "modules/translation/deepl_api.py::DeepLAPI.translate_deepl",
-     "modules/translation/translation_base.py::TranslationBase.translate_file",
-     "modules/uvr/music_separator.py::MusicSeparator.separate_files"
-    ]
-   }
-  },
-  "files/backend_cache": {
-   "node_type": "filesystem",
-   "kind": "TTL-managed temporary directory backend/cache for separated UVR WAV tracks and download ZIPs",
-   "declared_in": ["modules/utils/paths.py:22"],
-   "writes": [
-    "backend/routers/bgm_separation/router.py::run_bgm_separation",
-    "backend/common/compresser.py::compress_files",
-    "backend/common/cache_manager.py::cleanup_old_files"
-   ],
-   "reads": [
-    "backend/common/compresser.py::find_file_by_hash",
-    "backend/common/cache_manager.py::cleanup_old_files"
-   ]
-  },
-  "files/yt_tmp.wav": {
-   "node_type": "filesystem",
-   "kind": "temporary WAV files modules/yt_tmp.wav and modules/yt_tmp_fixed.wav written during YouTube audio conversion and removed after transcription",
-   "declared_in": ["modules/utils/youtube_manager.py:19"],
-   "writes": [
-    "modules/utils/youtube_manager.py::get_ytaudio",
-    "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube"
-   ],
-   "reads": [
-    "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube",
-    "tests/test_config.py::is_pytube_detected_bot"
-   ]
-  }
- },
- "config": [
-  {"key": "HF_TOKEN", "declared_in": ["backend/configs/.env.example:1"], "reads": ["modules/whisper/base_transcription_pipeline.py:195"], "note": "fallback Hugging Face read token for pyannote diarization when not supplied in the UI"},
-  {"key": "DB_URL", "declared_in": ["backend/configs/.env.example:2", "backend/db/db_instance.py:16"], "reads": ["backend/main.py:38", "backend/db/db_instance.py:16"], "value": "sqlite:///backend/records.db"},
-  {"key": "TEST_ENV", "declared_in": [".github/workflows/ci.yml:52"], "reads": ["backend/common/config_loader.py:11"], "note": "when true, rewrites backend/configs/config.yaml to tiny/float32"},
-  {"key": "DEEPL_API_KEY", "declared_in": [".github/workflows/ci.yml:23", ".github/workflows/ci.yml:51"], "reads": ["tests/test_translation.py:32", "tests/test_translation.py:44"], "note": "used only by pytest DeepL test; Web UI takes API key from textbox"},
-  {"key": "KMP_DUPLICATE_LIB_OK", "kind": "runtime environment override written by code", "declared_in": ["modules/whisper/whisper_factory.py:58"], "reads": [], "value": "True"},
-  {"key": "LD_LIBRARY_PATH", "kind": "container runtime library path", "declared_in": ["Dockerfile:32", "backend/Dockerfile:34"], "reads": []},
-  {"key": "DOCKER_USERNAME", "kind": "CI release secret", "declared_in": [".github/workflows/publish-docker.yml:71"], "reads": [".github/workflows/publish-docker.yml:71", ".github/workflows/publish-docker.yml:81", ".github/workflows/publish-docker.yml:86", ".github/workflows/publish-docker.yml:87", ".github/workflows/publish-docker.yml:88", ".github/workflows/publish-docker.yml:89"]},
-  {"key": "DOCKER_PASSWORD", "kind": "CI release secret", "declared_in": [".github/workflows/publish-docker.yml:72"], "reads": [".github/workflows/publish-docker.yml:72"]},
-  {"key": "GITHUB_TOKEN", "kind": "CI release secret", "declared_in": [".github/workflows/publish-ghcr.yml:74"], "reads": [".github/workflows/publish-ghcr.yml:74"]},
-  {"key": "backend/configs/.env", "kind": "untracked dotenv file loaded by backend", "declared_in": ["modules/utils/paths.py:21"], "reads": ["backend/common/config_loader.py:22"]}
- ],
- "gaps": [
-  {"what": "FastAPI routes are declared on APIRouter objects with prefixes (/transcription, /vad, /bgm-separation, /task) separate from each route decorator", "class": "prefix_elsewhere"},
-  {"what": "the repository has no production HTTP client for the FastAPI backend: the only callers of /transcription/, /vad/, /bgm-separation/, /task/{identifier}, and /task/file/{identifier} are pytest TestClient calls in backend/tests/", "class": "no_caller_in_repository"},
-  {"what": "backend/routers/task/router.py::delete_task and get_all_tasks_status (lines 103, 124) have commented-out route decorators and no callers; backend/common/audio.py::read_audio accepts file_url (line 19) with an httpx download branch that no router invokes", "class": "no_caller_in_repository"},
-  {"what": "remove_input_files (base_transcription_pipeline.py:540, translation_base.py:158), format_gradio_files (files_manager.py:85), and pad_or_trim and log_mel_spectrogram (which calls mel_filters at line 173) in audio_loader.py:88,115,132 are unreachable from any caller in the repository", "class": "no_caller_in_repository"},
-  {"what": "Gradio's internal HTTP/WebSocket API routes, --share tunnel, and --api_open endpoints are created dynamically by Gradio rather than declared in project code", "class": "address_in_library"},
-  {"what": "openai/whisper .pt model URLs (whisper_Inference.py:110), UVR MDX model URLs (music_separator.py:70), and Silero VAD ONNX model loading (silero_vad.py:213) are resolved inside third-party libraries", "class": "address_in_library"},
-  {"what": "pytest, pytest-asyncio, and jiwer are installed only in .github/workflows/ci.yml (pytest and pytest-asyncio are commented out in backend/requirements-backend.txt:12-13; jiwer is absent from both manifests), and transitive packages (fastapi, pydantic, httpx, starlette, ctranslate2, huggingface_hub, numpy, pandas, requests, rich, scipy, soundfile, yaml) are imported directly without being declared in requirements.txt", "class": "dependency_outside_manifest"},
-  {"what": "Gradio UI event handlers, FastAPI lifespan, FastAPI BackgroundTasks, and the cache-cleanup daemon thread are dispatched by the frameworks/runtime rather than direct static calls", "class": "framework_callback"},
-  {"what": "observing all flows requires live external services and hardware: Hugging Face access (plus gated pyannote token), YouTube access (subject to bot checks), a DeepL API key, and CUDA GPU for BGM separation and diarization tests", "class": "needs_live_service"},
-  {"what": "backend/tests/test_backend_transcription.py, test_backend_vad.py, and test_backend_bgm_separation.py all name their pytest function test_transcription_endpoint", "class": "note"},
-  {"what": "Gradio UI actions write back user parameters (including DeepL api_key and HF hf_token) into configs/default_parameters.yaml, and backend/common/config_loader.py rewrites backend/configs/config.yaml when TEST_ENV=true", "class": "note"}
- ]
+  "config": [
+    {
+      "key": "HF_TOKEN",
+      "declared_in": [
+        "backend/configs/.env.example:1"
+      ],
+      "reads": [
+        "modules/whisper/base_transcription_pipeline.py:195"
+      ],
+      "note": "fallback Hugging Face read token for pyannote diarization when not supplied in the UI"
+    },
+    {
+      "key": "DB_URL",
+      "declared_in": [
+        "backend/configs/.env.example:2",
+        "backend/db/db_instance.py:16"
+      ],
+      "reads": [
+        "backend/main.py:38",
+        "backend/db/db_instance.py:16"
+      ],
+      "value": "sqlite:///backend/records.db"
+    },
+    {
+      "key": "TEST_ENV",
+      "declared_in": [
+        ".github/workflows/ci.yml:52"
+      ],
+      "reads": [
+        "backend/common/config_loader.py:11"
+      ],
+      "note": "when true, rewrites backend/configs/config.yaml to tiny/float32"
+    },
+    {
+      "key": "DEEPL_API_KEY",
+      "declared_in": [
+        ".github/workflows/ci.yml:23",
+        ".github/workflows/ci.yml:51"
+      ],
+      "reads": [
+        "tests/test_translation.py:32",
+        "tests/test_translation.py:44"
+      ],
+      "note": "used only by pytest DeepL test; Web UI takes API key from textbox"
+    },
+    {
+      "key": "KMP_DUPLICATE_LIB_OK",
+      "kind": "runtime environment override written by code",
+      "declared_in": [
+        "modules/whisper/whisper_factory.py:58"
+      ],
+      "reads": [],
+      "value": "True"
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "container runtime library path",
+      "declared_in": [
+        "Dockerfile:32",
+        "backend/Dockerfile:34"
+      ],
+      "reads": []
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "CI release secret",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:71",
+        ".github/workflows/publish-docker.yml:81",
+        ".github/workflows/publish-docker.yml:86",
+        ".github/workflows/publish-docker.yml:87",
+        ".github/workflows/publish-docker.yml:88",
+        ".github/workflows/publish-docker.yml:89"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "CI release secret",
+      "declared_in": [
+        ".github/workflows/publish-docker.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/publish-docker.yml:72"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "CI release secret",
+      "declared_in": [
+        ".github/workflows/publish-ghcr.yml:74"
+      ],
+      "reads": [
+        ".github/workflows/publish-ghcr.yml:74"
+      ]
+    },
+    {
+      "key": "backend/configs/.env",
+      "kind": "untracked dotenv file loaded by backend",
+      "declared_in": [
+        "modules/utils/paths.py:21"
+      ],
+      "reads": [
+        "backend/common/config_loader.py:22"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "FastAPI routes are declared on APIRouter objects with prefixes (/transcription, /vad, /bgm-separation, /task) separate from each route decorator",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "the repository has no production HTTP client for the FastAPI backend: the only callers of /transcription/, /vad/, /bgm-separation/, /task/{identifier}, and /task/file/{identifier} are pytest TestClient calls in backend/tests/",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "backend/routers/task/router.py::delete_task and get_all_tasks_status (lines 103, 124) have commented-out route decorators and no callers; backend/common/audio.py::read_audio accepts file_url (line 19) with an httpx download branch that no router invokes",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "remove_input_files (base_transcription_pipeline.py:540, translation_base.py:158), format_gradio_files (files_manager.py:85), and pad_or_trim and log_mel_spectrogram (which calls mel_filters at line 173) in audio_loader.py:88,115,132 are unreachable from any caller in the repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "Gradio's internal HTTP/WebSocket API routes, --share tunnel, and --api_open endpoints are created dynamically by Gradio rather than declared in project code",
+      "class": "address_in_library"
+    },
+    {
+      "what": "openai/whisper .pt model URLs (whisper_Inference.py:110), UVR MDX model URLs (music_separator.py:70), and Silero VAD ONNX model loading (silero_vad.py:213) are resolved inside third-party libraries",
+      "class": "address_in_library"
+    },
+    {
+      "what": "pytest, pytest-asyncio, and jiwer are installed only in .github/workflows/ci.yml (pytest and pytest-asyncio are commented out in backend/requirements-backend.txt:12-13; jiwer is absent from both manifests), and transitive packages (fastapi, pydantic, httpx, starlette, ctranslate2, huggingface_hub, numpy, pandas, requests, rich, scipy, soundfile, yaml) are imported directly without being declared in requirements.txt",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "Gradio UI event handlers, FastAPI lifespan, FastAPI BackgroundTasks, and the cache-cleanup daemon thread are dispatched by the frameworks/runtime rather than direct static calls",
+      "class": "framework_callback"
+    },
+    {
+      "what": "observing all flows requires live external services and hardware: Hugging Face access (plus gated pyannote token), YouTube access (subject to bot checks), a DeepL API key, and CUDA GPU for BGM separation and diarization tests",
+      "class": "needs_live_service"
+    },
+    {
+      "what": "backend/tests/test_backend_transcription.py, test_backend_vad.py, and test_backend_bgm_separation.py all name their pytest function test_transcription_endpoint",
+      "class": "note"
+    },
+    {
+      "what": "Gradio UI actions write back user parameters (including DeepL api_key and HF hf_token) into configs/default_parameters.yaml, and backend/common/config_loader.py rewrites backend/configs/config.yaml when TEST_ENV=true",
+      "class": "note"
+    }
+  ]
 }

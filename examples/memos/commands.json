@@ -884,7 +884,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "proto",
       "targets": [
         "github.com/usememos/memos",

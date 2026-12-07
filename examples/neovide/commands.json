@@ -167,31 +167,6 @@
       "argv": [
         "cargo",
         "run",
-        "--locked",
-        "--bin",
-        "neovide"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "src/main.rs:99",
-        "src/main.rs:169"
-      ],
-      "why": "Cargo discovers the desktop binary from src/main.rs.",
-      "what": "Builds and opens the pinned desktop editor.",
-      "in_daodan": "not measured",
-      "surface": "desktop",
-      "interactive": true,
-      "note": "Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin."
-    },
-    {
-      "kind": "starts",
-      "unit": "neovide",
-      "root": ".",
-      "argv": [
-        "cargo",
-        "run",
         "--profile",
         "profiling",
         "--features",
@@ -207,6 +182,39 @@
       "surface": "desktop",
       "interactive": true,
       "note": "The docs use an optional Neovide-argument placeholder. Requires a graphical session and Neovim."
+    },
+    {
+      "kind": "starts",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "Cargo.toml:2",
+      "has": "name = \"neovide\"",
+      "surface": "desktop",
+      "interactive": true,
+      "what": "Builds and opens the editor from source.",
+      "note": "Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide-derive",
+      "root": "neovide-derive",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "neovide-derive/Cargo.toml:2",
+      "has": "name = \"neovide-derive\"",
+      "what": "Compiles the procedural macro crate; it has no tests of its own.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

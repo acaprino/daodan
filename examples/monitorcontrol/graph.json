@@ -1,123 +1,743 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "monitorcontrol",
- "modules": [
-  {"name": "MonitorControl", "root": ".", "tool": "xcode", "manifest": "MonitorControl.xcodeproj/project.pbxproj", "lockfile": "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-   "languages": ["swift", "objective-c", "xml", "json", "markdown"],
-   "toolchains": [{"tool": "swift", "version": "5.5", "declared_in": "MonitorControl.xcodeproj/project.pbxproj:897"}, {"tool": "xcode", "version": "13.0 (compatibilityVersion)", "declared_in": "MonitorControl.xcodeproj/project.pbxproj:451"}, {"tool": "macos", "version": "10.14", "declared_in": "MonitorControl.xcodeproj/project.pbxproj:890"}],
-   "technologies": ["swift", "appkit", "cocoa", "iokit", "coregraphics", "coredisplay", "displayservices", "osd-framework", "servicemanagement", "carbon-hitoolbox", "applicationservices", "oslog", "xcode", "swiftpm", "sparkle", "mediakeytap", "simplycoreaudio", "settings", "swiftlint", "swiftformat", "bartycrouch", "macos"],
-   "build": {"command": "xcodebuild -project MonitorControl.xcodeproj -scheme MonitorControl build", "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:5", "source": "convention"},
-   "start": null, "test": null},
-  {"name": "MonitorControlHelper", "root": ".", "tool": "xcode", "manifest": "MonitorControl.xcodeproj/project.pbxproj", "lockfile": null,
-   "languages": ["swift", "xml"],
-   "toolchains": [{"tool": "swift", "version": "5.5", "declared_in": "MonitorControl.xcodeproj/project.pbxproj:969"}, {"tool": "macos", "version": "10.14", "declared_in": "MonitorControl.xcodeproj/project.pbxproj:964"}],
-   "technologies": ["swift", "appkit", "cocoa", "xcode", "macos"],
-   "build": null, "start": null, "test": null}
- ],
- "module_edges": [
-  {"from": "MonitorControl", "to": "MonitorControlHelper", "kind": "embeds", "at": "MonitorControl.xcodeproj/project.pbxproj:58", "what": "the [Login] Copy Helper to start at Login copy-files phase copies MonitorControlHelper.app into Contents/Library/LoginItems; no PBXTargetDependency exists, the scheme builds it through buildImplicitDependencies"},
-  {"from": "MonitorControl", "to": "MonitorControlHelper", "kind": "launches", "at": "MonitorControl/Support/AppDelegate.swift:322", "what": "SMLoginItemSetEnabled registers the helper as login item; the helper then launches the main app (MonitorControlHelper/main.swift:16)"}
- ],
- "externals": [
-  {"name": "MonitorControl website", "type": "servizio o API", "url": "https://monitorcontrol.app/appcast2.xml", "declared_in": ["MonitorControl/Info.plist:36", "MonitorControl/InternetAccessPolicy.plist:17"], "used_by": ["MonitorControl/Support/AppDelegate.swift:69", "MonitorControl/UI/Base.lproj/Main.storyboard:2057"]},
-  {"registry": "github", "name": "GitHub", "type": "servizio o API", "url": "https://github.com/MonitorControl/MonitorControl", "declared_in": ["MonitorControl/InternetAccessPolicy.plist:31", "MonitorControl/InternetAccessPolicy.plist:45", "MonitorControl.xcodeproj/project.pbxproj:1063"], "used_by": ["MonitorControl/UI/Base.lproj/Main.storyboard:2031", "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"]},
-  {"name": "Open Collective", "type": "servizio o API", "url": "https://opencollective.com/monitorcontrol/donate", "declared_in": [".github/FUNDING.yml:3"], "used_by": ["MonitorControl/UI/Base.lproj/Main.storyboard:2042"]}
- ],
- "entry_points": {
-  "main": [
-   {"module": "MonitorControl", "symbol": "MonitorControl/Support/AppDelegate.swift::AppDelegate.applicationDidFinishLaunching", "at": "MonitorControl/main.swift:35", "kind": "NSApplication run with AppDelegate (LSUIElement agent)"},
-   {"module": "MonitorControlHelper", "symbol": "MonitorControlHelper/main.swift::AppDelegate.applicationDidFinishLaunching", "at": "MonitorControlHelper/main.swift:26", "kind": "NSApplication run, background-only login item"}
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "monitorcontrol",
+  "modules": [
+    {
+      "name": "MonitorControl",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "MonitorControl.xcodeproj/project.pbxproj",
+      "lockfile": "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift",
+        "objective-c",
+        "xml",
+        "json",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.5",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:897"
+        },
+        {
+          "tool": "xcode",
+          "version": "13.0 (compatibilityVersion)",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:451"
+        },
+        {
+          "tool": "macos",
+          "version": "10.14",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:890"
+        }
+      ],
+      "technologies": [
+        "swift",
+        "appkit",
+        "cocoa",
+        "iokit",
+        "coregraphics",
+        "coredisplay",
+        "displayservices",
+        "osd-framework",
+        "servicemanagement",
+        "carbon-hitoolbox",
+        "applicationservices",
+        "oslog",
+        "xcode",
+        "swiftpm",
+        "sparkle",
+        "mediakeytap",
+        "simplycoreaudio",
+        "settings",
+        "swiftlint",
+        "swiftformat",
+        "bartycrouch",
+        "macos"
+      ],
+      "build": {
+        "command": "xcodebuild -project MonitorControl.xcodeproj -scheme MonitorControl build",
+        "declared_in": "MonitorControl.xcodeproj/xcshareddata/xcschemes/MonitorControl.xcscheme:5",
+        "source": "convention"
+      },
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "desktop",
+      "description": "macOS menu bar app in Swift and AppKit that controls the brightness, volume and contrast of external displays over DDC/CI and of Apple displays."
+    },
+    {
+      "name": "MonitorControlHelper",
+      "root": ".",
+      "tool": "xcode",
+      "manifest": "MonitorControl.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": [
+        "swift",
+        "xml"
+      ],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.5",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:969"
+        },
+        {
+          "tool": "macos",
+          "version": "10.14",
+          "declared_in": "MonitorControl.xcodeproj/project.pbxproj:964"
+        }
+      ],
+      "technologies": [
+        "swift",
+        "appkit",
+        "cocoa",
+        "xcode",
+        "macos"
+      ],
+      "build": null,
+      "start": null,
+      "test": null,
+      "runnable": true,
+      "type": "worker",
+      "description": "Login item helper embedded in the app: macOS starts it at login, it launches MonitorControl and quits."
+    }
   ],
-  "screen": [
-   {"module": "MonitorControl", "name": "Menu bar menu", "symbol": "MonitorControl/Support/MenuHandler.swift::MenuHandler", "at": "MonitorControl/Support/AppDelegate.swift:14"},
-   {"module": "MonitorControl", "name": "Settings window", "symbol": "MonitorControl/Support/AppDelegate.swift::AppDelegate.prefsClicked", "at": "MonitorControl/Support/AppDelegate.swift:42"},
-   {"module": "MonitorControl", "name": "Main settings pane", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:13", "controller": "MainPrefsViewController"},
-   {"module": "MonitorControl", "name": "Menu & Sliders settings pane", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:317", "controller": "MenuslidersPrefsViewController"},
-   {"module": "MonitorControl", "name": "Keyboard settings pane", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:710", "controller": "KeyboardPrefsViewController"},
-   {"module": "MonitorControl", "name": "Displays settings pane", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1210", "controller": "DisplaysPrefsViewController"},
-   {"module": "MonitorControl", "name": "About settings pane", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1967", "controller": "AboutPrefsViewController"},
-   {"module": "MonitorControl", "name": "Onboarding window", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2078", "controller": "OnboardingViewController"}
+  "module_edges": [
+    {
+      "from": "MonitorControl",
+      "to": "MonitorControlHelper",
+      "kind": "embeds",
+      "at": "MonitorControl.xcodeproj/project.pbxproj:58",
+      "what": "the [Login] Copy Helper to start at Login copy-files phase copies MonitorControlHelper.app into Contents/Library/LoginItems; no PBXTargetDependency exists, the scheme builds it through buildImplicitDependencies"
+    },
+    {
+      "from": "MonitorControl",
+      "to": "MonitorControlHelper",
+      "kind": "launches",
+      "at": "MonitorControl/Support/AppDelegate.swift:322",
+      "what": "SMLoginItemSetEnabled registers the helper as login item; the helper then launches the main app (MonitorControlHelper/main.swift:16)"
+    }
   ],
-  "action": [
-   {"module": "MonitorControl", "label": "brightness, contrast or volume slider", "in": "MonitorControl/Support/MenuHandler.swift", "at": "MonitorControl/Support/SliderHandler.swift:215", "handler": "MonitorControl/Support/SliderHandler.swift::SliderHandler.valueChanged"},
-   {"module": "MonitorControl", "label": "Settings…", "in": "MonitorControl/Support/MenuHandler.swift", "at": "MonitorControl/Support/MenuHandler.swift:286", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.prefsClicked"},
-   {"module": "MonitorControl", "label": "Check for updates…", "in": "MonitorControl/Support/MenuHandler.swift", "at": "MonitorControl/Support/MenuHandler.swift:287", "action": "SPUStandardUpdaterController.checkForUpdates"},
-   {"module": "MonitorControl", "label": "Quit", "in": "MonitorControl/Support/MenuHandler.swift", "at": "MonitorControl/Support/MenuHandler.swift:290", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.quitClicked"},
-   {"module": "MonitorControl", "label": "Start at login", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:256", "action": "MainPrefsViewController.startAtLoginClicked", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.setStartAtLogin"},
-   {"module": "MonitorControl", "label": "Automatically check for updates", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:269", "action": "MainPrefsViewController.automaticUpdateCheck"},
-   {"module": "MonitorControl", "label": "Reset settings", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:282", "action": "MainPrefsViewController.resetPrefsClicked", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.settingsReset"},
-   {"module": "MonitorControl", "label": "menu icon popup", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:377", "action": "MenuslidersPrefsViewController.icon", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"},
-   {"module": "MonitorControl", "label": "keyboard brightness popup", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:769", "action": "KeyboardPrefsViewController.keyboardBrightness", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"},
-   {"module": "MonitorControl", "label": "keyboard volume popup", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1016", "action": "KeyboardPrefsViewController.keyboardVolume", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"},
-   {"module": "MonitorControl", "label": "Check for Updates", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2019", "action": "AboutPrefsViewController.checkForUpdates(sender:)"},
-   {"module": "MonitorControl", "label": "Special thanks to our contributors!", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2031", "action": "AboutPrefsViewController.openContributorsPage"},
-   {"module": "MonitorControl", "label": "Donate", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2042", "action": "AboutPrefsViewController.openDonate"},
-   {"module": "MonitorControl", "label": "https://monitorcontrol.app", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2057", "action": "AboutPrefsViewController.openWebPage"},
-   {"module": "MonitorControl", "label": "Start MonitorControl at Login", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2162", "action": "OnboardingViewController.toggleStartAtLoginTouched", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.setStartAtLogin"},
-   {"module": "MonitorControl", "label": "Open System Settings…", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2246", "action": "OnboardingViewController.askForPermissionsButtonTouched", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.checkPermissions"},
-   {"module": "MonitorControl", "label": "Start using MonitorControl", "in": "MonitorControl/UI/Base.lproj/Main.storyboard", "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2260", "action": "OnboardingViewController.closeButtonTouched"}
+  "externals": [
+    {
+      "name": "MonitorControl website",
+      "type": "servizio o API",
+      "url": "https://monitorcontrol.app/appcast2.xml",
+      "declared_in": [
+        "MonitorControl/Info.plist:36",
+        "MonitorControl/InternetAccessPolicy.plist:17"
+      ],
+      "used_by": [
+        "MonitorControl/Support/AppDelegate.swift:69",
+        "MonitorControl/UI/Base.lproj/Main.storyboard:2057"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "url": "https://github.com/MonitorControl/MonitorControl",
+      "declared_in": [
+        "MonitorControl/InternetAccessPolicy.plist:31",
+        "MonitorControl/InternetAccessPolicy.plist:45",
+        "MonitorControl.xcodeproj/project.pbxproj:1063"
+      ],
+      "used_by": [
+        "MonitorControl/UI/Base.lproj/Main.storyboard:2031",
+        "MonitorControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+      ]
+    },
+    {
+      "name": "Open Collective",
+      "type": "servizio o API",
+      "url": "https://opencollective.com/monitorcontrol/donate",
+      "declared_in": [
+        ".github/FUNDING.yml:3"
+      ],
+      "used_by": [
+        "MonitorControl/UI/Base.lproj/Main.storyboard:2042"
+      ]
+    }
   ],
-  "event": [
-   {"module": "MonitorControl", "kind": "MediaKeyTap media key event tap", "at": "MonitorControl/Support/MediaKeyTapManager.swift:183", "handler": "MonitorControl/Support/MediaKeyTapManager.swift::MediaKeyTapManager.handle"},
-   {"module": "MonitorControl", "kind": "Carbon global hot key handler", "at": "MonitorControl/Support/KeyboardShortcuts.swift:289", "handler": "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness", "actions": ["brightnessUp", "brightnessDown", "contrastUp", "contrastDown", "volumeUp", "volumeDown", "mute"]},
-   {"module": "MonitorControl", "kind": "CoreGraphics display reconfiguration callback", "at": "MonitorControl/Support/AppDelegate.swift:66", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.displayReconfigured"},
-   {"module": "MonitorControl", "kind": "ColorSync display profile change (distributed notification)", "at": "MonitorControl/Support/AppDelegate.swift:192", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.displayReconfigured"},
-   {"module": "MonitorControl", "kind": "default audio output device changed (SimplyCoreAudio)", "at": "MonitorControl/Support/AppDelegate.swift:191", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.audioDeviceChanged"},
-   {"module": "MonitorControl", "kind": "NSWorkspace screensDidSleep / willSleep", "at": "MonitorControl/Support/AppDelegate.swift:193", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.sleepNotification"},
-   {"module": "MonitorControl", "kind": "NSWorkspace screensDidWake / didWake", "at": "MonitorControl/Support/AppDelegate.swift:194", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.wakeNotification"},
-   {"module": "MonitorControl", "kind": "accessibility API change (distributed notification)", "at": "MonitorControl/Support/AppDelegate.swift:197"},
-   {"module": "MonitorControl", "kind": "NSMenuDelegate menuWillOpen", "at": "MonitorControl/Support/MenuHandler.swift:22", "handler": "MonitorControl/Support/MenuHandler.swift::MenuHandler.menuWillOpen"}
+  "entry_points": {
+    "main": [
+      {
+        "module": "MonitorControl",
+        "symbol": "MonitorControl/Support/AppDelegate.swift::AppDelegate.applicationDidFinishLaunching",
+        "at": "MonitorControl/main.swift:35",
+        "kind": "NSApplication run with AppDelegate (LSUIElement agent)"
+      },
+      {
+        "module": "MonitorControlHelper",
+        "symbol": "MonitorControlHelper/main.swift::AppDelegate.applicationDidFinishLaunching",
+        "at": "MonitorControlHelper/main.swift:26",
+        "kind": "NSApplication run, background-only login item"
+      }
+    ],
+    "screen": [
+      {
+        "module": "MonitorControl",
+        "name": "Menu bar menu",
+        "symbol": "MonitorControl/Support/MenuHandler.swift::MenuHandler",
+        "at": "MonitorControl/Support/AppDelegate.swift:14"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Settings window",
+        "symbol": "MonitorControl/Support/AppDelegate.swift::AppDelegate.prefsClicked",
+        "at": "MonitorControl/Support/AppDelegate.swift:42"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Main settings pane",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:13",
+        "controller": "MainPrefsViewController"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Menu & Sliders settings pane",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:317",
+        "controller": "MenuslidersPrefsViewController"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Keyboard settings pane",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:710",
+        "controller": "KeyboardPrefsViewController"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Displays settings pane",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1210",
+        "controller": "DisplaysPrefsViewController"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "About settings pane",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1967",
+        "controller": "AboutPrefsViewController"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "Onboarding window",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2078",
+        "controller": "OnboardingViewController"
+      }
+    ],
+    "action": [
+      {
+        "module": "MonitorControl",
+        "label": "brightness, contrast or volume slider",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/SliderHandler.swift:215",
+        "handler": "MonitorControl/Support/SliderHandler.swift::SliderHandler.valueChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Settings…",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:286",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.prefsClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Check for updates…",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:287",
+        "action": "SPUStandardUpdaterController.checkForUpdates"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Quit",
+        "in": "MonitorControl/Support/MenuHandler.swift",
+        "at": "MonitorControl/Support/MenuHandler.swift:290",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.quitClicked"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Start at login",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:256",
+        "action": "MainPrefsViewController.startAtLoginClicked",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.setStartAtLogin"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Automatically check for updates",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:269",
+        "action": "MainPrefsViewController.automaticUpdateCheck"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Reset settings",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:282",
+        "action": "MainPrefsViewController.resetPrefsClicked",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.settingsReset"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "menu icon popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:377",
+        "action": "MenuslidersPrefsViewController.icon",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "keyboard brightness popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:769",
+        "action": "KeyboardPrefsViewController.keyboardBrightness",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "keyboard volume popup",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:1016",
+        "action": "KeyboardPrefsViewController.keyboardVolume",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.updateMenusAndKeys"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Check for Updates",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2019",
+        "action": "AboutPrefsViewController.checkForUpdates(sender:)"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Special thanks to our contributors!",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2031",
+        "action": "AboutPrefsViewController.openContributorsPage"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Donate",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2042",
+        "action": "AboutPrefsViewController.openDonate"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "https://monitorcontrol.app",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2057",
+        "action": "AboutPrefsViewController.openWebPage"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Start MonitorControl at Login",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2162",
+        "action": "OnboardingViewController.toggleStartAtLoginTouched",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.setStartAtLogin"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Open System Settings…",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2246",
+        "action": "OnboardingViewController.askForPermissionsButtonTouched",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.checkPermissions"
+      },
+      {
+        "module": "MonitorControl",
+        "label": "Start using MonitorControl",
+        "in": "MonitorControl/UI/Base.lproj/Main.storyboard",
+        "at": "MonitorControl/UI/Base.lproj/Main.storyboard:2260",
+        "action": "OnboardingViewController.closeButtonTouched"
+      }
+    ],
+    "event": [
+      {
+        "module": "MonitorControl",
+        "kind": "MediaKeyTap media key event tap",
+        "at": "MonitorControl/Support/MediaKeyTapManager.swift:183",
+        "handler": "MonitorControl/Support/MediaKeyTapManager.swift::MediaKeyTapManager.handle"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "Carbon global hot key handler",
+        "at": "MonitorControl/Support/KeyboardShortcuts.swift:289",
+        "handler": "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness",
+        "actions": [
+          "brightnessUp",
+          "brightnessDown",
+          "contrastUp",
+          "contrastDown",
+          "volumeUp",
+          "volumeDown",
+          "mute"
+        ]
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "CoreGraphics display reconfiguration callback",
+        "at": "MonitorControl/Support/AppDelegate.swift:66",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.displayReconfigured"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "ColorSync display profile change (distributed notification)",
+        "at": "MonitorControl/Support/AppDelegate.swift:192",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.displayReconfigured"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "default audio output device changed (SimplyCoreAudio)",
+        "at": "MonitorControl/Support/AppDelegate.swift:191",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.audioDeviceChanged"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "NSWorkspace screensDidSleep / willSleep",
+        "at": "MonitorControl/Support/AppDelegate.swift:193",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.sleepNotification"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "NSWorkspace screensDidWake / didWake",
+        "at": "MonitorControl/Support/AppDelegate.swift:194",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.wakeNotification"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "accessibility API change (distributed notification)",
+        "at": "MonitorControl/Support/AppDelegate.swift:197"
+      },
+      {
+        "module": "MonitorControl",
+        "kind": "NSMenuDelegate menuWillOpen",
+        "at": "MonitorControl/Support/MenuHandler.swift:22",
+        "handler": "MonitorControl/Support/MenuHandler.swift::MenuHandler.menuWillOpen"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "MonitorControl",
+        "every": "0.1s after a change, else 1s",
+        "at": "MonitorControl/Support/AppDelegate.swift:278",
+        "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.job",
+        "what": "refreshes brightness of every display and syncs the delta to the others when enableBrightnessSync is on"
+      },
+      {
+        "module": "MonitorControl",
+        "every": "Sparkle schedule",
+        "at": "MonitorControl/Support/AppDelegate.swift:69",
+        "what": "Sparkle scheduled update checks when SUEnableAutomaticChecks is on"
+      }
+    ],
+    "build_phase": [
+      {
+        "module": "MonitorControl",
+        "name": "[Format] Run SwiftFormat",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:543",
+        "what": "runs swiftformat . on the project folder if installed, rewriting sources during the build"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "[Lint] Run SwiftLint",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:615",
+        "what": "runs swiftlint if installed"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "[Localization] Run BartyCrouch",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:600",
+        "what": "prints Skipping bartycrouch; the update and lint commands are commented out"
+      },
+      {
+        "module": "MonitorControl",
+        "name": "[Login] Copy Helper to start at Login",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:64",
+        "what": "copies MonitorControlHelper.app into Contents/Library/LoginItems"
+      },
+      {
+        "module": "MonitorControlHelper",
+        "name": "Increase Build Number",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:562",
+        "what": "when project files are newer than the helper Info.plist, increments CFBundleVersion with PlistBuddy in both MonitorControl/Info.plist and MonitorControlHelper/Info.plist, rewriting tracked files"
+      },
+      {
+        "module": "MonitorControlHelper",
+        "name": "Sync Version Numbers",
+        "at": "MonitorControl.xcodeproj/project.pbxproj:581",
+        "what": "copies CFBundleShortVersionString from MonitorControl/Info.plist into MonitorControlHelper/Info.plist with PlistBuddy"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "MonitorControl/Support/AppDelegate.swift:69",
+      "to": "MonitorControl website",
+      "url": "https://monitorcontrol.app/appcast2.xml",
+      "what": "Sparkle SPUStandardUpdaterController scheduled checks of the appcast set by SUFeedURL in MonitorControl/Info.plist:36, signatures verified with SUPublicEDKey"
+    },
+    {
+      "caller": "MonitorControl/Support/MenuHandler.swift:287",
+      "to": "MonitorControl website",
+      "url": "https://monitorcontrol.app/appcast2.xml",
+      "what": "manual Check for updates from the menu"
+    },
+    {
+      "caller": "MonitorControl/InternetAccessPolicy.plist:31",
+      "to": "GitHub",
+      "url": "https://github.com",
+      "what": "update downloads from github.com and githubusercontent.com declared with purpose SoftwareUpdatePurpose; the transfer happens inside Sparkle"
+    },
+    {
+      "caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2031",
+      "to": "GitHub",
+      "url": "https://github.com/MonitorControl/MonitorControl/graphs/contributors",
+      "what": "AboutPrefsViewController.openContributorsPage opens the page in the default browser"
+    },
+    {
+      "caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2042",
+      "to": "Open Collective",
+      "url": "https://opencollective.com/monitorcontrol/donate",
+      "what": "AboutPrefsViewController.openDonate opens the page in the default browser"
+    },
+    {
+      "caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2057",
+      "to": "MonitorControl website",
+      "url": "https://monitorcontrol.app",
+      "what": "AboutPrefsViewController.openWebPage opens the page in the default browser"
+    }
   ],
-  "scheduled": [
-   {"module": "MonitorControl", "every": "0.1s after a change, else 1s", "at": "MonitorControl/Support/AppDelegate.swift:278", "handler": "MonitorControl/Support/AppDelegate.swift::AppDelegate.job", "what": "refreshes brightness of every display and syncs the delta to the others when enableBrightnessSync is on"},
-   {"module": "MonitorControl", "every": "Sparkle schedule", "at": "MonitorControl/Support/AppDelegate.swift:69", "what": "Sparkle scheduled update checks when SUEnableAutomaticChecks is on"}
+  "stores": {
+    "userdefaults/app_settings": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard keys named by PrefKey raw values above the display section (appAlreadyLaunched, buildNumber, SUEnableAutomaticChecks, isBetaChannel, menuIcon, menuItemStyle, keyboardBrightness, keyboardVolume, startupAction, enableBrightnessSync, multiSliders and others)",
+      "declared_in": [
+        "MonitorControl/Enums/PrefKey.swift:4",
+        "MonitorControl/main.swift:20"
+      ],
+      "writes": [
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setDefaultPrefs",
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"
+      ],
+      "reads": [
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.configure",
+        "MonitorControl/Support/UpdaterDelegate.swift::UpdaterDelegate.allowedChannels",
+        "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness"
+      ]
+    },
+    "userdefaults/per_display": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard keys built as PrefKey raw value + optional DDC command code + display prefsId (value, isTouched, forceSw, avoidGamma, SwBrightness, friendlyName, minDDCOverride, maxDDCOverride, curveDDC, invertDDC, remapDDC and others)",
+      "declared_in": [
+        "MonitorControl/Enums/PrefKey.swift:90",
+        "MonitorControl/Model/Display.swift:62"
+      ],
+      "writes": [
+        "MonitorControl/Model/Display.swift:43",
+        "MonitorControl/Support/SliderHandler.swift:303",
+        "MonitorControl/Model/Display.swift:215"
+      ],
+      "reads": [
+        "MonitorControl/Model/Display.swift:47",
+        "MonitorControl/Model/OtherDisplay.swift:262",
+        "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.getDDCValueFromPrefs"
+      ]
+    },
+    "userdefaults/keyboard_shortcuts": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard string keys KeyboardShortcuts_<name> holding JSON-encoded shortcuts, or false when cleared",
+      "declared_in": [
+        "MonitorControl/Support/KeyboardShortcuts.swift:118"
+      ],
+      "writes": [
+        "MonitorControl/Support/KeyboardShortcuts.swift:315"
+      ],
+      "reads": [
+        "MonitorControl/Support/KeyboardShortcuts.swift:183"
+      ]
+    },
+    "macos/global_preferences": {
+      "node_type": "filesystem",
+      "kind": "read-only use of host preferences: ~/Library/Preferences/.GlobalPreferences.plist and the InitialKeyRepeat and KeyRepeat defaults",
+      "declared_in": [
+        "MonitorControl/Support/AppDelegate.swift:327"
+      ],
+      "writes": [],
+      "reads": [
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.getSystemSettings",
+        "MonitorControl/Support/KeyboardShortcutsManager.swift:81"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "SUFeedURL",
+      "kind": "Info.plist Sparkle feed URL",
+      "value": "https://monitorcontrol.app/appcast2.xml",
+      "declared_in": [
+        "MonitorControl/Info.plist:36"
+      ],
+      "reads": [],
+      "note": "read inside Sparkle"
+    },
+    {
+      "key": "SUPublicEDKey",
+      "kind": "Info.plist Sparkle EdDSA public verification key",
+      "declared_in": [
+        "MonitorControl/Info.plist:37"
+      ],
+      "reads": [],
+      "note": "read inside Sparkle; value omitted"
+    },
+    {
+      "key": "SUEnableJavaScript",
+      "kind": "Info.plist Sparkle release-notes option",
+      "value": true,
+      "declared_in": [
+        "MonitorControl/Info.plist:34"
+      ],
+      "reads": []
+    },
+    {
+      "key": "LSUIElement",
+      "kind": "Info.plist agent app without Dock icon",
+      "value": true,
+      "declared_in": [
+        "MonitorControl/Info.plist:28"
+      ],
+      "reads": []
+    },
+    {
+      "key": "LSBackgroundOnly",
+      "kind": "helper Info.plist background-only app",
+      "value": true,
+      "declared_in": [
+        "MonitorControlHelper/Info.plist:26"
+      ],
+      "reads": []
+    },
+    {
+      "key": "CFBundleVersion",
+      "kind": "Info.plist build number, rewritten by the Increase Build Number phase",
+      "value": "7152",
+      "declared_in": [
+        "MonitorControl/Info.plist:22"
+      ],
+      "reads": [
+        "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"
+      ]
+    },
+    {
+      "key": "MIN_PREVIOUS_BUILD_NUMBER",
+      "kind": "Swift constant: settings of an older build are wiped",
+      "value": 6262,
+      "declared_in": [
+        "MonitorControl/main.swift:14"
+      ],
+      "reads": [
+        "MonitorControl/Support/AppDelegate.swift:124"
+      ]
+    },
+    {
+      "key": "DEBUG_SW / DEBUG_VIRTUAL / DEBUG_MACOS10 / DEBUG_GAMMA_ENFORCER",
+      "kind": "Swift compile-time debug switches",
+      "value": false,
+      "declared_in": [
+        "MonitorControl/main.swift:7",
+        "MonitorControl/main.swift:10"
+      ],
+      "reads": []
+    },
+    {
+      "key": "MARKETING_VERSION",
+      "kind": "build setting",
+      "value": "4.4.0 (app) / 4.1.0 (helper)",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:891",
+        "MonitorControl.xcodeproj/project.pbxproj:965"
+      ],
+      "reads": [],
+      "note": "the Sync Version Numbers phase (project.pbxproj:581) copies CFBundleShortVersionString between the two source Info.plist files, which both hold the text $(MARKETING_VERSION) (MonitorControl/Info.plist:20, MonitorControlHelper/Info.plist:20), so each target keeps its own version"
+    },
+    {
+      "key": "MACOSX_DEPLOYMENT_TARGET",
+      "kind": "build setting",
+      "value": "10.15 (project) / 10.14 (targets)",
+      "declared_in": [
+        "MonitorControl.xcodeproj/project.pbxproj:804",
+        "MonitorControl.xcodeproj/project.pbxproj:890",
+        "MonitorControl.xcodeproj/project.pbxproj:964"
+      ],
+      "reads": []
+    },
+    {
+      "key": "com.apple.security.cs.disable-library-validation",
+      "kind": "macOS entitlement of the Debug configuration",
+      "value": true,
+      "declared_in": [
+        "MonitorControl/MonitorControlDebug.entitlements:5",
+        "MonitorControl.xcodeproj/project.pbxproj:872"
+      ],
+      "reads": []
+    },
+    {
+      "key": "com.apple.security.cs.allow-jit",
+      "kind": "macOS entitlement in a file no build configuration names",
+      "value": true,
+      "declared_in": [
+        "MonitorControl/MonitorControl.entitlements:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "com.apple.security.app-sandbox",
+      "kind": "macOS entitlement of the helper",
+      "value": true,
+      "declared_in": [
+        "MonitorControlHelper/MonitorControlHelper.entitlements:5",
+        "MonitorControl.xcodeproj/project.pbxproj:949"
+      ],
+      "reads": []
+    },
+    {
+      "key": "InternetAccessPolicy",
+      "kind": "Little Snitch internet access policy: monitorcontrol.app, github.com, githubusercontent.com on TCP 443 for software updates",
+      "declared_in": [
+        "MonitorControl/InternetAccessPolicy.plist:17",
+        "MonitorControl/InternetAccessPolicy.plist:31",
+        "MonitorControl/InternetAccessPolicy.plist:45"
+      ],
+      "reads": []
+    }
   ],
-  "build_phase": [
-   {"module": "MonitorControl", "name": "[Format] Run SwiftFormat", "at": "MonitorControl.xcodeproj/project.pbxproj:543", "what": "runs swiftformat . on the project folder if installed, rewriting sources during the build"},
-   {"module": "MonitorControl", "name": "[Lint] Run SwiftLint", "at": "MonitorControl.xcodeproj/project.pbxproj:615", "what": "runs swiftlint if installed"},
-   {"module": "MonitorControl", "name": "[Localization] Run BartyCrouch", "at": "MonitorControl.xcodeproj/project.pbxproj:600", "what": "prints Skipping bartycrouch; the update and lint commands are commented out"},
-   {"module": "MonitorControl", "name": "[Login] Copy Helper to start at Login", "at": "MonitorControl.xcodeproj/project.pbxproj:64", "what": "copies MonitorControlHelper.app into Contents/Library/LoginItems"},
-   {"module": "MonitorControlHelper", "name": "Increase Build Number", "at": "MonitorControl.xcodeproj/project.pbxproj:562", "what": "when project files are newer than the helper Info.plist, increments CFBundleVersion with PlistBuddy in both MonitorControl/Info.plist and MonitorControlHelper/Info.plist, rewriting tracked files"},
-   {"module": "MonitorControlHelper", "name": "Sync Version Numbers", "at": "MonitorControl.xcodeproj/project.pbxproj:581", "what": "copies CFBundleShortVersionString from MonitorControl/Info.plist into MonitorControlHelper/Info.plist with PlistBuddy"}
+  "gaps": [
+    {
+      "what": "No HTTP server or network routes: MonitorControl is a native macOS menu-bar agent; interaction enters through the status-item menu, storyboard actions, a media key event tap, Carbon hot keys, system notifications and a timer",
+      "class": "note"
+    },
+    {
+      "what": "Private macOS frameworks and symbols (DisplayServices, CoreDisplay, OSD, IOAVService, CGSIsHDREnabled) are declared in MonitorControl/Support/Bridging-Header.h and linked from /System/Library/PrivateFrameworks; their behaviour lives outside the repository",
+      "class": "private_os_api"
+    },
+    {
+      "what": "Sparkle appcast fetching, EdDSA verification and installation happen inside the Sparkle package; the repository only sets SUFeedURL and SUPublicEDKey and calls SPUStandardUpdaterController",
+      "class": "address_in_library"
+    },
+    {
+      "what": "Media key interception happens inside the MediaKeyTap package (MonitorControl/Support/MediaKeyTapManager.swift:183); the Settings window chrome comes from the sindresorhus Settings package",
+      "class": "framework_callback"
+    },
+    {
+      "what": "Storyboard actions of the Settings panes and onboarding are wired by Interface Builder in MonitorControl/UI/Base.lproj/Main.storyboard; their Swift handlers live under MonitorControl/View Controllers, a folder whose name has a space, so this graph names them by class and method instead of a place",
+      "class": "note"
+    },
+    {
+      "what": "Running and observing the app needs macOS on a Mac with displays attached, Accessibility permission and Xcode; it cannot run in a Linux container",
+      "class": "platform_unavailable"
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": "MonitorControl/Support/AppDelegate.swift:69", "to": "MonitorControl website", "url": "https://monitorcontrol.app/appcast2.xml", "what": "Sparkle SPUStandardUpdaterController scheduled checks of the appcast set by SUFeedURL in MonitorControl/Info.plist:36, signatures verified with SUPublicEDKey"},
-  {"caller": "MonitorControl/Support/MenuHandler.swift:287", "to": "MonitorControl website", "url": "https://monitorcontrol.app/appcast2.xml", "what": "manual Check for updates from the menu"},
-  {"caller": "MonitorControl/InternetAccessPolicy.plist:31", "to": "GitHub", "url": "https://github.com", "what": "update downloads from github.com and githubusercontent.com declared with purpose SoftwareUpdatePurpose; the transfer happens inside Sparkle"},
-  {"caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2031", "to": "GitHub", "url": "https://github.com/MonitorControl/MonitorControl/graphs/contributors", "what": "AboutPrefsViewController.openContributorsPage opens the page in the default browser"},
-  {"caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2042", "to": "Open Collective", "url": "https://opencollective.com/monitorcontrol/donate", "what": "AboutPrefsViewController.openDonate opens the page in the default browser"},
-  {"caller": "MonitorControl/UI/Base.lproj/Main.storyboard:2057", "to": "MonitorControl website", "url": "https://monitorcontrol.app", "what": "AboutPrefsViewController.openWebPage opens the page in the default browser"}
- ],
- "stores": {
-  "userdefaults/app_settings": {"node_type": "entità", "kind": "macOS UserDefaults.standard keys named by PrefKey raw values above the display section (appAlreadyLaunched, buildNumber, SUEnableAutomaticChecks, isBetaChannel, menuIcon, menuItemStyle, keyboardBrightness, keyboardVolume, startupAction, enableBrightnessSync, multiSliders and others)", "declared_in": ["MonitorControl/Enums/PrefKey.swift:4", "MonitorControl/main.swift:20"], "writes": ["MonitorControl/Support/AppDelegate.swift::AppDelegate.setDefaultPrefs", "MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"], "reads": ["MonitorControl/Support/AppDelegate.swift::AppDelegate.configure", "MonitorControl/Support/UpdaterDelegate.swift::UpdaterDelegate.allowedChannels", "MonitorControl/Support/KeyboardShortcutsManager.swift::KeyboardShortcutsManager.brightness"]},
-  "userdefaults/per_display": {"node_type": "entità", "kind": "macOS UserDefaults.standard keys built as PrefKey raw value + optional DDC command code + display prefsId (value, isTouched, forceSw, avoidGamma, SwBrightness, friendlyName, minDDCOverride, maxDDCOverride, curveDDC, invertDDC, remapDDC and others)", "declared_in": ["MonitorControl/Enums/PrefKey.swift:90", "MonitorControl/Model/Display.swift:62"], "writes": ["MonitorControl/Model/Display.swift:43", "MonitorControl/Support/SliderHandler.swift:303", "MonitorControl/Model/Display.swift:215"], "reads": ["MonitorControl/Model/Display.swift:47", "MonitorControl/Model/OtherDisplay.swift:262", "MonitorControl/Model/OtherDisplay.swift::OtherDisplay.getDDCValueFromPrefs"]},
-  "userdefaults/keyboard_shortcuts": {"node_type": "entità", "kind": "macOS UserDefaults.standard string keys KeyboardShortcuts_<name> holding JSON-encoded shortcuts, or false when cleared", "declared_in": ["MonitorControl/Support/KeyboardShortcuts.swift:118"], "writes": ["MonitorControl/Support/KeyboardShortcuts.swift:315"], "reads": ["MonitorControl/Support/KeyboardShortcuts.swift:183"]},
-  "macos/global_preferences": {"node_type": "filesystem", "kind": "read-only use of host preferences: ~/Library/Preferences/.GlobalPreferences.plist and the InitialKeyRepeat and KeyRepeat defaults", "declared_in": ["MonitorControl/Support/AppDelegate.swift:327"], "writes": [], "reads": ["MonitorControl/Support/AppDelegate.swift::AppDelegate.getSystemSettings", "MonitorControl/Support/KeyboardShortcutsManager.swift:81"]}
- },
- "config": [
-  {"key": "SUFeedURL", "kind": "Info.plist Sparkle feed URL", "value": "https://monitorcontrol.app/appcast2.xml", "declared_in": ["MonitorControl/Info.plist:36"], "reads": [], "note": "read inside Sparkle"},
-  {"key": "SUPublicEDKey", "kind": "Info.plist Sparkle EdDSA public verification key", "declared_in": ["MonitorControl/Info.plist:37"], "reads": [], "note": "read inside Sparkle; value omitted"},
-  {"key": "SUEnableJavaScript", "kind": "Info.plist Sparkle release-notes option", "value": true, "declared_in": ["MonitorControl/Info.plist:34"], "reads": []},
-  {"key": "LSUIElement", "kind": "Info.plist agent app without Dock icon", "value": true, "declared_in": ["MonitorControl/Info.plist:28"], "reads": []},
-  {"key": "LSBackgroundOnly", "kind": "helper Info.plist background-only app", "value": true, "declared_in": ["MonitorControlHelper/Info.plist:26"], "reads": []},
-  {"key": "CFBundleVersion", "kind": "Info.plist build number, rewritten by the Increase Build Number phase", "value": "7152", "declared_in": ["MonitorControl/Info.plist:22"], "reads": ["MonitorControl/Support/AppDelegate.swift::AppDelegate.setPrefsBuildNumber"]},
-  {"key": "MIN_PREVIOUS_BUILD_NUMBER", "kind": "Swift constant: settings of an older build are wiped", "value": 6262, "declared_in": ["MonitorControl/main.swift:14"], "reads": ["MonitorControl/Support/AppDelegate.swift:124"]},
-  {"key": "DEBUG_SW / DEBUG_VIRTUAL / DEBUG_MACOS10 / DEBUG_GAMMA_ENFORCER", "kind": "Swift compile-time debug switches", "value": false, "declared_in": ["MonitorControl/main.swift:7", "MonitorControl/main.swift:10"], "reads": []},
-  {"key": "MARKETING_VERSION", "kind": "build setting", "value": "4.4.0 (app) / 4.1.0 (helper)", "declared_in": ["MonitorControl.xcodeproj/project.pbxproj:891", "MonitorControl.xcodeproj/project.pbxproj:965"], "reads": [], "note": "the Sync Version Numbers phase (project.pbxproj:581) copies CFBundleShortVersionString between the two source Info.plist files, which both hold the text $(MARKETING_VERSION) (MonitorControl/Info.plist:20, MonitorControlHelper/Info.plist:20), so each target keeps its own version"},
-  {"key": "MACOSX_DEPLOYMENT_TARGET", "kind": "build setting", "value": "10.15 (project) / 10.14 (targets)", "declared_in": ["MonitorControl.xcodeproj/project.pbxproj:804", "MonitorControl.xcodeproj/project.pbxproj:890", "MonitorControl.xcodeproj/project.pbxproj:964"], "reads": []},
-  {"key": "com.apple.security.cs.disable-library-validation", "kind": "macOS entitlement of the Debug configuration", "value": true, "declared_in": ["MonitorControl/MonitorControlDebug.entitlements:5", "MonitorControl.xcodeproj/project.pbxproj:872"], "reads": []},
-  {"key": "com.apple.security.cs.allow-jit", "kind": "macOS entitlement in a file no build configuration names", "value": true, "declared_in": ["MonitorControl/MonitorControl.entitlements:5"], "reads": []},
-  {"key": "com.apple.security.app-sandbox", "kind": "macOS entitlement of the helper", "value": true, "declared_in": ["MonitorControlHelper/MonitorControlHelper.entitlements:5", "MonitorControl.xcodeproj/project.pbxproj:949"], "reads": []},
-  {"key": "InternetAccessPolicy", "kind": "Little Snitch internet access policy: monitorcontrol.app, github.com, githubusercontent.com on TCP 443 for software updates", "declared_in": ["MonitorControl/InternetAccessPolicy.plist:17", "MonitorControl/InternetAccessPolicy.plist:31", "MonitorControl/InternetAccessPolicy.plist:45"], "reads": []}
- ],
- "gaps": [
-  {"what": "No HTTP server or network routes: MonitorControl is a native macOS menu-bar agent; interaction enters through the status-item menu, storyboard actions, a media key event tap, Carbon hot keys, system notifications and a timer", "class": "note"},
-  {"what": "Private macOS frameworks and symbols (DisplayServices, CoreDisplay, OSD, IOAVService, CGSIsHDREnabled) are declared in MonitorControl/Support/Bridging-Header.h and linked from /System/Library/PrivateFrameworks; their behaviour lives outside the repository", "class": "private_os_api"},
-  {"what": "Sparkle appcast fetching, EdDSA verification and installation happen inside the Sparkle package; the repository only sets SUFeedURL and SUPublicEDKey and calls SPUStandardUpdaterController", "class": "address_in_library"},
-  {"what": "Media key interception happens inside the MediaKeyTap package (MonitorControl/Support/MediaKeyTapManager.swift:183); the Settings window chrome comes from the sindresorhus Settings package", "class": "framework_callback"},
-  {"what": "Storyboard actions of the Settings panes and onboarding are wired by Interface Builder in MonitorControl/UI/Base.lproj/Main.storyboard; their Swift handlers live under MonitorControl/View Controllers, a folder whose name has a space, so this graph names them by class and method instead of a place", "class": "note"},
-  {"what": "Running and observing the app needs macOS on a Mac with displays attached, Accessibility permission and Xcode; it cannot run in a Linux container", "class": "platform_unavailable"}
- ]
 }

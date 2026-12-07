@@ -8,7 +8,11 @@
       "kind": "tests",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "run", "test"],
+      "argv": [
+        "bun",
+        "run",
+        "test"
+      ],
       "runner": "bun test",
       "scope": "unit",
       "source": "ci",
@@ -17,10 +21,22 @@
       "has": "run: bun run test",
       "configured_in": "bunfig.toml:1",
       "before": [
-        {"root": ".", "argv": ["bun", "install"], "declared_in": ".github/workflows/run-bun-test.yml:30"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install"
+          ],
+          "declared_in": ".github/workflows/run-bun-test.yml:30"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": ".github/workflows/run-bun-test.yml:25"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/run-bun-test.yml:25"
+          }
+        ]
       },
       "what": "Runs the unit, Happy DOM client and in-process Elysia page tests in CI.",
       "in_daodan": "not measured"
@@ -29,7 +45,10 @@
       "kind": "tests",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "test"],
+      "argv": [
+        "bun",
+        "test"
+      ],
       "runner": "bun test",
       "scope": "unit",
       "source": "project",
@@ -38,11 +57,29 @@
       "has": "\"test\": \"bun test\"",
       "configured_in": "bunfig.toml:1",
       "before": [
-        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:4"
+        }
       ],
       "needs": {
-        "env": [{"name": "CONVERTX_TEST_ROOT", "at": "tests/preload.ts:11"}],
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "env": [
+          {
+            "name": "CONVERTX_TEST_ROOT",
+            "at": "tests/preload.ts:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Runs the 48 non-integration unit, converter-mock, database, Eden, Happy DOM client and page route tests.",
       "note": "bunfig.toml:2 preloads tests/preload.ts (setting temporary DB_PATH and CONVERTX_TEST_ROOT) and ignores **/integration/** (bunfig.toml:5).",
@@ -74,7 +111,12 @@
       "declared_in": ".github/workflows/docker-publish.yml:91",
       "has": "bun test tests/integration",
       "needs": {
-        "tools": [{"name": "docker", "at": ".github/workflows/docker-publish.yml:79"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker-publish.yml:79"
+          }
+        ]
       },
       "what": "Runs the real CLI converter and production version integration tests inside the convertx:test Docker image on linux/amd64 in CI.",
       "in_daodan": "not measured"
@@ -83,7 +125,15 @@
       "kind": "tests",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "run", "test:integration:build", "&&", "bun", "run", "test:integration:run"],
+      "argv": [
+        "bun",
+        "run",
+        "test:integration:build",
+        "&&",
+        "bun",
+        "run",
+        "test:integration:run"
+      ],
       "shell": true,
       "runner": "bun test",
       "scope": "integration",
@@ -92,7 +142,16 @@
       "declared_in": "package.json:29",
       "has": "\"test:integration\":",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}, {"name": "docker", "at": "package.json:30"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          },
+          {
+            "name": "docker",
+            "at": "package.json:30"
+          }
+        ]
       },
       "what": "Builds the Docker test stage image and runs the converter integration tests inside it.",
       "in_daodan": "not measured"
@@ -124,28 +183,64 @@
       "declared_in": "package.json:31",
       "has": "\"test:integration:run\":",
       "before": [
-        {"root": ".", "argv": ["docker", "build", "--target", "test", "-t", "convertx:test", "."], "declared_in": "package.json:30"}
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "--target",
+            "test",
+            "-t",
+            "convertx:test",
+            "."
+          ],
+          "declared_in": "package.json:30"
+        }
       ],
       "needs": {
-        "tools": [{"name": "docker", "at": "package.json:31"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:31"
+          }
+        ]
       },
       "what": "Runs tests/integration (all-formats converter matrix and printVersions check) inside the convertx:test container.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "install"],
+      "argv": [
+        "bun",
+        "install"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/run-bun-test.yml:30",
       "has": "run: bun install",
-      "also_in": [".github/workflows/check-lint.yml:30", ".github/workflows/autofix.yml:24"],
+      "also_in": [
+        ".github/workflows/check-lint.yml:30",
+        ".github/workflows/autofix.yml:24"
+      ],
       "needs": {
-        "files": [{"name": "package.json", "at": "package.json:1"}, {"name": "bun.lock", "at": "bun.lock:1"}],
-        "tools": [{"name": "bun", "at": ".github/workflows/run-bun-test.yml:25"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          },
+          {
+            "name": "bun.lock",
+            "at": "bun.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/run-bun-test.yml:25"
+          }
+        ]
       },
       "what": "Installs JavaScript and TypeScript dependencies in CI.",
       "in_daodan": "not measured"
@@ -154,14 +249,32 @@
       "kind": "prepares",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:4",
       "has": "RUN bun install --frozen-lockfile",
       "needs": {
-        "files": [{"name": "package.json", "at": "Dockerfile:3"}, {"name": "bun.lock", "at": "Dockerfile:3"}],
-        "tools": [{"name": "bun", "at": "Dockerfile:1"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "Dockerfile:3"
+          },
+          {
+            "name": "bun.lock",
+            "at": "Dockerfile:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Dockerfile:1"
+          }
+        ]
       },
       "what": "Installs locked dependencies from bun.lock during Docker image build.",
       "in_daodan": "not measured"
@@ -170,15 +283,30 @@
       "kind": "prepares",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "install"],
+      "argv": [
+        "bun",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".devcontainer/devcontainer.json:47",
       "has": "\"postCreateCommand\": \"bun install\"",
-      "also_in": ["README.md:153"],
+      "also_in": [
+        "README.md:153"
+      ],
       "needs": {
-        "files": [{"name": "package.json", "at": "package.json:1"}],
-        "tools": [{"name": "bun", "at": ".devcontainer/Dockerfile:48"}]
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".devcontainer/Dockerfile:48"
+          }
+        ]
       },
       "what": "Installs project dependencies after creating the devcontainer or cloning locally.",
       "in_daodan": "not measured"
@@ -187,14 +315,25 @@
       "kind": "prepares",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "run", "build:client"],
+      "argv": [
+        "bun",
+        "run",
+        "build:client"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:7",
       "has": "\"predev\": \"bun run build:client\"",
-      "also_in": ["package.json:10"],
+      "also_in": [
+        "package.json:10"
+      ],
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Pre-bundles public/script.ts, public/results.ts and public/history.ts before dev or hot server start.",
       "in_daodan": "not measured"
@@ -203,7 +342,11 @@
       "kind": "prepares",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["chmod", "+x", "/entrypoint.sh"],
+      "argv": [
+        "chmod",
+        "+x",
+        "/entrypoint.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:88",
@@ -211,19 +354,36 @@
       "what": "Marks the container entrypoint script executable.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "x", "@tailwindcss/cli", "-i", "./src/main.css", "-o", "./public/generated.css"],
+      "argv": [
+        "bun",
+        "x",
+        "@tailwindcss/cli",
+        "-i",
+        "./src/main.css",
+        "-o",
+        "./public/generated.css"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "\"build:css\":",
       "needs": {
-        "files": [{"name": "src/main.css", "at": "package.json:16"}],
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "files": [
+          {
+            "name": "src/main.css",
+            "at": "package.json:16"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Compiles Tailwind CSS into public/generated.css.",
       "in_daodan": "not measured"
@@ -251,7 +411,12 @@
       "declared_in": "package.json:17",
       "has": "\"build:client\":",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Bundles the three TypeScript client scripts into minified browser IIFE files in public/.",
       "in_daodan": "not measured"
@@ -260,7 +425,9 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["tsc"],
+      "argv": [
+        "tsc"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:18",
@@ -273,14 +440,31 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "run", "build:css", "&&", "bun", "run", "build:client", "&&", "bun", "run", "build:js"],
+      "argv": [
+        "bun",
+        "run",
+        "build:css",
+        "&&",
+        "bun",
+        "run",
+        "build:client",
+        "&&",
+        "bun",
+        "run",
+        "build:js"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:21",
       "has": "\"build\":",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Builds CSS, browser scripts and TypeScript compilation output.",
       "in_daodan": "not measured"
@@ -317,7 +501,12 @@
       "declared_in": "package.json:19",
       "has": "\"build:bin\":",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Builds CSS, client bundles and a standalone compiled production binary dist/convertx.",
       "in_daodan": "not measured"
@@ -326,16 +515,33 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["bun", "run", "build:bin"],
+      "argv": [
+        "bun",
+        "run",
+        "build:bin"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:7",
       "has": "RUN bun run build:bin",
       "before": [
-        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:4"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": "Dockerfile:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": "Dockerfile:1"
+          }
+        ]
       },
       "what": "Builds the standalone production binary inside the Docker base stage.",
       "in_daodan": "not measured"
@@ -344,14 +550,32 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["docker", "compose", "build"],
+      "argv": [
+        "docker",
+        "compose",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:20",
       "has": "\"build:docker\": \"docker compose build\"",
       "needs": {
-        "files": [{"name": "compose.yaml", "at": "compose.yaml:3"}, {"name": "Dockerfile", "at": "Dockerfile:1"}],
-        "tools": [{"name": "docker", "at": "package.json:20"}]
+        "files": [
+          {
+            "name": "compose.yaml",
+            "at": "compose.yaml:3"
+          },
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:20"
+          }
+        ]
       },
       "what": "Builds the ConvertX container image via Docker Compose.",
       "in_daodan": "not measured"
@@ -360,14 +584,32 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["docker", "build", "--target", "test", "-t", "convertx:test", "."],
+      "argv": [
+        "docker",
+        "build",
+        "--target",
+        "test",
+        "-t",
+        "convertx:test",
+        "."
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:30",
       "has": "\"test:integration:build\":",
       "needs": {
-        "files": [{"name": "Dockerfile", "at": "Dockerfile:98"}],
-        "tools": [{"name": "docker", "at": "package.json:30"}]
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:98"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "package.json:30"
+          }
+        ]
       },
       "what": "Builds the Docker test stage image containing Bun and all 21 CLI converter binaries.",
       "in_daodan": "not measured"
@@ -376,25 +618,37 @@
       "kind": "builds",
       "unit": "convertx-frontend",
       "root": ".",
-      "argv": ["docker", "build", "."],
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:1",
       "has": "FROM oven/bun:1.4.5-slim AS base",
       "needs": {
-        "tools": [{"name": "docker", "at": "Dockerfile:1"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          }
+        ]
       },
       "what": "Builds the default release Docker image of ConvertX.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "convertx-frontend",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["run-p", "build:client --watch", "dev:server"],
+      "argv": [
+        "run-p",
+        "build:client --watch",
+        "dev:server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:8",
@@ -402,11 +656,32 @@
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "before": [
-        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"},
-        {"root": ".", "argv": ["bun", "run", "build:client"], "declared_in": "package.json:7"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "build:client"
+          ],
+          "declared_in": "package.json:7"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Starts the client script watcher and the Elysia server with file watching in parallel.",
       "in_daodan": "not measured"
@@ -417,7 +692,12 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["bun", "run", "--watch", "src/index.tsx"],
+      "argv": [
+        "bun",
+        "run",
+        "--watch",
+        "src/index.tsx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:9",
@@ -426,7 +706,12 @@
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Starts the Elysia server in watch mode.",
       "in_daodan": "not measured"
@@ -437,7 +722,11 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["run-p", "build:client --watch", "hot:server"],
+      "argv": [
+        "run-p",
+        "build:client --watch",
+        "hot:server"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:11",
@@ -445,11 +734,32 @@
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "before": [
-        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"},
-        {"root": ".", "argv": ["bun", "run", "build:client"], "declared_in": "package.json:10"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "build:client"
+          ],
+          "declared_in": "package.json:10"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Starts the client script watcher and the Elysia server with Bun hot reload in parallel.",
       "in_daodan": "not measured"
@@ -460,7 +770,12 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["bun", "run", "--hot", "src/index.tsx"],
+      "argv": [
+        "bun",
+        "run",
+        "--hot",
+        "src/index.tsx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:12",
@@ -469,7 +784,12 @@
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Starts the Elysia server in Bun hot-reload mode.",
       "in_daodan": "not measured"
@@ -480,7 +800,11 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["bun", "run", "src/index.tsx"],
+      "argv": [
+        "bun",
+        "run",
+        "src/index.tsx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:63",
@@ -488,7 +812,12 @@
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
       "what": "Starts the Elysia server directly with Bun.",
       "in_daodan": "not measured"
@@ -499,16 +828,27 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["bun", "run", "dev"],
+      "argv": [
+        "bun",
+        "run",
+        "dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".devcontainer/Dockerfile:72",
       "has": "CMD [\"bun\", \"run\", \"dev\"]",
-      "also_in": ["README.md:154"],
+      "also_in": [
+        "README.md:154"
+      ],
       "port": 3000,
       "port_in": ".devcontainer/Dockerfile:71",
       "needs": {
-        "tools": [{"name": "bun", "at": ".devcontainer/Dockerfile:48"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".devcontainer/Dockerfile:48"
+          }
+        ]
       },
       "what": "Starts the development server and client watcher inside the devcontainer or locally.",
       "in_daodan": "not measured"
@@ -519,7 +859,10 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["/entrypoint.sh", "/app/convertx"],
+      "argv": [
+        "/entrypoint.sh",
+        "/app/convertx"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Dockerfile:94",
@@ -528,9 +871,18 @@
       "port_in": "Dockerfile:90",
       "needs": {
         "env": [
-          {"name": "PUID", "at": "entrypoint.sh:4"},
-          {"name": "PGID", "at": "entrypoint.sh:4"},
-          {"name": "UMASK", "at": "entrypoint.sh:11"}
+          {
+            "name": "PUID",
+            "at": "entrypoint.sh:4"
+          },
+          {
+            "name": "PGID",
+            "at": "entrypoint.sh:4"
+          },
+          {
+            "name": "UMASK",
+            "at": "entrypoint.sh:11"
+          }
         ]
       },
       "what": "Starts the compiled ConvertX binary inside the release container after configuring UID/GID and umask.",
@@ -543,7 +895,11 @@
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["docker", "compose", "up"],
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "compose.yaml:3",
@@ -551,31 +907,64 @@
       "port": 3000,
       "port_in": "compose.yaml:26",
       "needs": {
-        "tools": [{"name": "docker", "at": "compose.yaml:3"}]
+        "tools": [
+          {
+            "name": "docker",
+            "at": "compose.yaml:3"
+          }
+        ]
       },
       "what": "Builds and starts the whole ConvertX system (server, embedded SQLite volume and all 21 CLI converter binaries) via Docker Compose.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "debug",
       "unit": "convertx-frontend",
       "interface": "Web app",
       "surface": "web",
       "root": ".",
-      "argv": ["bun", "--inspect", "src/index.tsx"],
+      "argv": [
+        "bun",
+        "--inspect",
+        "src/index.tsx"
+      ],
       "source": "proposal",
       "grade": "proposto",
       "port": 3000,
       "port_in": "src/index.tsx:76",
       "before": [
-        {"root": ".", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:4"},
-        {"root": ".", "argv": ["bun", "run", "build:client"], "declared_in": "package.json:7"}
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Dockerfile:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bun",
+            "run",
+            "build:client"
+          ],
+          "declared_in": "package.json:7"
+        }
       ],
       "needs": {
-        "tools": [{"name": "bun", "at": ".bun-version:1"}]
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".bun-version:1"
+          }
+        ]
       },
-      "rests_on": ["src/index.tsx:76", "package.json:63", ".bun-version:1"],
+      "rests_on": [
+        "src/index.tsx:76",
+        "package.json:63",
+        ".bun-version:1"
+      ],
       "why": "No debug configuration is declared in the repository; bun --inspect is Bun's documented WebKit Inspector flag applied to the server entry point.",
       "what": "Starts the ConvertX server with Bun's built-in inspector attached.",
       "in_daodan": "not measured"
@@ -585,26 +974,55 @@
     {
       "name": "JWT_SECRET",
       "secret": true,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "src/services/user.ts:16",
       "required": false,
       "feature": "persistent auth sessions across server restarts",
       "default_in": "src/services/user.ts:16",
       "set_in": [
-        {"where": "script", "at": "mise.toml:5", "how": "literal"},
-        {"where": "compose", "at": "compose.yaml:16", "how": "literal"},
-        {"where": "dockerfile", "at": ".devcontainer/devcontainer.json:51", "how": "literal"},
-        {"where": "docs", "at": "README.md:73", "how": "literal"}
+        {
+          "where": "script",
+          "at": "mise.toml:5",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "compose.yaml:16",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:51",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:73",
+          "how": "literal"
+        }
       ],
       "what": "Secret key used by @elysiajs/jwt to sign and verify the auth session cookie; falls back to randomUUID()."
     },
     {
       "name": "PORT",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "debug"],
-      "read_in": ["src/index.tsx:76", "src/index.tsx:86"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/index.tsx:76",
+        "src/index.tsx:86"
+      ],
       "required": false,
       "default_in": "src/index.tsx:76",
       "set_in": [],
@@ -613,83 +1031,164 @@
     {
       "name": "NODE_ENV",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "builds", "tests"],
-      "read_in": ["src/index.tsx:65", "src/helpers/printVersions.ts:8"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "src/index.tsx:65",
+        "src/helpers/printVersions.ts:8"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
-        {"where": "dockerfile", "at": "Dockerfile:93", "how": "literal"},
-        {"where": "dockerfile", "at": ".devcontainer/Dockerfile:69", "how": "literal"},
-        {"where": "script", "at": "package.json:19", "how": "literal"},
-        {"where": "script", "at": "tests/integration/printVersions.test.ts:18", "how": "literal"}
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:93",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:69",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:19",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/integration/printVersions.test.ts:18",
+          "how": "literal"
+        }
       ],
       "what": "Switches on-the-fly dev Tailwind CSS route (non-production) and startup CLI tool version logging (production)."
     },
     {
       "name": "DB_PATH",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "tests", "debug"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
       "read_in": "src/db/db.ts:53",
       "required": false,
       "default_in": "src/db/db.ts:53",
-      "set_in": [{"where": "script", "at": "tests/preload.ts:10", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/preload.ts:10",
+          "how": "reference"
+        }
+      ],
       "what": "Filesystem path to the SQLite database file (default ./data/mydb.sqlite)."
     },
     {
       "name": "ACCOUNT_REGISTRATION",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:2",
       "required": false,
       "feature": "allowing additional users to register after the first account",
       "default_in": "src/helpers/env.ts:2",
-      "set_in": [{"where": "compose", "at": "compose.yaml:15", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:15",
+          "how": "literal"
+        }
+      ],
       "what": "Enables GET/POST /register after initial setup (default false)."
     },
     {
       "name": "HTTP_ALLOWED",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:4",
       "required": false,
       "feature": "sending session cookies over plain HTTP",
       "default_in": "src/helpers/env.ts:4",
-      "set_in": [{"where": "compose", "at": "compose.yaml:17", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:17",
+          "how": "literal"
+        }
+      ],
       "what": "Disables the Secure flag on auth and jobId cookies when set to true (default false)."
     },
     {
       "name": "ALLOW_UNAUTHENTICATED",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:7",
       "required": false,
       "feature": "anonymous file conversion without login",
       "default_in": "src/helpers/env.ts:7",
-      "set_in": [{"where": "compose", "at": "compose.yaml:18", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:18",
+          "how": "literal"
+        }
+      ],
       "what": "Issues an automatic anonymous JWT session on GET / instead of redirecting to /login (default false)."
     },
     {
       "name": "AUTO_DELETE_EVERY_N_HOURS",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:9",
       "required": false,
       "feature": "automatic deletion of expired conversion jobs and files",
       "default_in": "src/helpers/env.ts:11",
-      "set_in": [{"where": "compose", "at": "compose.yaml:19", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:19",
+          "how": "literal"
+        }
+      ],
       "what": "Interval and retention age in hours for clearJobs cleanup; 0 disables it (default 24)."
     },
     {
       "name": "HIDE_HISTORY",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:13",
       "required": false,
       "feature": "hiding the History link and /history route",
@@ -700,8 +1199,12 @@
     {
       "name": "BRANDING",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:15",
       "required": false,
       "default_in": "src/helpers/env.ts:15",
@@ -711,8 +1214,12 @@
     {
       "name": "WEBROOT",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:17",
       "required": false,
       "feature": "hosting under a URL subpath prefix",
@@ -723,8 +1230,12 @@
     {
       "name": "LANGUAGE",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:19",
       "required": false,
       "default_in": "src/helpers/env.ts:19",
@@ -734,8 +1245,12 @@
     {
       "name": "MAX_CONVERT_PROCESS",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:22",
       "required": false,
       "feature": "capping concurrent conversion subprocesses",
@@ -746,8 +1261,12 @@
     {
       "name": "UNAUTHENTICATED_USER_SHARING",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "src/helpers/env.ts:27",
       "required": false,
       "feature": "shared history across all unauthenticated sessions",
@@ -758,23 +1277,41 @@
     {
       "name": "TZ",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "src/helpers/env.ts:29",
       "required": false,
       "feature": "custom timezone for History timestamps",
       "default_in": "src/helpers/env.ts:29",
       "set_in": [
-        {"where": "compose", "at": "compose.yaml:23", "how": "literal"},
-        {"where": "script", "at": "tests/preload.ts:34", "how": "literal"}
+        {
+          "where": "compose",
+          "at": "compose.yaml:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/preload.ts:34",
+          "how": "literal"
+        }
       ],
       "what": "IANA timezone name used by Date.prototype.toLocaleTimeString on /history."
     },
     {
       "name": "FFMPEG_ARGS",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "src/converters/ffmpeg.ts:898",
       "required": false,
       "feature": "extra FFmpeg input flags (e.g. hardware acceleration)",
@@ -785,88 +1322,169 @@
     {
       "name": "FFMPEG_OUTPUT_ARGS",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "src/converters/ffmpeg.ts:903",
       "required": false,
       "feature": "extra FFmpeg output flags (e.g. preset or thread count)",
       "default_in": "src/converters/ffmpeg.ts:907",
-      "set_in": [{"where": "script", "at": "mise.toml:6", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "mise.toml:6",
+          "how": "literal"
+        }
+      ],
       "what": "Whitespace-split flags inserted after -i <input> when spawning ffmpeg."
     },
     {
       "name": "PUID",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["entrypoint.sh:4", "entrypoint.sh:10"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "entrypoint.sh:4",
+        "entrypoint.sh:10"
+      ],
       "required": false,
       "feature": "running the container app as a non-root user ID",
       "default_in": "entrypoint.sh:10",
-      "set_in": [{"where": "compose", "at": "compose.yaml:12", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:12",
+          "how": "literal"
+        }
+      ],
       "what": "Numeric UID for entrypoint.sh to own /app/data and drop privileges via gosu (default 0/root)."
     },
     {
       "name": "PGID",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["entrypoint.sh:4", "entrypoint.sh:20"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "entrypoint.sh:4",
+        "entrypoint.sh:20"
+      ],
       "required": false,
       "feature": "running the container app as a custom group ID",
       "default_in": "entrypoint.sh:20",
-      "set_in": [{"where": "compose", "at": "compose.yaml:13", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:13",
+          "how": "literal"
+        }
+      ],
       "what": "Numeric GID used by entrypoint.sh when PUID is set (defaults to PUID)."
     },
     {
       "name": "UMASK",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
-      "read_in": ["entrypoint.sh:11", "entrypoint.sh:21"],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "entrypoint.sh:11",
+        "entrypoint.sh:21"
+      ],
       "required": false,
       "feature": "custom file creation mask in the container",
       "default_in": "entrypoint.sh:21",
-      "set_in": [{"where": "compose", "at": "compose.yaml:14", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "compose.yaml:14",
+          "how": "literal"
+        }
+      ],
       "what": "Umask applied by entrypoint.sh before execing the server (defaults to 002 when PUID is set)."
     },
     {
       "name": "QTWEBENGINE_CHROMIUM_FLAGS",
       "secret": false,
       "units": [],
-      "used_for": ["starts"],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "Dockerfile:92",
       "required": false,
       "feature": "Calibre QtWebEngine conversions inside containers",
       "default_in": "Dockerfile:92",
       "set_in": [
-        {"where": "dockerfile", "at": "Dockerfile:92", "how": "literal"},
-        {"where": "dockerfile", "at": ".devcontainer/Dockerfile:70", "how": "literal"}
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:92",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:70",
+          "how": "literal"
+        }
       ],
       "what": "Passes --no-sandbox to Chromium inside Calibre ebook-convert."
     },
     {
       "name": "CONVERTX_TEST_ROOT",
       "secret": false,
-      "units": ["convertx-frontend"],
-      "used_for": ["tests"],
-      "read_in": ["tests/db/db.test.ts:6", "tests/converters/main.test.ts:12", "tests/pages/helpers/app.ts:8"],
+      "units": [
+        "convertx-frontend"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/db/db.test.ts:6",
+        "tests/converters/main.test.ts:12",
+        "tests/pages/helpers/app.ts:8"
+      ],
       "required": true,
       "default_in": "tests/preload.ts:11",
-      "set_in": [{"where": "script", "at": "tests/preload.ts:11", "how": "reference"}],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/preload.ts:11",
+          "how": "reference"
+        }
+      ],
       "what": "Temporary test workspace path set by tests/preload.ts to guard tests against touching ./data."
     },
     {
       "name": "DOCKERHUB_USERNAME",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/docker-publish.yml:169", ".github/workflows/dockerhub-description.yml:25"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:169",
+        ".github/workflows/dockerhub-description.yml:25"
+      ],
       "required": true,
       "default_in": ".github/workflows/docker-publish.yml:14",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/docker-publish.yml:14", "how": "literal"},
-        {"where": "ci", "at": ".github/workflows/dockerhub-description.yml:7", "how": "literal"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-publish.yml:14",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dockerhub-description.yml:7",
+          "how": "literal"
+        }
       ],
       "what": "Docker Hub account name used when publishing images and updating repository description."
     },
@@ -874,13 +1492,26 @@
       "name": "DOCKERHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".github/workflows/docker-publish.yml:170", ".github/workflows/dockerhub-description.yml:26"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:170",
+        ".github/workflows/dockerhub-description.yml:26"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/docker-publish.yml:170", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/dockerhub-description.yml:26", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-publish.yml:170",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/dockerhub-description.yml:26",
+          "how": "secret"
+        }
       ],
       "what": "Docker Hub access token secret for publishing multi-arch images and README description."
     },
@@ -888,7 +1519,9 @@
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": [
         ".github/workflows/docker-publish.yml:75",
         ".github/workflows/docker-publish.yml:164",
@@ -897,9 +1530,21 @@
       "required": true,
       "default_in": null,
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/docker-publish.yml:75", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/docker-publish.yml:164", "how": "secret"},
-        {"where": "ci", "at": ".github/workflows/remove-docker-tag.yml:21", "how": "secret"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-publish.yml:75",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-publish.yml:164",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/remove-docker-tag.yml:21",
+          "how": "secret"
+        }
       ],
       "what": "GitHub Actions token used to push images and delete tags on ghcr.io."
     }
@@ -944,7 +1589,9 @@
         "env": [],
         "at": "tests/pages/helpers/app.ts:121"
       },
-      "needed_for": ["tests of convertx-frontend"],
+      "needed_for": [
+        "tests of convertx-frontend"
+      ],
       "what": "Unit page tests walk through first-run setup and insert isolated test accounts directly into the temporary SQLite database."
     }
   ],
