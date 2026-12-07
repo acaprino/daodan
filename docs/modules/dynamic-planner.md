@@ -30,7 +30,7 @@ Two mechanisms decide which adapters enter the execution graph, and one query fu
 
 Routing rules:
 1. Any source claimed by the catalog runs only if at least one of its owning IDs is in `detected`.
-2. Any unmapped universal source (e.g. `noir`, `compose`, `dockerfile`, `renovate`, `gitmodules`) always passes through in its original order.
+2. Any unmapped universal source (e.g. `noir`, `compose`, `buildkit`, `renovate`, `gitmodules`) always passes through in its original order.
 3. If the upstream recognizer did not run (`detected is None`), every candidate passes through as a safe fallback.
 
 ### 2. Language-to-adapter dependency DAG (`pipeline.plan`)
@@ -55,7 +55,7 @@ The plan is a function, never a pipeline step or a separate mutable file. Every 
 - **Consumed identically by:** the App (`run.plan` via `viewer/app/plan.ts`), MCP (`codebase_map_status`), and CLI (`daodan snapshot plan`).
 - **Action kinds (closed list `ACTIONS`):** `read`, `recognize`, `model`, `entries`, `resolve`, `observe`, `explore`, `assemble`.
 - **Action states (`ACTION_STATES`):** `pending`, `running`, `done`, `failed`, `skipped`, `not_possible`, `awaiting_approval` (carries the waiting `hosts` from `egress`). The size of what a run downloads is not known in advance: every plan carries the gap `download_size_unknown`.
-- **Incremental detail:** steps and policy are complete before execution starts; concrete actions expand as Steps 3–5 discover tools, modules, routes, and runnable commands (`alternatives` from `offered.json`).
+- **Incremental detail:** steps and policy are complete before execution starts; concrete actions expand as Steps 3–5 write their records (the stack's tool, the pre-map's and the entry points' sources, the apps to explore). The `alternatives` of an `observe` action are those the last run of `run_and_observe` wrote in `offered.json` (`dynamic.offered_of`). An `explore` action takes the starts among them, else the starts of the pre-map.
 
 ## Orchestration & freshness rules (`pipeline.run`)
 
@@ -67,4 +67,4 @@ The plan is a function, never a pipeline step or a separate mutable file. Every 
 
 A `warning` or `error` event must carry both `cause` and `remedy`. `Bus.emit` refuses one that lacks either.
 
-An interruption (`BaseException`) records `step.failed` before it propagates. A step that a killed process leaves open is closed afterwards by `events.close_open`.
+An interruption (`BaseException`) records `step.failed` before it propagates. A step that a killed process leaves open stays open in the journal until a caller that knows the analysis is over closes it with `events.close_open` (`engine_pass._close_steps`: a stop, a replaced snapshot, or the next start of the pass).

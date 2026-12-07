@@ -5,7 +5,7 @@
 > The process as the code runs it today (Italian): [`docs/plugins/codebase-map.md`](../plugins/codebase-map.md#pipeline).  
 > Machine-generated adapter & version tree: [`docs/pipeline/`](../pipeline/index.html) · Interactive simulator: [`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) · Build tool cards: [`docs/build-tools/README.md`](../build-tools/README.md).
 
-Daodan splits codebase analysis across separate modules. Each module owns one question, declares explicit inputs, outputs, and failure policies, and never duplicates work owned by an upstream module.
+Daodan splits codebase analysis across separate modules. Each module owns one question and declares explicit inputs, outputs, and failure policies. By the contract a module never duplicates work owned by an upstream module. Where today's code does, the departure is listed in [Where the code departs from the contract](#where-the-code-departs-from-the-contract).
 
 ## Pipeline step modules (Steps 1 → 8)
 
@@ -63,7 +63,7 @@ Every traversal and metric of the graph is a classic algorithm, named here and b
 | BFS that carries a label along each path | `indexers/css.py` (CSS Modules: a class and the chain of `composes` it was reached through) | The answer is the label of each path, not the set of nodes | Moore 1959 |
 | BFS over reversed call edges (change impact analysis) | `semantic_store.build_stale_callers` (edit and validation queues) | Each caller is classified while it is reached (contract changed, body only, stopped) | Bohner & Arnold 1996 |
 | Best-first search | `scope_planner.py` (priority-sorted frontier) | The frontier is a checkpoint saved between calls, with budgets | Pearl 1984 |
-| Graph search that a node can refuse | `context_packet.py` (`close`, `closable`: an id without a row ends it, within the evaluation cap), `code_graph.py` (the implementers of a class: one that is not a single callable class ends it) | The search answers no as soon as one node fails, and counts its visits against a cap | Cormen et al. |
+| Graph search that a node can refuse | `context_packet.py` (`close`: an id without a row ends it, within the evaluation cap; `closable`: the same search from one id, outside the cap), `code_graph.py` (the implementers of a class: one that is not a single callable class ends it) | The search answers no as soon as one node fails; `close` also counts its visits against a cap | Cormen et al. |
 | Depth-first enumeration of simple paths, with a path budget | `system_levels.py` | It lists paths, not nodes | Cormen et al. |
 | Depth-first post-order | `container.py` (the start order of Compose services, dependencies first) | It must accept a cycle, which `graphlib.TopologicalSorter` refuses | Tarjan 1976 |
 | Topological sort | `flow_paths.py` | Already the standard library (`graphlib.TopologicalSorter`) | Kahn 1962 |
@@ -119,8 +119,8 @@ What each step reads is not the step before it: it is the list below (`INPUTS` o
 | 1 · `list_files` | the project folder | `daodan.formats` names the language of each file |
 | 2 · `read_code` | 1 | |
 | 3 · `recognize_stack` | 1 | |
-| 4 · `find_modules` | 1, 3 | `CatalogRouter`: only the sources of the build tools that step 3 found (`build-tools.json`) |
-| 5 · `find_entry_points` | 1, 2, 3, 4 | `CatalogRouter`: only the readers of the frameworks that step 3 found (`READERS`) |
+| 4 · `find_modules` | 1, 3 | `CatalogRouter`: a source that `build-tools.json` names runs only if step 3 found its build tool; the sources it does not name run on every project, and all run when there is no stack record of the inventory |
+| 5 · `find_entry_points` | 1, 2, 3, 4 | `CatalogRouter`: a framework's source runs only if step 3 found its framework (`READERS`); Noir runs on every project, and all run when there is no stack record of the inventory |
 | 6 · `link_calls` | 2, 4 | The plan (`pipeline.plan`): one analyzer per technology of the pre-map |
 | 7 · `run_and_observe` | 2, 4, 5, 6 | The plan: one observer per technology with a static graph, and only the commands asked for |
 | 8 · `assemble_graph` | 2, 4, 5, 6, 7 | |
