@@ -10,6 +10,7 @@ runs (cl-format.html), and the calls the container's reader makes of them. The f
 from __future__ import annotations
 
 import json
+import posixpath
 import shutil
 import sys
 import tempfile
@@ -32,6 +33,7 @@ from daodan.core import snapshot  # noqa: E402
 from daodan.core.dynamic import callgrind, callgrind_sites  # noqa: E402
 from daodan.core.dynamic import clang as observer  # noqa: E402
 from daodan.core.indexers import clang as index  # noqa: E402
+from daodan.core.premap import make as make_premap  # noqa: E402
 from test_codebase_map_container import FAKE_CLI, tree_digest  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY  # noqa: E402
 
@@ -289,6 +291,55 @@ def test_a_unit_another_build_makes_is_a_gap_naming_it():
     assert planned["runs"] == []
     [gap] = planned["gaps"]
     assert (gap["kind"], gap["path"]) == ("runner_not_observed", "native") and "meson" in gap["detail"]
+
+
+def made(root=".", sources=("main.c",), configure=False, goals=("check",), tests=()) -> dict:
+    """A pre-map with one `make-target` unit in `root` and the goals its makefile's listing holds."""
+    makefile = posixpath.join(root, "Makefile.in" if configure else "Makefile").removeprefix("./")
+    return {"units": [{"kind": "make-target", "root": root, "name": "app", "manifest": makefile,
+                       "config": {"sources": list(sources), **({"configure": "configure"} if configure else {})}}],
+            "workspace": [], "toolchains": [], "tests": list(tests),
+            "command_files": [{"path": makefile, "partial": False, "nodes": [
+                {"id": f"{makefile}:{goal}", "by": "tool", "file": makefile, "line": 10 + number, "name": goal,
+                 "root": root, "call": ["make", goal], "needs": []} for number, goal in enumerate(goals)]}]}
+
+
+def test_a_make_build_s_check_goal_runs_as_written_under_callgrind():
+    """A `make-target` with a C source: its makefile's `check` goal (the GNU Coding Standards' name) before `test`,
+    cited at its node; no `runner_not_observed` gap for the folder."""
+    planned = observer.plan(made(goals=("test", "check")), ["Makefile"], reader({}))
+    assert planned["runs"] == [{"root": ".", "runner": "make", "argv": ["make", "check"], "declared_in": "Makefile:11",
+                                "script": True, "build": "make"}]
+    assert planned["gaps"] == []
+
+
+def test_a_make_build_s_declared_test_command_comes_before_its_goal_and_its_configure_runs_first():
+    declared = {"root": "lib", "runner": "make", "argv": ["make", "unit"], "declared_in": "ci.yml#jobs.t.steps.1"}
+    planned = observer.plan(made("lib", ("lib/a.cc",), configure=True, tests=[declared]), ["lib/Makefile.in"],
+                            reader({}))
+    assert [(run["argv"], run["declared_in"], run["configure"]) for run in planned["runs"]] == [
+        (["make", "unit"], "ci.yml#jobs.t.steps.1", True)]
+
+
+def test_a_make_build_without_a_test_goal_or_without_c_sources_is_no_run():
+    planned = observer.plan(made(goals=("all",)), ["Makefile"], reader({}))
+    assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["no_tests"]
+    planned = observer.plan(made(sources=("gen.py",)), ["Makefile"], reader({}))
+    assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["runner_not_observed"]
+
+
+def test_a_make_run_traces_the_recipe_shell_and_its_exit_code_is_its_outcome():
+    run = {"root": "lib", "runner": "make", "argv": ["make", "check"], "script": True, "build": "make",
+           "configure": True}
+    _prepare, execute, _needs = observer.scripts({"runs": [run]}, {})
+    assert f"--trace-children-skip=/usr/*,{preparation.T}/*" in execute and "/bin/*" not in execute
+    assert "exec timeout -k 30 3600 env CFLAGS=-g CXXFLAGS=-g sh -c" in execute
+    assert f"{{ {make_premap.CONFIGURE} ; }} && exec {callgrind.VALGRIND_BIN}" in execute
+    entry, gaps = observer._outcome(run, "2 12", "FAIL: t1\nmake: *** [check] Error 1\n", "ran")
+    assert entry["state"] == "ran" and [(gap["kind"], gap["path"]) for gap in gaps] == [("tests_failed", "lib")]
+    assert "FAIL: t1" in gaps[0]["detail"]
+    entry, gaps = observer._outcome(run, "0 12", "ok\n", "ran")
+    assert (entry["state"], entry["exit_code"], gaps) == ("ran", 0, [])
 
 
 def test_without_a_native_unit_the_plan_says_so():

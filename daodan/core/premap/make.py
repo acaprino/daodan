@@ -17,7 +17,10 @@ writes, the units' manifest is the Makefile.in and their `configure` the script.
 Autotools build, which `premap/autotools.py` states, or of a folder whose configure runs here.
 
 The same database records command nodes for goals whose declaration or recipe lies in the inventory. The command
-uses the original invocation folder even when Make found its recipe in an included file.
+uses the original invocation folder even when Make found its recipe in an included file. In a folder whose configure
+wrote the Makefile, the nodes are the Makefile.in's (the listing's path): each goal at its declaration there, by its
+name, since the written Makefile is not in the snapshot; a goal the template does not declare leaves the listing
+partial.
 """
 from __future__ import annotations
 
@@ -103,8 +106,11 @@ def database(stdout: str) -> dict[str, dict]:
     return out
 
 
-def _command_file(context, entry: str, rules: dict[str, dict], result: dict, files: set[str]) -> dict:
-    """Persist citable targets from the native database, using source recipes only as written."""
+def _command_file(context, entry: str, rules: dict[str, dict], result: dict, files: set[str],
+                  written_from: tuple[str, str] | None = None) -> dict:
+    """Persist citable targets from the native database, using source recipes only as written. `written_from`
+    names a makefile the run wrote and the template it was written from (`Makefile`, `Makefile.in`): a rule of the
+    written one is cited at its name's declaration in the template, whose lines the snapshot holds."""
     from daodan.core.container import WORKDIR
     from daodan.core.premap import command_nodes
 
@@ -134,6 +140,9 @@ def _command_file(context, entry: str, rules: dict[str, dict], result: dict, fil
         if rule["from"]:
             source = PurePosixPath(posixpath.normpath(posixpath.join(str(root), _folder(entry), rule["from"])))
             file = source.relative_to(root).as_posix() if source.is_relative_to(root) else ""
+        generated = written_from is not None and file == written_from[0]
+        if generated:
+            file, line = written_from[1], None  # the template's line, found by the name below
         size, definitions = declared(file) if file in files else (0, {})
         written = definitions.get(name)
         if line is None and written:
@@ -141,7 +150,7 @@ def _command_file(context, entry: str, rules: dict[str, dict], result: dict, fil
         if line is None or not 1 <= line <= size:
             partial = True
             continue
-        if rule["from"] and written:
+        if rule["from"] and written and not generated:
             # GNU Make picks one recipe. The static reader can include other conditional definitions.
             runs = written["runs"]
             matching = [said for _, said in runs] == [command_nodes._flat(said) for said in rule["recipe"]]
@@ -184,17 +193,17 @@ def read(context, commands, results):
         def path(name: str) -> str:
             return posixpath.normpath(posixpath.join(folder, name)).removeprefix("./")
 
-        if folder not in own:  # configure can replace the entry file with a different source
-            entry = next((path(name) for name in MAKEFILES if path(name) in files), None)
-            if entry is not None:
-                listing = _command_file(context, entry, rules, result, files)
-                command_files.append(listing)
-                if listing["partial"] and result["returncode"] == 0:
-                    gaps.append({"kind": "command_origin_missing", "path": entry,
-                                 "detail": "make's database or source locations are incomplete"})
-        else:
-            gaps.append({"kind": "command_origin_missing", "path": folder,
-                         "detail": "make read a generated Makefile whose command lines cannot cite the snapshot"})
+        # a configure replaces the entry file: its rules are cited in the Makefile.in it wrote it from
+        written_from = (path("Makefile"), path("Makefile.in")) if folder in own else None
+        entry = written_from[1] if written_from else next((path(name) for name in MAKEFILES if path(name) in files),
+                                                          None)
+        if entry is not None:
+            listing = _command_file(context, entry, rules, result, files, written_from)
+            command_files.append(listing)
+            if listing["partial"] and result["returncode"] == 0:
+                gaps.append({"kind": "command_origin_missing", "path": entry,
+                             "detail": "make's database or source locations are incomplete"
+                             + (" (a target the configure added to Makefile.in's rules)" if written_from else "")})
 
         def through(item: str) -> list[str]:
             return [] if item in chosen else rules.get(item, {}).get("prerequisites", [])

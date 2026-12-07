@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from daodan.core import container  # noqa: E402
 from daodan.core import dynamic  # noqa: E402
 from daodan.core import preparation  # noqa: E402
+from daodan.core.premap import make as premap_make  # noqa: E402
 from daodan.core.dynamic import app, rust  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
@@ -160,6 +161,27 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     assert "'dotnet run --project Api.csproj'" in execute
     stated = app.plan({"starts": [DOTNET], "toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]})
     assert app._restored(Path("/nowhere"), stated)["setup"] == []  # the stated SDK, installed by mise, in place of Daodan's
+
+
+def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configure_in_the_preparation(tmp_path):
+    """A start and a build the commands box takes from GNU Make's nodes (`make <goal>`): the image's Make and
+    compilers, nothing restored; where a configure of the project's own writes the folder's Makefile from its
+    Makefile.in (`premap.make.configured`), it runs in the preparation first."""
+    for name in ("configure", "Makefile.in"):
+        (tmp_path / "srv" / name).parent.mkdir(exist_ok=True)
+        (tmp_path / "srv" / name).write_text("", encoding="utf-8")
+    record = {"starts": [{"root": "srv", "mode": "start", "runner": "make", "argv": ["make", "run"], "port": 8080,
+                          "declared_in": "srv/Makefile.in:20", "needs_build": True}],
+              "builds": [{"root": "srv", "runner": "make", "argv": ["make", "server"],
+                          "declared_in": "srv/Makefile.in:12"}]}
+    planned = app.plan(record)
+    [one] = planned["apps"]
+    assert (one["family"], one["build"]["argv"]) == ("make", ["make", "server"]) and planned["gaps"] == []
+    own = app._restored(tmp_path, planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert f"( cd /work/srv && {premap_make.CONFIGURE} )" in prepare and prepare.count(premap_make.CONFIGURE) == 1
+    assert "( cd /work/srv && timeout -k 30 900 make server )" in execute and "'make run'" in execute
+    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(Path("/nowhere"), planned))[0]
 
 
 def test_a_cmake_executable_is_configured_in_the_preparation_then_built_and_started_from_its_build_folder():

@@ -92,6 +92,20 @@ def test_a_makefile_the_projects_own_configure_writes_is_read_once_the_configure
         "libdemo.a": (".", "Makefile.in", ["lib.c"], []), "demo": (".", "Makefile.in", ["main.c"], ["libdemo.a"])}
     assert {u["config"]["configure"] for u in units.values()} == {"configure"}
     assert not [g for g in record["gaps"] if g.get("path") == "Makefile.in" or g["kind"].startswith("model_")]
+    assert not [g for g in record["gaps"] if g["kind"] == "command_origin_missing"]
+
+
+def test_the_goals_of_a_makefile_a_configure_writes_are_cited_in_its_makefile_in(tmp_path):
+    """The written Makefile is not in the snapshot: each goal of make's database is the Makefile.in's node at its
+    name's declaration, run as `make <goal>` in the folder."""
+    [listing] = build(tmp_path, "configured")["command_files"]
+    nodes = {node["name"]: node for node in listing["nodes"]}
+    assert (listing["path"], listing["partial"]) == ("Makefile.in", False)
+    assert {name: (nodes[name]["file"], nodes[name]["line"]) for name in ("all", "libdemo.a", "demo", "clean")} == {
+        "all": ("Makefile.in", 3), "libdemo.a": ("Makefile.in", 5), "demo": ("Makefile.in", 11),
+        "clean": ("Makefile.in", 14)}
+    assert (nodes["demo"]["id"], nodes["demo"]["root"], nodes["demo"]["call"]) == (
+        "Makefile.in:demo", ".", ["make", "demo"])
 
 
 def test_a_configure_that_fails_is_the_folders_gap_with_its_own_words():

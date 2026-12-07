@@ -40,6 +40,8 @@ TASK_CASES = (
                      "MISE_TASK_RUN_AUTO_INSTALL": "false",
                  }, [], "", id="mise"),
 )
+MONGOOSE = ("cesanta/mongoose", "c80fbf29c820418b070e803fbcc57e68a385085f")  # 7.20
+ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1: a configure of its own, Makefile.in
 COMPOSE_REPOSITORY = "docker/awesome-compose"
 COMPOSE_COMMIT = "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959"
 OTEL_DEMO = ("open-telemetry/opentelemetry-demo", "b825c7c257268081dcfeff52d0f053fce1ef2561")
@@ -468,3 +470,68 @@ def test_real_otel_cart_runs_its_own_tests(tmp_path):
         report("dotnet", *OTEL_DEMO, phase, argv, cwd=cwd, returncode=result["returncode"],
                verified=verified, evidence=said.strip()[-1800:])
         assert result["returncode"] == 0 and verified, said
+
+
+def test_real_make_goal_is_built_and_started_by_the_dynamic_step(tmp_path):
+    """Mongoose's REST server tutorial: GNU Make's own database gives the goals; the dynamic step builds the program
+    with `make example` and starts it with `make all` (the goal that runs it), in the make family, until port 8000
+    answers. The tutorial's links to the library are copied as files: the folder alone is the project."""
+    checkout_root = tmp_path / "checkout"
+    checkout(checkout_root, *MONGOOSE)
+    project = tmp_path / "server"
+    shutil.copytree(checkout_root / "tutorials/http/http-restful-server", project, symlinks=False)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.make,), runner=container_runner.runner(manifest))
+    run, build = _find_target(record, "Makefile", "all"), _find_target(record, "Makefile", "example")
+    report("make", *MONGOOSE, "discovery", premap.make.DRY_RUN, cwd="tutorials/http/http-restful-server",
+           returncode=0 if run and build else None,
+           evidence=f"all at Makefile:{run['line']}, example at Makefile:{build['line']}" if run and build else "",
+           gap="" if run and build else str(record.get("gaps"))[-2000:])
+    assert run and build, record.get("gaps")
+    start = {"root": ".", "mode": "start", "runner": "make", "argv": run["call"], "port": 8000,
+             "declared_in": f"Makefile:{run['line']}", "needs_build": True}
+    made = {"root": ".", "runner": "make", "argv": build["call"], "declared_in": f"Makefile:{build['line']}"}
+    planned = app.plan({**record, "starts": [start], "builds": [made]}, project=project)
+    assert [(one["family"], one["build"]["argv"]) for one in planned["apps"]] == [("make", ["make", "example"])], planned
+    observed = app.observe(project, planned, tmp_path / "observe")
+    ready = next((one for one in observed.get("apps") or () if one["state"] == "ready"), None)
+    report("make", *MONGOOSE, "start", ["make", "example", "&&", "make", "all"], cwd="tutorials/http/http-restful-server",
+           returncode=0 if ready else None, verified=bool(ready),
+           evidence=f"make family: built with make example, started with make all; port {ready['port']} answered"
+           if ready else "", gap="" if ready else str(observed)[-2400:])
+    assert ready and ready["port"] == 8000, observed
+
+
+def test_real_make_check_runs_under_callgrind_after_the_projects_own_configure(tmp_path):
+    """zlib: its configure writes the Makefile from Makefile.in, whose goals are the listing's nodes (no
+    `command_origin_missing`); the C observer runs `make check` there, after the configure, under Callgrind, and the
+    calls of zlib's own test programs come back as sites."""
+    from daodan.core.dynamic import clang as observer
+    project = tmp_path / "checkout"
+    checkout(project, *ZLIB)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.make,), runner=container_runner.runner(manifest))
+    origin = [gap for gap in record["gaps"] if gap["kind"] == "command_origin_missing"]
+    check = _find_target(record, "Makefile.in", "check")
+    report("make", *ZLIB, "discovery", ["sh", "-c", f"{premap.make.CONFIGURE} && make -pnk"],
+           returncode=0 if check and not origin else None,
+           evidence=f"check at Makefile.in:{check['line']}; no command_origin_missing" if check and not origin else "",
+           gap="" if check and not origin else str(origin or record["gaps"])[-2000:])
+    assert check and not origin, record["gaps"]
+    files = sorted(path.relative_to(project).as_posix() for path in project.rglob("*")
+                   if path.is_file() and ".git" not in path.relative_to(project).parts)
+    planned = observer.plan(record, files, lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"))
+    root = [run for run in planned["runs"] if run["root"] == "."]  # contrib/'s own makefiles have their test goals
+    assert [(run["argv"], run.get("configure")) for run in root] == [(["make", "check"], True)], planned
+    planned = {**planned, "runs": root}
+    observed = observer.observe(project, planned, tmp_path / "observe")
+    [run] = observed.get("runs") or [None]
+    sited = sorted({site["file"] for site in observed.get("sites") or ()})
+    ran = bool(run) and run["state"] == "ran" and run["exit_code"] == 0 and bool(sited)
+    report("make", *ZLIB, "tests", ["valgrind", "--tool=callgrind", "make", "check"], returncode=0 if ran else None,
+           verified=ran, evidence=f"./configure then make check under Callgrind: exit 0, {len(observed['sites'])} "
+                                  f"call sites in {', '.join(sited[:6])}" if ran else "",
+           gap="" if ran else json.dumps(observed.get("gaps") or [])[-2400:])
+    assert ran, observed

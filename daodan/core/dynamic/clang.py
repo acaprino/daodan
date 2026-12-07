@@ -22,7 +22,11 @@ callee, the call site's position) in an unprivileged container (no ptrace, perf 
 `premap.cmake` names a top) that holds a `cmake-target`, but one where CTest registers no test as the project's own
 configure gives it (`ctest --show-only=json-v1`, the pre-map's `tests` entry with `count` 0, whose `no_tests` gap
 names the options left off); with no count (the configure failed) CTest says it: its configure reaches what it
-adds below it. A unit another build makes is a `runner_not_observed` gap.
+adds below it. A unit another build makes is a `runner_not_observed` gap, but a Make build's with a C or C++ source:
+its folder runs the command its `tests` entries declare, else the `check` or `test` goal its makefile declares
+(`GOALS`, the pre-map's command nodes), as written under Callgrind, the shell Make runs each recipe line with traced
+(`SHELL_OPTIONS`), after its own configure where one writes its Makefile, both with `EMULATED` in their environment;
+its exit code is its outcome. A makefile that sets `CFLAGS` itself keeps it: its programs may have no line table.
 `observe` is one container run (`IMAGE`). The preparation, with the registries: CMake at the indexer's pin
 (`indexers.clang.CMAKE`, or with mise the minimum the pre-map states above it), Valgrind unpacked, and each
 root's dependencies restored as the C and C++ analyzer restores them (`indexers.clang.restores`: vcpkg or Conan,
@@ -47,6 +51,8 @@ from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.indexers import clang as index
 from daodan.core.premap import cmake as premap_cmake
+from daodan.core.premap import command_nodes
+from daodan.core.premap import make as premap_make
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
@@ -69,25 +75,78 @@ STARTED, NONE = "Test project ", "No tests were found"
 SUMMARY = re.compile(r"(\d+)% tests passed, (\d+) tests? failed out of (\d+)")
 NOISE = ("-- ", "[", "Scanning ", "Consolidate ", "gmake", "make[")  # CMake's and make's progress lines
 external = callgrind.external
+MAKE = premap_make.NAME
+# The goal that runs a Make build's tests: the GNU Coding Standards' `check` (7.2.6), else `test`, the other of
+# `premap.make.STANDARD`'s actions that runs them.
+GOALS = ("check", "test")
+# Under Make the tests start from the shell it runs each recipe line with (`/bin/sh`): that shell is traced, so what
+# it starts is; the system's programs it finds on `PATH` (`/usr/bin`, the image's merged /usr) and Daodan's are not.
+SHELL_OPTIONS = [f"--trace-children-skip=/usr/*,{preparation.T}/*" if option.startswith("--trace-children-skip=")
+                 else option for option in callgrind.OPTIONS]
 
 
 def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
+def _made(record: dict) -> dict[str, bool]:
+    """The folders of the `make-target` units with a C or C++ source (`premap.make`), each with whether its own
+    configure writes its Makefile first (the unit's `configure`)."""
+    found: dict[str, bool] = {}
+    for unit in record.get("units") or ():
+        config = unit.get("config") or {}
+        if unit.get("kind") == "make-target" and any(
+                callgrind.LANGUAGE.get(posixpath.splitext(rel)[1]) in LANGUAGES for rel in config.get("sources") or ()):
+            root = posixpath.normpath(unit.get("root") or ".")
+            found[root] = found.get(root, False) or bool(config.get("configure"))
+    return found
+
+
+def _goal(record: dict, root: str) -> dict | None:
+    """The node of the goal of `GOALS` the pre-map's listing of `root`'s makefile holds, the first of `GOALS`."""
+    nodes = {node["name"]: node for listing in record.get("command_files") or ()
+             if posixpath.normpath(posixpath.dirname(listing["path"]) or ".") == root
+             and posixpath.basename(listing["path"]) in (*premap_make.MAKEFILES, "Makefile.in")
+             for node in listing.get("nodes") or () if node.get("call", [None])[0] == MAKE}
+    return next((nodes[goal] for goal in GOALS if goal in nodes), None)
+
+
+def _make_runs(record: dict, made: dict[str, bool]) -> tuple[list[dict], list[dict]]:
+    """Per folder of `made`, the command its `tests` entries declare (`dynamic.scripted`: Make is no observer's
+    runner, the same entry stays a script of the other observers of the folder), else the goal of `GOALS` its makefile
+    declares (`_goal`): run as written under Callgrind (`SHELL_OPTIONS`), after the folder's configure where it has
+    one; a folder with neither is a `no_tests` gap."""
+    runs, gaps = [], []
+    for root, configure in sorted(made.items()):
+        found = dynamic.scripted(record, [root])
+        if not found and (goal := _goal(record, root)):
+            found = [{"root": root, "runner": MAKE, "argv": [MAKE, goal["name"]],
+                      "declared_in": command_nodes.declaration(goal)}]
+        if not found:
+            gaps.append({"kind": "no_tests", "path": root, "detail": f"{root}: its makefile declares no goal of "
+                         f"{', '.join(GOALS)} and the project no test command: no make run to observe"})
+        runs += [{**run, "script": True, "build": MAKE, **({"configure": True} if configure else {})} for run in found]
+    return runs, gaps
+
+
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
     run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
-    `declared_in`) else `ARGV`; a root that declares no test a `no_tests` gap."""
+    `declared_in`) else `ARGV`; a root that declares no test a `no_tests` gap. A Make build's folder (`_made`) that no
+    top CMake folder is runs its tests as `_make_runs` gives them."""
     units, states = index.configure_roots(record.get("units"), record.get("workspace"))
-    gaps = [{"kind": "runner_not_observed", "path": state["root"],
-             "detail": f"{state['root']}: {state['cause']}; its tests are not observed"} for state in states]
     lists = sorted({posixpath.dirname(rel) or "." for rel in files if posixpath.basename(rel) == premap_cmake.FILE},
                    key=lambda folder: (folder.count("/"), folder))
     roots = [top for top in lists if not any(other != top and _inside(top, other) for other in lists)
              and any(_inside(unit, top) for unit in units)]  # a top configure reaches what it adds below it
+    made = {root: configure for root, configure in _made(record).items() if root not in roots}
+    gaps = [{"kind": "runner_not_observed", "path": state["root"],
+             "detail": f"{state['root']}: {state['cause']}; its tests are not observed"} for state in states
+            if not (state["cause"].startswith(f"built with {MAKE}:") and posixpath.normpath(state["root"]) in made)]
+    made_runs, made_gaps = _make_runs(record, made)
+    gaps += made_gaps
     if not roots:
-        return {"runs": [], "toolchains": [], "gaps": gaps or [{
+        return {"runs": made_runs, "toolchains": [], "gaps": gaps or [{
             "kind": "no_tests", "detail": "the pre-map names no C or C++ unit built with CMake: no ctest to run"}]}
     runs, counted = [], {posixpath.normpath(test["root"]): test["count"] for test in record.get("tests") or ()
                          if test.get("runner") == RUNNER and isinstance(test.get("count"), int)}
@@ -97,7 +156,7 @@ def plan(record: dict, files: list[str], read) -> dict:
         chosen = dynamic.declared(record, RUNNER, root)
         runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
                     if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
-    runs += dynamic.scripted(record, roots)
+    runs += [*dynamic.scripted(record, roots), *made_runs]
     wanted = index.wanted_cmake([item for item in record.get("toolchains") or [] if item.get("tool") == "cmake"])
     return {"runs": runs, "gaps": gaps, "toolchains": [wanted] if wanted and runs else []}
 
@@ -125,7 +184,11 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                  f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         words = ["sh", "-c", steps]
-        if run.get("script"):  # its own configure reads `EMULATED`, and CTest puts Valgrind before each test
+        if run.get("build") == MAKE:  # Callgrind before the command, the shell Make runs traced (`SHELL_OPTIONS`)
+            configure = f"{{ {premap_make.CONFIGURE} ; }} && " if run.get("configure") else ""  # it reads `EMULATED`
+            words = ["env", *EMULATED, "sh", "-c",
+                     f"{configure}exec {shlex.join([callgrind.VALGRIND_BIN, *SHELL_OPTIONS, *run['argv']])}"]
+        elif run.get("script"):  # its own configure reads `EMULATED`, and CTest puts Valgrind before each test
             emulator = ";".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
             words = ["env", *EMULATED, f"CMAKE_CROSSCOMPILING_EMULATOR={emulator}", *run["argv"]]
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
@@ -156,6 +219,12 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
 
     if entry["exit_code"] is None:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
+    if run.get("build") == MAKE:  # Make's goal builds and tests as its rules say: its exit code is the outcome
+        entry["state"] = "ran" if not stop else entry["state"]
+        if stop:
+            return entry, [stop]
+        return entry, [] if entry["exit_code"] == 0 else [gap("tests_failed", f"{command} exited with code "
+                                                                              f"{entry['exit_code']}: {tail}")]
     if stop:
         if STARTED not in log:  # stopped in the configure or the build: no test ran
             entry["state"] = "not_started"

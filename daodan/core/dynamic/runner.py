@@ -1,7 +1,8 @@
 """Reusable container process runner for Daodan dynamic runs (`builds`, `starts`, services, and pilots).
 
 Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`:
-- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `image`)
+- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `cmake`, `make`,
+  `image`)
 - toolchain and dependency restoration scripts (`prepare`)
 - optional BuildKit rootless image builds and pod service specs (`container.build_image`, `container.beside`)
 - process start, port/address readiness wait, and clean process-group shutdown via `app.cjs`
@@ -26,6 +27,7 @@ from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
+from daodan.core.premap import make as premap_make
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -42,7 +44,7 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "make", "image")
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -67,8 +69,8 @@ def family(entry: dict, record: dict) -> str | None:
         return JVM[program]
     if runner == "ant":
         return "ant"
-    if runner == "cmake":
-        return "cmake"
+    if runner in ("cmake", "make"):  # CMake at Daodan's pin; GNU Make and the compilers of the image
+        return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
     if runner in preparation.RESTORES:
@@ -286,6 +288,13 @@ def restored(project: Path, planned: dict) -> dict:
     if configured:
         needs.add("cmake")
         installs += configured.values()
+    installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.configured`)
+        f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
+        f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
+        " echo DAODAN-RESTORE-END; } >&2"
+        for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
+                                  for run in (one, one.get("build")) if run and run.get("runner") == "make")
+        if unwritten(Path(project) / root)]
     if any(one.get("family") == "ant" or (one.get("build") or {}).get("runner") == "ant" for one in planned["apps"]):
         needs.add("ant")
     tools = preparation.setup(needs)
@@ -316,6 +325,12 @@ def restored(project: Path, planned: dict) -> dict:
         "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
         "builds": list(builds),
     }
+
+
+def unwritten(folder: Path) -> bool:
+    """Whether the Makefile GNU Make reads in `folder` is the one its configure writes from its Makefile.in, as the
+    pre-map reads it (`premap.make.configured`): a tracked Makefile there only says to run the configure (zlib's)."""
+    return (folder / "Makefile.in").is_file() and (folder / "configure").is_file()
 
 
 def jdk_major(build: dict) -> int:
