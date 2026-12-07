@@ -280,7 +280,14 @@
             "at": "script/setup:1"
           }
         ]
-      }
+      },
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/doc-gen",
+        "@primer/mcp",
+        "@primer/react-canvas"
+      ]
     },
     {
       "kind": "builds",
@@ -1604,7 +1611,16 @@
             "at": "script/setup:10"
           }
         ]
-      }
+      },
+      "targets": [
+        "@primer/react",
+        "@primer/styled-react",
+        "@primer/doc-gen",
+        "@primer/mcp",
+        "postcss-preset-primer",
+        "@primer/react-compiler-check",
+        "@primer/vitest-config"
+      ]
     },
     {
       "kind": "tests",
@@ -2234,6 +2250,24 @@
           }
         ]
       }
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/doc-gen",
+      "root": ".",
+      "argv": [
+        "npx",
+        "doc-gen",
+        "validate",
+        "./packages/react/src/Button"
+      ],
+      "source": "project",
+      "declared_in": "packages/doc-gen/README.md:18",
+      "has": "npx doc-gen validate",
+      "from_docs": true,
+      "what": "Runs the doc-gen binary to validate the docs.json of a component against its TypeScript props.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2367,6 +2401,24 @@
       "class": "other_kind",
       "what": "Standalone format and type diagnostics.",
       "why": "Root and example manifests declare lint or type-check separately from the Vitest and Playwright runner commands."
+    },
+    {
+      "class": "no_tests",
+      "unit": "codesandbox",
+      "what": "The example has no tests.",
+      "why": "No test file under examples/codesandbox and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-nextjs",
+      "what": "The example has no tests.",
+      "why": "No test file under examples/nextjs and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example-theming",
+      "what": "The example has no tests.",
+      "why": "No test file under examples/theming and no test script in its manifest."
     }
   ]
 }

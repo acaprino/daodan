@@ -34,7 +34,10 @@
         "typing_extensions",
         "tbump"
       ],
-      "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree."
+      "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree.",
+      "runnable": false,
+      "type": "library",
+      "description": "Python UI library of modern, themed and scalable widgets built on Tkinter."
     }
   ],
   "module_edges": [],

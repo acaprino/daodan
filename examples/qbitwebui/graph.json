@@ -8,22 +8,88 @@
       "tool": "bun",
       "manifest": "package.json",
       "lockfile": "bun.lock",
-      "languages": ["typescript", "tsx", "javascript", "html", "css", "dockerfile", "yaml", "markdown"],
+      "languages": [
+        "typescript",
+        "tsx",
+        "javascript",
+        "html",
+        "css",
+        "dockerfile",
+        "yaml",
+        "markdown"
+      ],
       "toolchains": [
-        {"tool": "bun", "version": "1.3.2", "declared_in": "package.json"},
-        {"tool": "bun", "version": ">=1.3.2", "declared_in": "package.json"},
-        {"tool": "node", "version": "24", "declared_in": ".github/workflows/tests.yml"}
+        {
+          "tool": "bun",
+          "version": "1.3.2",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "bun",
+          "version": ">=1.3.2",
+          "declared_in": "package.json"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/tests.yml"
+        }
       ],
       "technologies": [
-        "bun", "bun:sqlite", "hono", "react", "react-dom", "typescript", "vite", "tailwindcss",
-        "tanstack-react-query", "colord", "jszip", "lucide-react", "react-colorful", "tar-stream",
-        "vaul", "xml2js", "vitest", "testing-library", "jsdom", "vitepress", "eslint", "prettier",
-        "concurrently", "sqlite", "docker", "github-actions", "github-pages"
+        "bun",
+        "bun:sqlite",
+        "hono",
+        "react",
+        "react-dom",
+        "typescript",
+        "vite",
+        "tailwindcss",
+        "tanstack-react-query",
+        "colord",
+        "jszip",
+        "lucide-react",
+        "react-colorful",
+        "tar-stream",
+        "vaul",
+        "xml2js",
+        "vitest",
+        "testing-library",
+        "jsdom",
+        "vitepress",
+        "eslint",
+        "prettier",
+        "concurrently",
+        "sqlite",
+        "docker",
+        "github-actions",
+        "github-pages"
       ],
-      "start": {"command": "bun run src/server/index.ts", "declared_in": "package.json", "port": 3000},
-      "dev": {"command": "concurrently \"bun run dev:server\" \"vite\"", "declared_in": "package.json", "ports": [3000, 5173]},
-      "build": {"command": "tsc -b && vite build", "declared_in": "package.json"},
-      "test": {"command": "vitest run", "declared_in": "package.json", "runner": "vitest", "source": "project"}
+      "start": {
+        "command": "bun run src/server/index.ts",
+        "declared_in": "package.json",
+        "port": 3000
+      },
+      "dev": {
+        "command": "concurrently \"bun run dev:server\" \"vite\"",
+        "declared_in": "package.json",
+        "ports": [
+          3000,
+          5173
+        ]
+      },
+      "build": {
+        "command": "tsc -b && vite build",
+        "declared_in": "package.json"
+      },
+      "test": {
+        "command": "vitest run",
+        "declared_in": "package.json",
+        "runner": "vitest",
+        "source": "project"
+      },
+      "runnable": true,
+      "type": "web",
+      "description": "Web client for several qBittorrent instances: a Bun and Hono server with SQLite, a React single-page app and the VitePress documentation."
     },
     {
       "name": "github.com/mac-torreon/qbitwebui/net-agent",
@@ -31,16 +97,54 @@
       "tool": "go",
       "manifest": "net-agent/go.mod",
       "lockfile": null,
-      "languages": ["go", "dockerfile", "markdown"],
-      "toolchains": [
-        {"tool": "go", "version": "1.22", "declared_in": "net-agent/go.mod"},
-        {"tool": "go", "version": "1.22", "declared_in": ".github/workflows/tests.yml"},
-        {"tool": "go", "version": "1.22", "declared_in": "net-agent/Dockerfile"}
+      "languages": [
+        "go",
+        "dockerfile",
+        "markdown"
       ],
-      "technologies": ["go", "net/http", "docker", "alpine", "ookla-speedtest-cli", "iproute2", "iputils", "bind-tools", "curl", "wget", "traceroute"],
-      "start": {"command": "/usr/local/bin/net-agent", "declared_in": "net-agent/Dockerfile", "port": 9876},
-      "build": {"command": "CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o net-agent .", "declared_in": "net-agent/Dockerfile"},
-      "test": null
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.22",
+          "declared_in": "net-agent/go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.22",
+          "declared_in": ".github/workflows/tests.yml"
+        },
+        {
+          "tool": "go",
+          "version": "1.22",
+          "declared_in": "net-agent/Dockerfile"
+        }
+      ],
+      "technologies": [
+        "go",
+        "net/http",
+        "docker",
+        "alpine",
+        "ookla-speedtest-cli",
+        "iproute2",
+        "iputils",
+        "bind-tools",
+        "curl",
+        "wget",
+        "traceroute"
+      ],
+      "start": {
+        "command": "/usr/local/bin/net-agent",
+        "declared_in": "net-agent/Dockerfile",
+        "port": 9876
+      },
+      "build": {
+        "command": "CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o net-agent .",
+        "declared_in": "net-agent/Dockerfile"
+      },
+      "test": null,
+      "runnable": true,
+      "type": "service",
+      "description": "Go HTTP agent that runs network diagnostics (speed test, DNS, interfaces, routes) beside a qBittorrent instance."
     }
   ],
   "module_edges": [
@@ -48,7 +152,10 @@
       "from": "qbitwebui",
       "to": "github.com/mac-torreon/qbitwebui/net-agent",
       "kind": "http",
-      "at": ["src/server/routes/instances.ts:397", "src/server/routes/proxy.ts:195"]
+      "at": [
+        "src/server/routes/instances.ts:397",
+        "src/server/routes/proxy.ts:195"
+      ]
     }
   ],
   "externals": [
@@ -56,7 +163,10 @@
       "name": "SQLite",
       "registry": "sqlite",
       "type": "database",
-      "declared_in": ["src/server/db/index.ts:1", "Dockerfile:17"],
+      "declared_in": [
+        "src/server/db/index.ts:1",
+        "Dockerfile:17"
+      ],
       "used_by": [
         "src/server/db/index.ts::db",
         "src/server/middleware/auth.ts::authMiddleware",
@@ -76,7 +186,11 @@
     {
       "name": "qBittorrent",
       "type": "servizio o API",
-      "declared_in": ["src/server/utils/qbt.ts:35", "src/server/routes/proxy.ts:78", "net-agent/main.go:31"],
+      "declared_in": [
+        "src/server/utils/qbt.ts:35",
+        "src/server/routes/proxy.ts:78",
+        "net-agent/main.go:31"
+      ],
       "used_by": [
         "src/server/utils/qbt.ts::loginToQbt",
         "src/server/utils/qbt.ts::testQbtConnection",
@@ -96,7 +210,10 @@
     {
       "name": "Prowlarr",
       "type": "servizio o API",
-      "declared_in": ["src/server/routes/integrations.ts:52", "src/server/utils/torznab.ts:44"],
+      "declared_in": [
+        "src/server/routes/integrations.ts:52",
+        "src/server/utils/torznab.ts:44"
+      ],
       "used_by": [
         "src/server/routes/integrations.ts:116",
         "src/server/routes/integrations.ts::fetchProwlarrApi",
@@ -112,472 +229,2323 @@
       "registry": "ipinfo",
       "type": "servizio o API",
       "url": "https://ipinfo.io/json",
-      "declared_in": ["net-agent/main.go:142"],
-      "used_by": ["net-agent/main.go::handleIP"]
+      "declared_in": [
+        "net-agent/main.go:142"
+      ],
+      "used_by": [
+        "net-agent/main.go::handleIP"
+      ]
     },
     {
       "name": "Ookla Speedtest",
       "type": "servizio o API",
       "url": "https://install.speedtest.net/app/cli/ookla-speedtest-1.2.0-linux-${ARCH}.tgz",
-      "declared_in": ["net-agent/Dockerfile:27", "net-agent/main.go:162"],
-      "used_by": ["net-agent/Dockerfile", "net-agent/main.go::handleSpeedtest", "net-agent/main.go::handleSpeedtestServers"]
+      "declared_in": [
+        "net-agent/Dockerfile:27",
+        "net-agent/main.go:162"
+      ],
+      "used_by": [
+        "net-agent/Dockerfile",
+        "net-agent/main.go::handleSpeedtest",
+        "net-agent/main.go::handleSpeedtestServers"
+      ]
     },
     {
       "name": "GitHub",
       "registry": "github",
       "type": "servizio o API",
       "url": "https://api.github.com/repos/mkbula/qbitwebui/releases/latest",
-      "declared_in": ["src/hooks/useUpdateCheck.ts:25"],
-      "used_by": ["src/hooks/useUpdateCheck.ts::useUpdateCheck"]
+      "declared_in": [
+        "src/hooks/useUpdateCheck.ts:25"
+      ],
+      "used_by": [
+        "src/hooks/useUpdateCheck.ts::useUpdateCheck"
+      ]
     },
     {
       "name": "Google Fonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com/css2",
-      "declared_in": ["src/index.css:1"],
-      "used_by": ["src/index.css"]
+      "declared_in": [
+        "src/index.css:1"
+      ],
+      "used_by": [
+        "src/index.css"
+      ]
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/tests.yml", ".github/workflows/docker.yml", ".github/workflows/docs.yml"],
+      "declared_in": [
+        ".github/workflows/tests.yml",
+        ".github/workflows/docker.yml",
+        ".github/workflows/docs.yml"
+      ],
       "used_by": []
     },
     {
       "name": "GitHub Container Registry",
       "type": "servizio o API",
       "url": "https://ghcr.io",
-      "declared_in": [".github/workflows/docker.yml:9"],
-      "used_by": [".github/workflows/docker.yml"]
+      "declared_in": [
+        ".github/workflows/docker.yml:9"
+      ],
+      "used_by": [
+        ".github/workflows/docker.yml"
+      ]
     },
     {
       "name": "Github Pages",
       "registry": "github.pages",
       "type": "servizio o API",
-      "declared_in": [".github/workflows/docs.yml:40"],
-      "used_by": [".github/workflows/docs.yml"]
+      "declared_in": [
+        ".github/workflows/docs.yml:40"
+      ],
+      "used_by": [
+        ".github/workflows/docs.yml"
+      ]
     },
     {
       "name": "Docker Hub",
       "registry": "docker-hub",
       "type": "altro",
-      "declared_in": ["Dockerfile:1", "net-agent/Dockerfile:1", "net-agent/Dockerfile:9"],
-      "used_by": ["Dockerfile", "net-agent/Dockerfile"]
+      "declared_in": [
+        "Dockerfile:1",
+        "net-agent/Dockerfile:1",
+        "net-agent/Dockerfile:9"
+      ],
+      "used_by": [
+        "Dockerfile",
+        "net-agent/Dockerfile"
+      ]
     },
     {
       "name": "npm",
       "registry": "npm",
       "type": "altro",
-      "declared_in": ["Dockerfile:4", ".github/workflows/tests.yml:18", "bun.lock"],
-      "used_by": ["Dockerfile", ".github/workflows/tests.yml", ".github/workflows/docs.yml"]
+      "declared_in": [
+        "Dockerfile:4",
+        ".github/workflows/tests.yml:18",
+        "bun.lock"
+      ],
+      "used_by": [
+        "Dockerfile",
+        ".github/workflows/tests.yml",
+        ".github/workflows/docs.yml"
+      ]
     }
   ],
   "entry_points": {
     "route": [
-      {"module": "qbitwebui", "method": "GET", "path": "/api/config", "handler": "src/server/index.ts:33", "at": "src/server/index.ts:33"},
-      {"module": "qbitwebui", "method": "GET", "path": "/*", "literal": "serveStatic", "kind": "static files from ./dist when NODE_ENV=production", "handler": "src/server/index.ts:51", "at": "src/server/index.ts:51"},
-      {"module": "qbitwebui", "method": "GET", "path": "*", "literal": "serveStatic", "kind": "SPA fallback to ./dist/index.html when NODE_ENV=production", "handler": "src/server/index.ts:52", "at": "src/server/index.ts:52"},
-
-      {"module": "qbitwebui", "method": "POST", "path": "/api/auth/register", "literal": "/register", "handler": "src/server/routes/auth.ts:29", "at": "src/server/routes/auth.ts:29", "prefix_at": "src/server/index.ts:41"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/auth/login", "literal": "/login", "handler": "src/server/routes/auth.ts:71", "at": "src/server/routes/auth.ts:71", "prefix_at": "src/server/index.ts:41"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/auth/logout", "literal": "/logout", "handler": "src/server/routes/auth.ts:107", "at": "src/server/routes/auth.ts:107", "prefix_at": "src/server/index.ts:41"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/auth/me", "literal": "/me", "handler": "src/server/routes/auth.ts:116", "at": "src/server/routes/auth.ts:116", "prefix_at": "src/server/index.ts:41", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/auth/password", "literal": "/password", "handler": "src/server/routes/auth.ts:121", "at": "src/server/routes/auth.ts:121", "prefix_at": "src/server/index.ts:41", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "GET", "path": "/api/instances", "literal": "'/'", "handler": "src/server/routes/instances.ts:47", "at": "src/server/routes/instances.ts:47", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/instances/stats", "literal": "/stats", "handler": "src/server/routes/instances.ts:175", "at": "src/server/routes/instances.ts:175", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/instances", "literal": "'/'", "handler": "src/server/routes/instances.ts:185", "at": "src/server/routes/instances.ts:185", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "PUT", "path": "/api/instances/:id", "literal": "/:id", "handler": "src/server/routes/instances.ts:246", "at": "src/server/routes/instances.ts:246", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/test", "literal": "/:id/test", "handler": "src/server/routes/instances.ts:318", "at": "src/server/routes/instances.ts:318", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/instances/test", "literal": "/test", "handler": "src/server/routes/instances.ts:339", "at": "src/server/routes/instances.ts:339", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/instances/test-agent", "literal": "/test-agent", "handler": "src/server/routes/instances.ts:370", "at": "src/server/routes/instances.ts:370", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "DELETE", "path": "/api/instances/:id", "literal": "/:id", "handler": "src/server/routes/instances.ts:405", "at": "src/server/routes/instances.ts:405", "prefix_at": "src/server/index.ts:42", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "ALL", "path": "/api/instances/:id/qbt/*", "literal": "/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "at": "src/server/routes/proxy.ts:60", "prefix_at": "src/server/index.ts:43", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "ALL", "path": "/api/instances/:id/agent/*", "literal": "/:id/agent/*", "handler": "src/server/routes/proxy.ts:163", "at": "src/server/routes/proxy.ts:163", "prefix_at": "src/server/index.ts:43", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "GET", "path": "/api/integrations", "literal": "'/'", "handler": "src/server/routes/integrations.ts:31", "at": "src/server/routes/integrations.ts:31", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/integrations", "literal": "'/'", "handler": "src/server/routes/integrations.ts:39", "at": "src/server/routes/integrations.ts:39", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "DELETE", "path": "/api/integrations/:id", "literal": "/:id", "handler": "src/server/routes/integrations.ts:94", "at": "src/server/routes/integrations.ts:94", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/integrations/test", "literal": "/test", "handler": "src/server/routes/integrations.ts:102", "at": "src/server/routes/integrations.ts:102", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/indexers", "literal": "/:id/indexers", "handler": "src/server/routes/integrations.ts:143", "at": "src/server/routes/integrations.ts:143", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/categories", "literal": "/:id/categories", "handler": "src/server/routes/integrations.ts:155", "at": "src/server/routes/integrations.ts:155", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/search", "literal": "/:id/search", "handler": "src/server/routes/integrations.ts:167", "at": "src/server/routes/integrations.ts:167", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/integrations/:id/grab", "literal": "/:id/grab", "handler": "src/server/routes/integrations.ts:202", "at": "src/server/routes/integrations.ts:202", "prefix_at": "src/server/index.ts:44", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "GET", "path": "/api/files", "literal": "'/'", "handler": "src/server/routes/files.ts:33", "at": "src/server/routes/files.ts:33", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/files/download", "literal": "/download", "handler": "src/server/routes/files.ts:101", "at": "src/server/routes/files.ts:101", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/files/writable", "literal": "/writable", "handler": "src/server/routes/files.ts:213", "at": "src/server/routes/files.ts:213", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/files/delete", "literal": "/delete", "handler": "src/server/routes/files.ts:231", "at": "src/server/routes/files.ts:231", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/files/move", "literal": "/move", "handler": "src/server/routes/files.ts:262", "at": "src/server/routes/files.ts:262", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/files/copy", "literal": "/copy", "handler": "src/server/routes/files.ts:306", "at": "src/server/routes/files.ts:306", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/files/rename", "literal": "/rename", "handler": "src/server/routes/files.ts:350", "at": "src/server/routes/files.ts:350", "prefix_at": "src/server/index.ts:45", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "POST", "path": "/api/tools/orphans/scan", "literal": "/orphans/scan", "handler": "src/server/routes/tools.ts:47", "at": "src/server/routes/tools.ts:47", "prefix_at": "src/server/index.ts:46", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/config/:instanceId", "literal": "/config/:instanceId", "handler": "src/server/routes/crossSeed.ts:57", "at": "src/server/routes/crossSeed.ts:57", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "PUT", "path": "/api/cross-seed/config/:instanceId", "literal": "/config/:instanceId", "handler": "src/server/routes/crossSeed.ts:176", "at": "src/server/routes/crossSeed.ts:176", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/indexers/:instanceId", "literal": "/indexers/:instanceId", "handler": "src/server/routes/crossSeed.ts:271", "at": "src/server/routes/crossSeed.ts:271", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/scan/:instanceId", "literal": "/scan/:instanceId", "handler": "src/server/routes/crossSeed.ts:309", "at": "src/server/routes/crossSeed.ts:309", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/stop/:instanceId", "literal": "/stop/:instanceId", "handler": "src/server/routes/crossSeed.ts:331", "at": "src/server/routes/crossSeed.ts:331", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/logs", "literal": "/logs", "handler": "src/server/routes/crossSeed.ts:346", "at": "src/server/routes/crossSeed.ts:346", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/status", "literal": "/status", "handler": "src/server/routes/crossSeed.ts:352", "at": "src/server/routes/crossSeed.ts:352", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/status/:instanceId", "literal": "/status/:instanceId", "handler": "src/server/routes/crossSeed.ts:358", "at": "src/server/routes/crossSeed.ts:358", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/cache/:instanceId/clear", "literal": "/cache/:instanceId/clear", "handler": "src/server/routes/crossSeed.ts:379", "at": "src/server/routes/crossSeed.ts:379", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/cache/:instanceId/stats", "literal": "/cache/:instanceId/stats", "handler": "src/server/routes/crossSeed.ts:392", "at": "src/server/routes/crossSeed.ts:392", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/history/:instanceId", "literal": "/history/:instanceId", "handler": "src/server/routes/crossSeed.ts:405", "at": "src/server/routes/crossSeed.ts:405", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/history/:instanceId/:searcheeId/decisions", "literal": "/history/:instanceId/:searcheeId/decisions", "handler": "src/server/routes/crossSeed.ts:436", "at": "src/server/routes/crossSeed.ts:436", "prefix_at": "src/server/index.ts:47", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "qbitwebui", "method": "GET", "path": "/api/stats", "literal": "'/'", "handler": "src/server/routes/stats.ts:29", "at": "src/server/routes/stats.ts:29", "prefix_at": "src/server/index.ts:48", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-      {"module": "qbitwebui", "method": "GET", "path": "/api/stats/periods", "literal": "/periods", "handler": "src/server/routes/stats.ts:70", "at": "src/server/routes/stats.ts:70", "prefix_at": "src/server/index.ts:48", "middleware": "src/server/middleware/auth.ts::authMiddleware"},
-
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/health", "handler": "net-agent/main.go::handleHealth", "at": "net-agent/main.go:48"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/ip", "handler": "net-agent/main.go::handleIP", "at": "net-agent/main.go:49", "middleware": "net-agent/main.go::withAuth"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/speedtest", "handler": "net-agent/main.go::handleSpeedtest", "at": "net-agent/main.go:50", "middleware": "net-agent/main.go::withAuth"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/speedtest/servers", "handler": "net-agent/main.go::handleSpeedtestServers", "at": "net-agent/main.go:51", "middleware": "net-agent/main.go::withAuth"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/dns", "handler": "net-agent/main.go::handleDNS", "at": "net-agent/main.go:52", "middleware": "net-agent/main.go::withAuth"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/interfaces", "handler": "net-agent/main.go::handleInterfaces", "at": "net-agent/main.go:53", "middleware": "net-agent/main.go::withAuth"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/exec", "handler": "net-agent/main.go::handleExec", "at": "net-agent/main.go:54", "middleware": "net-agent/main.go::withAuth"}
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/config",
+        "handler": "src/server/index.ts:33",
+        "at": "src/server/index.ts:33"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/*",
+        "literal": "serveStatic",
+        "kind": "static files from ./dist when NODE_ENV=production",
+        "handler": "src/server/index.ts:51",
+        "at": "src/server/index.ts:51"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "*",
+        "literal": "serveStatic",
+        "kind": "SPA fallback to ./dist/index.html when NODE_ENV=production",
+        "handler": "src/server/index.ts:52",
+        "at": "src/server/index.ts:52"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/auth/register",
+        "literal": "/register",
+        "handler": "src/server/routes/auth.ts:29",
+        "at": "src/server/routes/auth.ts:29",
+        "prefix_at": "src/server/index.ts:41"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/auth/login",
+        "literal": "/login",
+        "handler": "src/server/routes/auth.ts:71",
+        "at": "src/server/routes/auth.ts:71",
+        "prefix_at": "src/server/index.ts:41"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "literal": "/logout",
+        "handler": "src/server/routes/auth.ts:107",
+        "at": "src/server/routes/auth.ts:107",
+        "prefix_at": "src/server/index.ts:41"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/auth/me",
+        "literal": "/me",
+        "handler": "src/server/routes/auth.ts:116",
+        "at": "src/server/routes/auth.ts:116",
+        "prefix_at": "src/server/index.ts:41",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/auth/password",
+        "literal": "/password",
+        "handler": "src/server/routes/auth.ts:121",
+        "at": "src/server/routes/auth.ts:121",
+        "prefix_at": "src/server/index.ts:41",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/instances",
+        "literal": "'/'",
+        "handler": "src/server/routes/instances.ts:47",
+        "at": "src/server/routes/instances.ts:47",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/instances/stats",
+        "literal": "/stats",
+        "handler": "src/server/routes/instances.ts:175",
+        "at": "src/server/routes/instances.ts:175",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/instances",
+        "literal": "'/'",
+        "handler": "src/server/routes/instances.ts:185",
+        "at": "src/server/routes/instances.ts:185",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "PUT",
+        "path": "/api/instances/:id",
+        "literal": "/:id",
+        "handler": "src/server/routes/instances.ts:246",
+        "at": "src/server/routes/instances.ts:246",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/instances/:id/test",
+        "literal": "/:id/test",
+        "handler": "src/server/routes/instances.ts:318",
+        "at": "src/server/routes/instances.ts:318",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/instances/test",
+        "literal": "/test",
+        "handler": "src/server/routes/instances.ts:339",
+        "at": "src/server/routes/instances.ts:339",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/instances/test-agent",
+        "literal": "/test-agent",
+        "handler": "src/server/routes/instances.ts:370",
+        "at": "src/server/routes/instances.ts:370",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "DELETE",
+        "path": "/api/instances/:id",
+        "literal": "/:id",
+        "handler": "src/server/routes/instances.ts:405",
+        "at": "src/server/routes/instances.ts:405",
+        "prefix_at": "src/server/index.ts:42",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "ALL",
+        "path": "/api/instances/:id/qbt/*",
+        "literal": "/:id/qbt/*",
+        "handler": "src/server/routes/proxy.ts:60",
+        "at": "src/server/routes/proxy.ts:60",
+        "prefix_at": "src/server/index.ts:43",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "ALL",
+        "path": "/api/instances/:id/agent/*",
+        "literal": "/:id/agent/*",
+        "handler": "src/server/routes/proxy.ts:163",
+        "at": "src/server/routes/proxy.ts:163",
+        "prefix_at": "src/server/index.ts:43",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/integrations",
+        "literal": "'/'",
+        "handler": "src/server/routes/integrations.ts:31",
+        "at": "src/server/routes/integrations.ts:31",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/integrations",
+        "literal": "'/'",
+        "handler": "src/server/routes/integrations.ts:39",
+        "at": "src/server/routes/integrations.ts:39",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "DELETE",
+        "path": "/api/integrations/:id",
+        "literal": "/:id",
+        "handler": "src/server/routes/integrations.ts:94",
+        "at": "src/server/routes/integrations.ts:94",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/integrations/test",
+        "literal": "/test",
+        "handler": "src/server/routes/integrations.ts:102",
+        "at": "src/server/routes/integrations.ts:102",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/integrations/:id/indexers",
+        "literal": "/:id/indexers",
+        "handler": "src/server/routes/integrations.ts:143",
+        "at": "src/server/routes/integrations.ts:143",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/integrations/:id/categories",
+        "literal": "/:id/categories",
+        "handler": "src/server/routes/integrations.ts:155",
+        "at": "src/server/routes/integrations.ts:155",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/integrations/:id/search",
+        "literal": "/:id/search",
+        "handler": "src/server/routes/integrations.ts:167",
+        "at": "src/server/routes/integrations.ts:167",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/integrations/:id/grab",
+        "literal": "/:id/grab",
+        "handler": "src/server/routes/integrations.ts:202",
+        "at": "src/server/routes/integrations.ts:202",
+        "prefix_at": "src/server/index.ts:44",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/files",
+        "literal": "'/'",
+        "handler": "src/server/routes/files.ts:33",
+        "at": "src/server/routes/files.ts:33",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/files/download",
+        "literal": "/download",
+        "handler": "src/server/routes/files.ts:101",
+        "at": "src/server/routes/files.ts:101",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/files/writable",
+        "literal": "/writable",
+        "handler": "src/server/routes/files.ts:213",
+        "at": "src/server/routes/files.ts:213",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/files/delete",
+        "literal": "/delete",
+        "handler": "src/server/routes/files.ts:231",
+        "at": "src/server/routes/files.ts:231",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/files/move",
+        "literal": "/move",
+        "handler": "src/server/routes/files.ts:262",
+        "at": "src/server/routes/files.ts:262",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/files/copy",
+        "literal": "/copy",
+        "handler": "src/server/routes/files.ts:306",
+        "at": "src/server/routes/files.ts:306",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/files/rename",
+        "literal": "/rename",
+        "handler": "src/server/routes/files.ts:350",
+        "at": "src/server/routes/files.ts:350",
+        "prefix_at": "src/server/index.ts:45",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/tools/orphans/scan",
+        "literal": "/orphans/scan",
+        "handler": "src/server/routes/tools.ts:47",
+        "at": "src/server/routes/tools.ts:47",
+        "prefix_at": "src/server/index.ts:46",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/config/:instanceId",
+        "literal": "/config/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:57",
+        "at": "src/server/routes/crossSeed.ts:57",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "PUT",
+        "path": "/api/cross-seed/config/:instanceId",
+        "literal": "/config/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:176",
+        "at": "src/server/routes/crossSeed.ts:176",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/indexers/:instanceId",
+        "literal": "/indexers/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:271",
+        "at": "src/server/routes/crossSeed.ts:271",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/cross-seed/scan/:instanceId",
+        "literal": "/scan/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:309",
+        "at": "src/server/routes/crossSeed.ts:309",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/cross-seed/stop/:instanceId",
+        "literal": "/stop/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:331",
+        "at": "src/server/routes/crossSeed.ts:331",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/logs",
+        "literal": "/logs",
+        "handler": "src/server/routes/crossSeed.ts:346",
+        "at": "src/server/routes/crossSeed.ts:346",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/status",
+        "literal": "/status",
+        "handler": "src/server/routes/crossSeed.ts:352",
+        "at": "src/server/routes/crossSeed.ts:352",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/status/:instanceId",
+        "literal": "/status/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:358",
+        "at": "src/server/routes/crossSeed.ts:358",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "POST",
+        "path": "/api/cross-seed/cache/:instanceId/clear",
+        "literal": "/cache/:instanceId/clear",
+        "handler": "src/server/routes/crossSeed.ts:379",
+        "at": "src/server/routes/crossSeed.ts:379",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/cache/:instanceId/stats",
+        "literal": "/cache/:instanceId/stats",
+        "handler": "src/server/routes/crossSeed.ts:392",
+        "at": "src/server/routes/crossSeed.ts:392",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/history/:instanceId",
+        "literal": "/history/:instanceId",
+        "handler": "src/server/routes/crossSeed.ts:405",
+        "at": "src/server/routes/crossSeed.ts:405",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/cross-seed/history/:instanceId/:searcheeId/decisions",
+        "literal": "/history/:instanceId/:searcheeId/decisions",
+        "handler": "src/server/routes/crossSeed.ts:436",
+        "at": "src/server/routes/crossSeed.ts:436",
+        "prefix_at": "src/server/index.ts:47",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/stats",
+        "literal": "'/'",
+        "handler": "src/server/routes/stats.ts:29",
+        "at": "src/server/routes/stats.ts:29",
+        "prefix_at": "src/server/index.ts:48",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "qbitwebui",
+        "method": "GET",
+        "path": "/api/stats/periods",
+        "literal": "/periods",
+        "handler": "src/server/routes/stats.ts:70",
+        "at": "src/server/routes/stats.ts:70",
+        "prefix_at": "src/server/index.ts:48",
+        "middleware": "src/server/middleware/auth.ts::authMiddleware"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/health",
+        "handler": "net-agent/main.go::handleHealth",
+        "at": "net-agent/main.go:48"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/ip",
+        "handler": "net-agent/main.go::handleIP",
+        "at": "net-agent/main.go:49",
+        "middleware": "net-agent/main.go::withAuth"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/speedtest",
+        "handler": "net-agent/main.go::handleSpeedtest",
+        "at": "net-agent/main.go:50",
+        "middleware": "net-agent/main.go::withAuth"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/speedtest/servers",
+        "handler": "net-agent/main.go::handleSpeedtestServers",
+        "at": "net-agent/main.go:51",
+        "middleware": "net-agent/main.go::withAuth"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/dns",
+        "handler": "net-agent/main.go::handleDNS",
+        "at": "net-agent/main.go:52",
+        "middleware": "net-agent/main.go::withAuth"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/interfaces",
+        "handler": "net-agent/main.go::handleInterfaces",
+        "at": "net-agent/main.go:53",
+        "middleware": "net-agent/main.go::withAuth"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "method": "GET",
+        "path": "/exec",
+        "handler": "net-agent/main.go::handleExec",
+        "at": "net-agent/main.go:54",
+        "middleware": "net-agent/main.go::withAuth"
+      }
     ],
     "page": [
-      {"module": "qbitwebui", "template": "index.html", "rendered_by": "src/App.tsx::App", "title": "qbitwebui", "route": "/"},
-      {"module": "qbitwebui", "template": "src/components/AuthForm.tsx", "rendered_by": "src/components/AuthForm.tsx::AuthForm", "title": "Sign In / Register", "route": "/ (unauthenticated)"},
-      {"module": "qbitwebui", "template": "src/components/InstanceManager.tsx", "rendered_by": "src/components/InstanceManager.tsx::InstanceManager", "title": "Instances / Tools", "route": "/, #tools"},
-      {"module": "qbitwebui", "template": "src/components/TorrentList.tsx", "rendered_by": "src/components/TorrentList.tsx::TorrentList", "title": "Torrent workspace", "route": "#instance/:id"},
-      {"module": "qbitwebui", "template": "src/components/SearchPanel.tsx", "rendered_by": "src/components/SearchPanel.tsx::SearchPanel", "title": "Indexers", "route": "#tools/indexers"},
-      {"module": "qbitwebui", "template": "src/components/FileBrowser.tsx", "rendered_by": "src/components/FileBrowser.tsx::FileBrowser", "title": "File Browser", "route": "#tools/files"},
-      {"module": "qbitwebui", "template": "src/components/OrphanManager.tsx", "rendered_by": "src/components/OrphanManager.tsx::OrphanManager", "title": "Orphan Manager", "route": "#tools/orphans"},
-      {"module": "qbitwebui", "template": "src/components/RSSManager.tsx", "rendered_by": "src/components/RSSManager.tsx::RSSManager", "title": "RSS Manager", "route": "#tools/rss"},
-      {"module": "qbitwebui", "template": "src/components/LogViewer.tsx", "rendered_by": "src/components/LogViewer.tsx::LogViewer", "title": "Log Viewer", "route": "#tools/logs"},
-      {"module": "qbitwebui", "template": "src/components/CrossSeedManager.tsx", "rendered_by": "src/components/CrossSeedManager.tsx::CrossSeedManager", "title": "Cross-Seed", "route": "#tools/cross-seed"},
-      {"module": "qbitwebui", "template": "src/components/Statistics.tsx", "rendered_by": "src/components/Statistics.tsx::Statistics", "title": "Transfer Statistics", "route": "#tools/statistics"},
-      {"module": "qbitwebui", "template": "src/components/NetworkTools.tsx", "rendered_by": "src/components/NetworkTools.tsx::NetworkTools", "title": "Network Diagnostics", "route": "#tools/network"},
-      {"module": "qbitwebui", "template": "src/mobile/MobileApp.tsx", "rendered_by": "src/mobile/MobileApp.tsx::MobileApp", "title": "Mobile web app", "route": "/ (<768px viewport), #tools/:tool"},
-      {"module": "qbitwebui", "template": "docs/index.md", "title": "qbitwebui Documentation", "route": "/qbitwebui/"}
+      {
+        "module": "qbitwebui",
+        "template": "index.html",
+        "rendered_by": "src/App.tsx::App",
+        "title": "qbitwebui",
+        "route": "/"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/AuthForm.tsx",
+        "rendered_by": "src/components/AuthForm.tsx::AuthForm",
+        "title": "Sign In / Register",
+        "route": "/ (unauthenticated)"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/InstanceManager.tsx",
+        "rendered_by": "src/components/InstanceManager.tsx::InstanceManager",
+        "title": "Instances / Tools",
+        "route": "/, #tools"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/TorrentList.tsx",
+        "rendered_by": "src/components/TorrentList.tsx::TorrentList",
+        "title": "Torrent workspace",
+        "route": "#instance/:id"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/SearchPanel.tsx",
+        "rendered_by": "src/components/SearchPanel.tsx::SearchPanel",
+        "title": "Indexers",
+        "route": "#tools/indexers"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/FileBrowser.tsx",
+        "rendered_by": "src/components/FileBrowser.tsx::FileBrowser",
+        "title": "File Browser",
+        "route": "#tools/files"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/OrphanManager.tsx",
+        "rendered_by": "src/components/OrphanManager.tsx::OrphanManager",
+        "title": "Orphan Manager",
+        "route": "#tools/orphans"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/RSSManager.tsx",
+        "rendered_by": "src/components/RSSManager.tsx::RSSManager",
+        "title": "RSS Manager",
+        "route": "#tools/rss"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/LogViewer.tsx",
+        "rendered_by": "src/components/LogViewer.tsx::LogViewer",
+        "title": "Log Viewer",
+        "route": "#tools/logs"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/CrossSeedManager.tsx",
+        "rendered_by": "src/components/CrossSeedManager.tsx::CrossSeedManager",
+        "title": "Cross-Seed",
+        "route": "#tools/cross-seed"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/Statistics.tsx",
+        "rendered_by": "src/components/Statistics.tsx::Statistics",
+        "title": "Transfer Statistics",
+        "route": "#tools/statistics"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/components/NetworkTools.tsx",
+        "rendered_by": "src/components/NetworkTools.tsx::NetworkTools",
+        "title": "Network Diagnostics",
+        "route": "#tools/network"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "src/mobile/MobileApp.tsx",
+        "rendered_by": "src/mobile/MobileApp.tsx::MobileApp",
+        "title": "Mobile web app",
+        "route": "/ (<768px viewport), #tools/:tool"
+      },
+      {
+        "module": "qbitwebui",
+        "template": "docs/index.md",
+        "title": "qbitwebui Documentation",
+        "route": "/qbitwebui/"
+      }
     ],
     "main": [
-      {"module": "qbitwebui", "at": "src/server/index.ts:74", "what": "Bun HTTP server entrypoint exporting port, fetch, and idleTimeout"},
-      {"module": "qbitwebui", "at": "src/main.tsx:6", "what": "React SPA DOM root mount"},
-      {"module": "github.com/mac-torreon/qbitwebui/net-agent", "at": "net-agent/main.go:22", "symbol": "net-agent/main.go::main", "what": "Go HTTP diagnostic agent entrypoint"}
+      {
+        "module": "qbitwebui",
+        "at": "src/server/index.ts:74",
+        "what": "Bun HTTP server entrypoint exporting port, fetch, and idleTimeout"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "src/main.tsx:6",
+        "what": "React SPA DOM root mount"
+      },
+      {
+        "module": "github.com/mac-torreon/qbitwebui/net-agent",
+        "at": "net-agent/main.go:22",
+        "symbol": "net-agent/main.go::main",
+        "what": "Go HTTP diagnostic agent entrypoint"
+      }
     ],
     "scheduled": [
-      {"module": "qbitwebui", "at": "src/server/db/index.ts:328", "symbol": "src/server/db/index.ts::cleanupExpiredSessions", "schedule": "every 60 minutes (setInterval)"},
-      {"module": "qbitwebui", "at": "src/server/utils/rateLimit.ts:32", "schedule": "every 60 seconds (setInterval pruning expired login rate-limit entries)"},
-      {"module": "qbitwebui", "at": "src/server/utils/crossSeedScheduler.ts:169", "symbol": "src/server/utils/crossSeedScheduler.ts::checkMissedScans", "schedule": "per-instance setTimeout plus 1-minute missed-scan check interval"},
-      {"module": "qbitwebui", "at": "src/server/utils/statsRecorder.ts:41", "symbol": "src/server/utils/statsRecorder.ts::recordStats", "schedule": "every 5 minutes (setInterval recording stats and pruning rows older than 365 days)"}
+      {
+        "module": "qbitwebui",
+        "at": "src/server/db/index.ts:328",
+        "symbol": "src/server/db/index.ts::cleanupExpiredSessions",
+        "schedule": "every 60 minutes (setInterval)"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "src/server/utils/rateLimit.ts:32",
+        "schedule": "every 60 seconds (setInterval pruning expired login rate-limit entries)"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "src/server/utils/crossSeedScheduler.ts:169",
+        "symbol": "src/server/utils/crossSeedScheduler.ts::checkMissedScans",
+        "schedule": "per-instance setTimeout plus 1-minute missed-scan check interval"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "src/server/utils/statsRecorder.ts:41",
+        "symbol": "src/server/utils/statsRecorder.ts::recordStats",
+        "schedule": "every 5 minutes (setInterval recording stats and pruning rows older than 365 days)"
+      }
     ],
     "test": [
-      {"module": "qbitwebui", "at": "__tests__/api/auth.test.ts:8", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/api/crossSeed.test.ts:17", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/api/files.test.ts:15", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/api/instances.test.ts:13", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/api/integrations.test.ts:15", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/api/qbittorrent.test.ts:40", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/hooks/useInstance.test.tsx:8", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/hooks/usePagination.test.tsx:7", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/crossSeedCache.test.ts:21", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/crossSeedMatcher.test.ts:41", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/crossSeedScheduler.test.ts:34", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/crossSeedWorker.test.ts:382", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/fetch.test.ts:8", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/logger.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/proxy.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/rateLimit.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/server/url.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/themes/themes.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/fileTree.test.ts:10", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/format.test.ts:15", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/pagination.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/ratioThresholds.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/search.test.ts:4", "runner": "vitest"},
-      {"module": "qbitwebui", "at": "__tests__/utils/speedLimits.test.ts:4", "runner": "vitest"}
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/auth.test.ts:8",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/crossSeed.test.ts:17",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/files.test.ts:15",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/instances.test.ts:13",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/integrations.test.ts:15",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/api/qbittorrent.test.ts:40",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/hooks/useInstance.test.tsx:8",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/hooks/usePagination.test.tsx:7",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/crossSeedCache.test.ts:21",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/crossSeedMatcher.test.ts:41",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/crossSeedScheduler.test.ts:34",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/crossSeedWorker.test.ts:382",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/fetch.test.ts:8",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/logger.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/proxy.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/rateLimit.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/server/url.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/themes/themes.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/fileTree.test.ts:10",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/format.test.ts:15",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/pagination.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/ratioThresholds.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/search.test.ts:4",
+        "runner": "vitest"
+      },
+      {
+        "module": "qbitwebui",
+        "at": "__tests__/utils/speedLimits.test.ts:4",
+        "runner": "vitest"
+      }
     ]
   },
   "routes": [
-    {"caller": "src/App.tsx:95", "module": "qbitwebui", "method": "GET", "path": "/api/config", "handler": "src/server/index.ts:33"},
-    {"caller": "src/components/AuthForm.tsx:14", "module": "qbitwebui", "method": "GET", "path": "/api/config", "handler": "src/server/index.ts:33"},
-    {"caller": "src/components/InstanceManager.tsx:140", "module": "qbitwebui", "method": "GET", "path": "/api/config", "handler": "src/server/index.ts:33"},
-    {"caller": "src/mobile/MobileTools.tsx:53", "module": "qbitwebui", "method": "GET", "path": "/api/config", "handler": "src/server/index.ts:33"},
-
-    {"caller": "src/api/auth.ts:7", "module": "qbitwebui", "method": "POST", "path": "/api/auth/register", "handler": "src/server/routes/auth.ts:29", "used_by": ["src/components/AuthForm.tsx:36"]},
-    {"caller": "src/api/auth.ts:21", "module": "qbitwebui", "method": "POST", "path": "/api/auth/login", "handler": "src/server/routes/auth.ts:71", "used_by": ["src/components/AuthForm.tsx:36"]},
-    {"caller": "src/api/auth.ts:35", "module": "qbitwebui", "method": "POST", "path": "/api/auth/logout", "handler": "src/server/routes/auth.ts:107", "used_by": ["src/components/InstanceManager.tsx:352", "src/mobile/MobileApp.tsx:179"]},
-    {"caller": "src/api/auth.ts:42", "module": "qbitwebui", "method": "GET", "path": "/api/auth/me", "handler": "src/server/routes/auth.ts:116", "used_by": ["src/App.tsx:104"]},
-    {"caller": "src/api/auth.ts:50", "module": "qbitwebui", "method": "POST", "path": "/api/auth/password", "handler": "src/server/routes/auth.ts:121", "used_by": ["src/components/InstanceManager.tsx:380"]},
-
-    {"caller": "src/api/instances.ts:33", "module": "qbitwebui", "method": "GET", "path": "/api/instances", "handler": "src/server/routes/instances.ts:47", "used_by": ["src/App.tsx:72", "src/App.tsx:82", "src/App.tsx:124", "src/components/InstanceManager.tsx:148", "src/components/SearchPanel.tsx:78", "src/mobile/MobileApp.tsx:167"]},
-    {"caller": "src/components/InstanceManager.tsx:158", "module": "qbitwebui", "method": "GET", "path": "/api/instances/stats", "handler": "src/server/routes/instances.ts:175"},
-    {"caller": "src/api/instances.ts:41", "module": "qbitwebui", "method": "POST", "path": "/api/instances", "handler": "src/server/routes/instances.ts:185", "used_by": ["src/components/InstanceManager.tsx:198"]},
-    {"caller": "src/api/instances.ts:55", "module": "qbitwebui", "method": "PUT", "path": "/api/instances/:id", "handler": "src/server/routes/instances.ts:246", "used_by": ["src/components/InstanceManager.tsx:196"]},
-    {"caller": "src/components/InstanceManager.tsx:237", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/test", "handler": "src/server/routes/instances.ts:318"},
-    {"caller": "src/components/InstanceManager.tsx:242", "module": "qbitwebui", "method": "POST", "path": "/api/instances/test", "handler": "src/server/routes/instances.ts:339"},
-    {"caller": "src/components/InstanceManager.tsx:278", "module": "qbitwebui", "method": "POST", "path": "/api/instances/test-agent", "handler": "src/server/routes/instances.ts:370"},
-    {"caller": "src/components/InstanceManager.tsx:304", "module": "qbitwebui", "method": "POST", "path": "/api/instances/test-agent", "handler": "src/server/routes/instances.ts:370"},
-    {"caller": "src/api/instances.ts:69", "module": "qbitwebui", "method": "DELETE", "path": "/api/instances/:id", "handler": "src/server/routes/instances.ts:405", "used_by": ["src/components/InstanceManager.tsx:223"]},
-
-    {"caller": "src/api/qbittorrent.ts:13", "module": "qbitwebui", "method": "GET", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "covers 16 GET qBittorrent v2 endpoints (torrents, transfer, sync, categories, tags, properties, trackers, peers, files, webseeds, preferences, RSS, logs)"},
-    {"caller": "src/api/qbittorrent.ts:32", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "covers 21 POST qBittorrent v2 torrent/category/tag/tracker/location/limit action endpoints"},
-    {"caller": "src/api/qbittorrent.ts:147", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "POST /torrents/add multipart upload"},
-    {"caller": "src/api/qbittorrent.ts:331", "module": "qbitwebui", "method": "GET", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "GET /torrents/export binary download"},
-    {"caller": "src/api/qbittorrent.ts:361", "module": "qbitwebui", "method": "GET", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "GET /transfer/speedLimitsMode"},
-    {"caller": "src/api/qbittorrent.ts:366", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "POST /transfer/toggleSpeedLimitsMode"},
-    {"caller": "src/api/qbittorrent.ts:377", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "POST /app/setPreferences"},
-    {"caller": "src/api/qbittorrent.ts:393", "module": "qbitwebui", "method": "POST", "path": "/api/instances/:id/qbt/*", "handler": "src/server/routes/proxy.ts:60", "note": "covers 9 POST /rss/* feed and rule mutation endpoints"},
-
-    {"caller": "src/api/netAgent.ts:49", "module": "qbitwebui", "method": "GET", "path": "/api/instances/:id/agent/*", "handler": "src/server/routes/proxy.ts:163", "used_by": ["src/components/NetworkTools.tsx:111", "src/components/NetworkTools.tsx:125", "src/components/NetworkTools.tsx:136", "src/components/NetworkTools.tsx:147", "src/components/NetworkTools.tsx:158", "src/components/NetworkTools.tsx:171", "src/mobile/MobileNetworkTools.tsx:104", "src/mobile/MobileNetworkTools.tsx:122", "src/mobile/MobileNetworkTools.tsx:133", "src/mobile/MobileNetworkTools.tsx:144", "src/mobile/MobileNetworkTools.tsx:155", "src/mobile/MobileNetworkTools.tsx:168"]},
-    {"caller": "src/api/netAgent.ts:86", "module": "qbitwebui", "method": "GET", "path": "/api/instances/:id/agent/*", "handler": "src/server/routes/proxy.ts:163", "used_by": ["src/components/NetworkTools.tsx:100", "src/mobile/MobileNetworkTools.tsx:92"]},
-
-    {"caller": "src/api/integrations.ts:45", "module": "qbitwebui", "method": "GET", "path": "/api/integrations", "handler": "src/server/routes/integrations.ts:31", "used_by": ["src/components/SearchPanel.tsx:78", "src/hooks/useCrossSeed.ts:40", "src/mobile/MobileSearchPanel.tsx:80"]},
-    {"caller": "src/api/integrations.ts:51", "module": "qbitwebui", "method": "POST", "path": "/api/integrations", "handler": "src/server/routes/integrations.ts:39", "used_by": ["src/components/SearchPanel.tsx:144", "src/mobile/MobileSearchPanel.tsx:149"]},
-    {"caller": "src/api/integrations.ts:65", "module": "qbitwebui", "method": "DELETE", "path": "/api/integrations/:id", "handler": "src/server/routes/integrations.ts:94", "used_by": ["src/components/SearchPanel.tsx:163", "src/mobile/MobileSearchPanel.tsx:182"]},
-    {"caller": "src/api/integrations.ts:76", "module": "qbitwebui", "method": "POST", "path": "/api/integrations/test", "handler": "src/server/routes/integrations.ts:102", "used_by": ["src/components/SearchPanel.tsx:179", "src/mobile/MobileSearchPanel.tsx:166"]},
-    {"caller": "src/api/integrations.ts:90", "module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/indexers", "handler": "src/server/routes/integrations.ts:143", "used_by": ["src/components/SearchPanel.tsx:91", "src/mobile/MobileSearchPanel.tsx:90"]},
-    {"caller": "src/api/integrations.ts:96", "module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/categories", "handler": "src/server/routes/integrations.ts:155", "used_by": ["src/components/SearchPanel.tsx:94", "src/mobile/MobileSearchPanel.tsx:93"]},
-    {"caller": "src/api/integrations.ts:111", "module": "qbitwebui", "method": "GET", "path": "/api/integrations/:id/search", "handler": "src/server/routes/integrations.ts:167", "used_by": ["src/components/SearchPanel.tsx:126", "src/mobile/MobileSearchPanel.tsx:131"]},
-    {"caller": "src/api/integrations.ts:125", "module": "qbitwebui", "method": "POST", "path": "/api/integrations/:id/grab", "handler": "src/server/routes/integrations.ts:202", "used_by": ["src/components/SearchPanel.tsx:228", "src/mobile/MobileSearchPanel.tsx:207"]},
-
-    {"caller": "src/api/files.ts:9", "module": "qbitwebui", "method": "GET", "path": "/api/files", "handler": "src/server/routes/files.ts:33", "used_by": ["src/components/FileBrowser.tsx:38", "src/components/FileBrowser.tsx:167", "src/mobile/MobileFileBrowser.tsx:61", "src/mobile/MobileFileBrowser.tsx:84"]},
-    {"caller": "src/api/files.ts:20", "module": "qbitwebui", "method": "GET", "path": "/api/files/download", "handler": "src/server/routes/files.ts:101", "used_by": ["src/components/FileBrowser.tsx:529", "src/mobile/MobileFileBrowser.tsx:355"]},
-    {"caller": "src/api/files.ts:24", "module": "qbitwebui", "method": "GET", "path": "/api/files/writable", "handler": "src/server/routes/files.ts:213", "used_by": ["src/components/FileBrowser.tsx:159", "src/mobile/MobileFileBrowser.tsx:54"]},
-    {"caller": "src/api/files.ts:31", "module": "qbitwebui", "method": "POST", "path": "/api/files/delete", "handler": "src/server/routes/files.ts:231", "used_by": ["src/components/FileBrowser.tsx:246", "src/mobile/MobileFileBrowser.tsx:132"]},
-    {"caller": "src/api/files.ts:44", "module": "qbitwebui", "method": "POST", "path": "/api/files/move", "handler": "src/server/routes/files.ts:262", "used_by": ["src/components/FileBrowser.tsx:263", "src/mobile/MobileFileBrowser.tsx:151"]},
-    {"caller": "src/api/files.ts:57", "module": "qbitwebui", "method": "POST", "path": "/api/files/copy", "handler": "src/server/routes/files.ts:306", "used_by": ["src/components/FileBrowser.tsx:264", "src/mobile/MobileFileBrowser.tsx:152"]},
-    {"caller": "src/api/files.ts:70", "module": "qbitwebui", "method": "POST", "path": "/api/files/rename", "handler": "src/server/routes/files.ts:350", "used_by": ["src/components/FileBrowser.tsx:280", "src/mobile/MobileFileBrowser.tsx:172"]},
-
-    {"caller": "src/components/OrphanManager.tsx:36", "module": "qbitwebui", "method": "POST", "path": "/api/tools/orphans/scan", "handler": "src/server/routes/tools.ts:47"},
-    {"caller": "src/mobile/MobileOrphanManager.tsx:39", "module": "qbitwebui", "method": "POST", "path": "/api/tools/orphans/scan", "handler": "src/server/routes/tools.ts:47"},
-
-    {"caller": "src/api/crossSeed.ts:86", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/config/:instanceId", "handler": "src/server/routes/crossSeed.ts:57", "used_by": ["src/hooks/useCrossSeed.ts:51"]},
-    {"caller": "src/api/crossSeed.ts:95", "module": "qbitwebui", "method": "PUT", "path": "/api/cross-seed/config/:instanceId", "handler": "src/server/routes/crossSeed.ts:176", "used_by": ["src/hooks/useCrossSeed.ts:127"]},
-    {"caller": "src/api/crossSeed.ts:110", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/indexers/:instanceId", "handler": "src/server/routes/crossSeed.ts:271", "used_by": ["src/hooks/useCrossSeed.ts:70"]},
-    {"caller": "src/api/crossSeed.ts:119", "module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/scan/:instanceId", "handler": "src/server/routes/crossSeed.ts:309", "used_by": ["src/hooks/useCrossSeed.ts:161"]},
-    {"caller": "src/api/crossSeed.ts:179", "module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/stop/:instanceId", "handler": "src/server/routes/crossSeed.ts:331", "used_by": ["src/hooks/useCrossSeed.ts:180"]},
-    {"caller": "src/api/crossSeed.ts:197", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/logs", "handler": "src/server/routes/crossSeed.ts:346", "used_by": ["src/hooks/useCrossSeed.ts:89"]},
-    {"caller": "src/api/crossSeed.ts:133", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/status", "handler": "src/server/routes/crossSeed.ts:352"},
-    {"caller": "src/api/crossSeed.ts:139", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/status/:instanceId", "handler": "src/server/routes/crossSeed.ts:358", "used_by": ["src/hooks/useCrossSeed.ts:51", "src/hooks/useCrossSeed.ts:100", "src/hooks/useCrossSeed.ts:163"]},
-    {"caller": "src/api/crossSeed.ts:145", "module": "qbitwebui", "method": "POST", "path": "/api/cross-seed/cache/:instanceId/clear", "handler": "src/server/routes/crossSeed.ts:379", "used_by": ["src/hooks/useCrossSeed.ts:192"]},
-    {"caller": "src/api/crossSeed.ts:154", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/cache/:instanceId/stats", "handler": "src/server/routes/crossSeed.ts:392", "used_by": ["src/hooks/useCrossSeed.ts:51", "src/hooks/useCrossSeed.ts:166", "src/hooks/useCrossSeed.ts:194"]},
-    {"caller": "src/api/crossSeed.ts:165", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/history/:instanceId", "handler": "src/server/routes/crossSeed.ts:405"},
-    {"caller": "src/api/crossSeed.ts:171", "module": "qbitwebui", "method": "GET", "path": "/api/cross-seed/history/:instanceId/:searcheeId/decisions", "handler": "src/server/routes/crossSeed.ts:436"},
-
-    {"caller": "src/api/stats.ts:11", "module": "qbitwebui", "method": "GET", "path": "/api/stats", "handler": "src/server/routes/stats.ts:29", "used_by": ["src/hooks/useStats.ts:52"]},
-    {"caller": "src/api/stats.ts:17", "module": "qbitwebui", "method": "GET", "path": "/api/stats/periods", "handler": "src/server/routes/stats.ts:70"},
-
-    {"caller": "src/server/routes/instances.ts:397", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/health", "handler": "net-agent/main.go::handleHealth"},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/health", "handler": "net-agent/main.go::handleHealth", "used_by": ["src/api/netAgent.ts:86"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/ip", "handler": "net-agent/main.go::handleIP", "used_by": ["src/api/netAgent.ts:60"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/speedtest", "handler": "net-agent/main.go::handleSpeedtest", "used_by": ["src/api/netAgent.ts:65"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/speedtest/servers", "handler": "net-agent/main.go::handleSpeedtestServers", "used_by": ["src/api/netAgent.ts:69"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/dns", "handler": "net-agent/main.go::handleDNS", "used_by": ["src/api/netAgent.ts:73"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/interfaces", "handler": "net-agent/main.go::handleInterfaces", "used_by": ["src/api/netAgent.ts:77"]},
-    {"caller": "src/server/routes/proxy.ts:195", "module": "github.com/mac-torreon/qbitwebui/net-agent", "method": "GET", "path": "/exec", "handler": "net-agent/main.go::handleExec", "used_by": ["src/api/netAgent.ts:81"]}
+    {
+      "caller": "src/App.tsx:95",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/config",
+      "handler": "src/server/index.ts:33"
+    },
+    {
+      "caller": "src/components/AuthForm.tsx:14",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/config",
+      "handler": "src/server/index.ts:33"
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:140",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/config",
+      "handler": "src/server/index.ts:33"
+    },
+    {
+      "caller": "src/mobile/MobileTools.tsx:53",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/config",
+      "handler": "src/server/index.ts:33"
+    },
+    {
+      "caller": "src/api/auth.ts:7",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "handler": "src/server/routes/auth.ts:29",
+      "used_by": [
+        "src/components/AuthForm.tsx:36"
+      ]
+    },
+    {
+      "caller": "src/api/auth.ts:21",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "handler": "src/server/routes/auth.ts:71",
+      "used_by": [
+        "src/components/AuthForm.tsx:36"
+      ]
+    },
+    {
+      "caller": "src/api/auth.ts:35",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "handler": "src/server/routes/auth.ts:107",
+      "used_by": [
+        "src/components/InstanceManager.tsx:352",
+        "src/mobile/MobileApp.tsx:179"
+      ]
+    },
+    {
+      "caller": "src/api/auth.ts:42",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "handler": "src/server/routes/auth.ts:116",
+      "used_by": [
+        "src/App.tsx:104"
+      ]
+    },
+    {
+      "caller": "src/api/auth.ts:50",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/auth/password",
+      "handler": "src/server/routes/auth.ts:121",
+      "used_by": [
+        "src/components/InstanceManager.tsx:380"
+      ]
+    },
+    {
+      "caller": "src/api/instances.ts:33",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances",
+      "handler": "src/server/routes/instances.ts:47",
+      "used_by": [
+        "src/App.tsx:72",
+        "src/App.tsx:82",
+        "src/App.tsx:124",
+        "src/components/InstanceManager.tsx:148",
+        "src/components/SearchPanel.tsx:78",
+        "src/mobile/MobileApp.tsx:167"
+      ]
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:158",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/stats",
+      "handler": "src/server/routes/instances.ts:175"
+    },
+    {
+      "caller": "src/api/instances.ts:41",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances",
+      "handler": "src/server/routes/instances.ts:185",
+      "used_by": [
+        "src/components/InstanceManager.tsx:198"
+      ]
+    },
+    {
+      "caller": "src/api/instances.ts:55",
+      "module": "qbitwebui",
+      "method": "PUT",
+      "path": "/api/instances/:id",
+      "handler": "src/server/routes/instances.ts:246",
+      "used_by": [
+        "src/components/InstanceManager.tsx:196"
+      ]
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:237",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/test",
+      "handler": "src/server/routes/instances.ts:318"
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:242",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/test",
+      "handler": "src/server/routes/instances.ts:339"
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:278",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/test-agent",
+      "handler": "src/server/routes/instances.ts:370"
+    },
+    {
+      "caller": "src/components/InstanceManager.tsx:304",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/test-agent",
+      "handler": "src/server/routes/instances.ts:370"
+    },
+    {
+      "caller": "src/api/instances.ts:69",
+      "module": "qbitwebui",
+      "method": "DELETE",
+      "path": "/api/instances/:id",
+      "handler": "src/server/routes/instances.ts:405",
+      "used_by": [
+        "src/components/InstanceManager.tsx:223"
+      ]
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:13",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "covers 16 GET qBittorrent v2 endpoints (torrents, transfer, sync, categories, tags, properties, trackers, peers, files, webseeds, preferences, RSS, logs)"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:32",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "covers 21 POST qBittorrent v2 torrent/category/tag/tracker/location/limit action endpoints"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:147",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "POST /torrents/add multipart upload"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:331",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "GET /torrents/export binary download"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:361",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "GET /transfer/speedLimitsMode"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:366",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "POST /transfer/toggleSpeedLimitsMode"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:377",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "POST /app/setPreferences"
+    },
+    {
+      "caller": "src/api/qbittorrent.ts:393",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/instances/:id/qbt/*",
+      "handler": "src/server/routes/proxy.ts:60",
+      "note": "covers 9 POST /rss/* feed and rule mutation endpoints"
+    },
+    {
+      "caller": "src/api/netAgent.ts:49",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/:id/agent/*",
+      "handler": "src/server/routes/proxy.ts:163",
+      "used_by": [
+        "src/components/NetworkTools.tsx:111",
+        "src/components/NetworkTools.tsx:125",
+        "src/components/NetworkTools.tsx:136",
+        "src/components/NetworkTools.tsx:147",
+        "src/components/NetworkTools.tsx:158",
+        "src/components/NetworkTools.tsx:171",
+        "src/mobile/MobileNetworkTools.tsx:104",
+        "src/mobile/MobileNetworkTools.tsx:122",
+        "src/mobile/MobileNetworkTools.tsx:133",
+        "src/mobile/MobileNetworkTools.tsx:144",
+        "src/mobile/MobileNetworkTools.tsx:155",
+        "src/mobile/MobileNetworkTools.tsx:168"
+      ]
+    },
+    {
+      "caller": "src/api/netAgent.ts:86",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/instances/:id/agent/*",
+      "handler": "src/server/routes/proxy.ts:163",
+      "used_by": [
+        "src/components/NetworkTools.tsx:100",
+        "src/mobile/MobileNetworkTools.tsx:92"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:45",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/integrations",
+      "handler": "src/server/routes/integrations.ts:31",
+      "used_by": [
+        "src/components/SearchPanel.tsx:78",
+        "src/hooks/useCrossSeed.ts:40",
+        "src/mobile/MobileSearchPanel.tsx:80"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:51",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/integrations",
+      "handler": "src/server/routes/integrations.ts:39",
+      "used_by": [
+        "src/components/SearchPanel.tsx:144",
+        "src/mobile/MobileSearchPanel.tsx:149"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:65",
+      "module": "qbitwebui",
+      "method": "DELETE",
+      "path": "/api/integrations/:id",
+      "handler": "src/server/routes/integrations.ts:94",
+      "used_by": [
+        "src/components/SearchPanel.tsx:163",
+        "src/mobile/MobileSearchPanel.tsx:182"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:76",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/integrations/test",
+      "handler": "src/server/routes/integrations.ts:102",
+      "used_by": [
+        "src/components/SearchPanel.tsx:179",
+        "src/mobile/MobileSearchPanel.tsx:166"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:90",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/integrations/:id/indexers",
+      "handler": "src/server/routes/integrations.ts:143",
+      "used_by": [
+        "src/components/SearchPanel.tsx:91",
+        "src/mobile/MobileSearchPanel.tsx:90"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:96",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/integrations/:id/categories",
+      "handler": "src/server/routes/integrations.ts:155",
+      "used_by": [
+        "src/components/SearchPanel.tsx:94",
+        "src/mobile/MobileSearchPanel.tsx:93"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:111",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/integrations/:id/search",
+      "handler": "src/server/routes/integrations.ts:167",
+      "used_by": [
+        "src/components/SearchPanel.tsx:126",
+        "src/mobile/MobileSearchPanel.tsx:131"
+      ]
+    },
+    {
+      "caller": "src/api/integrations.ts:125",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/integrations/:id/grab",
+      "handler": "src/server/routes/integrations.ts:202",
+      "used_by": [
+        "src/components/SearchPanel.tsx:228",
+        "src/mobile/MobileSearchPanel.tsx:207"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:9",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/files",
+      "handler": "src/server/routes/files.ts:33",
+      "used_by": [
+        "src/components/FileBrowser.tsx:38",
+        "src/components/FileBrowser.tsx:167",
+        "src/mobile/MobileFileBrowser.tsx:61",
+        "src/mobile/MobileFileBrowser.tsx:84"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:20",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/files/download",
+      "handler": "src/server/routes/files.ts:101",
+      "used_by": [
+        "src/components/FileBrowser.tsx:529",
+        "src/mobile/MobileFileBrowser.tsx:355"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:24",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/files/writable",
+      "handler": "src/server/routes/files.ts:213",
+      "used_by": [
+        "src/components/FileBrowser.tsx:159",
+        "src/mobile/MobileFileBrowser.tsx:54"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:31",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/files/delete",
+      "handler": "src/server/routes/files.ts:231",
+      "used_by": [
+        "src/components/FileBrowser.tsx:246",
+        "src/mobile/MobileFileBrowser.tsx:132"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:44",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/files/move",
+      "handler": "src/server/routes/files.ts:262",
+      "used_by": [
+        "src/components/FileBrowser.tsx:263",
+        "src/mobile/MobileFileBrowser.tsx:151"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:57",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/files/copy",
+      "handler": "src/server/routes/files.ts:306",
+      "used_by": [
+        "src/components/FileBrowser.tsx:264",
+        "src/mobile/MobileFileBrowser.tsx:152"
+      ]
+    },
+    {
+      "caller": "src/api/files.ts:70",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/files/rename",
+      "handler": "src/server/routes/files.ts:350",
+      "used_by": [
+        "src/components/FileBrowser.tsx:280",
+        "src/mobile/MobileFileBrowser.tsx:172"
+      ]
+    },
+    {
+      "caller": "src/components/OrphanManager.tsx:36",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/tools/orphans/scan",
+      "handler": "src/server/routes/tools.ts:47"
+    },
+    {
+      "caller": "src/mobile/MobileOrphanManager.tsx:39",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/tools/orphans/scan",
+      "handler": "src/server/routes/tools.ts:47"
+    },
+    {
+      "caller": "src/api/crossSeed.ts:86",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/config/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:57",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:51"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:95",
+      "module": "qbitwebui",
+      "method": "PUT",
+      "path": "/api/cross-seed/config/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:176",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:127"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:110",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/indexers/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:271",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:70"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:119",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/cross-seed/scan/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:309",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:161"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:179",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/cross-seed/stop/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:331",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:180"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:197",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/logs",
+      "handler": "src/server/routes/crossSeed.ts:346",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:89"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:133",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/status",
+      "handler": "src/server/routes/crossSeed.ts:352"
+    },
+    {
+      "caller": "src/api/crossSeed.ts:139",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/status/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:358",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:51",
+        "src/hooks/useCrossSeed.ts:100",
+        "src/hooks/useCrossSeed.ts:163"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:145",
+      "module": "qbitwebui",
+      "method": "POST",
+      "path": "/api/cross-seed/cache/:instanceId/clear",
+      "handler": "src/server/routes/crossSeed.ts:379",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:192"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:154",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/cache/:instanceId/stats",
+      "handler": "src/server/routes/crossSeed.ts:392",
+      "used_by": [
+        "src/hooks/useCrossSeed.ts:51",
+        "src/hooks/useCrossSeed.ts:166",
+        "src/hooks/useCrossSeed.ts:194"
+      ]
+    },
+    {
+      "caller": "src/api/crossSeed.ts:165",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/history/:instanceId",
+      "handler": "src/server/routes/crossSeed.ts:405"
+    },
+    {
+      "caller": "src/api/crossSeed.ts:171",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/cross-seed/history/:instanceId/:searcheeId/decisions",
+      "handler": "src/server/routes/crossSeed.ts:436"
+    },
+    {
+      "caller": "src/api/stats.ts:11",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/stats",
+      "handler": "src/server/routes/stats.ts:29",
+      "used_by": [
+        "src/hooks/useStats.ts:52"
+      ]
+    },
+    {
+      "caller": "src/api/stats.ts:17",
+      "module": "qbitwebui",
+      "method": "GET",
+      "path": "/api/stats/periods",
+      "handler": "src/server/routes/stats.ts:70"
+    },
+    {
+      "caller": "src/server/routes/instances.ts:397",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/health",
+      "handler": "net-agent/main.go::handleHealth"
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/health",
+      "handler": "net-agent/main.go::handleHealth",
+      "used_by": [
+        "src/api/netAgent.ts:86"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/ip",
+      "handler": "net-agent/main.go::handleIP",
+      "used_by": [
+        "src/api/netAgent.ts:60"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/speedtest",
+      "handler": "net-agent/main.go::handleSpeedtest",
+      "used_by": [
+        "src/api/netAgent.ts:65"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/speedtest/servers",
+      "handler": "net-agent/main.go::handleSpeedtestServers",
+      "used_by": [
+        "src/api/netAgent.ts:69"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/dns",
+      "handler": "net-agent/main.go::handleDNS",
+      "used_by": [
+        "src/api/netAgent.ts:73"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/interfaces",
+      "handler": "net-agent/main.go::handleInterfaces",
+      "used_by": [
+        "src/api/netAgent.ts:77"
+      ]
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:195",
+      "module": "github.com/mac-torreon/qbitwebui/net-agent",
+      "method": "GET",
+      "path": "/exec",
+      "handler": "net-agent/main.go::handleExec",
+      "used_by": [
+        "src/api/netAgent.ts:81"
+      ]
+    }
   ],
   "external_calls": [
-    {"caller": "src/server/utils/qbt.ts:35", "to": "qBittorrent", "method": "POST", "path": "/api/v2/auth/login", "what": "authenticates stored instance credentials to obtain SID cookie"},
-    {"caller": "src/server/utils/qbt.ts:80", "to": "qBittorrent", "method": "POST", "path": "/api/v2/auth/login", "what": "tests unsaved instance credentials"},
-    {"caller": "src/server/utils/qbt.ts:101", "to": "qBittorrent", "method": "GET", "path": "/api/v2/app/version", "what": "verifies qBittorrent connection and fetches version"},
-    {"caller": "src/server/utils/qbt.ts:124", "to": "qBittorrent", "method": "GET", "path": "/api/v2/app/version", "what": "verifies stored qBittorrent instance connection"},
-    {"caller": "src/server/utils/qbt.ts:160", "to": "qBittorrent", "method": "GET", "path": "/api/v2/sync/maindata?rid=0", "what": "fetches all-time uploaded and downloaded bytes for stats recorder and /api/stats?period=all"},
-    {"caller": "src/server/routes/instances.ts:130", "to": "qBittorrent", "method": "GET", "path": "/api/v2/torrents/info", "what": "fetches torrents to compute instance state counts"},
-    {"caller": "src/server/routes/instances.ts:131", "to": "qBittorrent", "method": "GET", "path": "/api/v2/transfer/info", "what": "fetches live download and upload speeds"},
-    {"caller": "src/server/routes/instances.ts:132", "to": "qBittorrent", "method": "GET", "path": "/api/v2/sync/maindata?rid=0", "what": "fetches all-time totals and free disk space"},
-    {"caller": "src/server/routes/proxy.ts:104", "to": "qBittorrent", "method": "ALL", "path": "/api/v2/*", "what": "forwards authenticated Web API v2 requests from the browser"},
-    {"caller": "src/server/routes/integrations.ts:285", "to": "qBittorrent", "method": "POST", "path": "/api/v2/torrents/add", "what": "injects torrent or magnet link grabbed from Prowlarr"},
-    {"caller": "src/server/routes/tools.ts:37", "to": "qBittorrent", "method": "GET", "path": "/api/v2/torrents/info, /api/v2/torrents/trackers", "what": "scans torrents and tracker statuses for orphan detection"},
-    {"caller": "src/server/utils/crossSeedWorker.ts:164", "to": "qBittorrent", "method": "GET", "path": "/api/v2/app/version, /api/v2/torrents/info, /api/v2/torrents/files", "what": "reads qBittorrent version, completed torrents, and file trees for cross-seeding"},
-    {"caller": "src/server/utils/crossSeedWorker.ts:218", "to": "qBittorrent", "method": "POST", "path": "/api/v2/torrents/stop|pause|recheck|start|resume", "what": "pauses, rechecks, and resumes injected cross-seed torrents"},
-    {"caller": "src/server/utils/crossSeedWorker.ts:311", "to": "qBittorrent", "method": "POST", "path": "/api/v2/torrents/add", "what": "injects matched cross-seed .torrent files"},
-    {"caller": "net-agent/main.go:63", "to": "qBittorrent", "method": "GET", "path": "/api/v2/app/version", "what": "detects localhost IP auth bypass on net-agent startup"},
-    {"caller": "net-agent/main.go:121", "to": "qBittorrent", "method": "GET", "path": "/api/v2/app/version", "what": "validates caller X-QBT-SID cookie against qBittorrent"},
-
-    {"caller": "src/server/routes/integrations.ts:116", "to": "Prowlarr", "method": "GET", "path": "/api/v1/system/status", "what": "tests Prowlarr URL and API key"},
-    {"caller": "src/server/routes/integrations.ts:134", "to": "Prowlarr", "method": "GET", "path": "/api/v1/indexer, /api/v1/indexer/categories", "what": "lists configured Prowlarr indexers and categories"},
-    {"caller": "src/server/routes/integrations.ts:186", "to": "Prowlarr", "method": "GET", "path": "/api/v1/search", "what": "searches Prowlarr indexers"},
-    {"caller": "src/server/routes/integrations.ts:266", "to": "Prowlarr", "method": "GET", "path": "/api/v1/indexer/:id/download", "what": "downloads .torrent file or resolves magnet redirect for a grabbed release"},
-    {"caller": "src/server/utils/torznab.ts:44", "to": "Prowlarr", "method": "GET", "path": "/api/v1/indexer", "what": "lists enabled torrent indexers supporting Torznab search"},
-    {"caller": "src/server/utils/torznab.ts:186", "to": "Prowlarr", "method": "GET", "path": "/:indexerId/api?t=search", "what": "executes Torznab XML search during cross-seed scans"},
-    {"caller": "src/server/utils/torznab.ts:266", "to": "Prowlarr", "method": "GET", "path": "<candidate.link>", "what": "downloads candidate .torrent payload with retries for cross-seed matching"},
-
-    {"caller": "net-agent/main.go:142", "to": "IPinfo", "method": "GET", "path": "/json", "what": "looks up external IP address, ISP, and location"},
-    {"caller": "net-agent/main.go:162", "to": "Ookla Speedtest", "what": "runs speedtest CLI bandwidth measurement"},
-    {"caller": "net-agent/main.go:177", "to": "Ookla Speedtest", "what": "lists nearby speedtest CLI servers"},
-    {"caller": "net-agent/Dockerfile:27", "to": "Ookla Speedtest", "method": "GET", "path": "/app/cli/ookla-speedtest-1.2.0-linux-${ARCH}.tgz", "what": "downloads Ookla Speedtest CLI binary at image build"},
-
-    {"caller": "src/hooks/useUpdateCheck.ts:25", "to": "GitHub", "method": "GET", "path": "/repos/mkbula/qbitwebui/releases/latest", "what": "checks latest qbitwebui release tag and notes from the browser"},
-    {"caller": "src/index.css:1", "to": "Google Fonts", "method": "GET", "path": "/css2", "what": "loads JetBrains Mono and Outfit web font stylesheets"},
-    {"caller": "Dockerfile:1", "to": "Docker Hub", "what": "pulls oven/bun:alpine base image at build"},
-    {"caller": "Dockerfile:4", "to": "npm", "what": "installs dependencies from bun.lock via bun install"},
-    {"caller": "net-agent/Dockerfile:1", "to": "Docker Hub", "what": "pulls golang:1.22-alpine base image at build"},
-    {"caller": "net-agent/Dockerfile:9", "to": "Docker Hub", "what": "pulls alpine:3.19 base image at build"},
-    {"caller": ".github/workflows/docker.yml:45", "to": "GitHub Container Registry", "what": "pushes multi-arch qbitwebui and qbitwebui-agent images to ghcr.io"},
-    {"caller": ".github/workflows/docs.yml:45", "to": "Github Pages", "what": "deploys built VitePress site artifact"}
+    {
+      "caller": "src/server/utils/qbt.ts:35",
+      "to": "qBittorrent",
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "what": "authenticates stored instance credentials to obtain SID cookie"
+    },
+    {
+      "caller": "src/server/utils/qbt.ts:80",
+      "to": "qBittorrent",
+      "method": "POST",
+      "path": "/api/v2/auth/login",
+      "what": "tests unsaved instance credentials"
+    },
+    {
+      "caller": "src/server/utils/qbt.ts:101",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/app/version",
+      "what": "verifies qBittorrent connection and fetches version"
+    },
+    {
+      "caller": "src/server/utils/qbt.ts:124",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/app/version",
+      "what": "verifies stored qBittorrent instance connection"
+    },
+    {
+      "caller": "src/server/utils/qbt.ts:160",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/sync/maindata?rid=0",
+      "what": "fetches all-time uploaded and downloaded bytes for stats recorder and /api/stats?period=all"
+    },
+    {
+      "caller": "src/server/routes/instances.ts:130",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/torrents/info",
+      "what": "fetches torrents to compute instance state counts"
+    },
+    {
+      "caller": "src/server/routes/instances.ts:131",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/transfer/info",
+      "what": "fetches live download and upload speeds"
+    },
+    {
+      "caller": "src/server/routes/instances.ts:132",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/sync/maindata?rid=0",
+      "what": "fetches all-time totals and free disk space"
+    },
+    {
+      "caller": "src/server/routes/proxy.ts:104",
+      "to": "qBittorrent",
+      "method": "ALL",
+      "path": "/api/v2/*",
+      "what": "forwards authenticated Web API v2 requests from the browser"
+    },
+    {
+      "caller": "src/server/routes/integrations.ts:285",
+      "to": "qBittorrent",
+      "method": "POST",
+      "path": "/api/v2/torrents/add",
+      "what": "injects torrent or magnet link grabbed from Prowlarr"
+    },
+    {
+      "caller": "src/server/routes/tools.ts:37",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/torrents/info, /api/v2/torrents/trackers",
+      "what": "scans torrents and tracker statuses for orphan detection"
+    },
+    {
+      "caller": "src/server/utils/crossSeedWorker.ts:164",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/app/version, /api/v2/torrents/info, /api/v2/torrents/files",
+      "what": "reads qBittorrent version, completed torrents, and file trees for cross-seeding"
+    },
+    {
+      "caller": "src/server/utils/crossSeedWorker.ts:218",
+      "to": "qBittorrent",
+      "method": "POST",
+      "path": "/api/v2/torrents/stop|pause|recheck|start|resume",
+      "what": "pauses, rechecks, and resumes injected cross-seed torrents"
+    },
+    {
+      "caller": "src/server/utils/crossSeedWorker.ts:311",
+      "to": "qBittorrent",
+      "method": "POST",
+      "path": "/api/v2/torrents/add",
+      "what": "injects matched cross-seed .torrent files"
+    },
+    {
+      "caller": "net-agent/main.go:63",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/app/version",
+      "what": "detects localhost IP auth bypass on net-agent startup"
+    },
+    {
+      "caller": "net-agent/main.go:121",
+      "to": "qBittorrent",
+      "method": "GET",
+      "path": "/api/v2/app/version",
+      "what": "validates caller X-QBT-SID cookie against qBittorrent"
+    },
+    {
+      "caller": "src/server/routes/integrations.ts:116",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/api/v1/system/status",
+      "what": "tests Prowlarr URL and API key"
+    },
+    {
+      "caller": "src/server/routes/integrations.ts:134",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/api/v1/indexer, /api/v1/indexer/categories",
+      "what": "lists configured Prowlarr indexers and categories"
+    },
+    {
+      "caller": "src/server/routes/integrations.ts:186",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/api/v1/search",
+      "what": "searches Prowlarr indexers"
+    },
+    {
+      "caller": "src/server/routes/integrations.ts:266",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/api/v1/indexer/:id/download",
+      "what": "downloads .torrent file or resolves magnet redirect for a grabbed release"
+    },
+    {
+      "caller": "src/server/utils/torznab.ts:44",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/api/v1/indexer",
+      "what": "lists enabled torrent indexers supporting Torznab search"
+    },
+    {
+      "caller": "src/server/utils/torznab.ts:186",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "/:indexerId/api?t=search",
+      "what": "executes Torznab XML search during cross-seed scans"
+    },
+    {
+      "caller": "src/server/utils/torznab.ts:266",
+      "to": "Prowlarr",
+      "method": "GET",
+      "path": "<candidate.link>",
+      "what": "downloads candidate .torrent payload with retries for cross-seed matching"
+    },
+    {
+      "caller": "net-agent/main.go:142",
+      "to": "IPinfo",
+      "method": "GET",
+      "path": "/json",
+      "what": "looks up external IP address, ISP, and location"
+    },
+    {
+      "caller": "net-agent/main.go:162",
+      "to": "Ookla Speedtest",
+      "what": "runs speedtest CLI bandwidth measurement"
+    },
+    {
+      "caller": "net-agent/main.go:177",
+      "to": "Ookla Speedtest",
+      "what": "lists nearby speedtest CLI servers"
+    },
+    {
+      "caller": "net-agent/Dockerfile:27",
+      "to": "Ookla Speedtest",
+      "method": "GET",
+      "path": "/app/cli/ookla-speedtest-1.2.0-linux-${ARCH}.tgz",
+      "what": "downloads Ookla Speedtest CLI binary at image build"
+    },
+    {
+      "caller": "src/hooks/useUpdateCheck.ts:25",
+      "to": "GitHub",
+      "method": "GET",
+      "path": "/repos/mkbula/qbitwebui/releases/latest",
+      "what": "checks latest qbitwebui release tag and notes from the browser"
+    },
+    {
+      "caller": "src/index.css:1",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/css2",
+      "what": "loads JetBrains Mono and Outfit web font stylesheets"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "Docker Hub",
+      "what": "pulls oven/bun:alpine base image at build"
+    },
+    {
+      "caller": "Dockerfile:4",
+      "to": "npm",
+      "what": "installs dependencies from bun.lock via bun install"
+    },
+    {
+      "caller": "net-agent/Dockerfile:1",
+      "to": "Docker Hub",
+      "what": "pulls golang:1.22-alpine base image at build"
+    },
+    {
+      "caller": "net-agent/Dockerfile:9",
+      "to": "Docker Hub",
+      "what": "pulls alpine:3.19 base image at build"
+    },
+    {
+      "caller": ".github/workflows/docker.yml:45",
+      "to": "GitHub Container Registry",
+      "what": "pushes multi-arch qbitwebui and qbitwebui-agent images to ghcr.io"
+    },
+    {
+      "caller": ".github/workflows/docs.yml:45",
+      "to": "Github Pages",
+      "what": "deploys built VitePress site artifact"
+    }
   ],
   "stores": {
     "sqlite/users": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:16"],
-      "writes": ["src/server/db/index.ts:336", "src/server/db/index.ts:368", "src/server/routes/auth.ts:50", "src/server/routes/auth.ts:137"],
-      "reads": ["src/server/db/index.ts:334", "src/server/db/index.ts:363", "src/server/middleware/auth.ts:39", "src/server/routes/auth.ts:44", "src/server/routes/auth.ts:82", "src/server/routes/auth.ts:130"]
+      "declared_in": [
+        "src/server/db/index.ts:16"
+      ],
+      "writes": [
+        "src/server/db/index.ts:336",
+        "src/server/db/index.ts:368",
+        "src/server/routes/auth.ts:50",
+        "src/server/routes/auth.ts:137"
+      ],
+      "reads": [
+        "src/server/db/index.ts:334",
+        "src/server/db/index.ts:363",
+        "src/server/middleware/auth.ts:39",
+        "src/server/routes/auth.ts:44",
+        "src/server/routes/auth.ts:82",
+        "src/server/routes/auth.ts:130"
+      ]
     },
     "sqlite/sessions": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:77"],
-      "writes": ["src/server/db/index.ts:324", "src/server/middleware/auth.ts:34", "src/server/routes/auth.ts:54", "src/server/routes/auth.ts:94", "src/server/routes/auth.ts:110", "src/server/routes/auth.ts:141"],
-      "reads": ["src/server/middleware/auth.ts:29"]
+      "declared_in": [
+        "src/server/db/index.ts:77"
+      ],
+      "writes": [
+        "src/server/db/index.ts:324",
+        "src/server/middleware/auth.ts:34",
+        "src/server/routes/auth.ts:54",
+        "src/server/routes/auth.ts:94",
+        "src/server/routes/auth.ts:110",
+        "src/server/routes/auth.ts:141"
+      ],
+      "reads": [
+        "src/server/middleware/auth.ts:29"
+      ]
     },
     "sqlite/instances": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:25"],
-      "writes": ["src/server/routes/instances.ts:215", "src/server/routes/instances.ts:306", "src/server/routes/instances.ts:417"],
-      "reads": ["src/server/routes/instances.ts:50", "src/server/routes/instances.ts:178", "src/server/routes/instances.ts:230", "src/server/routes/instances.ts:260", "src/server/routes/instances.ts:309", "src/server/routes/instances.ts:323", "src/server/routes/instances.ts:410", "src/server/routes/proxy.ts:69", "src/server/routes/proxy.ts:172", "src/server/routes/integrations.ts:232", "src/server/routes/tools.ts:49", "src/server/routes/crossSeed.ts:34", "src/server/routes/stats.ts:34", "src/server/utils/crossSeedScheduler.ts:33", "src/server/utils/crossSeedScheduler.ts:125", "src/server/utils/crossSeedScheduler.ts:151", "src/server/utils/crossSeedScheduler.ts:288", "src/server/utils/crossSeedScheduler.ts:297", "src/server/utils/crossSeedWorker.ts:602", "src/server/utils/statsRecorder.ts:11"]
+      "declared_in": [
+        "src/server/db/index.ts:25"
+      ],
+      "writes": [
+        "src/server/routes/instances.ts:215",
+        "src/server/routes/instances.ts:306",
+        "src/server/routes/instances.ts:417"
+      ],
+      "reads": [
+        "src/server/routes/instances.ts:50",
+        "src/server/routes/instances.ts:178",
+        "src/server/routes/instances.ts:230",
+        "src/server/routes/instances.ts:260",
+        "src/server/routes/instances.ts:309",
+        "src/server/routes/instances.ts:323",
+        "src/server/routes/instances.ts:410",
+        "src/server/routes/proxy.ts:69",
+        "src/server/routes/proxy.ts:172",
+        "src/server/routes/integrations.ts:232",
+        "src/server/routes/tools.ts:49",
+        "src/server/routes/crossSeed.ts:34",
+        "src/server/routes/stats.ts:34",
+        "src/server/utils/crossSeedScheduler.ts:33",
+        "src/server/utils/crossSeedScheduler.ts:125",
+        "src/server/utils/crossSeedScheduler.ts:151",
+        "src/server/utils/crossSeedScheduler.ts:288",
+        "src/server/utils/crossSeedScheduler.ts:297",
+        "src/server/utils/crossSeedWorker.ts:602",
+        "src/server/utils/statsRecorder.ts:11"
+      ]
     },
     "sqlite/integrations": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:85"],
-      "writes": ["src/server/routes/integrations.ts:66", "src/server/routes/integrations.ts:98"],
-      "reads": ["src/server/routes/integrations.ts:34", "src/server/routes/integrations.ts:72", "src/server/routes/integrations.ts:90", "src/server/routes/crossSeed.ts:293", "src/server/utils/crossSeedWorker.ts:592"]
+      "declared_in": [
+        "src/server/db/index.ts:85"
+      ],
+      "writes": [
+        "src/server/routes/integrations.ts:66",
+        "src/server/routes/integrations.ts:98"
+      ],
+      "reads": [
+        "src/server/routes/integrations.ts:34",
+        "src/server/routes/integrations.ts:72",
+        "src/server/routes/integrations.ts:90",
+        "src/server/routes/crossSeed.ts:293",
+        "src/server/utils/crossSeedWorker.ts:592"
+      ]
     },
     "sqlite/cross_seed_config": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:98"],
-      "writes": ["src/server/routes/crossSeed.ts:220", "src/server/routes/crossSeed.ts:244", "src/server/utils/crossSeedScheduler.ts:46", "src/server/utils/crossSeedScheduler.ts:135", "src/server/utils/crossSeedScheduler.ts:211", "src/server/utils/crossSeedWorker.ts:946"],
-      "reads": ["src/server/routes/crossSeed.ts:65", "src/server/routes/crossSeed.ts:215", "src/server/routes/crossSeed.ts:283", "src/server/utils/crossSeedScheduler.ts:57", "src/server/utils/crossSeedScheduler.ts:124", "src/server/utils/crossSeedScheduler.ts:150", "src/server/utils/crossSeedScheduler.ts:202", "src/server/utils/crossSeedScheduler.ts:240", "src/server/utils/crossSeedScheduler.ts:252", "src/server/utils/crossSeedScheduler.ts:288", "src/server/utils/crossSeedScheduler.ts:297", "src/server/utils/crossSeedScheduler.ts:312", "src/server/utils/crossSeedWorker.ts:574"]
+      "declared_in": [
+        "src/server/db/index.ts:98"
+      ],
+      "writes": [
+        "src/server/routes/crossSeed.ts:220",
+        "src/server/routes/crossSeed.ts:244",
+        "src/server/utils/crossSeedScheduler.ts:46",
+        "src/server/utils/crossSeedScheduler.ts:135",
+        "src/server/utils/crossSeedScheduler.ts:211",
+        "src/server/utils/crossSeedWorker.ts:946"
+      ],
+      "reads": [
+        "src/server/routes/crossSeed.ts:65",
+        "src/server/routes/crossSeed.ts:215",
+        "src/server/routes/crossSeed.ts:283",
+        "src/server/utils/crossSeedScheduler.ts:57",
+        "src/server/utils/crossSeedScheduler.ts:124",
+        "src/server/utils/crossSeedScheduler.ts:150",
+        "src/server/utils/crossSeedScheduler.ts:202",
+        "src/server/utils/crossSeedScheduler.ts:240",
+        "src/server/utils/crossSeedScheduler.ts:252",
+        "src/server/utils/crossSeedScheduler.ts:288",
+        "src/server/utils/crossSeedScheduler.ts:297",
+        "src/server/utils/crossSeedScheduler.ts:312",
+        "src/server/utils/crossSeedWorker.ts:574"
+      ]
     },
     "sqlite/cross_seed_searchee": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:134"],
-      "writes": ["src/server/utils/crossSeedWorker.ts:545"],
-      "reads": ["src/server/routes/crossSeed.ts:419", "src/server/routes/crossSeed.ts:430", "src/server/routes/crossSeed.ts:445", "src/server/utils/crossSeedWorker.ts:552", "src/server/utils/crossSeedWorker.ts:640"]
+      "declared_in": [
+        "src/server/db/index.ts:134"
+      ],
+      "writes": [
+        "src/server/utils/crossSeedWorker.ts:545"
+      ],
+      "reads": [
+        "src/server/routes/crossSeed.ts:419",
+        "src/server/routes/crossSeed.ts:430",
+        "src/server/routes/crossSeed.ts:445",
+        "src/server/utils/crossSeedWorker.ts:552",
+        "src/server/utils/crossSeedWorker.ts:640"
+      ]
     },
     "sqlite/cross_seed_decision": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:151"],
-      "writes": ["src/server/utils/crossSeedWorker.ts:765", "src/server/utils/crossSeedWorker.ts:829"],
-      "reads": ["src/server/routes/crossSeed.ts:420", "src/server/routes/crossSeed.ts:453", "src/server/utils/crossSeedWorker.ts:760"]
+      "declared_in": [
+        "src/server/db/index.ts:151"
+      ],
+      "writes": [
+        "src/server/utils/crossSeedWorker.ts:765",
+        "src/server/utils/crossSeedWorker.ts:829"
+      ],
+      "reads": [
+        "src/server/routes/crossSeed.ts:420",
+        "src/server/routes/crossSeed.ts:453",
+        "src/server/utils/crossSeedWorker.ts:760"
+      ]
     },
     "sqlite/cross_seed_indexer": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:168"],
-      "writes": ["src/server/utils/torznab.ts:85", "src/server/utils/torznab.ts:106"],
-      "reads": ["src/server/utils/torznab.ts:72"]
+      "declared_in": [
+        "src/server/db/index.ts:168"
+      ],
+      "writes": [
+        "src/server/utils/torznab.ts:85",
+        "src/server/utils/torznab.ts:106"
+      ],
+      "reads": [
+        "src/server/utils/torznab.ts:72"
+      ]
     },
     "sqlite/transfer_stats": {
       "node_type": "entità",
       "kind": "SQLite table",
-      "declared_in": ["src/server/db/index.ts:181"],
-      "writes": ["src/server/utils/statsRecorder.ts:20", "src/server/utils/statsRecorder.ts:31"],
-      "reads": ["src/server/utils/statsRecorder.ts:68", "src/server/utils/statsRecorder.ts:77", "src/server/utils/statsRecorder.ts:91", "src/server/utils/statsRecorder.ts:97"]
+      "declared_in": [
+        "src/server/db/index.ts:181"
+      ],
+      "writes": [
+        "src/server/utils/statsRecorder.ts:20",
+        "src/server/utils/statsRecorder.ts:31"
+      ],
+      "reads": [
+        "src/server/utils/statsRecorder.ts:68",
+        "src/server/utils/statsRecorder.ts:77",
+        "src/server/utils/statsRecorder.ts:91",
+        "src/server/utils/statsRecorder.ts:97"
+      ]
     },
     "cookies/session": {
       "node_type": "entità",
       "kind": "HttpOnly Lax session cookie in browser",
-      "declared_in": ["src/server/routes/auth.ts:60"],
-      "writes": ["src/server/routes/auth.ts:60", "src/server/routes/auth.ts:96", "src/server/routes/auth.ts:112"],
-      "reads": ["src/server/middleware/auth.ts:22", "src/server/routes/auth.ts:108", "src/server/routes/auth.ts:139"]
+      "declared_in": [
+        "src/server/routes/auth.ts:60"
+      ],
+      "writes": [
+        "src/server/routes/auth.ts:60",
+        "src/server/routes/auth.ts:96",
+        "src/server/routes/auth.ts:112"
+      ],
+      "reads": [
+        "src/server/middleware/auth.ts:22",
+        "src/server/routes/auth.ts:108",
+        "src/server/routes/auth.ts:139"
+      ]
     },
     "files/qbitwebui.db": {
       "node_type": "filesystem",
       "kind": "SQLite WAL file at DATABASE_PATH (default ./data/qbitwebui.db)",
-      "declared_in": ["src/server/db/index.ts:4"],
-      "writes": ["src/server/db/index.ts::db"],
-      "reads": ["src/server/db/index.ts::db"]
+      "declared_in": [
+        "src/server/db/index.ts:4"
+      ],
+      "writes": [
+        "src/server/db/index.ts::db"
+      ],
+      "reads": [
+        "src/server/db/index.ts::db"
+      ]
     },
     "files/salt": {
       "node_type": "filesystem",
       "kind": "32-byte PBKDF2 salt file at SALT_PATH (default ./data/.salt)",
-      "declared_in": ["src/server/utils/crypto.ts:5"],
-      "writes": ["src/server/utils/crypto.ts:31"],
-      "reads": ["src/server/utils/crypto.ts:27"]
+      "declared_in": [
+        "src/server/utils/crypto.ts:5"
+      ],
+      "writes": [
+        "src/server/utils/crypto.ts:31"
+      ],
+      "reads": [
+        "src/server/utils/crypto.ts:27"
+      ]
     },
     "files/cross-seed-cache": {
       "node_type": "filesystem",
       "kind": "cached candidate .torrent files under DATA_PATH/cross-seed-cache",
-      "declared_in": ["src/server/utils/crossSeedCache.ts:10"],
-      "writes": ["src/server/utils/crossSeedCache.ts:51", "src/server/utils/crossSeedCache.ts:75"],
-      "reads": ["src/server/utils/crossSeedCache.ts:58", "src/server/utils/crossSeedCache.ts:93"]
+      "declared_in": [
+        "src/server/utils/crossSeedCache.ts:10"
+      ],
+      "writes": [
+        "src/server/utils/crossSeedCache.ts:51",
+        "src/server/utils/crossSeedCache.ts:75"
+      ],
+      "reads": [
+        "src/server/utils/crossSeedCache.ts:58",
+        "src/server/utils/crossSeedCache.ts:93"
+      ]
     },
     "files/cross-seeds": {
       "node_type": "filesystem",
       "kind": "dry-run output .torrent files under DATA_PATH/cross-seeds",
-      "declared_in": ["src/server/utils/crossSeedCache.ts:10"],
-      "writes": ["src/server/utils/crossSeedCache.ts:67", "src/server/utils/crossSeedCache.ts:75"],
-      "reads": ["src/server/utils/crossSeedCache.ts:93"]
+      "declared_in": [
+        "src/server/utils/crossSeedCache.ts:10"
+      ],
+      "writes": [
+        "src/server/utils/crossSeedCache.ts:67",
+        "src/server/utils/crossSeedCache.ts:75"
+      ],
+      "reads": [
+        "src/server/utils/crossSeedCache.ts:93"
+      ]
     },
     "files/link-dir": {
       "node_type": "filesystem",
       "kind": "optional per-instance flexible-mode hardlink directory configured by cross_seed_config.link_dir",
-      "declared_in": ["src/server/db/index.ts:124", "src/server/utils/crossSeedWorker.ts:46"],
-      "writes": ["src/server/utils/crossSeedWorker.ts:55", "src/server/utils/crossSeedWorker.ts:72", "src/server/utils/crossSeedWorker.ts:76"],
-      "reads": ["src/server/routes/crossSeed.ts:104", "src/server/utils/crossSeedWorker.ts:99"]
+      "declared_in": [
+        "src/server/db/index.ts:124",
+        "src/server/utils/crossSeedWorker.ts:46"
+      ],
+      "writes": [
+        "src/server/utils/crossSeedWorker.ts:55",
+        "src/server/utils/crossSeedWorker.ts:72",
+        "src/server/utils/crossSeedWorker.ts:76"
+      ],
+      "reads": [
+        "src/server/routes/crossSeed.ts:104",
+        "src/server/utils/crossSeedWorker.ts:99"
+      ]
     },
     "files/downloads": {
       "node_type": "filesystem",
       "kind": "host downloads directory at DOWNLOADS_PATH exposed by File Browser",
-      "declared_in": ["src/server/routes/files.ts:9"],
-      "writes": ["src/server/routes/files.ts:222", "src/server/routes/files.ts:223", "src/server/routes/files.ts:251", "src/server/routes/files.ts:295", "src/server/routes/files.ts:339", "src/server/routes/files.ts:374"],
-      "reads": ["src/server/routes/files.ts:45", "src/server/routes/files.ts:159", "src/server/routes/files.ts:198"]
+      "declared_in": [
+        "src/server/routes/files.ts:9"
+      ],
+      "writes": [
+        "src/server/routes/files.ts:222",
+        "src/server/routes/files.ts:223",
+        "src/server/routes/files.ts:251",
+        "src/server/routes/files.ts:295",
+        "src/server/routes/files.ts:339",
+        "src/server/routes/files.ts:374"
+      ],
+      "reads": [
+        "src/server/routes/files.ts:45",
+        "src/server/routes/files.ts:159",
+        "src/server/routes/files.ts:198"
+      ]
     },
     "files/resolv.conf": {
       "node_type": "filesystem",
       "kind": "container /etc/resolv.conf read by net-agent /dns",
-      "declared_in": ["net-agent/main.go:192"],
+      "declared_in": [
+        "net-agent/main.go:192"
+      ],
       "writes": [],
-      "reads": ["net-agent/main.go::handleDNS"]
+      "reads": [
+        "net-agent/main.go::handleDNS"
+      ]
     },
     "memory/qbtSessions": {
       "node_type": "altro",
       "kind": "in-memory Map caching qBittorrent SID cookies per instance for 30 minutes",
-      "declared_in": ["src/server/routes/proxy.ts:17"],
-      "writes": ["src/server/routes/proxy.ts:32", "src/server/routes/proxy.ts:56"],
-      "reads": ["src/server/routes/proxy.ts:48"]
+      "declared_in": [
+        "src/server/routes/proxy.ts:17"
+      ],
+      "writes": [
+        "src/server/routes/proxy.ts:32",
+        "src/server/routes/proxy.ts:56"
+      ],
+      "reads": [
+        "src/server/routes/proxy.ts:48"
+      ]
     },
     "memory/logBuffer": {
       "node_type": "altro",
       "kind": "in-memory 500-entry ring buffer backing /api/cross-seed/logs",
-      "declared_in": ["src/server/utils/logger.ts:8"],
-      "writes": ["src/server/utils/logger.ts:14", "src/server/utils/logger.ts:44"],
-      "reads": ["src/server/utils/logger.ts:36"]
+      "declared_in": [
+        "src/server/utils/logger.ts:8"
+      ],
+      "writes": [
+        "src/server/utils/logger.ts:14",
+        "src/server/utils/logger.ts:44"
+      ],
+      "reads": [
+        "src/server/utils/logger.ts:36"
+      ]
     },
     "localStorage/preferences": {
       "node_type": "entità",
       "kind": "browser localStorage keys for themes, customViews, columns, sort, pagination, path history, ratio threshold, date settings, and mobile compact mode",
-      "declared_in": ["src/contexts/ThemeProvider.tsx:5", "src/utils/customViews.ts:6"],
-      "writes": ["src/components/InstanceManager.tsx:358", "src/components/InstanceManager.tsx:364", "src/components/TorrentDetailsPanel.tsx:900", "src/components/TorrentList.tsx:156", "src/contexts/PaginationProvider.tsx:17", "src/contexts/ThemeProvider.tsx:53", "src/contexts/ThemeProvider.tsx:60", "src/hooks/usePathHistory.ts:19", "src/mobile/MobileApp.tsx:160", "src/utils/customViews.ts:31", "src/utils/dateSettings.ts:6", "src/utils/ratioThresholds.ts:13"],
-      "reads": ["src/App.tsx:80", "src/components/InstanceManager.tsx:133", "src/components/InstanceManager.tsx:136", "src/components/TorrentList.tsx:99", "src/contexts/PaginationProvider.tsx:7", "src/contexts/ThemeProvider.tsx:26", "src/contexts/ThemeProvider.tsx:31", "src/hooks/usePathHistory.ts:9", "src/mobile/MobileApp.tsx:123", "src/utils/customViews.ts:14", "src/utils/dateSettings.ts:2", "src/utils/ratioThresholds.ts:4"]
+      "declared_in": [
+        "src/contexts/ThemeProvider.tsx:5",
+        "src/utils/customViews.ts:6"
+      ],
+      "writes": [
+        "src/components/InstanceManager.tsx:358",
+        "src/components/InstanceManager.tsx:364",
+        "src/components/TorrentDetailsPanel.tsx:900",
+        "src/components/TorrentList.tsx:156",
+        "src/contexts/PaginationProvider.tsx:17",
+        "src/contexts/ThemeProvider.tsx:53",
+        "src/contexts/ThemeProvider.tsx:60",
+        "src/hooks/usePathHistory.ts:19",
+        "src/mobile/MobileApp.tsx:160",
+        "src/utils/customViews.ts:31",
+        "src/utils/dateSettings.ts:6",
+        "src/utils/ratioThresholds.ts:13"
+      ],
+      "reads": [
+        "src/App.tsx:80",
+        "src/components/InstanceManager.tsx:133",
+        "src/components/InstanceManager.tsx:136",
+        "src/components/TorrentList.tsx:99",
+        "src/contexts/PaginationProvider.tsx:7",
+        "src/contexts/ThemeProvider.tsx:26",
+        "src/contexts/ThemeProvider.tsx:31",
+        "src/hooks/usePathHistory.ts:9",
+        "src/mobile/MobileApp.tsx:123",
+        "src/utils/customViews.ts:14",
+        "src/utils/dateSettings.ts:2",
+        "src/utils/ratioThresholds.ts:4"
+      ]
     }
   },
   "config": [
-    {"key": "ENCRYPTION_KEY", "declared_in": ["src/server/utils/crypto.ts:12"], "reads": ["src/server/utils/crypto.ts:12"]},
-    {"key": "PORT", "declared_in": ["src/server/index.ts:55", "Dockerfile:16", "net-agent/main.go:25", "net-agent/Dockerfile:34"], "reads": ["src/server/index.ts:55", "net-agent/main.go:25"], "value": 3000},
-    {"key": "NODE_ENV", "declared_in": ["src/server/index.ts:50", "Dockerfile:15"], "reads": ["src/server/index.ts:50", "src/server/index.ts:56"]},
-    {"key": "DATABASE_PATH", "declared_in": ["src/server/db/index.ts:4", "Dockerfile:17"], "reads": ["src/server/db/index.ts:4"], "value": "./data/qbitwebui.db"},
-    {"key": "SALT_PATH", "declared_in": ["src/server/utils/crypto.ts:5", "Dockerfile:18"], "reads": ["src/server/utils/crypto.ts:5"], "value": "./data/.salt"},
-    {"key": "DATA_PATH", "declared_in": ["src/server/utils/crossSeedCache.ts:9"], "reads": ["src/server/utils/crossSeedCache.ts:9"], "value": "./data"},
-    {"key": "DISABLE_AUTH", "declared_in": ["src/server/db/index.ts:330"], "reads": ["src/server/db/index.ts:330"]},
-    {"key": "DISABLE_REGISTRATION", "declared_in": ["src/server/db/index.ts:331"], "reads": ["src/server/db/index.ts:331"]},
-    {"key": "DOWNLOADS_PATH", "declared_in": ["src/server/index.ts:37", "src/server/routes/files.ts:9"], "reads": ["src/server/index.ts:37", "src/server/routes/files.ts:9"]},
-    {"key": "ALLOW_SELF_SIGNED_CERTS", "declared_in": ["src/server/utils/fetch.ts:1", "net-agent/main.go:34"], "reads": ["src/server/utils/fetch.ts:1", "net-agent/main.go:34"]},
-    {"key": "QBT_URL", "declared_in": ["net-agent/main.go:29", "net-agent/Dockerfile:35"], "reads": ["net-agent/main.go:29"], "value": "http://localhost:8080"},
-    {"key": "CI", "declared_in": ["vitest.config.ts:7", ".github/workflows/tests.yml:23"], "reads": ["vitest.config.ts:7"]}
+    {
+      "key": "ENCRYPTION_KEY",
+      "declared_in": [
+        "src/server/utils/crypto.ts:12"
+      ],
+      "reads": [
+        "src/server/utils/crypto.ts:12"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "src/server/index.ts:55",
+        "Dockerfile:16",
+        "net-agent/main.go:25",
+        "net-agent/Dockerfile:34"
+      ],
+      "reads": [
+        "src/server/index.ts:55",
+        "net-agent/main.go:25"
+      ],
+      "value": 3000
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "src/server/index.ts:50",
+        "Dockerfile:15"
+      ],
+      "reads": [
+        "src/server/index.ts:50",
+        "src/server/index.ts:56"
+      ]
+    },
+    {
+      "key": "DATABASE_PATH",
+      "declared_in": [
+        "src/server/db/index.ts:4",
+        "Dockerfile:17"
+      ],
+      "reads": [
+        "src/server/db/index.ts:4"
+      ],
+      "value": "./data/qbitwebui.db"
+    },
+    {
+      "key": "SALT_PATH",
+      "declared_in": [
+        "src/server/utils/crypto.ts:5",
+        "Dockerfile:18"
+      ],
+      "reads": [
+        "src/server/utils/crypto.ts:5"
+      ],
+      "value": "./data/.salt"
+    },
+    {
+      "key": "DATA_PATH",
+      "declared_in": [
+        "src/server/utils/crossSeedCache.ts:9"
+      ],
+      "reads": [
+        "src/server/utils/crossSeedCache.ts:9"
+      ],
+      "value": "./data"
+    },
+    {
+      "key": "DISABLE_AUTH",
+      "declared_in": [
+        "src/server/db/index.ts:330"
+      ],
+      "reads": [
+        "src/server/db/index.ts:330"
+      ]
+    },
+    {
+      "key": "DISABLE_REGISTRATION",
+      "declared_in": [
+        "src/server/db/index.ts:331"
+      ],
+      "reads": [
+        "src/server/db/index.ts:331"
+      ]
+    },
+    {
+      "key": "DOWNLOADS_PATH",
+      "declared_in": [
+        "src/server/index.ts:37",
+        "src/server/routes/files.ts:9"
+      ],
+      "reads": [
+        "src/server/index.ts:37",
+        "src/server/routes/files.ts:9"
+      ]
+    },
+    {
+      "key": "ALLOW_SELF_SIGNED_CERTS",
+      "declared_in": [
+        "src/server/utils/fetch.ts:1",
+        "net-agent/main.go:34"
+      ],
+      "reads": [
+        "src/server/utils/fetch.ts:1",
+        "net-agent/main.go:34"
+      ]
+    },
+    {
+      "key": "QBT_URL",
+      "declared_in": [
+        "net-agent/main.go:29",
+        "net-agent/Dockerfile:35"
+      ],
+      "reads": [
+        "net-agent/main.go:29"
+      ],
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "CI",
+      "declared_in": [
+        "vitest.config.ts:7",
+        ".github/workflows/tests.yml:23"
+      ],
+      "reads": [
+        "vitest.config.ts:7"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "Hono sub-routers in src/server/routes/*.ts declare relative paths while their /api/* prefixes are mounted in src/server/index.ts:41-48; /api/instances mounts both instances.ts and proxy.ts", "class": "prefix_elsewhere"},
-    {"what": "proxy.ts wildcard routes (ALL /api/instances/:id/qbt/* and ALL /api/instances/:id/agent/*) forward arbitrary subpaths dynamically to qBittorrent Web API v2 and net-agent; 51 distinct qBittorrent v2 endpoints in src/api/qbittorrent.ts and 7 net-agent endpoints in src/api/netAgent.ts flow through these two proxy handlers", "class": "dynamic_url"},
-    {"what": "Vite dev server proxies /api and /api/instances to http://localhost:3000 (vite.config.ts:38-48), whereas production serves static ./dist directly from Hono when NODE_ENV=production (src/server/index.ts:50-53)", "class": "dev_vs_prod_routing"},
-    {"what": "Client views use window.location.hash parsing in src/App.tsx:30-56 and src/mobile/MobileApp.tsx:47-64 and switch between desktop and lazy-loaded mobile trees based on window.innerWidth < 768 (src/App.tsx:24)", "class": "client_hash_routing"},
-    {"what": "Four backend routes have frontend wrappers in src/api/ that are covered by unit tests but not yet called by any UI component: GET /api/cross-seed/status (getSchedulerStatus), GET /api/cross-seed/history/:instanceId (getSearchHistory), GET /api/cross-seed/history/:instanceId/:searcheeId/decisions (getDecisions), and GET /api/stats/periods (getPeriods); likewise moveRSSItem, markRSSAsRead, and renameRSSRule in src/api/qbittorrent.ts have no UI caller", "class": "no_caller_in_repository"},
-    {"what": "Target URLs for qBittorrent, Prowlarr, and net-agent come from user-configured database rows (instances.url, instances.agent_url, integrations.url) or QBT_URL environment variable rather than fixed hosts", "class": "address_from_environment"},
-    {"what": "net-agent invokes system binaries (speedtest, cat, ip, curl, wget, dig, nslookup, ping, traceroute) via os/exec (net-agent/main.go:162,177,192,213,245)", "class": "shell_exec"},
-    {"what": "Vitest aliases bun:sqlite to __tests__/__mocks__/bun-sqlite.ts (vitest.config.ts:13) so unit tests run under Node/jsdom without Bun's SQLite driver", "class": "test_mock_alias"},
-    {"what": "Full dynamic observation requires external qBittorrent and Prowlarr instances and an ENCRYPTION_KEY of at least 32 characters", "class": "needs_live_service"}
+    {
+      "what": "Hono sub-routers in src/server/routes/*.ts declare relative paths while their /api/* prefixes are mounted in src/server/index.ts:41-48; /api/instances mounts both instances.ts and proxy.ts",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "proxy.ts wildcard routes (ALL /api/instances/:id/qbt/* and ALL /api/instances/:id/agent/*) forward arbitrary subpaths dynamically to qBittorrent Web API v2 and net-agent; 51 distinct qBittorrent v2 endpoints in src/api/qbittorrent.ts and 7 net-agent endpoints in src/api/netAgent.ts flow through these two proxy handlers",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "Vite dev server proxies /api and /api/instances to http://localhost:3000 (vite.config.ts:38-48), whereas production serves static ./dist directly from Hono when NODE_ENV=production (src/server/index.ts:50-53)",
+      "class": "dev_vs_prod_routing"
+    },
+    {
+      "what": "Client views use window.location.hash parsing in src/App.tsx:30-56 and src/mobile/MobileApp.tsx:47-64 and switch between desktop and lazy-loaded mobile trees based on window.innerWidth < 768 (src/App.tsx:24)",
+      "class": "client_hash_routing"
+    },
+    {
+      "what": "Four backend routes have frontend wrappers in src/api/ that are covered by unit tests but not yet called by any UI component: GET /api/cross-seed/status (getSchedulerStatus), GET /api/cross-seed/history/:instanceId (getSearchHistory), GET /api/cross-seed/history/:instanceId/:searcheeId/decisions (getDecisions), and GET /api/stats/periods (getPeriods); likewise moveRSSItem, markRSSAsRead, and renameRSSRule in src/api/qbittorrent.ts have no UI caller",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "Target URLs for qBittorrent, Prowlarr, and net-agent come from user-configured database rows (instances.url, instances.agent_url, integrations.url) or QBT_URL environment variable rather than fixed hosts",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "net-agent invokes system binaries (speedtest, cat, ip, curl, wget, dig, nslookup, ping, traceroute) via os/exec (net-agent/main.go:162,177,192,213,245)",
+      "class": "shell_exec"
+    },
+    {
+      "what": "Vitest aliases bun:sqlite to __tests__/__mocks__/bun-sqlite.ts (vitest.config.ts:13) so unit tests run under Node/jsdom without Bun's SQLite driver",
+      "class": "test_mock_alias"
+    },
+    {
+      "what": "Full dynamic observation requires external qBittorrent and Prowlarr instances and an ENCRYPTION_KEY of at least 32 characters",
+      "class": "needs_live_service"
+    }
   ]
 }

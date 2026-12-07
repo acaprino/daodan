@@ -304,6 +304,27 @@
           }
         ]
       }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "main.go"
+      ],
+      "surface": "tui",
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "README.md:231",
+      "has": "go run main.go",
+      "also_in": [
+        "CONTRIBUTING.md:35"
+      ],
+      "what": "Compiles and runs the terminal interface from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -572,15 +593,16 @@
       "why": "The Dockerfile and GoReleaser workflow define packaging. This command inventory documents local runtime and source build/test workflows."
     },
     {
-      "class": "no_ui_tests",
-      "what": "Dedicated end-to-end TUI test launcher",
-      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
-    },
-    {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazydocker",
       "what": "Linting is a separate CI diagnostics step.",
       "why": ".github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Dedicated end-to-end TUI test launcher",
+      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
     }
   ]
 }

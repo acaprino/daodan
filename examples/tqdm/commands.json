@@ -323,14 +323,15 @@
   "logins": [],
   "gaps": [
     {
-      "class": "no_debug",
-      "what": "Repository debug launcher",
-      "why": "The Makefile declares a command help target and test harnesses."
-    },
-    {
       "class": "no_login",
       "what": "Account for core CLI or Python API",
       "why": "The stream filter and progress meter run locally. Optional notification integrations are independent."
+    },
+    {
+      "class": "no_debug",
+      "unit": "tqdm",
+      "what": "Repository debug launcher",
+      "why": "The Makefile declares a command help target and test harnesses."
     }
   ]
 }

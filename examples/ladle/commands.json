@@ -5010,6 +5010,69 @@
       "interface": "Ladle story browser",
       "port": 61000,
       "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "builds",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "package.json:13",
+      "has": "\"build\": \"turbo run build\"",
+      "targets": [
+        "example",
+        "website",
+        "test-addons",
+        "test-babel",
+        "test-config",
+        "test-config-ts",
+        "test-css",
+        "test-decorators",
+        "test-playwright",
+        "test-programmatic",
+        "test-provider",
+        "test-baseweb",
+        "test-msw"
+      ],
+      "what": "Runs the build script of every workspace package through Turbo.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "runner": "Turbo (Vitest and Playwright)",
+      "scope": "integration",
+      "source": "project",
+      "declared_in": "package.json:12",
+      "has": "\"test\": \"turbo run test --concurrency=1\"",
+      "targets": [
+        "@ladle/react",
+        "test-addons",
+        "test-babel",
+        "test-config",
+        "test-config-ts",
+        "test-css",
+        "test-decorators",
+        "test-playwright",
+        "test-programmatic",
+        "test-provider",
+        "test-baseweb",
+        "test-msw"
+      ],
+      "what": "Runs the test script of every workspace package through Turbo, one at a time: Vitest in packages/ladle and Playwright in the e2e fixtures.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -5212,6 +5275,12 @@
       "unit": null,
       "what": "CI lint and type checking run separately from executable tests.",
       "why": ".github/workflows/ci.yml:43–46 runs ESLint and TypeScript checks before the build and test commands."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example",
+      "what": "Tests of the example catalogue",
+      "why": "No test file under packages/example and its test script is \"echo 'no test'\" (packages/example/package.json:10)."
     }
   ]
 }

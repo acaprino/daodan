@@ -17,7 +17,10 @@
         "turborepo",
         "vitest",
         "playwright"
-      ]
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Workspace root: npm workspaces and Turborepo scripts, Vitest and Playwright configuration, repository scripts."
     },
     {
       "name": "codesandbox",
@@ -32,7 +35,10 @@
         "npm",
         "react",
         "vite"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Vite example app that uses @primer/react, the template of the CodeSandbox example."
     },
     {
       "name": "example-nextjs",
@@ -47,7 +53,10 @@
         "npm",
         "next.js",
         "react"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Next.js example app that uses @primer/react."
     },
     {
       "name": "example-theming",
@@ -62,7 +71,10 @@
         "npm",
         "next.js",
         "react"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Next.js example app that shows theming with @primer/react and a color preference cookie."
     },
     {
       "name": "@primer/react-canvas",
@@ -75,7 +87,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Prebundled build of @primer/react for canvas extensions, used through an import map without a build step."
     },
     {
       "name": "@primer/doc-gen",
@@ -88,7 +103,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Documentation generator for the Primer Design System: derives and validates component docs from TypeScript types (the doc-gen binary)."
     },
     {
       "name": "@primer/mcp",
@@ -105,7 +123,10 @@
         "node.js",
         "model context protocol",
         "rolldown"
-      ]
+      ],
+      "runnable": true,
+      "type": "service",
+      "description": "MCP server that connects AI tools to the Primer Design System over stdio."
     },
     {
       "name": "postcss-preset-primer",
@@ -118,7 +139,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "PostCSS preset with the plugins and mixins used for Primer."
     },
     {
       "name": "@primer/react",
@@ -136,7 +160,10 @@
         "vite",
         "storybook",
         "rolldown"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "React implementation of GitHub's Primer Design System, with its Storybook."
     },
     {
       "name": "@primer/react-compiler-check",
@@ -149,7 +176,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Checks whether a source file compiles with React Compiler, used by the lint script of @primer/react."
     },
     {
       "name": "rolldown-plugin-import-css",
@@ -162,7 +192,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Rolldown plugin that emits the generated CSS beside transformed CSS Modules, used in the build of @primer/react."
     },
     {
       "name": "rolldown-plugin-preserve-directives",
@@ -175,7 +208,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "plugin",
+      "description": "Rolldown plugin that keeps module directives such as 'use client' in the built files."
     },
     {
       "name": "@primer/styled-react",
@@ -193,7 +229,10 @@
         "vite",
         "storybook",
         "rolldown"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Styled-components variants of Primer React components, with their Storybook."
     },
     {
       "name": "@primer/vitest-config",
@@ -206,7 +245,10 @@
       ],
       "technologies": [
         "npm"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Shared Vitest configuration, setup and flaky-test reporter of the workspace."
     }
   ],
   "module_edges": [

@@ -60,7 +60,10 @@
     "command": "poetry run pytest",
     "declared_in": "AGENT_CONTEXT.md:104"
    },
-   "note": "One flat-layout Poetry project (package ctk_tb at the root) that runs as four desktop processes: Control Panel, Preview Panel, QA app and Icon Browser."
+   "note": "One flat-layout Poetry project (package ctk_tb at the root) that runs as four desktop processes: Control Panel, Preview Panel, QA app and Icon Browser.",
+   "runnable": true,
+   "type": "desktop",
+   "description": "CustomTkinter desktop editor of CustomTkinter themes: a control panel that drives a separate preview window, with a QA app, an icon browser and migration commands."
   }
  ],
  "module_edges": [],

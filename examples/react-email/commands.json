@@ -125,6 +125,9 @@
           ],
           "declared_in": ".github/workflows/tests.yml:34"
         }
+      ],
+      "targets": [
+        "react-email-monorepo"
       ]
     },
     {
@@ -561,6 +564,172 @@
           "declared_in": ".github/workflows/tests.yml:34"
         }
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "web",
+      "root": "apps/web",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "apps/web/package.json:11",
+      "has": "vitest run --bail 1",
+      "what": "Runs the website's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/create-email/package.json:16",
+      "has": "vitest run",
+      "what": "Runs the scaffolder's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "create-email",
+      "root": "packages/create-email",
+      "argv": [
+        "node",
+        "src/index.js"
+      ],
+      "source": "proposal",
+      "rests_on": [
+        "packages/create-email/package.json:36"
+      ],
+      "why": "No script starts it; its bin is the plain JavaScript file src/index.js, which Node runs from source.",
+      "what": "Runs the create-email command line from source.",
+      "grade": "proposto",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/editor",
+      "root": "packages/editor",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/editor/package.json:84",
+      "has": "vitest run",
+      "what": "Runs the editor's Vitest projects (unit and browser) once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "react-email",
+      "root": "packages/react-email",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/react-email/package.json:18",
+      "has": "vitest run",
+      "what": "Runs the Vitest tests of the CLI and the components once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "email-dev",
+      "root": "packages/react-email/dev",
+      "argv": [
+        "pnpm",
+        "start"
+      ],
+      "targets": [
+        "react-email"
+      ],
+      "source": "project",
+      "declared_in": "packages/react-email/dev/package.json:8",
+      "has": "node .",
+      "what": "Runs the email command line from its TypeScript source (../src/cli/index.ts) through tsx.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "surface": "web",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:9",
+      "has": "tsx ./scripts/dev.mts",
+      "what": "Starts the Next.js development server of the preview app alone, without the CLI.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@react-email/ui",
+      "root": "packages/ui",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "packages/ui/package.json:11",
+      "has": "vitest run",
+      "what": "Runs the preview app's Vitest tests once.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/tailwind-component",
+      "root": "benchmarks/tailwind",
+      "argv": [
+        "pnpm",
+        "with-vs-without"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/tailwind/package.json:7",
+      "has": "tsx ./src/benchmark-with-vs-without",
+      "what": "Runs the benchmark of rendering with and without the Tailwind component.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@benchmarks/ui",
+      "root": "benchmarks/ui",
+      "argv": [
+        "pnpm",
+        "email-previews"
+      ],
+      "source": "project",
+      "declared_in": "benchmarks/ui/package.json:7",
+      "has": "tsx ./src/email-previews.ts",
+      "what": "Runs the benchmark of hot email previews against a preview server it starts.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -597,14 +766,45 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "what": "Root workspace development server",
-      "why": "The demo, playground, web and docs packages define individual start or dev commands."
-    },
-    {
       "class": "other_kind",
       "what": "Independent mail provider examples",
       "why": "These examples are tracked but outside the pnpm workspace globs and require separate provider setup."
+    },
+    {
+      "class": "not_started",
+      "unit": "react-email-monorepo",
+      "what": "Root workspace development server",
+      "why": "The demo, playground, web and docs packages define individual start or dev commands; the root package.json has no dev or start script."
+    },
+    {
+      "class": "no_tests",
+      "unit": "demo",
+      "what": "No tests of the demo app",
+      "why": "No test file under apps/demo and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "playground",
+      "what": "No tests of the playground",
+      "why": "No test file under playground and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "email-dev",
+      "what": "No tests of the email-dev wrapper",
+      "why": "packages/react-email/dev holds only index.js and its manifest, with no test script; the CLI it runs is tested in react-email."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@benchmarks/tailwind-component",
+      "what": "No tests of the Tailwind benchmarks",
+      "why": "No test file under benchmarks/tailwind and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@benchmarks/ui",
+      "what": "No tests of the preview benchmarks",
+      "why": "No test file under benchmarks/ui and no test script in its manifest."
     }
   ]
 }

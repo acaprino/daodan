@@ -244,14 +244,27 @@
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "what": "Standalone launch of the root library",
-      "why": "The package is imported into applications. The two Vite packages can be started independently."
-    },
-    {
       "class": "outside_repository",
       "what": "Local documentation server",
       "why": "CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository."
+    },
+    {
+      "class": "not_started",
+      "unit": "zustand",
+      "what": "The root library is not started on its own.",
+      "why": "The package is imported into applications; the two Vite examples start independently."
+    },
+    {
+      "class": "no_tests",
+      "unit": "zustand-demo",
+      "what": "The demo has no tests.",
+      "why": "No test file under examples/demo and no test script in its package.json."
+    },
+    {
+      "class": "no_tests",
+      "unit": "zustand-starter",
+      "what": "The starter has no tests.",
+      "why": "No test file under examples/starter and no test script in its package.json."
     }
   ]
 }

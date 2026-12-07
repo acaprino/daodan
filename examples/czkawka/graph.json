@@ -8,9 +8,56 @@
       "tool": "cargo",
       "manifest": "czkawka_core/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust", "fluent"],
-      "toolchains": [{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_core/Cargo.toml:6"}],
-      "technologies": ["rust", "cargo", "rayon", "crossbeam-channel", "serde", "bincode", "serde-json", "image", "image-hasher", "fast-image-resize", "rawler", "jxl-oxide", "imgalifier-heif", "imgalifier-avif", "symphonia", "rusty-chromaprint", "lofty", "blake3", "xxhash-rust", "similario-core", "little-exif", "zip", "lopdf", "sevenz-rust2", "usvg", "infer", "mime-guess", "i18n-embed", "fluent", "trash", "ashpd", "criterion", "ffmpeg", "ffprobe"]
+      "languages": [
+        "rust",
+        "fluent"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.94.1",
+          "declared_in": "czkawka_core/Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "rayon",
+        "crossbeam-channel",
+        "serde",
+        "bincode",
+        "serde-json",
+        "image",
+        "image-hasher",
+        "fast-image-resize",
+        "rawler",
+        "jxl-oxide",
+        "imgalifier-heif",
+        "imgalifier-avif",
+        "symphonia",
+        "rusty-chromaprint",
+        "lofty",
+        "blake3",
+        "xxhash-rust",
+        "similario-core",
+        "little-exif",
+        "zip",
+        "lopdf",
+        "sevenz-rust2",
+        "usvg",
+        "infer",
+        "mime-guess",
+        "i18n-embed",
+        "fluent",
+        "trash",
+        "ashpd",
+        "criterion",
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Core of Czkawka: the scanning engine for duplicates, similar media and broken or useless files shared by every front end."
     },
     {
       "name": "czkawka_cli",
@@ -18,9 +65,28 @@
       "tool": "cargo",
       "manifest": "czkawka_cli/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_cli/Cargo.toml:6"}],
-      "technologies": ["rust", "cargo", "clap", "clap-complete", "indicatif", "crossbeam-channel", "ctrlc"]
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.94.1",
+          "declared_in": "czkawka_cli/Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "clap",
+        "clap-complete",
+        "indicatif",
+        "crossbeam-channel",
+        "ctrlc"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Command-line front end of Czkawka."
     },
     {
       "name": "czkawka_gui",
@@ -28,9 +94,39 @@
       "tool": "cargo",
       "manifest": "czkawka_gui/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust", "xml", "fluent"],
-      "toolchains": [{"tool": "rust", "version": "1.94.1", "declared_in": "czkawka_gui/Cargo.toml:6"}],
-      "technologies": ["rust", "cargo", "gtk4", "gdk4", "glib", "cambalache", "rayon", "crossbeam-channel", "serde", "serde-json", "image", "resvg", "i18n-embed", "fluent", "open", "winapi"]
+      "languages": [
+        "rust",
+        "xml",
+        "fluent"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.94.1",
+          "declared_in": "czkawka_gui/Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "gtk4",
+        "gdk4",
+        "glib",
+        "cambalache",
+        "rayon",
+        "crossbeam-channel",
+        "serde",
+        "serde-json",
+        "image",
+        "resvg",
+        "i18n-embed",
+        "fluent",
+        "open",
+        "winapi"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "GTK 4 desktop front end of Czkawka."
     },
     {
       "name": "krokiet",
@@ -38,9 +134,44 @@
       "tool": "cargo",
       "manifest": "krokiet/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust", "slint", "fluent"],
-      "toolchains": [{"tool": "rust", "version": "1.94.1", "declared_in": "krokiet/Cargo.toml:6"}],
-      "technologies": ["rust", "cargo", "slint", "slint-build", "winit", "femtovg", "wgpu", "vello", "fontique", "rfd", "rodio", "notify-rust", "arboard", "rayon", "crossbeam-channel", "serde", "serde-json", "image", "i18n-embed", "fluent", "open"]
+      "languages": [
+        "rust",
+        "slint",
+        "fluent"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.94.1",
+          "declared_in": "krokiet/Cargo.toml:6"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "slint",
+        "slint-build",
+        "winit",
+        "femtovg",
+        "wgpu",
+        "vello",
+        "fontique",
+        "rfd",
+        "rodio",
+        "notify-rust",
+        "arboard",
+        "rayon",
+        "crossbeam-channel",
+        "serde",
+        "serde-json",
+        "image",
+        "i18n-embed",
+        "fluent",
+        "open"
+      ],
+      "runnable": true,
+      "type": "desktop",
+      "description": "Slint desktop front end of Czkawka Core."
     },
     {
       "name": "cedinia",
@@ -48,12 +179,53 @@
       "tool": "cargo",
       "manifest": "cedinia/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust", "slint", "java", "xml", "fluent"],
-      "toolchains": [
-        {"tool": "rust", "version": "1.94.1", "declared_in": "cedinia/Cargo.toml:6"},
-        {"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}
+      "languages": [
+        "rust",
+        "slint",
+        "java",
+        "xml",
+        "fluent"
       ],
-      "technologies": ["rust", "cargo", "cargo-apk", "slint", "slint-build", "winit", "femtovg", "java", "android", "android-activity", "jni-high", "android-build", "android-logger", "rfd", "trash", "notify-rust", "crossbeam-channel", "serde", "serde-json", "image", "xxhash-rust", "i18n-embed", "fluent"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.94.1",
+          "declared_in": "cedinia/Cargo.toml:6"
+        },
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/workflows/android.yml:33"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "cargo-apk",
+        "slint",
+        "slint-build",
+        "winit",
+        "femtovg",
+        "java",
+        "android",
+        "android-activity",
+        "jni-high",
+        "android-build",
+        "android-logger",
+        "rfd",
+        "trash",
+        "notify-rust",
+        "crossbeam-channel",
+        "serde",
+        "serde-json",
+        "image",
+        "xxhash-rust",
+        "i18n-embed",
+        "fluent"
+      ],
+      "runnable": true,
+      "type": "android",
+      "description": "Touch-friendly Android front end of Czkawka Core, written with Slint."
     },
     {
       "name": "ci_tester",
@@ -61,9 +233,20 @@
       "tool": "cargo",
       "manifest": "ci_tester/Cargo.toml",
       "lockfile": null,
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "rayon", "zip", "handsome-logger"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "rayon",
+        "zip",
+        "handsome-logger"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Regression test runner that drives a compiled czkawka_cli binary over a set of test files."
     },
     {
       "name": "e2e",
@@ -71,9 +254,20 @@
       "tool": "cargo",
       "manifest": "e2e/Cargo.toml",
       "lockfile": null,
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "x11rb", "xvfb", "imagemagick"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "x11rb",
+        "xvfb",
+        "imagemagick"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "End-to-end test runner that drives a compiled Krokiet binary under Xvfb and X11."
     },
     {
       "name": "add_icon_exe",
@@ -83,7 +277,14 @@
       "lockfile": null,
       "languages": [],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "editpe"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "editpe"
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Manifest of a small helper to embed a PNG icon into a Windows executable with editpe; the checkout holds no source for it."
     },
     {
       "name": "test_compilation_speed_size",
@@ -91,9 +292,26 @@
       "tool": "cargo",
       "manifest": "misc/test_compilation_speed_size/Cargo.toml",
       "lockfile": null,
-      "languages": ["rust", "python"],
+      "languages": [
+        "rust",
+        "python"
+      ],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "plotters", "serde", "serde-json", "walkdir", "strum", "python", "pandas", "matplotlib"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "plotters",
+        "serde",
+        "serde-json",
+        "walkdir",
+        "strum",
+        "python",
+        "pandas",
+        "matplotlib"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Developer tool that measures the compilation time and binary size of a Rust project under different configurations."
     },
     {
       "name": "test_image_perf",
@@ -101,9 +319,21 @@
       "tool": "cargo",
       "manifest": "misc/test_image_perf/Cargo.toml",
       "lockfile": null,
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "image-hasher", "rayon", "walkdir", "strum"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "image-hasher",
+        "rayon",
+        "walkdir",
+        "strum"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Developer benchmark of image decoding, resizing and hashing over a folder of images."
     },
     {
       "name": "test_read_perf",
@@ -111,9 +341,20 @@
       "tool": "cargo",
       "manifest": "misc/test_read_perf/Cargo.toml",
       "lockfile": null,
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [],
-      "technologies": ["rust", "cargo", "rayon", "walkdir", "strum"]
+      "technologies": [
+        "rust",
+        "cargo",
+        "rayon",
+        "walkdir",
+        "strum"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Developer benchmark of file read throughput with different buffer strategies."
     },
     {
       "name": ":",
@@ -121,9 +362,25 @@
       "tool": "gradle",
       "manifest": "cedinia/android/build.gradle.kts",
       "lockfile": null,
-      "languages": ["kotlin", "shell"],
-      "toolchains": [{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}],
-      "technologies": ["gradle", "android-gradle-plugin", "kotlin"]
+      "languages": [
+        "kotlin",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/workflows/android.yml:33"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "android-gradle-plugin",
+        "kotlin"
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Root Gradle build of the Android packaging of Cedinia: it only declares the Android Gradle Plugin and includes :app."
     },
     {
       "name": ":app",
@@ -131,9 +388,26 @@
       "tool": "gradle",
       "manifest": "cedinia/android/app/build.gradle.kts",
       "lockfile": null,
-      "languages": ["kotlin", "xml"],
-      "toolchains": [{"tool": "java", "version": "17", "declared_in": ".github/workflows/android.yml:33"}],
-      "technologies": ["gradle", "android", "android-gradle-plugin", "kotlin"]
+      "languages": [
+        "kotlin",
+        "xml"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "17",
+          "declared_in": ".github/workflows/android.yml:33"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "android",
+        "android-gradle-plugin",
+        "kotlin"
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Gradle packaging module that wraps the prebuilt libcedinia.so into an Android App Bundle."
     },
     {
       "name": "test",
@@ -141,27 +415,103 @@
       "tool": "uv",
       "manifest": "misc/pyproject.toml",
       "lockfile": null,
-      "languages": ["python", "shell", "batchfile", "nix", "dockerfile"],
-      "toolchains": [{"tool": "python", "version": "==3.13.*", "declared_in": "misc/pyproject.toml:4"}],
-      "technologies": ["python", "uv", "ruff", "mypy", "ty", "fluent", "ollama", "fonttools", "nix", "docker", "flatpak", "bash"]
+      "languages": [
+        "python",
+        "shell",
+        "batchfile",
+        "nix",
+        "dockerfile"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "==3.13.*",
+          "declared_in": "misc/pyproject.toml:4"
+        }
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "ruff",
+        "mypy",
+        "ty",
+        "fluent",
+        "ollama",
+        "fonttools",
+        "nix",
+        "docker",
+        "flatpak",
+        "bash"
+      ],
+      "runnable": true,
+      "type": "cli",
+      "description": "Python maintenance scripts of the repository: checks, version bump, licence list, icons and AI-assisted translation."
     }
   ],
   "module_edges": [
-    {"from": "czkawka_cli", "to": "czkawka_core", "kind": "path dependency", "declared_in": "czkawka_cli/Cargo.toml:16"},
-    {"from": "czkawka_gui", "to": "czkawka_core", "kind": "path dependency", "declared_in": "czkawka_gui/Cargo.toml:33"},
-    {"from": "krokiet", "to": "czkawka_core", "kind": "path dependency", "declared_in": "krokiet/Cargo.toml:13"},
-    {"from": "cedinia", "to": "czkawka_core", "kind": "path dependency", "declared_in": "cedinia/Cargo.toml:19"},
-    {"from": "test_image_perf", "to": "czkawka_core", "kind": "path dependency", "declared_in": "misc/test_image_perf/Cargo.toml:7"},
-    {"from": "test_read_perf", "to": "czkawka_core", "kind": "path dependency", "declared_in": "misc/test_read_perf/Cargo.toml:7"},
-    {"from": "ci_tester", "to": "czkawka_cli", "kind": "subprocess test target", "declared_in": "ci_tester/src/main.rs:205"},
-    {"from": "e2e", "to": "krokiet", "kind": "subprocess test target", "declared_in": "e2e/src/krokiet.rs:34"},
-    {"from": ":app", "to": "cedinia", "kind": "prebuilt cdylib packaging (libcedinia.so)", "declared_in": "cedinia/android/app/build.gradle.kts:6"}
+    {
+      "from": "czkawka_cli",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "czkawka_cli/Cargo.toml:16"
+    },
+    {
+      "from": "czkawka_gui",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "czkawka_gui/Cargo.toml:33"
+    },
+    {
+      "from": "krokiet",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "krokiet/Cargo.toml:13"
+    },
+    {
+      "from": "cedinia",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "cedinia/Cargo.toml:19"
+    },
+    {
+      "from": "test_image_perf",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "misc/test_image_perf/Cargo.toml:7"
+    },
+    {
+      "from": "test_read_perf",
+      "to": "czkawka_core",
+      "kind": "path dependency",
+      "declared_in": "misc/test_read_perf/Cargo.toml:7"
+    },
+    {
+      "from": "ci_tester",
+      "to": "czkawka_cli",
+      "kind": "subprocess test target",
+      "declared_in": "ci_tester/src/main.rs:205"
+    },
+    {
+      "from": "e2e",
+      "to": "krokiet",
+      "kind": "subprocess test target",
+      "declared_in": "e2e/src/krokiet.rs:34"
+    },
+    {
+      "from": ":app",
+      "to": "cedinia",
+      "kind": "prebuilt cdylib packaging (libcedinia.so)",
+      "declared_in": "cedinia/android/app/build.gradle.kts:6"
+    }
   ],
   "externals": [
     {
       "registry": "ffmpeg",
       "type": "servizio o API",
-      "declared_in": ["czkawka_core/src/common/ffmpeg_utils.rs:47", "czkawka_core/src/helpers/ffprobe.rs:48"],
+      "declared_in": [
+        "czkawka_core/src/common/ffmpeg_utils.rs:47",
+        "czkawka_core/src/helpers/ffprobe.rs:48"
+      ],
       "used_by": [
         "czkawka_core/src/common/ffmpeg_utils.rs::check_ffmpeg_availability",
         "czkawka_core/src/common/video_utils.rs::VideoMetadata",
@@ -203,8 +553,14 @@
     {
       "registry": "crates-io",
       "type": "servizio o API",
-      "declared_in": ["misc/cargo/PublishCore.sh:22", "misc/cargo/PublishOther.sh:37"],
-      "used_by": ["misc/cargo/PublishCore.sh", "misc/cargo/PublishOther.sh"]
+      "declared_in": [
+        "misc/cargo/PublishCore.sh:22",
+        "misc/cargo/PublishOther.sh:37"
+      ],
+      "used_by": [
+        "misc/cargo/PublishCore.sh",
+        "misc/cargo/PublishOther.sh"
+      ]
     },
     {
       "registry": "crowdin",
@@ -224,142 +580,658 @@
     {
       "registry": "ollama",
       "type": "servizio o API",
-      "declared_in": ["misc/pyproject.toml:11", "misc/ai_translate/translate.py:150"],
-      "used_by": ["misc/ai_translate/translate.py:155"]
+      "declared_in": [
+        "misc/pyproject.toml:11",
+        "misc/ai_translate/translate.py:150"
+      ],
+      "used_by": [
+        "misc/ai_translate/translate.py:155"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "altro",
-      "declared_in": ["misc/docker/Dockerfile:1"],
-      "used_by": ["misc/docker/Dockerfile"]
+      "declared_in": [
+        "misc/docker/Dockerfile:1"
+      ],
+      "used_by": [
+        "misc/docker/Dockerfile"
+      ]
     }
   ],
   "entry_points": {
     "route": [],
     "main": [
-      {"module": "krokiet", "symbol": "krokiet/src/main.rs::main", "at": "krokiet/src/main.rs:110", "how": "Slint desktop GUI executable"},
-      {"module": "czkawka_gui", "symbol": "czkawka_gui/src/main.rs::main", "at": "czkawka_gui/src/main.rs:75", "how": "GTK4 desktop GUI executable"},
-      {"module": "czkawka_cli", "symbol": "czkawka_cli/src/main.rs::main", "at": "czkawka_cli/src/main.rs:54", "how": "Clap CLI executable"},
-      {"module": "cedinia", "symbol": "cedinia/src/lib.rs::android_main", "at": "cedinia/src/lib.rs:50", "how": "Android NativeActivity cdylib entry point"},
-      {"module": "cedinia", "symbol": "cedinia/src/bin/cedinia.rs::main", "at": "cedinia/src/bin/cedinia.rs:1", "how": "Desktop development binary wrapper calling cedinia::run_app"},
-      {"module": "e2e", "symbol": "e2e/src/main.rs::main", "at": "e2e/src/main.rs:17", "how": "Krokiet Xvfb E2E test harness"},
-      {"module": "ci_tester", "symbol": "ci_tester/src/main.rs::main", "at": "ci_tester/src/main.rs:41", "how": "czkawka_cli regression test harness"},
-      {"module": "test_compilation_speed_size", "symbol": "misc/test_compilation_speed_size/src/main.rs::main", "at": "misc/test_compilation_speed_size/src/main.rs:18", "how": "Compilation speed and binary size benchmark runner"},
-      {"module": "test_image_perf", "symbol": "misc/test_image_perf/src/main.rs::main", "at": "misc/test_image_perf/src/main.rs:79", "how": "Image hashing performance benchmark"},
-      {"module": "test_read_perf", "symbol": "misc/test_read_perf/src/main.rs::main", "at": "misc/test_read_perf/src/main.rs:33", "how": "File reading performance benchmark"},
-      {"module": "czkawka_core", "symbol": "czkawka_core/build.rs::main", "at": "czkawka_core/build.rs:1", "how": "Cargo build script emitting rustc/git/libc env variables"},
-      {"module": "czkawka_cli", "symbol": "czkawka_cli/build.rs::main", "at": "czkawka_cli/build.rs:1", "how": "Cargo build script emitting git commit/date env variables"},
-      {"module": "krokiet", "symbol": "krokiet/build.rs::main", "at": "krokiet/build.rs:3", "how": "Cargo build script compiling krokiet/ui/main_window.slint via slint-build"},
-      {"module": "cedinia", "symbol": "cedinia/build.rs::main", "at": "cedinia/build.rs:4", "how": "Cargo build script compiling cedinia/ui/main_window.slint and Android Java DEX"}
+      {
+        "module": "krokiet",
+        "symbol": "krokiet/src/main.rs::main",
+        "at": "krokiet/src/main.rs:110",
+        "how": "Slint desktop GUI executable"
+      },
+      {
+        "module": "czkawka_gui",
+        "symbol": "czkawka_gui/src/main.rs::main",
+        "at": "czkawka_gui/src/main.rs:75",
+        "how": "GTK4 desktop GUI executable"
+      },
+      {
+        "module": "czkawka_cli",
+        "symbol": "czkawka_cli/src/main.rs::main",
+        "at": "czkawka_cli/src/main.rs:54",
+        "how": "Clap CLI executable"
+      },
+      {
+        "module": "cedinia",
+        "symbol": "cedinia/src/lib.rs::android_main",
+        "at": "cedinia/src/lib.rs:50",
+        "how": "Android NativeActivity cdylib entry point"
+      },
+      {
+        "module": "cedinia",
+        "symbol": "cedinia/src/bin/cedinia.rs::main",
+        "at": "cedinia/src/bin/cedinia.rs:1",
+        "how": "Desktop development binary wrapper calling cedinia::run_app"
+      },
+      {
+        "module": "e2e",
+        "symbol": "e2e/src/main.rs::main",
+        "at": "e2e/src/main.rs:17",
+        "how": "Krokiet Xvfb E2E test harness"
+      },
+      {
+        "module": "ci_tester",
+        "symbol": "ci_tester/src/main.rs::main",
+        "at": "ci_tester/src/main.rs:41",
+        "how": "czkawka_cli regression test harness"
+      },
+      {
+        "module": "test_compilation_speed_size",
+        "symbol": "misc/test_compilation_speed_size/src/main.rs::main",
+        "at": "misc/test_compilation_speed_size/src/main.rs:18",
+        "how": "Compilation speed and binary size benchmark runner"
+      },
+      {
+        "module": "test_image_perf",
+        "symbol": "misc/test_image_perf/src/main.rs::main",
+        "at": "misc/test_image_perf/src/main.rs:79",
+        "how": "Image hashing performance benchmark"
+      },
+      {
+        "module": "test_read_perf",
+        "symbol": "misc/test_read_perf/src/main.rs::main",
+        "at": "misc/test_read_perf/src/main.rs:33",
+        "how": "File reading performance benchmark"
+      },
+      {
+        "module": "czkawka_core",
+        "symbol": "czkawka_core/build.rs::main",
+        "at": "czkawka_core/build.rs:1",
+        "how": "Cargo build script emitting rustc/git/libc env variables"
+      },
+      {
+        "module": "czkawka_cli",
+        "symbol": "czkawka_cli/build.rs::main",
+        "at": "czkawka_cli/build.rs:1",
+        "how": "Cargo build script emitting git commit/date env variables"
+      },
+      {
+        "module": "krokiet",
+        "symbol": "krokiet/build.rs::main",
+        "at": "krokiet/build.rs:3",
+        "how": "Cargo build script compiling krokiet/ui/main_window.slint via slint-build"
+      },
+      {
+        "module": "cedinia",
+        "symbol": "cedinia/build.rs::main",
+        "at": "cedinia/build.rs:4",
+        "how": "Cargo build script compiling cedinia/ui/main_window.slint and Android Java DEX"
+      }
     ],
     "command": [
-      {"module": "czkawka_cli", "what": "czkawka_cli dup", "handler": "czkawka_cli/src/main.rs::duplicates", "at": "czkawka_cli/src/commands.rs:65"},
-      {"module": "czkawka_cli", "what": "czkawka_cli empty-folders", "handler": "czkawka_cli/src/main.rs::empty_folders", "at": "czkawka_cli/src/commands.rs:71"},
-      {"module": "czkawka_cli", "what": "czkawka_cli big", "handler": "czkawka_cli/src/main.rs::biggest_files", "at": "czkawka_cli/src/commands.rs:77"},
-      {"module": "czkawka_cli", "what": "czkawka_cli disk-usage", "handler": "czkawka_cli/src/main.rs::disk_usage", "at": "czkawka_cli/src/commands.rs:83"},
-      {"module": "czkawka_cli", "what": "czkawka_cli empty-files", "handler": "czkawka_cli/src/main.rs::empty_files", "at": "czkawka_cli/src/commands.rs:89"},
-      {"module": "czkawka_cli", "what": "czkawka_cli temp", "handler": "czkawka_cli/src/main.rs::temporary", "at": "czkawka_cli/src/commands.rs:95"},
-      {"module": "czkawka_cli", "what": "czkawka_cli image", "handler": "czkawka_cli/src/main.rs::similar_images", "at": "czkawka_cli/src/commands.rs:101"},
-      {"module": "czkawka_cli", "what": "czkawka_cli music", "handler": "czkawka_cli/src/main.rs::same_music", "at": "czkawka_cli/src/commands.rs:106"},
-      {"module": "czkawka_cli", "what": "czkawka_cli symlinks", "handler": "czkawka_cli/src/main.rs::invalid_symlinks", "at": "czkawka_cli/src/commands.rs:109"},
-      {"module": "czkawka_cli", "what": "czkawka_cli broken", "handler": "czkawka_cli/src/main.rs::broken_files", "at": "czkawka_cli/src/commands.rs:115"},
-      {"module": "czkawka_cli", "what": "czkawka_cli video", "handler": "czkawka_cli/src/main.rs::similar_videos", "at": "czkawka_cli/src/commands.rs:120"},
-      {"module": "czkawka_cli", "what": "czkawka_cli ext", "handler": "czkawka_cli/src/main.rs::bad_extensions", "at": "czkawka_cli/src/commands.rs:123"},
-      {"module": "czkawka_cli", "what": "czkawka_cli bad-names", "handler": "czkawka_cli/src/main.rs::bad_names", "at": "czkawka_cli/src/commands.rs:129"},
-      {"module": "czkawka_cli", "what": "czkawka_cli video-optimizer", "handler": "czkawka_cli/src/main.rs::video_optimizer", "at": "czkawka_cli/src/commands.rs:135"},
-      {"module": "czkawka_cli", "what": "czkawka_cli exif-remover", "handler": "czkawka_cli/src/main.rs::exif_remover", "at": "czkawka_cli/src/commands.rs:141"},
-      {"module": "czkawka_cli", "what": "czkawka_cli completions", "handler": "czkawka_cli/src/main.rs::main", "at": "czkawka_cli/src/commands.rs:146"},
-      {"module": "czkawka_core", "what": "GUI startup CLI flags (-e, -r, -t, -p, -s, -x, --cache, --config)", "handler": "czkawka_core/src/common/basic_gui_cli.rs::process_cli_args", "at": "czkawka_core/src/common/basic_gui_cli.rs:53"}
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli dup",
+        "handler": "czkawka_cli/src/main.rs::duplicates",
+        "at": "czkawka_cli/src/commands.rs:65"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli empty-folders",
+        "handler": "czkawka_cli/src/main.rs::empty_folders",
+        "at": "czkawka_cli/src/commands.rs:71"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli big",
+        "handler": "czkawka_cli/src/main.rs::biggest_files",
+        "at": "czkawka_cli/src/commands.rs:77"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli disk-usage",
+        "handler": "czkawka_cli/src/main.rs::disk_usage",
+        "at": "czkawka_cli/src/commands.rs:83"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli empty-files",
+        "handler": "czkawka_cli/src/main.rs::empty_files",
+        "at": "czkawka_cli/src/commands.rs:89"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli temp",
+        "handler": "czkawka_cli/src/main.rs::temporary",
+        "at": "czkawka_cli/src/commands.rs:95"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli image",
+        "handler": "czkawka_cli/src/main.rs::similar_images",
+        "at": "czkawka_cli/src/commands.rs:101"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli music",
+        "handler": "czkawka_cli/src/main.rs::same_music",
+        "at": "czkawka_cli/src/commands.rs:106"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli symlinks",
+        "handler": "czkawka_cli/src/main.rs::invalid_symlinks",
+        "at": "czkawka_cli/src/commands.rs:109"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli broken",
+        "handler": "czkawka_cli/src/main.rs::broken_files",
+        "at": "czkawka_cli/src/commands.rs:115"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli video",
+        "handler": "czkawka_cli/src/main.rs::similar_videos",
+        "at": "czkawka_cli/src/commands.rs:120"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli ext",
+        "handler": "czkawka_cli/src/main.rs::bad_extensions",
+        "at": "czkawka_cli/src/commands.rs:123"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli bad-names",
+        "handler": "czkawka_cli/src/main.rs::bad_names",
+        "at": "czkawka_cli/src/commands.rs:129"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli video-optimizer",
+        "handler": "czkawka_cli/src/main.rs::video_optimizer",
+        "at": "czkawka_cli/src/commands.rs:135"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli exif-remover",
+        "handler": "czkawka_cli/src/main.rs::exif_remover",
+        "at": "czkawka_cli/src/commands.rs:141"
+      },
+      {
+        "module": "czkawka_cli",
+        "what": "czkawka_cli completions",
+        "handler": "czkawka_cli/src/main.rs::main",
+        "at": "czkawka_cli/src/commands.rs:146"
+      },
+      {
+        "module": "czkawka_core",
+        "what": "GUI startup CLI flags (-e, -r, -t, -p, -s, -x, --cache, --config)",
+        "handler": "czkawka_core/src/common/basic_gui_cli.rs::process_cli_args",
+        "at": "czkawka_core/src/common/basic_gui_cli.rs:53"
+      }
     ],
     "screen": [
-      {"module": "krokiet", "title": "Krokiet main window", "template": "krokiet/ui/main_window.slint", "at": "krokiet/ui/main_window.slint:43"},
-      {"module": "krokiet", "title": "Krokiet disk usage view", "template": "krokiet/ui/screens/disk_usage.slint", "at": "krokiet/ui/main_window.slint:151"},
-      {"module": "krokiet", "title": "Krokiet image comparison overlay", "template": "krokiet/ui/screens/image_compare.slint", "at": "krokiet/ui/main_window.slint:38"},
-      {"module": "krokiet", "title": "Krokiet settings screen", "template": "krokiet/ui/screens/settings_list.slint", "at": "krokiet/ui/screens/settings_list.slint:1"},
-      {"module": "czkawka_gui", "title": "Czkawka GTK main window", "template": "czkawka_gui/ui/main_window.ui", "at": "czkawka_gui/ui/main_window.ui:11"},
-      {"module": "czkawka_gui", "title": "Czkawka GTK image comparison window", "template": "czkawka_gui/ui/compare_images.ui", "at": "czkawka_gui/ui/compare_images.ui:1"},
-      {"module": "czkawka_gui", "title": "Czkawka GTK settings window", "template": "czkawka_gui/ui/settings.ui", "at": "czkawka_gui/ui/settings.ui:1"},
-      {"module": "cedinia", "title": "Cedinia main window and screens", "template": "cedinia/ui/main_window.slint", "at": "cedinia/ui/main_window.slint:20"},
-      {"module": "cedinia", "title": "Cedinia directories screen", "template": "cedinia/ui/screens/directories_screen.slint", "at": "cedinia/ui/main_window.slint:87"},
-      {"module": "cedinia", "title": "Cedinia settings screen", "template": "cedinia/ui/screens/settings_screen.slint", "at": "cedinia/ui/main_window.slint:82"}
+      {
+        "module": "krokiet",
+        "title": "Krokiet main window",
+        "template": "krokiet/ui/main_window.slint",
+        "at": "krokiet/ui/main_window.slint:43"
+      },
+      {
+        "module": "krokiet",
+        "title": "Krokiet disk usage view",
+        "template": "krokiet/ui/screens/disk_usage.slint",
+        "at": "krokiet/ui/main_window.slint:151"
+      },
+      {
+        "module": "krokiet",
+        "title": "Krokiet image comparison overlay",
+        "template": "krokiet/ui/screens/image_compare.slint",
+        "at": "krokiet/ui/main_window.slint:38"
+      },
+      {
+        "module": "krokiet",
+        "title": "Krokiet settings screen",
+        "template": "krokiet/ui/screens/settings_list.slint",
+        "at": "krokiet/ui/screens/settings_list.slint:1"
+      },
+      {
+        "module": "czkawka_gui",
+        "title": "Czkawka GTK main window",
+        "template": "czkawka_gui/ui/main_window.ui",
+        "at": "czkawka_gui/ui/main_window.ui:11"
+      },
+      {
+        "module": "czkawka_gui",
+        "title": "Czkawka GTK image comparison window",
+        "template": "czkawka_gui/ui/compare_images.ui",
+        "at": "czkawka_gui/ui/compare_images.ui:1"
+      },
+      {
+        "module": "czkawka_gui",
+        "title": "Czkawka GTK settings window",
+        "template": "czkawka_gui/ui/settings.ui",
+        "at": "czkawka_gui/ui/settings.ui:1"
+      },
+      {
+        "module": "cedinia",
+        "title": "Cedinia main window and screens",
+        "template": "cedinia/ui/main_window.slint",
+        "at": "cedinia/ui/main_window.slint:20"
+      },
+      {
+        "module": "cedinia",
+        "title": "Cedinia directories screen",
+        "template": "cedinia/ui/screens/directories_screen.slint",
+        "at": "cedinia/ui/main_window.slint:87"
+      },
+      {
+        "module": "cedinia",
+        "title": "Cedinia settings screen",
+        "template": "cedinia/ui/screens/settings_screen.slint",
+        "at": "cedinia/ui/main_window.slint:82"
+      }
     ],
     "action": [
-      {"module": "krokiet", "label": "Start scan", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:98", "handler": "krokiet/src/connect_scan.rs::connect_scan_button"},
-      {"module": "krokiet", "label": "Stop scan", "in": "krokiet/ui/main_window.slint", "at": "krokiet/ui/main_window.slint:46", "handler": "krokiet/src/connect_stop.rs::connect_stop_button"},
-      {"module": "krokiet", "label": "Delete / Trash selected", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:150", "handler": "krokiet/src/file_actions/connect_delete.rs::connect_delete_button"},
-      {"module": "krokiet", "label": "Move selected", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:138", "handler": "krokiet/src/file_actions/connect_move.rs::connect_move"},
-      {"module": "krokiet", "label": "Rename bad extensions / names", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:197", "handler": "krokiet/src/file_actions/connect_rename.rs::connect_rename"},
-      {"module": "krokiet", "label": "Hardlink / Symlink selected", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:252", "handler": "krokiet/src/file_actions/connect_hardlink.rs::connect_hardlink"},
-      {"module": "krokiet", "label": "Optimize / Crop videos", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:219", "handler": "krokiet/src/file_actions/connect_optimize_video.rs::connect_optimize_video"},
-      {"module": "krokiet", "label": "Clean EXIF metadata", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:230", "handler": "krokiet/src/file_actions/connect_clean_exif.rs::connect_clean"},
-      {"module": "krokiet", "label": "Save results", "in": "krokiet/ui/screens/action_buttons.slint", "at": "krokiet/ui/screens/action_buttons.slint:174", "handler": "krokiet/src/connect_save.rs::connect_save"},
-      {"module": "krokiet", "label": "Compare similar images", "in": "krokiet/src/connect_compare.rs", "at": "krokiet/src/connect_compare.rs:96", "handler": "krokiet/src/connect_compare.rs::connect_compare"},
-      {"module": "krokiet", "label": "Save / Load / Switch settings preset", "in": "krokiet/ui/screens/settings_list.slint", "at": "krokiet/ui/screens/settings_list.slint:803", "handler": "krokiet/src/settings/mod.rs::connect_changing_settings_preset"},
-      {"module": "krokiet", "label": "Clean scan cache", "in": "krokiet/ui/screens/settings_list.slint", "at": "krokiet/ui/screens/settings_list.slint:777", "handler": "krokiet/src/connect_clean_cache.rs::connect_clean_cache"},
-      {"module": "czkawka_gui", "label": "Search", "in": "czkawka_gui/src/connect_things/connect_button_search.rs", "at": "czkawka_gui/src/connect_things/connect_button_search.rs:68", "handler": "czkawka_gui/src/connect_things/connect_button_search.rs::connect_button_search"},
-      {"module": "czkawka_gui", "label": "Delete / Trash", "in": "czkawka_gui/src/connect_things/connect_button_delete.rs", "at": "czkawka_gui/src/connect_things/connect_button_delete.rs:22", "handler": "czkawka_gui/src/connect_things/connect_button_delete.rs::connect_button_delete"},
-      {"module": "czkawka_gui", "label": "Move", "in": "czkawka_gui/src/connect_things/connect_button_move.rs", "at": "czkawka_gui/src/connect_things/connect_button_move.rs:16", "handler": "czkawka_gui/src/connect_things/connect_button_move.rs::connect_button_move"},
-      {"module": "czkawka_gui", "label": "Hardlink / Symlink", "in": "czkawka_gui/src/connect_things/connect_button_hardlink.rs", "at": "czkawka_gui/src/connect_things/connect_button_hardlink.rs:25", "handler": "czkawka_gui/src/connect_things/connect_button_hardlink.rs::connect_button_hardlink_symlink"},
-      {"module": "czkawka_gui", "label": "Save results", "in": "czkawka_gui/src/connect_things/connect_button_save.rs", "at": "czkawka_gui/src/connect_things/connect_button_save.rs:20", "handler": "czkawka_gui/src/connect_things/connect_button_save.rs::connect_button_save"},
-      {"module": "czkawka_gui", "label": "Compare images", "in": "czkawka_gui/src/connect_things/connect_button_compare.rs", "at": "czkawka_gui/src/connect_things/connect_button_compare.rs:51", "handler": "czkawka_gui/src/connect_things/connect_button_compare.rs::connect_button_compare"},
-      {"module": "czkawka_gui", "label": "Save / Load / Reset configuration", "in": "czkawka_gui/src/connect_things/connect_settings.rs", "at": "czkawka_gui/src/connect_things/connect_settings.rs:58", "handler": "czkawka_gui/src/connect_things/connect_settings.rs::connect_settings"},
-      {"module": "cedinia", "label": "Scan requested", "in": "cedinia/src/callbacks/scan.rs", "at": "cedinia/src/callbacks/scan.rs:38", "handler": "cedinia/src/callbacks/scan.rs::wire_scan"},
-      {"module": "cedinia", "label": "Delete selected", "in": "cedinia/src/callbacks/selection.rs", "at": "cedinia/src/callbacks/selection.rs:51", "handler": "cedinia/src/callbacks/selection.rs::wire_selection"},
-      {"module": "cedinia", "label": "Pick include/exclude directory", "in": "cedinia/src/callbacks/directories.rs", "at": "cedinia/src/callbacks/directories.rs:22", "handler": "cedinia/src/callbacks/directories.rs::wire_directories"},
-      {"module": "cedinia", "label": "Export logs", "in": "cedinia/src/callbacks/misc.rs", "at": "cedinia/src/callbacks/misc.rs:314", "handler": "cedinia/src/callbacks/misc.rs::wire_export_logs"}
+      {
+        "module": "krokiet",
+        "label": "Start scan",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:98",
+        "handler": "krokiet/src/connect_scan.rs::connect_scan_button"
+      },
+      {
+        "module": "krokiet",
+        "label": "Stop scan",
+        "in": "krokiet/ui/main_window.slint",
+        "at": "krokiet/ui/main_window.slint:46",
+        "handler": "krokiet/src/connect_stop.rs::connect_stop_button"
+      },
+      {
+        "module": "krokiet",
+        "label": "Delete / Trash selected",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:150",
+        "handler": "krokiet/src/file_actions/connect_delete.rs::connect_delete_button"
+      },
+      {
+        "module": "krokiet",
+        "label": "Move selected",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:138",
+        "handler": "krokiet/src/file_actions/connect_move.rs::connect_move"
+      },
+      {
+        "module": "krokiet",
+        "label": "Rename bad extensions / names",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:197",
+        "handler": "krokiet/src/file_actions/connect_rename.rs::connect_rename"
+      },
+      {
+        "module": "krokiet",
+        "label": "Hardlink / Symlink selected",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:252",
+        "handler": "krokiet/src/file_actions/connect_hardlink.rs::connect_hardlink"
+      },
+      {
+        "module": "krokiet",
+        "label": "Optimize / Crop videos",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:219",
+        "handler": "krokiet/src/file_actions/connect_optimize_video.rs::connect_optimize_video"
+      },
+      {
+        "module": "krokiet",
+        "label": "Clean EXIF metadata",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:230",
+        "handler": "krokiet/src/file_actions/connect_clean_exif.rs::connect_clean"
+      },
+      {
+        "module": "krokiet",
+        "label": "Save results",
+        "in": "krokiet/ui/screens/action_buttons.slint",
+        "at": "krokiet/ui/screens/action_buttons.slint:174",
+        "handler": "krokiet/src/connect_save.rs::connect_save"
+      },
+      {
+        "module": "krokiet",
+        "label": "Compare similar images",
+        "in": "krokiet/src/connect_compare.rs",
+        "at": "krokiet/src/connect_compare.rs:96",
+        "handler": "krokiet/src/connect_compare.rs::connect_compare"
+      },
+      {
+        "module": "krokiet",
+        "label": "Save / Load / Switch settings preset",
+        "in": "krokiet/ui/screens/settings_list.slint",
+        "at": "krokiet/ui/screens/settings_list.slint:803",
+        "handler": "krokiet/src/settings/mod.rs::connect_changing_settings_preset"
+      },
+      {
+        "module": "krokiet",
+        "label": "Clean scan cache",
+        "in": "krokiet/ui/screens/settings_list.slint",
+        "at": "krokiet/ui/screens/settings_list.slint:777",
+        "handler": "krokiet/src/connect_clean_cache.rs::connect_clean_cache"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Search",
+        "in": "czkawka_gui/src/connect_things/connect_button_search.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_search.rs:68",
+        "handler": "czkawka_gui/src/connect_things/connect_button_search.rs::connect_button_search"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Delete / Trash",
+        "in": "czkawka_gui/src/connect_things/connect_button_delete.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_delete.rs:22",
+        "handler": "czkawka_gui/src/connect_things/connect_button_delete.rs::connect_button_delete"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Move",
+        "in": "czkawka_gui/src/connect_things/connect_button_move.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_move.rs:16",
+        "handler": "czkawka_gui/src/connect_things/connect_button_move.rs::connect_button_move"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Hardlink / Symlink",
+        "in": "czkawka_gui/src/connect_things/connect_button_hardlink.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_hardlink.rs:25",
+        "handler": "czkawka_gui/src/connect_things/connect_button_hardlink.rs::connect_button_hardlink_symlink"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Save results",
+        "in": "czkawka_gui/src/connect_things/connect_button_save.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_save.rs:20",
+        "handler": "czkawka_gui/src/connect_things/connect_button_save.rs::connect_button_save"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Compare images",
+        "in": "czkawka_gui/src/connect_things/connect_button_compare.rs",
+        "at": "czkawka_gui/src/connect_things/connect_button_compare.rs:51",
+        "handler": "czkawka_gui/src/connect_things/connect_button_compare.rs::connect_button_compare"
+      },
+      {
+        "module": "czkawka_gui",
+        "label": "Save / Load / Reset configuration",
+        "in": "czkawka_gui/src/connect_things/connect_settings.rs",
+        "at": "czkawka_gui/src/connect_things/connect_settings.rs:58",
+        "handler": "czkawka_gui/src/connect_things/connect_settings.rs::connect_settings"
+      },
+      {
+        "module": "cedinia",
+        "label": "Scan requested",
+        "in": "cedinia/src/callbacks/scan.rs",
+        "at": "cedinia/src/callbacks/scan.rs:38",
+        "handler": "cedinia/src/callbacks/scan.rs::wire_scan"
+      },
+      {
+        "module": "cedinia",
+        "label": "Delete selected",
+        "in": "cedinia/src/callbacks/selection.rs",
+        "at": "cedinia/src/callbacks/selection.rs:51",
+        "handler": "cedinia/src/callbacks/selection.rs::wire_selection"
+      },
+      {
+        "module": "cedinia",
+        "label": "Pick include/exclude directory",
+        "in": "cedinia/src/callbacks/directories.rs",
+        "at": "cedinia/src/callbacks/directories.rs:22",
+        "handler": "cedinia/src/callbacks/directories.rs::wire_directories"
+      },
+      {
+        "module": "cedinia",
+        "label": "Export logs",
+        "in": "cedinia/src/callbacks/misc.rs",
+        "at": "cedinia/src/callbacks/misc.rs:314",
+        "handler": "cedinia/src/callbacks/misc.rs::wire_export_logs"
+      }
     ],
     "jni_bridge": [
-      {"module": "cedinia", "what": "Android SAF picker, permissions, wake lock, and system bar JNI bridge", "symbol": "cedinia/src/file_picker_android.rs::init", "at": "cedinia/src/file_picker_android.rs:3"},
-      {"module": "cedinia", "what": "Java SAF helper class compiled to embedded DEX", "symbol": "cedinia/java/CediniaFilePicker.java::CediniaFilePicker", "at": "cedinia/java/CediniaFilePicker.java:25"},
-      {"module": "cedinia", "what": "Java NativeActivity subclass forwarding onActivityResult", "symbol": "cedinia/java/CediniaActivity.java::CediniaActivity", "at": "cedinia/java/CediniaActivity.java:16"},
-      {"module": "cedinia", "what": "Java headless Fragment receiving SAF onActivityResult", "symbol": "cedinia/java/CediniaPickerFragment.java::CediniaPickerFragment", "at": "cedinia/java/CediniaPickerFragment.java:18"}
+      {
+        "module": "cedinia",
+        "what": "Android SAF picker, permissions, wake lock, and system bar JNI bridge",
+        "symbol": "cedinia/src/file_picker_android.rs::init",
+        "at": "cedinia/src/file_picker_android.rs:3"
+      },
+      {
+        "module": "cedinia",
+        "what": "Java SAF helper class compiled to embedded DEX",
+        "symbol": "cedinia/java/CediniaFilePicker.java::CediniaFilePicker",
+        "at": "cedinia/java/CediniaFilePicker.java:25"
+      },
+      {
+        "module": "cedinia",
+        "what": "Java NativeActivity subclass forwarding onActivityResult",
+        "symbol": "cedinia/java/CediniaActivity.java::CediniaActivity",
+        "at": "cedinia/java/CediniaActivity.java:16"
+      },
+      {
+        "module": "cedinia",
+        "what": "Java headless Fragment receiving SAF onActivityResult",
+        "symbol": "cedinia/java/CediniaPickerFragment.java::CediniaPickerFragment",
+        "at": "cedinia/java/CediniaPickerFragment.java:18"
+      }
     ],
     "bench": [
-      {"module": "czkawka_core", "at": "czkawka_core/benches/bk_tree_benchmark.rs:85", "what": "BK-tree Criterion benchmark"},
-      {"module": "czkawka_core", "at": "czkawka_core/benches/disk_usage_benchmark.rs:103", "what": "Disk usage Criterion benchmark"},
-      {"module": "czkawka_core", "at": "czkawka_core/benches/hash_calculation_benchmark.rs:73", "what": "Hash calculation Criterion benchmark"},
-      {"module": "krokiet", "at": "krokiet/benches/disk_usage_render.rs:208", "what": "Disk usage treemap/sunburst render benchmark"}
+      {
+        "module": "czkawka_core",
+        "at": "czkawka_core/benches/bk_tree_benchmark.rs:85",
+        "what": "BK-tree Criterion benchmark"
+      },
+      {
+        "module": "czkawka_core",
+        "at": "czkawka_core/benches/disk_usage_benchmark.rs:103",
+        "what": "Disk usage Criterion benchmark"
+      },
+      {
+        "module": "czkawka_core",
+        "at": "czkawka_core/benches/hash_calculation_benchmark.rs:73",
+        "what": "Hash calculation Criterion benchmark"
+      },
+      {
+        "module": "krokiet",
+        "at": "krokiet/benches/disk_usage_render.rs:208",
+        "what": "Disk usage treemap/sunburst render benchmark"
+      }
     ],
     "test": [
-      {"module": "czkawka_core", "at": "czkawka_core/src/tools/duplicate/tests.rs:13", "symbol": "czkawka_core/src/tools/duplicate/tests.rs::test_find_duplicates_by_hash", "runner": "cargo test"},
-      {"module": "czkawka_core", "at": "czkawka_core/src/common/cache.rs:460", "symbol": "czkawka_core/src/common/cache.rs::test_extract_loaded_cache", "runner": "cargo test"},
-      {"module": "czkawka_cli", "at": "czkawka_cli/src/parsers.rs:353", "symbol": "czkawka_cli/src/parsers.rs::test_parse_geometric_invariance", "runner": "cargo test"},
-      {"module": "czkawka_cli", "at": "czkawka_cli/src/parsers.rs:360", "symbol": "czkawka_cli/src/parsers.rs::test_parse_finite_float_rejects_nan_and_inf", "runner": "cargo test"},
-      {"module": "czkawka_gui", "at": "czkawka_gui/src/help_functions.rs:176", "symbol": "czkawka_gui/src/help_functions.rs::test_file_name_shortener", "runner": "cargo test"},
-      {"module": "krokiet", "at": "krokiet/src/connect_select/custom_select.rs:500", "symbol": "krokiet/src/connect_select/custom_select.rs::parse_op_and_val", "runner": "cargo test"},
-      {"module": "krokiet", "at": "krokiet/src/disk_usage/render.rs:510", "symbol": "krokiet/src/disk_usage/render.rs::group_outline_without_headers_gets_lighter_on_deeper_levels", "runner": "cargo test"},
-      {"module": "cedinia", "at": "cedinia/src/model.rs:162", "symbol": "cedinia/src/model.rs::count_checked_empty_model", "runner": "cargo test"},
-      {"module": "cedinia", "at": "cedinia/src/settings/gui_settings_values.rs:316", "symbol": "cedinia/src/settings/gui_settings_values.rs::idx_from_config_name_found", "runner": "cargo test"}
+      {
+        "module": "czkawka_core",
+        "at": "czkawka_core/src/tools/duplicate/tests.rs:13",
+        "symbol": "czkawka_core/src/tools/duplicate/tests.rs::test_find_duplicates_by_hash",
+        "runner": "cargo test"
+      },
+      {
+        "module": "czkawka_core",
+        "at": "czkawka_core/src/common/cache.rs:460",
+        "symbol": "czkawka_core/src/common/cache.rs::test_extract_loaded_cache",
+        "runner": "cargo test"
+      },
+      {
+        "module": "czkawka_cli",
+        "at": "czkawka_cli/src/parsers.rs:353",
+        "symbol": "czkawka_cli/src/parsers.rs::test_parse_geometric_invariance",
+        "runner": "cargo test"
+      },
+      {
+        "module": "czkawka_cli",
+        "at": "czkawka_cli/src/parsers.rs:360",
+        "symbol": "czkawka_cli/src/parsers.rs::test_parse_finite_float_rejects_nan_and_inf",
+        "runner": "cargo test"
+      },
+      {
+        "module": "czkawka_gui",
+        "at": "czkawka_gui/src/help_functions.rs:176",
+        "symbol": "czkawka_gui/src/help_functions.rs::test_file_name_shortener",
+        "runner": "cargo test"
+      },
+      {
+        "module": "krokiet",
+        "at": "krokiet/src/connect_select/custom_select.rs:500",
+        "symbol": "krokiet/src/connect_select/custom_select.rs::parse_op_and_val",
+        "runner": "cargo test"
+      },
+      {
+        "module": "krokiet",
+        "at": "krokiet/src/disk_usage/render.rs:510",
+        "symbol": "krokiet/src/disk_usage/render.rs::group_outline_without_headers_gets_lighter_on_deeper_levels",
+        "runner": "cargo test"
+      },
+      {
+        "module": "cedinia",
+        "at": "cedinia/src/model.rs:162",
+        "symbol": "cedinia/src/model.rs::count_checked_empty_model",
+        "runner": "cargo test"
+      },
+      {
+        "module": "cedinia",
+        "at": "cedinia/src/settings/gui_settings_values.rs:316",
+        "symbol": "cedinia/src/settings/gui_settings_values.rs::idx_from_config_name_found",
+        "runner": "cargo test"
+      }
     ]
   },
   "routes": [],
   "external_calls": [
-    {"caller": "czkawka_core/src/common/ffmpeg_utils.rs:40", "to": "ffmpeg", "what": "probes ffmpeg and ffprobe availability with -version"},
-    {"caller": "czkawka_core/src/common/ffmpeg_utils.rs:94", "to": "ffmpeg", "what": "probes working hardware video encoders via 1-frame encode"},
-    {"caller": "czkawka_core/src/helpers/ffprobe.rs:48", "to": "ffmpeg", "what": "runs ffprobe to inspect video stream codec, dimensions, fps, bitrate, and duration"},
-    {"caller": "czkawka_core/src/common/video_utils.rs:108", "to": "ffmpeg", "what": "extracts single frame or tiled thumbnail grid image for video preview"},
-    {"caller": "czkawka_core/src/tools/broken_files/core.rs:319", "to": "ffmpeg", "what": "runs ffprobe and ffmpeg to validate video files for corruption"},
-    {"caller": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:93", "to": "ffmpeg", "what": "transcodes video files to target codec, quality, resolution, and fps"},
-    {"caller": "czkawka_core/src/tools/video_optimizer/core/video_cropper.rs:440", "to": "ffmpeg", "what": "crops black bars or static borders from video files"},
-    {"caller": "czkawka_gui/src/connect_things/connect_about_buttons.rs:16", "to": "github", "what": "opens sponsor, repository, instructions, and Krokiet GitHub URLs in system browser"},
-    {"caller": "czkawka_gui/src/connect_things/connect_about_buttons.rs:44", "to": "crowdin", "what": "opens https://crwd.in/czkawka translation project in system browser"},
-    {"caller": "czkawka_gui/src/connect_things/connect_other_apps_dialog.rs:96", "to": "github", "what": "opens companion qarmin project GitHub links in system browser"},
-    {"caller": "krokiet/src/connect_open.rs:28", "to": "github", "what": "opens Krokiet About screen and Other Apps GitHub URLs in system browser"},
-    {"caller": "krokiet/ui/screens/about.slint:229", "to": "crowdin", "what": "opens https://crowdin.com/project/czkawka via Callabler.open_link"},
-    {"caller": "cedinia/src/callbacks/misc.rs:370", "to": "github", "what": "opens Cedinia Settings GitHub repository and sponsor URLs via xdg-open or Android Intent"},
-    {"caller": "cedinia/ui/screens/settings_screen.slint:674", "to": "crowdin", "what": "opens https://crowdin.com/project/czkawka via AppState.open_url"},
-    {"caller": ".github/workflows/linux.yml:310", "to": "github", "what": "downloads TestFiles.zip from GitHub release 6.0.0 for CLI regression testing"},
-    {"caller": ".github/workflows/linux.yml:175", "to": "github", "what": "uploads Linux, macOS, Windows, and Android release artifacts via action-gh-release"},
-    {"caller": "misc/cargo/PublishCore.sh:22", "to": "crates-io", "what": "publishes czkawka_core crate"},
-    {"caller": "misc/cargo/PublishOther.sh:37", "to": "crates-io", "what": "publishes czkawka_cli and krokiet crates"},
-    {"caller": "misc/ai_translate/translate.py:155", "to": "ollama", "what": "calls local Ollama chat API to translate missing Fluent keys"},
-    {"caller": "misc/docker/Dockerfile:1", "to": "docker-hub", "what": "pulls ubuntu:26.04 base image at Docker build time"}
+    {
+      "caller": "czkawka_core/src/common/ffmpeg_utils.rs:40",
+      "to": "ffmpeg",
+      "what": "probes ffmpeg and ffprobe availability with -version"
+    },
+    {
+      "caller": "czkawka_core/src/common/ffmpeg_utils.rs:94",
+      "to": "ffmpeg",
+      "what": "probes working hardware video encoders via 1-frame encode"
+    },
+    {
+      "caller": "czkawka_core/src/helpers/ffprobe.rs:48",
+      "to": "ffmpeg",
+      "what": "runs ffprobe to inspect video stream codec, dimensions, fps, bitrate, and duration"
+    },
+    {
+      "caller": "czkawka_core/src/common/video_utils.rs:108",
+      "to": "ffmpeg",
+      "what": "extracts single frame or tiled thumbnail grid image for video preview"
+    },
+    {
+      "caller": "czkawka_core/src/tools/broken_files/core.rs:319",
+      "to": "ffmpeg",
+      "what": "runs ffprobe and ffmpeg to validate video files for corruption"
+    },
+    {
+      "caller": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:93",
+      "to": "ffmpeg",
+      "what": "transcodes video files to target codec, quality, resolution, and fps"
+    },
+    {
+      "caller": "czkawka_core/src/tools/video_optimizer/core/video_cropper.rs:440",
+      "to": "ffmpeg",
+      "what": "crops black bars or static borders from video files"
+    },
+    {
+      "caller": "czkawka_gui/src/connect_things/connect_about_buttons.rs:16",
+      "to": "github",
+      "what": "opens sponsor, repository, instructions, and Krokiet GitHub URLs in system browser"
+    },
+    {
+      "caller": "czkawka_gui/src/connect_things/connect_about_buttons.rs:44",
+      "to": "crowdin",
+      "what": "opens https://crwd.in/czkawka translation project in system browser"
+    },
+    {
+      "caller": "czkawka_gui/src/connect_things/connect_other_apps_dialog.rs:96",
+      "to": "github",
+      "what": "opens companion qarmin project GitHub links in system browser"
+    },
+    {
+      "caller": "krokiet/src/connect_open.rs:28",
+      "to": "github",
+      "what": "opens Krokiet About screen and Other Apps GitHub URLs in system browser"
+    },
+    {
+      "caller": "krokiet/ui/screens/about.slint:229",
+      "to": "crowdin",
+      "what": "opens https://crowdin.com/project/czkawka via Callabler.open_link"
+    },
+    {
+      "caller": "cedinia/src/callbacks/misc.rs:370",
+      "to": "github",
+      "what": "opens Cedinia Settings GitHub repository and sponsor URLs via xdg-open or Android Intent"
+    },
+    {
+      "caller": "cedinia/ui/screens/settings_screen.slint:674",
+      "to": "crowdin",
+      "what": "opens https://crowdin.com/project/czkawka via AppState.open_url"
+    },
+    {
+      "caller": ".github/workflows/linux.yml:310",
+      "to": "github",
+      "what": "downloads TestFiles.zip from GitHub release 6.0.0 for CLI regression testing"
+    },
+    {
+      "caller": ".github/workflows/linux.yml:175",
+      "to": "github",
+      "what": "uploads Linux, macOS, Windows, and Android release artifacts via action-gh-release"
+    },
+    {
+      "caller": "misc/cargo/PublishCore.sh:22",
+      "to": "crates-io",
+      "what": "publishes czkawka_core crate"
+    },
+    {
+      "caller": "misc/cargo/PublishOther.sh:37",
+      "to": "crates-io",
+      "what": "publishes czkawka_cli and krokiet crates"
+    },
+    {
+      "caller": "misc/ai_translate/translate.py:155",
+      "to": "ollama",
+      "what": "calls local Ollama chat API to translate missing Fluent keys"
+    },
+    {
+      "caller": "misc/docker/Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls ubuntu:26.04 base image at Docker build time"
+    }
   ],
   "stores": {
     "files/scan_cache": {
       "node_type": "filesystem",
       "kind": "bincode (.bin) and optional JSON (.json) scan caches plus cleaning_timestamps.json in OS cache folder or CZKAWKA_CACHE_PATH",
-      "declared_in": ["czkawka_core/src/common/config_cache_path.rs:171", "czkawka_core/src/common/cache.rs:36"],
+      "declared_in": [
+        "czkawka_core/src/common/config_cache_path.rs:171",
+        "czkawka_core/src/common/cache.rs:36"
+      ],
       "writes": [
         "czkawka_core/src/common/cache.rs::save_cache_to_file_generalized",
         "czkawka_core/src/common/cache/cleaning.rs::clean_all_cache_files",
@@ -375,7 +1247,9 @@
     "files/video_thumbnails": {
       "node_type": "filesystem",
       "kind": "generated JPEG/PNG preview thumbnails in <cache_folder>/video_thumbnails/",
-      "declared_in": ["czkawka_core/src/common/video_utils.rs:18"],
+      "declared_in": [
+        "czkawka_core/src/common/video_utils.rs:18"
+      ],
       "writes": [
         "czkawka_core/src/common/video_utils.rs::generate_thumbnail",
         "krokiet/src/clear_outdated_video_thumbnails.rs::clear_outdated_video_thumbnails"
@@ -388,7 +1262,10 @@
     "files/logs": {
       "node_type": "filesystem",
       "kind": "rotating application logs (czkawka_cli.log, czkawka_gui.log, krokiet.log, cedinia.log) in cache folder",
-      "declared_in": ["czkawka_core/src/common/logger.rs:40", "cedinia/src/app.rs:417"],
+      "declared_in": [
+        "czkawka_core/src/common/logger.rs:40",
+        "cedinia/src/app.rs:417"
+      ],
       "writes": [
         "czkawka_core/src/common/logger.rs::setup_logger",
         "cedinia/src/app.rs::setup_android_logger"
@@ -400,7 +1277,11 @@
     "files/krokiet_config": {
       "node_type": "filesystem",
       "kind": "JSON settings files (config_general.json, config_preset_N.json, config_custom_select_state.json) in Krokiet config folder",
-      "declared_in": ["krokiet/src/settings/mod.rs:262", "krokiet/src/settings/mod.rs:267", "krokiet/src/settings/mod.rs:272"],
+      "declared_in": [
+        "krokiet/src/settings/mod.rs:262",
+        "krokiet/src/settings/mod.rs:267",
+        "krokiet/src/settings/mod.rs:272"
+      ],
       "writes": [
         "krokiet/src/settings/mod.rs::save_data_to_file",
         "krokiet/src/settings/mod.rs::create_default_settings_files",
@@ -414,7 +1295,10 @@
     "files/czkawka_gui_config": {
       "node_type": "filesystem",
       "kind": "JSON configuration file (czkawka_gui_config.json) plus krokiet_info_dialog_seen2.txt marker",
-      "declared_in": ["czkawka_gui/src/saving_loading.rs:26", "czkawka_gui/src/main.rs:82"],
+      "declared_in": [
+        "czkawka_gui/src/saving_loading.rs:26",
+        "czkawka_gui/src/main.rs:82"
+      ],
       "writes": [
         "czkawka_gui/src/saving_loading.rs::save_configuration",
         "czkawka_gui/src/main.rs::main"
@@ -427,7 +1311,10 @@
     "files/cedinia_config": {
       "node_type": "filesystem",
       "kind": "JSON settings and directory lists (cedinia_settings.json, cedinia_dirs.json) in Cedinia config folder",
-      "declared_in": ["cedinia/src/settings/mod.rs:243", "cedinia/src/settings/mod.rs:175"],
+      "declared_in": [
+        "cedinia/src/settings/mod.rs:243",
+        "cedinia/src/settings/mod.rs:175"
+      ],
       "writes": [
         "cedinia/src/settings/mod.rs::save_settings",
         "cedinia/src/settings/mod.rs::save_dirs"
@@ -440,14 +1327,23 @@
     "files/cedinia_img_thumbnails": {
       "node_type": "filesystem",
       "kind": "xxh3-keyed PNG image thumbnails in <cache>/img_thumbnails/",
-      "declared_in": ["cedinia/src/thumbnail_loader.rs:53"],
-      "writes": ["cedinia/src/thumbnail_loader.rs::try_write_png_cache"],
-      "reads": ["cedinia/src/thumbnail_loader.rs::try_read_png_cache"]
+      "declared_in": [
+        "cedinia/src/thumbnail_loader.rs:53"
+      ],
+      "writes": [
+        "cedinia/src/thumbnail_loader.rs::try_write_png_cache"
+      ],
+      "reads": [
+        "cedinia/src/thumbnail_loader.rs::try_read_png_cache"
+      ]
     },
     "files/user_target_files": {
       "node_type": "filesystem",
       "kind": "user-selected directories and files scanned, deleted, trashed, hardlinked, symlinked, moved, renamed, EXIF-cleaned, or video-optimized",
-      "declared_in": ["czkawka_core/src/common/dir_traversal.rs:1", "czkawka_core/src/common/fs_ops.rs:111"],
+      "declared_in": [
+        "czkawka_core/src/common/dir_traversal.rs:1",
+        "czkawka_core/src/common/fs_ops.rs:111"
+      ],
       "writes": [
         "czkawka_core/src/common/fs_ops.rs::remove_single_file",
         "czkawka_core/src/common/fs_ops.rs::remove_folder_if_contains_only_empty_folders",
@@ -468,7 +1364,10 @@
     "files/exported_results": {
       "node_type": "filesystem",
       "kind": "exported plain-text and compact/pretty JSON scan reports plus Cedinia exported logs",
-      "declared_in": ["czkawka_core/src/common/traits.rs:63", "czkawka_core/src/common/traits.rs:107"],
+      "declared_in": [
+        "czkawka_core/src/common/traits.rs:63",
+        "czkawka_core/src/common/traits.rs:107"
+      ],
       "writes": [
         "czkawka_core/src/common/traits.rs::PrintResults",
         "czkawka_cli/src/main.rs::save_and_write_results_to_writer",
@@ -480,47 +1379,336 @@
     }
   },
   "config": [
-    {"key": "CZKAWKA_CONFIG_PATH", "declared_in": ["czkawka_core/src/common/config_cache_path.rs:120"], "reads": ["czkawka_core/src/common/config_cache_path.rs:120"]},
-    {"key": "CZKAWKA_CACHE_PATH", "declared_in": ["czkawka_core/src/common/config_cache_path.rs:121"], "reads": ["czkawka_core/src/common/config_cache_path.rs:121"]},
-    {"key": "DATA_DIR", "declared_in": ["cedinia/src/lib.rs:41"], "reads": ["czkawka_core/src/common/config_cache_path.rs:37"], "note": "Android app-private base dir set from JNI before core path init"},
-    {"key": "ENABLE_TERMINAL_LOGS_IN_CLI", "declared_in": ["czkawka_core/src/common/logger.rs:16"], "reads": ["czkawka_core/src/common/logger.rs:16"]},
-    {"key": "DISABLE_FILE_LOGGING", "declared_in": ["czkawka_core/src/common/logger.rs:50"], "reads": ["czkawka_core/src/common/logger.rs:50"]},
-    {"key": "CZKAWKA_CACHE_CLEANING_INTERVAL_SECONDS", "declared_in": ["czkawka_core/src/common/cache.rs:39"], "reads": ["czkawka_core/src/common/cache.rs:39"], "note": "compile-time option_env! override; default 7 days"},
-    {"key": "CZKAWKA_OFFICIAL_BUILD", "declared_in": [".github/workflows/linux.yml:12", "czkawka_core/build.rs:43"], "reads": ["czkawka_core/build.rs:43", "czkawka_core/src/common/logger.rs:155"]},
-    {"key": "CARGO_PROFILE_DEV_CODEGEN_BACKEND", "declared_in": ["justfile:72", "czkawka_core/build.rs:50"], "reads": ["czkawka_core/build.rs:50"]},
-    {"key": "CARGO_PROFILE_RELEASE_CODEGEN_BACKEND", "declared_in": ["czkawka_core/build.rs:50"], "reads": ["czkawka_core/build.rs:50"]},
-    {"key": "CZKAWKA_DONT_ANNOY_ME", "declared_in": ["czkawka_gui/src/main.rs:96"], "reads": ["czkawka_gui/src/main.rs:96"], "note": "compile-time option_env! flag suppressing the Krokiet deprecation popup"},
-    {"key": "SLINT_STYLE", "declared_in": ["krokiet/build.rs:4"], "reads": ["krokiet/build.rs:4"], "note": "compile-time Slint style override; default fluent-dark"},
-    {"key": "SLINT_BACKEND", "declared_in": ["krokiet/src/renderer_selection.rs:5", "misc/pack_all_backends.sh:24"], "reads": ["krokiet/src/renderer_selection.rs:28"]},
-    {"key": "KROKIET_RENDERER_ATTEMPT", "declared_in": ["krokiet/src/renderer_selection.rs:6"], "reads": ["krokiet/src/renderer_selection.rs:21"]},
-    {"key": "SLINT_SCALE_FACTOR", "declared_in": ["krokiet/src/main.rs:125"], "reads": [], "note": "set by Krokiet before MainWindow::new when manual scale is enabled; read by Slint"},
-    {"key": "KROKIET_AUDIO_STOP_FILE", "declared_in": ["krokiet/src/audio_player.rs:32"], "reads": ["krokiet/src/audio_player.rs:32"], "note": "optional custom audio file path when audio feature is enabled"},
-    {"key": "SLINT_DEBUG_PERFORMANCE", "declared_in": ["krokiet/README.md:91"], "reads": ["krokiet/README.md:91"], "note": "Slint diagnostics variable documented for verifying active renderer backend"},
-    {"key": "XDG_CACHE_HOME", "declared_in": ["cedinia/src/thumbnail_loader.rs:61", "e2e/src/krokiet.rs:40"], "reads": ["cedinia/src/thumbnail_loader.rs:61"], "note": "overrides base cache directory for Cedinia desktop thumbnails and e2e Krokiet runs"},
-    {"key": "CEDINIA_ASAN_SMOKETEST", "declared_in": ["justfile:509"], "reads": ["cedinia/src/lib.rs:78"], "note": "triggers intentional heap-buffer-overflow on Android ASan smoke test"},
-    {"key": "E2E_ARTIFACTS", "declared_in": ["e2e/src/main.rs:34"], "reads": ["e2e/src/main.rs:34"]},
-    {"key": "NO_COLOR", "declared_in": ["e2e/src/report.rs:125"], "reads": ["e2e/src/report.rs:125"]},
-    {"key": "DISK_USAGE_BENCH_PATH", "declared_in": ["czkawka_core/benches/disk_usage_benchmark.rs:13"], "reads": ["czkawka_core/benches/disk_usage_benchmark.rs:17"]},
-    {"key": "BENCH_PATH", "declared_in": ["krokiet/benches/disk_usage_render.rs:211"], "reads": ["krokiet/benches/disk_usage_render.rs:211"]},
-    {"key": "BENCH_RUNS", "declared_in": ["krokiet/benches/disk_usage_render.rs:209"], "reads": ["krokiet/benches/disk_usage_render.rs:209"]},
-    {"key": "BENCH_WIDTH", "declared_in": ["krokiet/benches/disk_usage_render.rs:210"], "reads": ["krokiet/benches/disk_usage_render.rs:210"]},
-    {"key": "BENCH_HEIGHT", "declared_in": ["krokiet/benches/disk_usage_render.rs:210"], "reads": ["krokiet/benches/disk_usage_render.rs:210"]},
-    {"key": "BENCH_FILES", "declared_in": ["krokiet/benches/disk_usage_render.rs:213"], "reads": ["krokiet/benches/disk_usage_render.rs:213"]},
-    {"key": "ANDROID_HOME", "declared_in": ["justfile:5", ".github/workflows/android.yml:47"], "reads": ["justfile:182", ".github/workflows/android.yml:47"]},
-    {"key": "ANDROID_NDK_HOME", "declared_in": ["justfile:6"], "reads": ["justfile:474"]},
-    {"key": "ANDROID_NDK_ROOT", "declared_in": [".github/workflows/android.yml:47"], "reads": []},
-    {"key": "KEYSTORE_PASSWORD", "declared_in": ["cedinia/android/app/build.gradle.kts:34", ".github/workflows/android.yml:51"], "reads": ["cedinia/android/app/build.gradle.kts:34", ".github/workflows/android.yml:57"]},
-    {"key": "KEY_PASSWORD", "declared_in": ["cedinia/android/app/build.gradle.kts:36"], "reads": ["cedinia/android/app/build.gradle.kts:36"]}
+    {
+      "key": "CZKAWKA_CONFIG_PATH",
+      "declared_in": [
+        "czkawka_core/src/common/config_cache_path.rs:120"
+      ],
+      "reads": [
+        "czkawka_core/src/common/config_cache_path.rs:120"
+      ]
+    },
+    {
+      "key": "CZKAWKA_CACHE_PATH",
+      "declared_in": [
+        "czkawka_core/src/common/config_cache_path.rs:121"
+      ],
+      "reads": [
+        "czkawka_core/src/common/config_cache_path.rs:121"
+      ]
+    },
+    {
+      "key": "DATA_DIR",
+      "declared_in": [
+        "cedinia/src/lib.rs:41"
+      ],
+      "reads": [
+        "czkawka_core/src/common/config_cache_path.rs:37"
+      ],
+      "note": "Android app-private base dir set from JNI before core path init"
+    },
+    {
+      "key": "ENABLE_TERMINAL_LOGS_IN_CLI",
+      "declared_in": [
+        "czkawka_core/src/common/logger.rs:16"
+      ],
+      "reads": [
+        "czkawka_core/src/common/logger.rs:16"
+      ]
+    },
+    {
+      "key": "DISABLE_FILE_LOGGING",
+      "declared_in": [
+        "czkawka_core/src/common/logger.rs:50"
+      ],
+      "reads": [
+        "czkawka_core/src/common/logger.rs:50"
+      ]
+    },
+    {
+      "key": "CZKAWKA_CACHE_CLEANING_INTERVAL_SECONDS",
+      "declared_in": [
+        "czkawka_core/src/common/cache.rs:39"
+      ],
+      "reads": [
+        "czkawka_core/src/common/cache.rs:39"
+      ],
+      "note": "compile-time option_env! override; default 7 days"
+    },
+    {
+      "key": "CZKAWKA_OFFICIAL_BUILD",
+      "declared_in": [
+        ".github/workflows/linux.yml:12",
+        "czkawka_core/build.rs:43"
+      ],
+      "reads": [
+        "czkawka_core/build.rs:43",
+        "czkawka_core/src/common/logger.rs:155"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_DEV_CODEGEN_BACKEND",
+      "declared_in": [
+        "justfile:72",
+        "czkawka_core/build.rs:50"
+      ],
+      "reads": [
+        "czkawka_core/build.rs:50"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_RELEASE_CODEGEN_BACKEND",
+      "declared_in": [
+        "czkawka_core/build.rs:50"
+      ],
+      "reads": [
+        "czkawka_core/build.rs:50"
+      ]
+    },
+    {
+      "key": "CZKAWKA_DONT_ANNOY_ME",
+      "declared_in": [
+        "czkawka_gui/src/main.rs:96"
+      ],
+      "reads": [
+        "czkawka_gui/src/main.rs:96"
+      ],
+      "note": "compile-time option_env! flag suppressing the Krokiet deprecation popup"
+    },
+    {
+      "key": "SLINT_STYLE",
+      "declared_in": [
+        "krokiet/build.rs:4"
+      ],
+      "reads": [
+        "krokiet/build.rs:4"
+      ],
+      "note": "compile-time Slint style override; default fluent-dark"
+    },
+    {
+      "key": "SLINT_BACKEND",
+      "declared_in": [
+        "krokiet/src/renderer_selection.rs:5",
+        "misc/pack_all_backends.sh:24"
+      ],
+      "reads": [
+        "krokiet/src/renderer_selection.rs:28"
+      ]
+    },
+    {
+      "key": "KROKIET_RENDERER_ATTEMPT",
+      "declared_in": [
+        "krokiet/src/renderer_selection.rs:6"
+      ],
+      "reads": [
+        "krokiet/src/renderer_selection.rs:21"
+      ]
+    },
+    {
+      "key": "SLINT_SCALE_FACTOR",
+      "declared_in": [
+        "krokiet/src/main.rs:125"
+      ],
+      "reads": [],
+      "note": "set by Krokiet before MainWindow::new when manual scale is enabled; read by Slint"
+    },
+    {
+      "key": "KROKIET_AUDIO_STOP_FILE",
+      "declared_in": [
+        "krokiet/src/audio_player.rs:32"
+      ],
+      "reads": [
+        "krokiet/src/audio_player.rs:32"
+      ],
+      "note": "optional custom audio file path when audio feature is enabled"
+    },
+    {
+      "key": "SLINT_DEBUG_PERFORMANCE",
+      "declared_in": [
+        "krokiet/README.md:91"
+      ],
+      "reads": [
+        "krokiet/README.md:91"
+      ],
+      "note": "Slint diagnostics variable documented for verifying active renderer backend"
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "declared_in": [
+        "cedinia/src/thumbnail_loader.rs:61",
+        "e2e/src/krokiet.rs:40"
+      ],
+      "reads": [
+        "cedinia/src/thumbnail_loader.rs:61"
+      ],
+      "note": "overrides base cache directory for Cedinia desktop thumbnails and e2e Krokiet runs"
+    },
+    {
+      "key": "CEDINIA_ASAN_SMOKETEST",
+      "declared_in": [
+        "justfile:509"
+      ],
+      "reads": [
+        "cedinia/src/lib.rs:78"
+      ],
+      "note": "triggers intentional heap-buffer-overflow on Android ASan smoke test"
+    },
+    {
+      "key": "E2E_ARTIFACTS",
+      "declared_in": [
+        "e2e/src/main.rs:34"
+      ],
+      "reads": [
+        "e2e/src/main.rs:34"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "declared_in": [
+        "e2e/src/report.rs:125"
+      ],
+      "reads": [
+        "e2e/src/report.rs:125"
+      ]
+    },
+    {
+      "key": "DISK_USAGE_BENCH_PATH",
+      "declared_in": [
+        "czkawka_core/benches/disk_usage_benchmark.rs:13"
+      ],
+      "reads": [
+        "czkawka_core/benches/disk_usage_benchmark.rs:17"
+      ]
+    },
+    {
+      "key": "BENCH_PATH",
+      "declared_in": [
+        "krokiet/benches/disk_usage_render.rs:211"
+      ],
+      "reads": [
+        "krokiet/benches/disk_usage_render.rs:211"
+      ]
+    },
+    {
+      "key": "BENCH_RUNS",
+      "declared_in": [
+        "krokiet/benches/disk_usage_render.rs:209"
+      ],
+      "reads": [
+        "krokiet/benches/disk_usage_render.rs:209"
+      ]
+    },
+    {
+      "key": "BENCH_WIDTH",
+      "declared_in": [
+        "krokiet/benches/disk_usage_render.rs:210"
+      ],
+      "reads": [
+        "krokiet/benches/disk_usage_render.rs:210"
+      ]
+    },
+    {
+      "key": "BENCH_HEIGHT",
+      "declared_in": [
+        "krokiet/benches/disk_usage_render.rs:210"
+      ],
+      "reads": [
+        "krokiet/benches/disk_usage_render.rs:210"
+      ]
+    },
+    {
+      "key": "BENCH_FILES",
+      "declared_in": [
+        "krokiet/benches/disk_usage_render.rs:213"
+      ],
+      "reads": [
+        "krokiet/benches/disk_usage_render.rs:213"
+      ]
+    },
+    {
+      "key": "ANDROID_HOME",
+      "declared_in": [
+        "justfile:5",
+        ".github/workflows/android.yml:47"
+      ],
+      "reads": [
+        "justfile:182",
+        ".github/workflows/android.yml:47"
+      ]
+    },
+    {
+      "key": "ANDROID_NDK_HOME",
+      "declared_in": [
+        "justfile:6"
+      ],
+      "reads": [
+        "justfile:474"
+      ]
+    },
+    {
+      "key": "ANDROID_NDK_ROOT",
+      "declared_in": [
+        ".github/workflows/android.yml:47"
+      ],
+      "reads": []
+    },
+    {
+      "key": "KEYSTORE_PASSWORD",
+      "declared_in": [
+        "cedinia/android/app/build.gradle.kts:34",
+        ".github/workflows/android.yml:51"
+      ],
+      "reads": [
+        "cedinia/android/app/build.gradle.kts:34",
+        ".github/workflows/android.yml:57"
+      ]
+    },
+    {
+      "key": "KEY_PASSWORD",
+      "declared_in": [
+        "cedinia/android/app/build.gradle.kts:36"
+      ],
+      "reads": [
+        "cedinia/android/app/build.gradle.kts:36"
+      ]
+    }
   ],
   "gaps": [
-    {"what": "489 Rust #[test] functions exist across 66 files (322 in czkawka_core, 124 in krokiet, 32 in cedinia, 9 in czkawka_gui, 2 in czkawka_cli); entry_points.test lists 9 representative tests across the 5 crates rather than all 489", "class": "truncated_enumeration"},
-    {"what": "Dozens of secondary Slint popups, UI callbacks, and GTK4 widget signals exist across krokiet/ui/popups/, cedinia/ui/components/, and czkawka_gui/src/connect_things/; entry_points.action enumerates the 23 primary scan, file-action, settings, and export entry actions", "class": "truncated_enumeration"},
-    {"what": "Slint Rust glue modules in krokiet/src/main.rs:106 and cedinia/src/lib.rs:22 are generated at build time by slint-build via slint::include_modules!()", "class": "generated_code"},
-    {"what": "cedinia/java/*.java classes are compiled to classes.dex by cedinia/build.rs only on Android targets and loaded dynamically at runtime via jni-high::android_bridge!", "class": "dynamic_dispatch"},
-    {"what": "ffmpeg, ffprobe, xdg-open, notify-send, Xvfb, import, and identify are external local binaries invoked as child processes from PATH rather than linked libraries", "class": "external_process"},
-    {"what": "ci_tester and e2e are standalone excluded Cargo crates that invoke compiled czkawka_cli and krokiet binaries passed via CLI arguments rather than declaring Cargo dependencies", "class": "indirect_call"},
-    {"what": "misc/add_icon_exe/Cargo.toml has no src/ files in the repository, and Cargo.toml exclude lists a nonexistent 'test' directory", "class": "note"},
-    {"what": "The application has zero HTTP routes and makes zero network calls at runtime; external URLs are only opened in the user's browser or used by CI/dev scripts", "class": "note"},
-    {"what": "Fallback keystore password literals appear at cedinia/android/app/build.gradle.kts:34 and :36, and throwaway keystore password creation appears at .github/workflows/android.yml:67 and justfile:260; values were not copied", "class": "secret_in_source"}
+    {
+      "what": "489 Rust #[test] functions exist across 66 files (322 in czkawka_core, 124 in krokiet, 32 in cedinia, 9 in czkawka_gui, 2 in czkawka_cli); entry_points.test lists 9 representative tests across the 5 crates rather than all 489",
+      "class": "truncated_enumeration"
+    },
+    {
+      "what": "Dozens of secondary Slint popups, UI callbacks, and GTK4 widget signals exist across krokiet/ui/popups/, cedinia/ui/components/, and czkawka_gui/src/connect_things/; entry_points.action enumerates the 23 primary scan, file-action, settings, and export entry actions",
+      "class": "truncated_enumeration"
+    },
+    {
+      "what": "Slint Rust glue modules in krokiet/src/main.rs:106 and cedinia/src/lib.rs:22 are generated at build time by slint-build via slint::include_modules!()",
+      "class": "generated_code"
+    },
+    {
+      "what": "cedinia/java/*.java classes are compiled to classes.dex by cedinia/build.rs only on Android targets and loaded dynamically at runtime via jni-high::android_bridge!",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "ffmpeg, ffprobe, xdg-open, notify-send, Xvfb, import, and identify are external local binaries invoked as child processes from PATH rather than linked libraries",
+      "class": "external_process"
+    },
+    {
+      "what": "ci_tester and e2e are standalone excluded Cargo crates that invoke compiled czkawka_cli and krokiet binaries passed via CLI arguments rather than declaring Cargo dependencies",
+      "class": "indirect_call"
+    },
+    {
+      "what": "misc/add_icon_exe/Cargo.toml has no src/ files in the repository, and Cargo.toml exclude lists a nonexistent 'test' directory",
+      "class": "note"
+    },
+    {
+      "what": "The application has zero HTTP routes and makes zero network calls at runtime; external URLs are only opened in the user's browser or used by CI/dev scripts",
+      "class": "note"
+    },
+    {
+      "what": "Fallback keystore password literals appear at cedinia/android/app/build.gradle.kts:34 and :36, and throwaway keystore password creation appears at .github/workflows/android.yml:67 and justfile:260; values were not copied",
+      "class": "secret_in_source"
+    }
   ]
 }

@@ -57,7 +57,10 @@
     "make",
     "vhs"
    ],
-   "note": "Posting 3: one binary (cmd/posting) with the TUI and the run, import, remote, locate and version subcommands; examples/grpc is a second main package of the same module; skills embeds SKILL.md; go.work (use .) makes the root a one-member Go workspace."
+   "note": "Posting 3: one binary (cmd/posting) with the TUI and the run, import, remote, locate and version subcommands; examples/grpc is a second main package of the same module; skills embeds SKILL.md; go.work (use .) makes the root a one-member Go workspace.",
+   "runnable": true,
+   "type": "tui",
+   "description": "Posting 3, the Go terminal API client: a TUI with headless run, import and remote control commands."
   },
   {
    "name": "posting",
@@ -120,7 +123,10 @@
     "github-actions",
     "github-pages"
    ],
-   "note": "Posting 2 (2.11.2), the Python Textual version, in the same folder as the Go module; its build is hatchling with packages = [\"src/posting\"]; the docs dependency group serves the MkDocs site."
+   "note": "Posting 2 (2.11.2), the Python Textual version, in the same folder as the Go module; its build is hatchling with packages = [\"src/posting\"]; the docs dependency group serves the MkDocs site.",
+   "runnable": true,
+   "type": "tui",
+   "description": "Posting 2, the Python Textual terminal API client, with the MkDocs documentation site and the demo server."
   }
  ],
  "module_edges": [

@@ -1,148 +1,2979 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "netbox", "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b", "made": "2026-11-29",
-"commands": [
-{"kind": "tests", "unit": "netbox", "root": ".", "argv": ["python", "netbox/manage.py", "test", "netbox/", "--parallel", "--keepdb", "--timing"], "runner": "django test", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:227", "has": "test netbox/ --parallel --keepdb --timing", "needs": {"services": [{"name": "Redis", "at": ".github/workflows/ci.yml:113"}, {"name": "Postgres", "at": ".github/workflows/ci.yml:117"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/ci.yml:101"}], "commands": [{"name": "collectstatic, because SVG tests read the collected CSS", "at": ".github/workflows/ci.yml:166"}], "tools": [{"name": "python 3.12, 3.13 or 3.14", "at": ".github/workflows/ci.yml:105"}]}, "before": [{"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/ci.yml:157"}, {"root": ".", "argv": ["pip", "install", "-r", "requirements_testing.txt"], "declared_in": ".github/workflows/ci.yml:158"}, {"root": ".", "argv": ["python", "netbox/manage.py", "makemigrations", "--check"], "declared_in": ".github/workflows/ci.yml:161"}, {"root": ".", "argv": ["python", "netbox/manage.py", "collectstatic", "--no-input"], "declared_in": ".github/workflows/ci.yml:166"}, {"root": ".", "argv": ["python", "netbox/manage.py", "migrate", "--no-input", "--run-syncdb"], "declared_in": ".github/workflows/ci.yml:206"}], "what": "The whole test suite, in parallel, on a migrated test database.", "note": "The migrate step and the load of the dump run only when the release PR flag is off; without them Django builds the test database itself. The database password is in the test configuration.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "netbox", "root": ".", "argv": ["coverage", "run", "netbox/manage.py", "test", "netbox/", "--parallel", "--keepdb", "--timing"], "runner": "django test", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:231", "has": "coverage run netbox/manage.py test netbox/", "needs": {"services": [{"name": "Redis", "at": ".github/workflows/ci.yml:113"}, {"name": "Postgres", "at": ".github/workflows/ci.yml:117"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/ci.yml:101"}], "tools": [{"name": "python 3.14", "at": ".github/workflows/ci.yml:109"}]}, "what": "The whole test suite with coverage, on Python 3.14 only.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "netbox", "root": "netbox", "argv": ["python", "manage.py", "test", "--keepdb"], "env": {"SKIP_QUERY_COUNTS": "1"}, "runner": "django test", "scope": "integration", "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/utilities/testing/query_counts.py:22", "declared_in": "docs/development/getting-started.md:204", "has": "SKIP_QUERY_COUNTS=1 python manage.py test --keepdb", "needs": {"env": [{"name": "NETBOX_CONFIGURATION", "at": "netbox/netbox/settings_utils.py:202"}, {"name": "SKIP_QUERY_COUNTS", "at": "netbox/utilities/testing/query_counts.py:22"}]}, "what": "The test suite without the check of the number of SQL queries.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": "netbox", "argv": ["python", "manage.py", "test", "--keepdb"], "env": {"UPDATE_QUERY_COUNTS": "1"}, "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/utilities/testing/query_counts.py:21", "declared_in": "docs/development/getting-started.md:196", "has": "UPDATE_QUERY_COUNTS=1 python manage.py test --keepdb", "needs": {"env": [{"name": "UPDATE_QUERY_COUNTS", "at": "netbox/utilities/testing/query_counts.py:21"}]}, "what": "Writes again the baselines of SQL query counts that the tests compare with.", "note": "It must run serially.", "in_daodan": "not measured"},
-
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:156", "has": "python -m pip install --upgrade pip", "also_in": [".github/workflows/ci.yml:299", ".github/workflows/update-translation-strings.yml:44"], "what": "Updates pip.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:157", "has": "pip install -r requirements.txt", "also_in": [".github/workflows/ci.yml:300", ".github/workflows/update-translation-strings.yml:45"], "what": "Installs the dependencies.", "note": "Outside a release PR, CI first replaces psycopg[c,pool] with psycopg[binary,pool] in requirements.txt (line 148), so that libpq is not needed.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "-r", "requirements_testing.txt"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:158", "has": "pip install -r requirements_testing.txt", "what": "Installs coverage, dulwich and tblib for the tests.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["sed", "-i", "s/^psycopg\\[c,pool\\]==/psycopg[binary,pool]==/", "requirements.txt"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:148", "has": "sed -i 's/^psycopg", "also_in": [".github/workflows/ci.yml:298"], "what": "Selects the prebuilt psycopg wheels.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "netbox/manage.py", "collectstatic", "--no-input"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:166", "has": "collectstatic --no-input", "needs": {"env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/ci.yml:101"}]}, "what": "Collects the static files.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "netbox/manage.py", "migrate", "--no-input", "--run-syncdb"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:206", "has": "migrate --no-input --run-syncdb", "needs": {"services": [{"name": "Postgres", "at": ".github/workflows/ci.yml:117"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/ci.yml:101"}]}, "what": "Builds the migrated database that becomes the test database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["docker", "exec", "$POSTGRES_CONTAINER", "pg_dump", "-U", "netbox", "-Fc", "netbox", ">", "$RUNNER_TEMP/test_netbox.dump"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:207", "has": "pg_dump -U netbox -Fc netbox", "needs": {"env": [{"name": "POSTGRES_CONTAINER", "at": ".github/workflows/ci.yml:204"}]}, "what": "Saves the migrated database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["docker", "exec", "$POSTGRES_CONTAINER", "createdb", "-U", "netbox", "test_netbox"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:214", "has": "createdb -U netbox test_netbox", "needs": {"env": [{"name": "POSTGRES_CONTAINER", "at": ".github/workflows/ci.yml:212"}]}, "what": "Creates the test database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["docker", "exec", "-i", "$POSTGRES_CONTAINER", "pg_restore", "-U", "netbox", "-d", "test_netbox", "--exit-on-error", "<", "$RUNNER_TEMP/test_netbox.dump"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:215", "has": "pg_restore -U netbox -d test_netbox", "needs": {"env": [{"name": "POSTGRES_CONTAINER", "at": ".github/workflows/ci.yml:212"}]}, "what": "Loads the saved database into the test database.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["sudo", "apt", "install", "-y", "gettext"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/update-translation-strings.yml:40", "has": "sudo apt install -y gettext", "what": "Installs gettext for the extraction of the strings.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "netbox/manage.py", "makemessages", "-l", "${{ env.LOCALE }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/update-translation-strings.yml:48", "has": "makemessages -l", "needs": {"env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/update-translation-strings.yml:19"}, {"name": "LOCALE", "at": ".github/workflows/update-translation-strings.yml:12"}], "tools": [{"name": "gettext", "at": ".github/workflows/update-translation-strings.yml:40"}]}, "what": "Extracts the translatable strings.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": "netbox", "argv": ["./manage.py", "compilemessages"], "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "docs/development/release-checklist.md:149", "has": "./manage.py compilemessages", "also_in": ["docs/development/translations.md:44"], "what": "Compiles the translations.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": "netbox", "argv": ["./manage.py", "buildschema", "--write"], "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/dcim/management/commands/buildschema.py:33", "declared_in": "docs/development/release-checklist.md:169", "has": "./manage.py buildschema --write", "what": "Generates the validation schema of the device type definitions.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": "netbox", "argv": ["./manage.py", "spectacular", "--format", "openapi-json", ">", "../contrib/openapi.json"], "shell": true, "source": "project", "grade": "dichiarato", "from_docs": true, "declared_in": "docs/development/release-checklist.md:182", "has": "spectacular --format openapi-json", "what": "Generates the stored OpenAPI schema.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "$PROJECT_ROOT/netbox/manage.py", "spectacular", "--format", "openapi-json"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/verify-openapi.sh:7", "has": "spectacular --format openapi-json", "inside": "scripts/verify-openapi.sh", "what": "Generates the OpenAPI schema that the script compares with the stored one.", "in_daodan": "not measured"},
-
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["./upgrade.sh"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:33", "has": "./upgrade.sh", "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}, {"name": "Redis", "at": "netbox/netbox/settings.py:179"}], "files": [{"name": "netbox/netbox/configuration.py, written by a person from configuration_example.py", "at": "netbox/netbox/settings_utils.py:230"}], "env": [{"name": "PYTHON", "at": "upgrade.sh:22"}]}, "what": "Installs or upgrades an instance: virtual environment, dependencies, migrations, documentation, static files, search index.", "note": "With --readonly it stops after the dependencies. The line cited is the script's own help.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["${PYTHON}", "-m", "venv", "${VIRTUALENV}"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:51", "has": "-m venv", "inside": "upgrade.sh", "needs": {"env": [{"name": "PYTHON", "at": "upgrade.sh:22"}]}, "what": "Creates the virtual environment.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "--upgrade", "pip"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:66", "has": "pip install --upgrade pip", "inside": "upgrade.sh", "what": "Updates pip.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "wheel"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:72", "has": "pip install wheel", "inside": "upgrade.sh", "what": "Installs wheel.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:77", "has": "pip install -r requirements.txt", "inside": "upgrade.sh", "also_in": [".readthedocs.yaml:7"], "what": "Installs the dependencies.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["pip", "install", "-r", "local_requirements.txt"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:83", "has": "pip install -r local_requirements.txt", "inside": "upgrade.sh", "needs": {"files": [{"name": "local_requirements.txt, only when it exists", "at": "upgrade.sh:82"}]}, "what": "Installs the optional packages and plugins of the instance.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "migrate"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:97", "has": "netbox/manage.py migrate", "inside": "upgrade.sh", "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}]}, "what": "Applies the database migrations.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "trace_paths", "--no-input"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:103", "has": "trace_paths --no-input", "inside": "upgrade.sh", "what": "Calculates the missing cable paths.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "rebuild_config_context_cache"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:108", "has": "rebuild_config_context_cache", "inside": "upgrade.sh", "what": "Renders the config context of devices and virtual machines.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox", "interface": "Documentation", "root": ".", "argv": ["zensical", "build"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:113", "has": "zensical build", "inside": "upgrade.sh", "also_in": [".pre-commit-config.yaml:28"], "what": "Renders the documentation into netbox/project-static/docs.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "collectstatic", "--no-input"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:118", "has": "collectstatic --no-input", "inside": "upgrade.sh", "what": "Collects the static files.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "remove_stale_contenttypes", "--no-input"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:123", "has": "remove_stale_contenttypes", "inside": "upgrade.sh", "what": "Removes the content types of models that no longer exist.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "reindex", "--lazy"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:128", "has": "reindex --lazy", "inside": "upgrade.sh", "what": "Builds the search index where it is missing.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "clearsessions"], "source": "project", "grade": "dichiarato", "declared_in": "upgrade.sh:133", "has": "clearsessions", "inside": "upgrade.sh", "what": "Removes the expired sessions.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": "netbox", "argv": ["python3", "manage.py", "createsuperuser"], "interactive": true, "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/users/models/users.py:92", "declared_in": "docs/installation/3-netbox.md:282", "has": "manage.py createsuperuser", "what": "Creates the first administrator, asking for name and password.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["scripts/load_database.sh", "netbox.sql"], "source": "project", "grade": "dichiarato", "declared_in": "scripts/load_database.sh:8", "has": "scripts/load_database.sh netbox.sql", "needs": {"services": [{"name": "Postgres", "at": "scripts/load_database.sh:12"}], "files": [{"name": "a SQL dump, written by scripts/save_database.sh", "at": "scripts/save_database.sh:11"}]}, "what": "Recreates the development database and loads a dump into it.", "note": "The line cited is the usage comment of the script.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["sudo", "-u", "postgres", "psql", "$DB", "<", "$1"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/load_database.sh:17", "has": "psql $DB < $1", "inside": "scripts/load_database.sh", "what": "Loads the tables of the dump.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["scripts/drop_database.sh"], "source": "project", "grade": "dichiarato", "declared_in": "scripts/drop_database.sh:7", "has": "scripts/drop_database.sh", "needs": {"services": [{"name": "Postgres", "at": "scripts/drop_database.sh:11"}]}, "what": "Drops the development database and creates it empty.", "note": "The line cited is the usage comment of the script.", "in_daodan": "not measured"},
-
-{"kind": "starts", "unit": "netbox", "interface": "Web interface", "surface": "web", "root": ".","argv": ["/opt/netbox/venv/bin/gunicorn", "--pid", "/var/tmp/netbox.pid", "--pythonpath", "/opt/netbox/netbox", "--config", "/opt/netbox/gunicorn.py", "netbox.wsgi"], "source": "project", "grade": "dichiarato", "declared_in": "contrib/netbox.service:16", "has": "gunicorn --pid /var/tmp/netbox.pid", "port": 8001, "port_in": "contrib/gunicorn.py:2", "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}, {"name": "Redis", "at": "netbox/netbox/settings.py:179"}], "files": [{"name": "netbox/netbox/configuration.py", "at": "netbox/netbox/settings_utils.py:230"}, {"name": "gunicorn.py, copied from contrib", "at": "contrib/gunicorn.py:2"}], "commands": [{"name": "./upgrade.sh", "at": "upgrade.sh:97"}]}, "what": "The production start of the application: pages, REST API and GraphQL, behind the reverse proxy.", "note": "The commented line 19 of the unit starts uWSGI with contrib/uwsgi.ini instead, on the same port. The same process serves GraphiQL.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "netbox", "interface": "Web interface", "surface": "web", "root": "netbox", "argv": ["./manage.py", "runserver"], "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/manage.py:8", "declared_in": "docs/development/getting-started.md:129", "has": "./manage.py runserver", "port": 8000, "port_in": "docs/development/getting-started.md:135", "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}, {"name": "Redis", "at": "netbox/netbox/settings.py:179"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": "netbox/netbox/settings_utils.py:202"}], "files": [{"name": "netbox/netbox/configuration.py, or another module named by NETBOX_CONFIGURATION", "at": "netbox/netbox/settings_utils.py:230"}], "commands": [{"name": "manage.py migrate", "at": "upgrade.sh:97"}]}, "what": "The development server: pages, REST API and GraphQL.", "note": "It serves the static files only with DEBUG on.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "netbox", "interface": "Web interface", "surface": "web", "root": "netbox", "argv": ["python3", "manage.py", "runserver", "0.0.0.0:8000", "--insecure"], "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/manage.py:8", "declared_in": "docs/installation/3-netbox.md:293", "has": "runserver 0.0.0.0:8000 --insecure", "port": 8000, "port_in": "docs/installation/3-netbox.md:293", "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}, {"name": "Redis", "at": "netbox/netbox/settings.py:179"}], "files": [{"name": "netbox/netbox/configuration.py", "at": "netbox/netbox/settings_utils.py:230"}], "commands": [{"name": "./upgrade.sh", "at": "upgrade.sh:97"}, {"name": "manage.py createsuperuser", "at": "docs/installation/3-netbox.md:282"}]}, "what": "A trial start of an installation, which serves the static files with DEBUG off.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "netbox", "root": ".","argv": ["/opt/netbox/venv/bin/python3", "/opt/netbox/netbox/manage.py", "rqworker", "high", "default", "low"], "source": "project", "grade": "dichiarato", "declared_in": "contrib/netbox-rq.service:14", "has": "manage.py rqworker high default low", "port": null, "needs": {"services": [{"name": "Postgres", "at": "netbox/netbox/settings.py:306"}, {"name": "Redis", "at": "netbox/netbox/settings.py:385"}], "files": [{"name": "netbox/netbox/configuration.py", "at": "netbox/netbox/settings_utils.py:230"}]}, "what": "The background worker with its scheduler; it also schedules the system jobs.", "note": "It listens on no port.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "netbox", "root": ".", "argv": ["python3", "netbox/manage.py", "webhook_receiver"], "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "netbox/extras/management/commands/webhook_receiver.py:64", "declared_in": "docs/administration/management-commands.md:173", "has": "netbox/manage.py webhook_receiver", "port": 9000, "port_in": "netbox/extras/management/commands/webhook_receiver.py:64", "what": "A local listener that prints the webhooks it receives, for trials.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "netbox", "interface": "Documentation", "surface": "web", "root": ".", "argv": ["zensical", "serve"], "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "mkdocs.yml:3", "declared_in": "docs/development/release-checklist.md:53", "has": "zensical serve", "port": null, "what": "Serves the documentation locally.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": null, "whole_system": true, "interface": "Web interface", "surface": "web", "root": "netbox", "argv": ["python", "manage.py", "runserver"], "source": "proposal", "grade": "proposto", "before": [{"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/ci.yml:157"}, {"root": "netbox", "argv": ["python", "manage.py", "migrate"], "declared_in": "upgrade.sh:97"}, {"root": "netbox", "argv": ["python", "manage.py", "collectstatic", "--no-input"], "declared_in": "upgrade.sh:118"}, {"root": "netbox", "argv": ["python", "manage.py", "rqworker", "high", "default", "low"], "declared_in": "contrib/netbox-rq.service:14"}], "port": 8000, "port_in": "docs/development/getting-started.md:135", "needs": {"services": [{"name": "Postgres", "at": ".github/workflows/ci.yml:117"}, {"name": "Redis", "at": ".github/workflows/ci.yml:113"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": "netbox/netbox/settings_utils.py:202"}]}, "rests_on": ["docs/development/getting-started.md:129", "contrib/netbox-rq.service:14", "upgrade.sh:97", ".github/workflows/ci.yml:117", ".github/workflows/ci.yml:113"], "why": "No file starts everything together: the services must be there, the schema migrated, the worker running, then the server.", "what": "The server and its worker, with the two services they need.", "note": "The worker stays running in another process.", "in_daodan": "not measured"},
-{"kind": "debug", "unit": "netbox", "interface": "Web interface", "surface": "web", "root": "netbox", "argv": ["python", "-m", "debugpy", "--listen", "5678", "--wait-for-client", "manage.py", "runserver", "--noreload"], "source": "proposal", "grade": "proposto", "before": [{"root": "netbox", "argv": ["pip", "install", "debugpy"], "declared_in": null}], "rests_on": ["docs/development/getting-started.md:129", "netbox/manage.py:8"], "why": "The project declares no debug configuration; debugpy is the documented way to attach to a Python process, and the development server is the process to attach to.", "what": "The development server, waiting for a debugger.", "note": "debugpy is not a dependency of the project. With DEBUG on, django-debug-toolbar shows its panel in the pages.", "in_daodan": "not measured"},
-
-{"kind": "builds", "unit": "netbox", "interface": "Documentation", "root": ".", "argv": ["zensical", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:303", "has": "zensical build", "before": [{"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/ci.yml:300"}], "needs": {"tools": [{"name": "python 3.12", "at": ".github/workflows/ci.yml:289"}]}, "what": "Renders the documentation.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox", "interface": "Documentation", "root": ".", "argv": ["zensical", "build", "-c", "-s"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:88", "has": "zensical build -c -s", "before": [{"root": ".", "argv": ["python", "-m", "pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/release.yml:59"}], "what": "Renders the documentation from a clean cache, refusing warnings, for the package.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox", "interface": "Documentation", "root": ".", "argv": ["python", "-m", "zensical", "build", "--config-file", "mkdocs.yml"], "source": "project", "grade": "dichiarato", "declared_in": ".readthedocs.yaml:8", "has": "python -m zensical build --config-file mkdocs.yml", "what": "Renders the documentation on Read The Docs.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "build", "twine==$EXPECTED_TWINE_VERSION", "packaging==$EXPECTED_PACKAGING_VERSION"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:53", "has": "python -m pip install --upgrade", "needs": {"env": [{"name": "EXPECTED_TWINE_VERSION", "at": ".github/workflows/release.yml:36"}, {"name": "EXPECTED_PACKAGING_VERSION", "at": ".github/workflows/release.yml:37"}]}, "what": "Installs the packaging tools.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["python", "-m", "pip", "install", "-r", "requirements.txt"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:59", "has": "python -m pip install -r requirements.txt", "what": "Installs the documentation tools, which are dependencies of the project.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox", "root": ".", "argv": ["python", "-m", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:91", "has": "python -m build", "before": [{"root": ".", "argv": ["zensical", "build", "-c", "-s"], "declared_in": ".github/workflows/release.yml:88"}], "what": "Builds the source archive and the wheel.", "note": "The rendered documentation must be there: it is included in both.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox", "root": ".", "argv": ["python", "-m", "pip", "wheel", "--no-deps", "dist/*.tar.gz", "-w", "sdist-wheel/"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:184", "has": "pip wheel --no-deps dist/*.tar.gz", "what": "Builds a wheel from the source archive.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["sudo", "apt-get", "update", "&&", "sudo", "apt-get", "install", "-y", "libpq-dev"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:294", "has": "apt-get install -y libpq-dev", "what": "Installs the library that psycopg is compiled against.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["$RUNNER_TEMP/netbox-wheel-venv/bin/python", "-m", "pip", "install", "dist/*.whl"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:300", "has": "pip install dist/*.whl", "what": "Installs the built wheel in a clean environment.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["$RUNNER_TEMP/netbox-wheel-venv/bin/netbox", "upgrade", "--no-input"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:310", "has": "upgrade --no-input", "needs": {"services": [{"name": "Postgres", "at": ".github/workflows/release.yml:243"}, {"name": "Redis", "at": ".github/workflows/release.yml:256"}], "env": [{"name": "NETBOX_CONFIGURATION", "at": ".github/workflows/release.yml:266"}, {"name": "NETBOX_ROOT", "at": ".github/workflows/release.yml:305"}, {"name": "NETBOX_SMOKETEST_BASE", "at": ".github/workflows/release.yml:306"}, {"name": "PYTHONPATH", "at": ".github/workflows/release.yml:307"}, {"name": "POSTGRES_PASSWORD", "at": ".github/workflows/release.yml:269"}]}, "what": "Migrates the database and collects the static files of an installed package.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox", "root": ".", "argv": ["$RUNNER_TEMP/netbox-wheel-venv/bin/netbox", "setup", "--target", "$RUNNER_TEMP/nbroot"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release.yml:316", "has": "setup --target", "also_in": [".github/workflows/release.yml:224"], "what": "Creates the configuration files of a new instance.", "note": "Line 224 runs it from the environment netbox-cli-venv.", "in_daodan": "not measured"},
-
-{"kind": "prepares", "unit": "netbox/project-static", "root": ".", "argv": ["npm", "install", "-g", "yarn"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:256", "has": "npm install -g yarn", "what": "Installs Yarn.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "netbox/project-static", "targets": ["netbox/project-static", "netbox-graphiql"], "root": ".", "argv": ["yarn", "--cwd", "netbox/project-static"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:266", "has": "yarn --cwd netbox/project-static", "needs": {"tools": [{"name": "node 20.x", "at": ".github/workflows/ci.yml:253"}, {"name": "yarn", "at": ".github/workflows/ci.yml:256"}]}, "what": "Installs the dependencies of the front end and of its GraphiQL workspace.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": ".", "argv": ["scripts/verify-bundles.sh"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:275", "has": "scripts/verify-bundles.sh", "before": [{"root": ".", "argv": ["yarn", "--cwd", "netbox/project-static"], "declared_in": ".github/workflows/ci.yml:266"}], "what": "Bundles again and checks that the committed bundles do not change.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": ".", "argv": ["scripts/verify-bundles.sh"], "source": "project", "grade": "dichiarato", "declared_in": ".pre-commit-config.yaml:42", "has": "scripts/verify-bundles.sh", "what": "The same check, as a pre-commit hook.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": ".", "argv": ["yarn", "--cwd", "$PROJECT_STATIC", "bundle"], "shell": true, "source": "project", "grade": "dichiarato", "declared_in": "scripts/verify-bundles.sh:15", "has": "yarn --cwd $PROJECT_STATIC bundle", "inside": "scripts/verify-bundles.sh", "what": "Bundles the scripts and the styles.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": "netbox/project-static", "argv": ["node", "bundle.cjs"], "source": "project", "grade": "dichiarato", "declared_in": "netbox/project-static/package.json:12", "has": "node bundle.cjs", "what": "Bundles the styles and the scripts and copies the GraphiQL files, with esbuild.", "note": "The script is yarn bundle.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": "netbox/project-static", "argv": ["node", "bundle.cjs", "--styles"], "source": "project", "grade": "dichiarato", "declared_in": "netbox/project-static/package.json:13", "has": "node bundle.cjs --styles", "what": "Bundles the styles only.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "netbox/project-static", "root": "netbox/project-static", "argv": ["node", "bundle.cjs", "--scripts"], "source": "project", "grade": "dichiarato", "declared_in": "netbox/project-static/package.json:14", "has": "node bundle.cjs --scripts", "what": "Bundles the scripts only.", "in_daodan": "not measured"}
-],
-"environment": [
-{"name": "NETBOX_CONFIGURATION", "secret": false, "units": ["netbox"], "used_for": ["tests", "starts", "prepares"], "read_in": "netbox/netbox/settings_utils.py:202", "required": false, "default_in": "netbox/netbox/settings_utils.py:230", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:101", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:266", "how": "literal"}, {"where": "ci", "at": ".github/workflows/update-translation-strings.yml:19", "how": "literal"}, {"where": "docs", "at": "AGENTS.md:180", "how": "literal"}], "what": "The Python module with the configuration of the instance; without it netbox.configuration, which a checkout does not have."},
-{"name": "NETBOX_ROOT", "secret": false, "units": ["netbox"], "used_for": ["starts", "prepares"], "read_in": "netbox/netbox/settings_utils.py:50", "required": false, "default_in": "netbox/netbox/settings_utils.py:50", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:305", "how": "literal"}, {"where": "env file", "at": "contrib/netbox.env", "how": "literal"}, {"where": "docs", "at": "docs/installation/3b-python-package.md:187", "how": "literal"}], "what": "The folder of an instance installed from the package; a checkout does not read it."},
-{"name": "DJANGO_SETTINGS_MODULE", "secret": false, "units": ["netbox"], "used_for": ["tests", "starts", "prepares"], "read_in": "netbox/netbox/wsgi.py:6", "required": false, "default_in": "netbox/manage.py:6", "set_in": [{"where": "script", "at": "netbox/manage.py:6", "how": "literal"}, {"where": "script", "at": "netbox/netbox/cli.py:92", "how": "literal"}], "what": "Django's settings module, set by the entry points."},
-{"name": "UPDATE_QUERY_COUNTS", "secret": false, "units": ["netbox"], "used_for": ["tests", "prepares"], "read_in": "netbox/utilities/testing/query_counts.py:30", "required": false, "feature": "writing the baselines of SQL query counts", "default_in": null, "set_in": [{"where": "docs", "at": "docs/development/getting-started.md:196", "how": "literal"}], "what": "Makes the tests write the query count baselines."},
-{"name": "SKIP_QUERY_COUNTS", "secret": false, "units": ["netbox"], "used_for": ["tests"], "read_in": "netbox/utilities/testing/query_counts.py:35", "required": false, "feature": "skipping the check of SQL query counts", "default_in": null, "set_in": [{"where": "docs", "at": "docs/development/getting-started.md:204", "how": "literal"}], "what": "Makes the tests skip the query count baselines."},
-{"name": "PYTHON", "secret": false, "units": ["netbox"], "used_for": ["prepares"], "read_in": "upgrade.sh:22", "required": false, "default_in": "upgrade.sh:22", "set_in": [{"where": "script", "at": "upgrade.sh:33", "how": "literal"}], "what": "The Python executable that creates the virtual environment."},
-{"name": "NETBOX_SMOKETEST_BASE", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:6", "required": false, "default_in": "scripts/smoketest_configuration.py:6", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:306", "how": "literal"}], "what": "The folder of the media, reports and scripts in the smoke test of the package."},
-{"name": "NETBOX_SMOKETEST_API_TOKEN_PEPPER", "secret": true, "units": ["netbox"], "used_for": ["release"], "read_in": "scripts/smoketest_configuration.py:11", "required": false, "default_in": "scripts/smoketest_configuration.py:11", "set_in": [], "what": "The pepper of the API tokens in the smoke test."},
-{"name": "NETBOX_SMOKETEST_SECRET_KEY", "secret": true, "units": ["netbox"], "used_for": ["release"], "read_in": "scripts/smoketest_configuration.py:13", "required": false, "default_in": "scripts/smoketest_configuration.py:13", "set_in": [], "what": "Django's secret key in the smoke test."},
-{"name": "POSTGRES_DB", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:17", "required": false, "default_in": "scripts/smoketest_configuration.py:17", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:245", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:267", "how": "literal"}], "what": "The name of the database in the smoke test and in its service container."},
-{"name": "POSTGRES_USER", "secret": false, "units": ["netbox"], "used_for": ["tests", "prepares", "release"], "read_in": "scripts/smoketest_configuration.py:18", "required": false, "default_in": "scripts/smoketest_configuration.py:18", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:119", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:246", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:268", "how": "literal"}], "what": "The user of the database in the smoke test and in the service containers of CI."},
-{"name": "POSTGRES_PASSWORD", "secret": true, "units": ["netbox"], "used_for": ["tests", "prepares", "release"], "read_in": "scripts/smoketest_configuration.py:19", "required": false, "default_in": "scripts/smoketest_configuration.py:19", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:120", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:247", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:269", "how": "literal"}], "what": "The password of the database in the smoke test; required by the service containers of CI."},
-{"name": "POSTGRES_HOST", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:20", "required": false, "default_in": "scripts/smoketest_configuration.py:20", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:270", "how": "literal"}], "what": "The host of the database in the smoke test."},
-{"name": "POSTGRES_PORT", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:21", "required": false, "default_in": "scripts/smoketest_configuration.py:21", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:271", "how": "literal"}], "what": "The port of the database in the smoke test."},
-{"name": "REDIS_HOST", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:26", "required": false, "default_in": "scripts/smoketest_configuration.py:26", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:272", "how": "literal"}], "what": "The host of Redis in the smoke test."},
-{"name": "REDIS_PORT", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:27", "required": false, "default_in": "scripts/smoketest_configuration.py:27", "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:273", "how": "literal"}], "what": "The port of Redis in the smoke test."},
-{"name": "REDIS_PASSWORD", "secret": true, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:32", "required": false, "default_in": "scripts/smoketest_configuration.py:32", "set_in": [], "what": "The password of Redis in the smoke test."},
-{"name": "REDIS_TASKS_DATABASE", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:33", "required": false, "default_in": "scripts/smoketest_configuration.py:33", "set_in": [], "what": "The Redis database of the tasks in the smoke test."},
-{"name": "REDIS_CACHING_DATABASE", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": "scripts/smoketest_configuration.py:40", "required": false, "default_in": "scripts/smoketest_configuration.py:40", "set_in": [], "what": "The Redis database of the cache in the smoke test."},
-{"name": "PYTHONPATH", "secret": false, "units": ["netbox"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:307", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:307", "how": "literal"}], "what": "Lets the smoke test import its configuration from scripts."},
-{"name": "POSTGRES_CONTAINER", "secret": false, "units": ["netbox"], "used_for": ["prepares"], "read_in": ".github/workflows/ci.yml:207", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:204", "how": "reference"}, {"where": "ci", "at": ".github/workflows/ci.yml:212", "how": "reference"}], "what": "The id of the database container, for the dump and its load."},
-{"name": "RELEASE_PR", "secret": false, "units": ["netbox"], "used_for": ["tests", "prepares"], "read_in": ".github/workflows/ci.yml:144", "required": false, "feature": "tests against the compiled psycopg and a database built from scratch", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:102", "how": "reference"}], "what": "Tells the CI job that the pull request is a release."},
-{"name": "PSYCOPG_IMPL", "secret": false, "units": ["netbox"], "used_for": ["tests"], "read_in": ".github/workflows/ci.yml:145", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:145", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:151", "how": "literal"}], "what": "Which psycopg implementation the CI job uses."},
-{"name": "RUNNER_TEMP", "secret": false, "units": ["netbox"], "used_for": ["prepares", "release"], "read_in": ".github/workflows/ci.yml:207", "required": true, "default_in": null, "set_in": [], "what": "The temporary folder that the CI runner gives."},
-{"name": "LOCALE", "secret": false, "units": ["netbox"], "used_for": ["prepares"], "read_in": ".github/workflows/update-translation-strings.yml:48", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/update-translation-strings.yml:12", "how": "literal"}], "what": "The language whose strings are extracted."},
-{"name": "EXPECTED_TWINE_VERSION", "secret": false, "units": ["netbox"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:70", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:36", "how": "literal"}], "what": "The version of twine that the release requires."},
-{"name": "EXPECTED_PACKAGING_VERSION", "secret": false, "units": ["netbox"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:71", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:37", "how": "literal"}], "what": "The version of packaging that the release requires."},
-{"name": "TAG", "secret": false, "units": ["netbox"], "used_for": ["release"], "read_in": ".github/workflows/release.yml:104", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:102", "how": "reference"}], "what": "The release tag to verify."},
-{"name": "READTHEDOCS_OUTPUT", "secret": false, "units": ["netbox"], "used_for": ["builds"], "read_in": ".readthedocs.yaml:9", "required": true, "default_in": null, "set_in": [], "what": "The output folder that Read The Docs gives."},
-{"name": "HOUSEKEEPING_SECRET_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/update-translation-strings.yml:27", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/update-translation-strings.yml:27", "how": "secret"}, {"where": "ci", "at": ".github/workflows/vouch-manage-by-discussion.yml:30", "how": "secret"}], "what": "The key of the GitHub app that commits the source strings and the list of vouched people."},
-{"name": "ANTHROPIC_API_KEY", "secret": true, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:207", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:47", "how": "secret"}, {"where": "ci", "at": ".github/workflows/claude.yml:38", "how": "secret"}], "what": "The key of the model API used by the triage and the pull request assistant."},
-{"name": "ANTHROPIC_MODEL", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:37", "required": false, "default_in": ".github/scripts/triage_issue.py:37", "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:48", "how": "literal"}], "what": "The model of the issue triage."},
-{"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": [], "read_in": ".github/workflows/vouch-check-pr.yml:32", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/vouch-check-pr.yml:32", "how": "secret"}, {"where": "ci", "at": ".github/workflows/vouch-manage-by-discussion.yml:49", "how": "secret"}], "what": "The token of the workflow run, for the vouching actions."},
-{"name": "GH_TOKEN", "secret": true, "units": [], "used_for": [], "read_in": ".github/workflows/claude-issue-triage.yml:36", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:36", "how": "secret"}, {"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:50", "how": "secret"}, {"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:207", "how": "secret"}, {"where": "ci", "at": ".github/workflows/enforce-issue-labels.yml:20", "how": "secret"}, {"where": "ci", "at": ".github/workflows/enforce-milestone.yml:20", "how": "secret"}], "what": "The token of the workflow run, for the gh commands."},
-{"name": "QUERY_PROMPT", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:143", "required": false, "feature": "search of possible duplicates", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:55", "how": "literal"}], "what": "The prompt that proposes the searches of the triage."},
-{"name": "TRIAGE_PROMPT", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:210", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:74", "how": "literal"}], "what": "The prompt of the triage."},
-{"name": "TEMPLATES_PATH", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:232", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:51", "how": "literal"}], "what": "The file with the issue templates, for the triage."},
-{"name": "RELEASES_PATH", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:233", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/claude-issue-triage.yml:52", "how": "literal"}], "what": "The file with the latest releases, for the triage."},
-{"name": "GITHUB_REPOSITORY", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:168", "required": true, "default_in": null, "set_in": [], "what": "The repository, given by the CI runner, for the triage searches."},
-{"name": "GITHUB_EVENT_PATH", "secret": false, "units": ["netbox"], "used_for": [], "read_in": ".github/scripts/triage_issue.py:73", "required": false, "default_in": null, "set_in": [], "what": "The file with the event, given by the CI runner, for the triage."}
-],
-"logins": [
-{"interface": "Log In", "unit": "netbox", "method": "form", "at": "netbox/templates/login.html:42", "has": "{% url 'login' %}", "checked_at": "netbox/account/views.py:113", "account": {"from": "seed", "env": [], "at": "netbox/users/models/users.py:92", "documented_in": "docs/installation/3-netbox.md:282"}, "needed_for": ["starts of netbox", "Sign-in with username and password"], "what": "The sign-in form with an administrator created by createsuperuser."},
-{"interface": "Log In", "unit": "netbox", "method": "form", "at": "netbox/templates/login.html:42", "has": "{% url 'login' %}", "checked_at": "netbox/account/views.py:113", "account": {"from": "fixture", "env": [], "at": "netbox/utilities/testing/base.py:40", "user": "testuser"}, "needed_for": ["tests of netbox"], "what": "The account that the tests create and sign in without the form."},
-{"interface": "Log In", "unit": null, "method": "external provider", "external": "Identity provider", "at": "netbox/templates/login.html:94", "has": "sso-login-form", "checked_at": "netbox/netbox/urls.py:24", "account": {"from": "external", "env": [], "at": "netbox/netbox/settings.py:738"}, "needed_for": ["Sign-in with single sign-on"], "what": "The buttons of the single sign-on backends that the instance configures."},
-{"interface": "Log In", "unit": null, "method": "form", "external": "LDAP directory", "at": "netbox/templates/login.html:42", "has": "{% url 'login' %}", "checked_at": "netbox/netbox/authentication/__init__.py:360", "account": {"from": "external", "env": [], "at": "netbox/netbox/authentication/__init__.py:348"}, "needed_for": ["Sign-in with the LDAP directory"], "what": "The same form, checked by the directory when the LDAP backend is configured."},
-{"interface": null, "unit": "netbox", "method": "token", "at": "netbox/netbox/api/authentication.py:25", "has": "def authenticate", "checked_at": "netbox/netbox/api/authentication.py:66", "account": {"from": "registration", "env": [], "at": "netbox/users/api/views.py:81", "documented_in": "docs/integrations/rest-api.md:935"}, "needed_for": ["API request authentication", "Object write over the REST API", "GraphQL query of a client"], "what": "A token in the Authorization header, created on the account page or with the provisioning route."},
-{"interface": null, "unit": "netbox", "method": "token", "at": "netbox/netbox/api/authentication.py:25", "has": "def authenticate", "checked_at": "netbox/netbox/api/authentication.py:66", "account": {"from": "fixture", "env": [], "at": "netbox/utilities/testing/api.py:126"}, "needed_for": ["tests of netbox"], "what": "The token that the API tests create."},
-{"interface": null, "unit": "netbox", "method": "basic", "at": "netbox/users/api/urls.py:20", "has": "tokens/provision/", "checked_at": "netbox/users/api/serializers_/tokens.py:110", "account": {"from": "seed", "env": [], "at": "netbox/users/models/users.py:92", "documented_in": "docs/installation/3-netbox.md:282"}, "needed_for": ["API token provisioning with a password"], "what": "A name and a password in the JSON body, to obtain a token."}
-],
-"gaps": [
-{"class": "no_ui_tests", "unit": "netbox", "what": "Web interface, GraphiQL and Documentation have no test driven by a browser.", "why": "The tests call the views with Django's test client; there is no Selenium or Playwright."},
-{"class": "no_tests", "unit": "netbox/project-static", "what": "The front end has no tests.", "why": "package.json has only bundle, format and validate scripts, and no test file exists."},
-{"class": "no_tests", "unit": "netbox-graphiql", "what": "The GraphiQL workspace has no tests.", "why": "It is a manifest of dependencies, without scripts or sources."},
-{"class": "not_started", "unit": "netbox/project-static", "what": "The front end is not started on its own.", "why": "It is bundled into static files that the application serves; there is no development server."},
-{"class": "not_started", "unit": "netbox-graphiql", "what": "The GraphiQL workspace is not started.", "why": "Its dependencies are copied by the bundle of the front end and served by the application."},
-{"class": "no_debug", "unit": "netbox/project-static", "what": "No debug command.", "why": "It runs in the browser, from a bundle with source maps."},
-{"class": "no_debug", "unit": "netbox-graphiql", "what": "No debug command.", "why": "It has no code of its own."},
-{"class": "other_kind", "unit": "netbox", "what": "ruff check (CI action and pre-commit), manage.py check and makemigrations --check, coverage combine and report, twine check, scripts/verify_dependencies.py, verify_release_tag.py, verify_sdist_contents.py, verify_wheel_contents.py and verify_wheel_metadata.py, scripts/verify-openapi.sh, scripts/save_database.sh, netbox version, secret-key and check, manage.py nbshell, syncdatasource and runscript, gh issue commands of the workflows.", "why": "Lint, checks, release, dumps and shells are none of the five kinds."},
-{"class": "other_kind", "unit": "netbox/project-static", "what": "yarn format, format:scripts, format:styles, validate, validate:lint, validate:types, validate:formatting and its two parts.", "why": "Format, lint and type check; CI and pre-commit run validate."},
-{"class": "port_not_declared", "unit": "netbox", "what": "The port of zensical serve.", "why": "mkdocs.yml has no address; the tool's default is not written in the project."},
-{"class": "environment_file", "unit": "netbox", "what": "contrib/netbox.env: one name, NETBOX_ROOT, was read; its value was not.", "why": "It is a tracked file of values, an example for the systemd units of a pip installation."},
-{"class": "secret_in_source", "unit": "netbox", "what": "netbox/netbox/configuration_testing.py:12, 47 and 52: the database password, the secret key and the pepper of the test configuration.", "why": "Written as literals; the file says that they are for tests only."},
-{"class": "secret_in_source", "unit": "netbox", "what": ".github/workflows/ci.yml:120 and .github/workflows/release.yml:247 and 269: the password of the service containers.", "why": "Written as literals in the workflows."},
-{"class": "secret_in_source", "unit": "netbox", "what": "scripts/smoketest_configuration.py:11, 13 and 19: default values of the pepper, of the secret key and of the database password.", "why": "Defaults of the variables of the smoke test."},
-{"class": "secret_in_source", "unit": "netbox", "what": ".claude/skills/run-tests/SKILL.md:22: the credentials of the test database.", "why": "Written in the instructions for the tests."},
-{"class": "no_test_account", "unit": "netbox", "what": "A started instance has no account.", "why": "createsuperuser asks a person for the name and the password; the project has no seed, and the demo data of the documentation are in another repository."},
-{"class": "external_account_required", "unit": "netbox", "what": "Single sign-on and LDAP need an account of the configured service.", "why": "The backend and its credentials are in the configuration of the instance."},
-{"class": "outside_repository", "unit": "netbox", "what": "netbox/netbox/configuration.py and ldap_config.py, gunicorn.py and local_requirements.txt of an instance.", "why": "They are written by who installs, from the templates, and git ignores them; the required parameters are ALLOWED_HOSTS, DATABASES, REDIS and SECRET_KEY, with API_TOKEN_PEPPERS for version 2 tokens. They are Python names, not environment variables."},
-{"class": "outside_repository", "unit": "netbox", "what": "The demo data loaded with loaddata.", "why": "They are in the netbox-demo-data repository."},
-{"class": "not_established", "unit": "netbox", "what": "The sign-in with a trusted header of the reverse proxy is not in logins.", "why": "None of the methods of the brief is a header; it is off by default, the header is HTTP_REMOTE_USER, read at netbox/netbox/middleware.py:179."},
-{"class": "not_established", "unit": "netbox", "what": "The order of the units is not declared: whether the server runs without the worker.", "why": "It does run, but scripts, background writes, webhooks and synchronizations wait for a worker (netbox/extras/views.py:1755 refuses a script without one)."},
-{"class": "not_established", "unit": "netbox", "what": "The variables that Jinja templates read with env().", "why": "The names are patterns in JINJA_ENVIRONMENT_PARAMS of the instance (netbox/utilities/jinja2.py:45)."},
-{"class": "not_established", "unit": "netbox", "what": "The variables of the workflow steps that only close or comment issues (GH_REPO, NUMBER, COMMENT, ISSUE, ISSUE_NUMBER, VERDICT_JSON).", "why": "They are values of the event, in steps that neither test, start, build, prepare nor release; the variables of the triage script and the tokens are listed with an empty used_for."}
-]}
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "netbox",
+  "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "test",
+        "netbox/",
+        "--parallel",
+        "--keepdb",
+        "--timing"
+      ],
+      "runner": "django test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:227",
+      "has": "test netbox/ --parallel --keepdb --timing",
+      "needs": {
+        "services": [
+          {
+            "name": "Redis",
+            "at": ".github/workflows/ci.yml:113"
+          },
+          {
+            "name": "Postgres",
+            "at": ".github/workflows/ci.yml:117"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/ci.yml:101"
+          }
+        ],
+        "commands": [
+          {
+            "name": "collectstatic, because SVG tests read the collected CSS",
+            "at": ".github/workflows/ci.yml:166"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python 3.12, 3.13 or 3.14",
+            "at": ".github/workflows/ci.yml:105"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:157"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements_testing.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:158"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "netbox/manage.py",
+            "makemigrations",
+            "--check"
+          ],
+          "declared_in": ".github/workflows/ci.yml:161"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "netbox/manage.py",
+            "collectstatic",
+            "--no-input"
+          ],
+          "declared_in": ".github/workflows/ci.yml:166"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "netbox/manage.py",
+            "migrate",
+            "--no-input",
+            "--run-syncdb"
+          ],
+          "declared_in": ".github/workflows/ci.yml:206"
+        }
+      ],
+      "what": "The whole test suite, in parallel, on a migrated test database.",
+      "note": "The migrate step and the load of the dump run only when the release PR flag is off; without them Django builds the test database itself. The database password is in the test configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "run",
+        "netbox/manage.py",
+        "test",
+        "netbox/",
+        "--parallel",
+        "--keepdb",
+        "--timing"
+      ],
+      "runner": "django test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:231",
+      "has": "coverage run netbox/manage.py test netbox/",
+      "needs": {
+        "services": [
+          {
+            "name": "Redis",
+            "at": ".github/workflows/ci.yml:113"
+          },
+          {
+            "name": "Postgres",
+            "at": ".github/workflows/ci.yml:117"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/ci.yml:101"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python 3.14",
+            "at": ".github/workflows/ci.yml:109"
+          }
+        ]
+      },
+      "what": "The whole test suite with coverage, on Python 3.14 only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "python",
+        "manage.py",
+        "test",
+        "--keepdb"
+      ],
+      "env": {
+        "SKIP_QUERY_COUNTS": "1"
+      },
+      "runner": "django test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/utilities/testing/query_counts.py:22",
+      "declared_in": "docs/development/getting-started.md:204",
+      "has": "SKIP_QUERY_COUNTS=1 python manage.py test --keepdb",
+      "needs": {
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": "netbox/netbox/settings_utils.py:202"
+          },
+          {
+            "name": "SKIP_QUERY_COUNTS",
+            "at": "netbox/utilities/testing/query_counts.py:22"
+          }
+        ]
+      },
+      "what": "The test suite without the check of the number of SQL queries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "python",
+        "manage.py",
+        "test",
+        "--keepdb"
+      ],
+      "env": {
+        "UPDATE_QUERY_COUNTS": "1"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/utilities/testing/query_counts.py:21",
+      "declared_in": "docs/development/getting-started.md:196",
+      "has": "UPDATE_QUERY_COUNTS=1 python manage.py test --keepdb",
+      "needs": {
+        "env": [
+          {
+            "name": "UPDATE_QUERY_COUNTS",
+            "at": "netbox/utilities/testing/query_counts.py:21"
+          }
+        ]
+      },
+      "what": "Writes again the baselines of SQL query counts that the tests compare with.",
+      "note": "It must run serially.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:156",
+      "has": "python -m pip install --upgrade pip",
+      "also_in": [
+        ".github/workflows/ci.yml:299",
+        ".github/workflows/update-translation-strings.yml:44"
+      ],
+      "what": "Updates pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:157",
+      "has": "pip install -r requirements.txt",
+      "also_in": [
+        ".github/workflows/ci.yml:300",
+        ".github/workflows/update-translation-strings.yml:45"
+      ],
+      "what": "Installs the dependencies.",
+      "note": "Outside a release PR, CI first replaces psycopg[c,pool] with psycopg[binary,pool] in requirements.txt (line 148), so that libpq is not needed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements_testing.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:158",
+      "has": "pip install -r requirements_testing.txt",
+      "what": "Installs coverage, dulwich and tblib for the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "s/^psycopg\\[c,pool\\]==/psycopg[binary,pool]==/",
+        "requirements.txt"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:148",
+      "has": "sed -i 's/^psycopg",
+      "also_in": [
+        ".github/workflows/ci.yml:298"
+      ],
+      "what": "Selects the prebuilt psycopg wheels.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "collectstatic",
+        "--no-input"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:166",
+      "has": "collectstatic --no-input",
+      "needs": {
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/ci.yml:101"
+          }
+        ]
+      },
+      "what": "Collects the static files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "migrate",
+        "--no-input",
+        "--run-syncdb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:206",
+      "has": "migrate --no-input --run-syncdb",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": ".github/workflows/ci.yml:117"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/ci.yml:101"
+          }
+        ]
+      },
+      "what": "Builds the migrated database that becomes the test database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "$POSTGRES_CONTAINER",
+        "pg_dump",
+        "-U",
+        "netbox",
+        "-Fc",
+        "netbox",
+        ">",
+        "$RUNNER_TEMP/test_netbox.dump"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:207",
+      "has": "pg_dump -U netbox -Fc netbox",
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGRES_CONTAINER",
+            "at": ".github/workflows/ci.yml:204"
+          }
+        ]
+      },
+      "what": "Saves the migrated database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "$POSTGRES_CONTAINER",
+        "createdb",
+        "-U",
+        "netbox",
+        "test_netbox"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:214",
+      "has": "createdb -U netbox test_netbox",
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGRES_CONTAINER",
+            "at": ".github/workflows/ci.yml:212"
+          }
+        ]
+      },
+      "what": "Creates the test database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "$POSTGRES_CONTAINER",
+        "pg_restore",
+        "-U",
+        "netbox",
+        "-d",
+        "test_netbox",
+        "--exit-on-error",
+        "<",
+        "$RUNNER_TEMP/test_netbox.dump"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:215",
+      "has": "pg_restore -U netbox -d test_netbox",
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGRES_CONTAINER",
+            "at": ".github/workflows/ci.yml:212"
+          }
+        ]
+      },
+      "what": "Loads the saved database into the test database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "gettext"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-translation-strings.yml:40",
+      "has": "sudo apt install -y gettext",
+      "what": "Installs gettext for the extraction of the strings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "netbox/manage.py",
+        "makemessages",
+        "-l",
+        "${{ env.LOCALE }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/update-translation-strings.yml:48",
+      "has": "makemessages -l",
+      "needs": {
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/update-translation-strings.yml:19"
+          },
+          {
+            "name": "LOCALE",
+            "at": ".github/workflows/update-translation-strings.yml:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gettext",
+            "at": ".github/workflows/update-translation-strings.yml:40"
+          }
+        ]
+      },
+      "what": "Extracts the translatable strings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "./manage.py",
+        "compilemessages"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/development/release-checklist.md:149",
+      "has": "./manage.py compilemessages",
+      "also_in": [
+        "docs/development/translations.md:44"
+      ],
+      "what": "Compiles the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "./manage.py",
+        "buildschema",
+        "--write"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/dcim/management/commands/buildschema.py:33",
+      "declared_in": "docs/development/release-checklist.md:169",
+      "has": "./manage.py buildschema --write",
+      "what": "Generates the validation schema of the device type definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "./manage.py",
+        "spectacular",
+        "--format",
+        "openapi-json",
+        ">",
+        "../contrib/openapi.json"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/development/release-checklist.md:182",
+      "has": "spectacular --format openapi-json",
+      "what": "Generates the stored OpenAPI schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "$PROJECT_ROOT/netbox/manage.py",
+        "spectacular",
+        "--format",
+        "openapi-json"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/verify-openapi.sh:7",
+      "has": "spectacular --format openapi-json",
+      "inside": "scripts/verify-openapi.sh",
+      "what": "Generates the OpenAPI schema that the script compares with the stored one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "./upgrade.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:33",
+      "has": "./upgrade.sh",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          },
+          {
+            "name": "Redis",
+            "at": "netbox/netbox/settings.py:179"
+          }
+        ],
+        "files": [
+          {
+            "name": "netbox/netbox/configuration.py, written by a person from configuration_example.py",
+            "at": "netbox/netbox/settings_utils.py:230"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYTHON",
+            "at": "upgrade.sh:22"
+          }
+        ]
+      },
+      "what": "Installs or upgrades an instance: virtual environment, dependencies, migrations, documentation, static files, search index.",
+      "note": "With --readonly it stops after the dependencies. The line cited is the script's own help.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "${PYTHON}",
+        "-m",
+        "venv",
+        "${VIRTUALENV}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:51",
+      "has": "-m venv",
+      "inside": "upgrade.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PYTHON",
+            "at": "upgrade.sh:22"
+          }
+        ]
+      },
+      "what": "Creates the virtual environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:66",
+      "has": "pip install --upgrade pip",
+      "inside": "upgrade.sh",
+      "what": "Updates pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "wheel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:72",
+      "has": "pip install wheel",
+      "inside": "upgrade.sh",
+      "what": "Installs wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:77",
+      "has": "pip install -r requirements.txt",
+      "inside": "upgrade.sh",
+      "also_in": [
+        ".readthedocs.yaml:7"
+      ],
+      "what": "Installs the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "local_requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:83",
+      "has": "pip install -r local_requirements.txt",
+      "inside": "upgrade.sh",
+      "needs": {
+        "files": [
+          {
+            "name": "local_requirements.txt, only when it exists",
+            "at": "upgrade.sh:82"
+          }
+        ]
+      },
+      "what": "Installs the optional packages and plugins of the instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "migrate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:97",
+      "has": "netbox/manage.py migrate",
+      "inside": "upgrade.sh",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          }
+        ]
+      },
+      "what": "Applies the database migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "trace_paths",
+        "--no-input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:103",
+      "has": "trace_paths --no-input",
+      "inside": "upgrade.sh",
+      "what": "Calculates the missing cable paths.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "rebuild_config_context_cache"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:108",
+      "has": "rebuild_config_context_cache",
+      "inside": "upgrade.sh",
+      "what": "Renders the config context of devices and virtual machines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "interface": "Documentation",
+      "root": ".",
+      "argv": [
+        "zensical",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:113",
+      "has": "zensical build",
+      "inside": "upgrade.sh",
+      "also_in": [
+        ".pre-commit-config.yaml:28"
+      ],
+      "what": "Renders the documentation into netbox/project-static/docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "collectstatic",
+        "--no-input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:118",
+      "has": "collectstatic --no-input",
+      "inside": "upgrade.sh",
+      "what": "Collects the static files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "remove_stale_contenttypes",
+        "--no-input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:123",
+      "has": "remove_stale_contenttypes",
+      "inside": "upgrade.sh",
+      "what": "Removes the content types of models that no longer exist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "reindex",
+        "--lazy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:128",
+      "has": "reindex --lazy",
+      "inside": "upgrade.sh",
+      "what": "Builds the search index where it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "clearsessions"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "upgrade.sh:133",
+      "has": "clearsessions",
+      "inside": "upgrade.sh",
+      "what": "Removes the expired sessions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": "netbox",
+      "argv": [
+        "python3",
+        "manage.py",
+        "createsuperuser"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/users/models/users.py:92",
+      "declared_in": "docs/installation/3-netbox.md:282",
+      "has": "manage.py createsuperuser",
+      "what": "Creates the first administrator, asking for name and password.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "scripts/load_database.sh",
+        "netbox.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/load_database.sh:8",
+      "has": "scripts/load_database.sh netbox.sql",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "scripts/load_database.sh:12"
+          }
+        ],
+        "files": [
+          {
+            "name": "a SQL dump, written by scripts/save_database.sh",
+            "at": "scripts/save_database.sh:11"
+          }
+        ]
+      },
+      "what": "Recreates the development database and loads a dump into it.",
+      "note": "The line cited is the usage comment of the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "-u",
+        "postgres",
+        "psql",
+        "$DB",
+        "<",
+        "$1"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/load_database.sh:17",
+      "has": "psql $DB < $1",
+      "inside": "scripts/load_database.sh",
+      "what": "Loads the tables of the dump.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "scripts/drop_database.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/drop_database.sh:7",
+      "has": "scripts/drop_database.sh",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "scripts/drop_database.sh:11"
+          }
+        ]
+      },
+      "what": "Drops the development database and creates it empty.",
+      "note": "The line cited is the usage comment of the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/opt/netbox/venv/bin/gunicorn",
+        "--pid",
+        "/var/tmp/netbox.pid",
+        "--pythonpath",
+        "/opt/netbox/netbox",
+        "--config",
+        "/opt/netbox/gunicorn.py",
+        "netbox.wsgi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/netbox.service:16",
+      "has": "gunicorn --pid /var/tmp/netbox.pid",
+      "port": 8001,
+      "port_in": "contrib/gunicorn.py:2",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          },
+          {
+            "name": "Redis",
+            "at": "netbox/netbox/settings.py:179"
+          }
+        ],
+        "files": [
+          {
+            "name": "netbox/netbox/configuration.py",
+            "at": "netbox/netbox/settings_utils.py:230"
+          },
+          {
+            "name": "gunicorn.py, copied from contrib",
+            "at": "contrib/gunicorn.py:2"
+          }
+        ],
+        "commands": [
+          {
+            "name": "./upgrade.sh",
+            "at": "upgrade.sh:97"
+          }
+        ]
+      },
+      "what": "The production start of the application: pages, REST API and GraphQL, behind the reverse proxy.",
+      "note": "The commented line 19 of the unit starts uWSGI with contrib/uwsgi.ini instead, on the same port. The same process serves GraphiQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": "netbox",
+      "argv": [
+        "./manage.py",
+        "runserver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/manage.py:8",
+      "declared_in": "docs/development/getting-started.md:129",
+      "has": "./manage.py runserver",
+      "port": 8000,
+      "port_in": "docs/development/getting-started.md:135",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          },
+          {
+            "name": "Redis",
+            "at": "netbox/netbox/settings.py:179"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": "netbox/netbox/settings_utils.py:202"
+          }
+        ],
+        "files": [
+          {
+            "name": "netbox/netbox/configuration.py, or another module named by NETBOX_CONFIGURATION",
+            "at": "netbox/netbox/settings_utils.py:230"
+          }
+        ],
+        "commands": [
+          {
+            "name": "manage.py migrate",
+            "at": "upgrade.sh:97"
+          }
+        ]
+      },
+      "what": "The development server: pages, REST API and GraphQL.",
+      "note": "It serves the static files only with DEBUG on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": "netbox",
+      "argv": [
+        "python3",
+        "manage.py",
+        "runserver",
+        "0.0.0.0:8000",
+        "--insecure"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/manage.py:8",
+      "declared_in": "docs/installation/3-netbox.md:293",
+      "has": "runserver 0.0.0.0:8000 --insecure",
+      "port": 8000,
+      "port_in": "docs/installation/3-netbox.md:293",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          },
+          {
+            "name": "Redis",
+            "at": "netbox/netbox/settings.py:179"
+          }
+        ],
+        "files": [
+          {
+            "name": "netbox/netbox/configuration.py",
+            "at": "netbox/netbox/settings_utils.py:230"
+          }
+        ],
+        "commands": [
+          {
+            "name": "./upgrade.sh",
+            "at": "upgrade.sh:97"
+          },
+          {
+            "name": "manage.py createsuperuser",
+            "at": "docs/installation/3-netbox.md:282"
+          }
+        ]
+      },
+      "what": "A trial start of an installation, which serves the static files with DEBUG off.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "/opt/netbox/venv/bin/python3",
+        "/opt/netbox/netbox/manage.py",
+        "rqworker",
+        "high",
+        "default",
+        "low"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/netbox-rq.service:14",
+      "has": "manage.py rqworker high default low",
+      "port": null,
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": "netbox/netbox/settings.py:306"
+          },
+          {
+            "name": "Redis",
+            "at": "netbox/netbox/settings.py:385"
+          }
+        ],
+        "files": [
+          {
+            "name": "netbox/netbox/configuration.py",
+            "at": "netbox/netbox/settings_utils.py:230"
+          }
+        ]
+      },
+      "what": "The background worker with its scheduler; it also schedules the system jobs.",
+      "note": "It listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python3",
+        "netbox/manage.py",
+        "webhook_receiver"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "netbox/extras/management/commands/webhook_receiver.py:64",
+      "declared_in": "docs/administration/management-commands.md:173",
+      "has": "netbox/manage.py webhook_receiver",
+      "port": 9000,
+      "port_in": "netbox/extras/management/commands/webhook_receiver.py:64",
+      "what": "A local listener that prints the webhooks it receives, for trials.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "netbox",
+      "interface": "Documentation",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "zensical",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mkdocs.yml:3",
+      "declared_in": "docs/development/release-checklist.md:53",
+      "has": "zensical serve",
+      "port": null,
+      "what": "Serves the documentation locally.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web interface",
+      "surface": "web",
+      "root": "netbox",
+      "argv": [
+        "python",
+        "manage.py",
+        "runserver"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:157"
+        },
+        {
+          "root": "netbox",
+          "argv": [
+            "python",
+            "manage.py",
+            "migrate"
+          ],
+          "declared_in": "upgrade.sh:97"
+        },
+        {
+          "root": "netbox",
+          "argv": [
+            "python",
+            "manage.py",
+            "collectstatic",
+            "--no-input"
+          ],
+          "declared_in": "upgrade.sh:118"
+        },
+        {
+          "root": "netbox",
+          "argv": [
+            "python",
+            "manage.py",
+            "rqworker",
+            "high",
+            "default",
+            "low"
+          ],
+          "declared_in": "contrib/netbox-rq.service:14"
+        }
+      ],
+      "port": 8000,
+      "port_in": "docs/development/getting-started.md:135",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": ".github/workflows/ci.yml:117"
+          },
+          {
+            "name": "Redis",
+            "at": ".github/workflows/ci.yml:113"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": "netbox/netbox/settings_utils.py:202"
+          }
+        ]
+      },
+      "rests_on": [
+        "docs/development/getting-started.md:129",
+        "contrib/netbox-rq.service:14",
+        "upgrade.sh:97",
+        ".github/workflows/ci.yml:117",
+        ".github/workflows/ci.yml:113"
+      ],
+      "why": "No file starts everything together: the services must be there, the schema migrated, the worker running, then the server.",
+      "what": "The server and its worker, with the two services they need.",
+      "note": "The worker stays running in another process.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "netbox",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": "netbox",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "--wait-for-client",
+        "manage.py",
+        "runserver",
+        "--noreload"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": "netbox",
+          "argv": [
+            "pip",
+            "install",
+            "debugpy"
+          ],
+          "declared_in": null
+        }
+      ],
+      "rests_on": [
+        "docs/development/getting-started.md:129",
+        "netbox/manage.py:8"
+      ],
+      "why": "The project declares no debug configuration; debugpy is the documented way to attach to a Python process, and the development server is the process to attach to.",
+      "what": "The development server, waiting for a debugger.",
+      "note": "debugpy is not a dependency of the project. With DEBUG on, django-debug-toolbar shows its panel in the pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "interface": "Documentation",
+      "root": ".",
+      "argv": [
+        "zensical",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:303",
+      "has": "zensical build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:300"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python 3.12",
+            "at": ".github/workflows/ci.yml:289"
+          }
+        ]
+      },
+      "what": "Renders the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "interface": "Documentation",
+      "root": ".",
+      "argv": [
+        "zensical",
+        "build",
+        "-c",
+        "-s"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:88",
+      "has": "zensical build -c -s",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/release.yml:59"
+        }
+      ],
+      "what": "Renders the documentation from a clean cache, refusing warnings, for the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "interface": "Documentation",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "zensical",
+        "build",
+        "--config-file",
+        "mkdocs.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:8",
+      "has": "python -m zensical build --config-file mkdocs.yml",
+      "what": "Renders the documentation on Read The Docs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "build",
+        "twine==$EXPECTED_TWINE_VERSION",
+        "packaging==$EXPECTED_PACKAGING_VERSION"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:53",
+      "has": "python -m pip install --upgrade",
+      "needs": {
+        "env": [
+          {
+            "name": "EXPECTED_TWINE_VERSION",
+            "at": ".github/workflows/release.yml:36"
+          },
+          {
+            "name": "EXPECTED_PACKAGING_VERSION",
+            "at": ".github/workflows/release.yml:37"
+          }
+        ]
+      },
+      "what": "Installs the packaging tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:59",
+      "has": "python -m pip install -r requirements.txt",
+      "what": "Installs the documentation tools, which are dependencies of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:91",
+      "has": "python -m build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "zensical",
+            "build",
+            "-c",
+            "-s"
+          ],
+          "declared_in": ".github/workflows/release.yml:88"
+        }
+      ],
+      "what": "Builds the source archive and the wheel.",
+      "note": "The rendered documentation must be there: it is included in both.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "dist/*.tar.gz",
+        "-w",
+        "sdist-wheel/"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:184",
+      "has": "pip wheel --no-deps dist/*.tar.gz",
+      "what": "Builds a wheel from the source archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update",
+        "&&",
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libpq-dev"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:294",
+      "has": "apt-get install -y libpq-dev",
+      "what": "Installs the library that psycopg is compiled against.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "$RUNNER_TEMP/netbox-wheel-venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "dist/*.whl"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:300",
+      "has": "pip install dist/*.whl",
+      "what": "Installs the built wheel in a clean environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "$RUNNER_TEMP/netbox-wheel-venv/bin/netbox",
+        "upgrade",
+        "--no-input"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:310",
+      "has": "upgrade --no-input",
+      "needs": {
+        "services": [
+          {
+            "name": "Postgres",
+            "at": ".github/workflows/release.yml:243"
+          },
+          {
+            "name": "Redis",
+            "at": ".github/workflows/release.yml:256"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETBOX_CONFIGURATION",
+            "at": ".github/workflows/release.yml:266"
+          },
+          {
+            "name": "NETBOX_ROOT",
+            "at": ".github/workflows/release.yml:305"
+          },
+          {
+            "name": "NETBOX_SMOKETEST_BASE",
+            "at": ".github/workflows/release.yml:306"
+          },
+          {
+            "name": "PYTHONPATH",
+            "at": ".github/workflows/release.yml:307"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": ".github/workflows/release.yml:269"
+          }
+        ]
+      },
+      "what": "Migrates the database and collects the static files of an installed package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox",
+      "root": ".",
+      "argv": [
+        "$RUNNER_TEMP/netbox-wheel-venv/bin/netbox",
+        "setup",
+        "--target",
+        "$RUNNER_TEMP/nbroot"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:316",
+      "has": "setup --target",
+      "also_in": [
+        ".github/workflows/release.yml:224"
+      ],
+      "what": "Creates the configuration files of a new instance.",
+      "note": "Line 224 runs it from the environment netbox-cli-venv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox/project-static",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "yarn"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:256",
+      "has": "npm install -g yarn",
+      "what": "Installs Yarn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "netbox/project-static",
+      "targets": [
+        "netbox/project-static",
+        "netbox-graphiql"
+      ],
+      "root": ".",
+      "argv": [
+        "yarn",
+        "--cwd",
+        "netbox/project-static"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:266",
+      "has": "yarn --cwd netbox/project-static",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20.x",
+            "at": ".github/workflows/ci.yml:253"
+          },
+          {
+            "name": "yarn",
+            "at": ".github/workflows/ci.yml:256"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the front end and of its GraphiQL workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": ".",
+      "argv": [
+        "scripts/verify-bundles.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:275",
+      "has": "scripts/verify-bundles.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "--cwd",
+            "netbox/project-static"
+          ],
+          "declared_in": ".github/workflows/ci.yml:266"
+        }
+      ],
+      "what": "Bundles again and checks that the committed bundles do not change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": ".",
+      "argv": [
+        "scripts/verify-bundles.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".pre-commit-config.yaml:42",
+      "has": "scripts/verify-bundles.sh",
+      "what": "The same check, as a pre-commit hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "--cwd",
+        "$PROJECT_STATIC",
+        "bundle"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/verify-bundles.sh:15",
+      "has": "yarn --cwd $PROJECT_STATIC bundle",
+      "inside": "scripts/verify-bundles.sh",
+      "what": "Bundles the scripts and the styles.",
+      "in_daodan": "not measured",
+      "targets": [
+        "netbox-graphiql"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "node",
+        "bundle.cjs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:12",
+      "has": "node bundle.cjs",
+      "what": "Bundles the styles and the scripts and copies the GraphiQL files, with esbuild.",
+      "note": "The script is yarn bundle.",
+      "in_daodan": "not measured",
+      "targets": [
+        "netbox-graphiql"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "node",
+        "bundle.cjs",
+        "--styles"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:13",
+      "has": "node bundle.cjs --styles",
+      "what": "Bundles the styles only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "netbox/project-static",
+      "root": "netbox/project-static",
+      "argv": [
+        "node",
+        "bundle.cjs",
+        "--scripts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "netbox/project-static/package.json:14",
+      "has": "node bundle.cjs --scripts",
+      "what": "Bundles the scripts only.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "NETBOX_CONFIGURATION",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "netbox/netbox/settings_utils.py:202",
+      "required": false,
+      "default_in": "netbox/netbox/settings_utils.py:230",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:101",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:266",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-translation-strings.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "AGENTS.md:180",
+          "how": "literal"
+        }
+      ],
+      "what": "The Python module with the configuration of the instance; without it netbox.configuration, which a checkout does not have."
+    },
+    {
+      "name": "NETBOX_ROOT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "netbox/netbox/settings_utils.py:50",
+      "required": false,
+      "default_in": "netbox/netbox/settings_utils.py:50",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:305",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "contrib/netbox.env",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/installation/3b-python-package.md:187",
+          "how": "literal"
+        }
+      ],
+      "what": "The folder of an instance installed from the package; a checkout does not read it."
+    },
+    {
+      "name": "DJANGO_SETTINGS_MODULE",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "prepares"
+      ],
+      "read_in": "netbox/netbox/wsgi.py:6",
+      "required": false,
+      "default_in": "netbox/manage.py:6",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "netbox/manage.py:6",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "netbox/netbox/cli.py:92",
+          "how": "literal"
+        }
+      ],
+      "what": "Django's settings module, set by the entry points."
+    },
+    {
+      "name": "UPDATE_QUERY_COUNTS",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": "netbox/utilities/testing/query_counts.py:30",
+      "required": false,
+      "feature": "writing the baselines of SQL query counts",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/development/getting-started.md:196",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the tests write the query count baselines."
+    },
+    {
+      "name": "SKIP_QUERY_COUNTS",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "netbox/utilities/testing/query_counts.py:35",
+      "required": false,
+      "feature": "skipping the check of SQL query counts",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/development/getting-started.md:204",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the tests skip the query count baselines."
+    },
+    {
+      "name": "PYTHON",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "upgrade.sh:22",
+      "required": false,
+      "default_in": "upgrade.sh:22",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "upgrade.sh:33",
+          "how": "literal"
+        }
+      ],
+      "what": "The Python executable that creates the virtual environment."
+    },
+    {
+      "name": "NETBOX_SMOKETEST_BASE",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:6",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:6",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:306",
+          "how": "literal"
+        }
+      ],
+      "what": "The folder of the media, reports and scripts in the smoke test of the package."
+    },
+    {
+      "name": "NETBOX_SMOKETEST_API_TOKEN_PEPPER",
+      "secret": true,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:11",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:11",
+      "set_in": [],
+      "what": "The pepper of the API tokens in the smoke test."
+    },
+    {
+      "name": "NETBOX_SMOKETEST_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:13",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:13",
+      "set_in": [],
+      "what": "Django's secret key in the smoke test."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:17",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:17",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:245",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:267",
+          "how": "literal"
+        }
+      ],
+      "what": "The name of the database in the smoke test and in its service container."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:18",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:18",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:119",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:246",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:268",
+          "how": "literal"
+        }
+      ],
+      "what": "The user of the database in the smoke test and in the service containers of CI."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:19",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:19",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:120",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:247",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:269",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of the database in the smoke test; required by the service containers of CI."
+    },
+    {
+      "name": "POSTGRES_HOST",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:20",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:20",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:270",
+          "how": "literal"
+        }
+      ],
+      "what": "The host of the database in the smoke test."
+    },
+    {
+      "name": "POSTGRES_PORT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:21",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:21",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:271",
+          "how": "literal"
+        }
+      ],
+      "what": "The port of the database in the smoke test."
+    },
+    {
+      "name": "REDIS_HOST",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:26",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:26",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:272",
+          "how": "literal"
+        }
+      ],
+      "what": "The host of Redis in the smoke test."
+    },
+    {
+      "name": "REDIS_PORT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:27",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:27",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:273",
+          "how": "literal"
+        }
+      ],
+      "what": "The port of Redis in the smoke test."
+    },
+    {
+      "name": "REDIS_PASSWORD",
+      "secret": true,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:32",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:32",
+      "set_in": [],
+      "what": "The password of Redis in the smoke test."
+    },
+    {
+      "name": "REDIS_TASKS_DATABASE",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:33",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:33",
+      "set_in": [],
+      "what": "The Redis database of the tasks in the smoke test."
+    },
+    {
+      "name": "REDIS_CACHING_DATABASE",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "scripts/smoketest_configuration.py:40",
+      "required": false,
+      "default_in": "scripts/smoketest_configuration.py:40",
+      "set_in": [],
+      "what": "The Redis database of the cache in the smoke test."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:307",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:307",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the smoke test import its configuration from scripts."
+    },
+    {
+      "name": "POSTGRES_CONTAINER",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/ci.yml:207",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:204",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:212",
+          "how": "reference"
+        }
+      ],
+      "what": "The id of the database container, for the dump and its load."
+    },
+    {
+      "name": "RELEASE_PR",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": ".github/workflows/ci.yml:144",
+      "required": false,
+      "feature": "tests against the compiled psycopg and a database built from scratch",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:102",
+          "how": "reference"
+        }
+      ],
+      "what": "Tells the CI job that the pull request is a release."
+    },
+    {
+      "name": "PSYCOPG_IMPL",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:145",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:145",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:151",
+          "how": "literal"
+        }
+      ],
+      "what": "Which psycopg implementation the CI job uses."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": ".github/workflows/ci.yml:207",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The temporary folder that the CI runner gives."
+    },
+    {
+      "name": "LOCALE",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/update-translation-strings.yml:48",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-translation-strings.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "The language whose strings are extracted."
+    },
+    {
+      "name": "EXPECTED_TWINE_VERSION",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:70",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:36",
+          "how": "literal"
+        }
+      ],
+      "what": "The version of twine that the release requires."
+    },
+    {
+      "name": "EXPECTED_PACKAGING_VERSION",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:71",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "The version of packaging that the release requires."
+    },
+    {
+      "name": "TAG",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:104",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:102",
+          "how": "reference"
+        }
+      ],
+      "what": "The release tag to verify."
+    },
+    {
+      "name": "READTHEDOCS_OUTPUT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".readthedocs.yaml:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The output folder that Read The Docs gives."
+    },
+    {
+      "name": "HOUSEKEEPING_SECRET_KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/update-translation-strings.yml:27",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/update-translation-strings.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vouch-manage-by-discussion.yml:30",
+          "how": "secret"
+        }
+      ],
+      "what": "The key of the GitHub app that commits the source strings and the list of vouched people."
+    },
+    {
+      "name": "ANTHROPIC_API_KEY",
+      "secret": true,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:207",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude.yml:38",
+          "how": "secret"
+        }
+      ],
+      "what": "The key of the model API used by the triage and the pull request assistant."
+    },
+    {
+      "name": "ANTHROPIC_MODEL",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:37",
+      "required": false,
+      "default_in": ".github/scripts/triage_issue.py:37",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "The model of the issue triage."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/vouch-check-pr.yml:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/vouch-check-pr.yml:32",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vouch-manage-by-discussion.yml:49",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the workflow run, for the vouching actions."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/claude-issue-triage.yml:36",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:207",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/enforce-issue-labels.yml:20",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/enforce-milestone.yml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the workflow run, for the gh commands."
+    },
+    {
+      "name": "QUERY_PROMPT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:143",
+      "required": false,
+      "feature": "search of possible duplicates",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:55",
+          "how": "literal"
+        }
+      ],
+      "what": "The prompt that proposes the searches of the triage."
+    },
+    {
+      "name": "TRIAGE_PROMPT",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:210",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:74",
+          "how": "literal"
+        }
+      ],
+      "what": "The prompt of the triage."
+    },
+    {
+      "name": "TEMPLATES_PATH",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:232",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:51",
+          "how": "literal"
+        }
+      ],
+      "what": "The file with the issue templates, for the triage."
+    },
+    {
+      "name": "RELEASES_PATH",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:233",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-issue-triage.yml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "The file with the latest releases, for the triage."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:168",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "The repository, given by the CI runner, for the triage searches."
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "units": [
+        "netbox"
+      ],
+      "used_for": [],
+      "read_in": ".github/scripts/triage_issue.py:73",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The file with the event, given by the CI runner, for the triage."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Log In",
+      "unit": "netbox",
+      "method": "form",
+      "at": "netbox/templates/login.html:42",
+      "has": "{% url 'login' %}",
+      "checked_at": "netbox/account/views.py:113",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "netbox/users/models/users.py:92",
+        "documented_in": "docs/installation/3-netbox.md:282"
+      },
+      "needed_for": [
+        "starts of netbox",
+        "Sign-in with username and password"
+      ],
+      "what": "The sign-in form with an administrator created by createsuperuser."
+    },
+    {
+      "interface": "Log In",
+      "unit": "netbox",
+      "method": "form",
+      "at": "netbox/templates/login.html:42",
+      "has": "{% url 'login' %}",
+      "checked_at": "netbox/account/views.py:113",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "netbox/utilities/testing/base.py:40",
+        "user": "testuser"
+      },
+      "needed_for": [
+        "tests of netbox"
+      ],
+      "what": "The account that the tests create and sign in without the form."
+    },
+    {
+      "interface": "Log In",
+      "unit": null,
+      "method": "external provider",
+      "external": "Identity provider",
+      "at": "netbox/templates/login.html:94",
+      "has": "sso-login-form",
+      "checked_at": "netbox/netbox/urls.py:24",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "netbox/netbox/settings.py:738"
+      },
+      "needed_for": [
+        "Sign-in with single sign-on"
+      ],
+      "what": "The buttons of the single sign-on backends that the instance configures."
+    },
+    {
+      "interface": "Log In",
+      "unit": null,
+      "method": "form",
+      "external": "LDAP directory",
+      "at": "netbox/templates/login.html:42",
+      "has": "{% url 'login' %}",
+      "checked_at": "netbox/netbox/authentication/__init__.py:360",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "netbox/netbox/authentication/__init__.py:348"
+      },
+      "needed_for": [
+        "Sign-in with the LDAP directory"
+      ],
+      "what": "The same form, checked by the directory when the LDAP backend is configured."
+    },
+    {
+      "interface": null,
+      "unit": "netbox",
+      "method": "token",
+      "at": "netbox/netbox/api/authentication.py:25",
+      "has": "def authenticate",
+      "checked_at": "netbox/netbox/api/authentication.py:66",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "netbox/users/api/views.py:81",
+        "documented_in": "docs/integrations/rest-api.md:935"
+      },
+      "needed_for": [
+        "API request authentication",
+        "Object write over the REST API",
+        "GraphQL query of a client"
+      ],
+      "what": "A token in the Authorization header, created on the account page or with the provisioning route."
+    },
+    {
+      "interface": null,
+      "unit": "netbox",
+      "method": "token",
+      "at": "netbox/netbox/api/authentication.py:25",
+      "has": "def authenticate",
+      "checked_at": "netbox/netbox/api/authentication.py:66",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "netbox/utilities/testing/api.py:126"
+      },
+      "needed_for": [
+        "tests of netbox"
+      ],
+      "what": "The token that the API tests create."
+    },
+    {
+      "interface": null,
+      "unit": "netbox",
+      "method": "basic",
+      "at": "netbox/users/api/urls.py:20",
+      "has": "tokens/provision/",
+      "checked_at": "netbox/users/api/serializers_/tokens.py:110",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "netbox/users/models/users.py:92",
+        "documented_in": "docs/installation/3-netbox.md:282"
+      },
+      "needed_for": [
+        "API token provisioning with a password"
+      ],
+      "what": "A name and a password in the JSON body, to obtain a token."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "netbox",
+      "what": "Web interface, GraphiQL and Documentation have no test driven by a browser.",
+      "why": "The tests call the views with Django's test client; there is no Selenium or Playwright."
+    },
+    {
+      "class": "no_tests",
+      "unit": "netbox/project-static",
+      "what": "The front end has no tests.",
+      "why": "package.json has only bundle, format and validate scripts, and no test file exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": "netbox-graphiql",
+      "what": "The GraphiQL workspace has no tests.",
+      "why": "It is a manifest of dependencies, without scripts or sources."
+    },
+    {
+      "class": "not_started",
+      "unit": "netbox/project-static",
+      "what": "The front end is not started on its own.",
+      "why": "It is bundled into static files that the application serves; there is no development server."
+    },
+    {
+      "class": "not_started",
+      "unit": "netbox-graphiql",
+      "what": "The GraphiQL workspace is not started.",
+      "why": "Its dependencies are copied by the bundle of the front end and served by the application."
+    },
+    {
+      "class": "no_debug",
+      "unit": "netbox/project-static",
+      "what": "No debug command.",
+      "why": "It runs in the browser, from a bundle with source maps."
+    },
+    {
+      "class": "no_debug",
+      "unit": "netbox-graphiql",
+      "what": "No debug command.",
+      "why": "It has no code of its own."
+    },
+    {
+      "class": "other_kind",
+      "unit": "netbox",
+      "what": "ruff check (CI action and pre-commit), manage.py check and makemigrations --check, coverage combine and report, twine check, scripts/verify_dependencies.py, verify_release_tag.py, verify_sdist_contents.py, verify_wheel_contents.py and verify_wheel_metadata.py, scripts/verify-openapi.sh, scripts/save_database.sh, netbox version, secret-key and check, manage.py nbshell, syncdatasource and runscript, gh issue commands of the workflows.",
+      "why": "Lint, checks, release, dumps and shells are none of the five kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "netbox/project-static",
+      "what": "yarn format, format:scripts, format:styles, validate, validate:lint, validate:types, validate:formatting and its two parts.",
+      "why": "Format, lint and type check; CI and pre-commit run validate."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "netbox",
+      "what": "The port of zensical serve.",
+      "why": "mkdocs.yml has no address; the tool's default is not written in the project."
+    },
+    {
+      "class": "environment_file",
+      "unit": "netbox",
+      "what": "contrib/netbox.env: one name, NETBOX_ROOT, was read; its value was not.",
+      "why": "It is a tracked file of values, an example for the systemd units of a pip installation."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "netbox",
+      "what": "netbox/netbox/configuration_testing.py:12, 47 and 52: the database password, the secret key and the pepper of the test configuration.",
+      "why": "Written as literals; the file says that they are for tests only."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "netbox",
+      "what": ".github/workflows/ci.yml:120 and .github/workflows/release.yml:247 and 269: the password of the service containers.",
+      "why": "Written as literals in the workflows."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "netbox",
+      "what": "scripts/smoketest_configuration.py:11, 13 and 19: default values of the pepper, of the secret key and of the database password.",
+      "why": "Defaults of the variables of the smoke test."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "netbox",
+      "what": ".claude/skills/run-tests/SKILL.md:22: the credentials of the test database.",
+      "why": "Written in the instructions for the tests."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "netbox",
+      "what": "A started instance has no account.",
+      "why": "createsuperuser asks a person for the name and the password; the project has no seed, and the demo data of the documentation are in another repository."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "netbox",
+      "what": "Single sign-on and LDAP need an account of the configured service.",
+      "why": "The backend and its credentials are in the configuration of the instance."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "netbox",
+      "what": "netbox/netbox/configuration.py and ldap_config.py, gunicorn.py and local_requirements.txt of an instance.",
+      "why": "They are written by who installs, from the templates, and git ignores them; the required parameters are ALLOWED_HOSTS, DATABASES, REDIS and SECRET_KEY, with API_TOKEN_PEPPERS for version 2 tokens. They are Python names, not environment variables."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "netbox",
+      "what": "The demo data loaded with loaddata.",
+      "why": "They are in the netbox-demo-data repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "netbox",
+      "what": "The sign-in with a trusted header of the reverse proxy is not in logins.",
+      "why": "None of the methods of the brief is a header; it is off by default, the header is HTTP_REMOTE_USER, read at netbox/netbox/middleware.py:179."
+    },
+    {
+      "class": "not_established",
+      "unit": "netbox",
+      "what": "The order of the units is not declared: whether the server runs without the worker.",
+      "why": "It does run, but scripts, background writes, webhooks and synchronizations wait for a worker (netbox/extras/views.py:1755 refuses a script without one)."
+    },
+    {
+      "class": "not_established",
+      "unit": "netbox",
+      "what": "The variables that Jinja templates read with env().",
+      "why": "The names are patterns in JINJA_ENVIRONMENT_PARAMS of the instance (netbox/utilities/jinja2.py:45)."
+    },
+    {
+      "class": "not_established",
+      "unit": "netbox",
+      "what": "The variables of the workflow steps that only close or comment issues (GH_REPO, NUMBER, COMMENT, ISSUE, ISSUE_NUMBER, VERDICT_JSON).",
+      "why": "They are values of the event, in steps that neither test, start, build, prepare nor release; the variables of the triage script and the tokens are listed with an empty used_for."
+    }
+  ]
+}

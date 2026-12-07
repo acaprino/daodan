@@ -510,26 +510,6 @@
    "in_daodan": "not measured"
   },
   {
-   "kind": "starts",
-   "unit": "adm-updater-rs",
-   "root": "adm-updater-rs",
-   "argv": [
-    "cargo",
-    "run"
-   ],
-   "source": "proposal",
-   "rests_on": [
-    "adm-updater-rs/Cargo.toml:2",
-    "adm-updater-rs/src/main.rs:73",
-    "adm-updater-rs/.vscode/launch.json:12"
-   ],
-   "why": "The service launches the updater as a plain process (UpdateHandler.cs:374) and the VS Code configuration debugs it with no arguments; cargo run is the same start for local use.",
-   "what": "Runs the updater, which stops the running Auto Dark Mode, swaps adm-app with adm-update-data/unpacked and relaunches it.",
-   "note": "Destructive outside an installed Auto Dark Mode: it expects adm-app and adm-update-data next to its working directory (extensions.rs:87, 93).",
-   "grade": "proposto",
-   "in_daodan": "not measured"
-  },
-  {
    "kind": "debug",
    "unit": "AutoDarkModeApp",
    "root": "AutoDarkModeApp",
@@ -625,6 +605,83 @@
     ]
    },
    "grade": "proposto",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "AutoDarkModeComms",
+   "root": "AutoDarkModeComms",
+   "argv": [
+    "dotnet",
+    "build"
+   ],
+   "source": "convention",
+   "declared_in": "AutoDarkModeComms/AutoDarkModeComms.csproj:4",
+   "has": "<OutputType>Library</OutputType>",
+   "what": "Compiles the pipe client library; it has no tests of its own.",
+   "grade": "dichiarato",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "AutoDarkModeLib",
+   "root": "AutoDarkModeLib",
+   "argv": [
+    "dotnet",
+    "build"
+   ],
+   "source": "convention",
+   "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj:1",
+   "has": "<Project Sdk=\"Microsoft.NET.Sdk\">",
+   "what": "Compiles the shared library; it has no tests of its own.",
+   "grade": "dichiarato",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "AutoDarkModeUpdater",
+   "root": "AutoDarkModeUpdater",
+   "argv": [
+    "dotnet",
+    "build"
+   ],
+   "source": "convention",
+   "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:4",
+   "has": "<OutputType>WinExe</OutputType>",
+   "what": "Compiles the legacy updater project.",
+   "note": "The project is outside WindowsAutoDarkMode.slnx and targets net5.0 while referencing the net9.0 AutoDarkModeComms (AutoDarkModeUpdater.csproj:5 and :29), so the build may stop at restore; see its not_started gap.",
+   "grade": "dichiarato",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "adm-updater-rs",
+   "root": "adm-updater-rs",
+   "argv": [
+    "cargo",
+    "run"
+   ],
+   "source": "convention",
+   "declared_in": "adm-updater-rs/Cargo.toml:2",
+   "has": "name = \"adm-updater-rs\"",
+   "what": "Runs the updater from source; it stops the running Auto Dark Mode, swaps adm-app with adm-update-data/unpacked and relaunches it.",
+   "note": "Destructive outside an installed Auto Dark Mode: it expects adm-app and adm-update-data next to its working directory (extensions.rs:87, 93).",
+   "grade": "dichiarato",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "adm-downloader-rs",
+   "root": "adm-downloader-rs",
+   "argv": [
+    "cargo",
+    "run"
+   ],
+   "source": "convention",
+   "declared_in": "adm-downloader-rs/Cargo.toml:2",
+   "has": "name = \"adm-downloader-rs\"",
+   "what": "Runs the installer downloader from source (src/main.rs).",
+   "grade": "dichiarato",
    "in_daodan": "not measured"
   }
  ],

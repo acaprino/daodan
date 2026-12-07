@@ -57,7 +57,10 @@
         "mkdocs-material",
         "github-actions",
         "mise"
-      ]
+      ],
+      "runnable": false,
+      "type": null,
+      "description": "Private pnpm workspace root: scripts that delegate to the studio app and the UI kit, husky hooks and shared configuration."
     },
     {
       "name": "beekeeper-studio",
@@ -126,7 +129,10 @@
         "playwright",
         "testcontainers",
         "eslint"
-      ]
+      ],
+      "runnable": true,
+      "type": "webview",
+      "description": "An easy-to-use SQL query editor and database UI for Mac, Windows and Linux, an Electron app with a Vue renderer and a utility process for the database engines."
     },
     {
       "name": "@beekeeperstudio/ui-kit",
@@ -167,7 +173,10 @@
         "sass",
         "vitest",
         "happy-dom"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "UI components library for Beekeeper Studio, as Vue components and web components."
     },
     {
       "name": "html",
@@ -192,7 +201,10 @@
         "vite",
         "web-components",
         "html"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Vite example page that uses the UI kit's web components from plain HTML."
     },
     {
       "name": "react",
@@ -221,7 +233,10 @@
         "vite",
         "eslint",
         "web-components"
-      ]
+      ],
+      "runnable": true,
+      "type": "web",
+      "description": "Vite and React example app that uses the UI kit's web components."
     }
   ],
   "module_edges": [

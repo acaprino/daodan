@@ -872,7 +872,10 @@
         ]
       },
       "what": "Builds the images of every service of the full demo; with service=NAME it builds one.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "opentelemetry-demo"
+      ]
     },
     {
       "kind": "builds",
@@ -966,7 +969,13 @@
       "declared_in": "Makefile:188",
       "has": "build-agentic:",
       "what": "Builds every image, agent, mcp and chatbot included.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/agent",
+        "src/mcp",
+        "src/chatbot",
+        "src/shared"
+      ]
     },
     {
       "kind": "builds",
@@ -1967,7 +1976,10 @@
       ],
       "what": "Runs the xUnit tests of the cart service in the test stage of its Dockerfile; the release stage depends on them.",
       "note": "The tests start the service in a test host with a store in memory, so no Valkey is needed.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "cart"
+      ]
     },
     {
       "kind": "prepares",
@@ -3746,7 +3758,8 @@
       },
       "what": "The script ios: builds the native iOS project and runs the app on a simulator or a device.",
       "note": "No surface: iOS is not among Daodan's surfaces.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "surface": "ios"
     },
     {
       "kind": "starts",
@@ -4010,7 +4023,10 @@
         }
       ],
       "what": "The job Build iOS app: a Debug build for the iOS simulator on a macOS runner.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "src/react-native-app"
+      ]
     },
     {
       "kind": "prepares",
@@ -8795,12 +8811,6 @@
     },
     {
       "class": "no_tests",
-      "unit": "cart",
-      "what": "No tests in the module itself: they are in the module cart.tests.",
-      "why": "src/cart/src holds no test file."
-    },
-    {
-      "class": "no_tests",
       "unit": "src/chatbot",
       "what": "No tests.",
       "why": "No test file under src/chatbot."
@@ -9056,12 +9066,6 @@
       "unit": "src/telemetry-docs",
       "what": "CI runs weaver registry check on telemetry-schema in the Weaver image (.github/workflows/checks.yml:165).",
       "why": "A schema check."
-    },
-    {
-      "class": "not_established",
-      "unit": "react-native-app",
-      "what": "The iOS start (expo run:ios) has no surface: Daodan's surfaces are web, webview, desktop, android and windows.",
-      "why": "iOS is not in the closed list."
     },
     {
       "class": "not_established",

@@ -80,7 +80,10 @@
     "pnpm",
     "docker",
     "github-actions"
-   ]
+   ],
+   "runnable": true,
+   "type": "cli",
+   "description": "The pake command line: turns any website into a lightweight desktop app by writing the configuration of the Tauri shell and building it."
   },
   {
    "name": "pake",
@@ -160,7 +163,10 @@
     "webview2",
     "webkitgtk",
     "wix"
-   ]
+   ],
+   "runnable": true,
+   "type": "webview",
+   "description": "The Rust Tauri shell of a packaged app: opens the website in a webview window, injects the bridge scripts and answers their IPC commands."
   }
  ],
  "module_edges": [
