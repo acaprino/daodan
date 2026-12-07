@@ -10,11 +10,15 @@ needs_build}` (`mode` `dev`: the CLI's development server) and a `builds` entry 
 workspace from there up), the CLI the project installed (`--no`: npx installs nothing); `declared_in` the workspace file
 and the target in the CLI's model (`angular.json#projects.<name>.targets.serve`; the file writes it under `architect` or
 `targets`), `port` the serve target's `options.port` where the workspace writes one, never the CLI's default. An answer
-that is not the script's JSON is a `model_failed` gap with the script's words.
+that is not the script's JSON is a `model_failed` gap with the script's words. Every target of every project is a command
+node of the workspace file, `npx --no ng run <project>:<target>`, and each of its configurations one more
+(`<project>:<target>:<configuration>`), at the line of its key (`command_nodes.json_lines`); a workspace with a
+`test` target is one `tests` entry, `npx --no ng test --watch=false` in its folder, where its `package.json` is: the CLI
+runs the target in every project that has it, once, without its watcher (runner `ng`: a command Daodan runs as
+written, by the observer of that package, `dynamic.scripted`; `declared_in` the first project's target).
 
 shortcut: a workspace on Yarn's Plug'n'Play has no `node_modules/.bin`, so `npx --no ng` finds no CLI there (the
-exploration's `app_not_started` gap carries the log); a `serve` target's `configurations` are not read. Upgrade when a
-project needs it.
+exploration's `app_not_started` gap carries the log). Upgrade when a project needs it.
 """
 from __future__ import annotations
 
@@ -22,7 +26,10 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-NAME, VERSION, RANK = "angular-workspace", "daodan/premap/v1", "model"
+from daodan.core.premap import command_nodes
+
+NAME, VERSION, RANK = "angular-workspace", "daodan/premap/v2", "model"
+COMMAND_NODES = True
 SCRIPT = "daodan-angular-workspace"  # what `container_runner.TOOLS` installs: `angular_workspace.mjs` run by its Node
 FILES = ("angular.json", ".angular.json")  # the workspace files the Angular CLI looks for, in its order
 CLI = ("npx", "--no", "ng")
@@ -38,7 +45,7 @@ def commands(context):
 
 
 def read(context, commands, results):
-    starts, builds, gaps = [], [], []
+    starts, builds, tests, listed, gaps = [], [], [], [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]
         file = next(rel for name in FILES for rel in [name if folder == "." else f"{folder}/{name}"]
@@ -52,10 +59,20 @@ def read(context, commands, results):
             gaps.append({"kind": "model_failed", "path": file,
                          "detail": f"{SCRIPT} exited with {result['returncode']}: {said}"})
             continue
+        lines, nodes, tested = command_nodes.json_lines(context.inventory.text(file) or "{}"), [], None
         for project in projects:
             name, targets = project["name"], project.get("targets") or {}
             root = posixpath.normpath(posixpath.join(folder, project.get("root") or "."))
             where = f"{file}#projects.{name}.targets"
+            for target, spec in targets.items():  # every target, by `ng run`, and each of its configurations
+                key = next((("projects", name, held, target) for held in ("architect", "targets")
+                            if ("projects", name, held, target) in lines), ("projects", name, "targets", target))
+                nodes.append(command_nodes.tool_node(file, file, lines.get(key), f"{name}:{target}",
+                                                     [*CLI, "run", f"{name}:{target}"]))
+                nodes += [command_nodes.tool_node(file, file, lines.get((*key, "configurations", one)),
+                                                  f"{name}:{target}:{one}", [*CLI, "run", f"{name}:{target}:{one}"])
+                          for one in spec.get("configurations") or ()]
+            tested = tested or (f"{where}.test" if "test" in targets else None)
             if "serve" in targets:
                 starts.append({"root": root, "mode": "dev", "runner": CLI[0], "argv": [*CLI, "serve", "--project", name],
                                "declared_in": f"{where}.serve", "port": targets["serve"].get("port"),
@@ -63,5 +80,10 @@ def read(context, commands, results):
             if "build" in targets:
                 builds.append({"root": root, "runner": CLI[0], "argv": [*CLI, "build", "--project", name],
                                "declared_in": f"{where}.build"})
-    facts = {key: value for key, value in (("starts", starts), ("builds", builds)) if value}
+        if tested:  # `ng test` with no project runs the target in each project that has it (the CLI's multiTarget)
+            tests.append({"root": folder, "runner": "ng", "argv": [*CLI, "test", "--watch=false"], "declared_in": tested})
+        if nodes:
+            listed.append({"path": file, "nodes": nodes, "partial": False})
+    facts = {key: value for key, value in (("starts", starts), ("builds", builds), ("tests", tests),
+                                           ("command_files", listed)) if value}
     return {"facts": facts, "gaps": gaps}

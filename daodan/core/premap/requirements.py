@@ -23,6 +23,7 @@ import tempfile
 import tomllib
 
 from daodan.core.build_units import normalize_pypi_name, requirement_version
+from daodan.core import graph_algorithms
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
 
@@ -257,16 +258,11 @@ def run(context):
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
     # the first file that includes it.
-    home, queue = {}, [rel for rel in files if rel not in included and rel not in constraints]
-    for rel in queue:
-        home.setdefault(rel, _home(rel))
-    while queue:
-        rel = queue.pop(0)
-        for name in parsed[rel]["includes"]:
-            target = _join(_parent(rel), name)
-            if target in parsed and target not in home:
-                home[target] = home[rel]
-                queue.append(target)
+    home = {}
+    for rel, (_, includer) in graph_algorithms.breadth_first_search(
+            [rel for rel in files if rel not in included and rel not in constraints], lambda rel: [
+                target for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) in parsed]).items():
+        home[rel] = _home(rel) if includer is None else home[includer]  # a parent comes before its children
     for rel in files:
         if rel not in home and rel not in constraints:
             home[rel] = _home(rel)

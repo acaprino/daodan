@@ -1,0 +1,446 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k \"go or cmake or meson or bazel\" -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOPROXY"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "mod",
+        "edit",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-m",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-e",
+        "-json",
+        "./..."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go-module github.com/google/uuid: go.mod",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "test",
+        "-vet=off",
+        "./..."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"state\": \"ran\", \"packages\": {\"passed\": 1}}",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--locked"
+      ],
+      "returncode": 101,
+      "status": "failed",
+      "evidence": "Updating crates.io index\nerror: cannot create the lock file /work/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--no-deps"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo-crate byteorder: Cargo.toml",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"state\": \"ran\", \"tests\": {\"passed\": 802, \"failed\": 0}}",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && q=\"$b/.cmake/api/v1\" && mkdir -p \"$q/query\" && : > \"$q/query/codemodel-v2\" && i=\"/daodan/state/prep/$2/init.cmake\" && if [ -f \"$i\" ]; then set -- \"$1\" -C \"$i\"; else set -- \"$1\"; fi && p=\"$1\" && shift && cmake \"$@\" -S . -B \"$b\" ${p:+--preset \"$p\"} >&2 && cd \"$q/reply\" && for f in *.json; do printf \"\\036%s\\n\" \"$f\"; cat \"$f\"; done",
+        "cmake",
+        "",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake-target ogg: CMakeLists.txt",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/daodan/state/coverage-build",
+        "-G",
+        "Ninja",
+        "-DBUILD_TESTING=ON"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "oking for include file sys/types.h\n-- Looking for include file sys/types.h - found\n-- Looking for sys/types.h\n-- Looking for sys/types.h - found\n-- Looking for stdint.h\n-- Looking for stdint.h - found\n-- Looking for stddef.h\n-- Looking for stddef.h - found\n-- Check size of int16_t\n-- Check size of int16_t - done\n-- Check size of uint16_t\n-- Check size of uint16_t - done\n-- Check size of u_int16_t\n-- Check size of u_int16_t - done\n-- Check size of int32_t\n-- Check size of int32_t - done\n-- Check size of uint32_t\n-- Check size of uint32_t - done\n-- Check size of u_int32_t\n-- Check size of u_int32_t - done\n-- Check size of int64_t\n-- Check size of int64_t - done\n-- Check size of short\n-- Check size of short - done\n-- Check size of int\n-- Check size of int - done\n-- Check size of long\n-- Check size of long - done\n-- Check size of long long\n-- Check size of long long - done\n-- Configuring done (0.9s)\n-- Generating done (0.0s)\n-- Build files have been written to: /daodan/state/coverage-build\nCMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):\n  Compatibility with CMake < 3.10 will be removed from a future version of\n  CMake.\n\n  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax\n  to tell CMake that the project requires at least <min> but has been updated\n  to work with policies introduced by <max> or earlier.\nThis warning is for project developers.  Use -Wno-author or -Wno-deprecated\nto suppress it.",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/coverage-build",
+        "--parallel",
+        "2"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[1/7] Building C object CMakeFiles/ogg.dir/src/bitwise.c.o\n[2/7] Building C object CMakeFiles/ogg.dir/src/framing.c.o\n[3/7] Building C object CMakeFiles/test_bitwise.dir/src/bitwise.c.o\n[4/7] Linking C static library libogg.a\n[5/7] Linking C executable test_bitwise\n[6/7] Building C object CMakeFiles/test_framing.dir/src/framing.c.o\n[7/7] Linking C executable test_framing",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/coverage-build/test_bitwise"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Small preclipped packing (LSb): ok.\nNull bit call (LSb): ok.\nLarge preclipped packing (LSb): ok.\n32 bit preclipped packing (LSb): ok.\nSmall unclipped packing (LSb): ok.\nLarge unclipped packing (LSb): ok.\nSingle bit unclipped packing (LSb): ok.\nTesting read past end (LSb): ok.\nTesting aligned writecopies (LSb): ok.      \nTesting unaligned writecopies (LSb): ok.      \n\nSmall preclipped packing (MSb): ok.\nNull bit call (MSb): ok.\nLarge preclipped packing (MSb): ok.\n32 bit preclipped packing (MSb): ok.\nSmall unclipped packing (MSb): ok.\nLarge unclipped packing (MSb): ok.\nSingle bit unclipped packing (MSb): ok.\nTesting read past end (MSb): ok.\nTesting aligned writecopies (MSb): ok.      \nTesting unaligned writecopies (MSb): ok.",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/coverage-build/test_framing"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "nule:0 1, (1),  granule:6151 ok.\ntesting basic nil packets... 0, (0),  granule:0 1, (1),  granule:10247 ok.\ntesting initial-packet lacing > 4k... 0, (0),  granule:0 1, (1),  granule:2055 ok.\ntesting single packet page span... 0, (0),  granule:0 1, (1), 2, (2),  granule:3079 ok.\ntesting page spill expansion... 0, (0),  granule:0 1, (1),  granule:4103 2, (2),  granule:5127 ok.\ntesting max packet segments... 0, (0),  granule:0 1, (1),  granule:261127 2, (2),  granule:262151 ok.\ntesting very large packets... 0, (0),  granule:0 1, (1),  granule:1031 2, (2), 3, (3),  granule:4103 ok.\ntesting continuation resync in very large packets... 0, 1, 2, (2), 3, (3),  granule:4103 ok.\ntesting zero data page (1 nil packet)... 0, (0),  granule:0 1, (1),  granule:1031 2, (2),  granule:2055 ok.\nTesting loss of pages... ok.\nTesting loss of pages (rollback required)... ok.\nTesting sync on partial inputs... ok.\nTesting sync on 1+partial inputs... ok.\nTesting search for capture... ok.\nTesting recapture... ok.",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "release_input",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "package_version from opus-1.4.tar.gz, SHA-256 c9b32b4253be5ae63d1ff16eea06b94b5f0f2951b7a02aceef58e3a3ce49c51f, https://downloads.xiph.org/releases/opus/opus-1.4.tar.gz",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && meson setup --wrap-mode nodownload \"$b\" >&2 && meson introspect \"$b\" --targets --projectinfo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "introspect",
+        "meson.build",
+        "--targets",
+        "--projectinfo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson-target opus: src/meson.build",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "setup",
+        "--wrap-mode",
+        "nodownload",
+        "/daodan/state/coverage-build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port\n    C99 var arrays                 : YES\n    C99 lrintf                     : YES\n    Use alloca                     : NO (using C99 variable-size arrays instead)\n\n  Optimizations\n    Floating point support         : YES\n    Fast float approximations      : NO\n    Fixed point debugging          : NO\n    Inline assembly optimizations  : none\n    External assembly optimizations: none\n    Intrinsics optimizations       : SSE, SSE2, SSE4.1, AVX\n    Run-time CPU detection         : SSE4.1, AVX\n\n  General configuration\n    Custom modes                   : NO\n    Assertions                     : NO\n    Hardening                      : YES\n    Fuzzing                        : NO\n    Check ASM                      : NO\n    API documentation              : NO\n    Extra programs                 : YES\n    Tests                          : YES\n\n  User defined options\n    wrap_mode                      : nodownload\n\nFound ninja-1.13.2.git.kitware.jobserver-pipe-1 at /daodan/state/tools/bin/ninja",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "test",
+        "-C",
+        "/daodan/state/coverage-build",
+        "--print-errorlogs",
+        "test_opus_api"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\n<built-in>: In function \u2018celt_encode_with_ec\u2019:\n<built-in>: note: by argument 2 of type \u2018const void *\u2019 to \u2018__builtin___memcpy_chk\u2019 declared here\nIn function \u2018memcpy\u2019,\n    inlined from \u2018dynalloc_analysis\u2019 at ../../../work/celt/celt_encoder.c:1014:7,\n    inlined from \u2018celt_encode_with_ec\u2019 at ../../../work/celt/celt_encoder.c:1885:15:\n/usr/include/x86_64-linux-gnu/bits/string_fortified.h:29:10: warning: \u2018<unknown>\u2019 may be used uninitialized [-Wmaybe-uninitialized]\n<built-in>: In function \u2018celt_encode_with_ec\u2019:\n<built-in>: note: by argument 2 of type \u2018const void *\u2019 to \u2018__builtin___memcpy_chk\u2019 declared here\n[151/154] Linking static target celt/libopus-celt.a\n[152/154] Linking target src/libopus.so.0.9.0\n[153/154] Generating symbol file src/libopus.so.0.9.0.p/libopus.so.0.9.0.symbols\n[154/154] Linking target tests/test_opus_api\n1/1 opus:test_opus_api OK              2.37s\n\nOk:                1   \nFail:              0   \n\nFull log written to /daodan/state/coverage-build/meson-logs/testlog.txt",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "query",
+        "kind(\".*_(library|binary|test) rule\", //...)",
+        "--output=streamed_jsonproto",
+        "--keep_going"
+      ],
+      "returncode": 36,
+      "status": "failed",
+      "evidence": "FATAL: $USER is not set, and unable to look up name of current user: (error: 0): Success",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "mod",
+        "graph",
+        "--output=json"
+      ],
+      "returncode": 36,
+      "status": "failed",
+      "evidence": "FATAL: $USER is not set, and unable to look up name of current user: (error: 0): Success",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "[{\"detail\": \"bazel query: FATAL: $USER is not set, and unable to look up name of current user: (error: 0): Success\", \"kind\": \"model_failed\", \"path\": \".\", \"source\": \"bazel@9.3.1\"}, {\"detail\": \"bazel mod: FATAL: $USER is not set, and unable to look up name of current user: (error: 0): Success\", \"kind\": \"model_failed\", \"path\": \".\", \"source\": \"bazel@9.3.1\"}, {\"detail\": \"5 C files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 5, \"kind\": \"code_outside_units\", \"language\": \"C\", \"path\": \"googlemock/include/gmock/internal\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"5 C files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 5, \"kind\": \"code_outside_units\", \"language\": \"C\", \"path\": \"googletest/include/gtest\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"1 C files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 1, \"kind\": \"code_outside_units\", \"language\": \"C\", \"path\": \"googletest/samples\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"10 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 10, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googlemock/include/gmock\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"7 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 7, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googlemock/src\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"24 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 24, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googlemock/test\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"18 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 18, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googletest/include/gtest\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"17 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 17, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googletest/samples\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"12 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 12, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googletest/src\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"58 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 58, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"googletest/test\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"3 Python files that no unit of kind python-project holds\", \"files\": 3, \"kind\": \"code_outside_units\", \"language\": \"Python\", \"path\": \"googlemock/test\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"29 Python files that no unit of kind python-project holds\", \"files\": 29, \"kind\": \"code_outside_units\", \"language\": \"Python\", \"path\": \"googletest/test\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"1 Batchfile files and no analyzer lists the language: their code is in no graph\", \"files\": 1, \"kind\": \"no_analyzer\", \"language\": \"Batchfile\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"4 CMake files and no analyzer lists the language: their code is in no graph\", \"files\": 4, \"kind\": \"no_analyzer\", \"language\": \"CMake\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"2 Shell files and no analyzer lists the language: their code is in no graph\", \"files\": 2, \"kind\": \"no_analyzer\", \"language\": \"Shell\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"8 Starlark files and no analyzer lists the language: their code is in no graph\", \"files\": 8, \"kind\": \"no_analyzer\", \"language\": \"Starlark\", \"source\": \"premap@daodan/premap/v1\"}]"
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "restore",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "fetch",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 36,
+      "status": "failed",
+      "evidence": "FATAL: $USER is not set, and unable to look up name of current user: (error: 0): Success",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "test",
+        "--test_output=errors",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "//googletest/test:gtest_unittest                                         PASSED in 0.0s\n  Stats over 2 runs: max = 0.0s, min = 0.0s, avg = 0.0s, dev = 0.0s\n\nExecuted 1 out of 1 test: 1 test passes.\nages loaded\n    currently loading: googletest/test\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 6 targets configured)\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 7 targets configured)\n\nINFO: Analyzed target //googletest/test:gtest_unittest (97 packages loaded, 1260 targets configured).\n[1 / 1] no actions running\n[11 / 26] Compiling googletest/test/gtest_unittest.cc; 1s processwrapper-sandbox ... (8 actions running)\n[20 / 26] Compiling googletest/test/gtest_unittest.cc; 2s processwrapper-sandbox ... (2 actions running)\n[23 / 26] Compiling googletest/test/gtest_unittest.cc; 3s processwrapper-sandbox\n[24 / 26] [Prepa] Linking googletest/test/gtest_unittest\nINFO: Found 1 test target...\nTarget //googletest/test:gtest_unittest up-to-date:\n  bazel-bin/googletest/test/gtest_unittest\nINFO: Elapsed time: 12.825s, Critical Path: 6.83s\nINFO: 28 processes: 7 internal, 21 processwrapper-sandbox.\nINFO: Build completed successfully, 28 total actions",
+      "gap": ""
+    }
+  ]
+}

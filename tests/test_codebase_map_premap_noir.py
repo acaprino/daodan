@@ -106,6 +106,19 @@ def test_a_noir_server_action_is_no_entry_and_no_route_of_the_flows(tmp_path):
     assert [(e["path"], e["symbol"]) for e in links["entries"]] == [("/api/pay", "app/api/pay/route.ts::POST")]
 
 
+def test_new_premap_toolchains_invalidate_entry_points(tmp_path):
+    from daodan.core import premap
+    from daodan.core.entry_points import noir
+    _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
+    entry_points.write(manifest, sources=(noir,), runner=lambda _commands: [
+        {"root": "/work", "returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""}])
+    assert entry_points.state(manifest, sources=(noir,))["state"] == "fresh"
+    record = premap.load_record(manifest)
+    record["toolchains"] = [{"tool": "node", "version": "22"}]
+    premap.path(manifest).write_text(json.dumps(record), encoding="utf-8")
+    assert entry_points.state(manifest, sources=(noir,))["state"] == "stale"
+
+
 def test_a_premap_made_with_the_old_noir_marker_is_stale(tmp_path):
     from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})

@@ -32,6 +32,7 @@ from daodan.core import semantic_store
 from daodan.core import snapshot
 from daodan.core import source_reader
 from daodan.core.snapshot_store import file_headers, open_snapshot, resolve_run_snapshot, validate_format
+from daodan.core.store_graph import database_stamp, source_stamp
 
 _SNAPSHOTS = ContextVar("map_operation_snapshots", default=None)
 
@@ -213,8 +214,7 @@ class MapService:
         ino = getattr(info, "st_ino", None)
         return (mtime, ctime, ino) if mtime is not None and ctime is not None and ino is not None else None
 
-    def _manifest_binding(self, run, state, manifest, target):
-        snapshot.validate_reuse_manifest(manifest)
+    def _manifest_binding(self, run, manifest, target, opened_stamp):
         root = Path(manifest["root"])
         if not root.is_absolute() or ".." in root.parts:
             raise ValueError("manifest root must be a canonical absolute path")
@@ -226,9 +226,9 @@ class MapService:
         manifest_path = getattr(manifest, "path", None)
         cache_key = None
         if isinstance(manifest_path, Path):
-            m_stamp = self._stat_stamp(manifest_path)
-            s_stamp = self._stat_stamp(run / "state.json")
-            if m_stamp is not None and s_stamp is not None:
+            m_stamp = database_stamp(manifest_path)
+            s_stamp = source_stamp(run / "state.json")
+            if m_stamp is not None and m_stamp == opened_stamp and s_stamp[1] and s_stamp[-1]:
                 cache_key = (run.as_posix(), manifest_path.as_posix(), m_stamp, s_stamp, target.as_posix(), target_exists)
         cached_dirs = self._binding_cache.get(cache_key) if cache_key is not None else None
         cache_valid = False
@@ -237,6 +237,7 @@ class MapService:
             if not cache_valid:
                 self._binding_cache.pop(cache_key, None)
         if not cache_valid:
+            snapshot.validate_reuse_manifest(manifest)
             checked_dirs: dict[Path, tuple[int, int, int] | None] = {root: self._stat_stamp(root)}
             for relative in file_headers(manifest):
                 rel = _relative(relative)
@@ -254,14 +255,16 @@ class MapService:
                 resolved_source = source.resolve()
                 if not resolved_source.is_relative_to(self.project_root):
                     raise ValueError("manifest source escapes the bound project")
-                if resolved_source != target and not resolved_source.is_relative_to(target):
+                if resolved_source != target and (target.is_file() or not resolved_source.is_relative_to(target)):
                     raise ValueError("manifest source is outside the bound target")
-            if cache_key is not None and all(stamp is not None for stamp in checked_dirs.values()):
+            if cache_key is not None and database_stamp(manifest_path) == m_stamp \
+                    and all(stamp is not None for stamp in checked_dirs.values()):
                 if len(self._binding_cache) >= 64:
                     self._binding_cache.pop(next(iter(self._binding_cache)))
                 self._binding_cache[cache_key] = {d: s for d, s in checked_dirs.items() if s is not None}
         if target_exists:
-            snapshot._bound_manifest(run, self.root, state)
+            if root.resolve() != snapshot.repo_root(target).resolve():
+                raise ValueError("snapshot root differs from the target's repository binding")
             return
         # A deleted standalone target changes repo_root()'s answer. History is
         # still readable when the recorded root is its standalone base or the
@@ -302,13 +305,15 @@ class MapService:
             self._run_path(state["parent_run"])
         for name in ("changes.json", "carry.json", EVENT_FILE):
             confinement.reject_link_chain(run / name)
-        manifest = open_snapshot(resolve_run_snapshot(run, state))
+        path = resolve_run_snapshot(run, state)
+        opened_stamp = database_stamp(path)
+        manifest = open_snapshot(path)
         snapshots = _SNAPSHOTS.get()
         if snapshots is None:
             manifest.close()
             raise ValueError("bound run requires an operation context")
         snapshots.enter_context(manifest)
-        self._manifest_binding(run, state, manifest, target)
+        self._manifest_binding(run, manifest, target, opened_stamp)
         self._validate_artifact_paths(run, state)
         if manifest.path.with_name("flow-decision-pending.json").is_file():
             from daodan.core import flow_paths
@@ -345,22 +350,23 @@ class MapService:
         for name in names:
             confinement.reject_link_chain(run / name)
 
-    def _status(self, run_id, *, engine=False):
+    def _status(self, run_id, *, engine=False, delivery=True):
         run, state, manifest, target = self._bound_run(run_id)
         project = self.project_root.as_posix()
         if not target.exists():
             return {"run_id": run_id, "project_root": project, "state": state, "check": None,
                     "source_available": False,
                     "check_unavailable": "source target is missing; canonical delivery/freshness check is unavailable"}
-        checked = snapshot.check_delivery(run) if state.get("delivery") is not None else None
+        checked = snapshot.check_delivery(run) if delivery and state.get("delivery") is not None else None
         result = {"run_id": run_id, "project_root": project, "state": state, "check": checked,
                   "source_available": True}
         if engine:
             eng = self._engine(state, manifest.path, repair=False)
             result["engine"] = eng
-            result["progress"] = self._progress(manifest.path)
+            recorded, _ = pipeline_events.read(self._pipeline_journal(manifest.path))
+            result["progress"] = self._progress(recorded)
             from daodan.core.pipeline import plan as planning
-            result["plan"] = planning.current(manifest.path)  # the one plan: steps, policy, actions and gaps
+            result["plan"] = planning.current(manifest.path, recorded=recorded)
             from daodan.core import egress
             # the hosts the analysis waits for the person to approve, by tool: read here, answered only in the app
             result["egress"] = egress.groups([egress.project_of(Path(manifest.path))])
@@ -376,17 +382,15 @@ class MapService:
         if type(after) is not int or after < 0:
             raise ValueError("pipeline_after must be a nonnegative integer cursor")
         journal = self._pipeline_journal(manifest)
-        selected, _ = pipeline_events.read(journal, after, limit + 1)
-        # An empty page past the start is the journal's end only when the line before the cursor exists.
-        if after and not selected and not pipeline_events.read(journal, after - 1, 1)[0]:
+        selected, cursor, has_more = pipeline_events.page(journal, after, limit)
+        if cursor < after:
             raise ValueError("pipeline cursor is ahead of the analysis journal")
         selected = [dict(item, message=str(item.get("message", ""))[:MAX_MESSAGE]) for item in selected]
-        page = selected[:limit]
-        return {"events": page, "next_cursor": after + len(page), "has_more": len(selected) > limit}
+        return {"events": selected, "next_cursor": cursor, "has_more": has_more}
 
-    def _progress(self, manifest):
+    @staticmethod
+    def _progress(recorded):
         """The analysis's last `progress` event, so a client shows a percentage without reading every event."""
-        recorded, _ = pipeline_events.read(self._pipeline_journal(manifest))
         last = next((item for item in reversed(recorded) if item.get("kind") == "progress"), None)
         if last is None:
             return None
@@ -549,9 +553,9 @@ class MapService:
         finally:
             temporary.unlink(missing_ok=True)
 
-    def status(self, run_id):
+    def status(self, run_id, *, delivery=True):
         with self._operation():
-            return self._status(run_id, engine=True)
+            return self._status(run_id, engine=True, delivery=delivery)
 
     def set_command(self, run_id, kind, root, argv, port=None, surface=None):
         """The assistant proposes the command of a folder of the run's project (`commands.set`, always `assistant`,

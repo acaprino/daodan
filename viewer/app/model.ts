@@ -53,7 +53,7 @@ export function createModel(host: Host) {
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
-  let flowsRun = '', flowsAsked = 0, flowDetailKey = '', flowDetailAsked = 0;
+  let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
@@ -128,7 +128,12 @@ export function createModel(host: Host) {
       flowDetailKey = '';
     }
     if (recorded && c) reread();
-    else if (c && (linked || (grown && drawsGraph()))) loadGraph();
+    else if (c && (linked || (grown && drawsGraph()))) {
+      graphRun = '';  // a graph still to come is of before the links or the step: dropped and asked again, as `reread` does
+      graphAsked += 1;
+      set({ graphLoading: false });
+      loadGraph();
+    }
     loadViews();
     settle();
   }
@@ -270,13 +275,19 @@ export function createModel(host: Host) {
       const json = await whenFree(() => get<unknown>('/api/app/flow' + (query ? `?${query}` : '')), () => undefined, wanted);
       if (json === undefined || !wanted()) return;
       const list = parseFlowList(json).flows;
+      flowsFailed = '';
       const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
       set({
         flows: list,
         ...(now.activeFlowRef !== null && !still ? { activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null } : {}),
       });
-    } catch {
-      if (wanted()) set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+    } catch (error) {
+      if (!wanted()) return;
+      flowsRun = '';  // not read: asked again with the next state, and the same cause is said once
+      set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+      const cause = causeOf(error);
+      if (cause !== flowsFailed) say(cause, 'error');
+      flowsFailed = cause;
     }
   }
 
@@ -718,12 +729,15 @@ export function createModel(host: Host) {
   }
 
   // The server's answer to these is its new state.
-  const act = (path: string) => post<AppState>(path, {}).then(applyState).catch(error => say(causeOf(error), 'error'));
+  const act = (path: string, body: unknown = {}) => post<AppState>(path, body).then(applyState).catch(error => say(causeOf(error), 'error'));
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
     try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
   }
+  const queueSteering = (text: string) => act('/api/app/steering', { action: 'queue', text });
+  const interruptSteering = (text: string, id?: string) => act('/api/app/steering', { action: 'interrupt', text, ...(id ? { id } : {}) });
+  const removeSteering = (id: string) => act('/api/app/steering', { action: 'remove', id });
 
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -747,7 +761,7 @@ export function createModel(host: Host) {
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    analyseAgain, findLinks: () => act('/api/app/link'),
+    analyseAgain, queueSteering, interruptSteering, removeSteering, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,

@@ -1,0 +1,412 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lively",
+  "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "MSBuild.exe",
+        "src/Lively/Lively.sln",
+        "/t:Restore",
+        "/p:Configuration=Debug",
+        "/p:Platform=x64"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Restore NuGet references for the x64 Windows solution.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "rests_on": [
+        "src/Lively/Lively.sln:46",
+        "src/Lively/Lively/Lively.csproj:59",
+        "CONTRIBUTING.md:1"
+      ],
+      "why": "The checkout declares a Visual Studio solution with project-level NuGet references. The maintainer build guide uses Windows development tooling, and this invocation proposes its explicit restore step.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "MSBuild.exe",
+        "src/Lively/Lively.sln",
+        "/restore",
+        "/p:Configuration=Debug",
+        "/p:Platform=x64"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Restore and compile the Windows solution using the supported x64 configuration.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "rests_on": [
+        "src/Lively/Lively.sln:46",
+        "src/Lively/Lively/Lively.csproj:5",
+        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:11",
+        "CONTRIBUTING.md:1"
+      ],
+      "why": "The pinned solution defines Debug x64. This is the command-line equivalent of the documented Visual Studio build configuration.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively.UI.WinUI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:Platform=x64"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Propose an unpackaged x64 WinUI publish suitable for staging beneath the core plugin directory.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:10",
+        "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:20",
+        "src/Lively/Lively.UI.WinUI/Directory.Build.props:3",
+        "src/Lively/Lively/Services/RunnerService.cs:42"
+      ],
+      "why": "The default build properties select unpackaged WinUI output. The installer workflow stages the published UI as a sibling process of the core.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Lively",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/Lively/Lively/Lively.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:Platform=x64"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Propose an x64 framework-dependent core publish after staging its player and front-end binaries.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "src/Lively/Lively/Lively.csproj:5",
+        "src/Lively/Lively/Lively.csproj:11",
+        "src/Lively/Lively/Lively.csproj:29",
+        "CONTRIBUTING.md:1"
+      ],
+      "why": "The core build manifest copies Plugins and Bundle contents to output. Publishing is a separate step from preparing those contents.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 with MSBuild and Windows desktop and WinUI components",
+            "at": "src/Lively/Lively.sln:2"
+          },
+          {
+            "name": ".NET 9 SDK for the Windows desktop projects",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          },
+          {
+            "name": "Windows SDK with target platform 10.0.22621.0",
+            "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:4"
+          },
+          {
+            "name": ".NET Framework 4.7.2 targeting support for legacy players and helpers",
+            "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:12"
+          }
+        ],
+        "files": [
+          {
+            "name": "Staged WinUI executable in the core plugins UI directory",
+            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+          },
+          {
+            "name": "Staged compatible wallpaper player binaries and any required runtime",
+            "at": "src/Lively/Lively/Lively.csproj:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "ISCC.exe",
+        "src/installer/Script_x64.iss"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Compile the checked-in x64 Windows installer script after preparing the input binaries, wallpapers and themes.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "rests_on": [
+        "src/installer/Script_x64.iss:1",
+        "src/installer/Script_x64.iss:8",
+        "src/Lively/Lively/Lively.csproj:29",
+        "src/Lively/Lively/Lively.csproj:32",
+        "CONTRIBUTING.md:1"
+      ],
+      "why": "The build guide uses the Inno Setup script after publishing and staging the Windows distribution. The assembler invocation is derived from the tracked setup script.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup compiler",
+            "at": "src/installer/Script_x64.iss:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "Staged WinUI executable in the core plugins UI directory",
+            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+          },
+          {
+            "name": "Staged compatible wallpaper player binaries and any required runtime",
+            "at": "src/Lively/Lively/Lively.csproj:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively",
+      "root": ".",
+      "argv": [
+        "Lively.exe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Start an installed desktop distribution with its matching player plugins and WinUI frontend.",
+      "in_daodan": "not measured",
+      "declared_in": "src/installer/Script_x64.iss:8",
+      "has": "#define MyAppExeName \"Lively.exe\"",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Windows desktop .NET runtime for a framework-dependent core build",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "Staged WinUI executable in the core plugins UI directory",
+            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+          },
+          {
+            "name": "Staged compatible wallpaper player binaries and any required runtime",
+            "at": "src/Lively/Lively/Lively.csproj:29"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "WinUI desktop app"
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively",
+      "root": ".",
+      "argv": [
+        "Lively.exe",
+        "--showApp",
+        "true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Ask the desktop core to show its settings window.",
+      "in_daodan": "not measured",
+      "declared_in": "src/Lively/Lively.Common/CommandlineArgs.cs:15",
+      "has": "[Option(\"showApp\",",
+      "also_in": [
+        "src/Lively/Lively/App.xaml.cs:75"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop session",
+            "at": "src/Lively/Lively/Core/WinDesktopCore.cs:536"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Windows desktop .NET runtime for a framework-dependent core build",
+            "at": "src/Lively/Lively/Lively.csproj:5"
+          }
+        ],
+        "files": [
+          {
+            "name": "Staged WinUI executable in the core plugins UI directory",
+            "at": "src/Lively/Lively/Services/RunnerService.cs:42"
+          },
+          {
+            "name": "Staged compatible wallpaper player binaries and any required runtime",
+            "at": "src/Lively/Lively/Lively.csproj:29"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "WinUI desktop app"
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Utility.Commandline",
+      "root": ".",
+      "argv": [
+        "Lively.Utility.Commandline.exe",
+        "--help"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Show the CLI helper’s wallpaper and application control verbs.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "src/Lively/Lively.Utility.Commandline/Program.cs:15",
+        "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:4"
+      ],
+      "why": "The entry point uses CommandLineParser with declared verbs. This is a proposed invocation of the ordinary parser help action."
+    },
+    {
+      "kind": "starts",
+      "unit": "Lively.Utility.ConsoleDemo",
+      "root": ".",
+      "argv": [
+        "Lively.Utility.ConsoleDemo.exe"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start the developer IPC console demo to inspect running wallpapers, display information and settings.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "src/Lively/Lively.Utility.ConsoleDemo/Program.cs:11",
+        "src/Lively/Lively.Utility.ConsoleDemo/Program.cs:26",
+        "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:39"
+      ],
+      "why": "The solution builds a console example with a selectable inspection menu. A running core is required for IPC calls.",
+      "needs": {
+        "services": [
+          {
+            "name": "Locally running Lively core named pipe",
+            "at": "src/Lively/Lively/App.xaml.cs:275"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [],
+  "logins": [
+    {
+      "method": "external provider",
+      "unit": "Lively.UI.WinUI",
+      "interface": "Wallpaper gallery",
+      "account": {
+        "from": "external"
+      },
+      "at": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:42",
+      "has": "Authenticate(\"GOOGLE\")",
+      "what": "Google sign-in for optional gallery account functionality."
+    },
+    {
+      "method": "external provider",
+      "unit": "Lively.UI.WinUI",
+      "interface": "Wallpaper gallery",
+      "account": {
+        "from": "external"
+      },
+      "at": "src/Lively/Lively.UI.Shared/ViewModels/Gallery/GalleryLoginViewModel.cs:46",
+      "has": "Authenticate(\"GITHUB\")",
+      "what": "GitHub sign-in for optional gallery account functionality."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "what": "Pinned checkout automated test command",
+      "why": "There is no checked-in unit test project or test workflow for the solution. The interactive console demo is an IPC example."
+    },
+    {
+      "class": "no_debug",
+      "what": "Standalone debugger CLI command",
+      "why": "The core exposes a debug window through its local commands service. The pinned checkout does not declare a separate debug launcher for the solution."
+    },
+    {
+      "class": "not_established",
+      "what": "Direct MSIX build from an unstaged checkout",
+      "why": "MSIX mode needs the prepared core output and a release-specific profile in addition to the SDK and package tooling."
+    }
+  ]
+}

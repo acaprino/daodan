@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/chalk/chalk",
+ "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
+ "licence": "MIT",
+ "why": "Chalk is a zero-dependency ESM npm library for styling terminal strings with ANSI escape codes; the case proves a library with vendored copies of ansi-styles and supports-color reached through package.json subpath imports (one with a node/browser condition), hand-written type declarations, no lockfile (package-lock=false), node:test tests behind an xo/c8/tsc npm script, a Node 26/22 CI matrix, two runnable terminal examples and a node:bench benchmark."
+}

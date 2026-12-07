@@ -104,6 +104,7 @@ def test_one_container_run_per_source_with_its_setup_first_and_its_answers_back(
     assert first["phase"] == "prepare" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
     assert [c["argv"] for c in rest] == [["go", "x"], ["go", "x"]]
     assert rest[0]["env"]["A"] == "1" and rest[0]["env"]["PATH"].startswith(container_runner.T)
+    assert call["env"] == container_runner.ENV  # separate lifecycle phases use the same tool paths
     assert call["inputs"]() == {f"{container_runner.IN}/go.tar.gz": Path("/host/go.tar.gz")}
     assert call["registries"] == container.REGISTRIES
     assert call["out_dir"] == manifest.parent / "premap-runs" / "go"
@@ -325,13 +326,15 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
 
 
 def test_every_model_source_of_the_premap_has_a_setup():
-    tools = {"go": premap.go, "cargo": premap.cargo, "uv": premap.uv, "tsc": premap.tsc, "npm": premap.npm,
+    tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
+             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
              "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
-             "bazel": premap.bazel, "make": premap.make, "gradle": premap.gradle, "maven": premap.maven,
+             "bazel": premap.bazel, "make": premap.make, "autotools-model": premap.autotools.MODEL, "ant": premap.ant, "gradle": premap.gradle, "maven": premap.maven,
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
              "react-router": entry_points.react_router, "nuxt": entry_points.nuxt, "sveltekit": entry_points.sveltekit, "angular": entry_points.angular, "astro": entry_points.astro}
+    tools.update({source.NAME: source for source in premap.task_commands.SOURCES})
     assert {s for s in (*premap.SOURCES, *entry_points.SOURCES) if hasattr(s, "commands")} == set(tools.values())
     assert set(tools) <= set(container_runner.TOOLS)
 
@@ -431,14 +434,27 @@ def test_the_go_lines_are_minimums_and_the_highest_builds_every_module():
         ("node", "22", "Dockerfile", "node 22: node 20.11.0 runs these commands: one version per tool per run")])
 
 
-def test_the_runner_prepares_the_toolchains_in_the_preparation(tmp_path, no_download):
+@pytest.mark.parametrize(("version", "declared_in", "installed"), [
+    ("1.22.4", ".go-version", "1.22.4"),
+    ("1.16", "go.mod", None),
+    ("go1.22.4", "go.work", None),
+    ("99.1.0", "go.mod", "99.1.0"),
+])
+def test_the_runner_prepares_the_go_toolchain(tmp_path, no_download, version, declared_in, installed):
     _, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
+    stated = [{"tool": "go", "version": version, "declared_in": declared_in}]
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        container_runner.runner(manifest, toolchains=[{"tool": "go", "version": "1.22.4"}])([command("go")])
-    first = calls[0]["commands"][0]
-    assert first["phase"] == "prepare" and "install go@1.22.4" in first["argv"][-1]
-    assert "go.dev" in calls[0]["registries"] and f"{container_runner.IN}/mise" in calls[0]["inputs"]()
+        container_runner.runner(manifest, toolchains=stated)([command("go")])
+    [call] = calls
+    first, inputs = call["commands"][0], call["inputs"]()
+    assert f"{container_runner.IN}/go.tar.gz" in inputs
+    if installed:
+        assert first["phase"] == "prepare" and f"install go@{installed}" in first["argv"][-1]
+        assert "go.dev" in call["registries"] and f"{container_runner.IN}/mise" in inputs
+    else:
+        assert first["phase"] == "execute" and "install go@" not in first["argv"][-1]
+        assert call["registries"] == container.REGISTRIES and f"{container_runner.IN}/mise" not in inputs
 
 
 def test_only_the_toolchains_a_tool_runs_on_are_installed(tmp_path, no_download):
@@ -517,6 +533,20 @@ def test_the_needs_install_as_root_before_the_setup_and_one_into_the_image_keeps
     assert not any(line in first["argv"][-1] for line in tools["lines"])
     first, *_, tools = container_runner.plan("cargo", [command("cargo", needs=["rust", "git"])])
     assert tools is None and all(line in first["argv"][-1] for line in preparation.setup(["git", "rust"])["lines"])
+
+
+def test_an_offline_tool_runs_preparation_when_its_command_needs_a_toolchain(tmp_path, no_download):
+    _, manifest = manifest_of(tmp_path, {"Taskfile.yml": "version: '3'\n"})
+    calls, fake = recorder()
+    with mock.patch.object(container, "run_commands", fake):
+        run = container_runner.runner(manifest)
+        run([command("task")])
+        run([command("task", needs=["go"])])
+    plain, build = calls
+    assert plain["commands"][0]["phase"] == "execute"
+    assert build["commands"][0]["phase"] == "prepare"
+    assert "go@" in build["tools"]["lines"][0]
+    assert build["commands"][1]["phase"] == "execute"
 
 
 

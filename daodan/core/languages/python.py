@@ -548,11 +548,31 @@ def _nested_definitions(tree: ast.AST) -> list[NestedDefinition]:
     return out
 
 
+BOM = "\ufeff"
+
+
+def _parse_text(text: str) -> ast.AST:
+    """The tree of `text` as the snapshot holds it. A byte order mark stays in that text, and in its hash, but the
+    compiler takes one only from bytes and rejects it in a string: the tree is parsed without it and its columns on
+    line 1 moved by the mark's three UTF-8 bytes, so each is the byte column in the stored line, the mark counted,
+    as `code_graph.Documents.to_bytes` counts it."""
+    if not text.startswith(BOM):
+        return ast.parse(text)
+    tree = ast.parse(text[len(BOM):])
+    width = len(BOM.encode("utf-8"))
+    for node in ast.walk(tree):
+        if getattr(node, "lineno", None) == 1:
+            node.col_offset += width
+        if getattr(node, "end_lineno", None) == 1:
+            node.end_col_offset += width
+    return tree
+
+
 def _logical_line_ends(source: str, stop_line: int) -> list[int]:
     """Lines on which a logical line ends, strictly before `stop_line`, newest first."""
     ends: list[int] = []
     try:
-        for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        for token in tokenize.generate_tokens(io.StringIO(source.removeprefix(BOM)).readline):
             if token.type == tokenize.NEWLINE:
                 if token.end[0] >= stop_line:
                     break
@@ -582,7 +602,7 @@ def _salvage_closed_prefix(source: str, error_line: int | None) -> tuple[ast.AST
         if attempt >= MAX_SALVAGE_ATTEMPTS:
             break
         try:
-            tree = ast.parse("".join(lines[:cut]))
+            tree = _parse_text("".join(lines[:cut]))
         except (SyntaxError, ValueError, RecursionError, MemoryError):
             continue
         last = max((getattr(node, "end_lineno", 0) or 0 for node in tree.body), default=0)
@@ -625,7 +645,10 @@ def _build_result(content: str, file_path: str, tree: ast.AST, notes: list[str],
             functions.append(_parse_function(node))
 
     visitor = _CallVisitor(content.split("\n"))
-    visitor.visit(tree)
+    try:
+        visitor.visit(tree)
+    except RecursionError as exc:  # an expression nested past the visitor's depth: the definitions stay
+        notes.append(f"external calls incomplete: {type(exc).__name__}: {exc}")
     nested = [item for item in _nested_definitions(tree)
               if not closed_before
               or _closes(getattr(item.info, "end_line", None), closed_before)]
@@ -663,7 +686,7 @@ class _PythonAdapter:
 
     def parse(self, content: str, file_path: str) -> ParseResult:
         try:
-            tree = ast.parse(content)
+            tree = _parse_text(content)
         except SyntaxError as error:
             return self._recover(content, file_path, error)
         return _build_result(content, file_path, tree, ["parser=stdlib-ast"])

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/transmission/transmission",
+  "commit": "1a3c942d1eb589763cf42eaee36977c4cd328402",
+  "licence": "(GPL-2.0-only OR GPL-3.0-only) WITH OpenSSL-exception (project and core per COPYING, or any future license endorsed by Mnemosyne LLC); MIT (web/package.json and selected macosx, gtk, and libtransmission source files); GPL-2.0-only (selected web/src/*.js files); GPL-2.0-or-later (release/find-broken-translations.py); Zlib (third-party/madler-crcany and macosx/VDKQueue); BSD-3-Clause and LGPL-2.1-only on selected files",
+  "why": "Cross-platform C++20/CMake BitTorrent client suite combining a shared core library (libtransmission) with a headless daemon, JSON-RPC 2.0 HTTP server, three native desktop GUIs (Qt, GTK 3/4, macOS Cocoa + QuickLook extension via CMake and Xcode), an esbuild-bundled browser Web UI, CLI utilities, and an Android Gradle/NDK wrapper."
+}

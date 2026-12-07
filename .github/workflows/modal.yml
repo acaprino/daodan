@@ -1,7 +1,9 @@
 name: Modal
 
-# The runs that need the real tools, started by hand: the runner only launches them, the work is in Modal's containers.
-# It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET. A push of this file only says whether they are set.
+# The runs that need the real tools: the runner only launches them, the work is in Modal's containers. They run only by
+# hand, the suite or the proof: a run costs money, and develop's checks stay minimal (AGENTS.md).
+# It needs the repository secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (a pull request from a fork has none: it fails
+# at "The secrets").
 on:
   workflow_dispatch:
     inputs:
@@ -10,15 +12,12 @@ on:
         type: choice
         options: [suite, proof]
         required: true
-  push:
-    branches: [stack-dal-fork]
-    paths: [.github/workflows/modal.yml]
 
 permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run }}
+  group: modal-${{ inputs.run || github.ref }}
   cancel-in-progress: false
 
 defaults:
@@ -36,12 +35,10 @@ jobs:
   modal:
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    permissions:
-      contents: write # corpus and baseline commit their results file to the branch they ran on
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: The secrets
         run: |
@@ -52,7 +49,6 @@ jobs:
           echo "the Modal secrets are set"
 
       - name: Python with Modal and the project's dependencies
-        if: github.event_name == 'workflow_dispatch'
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"

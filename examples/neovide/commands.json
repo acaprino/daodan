@@ -1,0 +1,242 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "neovide",
+  "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "binstall",
+        "-y",
+        "--locked",
+        "cargo-nextest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:77",
+      "has": "cargo binstall -y --locked cargo-nextest",
+      "what": "Installs nextest for the CI test job.",
+      "in_daodan": "not measured",
+      "note": "Requires cargo-binstall, installed by a workflow action."
+    },
+    {
+      "kind": "prepares",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/docs/installation.md:99",
+      "has": "cargo install --path .",
+      "what": "Installs the desktop executable from the local source tree.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "Documented under Mac Source. Requires the Rust toolchain and CMake in that procedure."
+    },
+    {
+      "kind": "tests",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "nextest",
+        "run",
+        "--profile",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:88",
+      "has": "cargo nextest run --profile ci",
+      "what": "Runs the test suite with the CI nextest profile.",
+      "in_daodan": "not measured",
+      "runner": "cargo nextest",
+      "scope": "integration",
+      "note": "Windows, macOS and Linux on stable and nightly with Neovim v0.12.0. The Ubuntu step installs Linux build and runtime libraries. Includes tests that exercise real Neovim sessions."
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:241",
+      "has": "cargo build --locked --release",
+      "what": "Builds the release executable for the Linux workflow runner.",
+      "in_daodan": "not measured",
+      "note": "Stable Rust on Ubuntu 22.04. CI installs platform-specific prerequisites."
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "wix",
+        "--nocapture",
+        "--output",
+        "target/release/neovide.msi",
+        "--package",
+        "neovide"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:229",
+      "has": "cargo wix --nocapture --output target/release/neovide.msi --package neovide",
+      "what": "Builds the Windows executable and MSI installer.",
+      "in_daodan": "not measured",
+      "note": "Requires the Windows toolchain, cargo-wix, LLVM/clang-cl and WiX on the workflow runner."
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "--target=x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:235",
+      "has": "cargo build --locked --release --target=x86_64-apple-darwin",
+      "what": "Builds a macOS architecture for the universal bundle.",
+      "in_daodan": "not measured",
+      "note": "Requires the matching Apple target on a macOS host. The CI job combines both architectures."
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "--target=aarch64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:237",
+      "has": "cargo build --locked --release --target=aarch64-apple-darwin",
+      "what": "Builds a macOS architecture for the universal bundle.",
+      "in_daodan": "not measured",
+      "note": "Requires the matching Apple target on a macOS host. The CI job combines both architectures."
+    },
+    {
+      "kind": "builds",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "profiling",
+        "--features",
+        "profiling"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/docs/troubleshooting.md:67",
+      "has": "cargo build --profile profiling --features profiling",
+      "what": "Builds the application with profiling support.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--locked",
+        "--bin",
+        "neovide"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "Cargo.toml:2",
+        "src/main.rs:99",
+        "src/main.rs:169"
+      ],
+      "why": "Cargo discovers the desktop binary from src/main.rs.",
+      "what": "Builds and opens the pinned desktop editor.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interactive": true,
+      "note": "Requires a graphical session and a compatible nvim on PATH or configured with neovim-bin."
+    },
+    {
+      "kind": "starts",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--profile",
+        "profiling",
+        "--features",
+        "profiling"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/docs/troubleshooting.md:91",
+      "has": "cargo run --profile profiling --features profiling --",
+      "what": "Launches the editor with profiling enabled.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "interactive": true,
+      "note": "The docs use an optional Neovide-argument placeholder. Requires a graphical session and Neovim."
+    }
+  ],
+  "environment": [
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:86"
+      ],
+      "default_in": null,
+      "units": [
+        "neovide"
+      ],
+      "what": "CI requests full backtraces in the nextest process."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "neovide",
+      "what": "The local editor session requires no application login.",
+      "why": "It starts a local Neovim executable."
+    },
+    {
+      "class": "other_kind",
+      "unit": "neovide",
+      "what": "Profiling and target-specific installer packaging are separate from a debugger launch.",
+      "why": "The profiling page declares a profiling build. The CI release workflow bundles platform-specific executables."
+    }
+  ]
+}

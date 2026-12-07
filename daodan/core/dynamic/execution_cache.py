@@ -75,8 +75,10 @@ def reusable(gaps, planned=()) -> bool:
 
 
 def finished(test: dict | None) -> bool:
-    return bool(test and not test.get("retried") and (
-        test.get("equivalent_completed") or test.get("state") == "ran" and test.get("exit_code") in (None, 0)))
+    """Whether a run is not run again on the same snapshot: its tests ran to their end, whatever their exit code (a
+    failing test is the code's outcome, and the same code fails again), and no gap of `RETRIED` marked it
+    (`retried`). An interrupted run (`timeout`, `killed`) and one that did not start are not finished."""
+    return bool(test and not test.get("retried") and (test.get("equivalent_completed") or test.get("state") == "ran"))
 
 
 def retried(tests: list, retry: list[int], gaps) -> None:

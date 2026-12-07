@@ -3,7 +3,8 @@
 Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot write`): eight separate modules run in sequence to turn raw files into a verifiable code graph (`.daodan`).
 
 - Interactive simulator: [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) · Tool & version tree: [`docs/pipeline/`](pipeline/index.html)
-- Module technical specs: [`docs/modules/README.md`](modules/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
+- Module technical specs: [`docs/modules/README.md`](modules/README.md) · Build-tool cards: [`docs/build-tools/README.md`](build-tools/README.md) · Architecture contract: [`docs/specs/architettura.md`](specs/architettura.md)
+- The algorithms behind every traversal, metric and tree walk, by name: [Graph algorithms](modules/README.md#graph-algorithms) · [Syntax tree walks](modules/README.md#syntax-tree-walks)
 
 ---
 
@@ -19,24 +20,73 @@ Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot 
 
 ## The 8-step pipeline
 
+<div align="center">
+
 ```mermaid
-flowchart LR
-  Repo[/Local Repo/] --> S1["1. list_files"] --> S2["2. read_code"] --> S3["3. recognize_stack"]
-  S3 -. "CatalogRouter" .-> S4["4. find_modules"]
-  S2 -. "pipeline.plan" .-> S6["6. link_calls"]
-  S3 --> S4 --> S5["5. find_entry_points"] --> S6 --> S7["7. run_and_observe"] --> S8["8. assemble_graph"] --> Out[(Graph & .daodan)]
+%%{init: {'theme': 'base', 'flowchart': {'curve': 'basis', 'nodeSpacing': 22, 'rankSpacing': 32, 'padding': 14}, 'themeVariables': {'fontFamily': 'Inter, system-ui, sans-serif', 'fontSize': '14px', 'lineColor': '#64748b'}}}%%
+flowchart TD
+  subgraph Host1["HOST · read-only, no project code runs"]
+    direction LR
+    Repo(["Local repo"])
+    S1("`**1 · list_files**
+    Files · secrets · langs`")
+    S2("`**2 · read_code**
+    Symbols · imports · calls`")
+    S3("`**3 · recognize_stack**
+    Tools · frameworks`")
+    Repo --> S1 --> S2 --> S3
+  end
+
+  Plan(["`**CatalogRouter + pipeline.plan** · selects only matching adapters`"])
+
+  subgraph Container["CONTAINER · isolated behind egress_proxy"]
+    direction LR
+    S4("`**4 · find_modules**
+    Modules · commands`")
+    S5("`**5 · find_entry_points**
+    Routes · UI entries`")
+    S6("`**6 · link_calls**
+    SCIP compiler edges`")
+    S7("`**7 · run_and_observe**
+    Tests · live UI (opt-in)`")
+    S4 --> S5 --> S6 --> S7
+  end
+
+  subgraph Host2["HOST · final assembly"]
+    direction LR
+    S8("`**8 · assemble_graph**
+    Rollup · HTTP · gaps`")
+    Out[("Code graph · .daodan")]
+    S8 --> Out
+  end
+
+  Host1 --> Plan --> Container --> Host2
+
+  classDef io fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#0f172a
+  classDef host fill:#eff6ff,stroke:#3b82f6,stroke-width:1.5px,color:#1e3a8a
+  classDef plan fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#713f12
+  classDef box fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+  class Repo,Out io
+  class S1,S2,S3,S8 host
+  class Plan plan
+  class S4,S5,S6,S7 box
+  style Host1 fill:#f8fafc,stroke:#93c5fd,stroke-width:1.5px,color:#1e3a8a
+  style Container fill:#f8fafc,stroke:#86efac,stroke-width:1.5px,color:#14532d
+  style Host2 fill:#f8fafc,stroke:#93c5fd,stroke-width:1.5px,color:#1e3a8a
 ```
+
+</div>
 
 | Step | ID | Question answered | Runs project code | Output | Module spec |
 |---|---|---|---|---|---|
-| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in `manifest.sqlite` | [01 · File Inventory](modules/01-file-inventory.md) · [`daodan.formats`](../daodan/formats/README.md) |
-| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` (then `retrieval.sqlite`, built by the caller) | [02 · Code Reader](modules/02-code-reader.md) |
+| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in `manifest.sqlite` | [01 · File Inventory](modules/01-file-inventory.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
+| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` and `retrieval.sqlite` | [02 · Code Reader](modules/02-code-reader.md) |
 | 3/8 | `recognize_stack` | Which build tools, frameworks, libraries, and services are declared? | No (host, pinned Node) | `stack.json` | [03 · Stack Recognition](modules/03-stack-recognition.md) |
 | 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module Discovery](modules/04-module-discovery.md) |
 | 5/8 | `find_entry_points` | Where do HTTP requests and UI actions enter, and into which function? | Container | `entry-points.json` | [05 · Entry Points](modules/05-entry-points.md) |
-| 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite` | [06 · Call Resolution](modules/06-call-resolution.md) |
-| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | Observed edges and `observed-controls.json` | [07 · Dynamic Observation](modules/07-dynamic-observation.md) |
-| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Module edges in `modules.json`, the gap ledger and `graph.ready` (the links stay in the cache `flow-links.json`) | [08 · Graph Assembly](modules/08-graph-assembly.md) |
+| 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite`, `engine-report.json` | [06 · Call Resolution](modules/06-call-resolution.md) |
+| 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic Observation](modules/07-dynamic-observation.md) |
+| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Complete graph and `graph.ready` | [08 · Graph Assembly](modules/08-graph-assembly.md) |
 
 ---
 
@@ -62,13 +112,19 @@ shop/
 You just pointed Daodan at `shop/`, and nothing is indexed yet. Every later module needs one clean file list with known languages, no secrets, and no `node_modules/` noise.
 
 - **Input:** Local target folder (`shop/`).
-- **Module:** [01 · File Inventory](modules/01-file-inventory.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md). Runs on the host without executing project code.
-- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus the header's `excluded` (a list of `{path, why}`) and `unread` (a count by Linguist name) in `manifest.sqlite`.
+- **Module:** [01 · File Inventory](modules/01-file-inventory.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md) + [`daodan.secrets`](../daodan/secrets/README.md). Runs on the host without executing project code.
+- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus `excluded` and `unread` lists in `manifest.sqlite`.
 - **On failure:** Stops the run.
 
-1. Walk `shop/` once. Skip Git-ignored paths, `node_modules`, `dist`, `venv`, dot-folders (except `.github/` and `.maestro/`), and symlinks; disable Git hooks and fsmonitor on every host `git` call.
-2. Quarantine secret filenames (`.env`, private keys) as `forbidden` by name alone without opening them; a file whose name only speaks of secrets (`*secret*`, `*credential*`) is scanned and kept out only when it holds a generated value.
-3. Classify extensions and ambiguous files (`.ts` XML vs TypeScript, `.sql` vs PL/SQL, `.h` C vs C++ vs Objective-C) through [`daodan.formats`](../daodan/formats/README.md) and static GitHub Linguist YAML data.
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **1.1 · Walk project files** | Host | Walks the folder once, skipping Git-ignored paths, build/dependency folders (`node_modules`, `dist`, `venv`), dot-folders (except `.github/` and `.maestro/`), huge files, and symlinks. |
+| **1.2 · Block secrets & `.env`** | Host | Flags real `.env` files, keys, credential paths (`.aws`, `.kube`, `.docker`), and secret-like files as `forbidden` without opening them. |
+| **1.3 · Detect languages** | Host | Maps file extensions to languages and disambiguates ambiguous ones (`.ts`, `.sql`, `.h` headers). |
+| **1.4 · Mark exclusions & unread** | Host | Separates vendored, generated, documentation, binary, and forbidden files into `excluded`, and counts unparsed extensions under `unread`. |
+| **1.5 · Save file inventory** | Host | Hashes each file (SHA-256) and writes `{path, size, mtime, raw_hash, language}` atomically to `manifest.sqlite`. |
 
 In `shop/`:
 - `node_modules/` is skipped; `.env` is marked `forbidden` and never opened.
@@ -86,9 +142,16 @@ Step 1 produced the clean file list and language tags. Later steps need exact fu
 - **Output:** Atomic `manifest.sqlite` (symbols, digests, imports, call sites, parse coverage); the caller then builds the BM25 search index `retrieval.sqlite` beside it (`retrieval.ensure_index`).
 - **On failure:** Stops the run (any prior snapshot stays intact); one file that fails to parse is only that file's `parse-error`, and a failed search index leaves the snapshot usable.
 
-1. Read each file in Step 1's order and language using Python `ast`, `tree-sitter`, or the regex readers of SQL and PL/SQL (17 languages total; C and C++ are parsed once their include context is known; a file with syntax errors is a `parse-error` that keeps the facts outside its `ERROR` spans, `partial` in `sem_coverage`).
-2. Link local imports and calls lexically (`resolution.py`) only when a name has a single unambiguous target under one of its lexical rules (none infers a type); leave overloaded or typed calls open for Step 6.
-3. Two digests are derived from the store: `inventory_digest` (files and languages; Steps 3–5 compute it and bind their records to it) and `logical_digest` (header and file entries, stored in the snapshot; used by Step 6 and search).
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **2.1 · Plan & reuse cache** | Host | Groups files by language and reuses unchanged files from the previous snapshot after checking their byte hash. |
+| **2.2 · Parse syntax trees** | Host | Parses files across 17 languages using Python `ast`, tree-sitter, and dedicated SQL/CSS/markup readers; files with syntax errors keep valid parts as `partial`. |
+| **2.3 · C/C++ header context** | Host | Connects C/C++ `#include` headers across compilation units in the snapshot. |
+| **2.4 · Newer-Python fallback** | Host | Re-parses `.py` files using newer syntax via a clean `uv`-fetched Python outside the project (no project packages). |
+| **2.5 · Imports & local links** | Host | Resolves imports, links unambiguous local calls, computes file PageRank and import cycles, and builds the snapshot digests. |
+| **2.6 · Publish & search index** | Host | Atomically updates `manifest.sqlite` and refreshes the full-text search index (`retrieval.sqlite`). |
 
 In `shop/`:
 - `route.ts` yields symbol `POST` (lines 4–19) and an unresolved call site `fetch(...)` at line 11.
@@ -105,9 +168,14 @@ Files and syntax trees are saved, while the ecosystems `shop/` uses are still un
 - **Output:** `stack.json` (`found` technologies with file and line evidence signs, plus the `tools` build-tool list).
 - **On failure:** Logs `checker_failed` with a remedy and continues.
 
-1. Run [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) (`1.27.6-daodan.9`, an expanded fork of Specfy's `stack-analyser` verified by SHA-256) in a clean temporary folder outside the project.
-2. Scan URLs in syntax trees (`registry_hosts.py`) to mark referenced external service hosts as `mentioned` (never `declared`).
-3. Map IDs against pure-data metadata in `service-registry.json` (names, categories, marks, and UI surfaces, with no detection `if`s in Python).
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **3.1 · Check freshness** | Host | Skips the step when `stack.json` already matches Step 1's digest and checker version. |
+| **3.2 · Scan manifests** | Host | Runs Daodan's pinned `stack-analyser` on perimeter files in a clean temporary folder without running project code. |
+| **3.3 · Scan service URLs** | Host | Checks syntax trees for known external service URLs and records them as `mentioned` (never `declared`). |
+| **3.4 · Map metadata & save** | Host | Maps detected IDs through `service-registry.json` (categories, UI surfaces, build tools) and writes `stack.json`. |
 
 In `shop/`:
 - Declared tools and frameworks: `pnpm`, `nodejs`, `typescript`, `nextjs`, `react`, `uv`, `python`, `fastapi`, `sqlalchemy`, `pytest`, `docker`.
@@ -122,18 +190,29 @@ Steps 1–3 identified the project's languages, build tools, and frameworks with
 - **Module:** [Dynamic Planner & Router](modules/dynamic-planner.md) (`daodan/core/router.py`, `daodan/core/pipeline/plan.py`, `daodan/core/pipeline/__init__.py`).
 
 ```mermaid
-flowchart TD
-  S12["Steps 1–2: Languages"] --> Plan["pipeline.plan()"]
-  S3["Step 3: stack.json"] --> Router["CatalogRouter"]
-  Router -->|"build-tools.json"| S4["Step 4: only matching build tools"]
-  Router -->|"READERS"| S5["Step 5: only matching framework tools + Noir"]
-  Plan -->|"sorted by MIN_FREE RAM"| S6["Step 6: only matching SCIP / CSS resolvers"]
-  Plan -->|"needs resolver done"| S7["Step 7: only matching test / app observers"]
+flowchart LR
+  S3["Step 3\nstack.json"]
+  Router["CatalogRouter"]
+  S4["Step 4\nMatching build tools"]
+  S5["Step 5\nMatching frameworks + Noir"]
+
+  S12["Steps 1-2\nLanguages"]
+  Plan["pipeline.plan"]
+  S6["Step 6\nMatching compilers (RAM order)"]
+  S7["Step 7\nMatching observers (after Step 6)"]
+
+  S3 --> Router
+  Router --> S4
+  Router --> S5
+
+  S12 --> Plan
+  Plan --> S6
+  Plan --> S7
 ```
 
-1. `CatalogRouter` gates Steps 4 and 5: `build-tools.json` enables the 13 pre-map sources it names only for a matching build tool in Step 4, and `registry_build.READERS` enables only matching framework introspectors in Step 5. A source neither catalog names always passes through (Noir, Compose, and also CMake, Meson, Bazel, Make, sbt and .NET): it looks for its own files and ends `not_needed` when there are none.
-2. `pipeline.plan` builds the Step 6 to Step 7 DAG: it pairs each parsed language with its compiler indexer (sorted from lowest to highest RAM floor via `MIN_FREE`, from 1.5 GiB CSS up to 8 GiB Rust) and sets each runtime observer to wait on its language's resolver.
-3. Missing adapters become explicit gaps: languages without an indexer emit `no-analyzer`, languages without a test recorder emit `no-observer`, and failed upstream nodes mark dependents `not_possible` (`plan.blocked`).
+1. **`CatalogRouter` (Steps 4–5):** enables only build tools (`build-tools.json`) and framework readers (`READERS`) matching Step 3; universal tools like Noir and Compose always run.
+2. **`pipeline.plan` (Steps 6–7):** pairs each language with its compiler indexer (lightest to heaviest RAM, 1.5 GiB CSS to 8 GiB Rust) and runs each observer after its indexer finishes.
+3. **Explicit gaps:** missing indexers or observers emit `no-analyzer` / `no-observer`, and a failed upstream node marks dependents `not_possible`.
 
 Subgraph composed for `shop/`:
 - Step 4 runs `npm*`, `tsc`, `python*`, `uv`, and `compose`; the router drops Cargo, Gradle, Maven and Go, while ungated sources such as CMake and .NET pass through and end `not_needed`.
@@ -148,12 +227,19 @@ Subgraph composed for `shop/`:
 
 - **Input:** Step 1 inventory and Step 3 `stack.json`.
 - **Module:** [04 · Module Discovery](modules/04-module-discovery.md) (`daodan/core/premap/`, `modules.py`, `technologies.py`). Runs host readers first, then build tools inside the container.
-- **Output:** `premap.json` (units, toolchains, package graphs, commands, CI services), `modules.json` (module structure), `technologies.json` (per-module stack), and `ui.json` (what `daodan.ui` detects of the project's interfaces: a stub with the gap `ui_model_unavailable` unless a model is configured).
-- **On failure:** Stops if the module graph or the pre-map fails; logs and continues if `technologies.json` fails.
+- **Output:** `premap.json` (units, toolchains, package graphs, commands, profiles, CI services), `modules.json` (module structure), `technologies.json` (per-module stack), and `ui.json` (cached UI classification).
+- **On failure:** Stops if `modules.json` fails; logs and continues if `technologies.json` or `ui.json` fails.
 
-1. Run the sources that have no commands on the host (`npm_lock`, `python_build`, `requirements`, and others) to read declared toolchains and scripts without executing project code.
-2. Run selected build-tool commands inside the container (`npm query`, `tsc --showConfig`, `uv`, `docker compose config`), merge facts by rank (`model > reader > scanner`), and save disagreements in `conflicts`.
-3. Sync `modules.json` with pre-map units and attach Step 3's technologies to each owning module (`technologies.json`).
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **4.1 · Static module skeleton** | Host | Finds initial module roots and boundaries from tracked manifests without containers. |
+| **4.2 · Filter build sources** | Host | Picks only build adapters matching Step 3's tools; universal sources (`compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners) always run. |
+| **4.3 · Read manifests on host** | Host | Runs read-only manifest readers first (lockfiles, test/start configs, toolchains, and refusal checks). |
+| **4.4 · Run official build CLIs** | Container | Runs each matched build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc. — see [Build-tool cards](build-tools/README.md)). |
+| **4.5 · Merge facts & conflicts** | Host | Merges results by priority (`model > reader > scanner`), logs disagreements in `conflicts`, and writes `premap.json`. |
+| **4.6 · Sync modules & UI cache** | Host | Updates `modules.json`, attaches Step 3 technologies per module (`technologies.json`), and caches UI surfaces (`ui.json`). |
 
 In `shop/`:
 - Module `web`: `npm-package`, start script `pnpm run dev` on surface `web`, stack Next.js, React, TS.
@@ -170,9 +256,15 @@ Modules, toolchains, and snapshot functions are in place. Next, Daodan finds whe
 - **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, `bound` symbol links, `gaps`).
 - **On failure:** Logs the cause and continues (Step 6 does not need routes).
 
-1. Run OWASP Noir across backend code and the gated framework introspectors (`next typegen`, `react-router routes`, `nuxt prepare`, `svelte-kit sync`, Angular/Astro compilers) in the container; each source's rows stay apart in the record.
-2. Once the snapshot is read, bind each route (`binder.py`) to its Step 2 function via module export, or matching `handler` and `file:line`.
-3. Not in the step today: the host tree-sitter queries (`entries.py`, `entry-queries.json`) for JSX, Vue and Svelte event attributes and decorators, and the union of Noir's routes with the frameworks' (`entry_points.one_entry`), both run when the links are made (Step 8 and every later read of the flows).
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **5.1 · Check freshness & route** | Host | Skips if fresh; otherwise selects only framework adapters matching Step 3's stack (Noir always runs). |
+| **5.2 · Scan backend routes** | Container | Runs OWASP Noir across backend files without executing project code to collect `noir_entries`. |
+| **5.3 · Run framework compilers** | Container | Runs each detected framework's official CLI (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) to collect `framework_entries`. |
+| **5.4 · Bind routes to functions** | Host | Links each route to its Step 2 snapshot function (by export, AST span, or `file:line`) and writes `entry-points.json`. |
+| **5.5 · Query UI & handler trees** | Host | Extracts JSX, Vue, Svelte, and decorator handlers from Step 2 syntax trees (plus Angular/Astro templates) when reading flows. |
 
 In `shop/`:
 - `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
@@ -189,9 +281,15 @@ Step 2 recorded syntax call sites and Step 4 mapped build units and toolchains, 
 - **Output:** `engine-edges.sqlite` and `engine-report.json` (proven `confirmed` edges, `uncertain` candidates, `externals`, typed `holes`).
 - **On failure:** Failure in one stage leaves other languages intact; an OOM halts heavier remaining stages and keeps lighter completed ones.
 
-1. Run planned analyzers from lowest to highest RAM floor (`MIN_FREE`), each in its own process, with dependencies restored in the container (for Python, a wheels-only `uv` environment in Daodan's shared cache on the host; lockfile restore plus Volar/`svelte2tsx` for TS, Vue, and Svelte; Maven, Gradle, CMake, Cargo, or MSBuild where needed).
-2. Walk SCIP symbol chains in `code_graph.py` at every call and read the snapshot lists until reaching a project function, an external symbol (its package in `externals`), a value, or a dead end, which is a typed hole (`call-result`, `element`, `super-call`, `computed-callee`, …); an adapter may mark an edge `uncertain`.
-3. Enforce `sites = answered + holes` on every language so no call site vanishes silently; a violation fails the whole stage.
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **6.1 · Order stages by RAM** | Host | Checks that Step 2 parsed files, skips fresh analyzers, and sorts languages from lightest to heaviest RAM (CSS 1.5 GiB up to Rust 8 GiB). |
+| **6.2 · Prepare environments** | Container / Host | Restores packages and compiler inputs per language (wheels-only Python venvs, lockfile + `@types`/Volar, CSS compilers, or build-tool restores). |
+| **6.3 · Run compiler indexers** | Container / Host | Runs each SCIP indexer (or CSS graph) in its own process with memory guards; an OOM stops heavier stages while keeping completed ones. |
+| **6.4 · Walk symbols & diagnose** | Host / Container | Resolves every Step 2 call site into `confirmed`, `externals`, `uncertain`, or typed `holes`, querying type checkers for unbound calls. |
+| **6.5 · Check coverage & save** | Host | Verifies `sites = answered + holes` per language and writes `engine-edges.sqlite` and `engine-report.json`. |
 
 In `shop/`:
 - `scip-python` resolves `session.add` and `session.commit` in `create_order` to external `sqlalchemy` and links internal Python helpers.
@@ -204,13 +302,20 @@ In `shop/`:
 The static call graph is complete, while dynamic dispatch holes and runtime-wired UI buttons remain unproven. Running declared tests and pressing live app controls inside a container records what executes at runtime.
 
 - **Input:** Step 2 snapshot, Step 4 `premap.json`, Step 6 `engine-edges.sqlite`, and the `run_commands` setting (`none` by default, `preselected`, or `chosen`).
-- **Module:** [07 · Dynamic Observation](modules/07-dynamic-observation.md) (`daodan/core/dynamic/`, `commands.py`). Always runs inside the container.
-- **Output:** `dynamic-runs/offered.json` (always); observed edges in `engine-edges.sqlite` and `observed-controls.json` (when enabled).
+- **Module:** [07 · Dynamic Observation](modules/07-dynamic-observation.md) (`daodan/core/dynamic/`, `daodan/core/boxes/`, `commands.py`). Always runs project code inside the container.
+- **Output:** `commands-box.json` and `dynamic-runs/offered.json` (always); observed edges in `engine-edges.sqlite`, `dynamic-runs/stages/stages.json`, and `observed-controls.json` (when enabled).
 - **On failure (or when off):** Ends as `step.skipped` or logs the gap; the static graph stays intact.
 
-1. Always plan runnable test and start commands into `offered.json` without starting containers; stop there (`step.skipped`) when `run_commands="none"`, or `"chosen"` with no saved choice.
-2. When enabled, start CI services (such as `postgres:16`) in a shared container pod and run selected tests under exact call recorders (`sys.monitoring` for Python, JS/JVM/Go/.NET recorders, Valgrind Callgrind for Rust/C/C++).
-3. Launch selected `web` or `webview` (Electron/Tauri) apps, press each accessibility-tree control once (within fixed limits of pages, presses and time) via Playwright or WebKitGTK, detect login walls (`login_not_passed`), and map triggered handlers back to snapshot functions.
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **7.1 · Propose missing commands** | Host | Runs the `commands` box (`commands-box.json`) to fill in missing start, test, or build commands (skipped when no LLM is configured). |
+| **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) when `run_commands="none"`. |
+| **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts Compose/CI sibling services (such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
+| **7.4 · Run observed tests** | Container | Runs picked test commands under language call recorders and stores observed calls in `engine-edges.sqlite`. |
+| **7.5 · Run CI Dockerfile tests** | Container | Builds test stages named by CI steps (`--target`) via BuildKit and saves results to `stages.json`. |
+| **7.6 · Explore live UI** | Container | Starts picked web or webview apps, clicks each UI control once via Playwright/WebKitGTK, flags login walls, and saves `observed-controls.json`. |
 
 In `shop/`:
 - Default (`none`): writes `pytest` (`api/`) and `pnpm run dev` (`web/`) to `offered.json` and skips execution.
@@ -227,9 +332,15 @@ The snapshot, modules, routes, compiler edges, and optional runtime edges are al
 - **Output:** Inter-module `imports`, `calls` and `uses` edges in `modules.json`, the counts of the static HTTP-to-route links (the links themselves stay in the cache `flow-links.json`), the gap ledger, and the `graph.ready` event.
 - **On failure:** Stops the run (sub-report errors are logged individually without discarding the graph).
 
-1. Complete `modules.json` with module-to-module `imports`, `calls` and `uses` edges (`calls` from the lexical resolver overridden by the engine edge store). Any reader of the module graph can make this same call before the step does: see the known defects in [08 · Graph Assembly](modules/08-graph-assembly.md).
-2. Match HTTP client calls (`http-clients.json` and compiler-proven project wrappers) to offered routes by service, HTTP method and REST path schema (`flows.cached_links`); report the number of calls linked to no route as one `routes-not-joined` gap.
-3. Emit explicit gaps for missing index files (`files-missing`), unsupported languages (`no-analyzer`), cross-language seams (`not-joined`, such as Java/Kotlin or Python/C), tests that did not run (`tests-not-run`), files no test executed (`files-not-executed`), and static-vs-runtime contradictions (`observed-conflict`), then emit `graph.ready`.
+### Substeps
+
+| Substep | Where | What it does |
+|---|---|---|
+| **8.1 · Roll up module edges** | Host | Aggregates proven file-level edges into module-to-module `imports` and `calls` edges in `modules.json`. |
+| **8.2 · Audit coverage gaps** | Host | Records per-language gaps for missing graphs, unindexed or unexecuted files, failed tests, unobserved languages, and static-vs-runtime conflicts. |
+| **8.3 · Mark seams & unserved languages** | Host | Flags languages without an indexer (`no-analyzer`) and cross-language boundaries (`not-joined`, such as Java/Kotlin or Python/C). |
+| **8.4 · Join HTTP calls to routes** | Host | Matches HTTP client calls (and proven wrappers) to Step 5 routes by method and path, flagging unmatched calls as `routes-not-joined`. |
+| **8.5 · Seal graph & report** | Host | Emits `graph.ready` with language and UI states and marks `engine-report.json` complete. |
 
 In `shop/`:
 - Connects `web/app/api/orders/route.ts::POST` to HTTP `POST /orders`, `api/orders/service.py::create_order`, and `postgresql`; links module `web` to `api`; emits `graph.ready`.
@@ -246,6 +357,6 @@ After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM 
 
 ## Where to go next
 
-1. Inspect any single module's contract and edge cases in [`docs/modules/README.md`](modules/README.md).
+1. Inspect any single module's contract and edge cases in [`docs/modules/README.md`](modules/README.md), or any build tool's support level in [`docs/build-tools/README.md`](build-tools/README.md).
 2. Open [`docs/daodan-pipeline-explainer.html`](daodan-pipeline-explainer.html) to run a simulated analysis interactively.
 3. Browse every language reader, build adapter, SCIP version, and observer in [`docs/pipeline/`](pipeline/index.html).

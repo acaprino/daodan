@@ -1,0 +1,134 @@
+{
+  "languages": [
+    {
+      "path": "src/main.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/diff.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/log.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/find_or_fetch_package.cmake",
+      "language": "CMake"
+    },
+    {
+      "path": ".github/workflows/build.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "snap/snapcraft.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "tools/format.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "demo.gif",
+      "why": "binary"
+    },
+    {
+      "path": "logo.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "git-tui",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main.cpp"
+        ],
+        "compile_tasks": [
+          "git-tui"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "cmake",
+      "version": ">=3.15",
+      "declared_in": "CMakeLists.txt#L1"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "git-tui",
+      "name": "ftxui",
+      "declared": "v7.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "CMakeLists.txt#L10"
+    },
+    {
+      "unit": "git-tui",
+      "name": "subprocess",
+      "declared": "v0.4.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "CMakeLists.txt#L15"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "FTXUI",
+      "unit": "git-tui",
+      "evidence": "CMakeLists.txt#L50"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The TUI needs a local terminal and Git. The repository has no container or managed runtime service."
+  },
+  "traps": [
+    "The executable is git-tui, so Git finds it on PATH as the git tui subcommand.",
+    "The CMake helper first searches for installed dependency packages without a version constraint. The tag and commit apply only when FetchContent must fetch them.",
+    "The root CMake project version is 1.4.0 while the Snap manifest is 1.3.0.",
+    "Git diff options are forwarded by the diff view. The log view ignores its arguments and starts traversal at HEAD.",
+    "The Actions job labelled Tests compiles the target. It does not declare or run a CTest or other automated test suite."
+  ],
+  "cases": [
+    "version-disagree",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "framework-per-unit"
+  ]
+}

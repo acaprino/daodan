@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/darrenburns/posting",
+ "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+ "licence": "Apache-2.0",
+ "why": "Terminal API client in one repository with two products, the Go rewrite Posting 3 (TUI, headless run, import and Unix-socket remote control for agents) and the Python Textual Posting 2 sharing the root with it, plus an MkDocs site and demo servers; it proves two ecosystems at one root and a TUI with a local IPC surface."
+}

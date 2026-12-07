@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/mitmproxy/mitmproxy",
+ "commit": "046618526875cad96d23043bef78b3ffd422b033",
+ "licence": "MIT",
+ "why": "An interactive TLS-capable intercepting proxy shipped as one Python distribution with three front ends (the mitmproxy console TUI, the mitmdump CLI and the mitmweb Tornado server whose React/Vite UI is a second npm package of the same name), an in-proxy Flask onboarding app, a Hugo docs site and a release pipeline to PyPI, Docker Hub, S3/R2 and the Microsoft Store; the case proves two units sharing one name, one unit with many parts, committed generated web assets and a symlinked docs tree."
+}

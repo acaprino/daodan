@@ -1,0 +1,2372 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "primer-react",
+  "commit": "ed62894b21a6aec190ce2feb390efc3a0cb853e6",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:138",
+      "has": "npm ci",
+      "what": "Install locked dependencies for the npm workspaces.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "also_in": [
+        ".github/workflows/ci.yml:180",
+        ".github/workflows/deploy_preview.yml:32"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "script/setup:4",
+      "has": "npm install",
+      "what": "Install npm workspace dependencies in the contributor checkout.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+      "has": "npm run setup",
+      "what": "Install workspace dependencies, build packages and install Playwright browser dependencies.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "package.json:12",
+        "script/setup:7",
+        "script/setup:10"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:181",
+      "has": "npx playwright install --with-deps",
+      "what": "Install browser binaries and system dependencies for Playwright.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "script/setup:4",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "node",
+        "script/setup-react-19.mts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:140",
+      "has": "node script/setup-react-19.mts",
+      "what": "Prepare the React 19 matrix variant after installation.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "also_in": [
+        ".github/workflows/ci.yml:182",
+        ".github/workflows/ci.yml:214"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "@primer/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:34",
+      "has": "npm install @primer/react",
+      "what": "Install the published React library from the root of a separate consumer app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "README.md:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "add",
+        "@primer/react"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:38",
+      "has": "yarn add @primer/react",
+      "what": "Install the published React library from the root of a separate consumer app.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Yarn",
+            "at": "README.md:38"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"build\": \"turbo run build --filter='!./examples/*'\"",
+      "what": "Build non-example workspaces with the Turbo dependency graph.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "also_in": [
+        ".github/workflows/ci.yml:142",
+        "script/setup:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "turbo",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:216",
+      "has": "npx turbo run build",
+      "what": "Build all workspaces in the example CI job including the example applications.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "note": "The React 19 matrix branch runs its setup helper first."
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:39",
+      "has": "\"build\": \"./script/build\"",
+      "what": "Build this workspace package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:22",
+      "has": "\"build\": \"script/build\"",
+      "what": "Build this workspace package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:24",
+      "has": "\"build\": \"rolldown -c\"",
+      "what": "Build this workspace package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:34",
+      "has": "\"build\": \"rolldown -c\"",
+      "what": "Build this workspace package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react-canvas",
+      "root": "packages/canvas",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/canvas/package.json:20",
+      "has": "\"build\": \"rolldown -c\"",
+      "what": "Build this workspace package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:components.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"build:components.json\": \"npm run build:components.json -w @primer/react\"",
+      "what": "Generate component metadata consumed by documentation and MCP.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:components.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:46",
+      "has": "\"build:components.json\": \"tsx script/components-json/build.ts\"",
+      "what": "Generate component metadata consumed by documentation and MCP.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:hooks.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"build:hooks.json\": \"npm run build:hooks.json -w @primer/react\"",
+      "what": "Generate metadata for React hooks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:hooks.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:47",
+      "has": "\"build:hooks.json\": \"tsx script/hooks-json/build.ts\"",
+      "what": "Generate metadata for React hooks.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/CONTRIBUTING.md:62",
+      "has": "npm start",
+      "what": "Start the documented local Storybook through the root concurrent script.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "package.json:18"
+      ],
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6006,
+      "port_in": "packages/react/package.json:42"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "start:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"start:storybook\": \"npm run start:storybook -w @primer/react\"",
+      "what": "Forward the root launch to the Primer React workspace.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6006,
+      "port_in": "packages/react/package.json:42"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "start:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:42",
+      "has": "\"start:storybook\": \"STORYBOOK=true storybook dev -p 6006 --no-open\"",
+      "what": "Start the CSS Modules component catalogue without automatically opening a browser.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6006,
+      "port_in": "packages/react/package.json:42"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "npm",
+        "run",
+        "storybook:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:27",
+      "has": "\"storybook:dev\": \"storybook dev -p 6007\"",
+      "what": "Start the styled React component catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6007,
+      "port_in": "packages/styled-react/package.json:27"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"build:storybook\": \"script/build-storybook\"",
+      "what": "Build a static core Storybook under docs/public.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"build:docs\": \"NODE_OPTIONS=--openssl-legacy-provider script/build-docs\"",
+      "what": "Generate the production docs wrapper artifacts with the deployed Storybook base path.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "shell": true,
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build:docs:preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"build:docs:preview\": \"NODE_OPTIONS=--openssl-legacy-provider script/build-docs preview\"",
+      "what": "Generate the docs preview assets with the preview Storybook base path.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          }
+        ]
+      },
+      "shell": true,
+      "also_in": [
+        ".github/workflows/deploy_preview.yml:34"
+      ],
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/react",
+      "root": "packages/react",
+      "argv": [
+        "npm",
+        "run",
+        "build:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/react/package.json:43",
+      "has": "\"build:storybook\": \"storybook build\"",
+      "what": "Build this package's standalone static Storybook catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "builds",
+      "unit": "@primer/styled-react",
+      "root": "packages/styled-react",
+      "argv": [
+        "npm",
+        "run",
+        "build:storybook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/styled-react/package.json:24",
+      "has": "\"build:storybook\": \"storybook build\"",
+      "what": "Build this package's standalone static Storybook catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "starts",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/package.json:7",
+      "has": "\"dev\": \"vite\"",
+      "what": "Start the Vite example in development mode.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "builds",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/package.json:8",
+      "has": "\"build\": \"tsc && vite build\"",
+      "what": "Build the Vite example from its workspace.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "codesandbox",
+      "root": "examples/codesandbox",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/codesandbox/package.json:9",
+      "has": "\"preview\": \"vite preview\"",
+      "what": "Serve the built Vite example.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/codesandbox/package.json:8",
+          "root": "examples/codesandbox"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "npm",
+        "run",
+        "develop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:8",
+      "has": "\"develop\": \"next\"",
+      "what": "Start the Next.js example in development mode.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "builds",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:7",
+      "has": "\"build\": \"next build\"",
+      "what": "Build the Next.js example from its workspace.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "example-nextjs",
+      "root": "examples/nextjs",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/nextjs/package.json:9",
+      "has": "\"start\": \"next start\"",
+      "what": "Serve the built Next.js example.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/nextjs/package.json:7",
+          "root": "examples/nextjs"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "npm",
+        "run",
+        "develop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:8",
+      "has": "\"develop\": \"next\"",
+      "what": "Start the Next.js example in development mode.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps",
+      "port": 3000,
+      "port_in": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:21"
+    },
+    {
+      "kind": "builds",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:7",
+      "has": "\"build\": \"next build\"",
+      "what": "Build the Next.js example from its workspace.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "interface": "Browser example apps"
+    },
+    {
+      "kind": "starts",
+      "unit": "example-theming",
+      "root": "examples/theming",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/theming/package.json:9",
+      "has": "\"start\": \"next start\"",
+      "what": "Serve the built Next.js example.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "examples/theming/package.json:7",
+          "root": "examples/theming"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Browser example apps",
+      "port": 3000,
+      "port_in": "examples/theming/src/app/components/ThemePreference/ThemePreference.tsx:21"
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:122",
+      "has": "npm test",
+      "what": "Run the Vitest workspace projects locally. The interactive runner watches for changes by default.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "also_in": [
+        "package.json:30"
+      ],
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Vitest",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": "script/setup:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "test",
+        "--",
+        "--retry=1",
+        "--reporter=default",
+        "--reporter=github-actions",
+        "--reporter=./packages/vitest-config/src/flaky-test-reporter.ts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:147",
+      "has": "npm test -- --retry=1",
+      "what": "Run Vitest in the Playwright CI image and report retried tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "runner": "Vitest",
+      "needs": {
+        "tools": [
+          {
+            "name": "Playwright v1.64.1 Jammy container",
+            "at": ".github/workflows/ci.yml:145"
+          }
+        ]
+      },
+      "note": "The React 19 matrix branch runs its setup helper before build."
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test",
+        "--",
+        "-u"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:124",
+      "has": "npm test -- -u",
+      "what": "Update Vitest test snapshots.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Vitest",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": "script/setup:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:classname-coverage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:33",
+      "has": "\"test:classname-coverage\": \"node script/check-classname-tests.mjs\"",
+      "what": "Check the expected className test coverage.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        }
+      ],
+      "runner": "Primer classname check",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "@primer/doc-gen",
+      "root": "packages/doc-gen",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/doc-gen/package.json:27",
+      "has": "\"test\": \"vitest --run\"",
+      "what": "Run this workspace's Vitest tests once.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "runner": "Vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "@primer/mcp",
+      "root": "packages/mcp",
+      "argv": [
+        "npm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/package.json:35",
+      "has": "\"test\": \"vitest --run\"",
+      "what": "Run this workspace's Vitest tests once.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/ci.yml:138",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "package.json:13",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          }
+        ]
+      },
+      "runner": "Vitest"
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "script/test-e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:155",
+      "has": "script/test-e2e",
+      "what": "Run browser checks inside the documented Playwright image against running Storybook servers.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Playwright",
+      "scope": "ui",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Bash",
+            "at": "script/setup:1"
+          },
+          {
+            "name": "Docker",
+            "at": "script/test-e2e:26"
+          },
+          {
+            "name": "jq",
+            "at": "script/test-e2e:5"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--grep",
+        "@vrt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:211",
+      "has": "npx playwright test --grep @vrt",
+      "what": "Run visual regression checks against the local Storybook fixture.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Playwright",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": "script/setup:10"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "debug",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:159",
+      "has": "npx playwright test --debug",
+      "what": "Debug a local Playwright test interactively.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Playwright",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": "script/setup:10"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "debug",
+      "unit": "primer",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--headed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contributor-docs/testing.md:160",
+      "has": "npx playwright test --headed",
+      "what": "Run Playwright tests with the browser visible.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "setup"
+          ],
+          "declared_in": "contributor-docs/CONTRIBUTING.md:55",
+          "root": "."
+        }
+      ],
+      "runner": "Playwright",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js contributor version",
+            "at": ".nvmrc:1"
+          },
+          {
+            "name": "npm 11.16.0",
+            "at": "package.json:123"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": "script/setup:10"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--grep",
+        "@vrt",
+        "--shard=${{ matrix.shard }}/${{ strategy.job-total }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-reports.yml:59",
+      "has": "npx playwright test --grep @vrt",
+      "what": "Run the sharded visual regression checks against CI's hosted Storybook assets.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "Playwright",
+      "scope": "ui",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:35",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--filter=@primer/styled-react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/vrt-reports.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Playwright v1.64.1 Jammy container",
+            "at": ".github/workflows/vrt-reports.yml:54"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          },
+          {
+            "name": "Styled React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6006,
+      "port_in": "packages/react/package.json:42"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--grep",
+        "@aat",
+        "--shard=${{ matrix.shard }}/${{ strategy.job-total }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/aat-reports.yml:51",
+      "has": "npx playwright test --grep @aat",
+      "what": "Run the sharded automated accessibility checks against CI's hosted Storybook assets.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "Playwright",
+      "scope": "ui",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/aat-reports.yml:35",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "turbo",
+            "run",
+            "build:storybook",
+            "--filter=@primer/react",
+            "--",
+            "--test"
+          ],
+          "declared_in": ".github/workflows/aat-reports.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Playwright v1.64.1 Jammy container",
+            "at": ".github/workflows/aat-reports.yml:46"
+          }
+        ],
+        "services": [
+          {
+            "name": "Primer React Storybook",
+            "at": "e2e/test-helpers/storybook.ts:25"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Storybook catalogues",
+      "port": 6006,
+      "port_in": "packages/react/package.json:42"
+    },
+    {
+      "kind": "starts",
+      "unit": "@primer/mcp",
+      "root": ".",
+      "argv": [
+        "npx",
+        "@primer/mcp@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mcp/README.md:25",
+      "has": "npx @primer/mcp@latest",
+      "what": "Run the published Primer documentation companion as a stdio process from an MCP client.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "packages/mcp/README.md:11"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "STORYBOOK",
+      "units": [
+        "@primer/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/react/package.json:42"
+      ],
+      "default_in": null,
+      "what": "The development wrapper sets the Storybook mode flag."
+    },
+    {
+      "name": "DEPLOY_ENV",
+      "units": [
+        "@primer/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "packages/react/.storybook/main.ts:12"
+      ],
+      "default_in": "packages/react/.storybook/main.ts:12",
+      "what": "Preview and production select a story glob that excludes development-only stories."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "package.json:21",
+        "package.json:22"
+      ],
+      "default_in": null,
+      "what": "Root docs wrappers enable the OpenSSL legacy provider for their Node child process."
+    },
+    {
+      "name": "STORYBOOK_URL",
+      "units": [
+        "@primer/react",
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "script/test-e2e:14",
+        "e2e/test-helpers/storybook.ts:25"
+      ],
+      "default_in": "e2e/test-helpers/storybook.ts:25",
+      "what": "Override the core Storybook base used in Playwright tests. The Docker wrapper supplies its own host mapping."
+    },
+    {
+      "name": "STYLED_REACT_STORYBOOK_URL",
+      "units": [
+        "@primer/styled-react",
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "script/test-e2e:20",
+        "e2e/test-helpers/storybook.ts:25"
+      ],
+      "default_in": "e2e/test-helpers/storybook.ts:25",
+      "what": "Override the styled Storybook base used in browser tests."
+    },
+    {
+      "name": "CI",
+      "units": [
+        "primer"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "playwright.config.ts:19",
+        "playwright.config.ts:20"
+      ],
+      "default_in": null,
+      "what": "Playwright changes retries and focused-test handling on CI."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "@primer/react",
+      "what": "Standalone library application",
+      "why": "Start Storybook or a checked-in consuming example to view the UI."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@primer/react",
+      "what": "Full public documentation runtime",
+      "why": "The docs wrappers here produce static Storybook artifacts. The public design system documentation lives on primer.style."
+    },
+    {
+      "class": "no_login",
+      "unit": "example-theming",
+      "what": "Theme example account",
+      "why": "The example persists a color preference cookie without an account."
+    },
+    {
+      "class": "other_kind",
+      "what": "Standalone format and type diagnostics.",
+      "why": "Root and example manifests declare lint or type-check separately from the Vitest and Playwright runner commands."
+    }
+  ]
+}

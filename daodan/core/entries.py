@@ -27,7 +27,7 @@ from daodan.core import observed_entries  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from daodan.core.languages.sfc import mask_non_script  # noqa: E402
-from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  # noqa: E402
 
 RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
@@ -177,10 +177,8 @@ def _assignments(assigned: dict, file: str, source: bytes, root) -> list[tuple[s
     """Every target the file assigns, with its line and value, in the order of the text: `left = value` or
     `name = value` in the tree; once per file."""
     if file not in assigned:
-        out, stack = [], [root]
-        while stack:
-            node = stack.pop()
-            stack.extend(node.named_children)
+        out = []
+        for node in _treesitter.descendants(root, named=True, mirrored=True):
             for target, value in (("left", "right"), ("name", "value")):
                 left, right = node.child_by_field_name(target), node.child_by_field_name(value)
                 if left is not None and right is not None:
@@ -463,13 +461,10 @@ def _returns_jsx(function) -> bool:
     body = function.child_by_field_name("body")
     if body is None or body.type != "statement_block":
         return _jsx_value(body)
-    stack = [body]
-    while stack:
-        node = stack.pop()
-        if node.type == "return_statement" and any(_jsx_value(child) for child in node.named_children):
-            return True
-        stack.extend(child for child in node.named_children if child.type not in FUNCTIONS)
-    return False
+    # A nested function is met and not entered: its returns are its own.
+    return any(node.type == "return_statement" and any(_jsx_value(child) for child in node.named_children)
+               for node in _treesitter.descendants(body, named=True, mirrored=True,
+                                                   descend=lambda node: node.type not in FUNCTIONS))
 
 
 def _props(function, source: bytes) -> tuple[dict[str, str], str | None]:
@@ -543,21 +538,13 @@ def bindings(source: bytes, grammar: str, renders=None, root=None, components=No
         for m in matches:
             for definition in m.get("render", ()):
                 # Only literal markup is proven pure. Expressions inside the JSX might themselves call a writer.
-                stack = [definition.child_by_field_name("body")]
-                while stack:
-                    item = stack.pop()
-                    if item.type == "jsx_expression":
-                        break
-                    stack.extend(item.named_children)
-                else:
+                if not any(item.type == "jsx_expression" for item in _treesitter.descendants(
+                        definition.child_by_field_name("body"), named=True, mirrored=True)):
                     renders.add(_at(definition))
     if components is not None and root is not None and grammar in JSX_GRAMMARS:
-        stack = [root]
-        while stack:
-            node = stack.pop()
-            if node.type in FUNCTIONS and _returns_jsx(node):
+        for node in _treesitter.nodes_of_types(grammar, root, FUNCTIONS):
+            if _returns_jsx(node):
                 components.add(_at(node))
-            stack.extend(node.named_children)
     elements = sorted(((m["tag"][0], m["element"][0]) for m in matches if "tag" in m),
                       key=lambda pair: pair[1].end_byte - pair[1].start_byte)
     parts = sorted(((kind, node) for m in matches if not {"tag", "event"} & set(m)
@@ -1061,7 +1048,7 @@ def _observed(manifest: Path, static: list[dict]) -> list[dict]:
     if not Path(manifest).with_name(observed_entries.FILE).is_file():
         return []
     with open_snapshot(manifest) as store:
-        return observed_entries.rows(manifest, static, set(store.iter_paths()))
+        return observed_entries.rows(manifest, static, set(store.iter_paths()), logical_digest(store))
 
 
 def _declared_rows(manifest):

@@ -1,0 +1,675 @@
+{
+  "case": "subtitleedit",
+  "root": "subtitleedit",
+  "scope": "sistema",
+  "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Subtitle Edit",
+      "type": "applicazione",
+      "what": "Cross-platform subtitle editor and batch conversion tools.",
+      "proof": [
+        {
+          "at": "src/ui/UI.csproj:10",
+          "has": "SubtitleEdit"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Subtitle editor user",
+      "type": "attore",
+      "what": "Loads a chosen subtitle file, edits timed cues and saves in a supported format.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Main/MainViewModel.cs:27800",
+          "has": "Subtitle.Parse(fileName, fileEncoding)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Avalonia subtitle editor",
+      "type": "applicazione",
+      "what": "Avalonia desktop window for opening, editing and saving subtitle files.",
+      "proof": [
+        {
+          "at": "src/ui/Program.cs:142",
+          "has": "AppBuilder.Configure<Application>()"
+        }
+      ],
+      "members": [
+        "src/ui/Program.cs",
+        "src/ui/Features/Main"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Subtitle documents",
+      "type": "filesystem",
+      "what": "Local subtitle input and output, including SubRip files with timestamped text cues.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Main/MainViewModel.cs:30314",
+          "has": "File.WriteAllTextAsync(_subtitleFileName, text"
+        }
+      ],
+      "members": [
+        "src/libse/Common/Subtitle.cs"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Subtitle format library",
+      "type": "funzionalità",
+      "what": "LibSE detects and parses subtitle formats and serializes the selected format.",
+      "proof": [
+        {
+          "at": "src/libse/Common/Subtitle.cs:526",
+          "has": "format.ToText(this, Path.GetFileNameWithoutExtension(FileName))"
+        }
+      ],
+      "members": [
+        "src/libse"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Subtitle cue grid",
+      "type": "schermata",
+      "what": "Displays timed lines as editable rows in the subtitle grid.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Main/MainViewModel.cs:30096",
+          "has": "SubtitleGrid.ItemsSource = Subtitles"
+        }
+      ],
+      "members": [
+        "src/ui/Features/Main/SubtitleLineViewModel.cs"
+      ],
+      "inside": "Avalonia subtitle editor"
+    },
+    {
+      "name": "Video preview player",
+      "type": "funzionalità",
+      "what": "Optional video preview selects a player backend such as libmpv or FFmpeg.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Main/Layout/InitVideoPlayer.cs:169",
+          "has": "new LibMpvDynamicPlayer()"
+        }
+      ],
+      "members": [
+        "src/ui/Controls/VideoPlayer",
+        "src/ui/Features/Main/Layout/InitVideoPlayer.cs"
+      ],
+      "inside": "Avalonia subtitle editor"
+    },
+    {
+      "name": "Local media files",
+      "type": "filesystem",
+      "what": "Local video files provide timing and display context for cues.",
+      "proof": [
+        {
+          "at": "src/ui/Features/Main/MainViewModel.cs:11747",
+          "has": "_fileHelper.PickOpenVideoFile("
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Desktop preferences",
+      "type": "filesystem",
+      "what": "Editor preferences are read and written as JSON using the typed configuration model.",
+      "proof": [
+        {
+          "at": "src/ui/Logic/Config/Se.cs:806",
+          "has": "JsonSerializer.Serialize(stream, Settings, SeJsonContext.Default.Se)"
+        }
+      ],
+      "members": [
+        "src/ui/Logic/Config"
+      ],
+      "inside": "Avalonia subtitle editor"
+    },
+    {
+      "name": "SeConv converter",
+      "type": "applicazione",
+      "what": "Headless utility converts subtitle files using shared format and editing libraries.",
+      "proof": [
+        {
+          "at": "src/seconv/Program.cs:138",
+          "has": "new CommandApp<ConvertCommand>()"
+        }
+      ],
+      "members": [
+        "src/seconv"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Library and converter tests",
+      "type": "funzionalità",
+      "what": "xUnit checks subtitle format fidelity, UI logic and the standalone converter.",
+      "proof": [
+        {
+          "at": "tests/libse/SubtitleFormats/SubRipTest.cs:245",
+          "has": "ToTextRoundTrip("
+        }
+      ],
+      "members": [
+        "tests/libse",
+        "tests/libuilogic",
+        "tests/seconv"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Headless editor tests",
+      "type": "funzionalità",
+      "what": "Headless Avalonia tests exercise UI workflows, including opening and saving with selected encoding.",
+      "proof": [
+        {
+          "at": "tests/UI/Features/Main/SubtitleOpenEncodingPresetTests.cs:106",
+          "has": "OpeningPresetsTheChosenVariantAndSaveWritesItsBom("
+        }
+      ],
+      "members": [
+        "tests/UI"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Platform builds",
+      "type": "funzionalità",
+      "what": "Publishes native desktop and command-line artifacts for Windows, macOS and Linux.",
+      "proof": [
+        {
+          "at": ".github/workflows/build-ui.yml:414",
+          "has": "dotnet publish src/ui/UI.csproj"
+        }
+      ],
+      "members": [
+        ".github/workflows/build-ui.yml",
+        ".github/workflows/build-seconv.yml",
+        "installer"
+      ],
+      "inside": "Subtitle Edit"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Builds and tests the solution and the three headless UI shards. Dedicated workflows publish platform artifacts.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:82",
+          "has": "dotnet test \"$p\" --no-build"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Build, test and package automation",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Open and parse a subtitle document",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Subtitle editor user",
+        "Avalonia subtitle editor",
+        "Desktop preferences",
+        "Subtitle format library",
+        "Subtitle documents",
+        "Subtitle cue grid"
+      ],
+      "arrows": [
+        {
+          "from": "Subtitle editor user",
+          "to": "Avalonia subtitle editor",
+          "kind": "attiva",
+          "data": "Open the desktop editor",
+          "cite": "src/ui/Program.cs:705",
+          "has": "MainWindowFactory.Create(isPrimary: true)"
+        },
+        {
+          "from": "Desktop preferences",
+          "to": "Avalonia subtitle editor",
+          "kind": "legge",
+          "data": "Read persisted preferences",
+          "cite": "src/ui/Logic/Config/Se.cs:884",
+          "has": "JsonSerializer.Deserialize(stream, SeJsonContext.Default.Se)"
+        },
+        {
+          "from": "Avalonia subtitle editor",
+          "to": "Subtitle format library",
+          "kind": "chiama",
+          "data": "Select encoding and parse the opened subtitle document",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:27800",
+          "has": "Subtitle.Parse(fileName, fileEncoding)"
+        },
+        {
+          "from": "Subtitle documents",
+          "to": "Subtitle format library",
+          "kind": "legge",
+          "data": "Read the local subtitle text",
+          "cite": "src/libse/Common/Subtitle.cs:484",
+          "has": "FileUtil.ReadAllTextShared(fileName"
+        },
+        {
+          "from": "Subtitle format library",
+          "to": "Subtitle cue grid",
+          "kind": "trasferisce",
+          "data": "Convert recognized subtitle paragraphs into editable rows",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:30013",
+          "has": "new SubtitleLineViewModel(p, SelectedSubtitleFormat)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Subtitle editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Select a local subtitle file in the editor."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Subtitle cue grid",
+          "what": "Displays timed text cues from the parsed subtitle."
+        }
+      ]
+    },
+    {
+      "name": "Edit and save timed cues",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Subtitle editor user",
+        "Subtitle cue grid",
+        "Avalonia subtitle editor",
+        "Subtitle format library",
+        "Subtitle documents"
+      ],
+      "arrows": [
+        {
+          "from": "Subtitle editor user",
+          "to": "Subtitle cue grid",
+          "kind": "attiva",
+          "data": "Edit the subtitle grid and its cue data",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:30096",
+          "has": "SubtitleGrid.ItemsSource = Subtitles"
+        },
+        {
+          "from": "Subtitle cue grid",
+          "to": "Avalonia subtitle editor",
+          "kind": "trasferisce",
+          "data": "Reconstruct the subtitle document from edited cue data",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:30289",
+          "has": "GetSaveSubtitle()"
+        },
+        {
+          "from": "Avalonia subtitle editor",
+          "to": "Subtitle format library",
+          "kind": "chiama",
+          "data": "Serialize to the selected subtitle format",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:30299",
+          "has": "subtitleToSave.ToText(SelectedSubtitleFormat)"
+        },
+        {
+          "from": "Avalonia subtitle editor",
+          "to": "Subtitle documents",
+          "kind": "scrive",
+          "data": "Write the formatted content with the chosen character encoding",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:30318",
+          "has": "File.WriteAllTextAsync(_subtitleFileName, text, SelectedEncoding.Encoding)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Subtitle editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save edited cues using the selected subtitle format and encoding."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Subtitle documents",
+          "what": "The output contains the edited timed cues in the chosen format."
+        }
+      ]
+    },
+    {
+      "name": "Preview timing against media",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Subtitle editor user",
+        "Avalonia subtitle editor",
+        "Local media files",
+        "Video preview player"
+      ],
+      "arrows": [
+        {
+          "from": "Subtitle editor user",
+          "to": "Avalonia subtitle editor",
+          "kind": "attiva",
+          "data": "Select a local video",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:11747",
+          "has": "_fileHelper.PickOpenVideoFile("
+        },
+        {
+          "from": "Local media files",
+          "to": "Avalonia subtitle editor",
+          "kind": "legge",
+          "data": "Open the selected video file",
+          "cite": "src/ui/Features/Main/MainViewModel.cs:11760",
+          "has": "VideoOpenFile(videoFileName)"
+        },
+        {
+          "from": "Avalonia subtitle editor",
+          "to": "Video preview player",
+          "kind": "attiva",
+          "data": "Create the configured libmpv player backend",
+          "cite": "src/ui/Features/Main/Layout/InitVideoPlayer.cs:169",
+          "has": "new LibMpvDynamicPlayer()"
+        },
+        {
+          "from": "Video preview player",
+          "to": "Avalonia subtitle editor",
+          "kind": "trasferisce",
+          "data": "Control preview playback from the editor",
+          "cite": "src/ui/Controls/VideoPlayer/VideoPlayerControl.cs:574",
+          "has": "_videoPlayerInstance.PlayOrPause()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Subtitle editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open a matching video and preview the subtitle timing."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Avalonia subtitle editor",
+          "what": "The editor can display video playback alongside subtitle cues."
+        }
+      ]
+    },
+    {
+      "name": "Convert subtitle files with SeConv",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Subtitle editor user",
+        "SeConv converter",
+        "Subtitle documents",
+        "Subtitle format library"
+      ],
+      "arrows": [
+        {
+          "from": "Subtitle editor user",
+          "to": "SeConv converter",
+          "kind": "attiva",
+          "data": "Invoke the headless converter",
+          "cite": "src/seconv/Program.cs:138",
+          "has": "new CommandApp<ConvertCommand>()"
+        },
+        {
+          "from": "Subtitle documents",
+          "to": "SeConv converter",
+          "kind": "legge",
+          "data": "Process subtitle input selected for conversion",
+          "cite": "src/seconv/Core/SubtitleConverter.cs:246",
+          "has": "ConvertFileAsync(inputFile, outputFile, options, warnings)"
+        },
+        {
+          "from": "SeConv converter",
+          "to": "Subtitle format library",
+          "kind": "usa",
+          "data": "Share core format dependencies with the desktop editor",
+          "cite": "src/seconv/SeConv.csproj:36",
+          "has": "LibSE.csproj"
+        },
+        {
+          "from": "SeConv converter",
+          "to": "Subtitle documents",
+          "kind": "scrive",
+          "data": "Write converted content using the file writer",
+          "cite": "src/seconv/Core/AtomicFileWriter.cs:19",
+          "has": "writer.Write(content)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Subtitle editor user",
+          "kind": "comando",
+          "what": "Select a subtitle input and request an output format."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Subtitle documents",
+          "what": "The standalone converter writes the selected output format."
+        }
+      ]
+    },
+    {
+      "name": "Run library and headless GUI tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Library and converter tests",
+        "Headless editor tests",
+        "Subtitle format library",
+        "Avalonia subtitle editor"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Library and converter tests",
+          "kind": "attiva",
+          "data": "Run xUnit for the libraries and converter",
+          "cite": ".github/workflows/tests.yml:42",
+          "has": "tests/libse/LibSETests.csproj"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Headless editor tests",
+          "kind": "attiva",
+          "data": "Run the selected headless UI namespace shard",
+          "cite": ".github/workflows/tests.yml:47",
+          "has": "FullyQualifiedName~UITests.Features.Main."
+        },
+        {
+          "from": "Library and converter tests",
+          "to": "Subtitle format library",
+          "kind": "usa",
+          "data": "Check SubRip formatting and round-trip behavior",
+          "cite": "tests/libse/SubtitleFormats/SubRipTest.cs:249",
+          "has": "new SubRip().ToText(s, \"title\")"
+        },
+        {
+          "from": "Headless editor tests",
+          "to": "Avalonia subtitle editor",
+          "kind": "usa",
+          "data": "Open a subtitle and verify its save behavior under headless Avalonia",
+          "cite": "tests/UI/Features/Main/SubtitleOpenEncodingPresetTests.cs:133",
+          "has": "vm.CommandFileSaveCommand.ExecuteAsync(null)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request, push to main or manual test trigger runs the configured test jobs."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "TRX reports are retained and a failing job can retry once in a fresh test process."
+        }
+      ]
+    },
+    {
+      "name": "Publish platform artifacts",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Platform builds",
+        "Avalonia subtitle editor",
+        "SeConv converter"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Platform builds",
+          "kind": "attiva",
+          "data": "Run the platform-specific publish workflow",
+          "cite": ".github/workflows/build-ui.yml:414",
+          "has": "dotnet publish src/ui/UI.csproj"
+        },
+        {
+          "from": "Platform builds",
+          "to": "Avalonia subtitle editor",
+          "kind": "scrive",
+          "data": "Prepare a self-contained macOS application build",
+          "cite": ".github/workflows/build-ui.yml:704",
+          "has": "--self-contained true"
+        },
+        {
+          "from": "Platform builds",
+          "to": "SeConv converter",
+          "kind": "scrive",
+          "data": "Build the standalone Windows converter distribution",
+          "cite": ".github/workflows/build-seconv.yml:92",
+          "has": "dotnet publish src/seconv/SeConv.csproj"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Start the configured platform packaging workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Platform builds",
+          "what": "Produces separate desktop and SeConv artifacts."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "src/libse",
+      "manifest": "src/libse/LibSE.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/libuilogic",
+      "manifest": "src/libuilogic/LibUiLogic.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/seconv",
+      "manifest": "src/seconv/SeConv.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/ui",
+      "manifest": "src/ui/UI.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "tests/UI",
+      "manifest": "tests/UI/UITests.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "tests/benchmarks",
+      "manifest": "tests/benchmarks/UiBenchmarks.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "tests/libse",
+      "manifest": "tests/libse/LibSETests.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "tests/libuilogic",
+      "manifest": "tests/libuilogic/LibUiLogicTests.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "tests/seconv",
+      "manifest": "tests/seconv/SeConvTests.csproj",
+      "kind": "dotnet-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Optional media processing integrations",
+      "why": "This reference covers the local subtitle, preview and conversion paths. Remote speech and translation providers are separately configured features."
+    }
+  ]
+}

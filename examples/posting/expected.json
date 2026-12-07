@@ -1,0 +1,720 @@
+{
+ "languages": [
+  {
+   "path": "cmd/posting/main.go",
+   "language": "Go"
+  },
+  {
+   "path": "src/posting/app.py",
+   "language": "Python"
+  },
+  {
+   "path": "src/posting/posting.scss",
+   "language": "CSS"
+  },
+  {
+   "path": "tests/sample-collections/echo.posting.yaml",
+   "language": "YAML"
+  },
+  {
+   "path": ".agents/setup",
+   "language": "Shell"
+  },
+  {
+   "path": "demo/record.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "examples/grpc/demo.proto",
+   "language": "Protocol Buffer"
+  },
+  {
+   "path": "docs/javascripts/home.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "docs/stylesheets/home.css",
+   "language": "CSS"
+  },
+  {
+   "path": "docs/overrides/home.html",
+   "language": "HTML"
+  },
+  {
+   "path": "tests/resources/snapshot_report_template.jinja2",
+   "language": "Jinja"
+  },
+  {
+   "path": "pyproject.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "skills/using-posting/SKILL.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "NOTICE",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/grpc/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/guide/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/research/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/releases/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/faq.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/index.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/roadmap.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/assets/",
+   "why": "binary"
+  },
+  {
+   "path": "docs/home-image.afdesign",
+   "why": "binary"
+  },
+  {
+   "path": ".coverage",
+   "why": "binary"
+  },
+  {
+   "path": "docs/overrides/partials/screens/",
+   "why": "generated"
+  },
+  {
+   "path": "internal/ui/testdata/",
+   "why": "generated"
+  },
+  {
+   "path": "tests/__snapshots__/",
+   "why": "generated"
+  }
+ ],
+ "units": [
+  {
+   "name": "github.com/darrenburns/posting/v3",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "cmd",
+    "internal",
+    "skills",
+    "examples"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "cmd/posting/main.go",
+     "examples/grpc/main.go"
+    ],
+    "packages": [
+     "github.com/darrenburns/posting/v3/cmd/posting",
+     "github.com/darrenburns/posting/v3/examples/grpc",
+     "github.com/darrenburns/posting/v3/internal/client",
+     "github.com/darrenburns/posting/v3/internal/collection",
+     "github.com/darrenburns/posting/v3/internal/config",
+     "github.com/darrenburns/posting/v3/internal/curl",
+     "github.com/darrenburns/posting/v3/internal/env",
+     "github.com/darrenburns/posting/v3/internal/grpcurl",
+     "github.com/darrenburns/posting/v3/internal/history",
+     "github.com/darrenburns/posting/v3/internal/importing",
+     "github.com/darrenburns/posting/v3/internal/importing/bruno",
+     "github.com/darrenburns/posting/v3/internal/importing/openapi",
+     "github.com/darrenburns/posting/v3/internal/importing/postman",
+     "github.com/darrenburns/posting/v3/internal/model",
+     "github.com/darrenburns/posting/v3/internal/paths",
+     "github.com/darrenburns/posting/v3/internal/remote",
+     "github.com/darrenburns/posting/v3/internal/themes",
+     "github.com/darrenburns/posting/v3/internal/ui",
+     "github.com/darrenburns/posting/v3/skills"
+    ],
+    "build_tags": [
+     "unix",
+     "windows"
+    ]
+   }
+  },
+  {
+   "name": "posting",
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "src"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "src/posting/__main__.py"
+    ],
+    "packages": [
+     "posting"
+    ]
+   }
+  }
+ ],
+ "workspace": {
+  "tool": "go",
+  "root": ".",
+  "members": [
+   "."
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "go",
+   "version": "1.25.5",
+   "declared_in": "go.mod"
+  },
+  {
+   "tool": "go",
+   "version": "1.25.5",
+   "declared_in": "go.work"
+  },
+  {
+   "tool": "python",
+   "version": ">= 3.11",
+   "declared_in": "pyproject.toml#project.requires-python"
+  },
+  {
+   "tool": "python",
+   "version": "3.11.7",
+   "declared_in": ".python-version"
+  },
+  {
+   "tool": "uv",
+   "version": "0.6.3",
+   "declared_in": ".github/workflows/test.yml"
+  },
+  {
+   "tool": "python",
+   "version": "3.x",
+   "declared_in": ".github/workflows/docs.yml"
+  },
+  {
+   "tool": "goreleaser",
+   "version": "~> v2",
+   "declared_in": ".github/workflows/test.yml"
+  },
+  {
+   "tool": "goreleaser",
+   "version": "~> v2",
+   "declared_in": ".github/workflows/release.yml"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/alecthomas/chroma/v2",
+   "declared": "v2.23.1",
+   "resolved": "v2.23.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/bufbuild/protocompile",
+   "declared": "v0.14.1",
+   "resolved": "v0.14.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/charmbracelet/x/ansi",
+   "declared": "v0.11.3",
+   "resolved": "v0.11.3",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/darrenburns/terma",
+   "declared": "v0.27.0",
+   "resolved": "v0.27.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/darrenburns/ultraviolet",
+   "declared": "v0.0.0-20261012170537-2684fdbe5bed",
+   "resolved": "v0.0.0-20261012170537-2684fdbe5bed",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/gorilla/websocket",
+   "declared": "v1.5.3",
+   "resolved": "v1.5.3",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/rivo/uniseg",
+   "declared": "v0.4.7",
+   "resolved": "v0.4.7",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/theory/jsonpath",
+   "declared": "v0.12.2",
+   "resolved": "v0.12.2",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/youmark/pkcs8",
+   "declared": "v0.0.0-20240726163527-a2c0da244d78",
+   "resolved": "v0.0.0-20240726163527-a2c0da244d78",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "github.com/zalando/go-keyring",
+   "declared": "v0.2.8",
+   "resolved": "v0.2.8",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "golang.org/x/image",
+   "declared": "v0.45.0",
+   "resolved": "v0.45.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "golang.org/x/oauth2",
+   "declared": "v0.36.0",
+   "resolved": "v0.36.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "golang.org/x/sys",
+   "declared": "v0.47.0",
+   "resolved": "v0.47.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "google.golang.org/genproto/googleapis/rpc",
+   "declared": "v0.0.0-20260706201446-f0a921348800",
+   "resolved": "v0.0.0-20260706201446-f0a921348800",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "google.golang.org/grpc",
+   "declared": "v1.84.0",
+   "resolved": "v1.84.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "google.golang.org/protobuf",
+   "declared": "v1.36.11",
+   "resolved": "v1.36.11",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/darrenburns/posting/v3",
+   "name": "gopkg.in/yaml.v3",
+   "declared": "v3.0.1",
+   "resolved": "v3.0.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "posting",
+   "name": "click",
+   "declared": ">=8.1.7,<9.0.0",
+   "resolved": "8.2.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "xdg-base-dirs",
+   "declared": ">=6.0.1,<7.0.0",
+   "resolved": "6.0.2",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "click-default-group",
+   "declared": ">=1.2.4,<2.0.0",
+   "resolved": "1.2.4",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "httpx",
+   "declared": "==0.28.1",
+   "resolved": "0.28.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "openapi-pydantic",
+   "declared": ">=0.5.0",
+   "resolved": "0.5.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "pyperclip",
+   "declared": ">=1.9.0,<2.0.0",
+   "resolved": "1.9.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "pydantic",
+   "declared": ">=2.9.2,<3.0.0",
+   "resolved": "2.11.9",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "pyyaml",
+   "declared": ">=6.0.2,<7.0.0",
+   "resolved": "6.0.2",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "pydantic-settings",
+   "declared": ">=2.4.0,<3.0.0",
+   "resolved": "2.10.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "python-dotenv",
+   "declared": ">=1.0.1,<2.0.0",
+   "resolved": "1.1.1",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "watchfiles",
+   "declared": ">=0.24.0",
+   "resolved": "1.1.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "textual",
+   "declared": "==6.1.0",
+   "resolved": "6.1.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "textual-autocomplete",
+   "declared": "==4.0.6",
+   "resolved": "4.0.6",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "posting",
+   "name": "textual-dev",
+   "declared": ">=1.5.1",
+   "resolved": "1.7.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "posting",
+   "name": "pyinstrument",
+   "declared": ">=5.0.1",
+   "resolved": "5.1.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "posting",
+   "name": "pytest",
+   "declared": ">=8.3.1",
+   "resolved": "8.4.2",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "jinja2",
+   "declared": ">=3.1.4",
+   "resolved": "3.1.6",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "syrupy",
+   "declared": ">=4.6.1",
+   "resolved": "4.8.0",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "pytest-xdist",
+   "declared": ">=3.6.1",
+   "resolved": "3.8.0",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "pytest-cov",
+   "declared": ">=5.0.0",
+   "resolved": "7.0.0",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "pytest-textual-snapshot",
+   "declared": ">=1.0.0",
+   "resolved": "1.1.0",
+   "scope": "test",
+   "declared_in": "pyproject.toml#dependency-groups.test"
+  },
+  {
+   "unit": "posting",
+   "name": "mkdocs-material",
+   "declared": ">=9.5.30",
+   "resolved": "9.6.19",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.docs"
+  },
+  {
+   "unit": "posting",
+   "name": "hatchling",
+   "declared": null,
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "pyproject.toml#build-system.requires"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Terma",
+   "unit": "github.com/darrenburns/posting/v3",
+   "evidence": "cmd/posting/main.go#L16"
+  },
+  {
+   "name": "gRPC",
+   "unit": "github.com/darrenburns/posting/v3",
+   "evidence": "internal/client/grpc.go#L519"
+  },
+  {
+   "name": "Chroma",
+   "unit": "github.com/darrenburns/posting/v3",
+   "evidence": "internal/ui/highlight.go"
+  },
+  {
+   "name": "Gorilla WebSocket",
+   "unit": "github.com/darrenburns/posting/v3",
+   "evidence": "internal/client/websocket.go#L180"
+  },
+  {
+   "name": "Textual",
+   "unit": "posting",
+   "evidence": "src/posting/app.py#L1313"
+  },
+  {
+   "name": "Click",
+   "unit": "posting",
+   "evidence": "src/posting/__main__.py#L45"
+  },
+  {
+   "name": "Pydantic",
+   "unit": "posting",
+   "evidence": "src/posting/config.py#L122"
+  },
+  {
+   "name": "HTTPX",
+   "unit": "posting",
+   "evidence": "src/posting/app.py#L442"
+  },
+  {
+   "name": "pytest",
+   "unit": "posting",
+   "evidence": "pyproject.toml#L92"
+  },
+  {
+   "name": "MkDocs Material",
+   "unit": "posting",
+   "evidence": "mkdocs.yml#L6"
+  }
+ ],
+ "services": [
+  {
+   "name": "OS credential store",
+   "kind": "secret store",
+   "evidence": "internal/client/oauth.go#L44"
+  },
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "src/posting/history.py#L58"
+  },
+  {
+   "name": "GitHub",
+   "kind": "code hosting and releases",
+   "evidence": ".goreleaser.yaml#L38"
+  },
+  {
+   "name": "Homebrew",
+   "kind": "package registry",
+   "evidence": ".github/workflows/release.yml#L49"
+  },
+  {
+   "name": "GitHub Pages",
+   "kind": "static hosting",
+   "evidence": ".github/workflows/docs.yml#L28"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "one root holds two products in two ecosystems: go.mod (module github.com/darrenburns/posting/v3, Posting 3, the current product per CONTRIBUTING.md) and pyproject.toml (Python project posting 2.11.2, Posting 2, maintained on the 2.x branch) share the folder '.', and go.work (use .) is a Go-only workspace that does not include the Python project",
+  "examples/grpc/main.go is a second main package inside the root Go module (no go.mod of its own), so go build ./... and go test ./... cover it",
+  "src/posting/posting.scss is Textual CSS with a .scss extension, and .agents/setup is a bash script recognisable only by its shebang",
+  ".coverage is a committed SQLite coverage database although .gitignore lists .coverage",
+  "the Makefile test targets prefix pytest with $(run), a variable no file defines; CI calls them as 'uv run make test-ci' so $(run) expands to nothing",
+  "go.mod lists 22 indirect requirements in its second require block; they are transitive and not direct dependencies",
+  "the dev dependency group includes the test and docs groups with include-group, so it adds only textual-dev and pyinstrument directly",
+  "Posting 2 and Posting 3 read the same config.yaml and default collection under the XDG directories (internal/paths/paths.go says both versions share them), a connection no manifest declares"
+ ],
+ "connections": [
+  {
+   "kind": "file",
+   "key": "$XDG_CONFIG_HOME/posting/config.yaml",
+   "provided_by": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_by": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "evidence": [
+    "internal/paths/paths.go",
+    "src/posting/locations.py"
+   ]
+  },
+  {
+   "kind": "file",
+   "key": "$XDG_DATA_HOME/posting/default (collection of *.posting.yaml)",
+   "provided_by": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_by": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "evidence": [
+    "internal/paths/paths.go",
+    "src/posting/locations.py",
+    "internal/collection/dir.go",
+    "src/posting/collection.py"
+   ]
+  }
+ ],
+ "cases": [
+  "shared-root",
+  "independent-units",
+  "one-unit-many-parts",
+  "build-variants",
+  "version-range",
+  "version-in-image",
+  "locked-versions",
+  "transitive-not-direct",
+  "scope-from-groups",
+  "build-only-dependency",
+  "ambiguous-extension",
+  "shebang-only",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "committed-ignored",
+  "dot-folder-facts",
+  "framework-per-unit",
+  "test-only-framework",
+  "undeclared-connections"
+ ]
+}

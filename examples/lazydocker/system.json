@@ -1,0 +1,653 @@
+{
+  "case": "lazydocker",
+  "root": "lazydocker",
+  "scope": "sistema",
+  "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "lazydocker",
+      "type": "applicazione",
+      "what": "Terminal app displays Docker containers, Compose services, images, networks and volumes.",
+      "proof": [
+        {
+          "at": "main.go:48",
+          "has": "flaggy.SetName(\"lazydocker\")"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "what": "Runs the program and inspects resources on an authorized Docker daemon.",
+      "proof": [
+        {
+          "at": "main.go:49",
+          "has": "manage everything docker"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Command entry",
+      "type": "funzionalità",
+      "what": "Parses args, provides the built-in configuration print action and starts the app.",
+      "proof": [
+        {
+          "at": "main.go:58",
+          "has": "flaggy.Parse()"
+        }
+      ],
+      "members": [
+        "main.go",
+        "pkg/app"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Terminal display",
+      "type": "dispositivo",
+      "what": "Interactive display and event loop rendered by gocui.",
+      "proof": [
+        {
+          "at": "pkg/gui/gui.go:275",
+          "has": "g.MainLoop()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Settings loader",
+      "type": "funzionalità",
+      "what": "Loads default settings and merges the local YAML config for the terminal, logs and statistics.",
+      "proof": [
+        {
+          "at": "pkg/config/app_config.go:559",
+          "has": "loadUserConfig(configDir, &config)"
+        }
+      ],
+      "members": [
+        "config",
+        "pkg/config"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Local lazydocker settings",
+      "type": "filesystem",
+      "what": "Per-user config.yml with terminal and Compose settings.",
+      "proof": [
+        {
+          "at": "pkg/config/app_config.go:563",
+          "has": "filepath.Join(configDir, \"config.yml\")"
+        }
+      ],
+      "members": [
+        "pkg/config/app_config.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Docker connection",
+      "type": "funzionalità",
+      "what": "Selects the endpoint from Docker host, context or platform defaults, then configures the Docker Go client.",
+      "proof": [
+        {
+          "at": "pkg/commands/docker.go:95",
+          "has": "client.NewClientWithOpts("
+        }
+      ],
+      "members": [
+        "pkg/commands/docker.go",
+        "pkg/commands/docker_host_unix.go",
+        "pkg/commands/docker_host_windows.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Docker Engine",
+      "type": "servizio o API",
+      "what": "Daemon supplies authenticated or locally authorized resource inventory, logs, stats and event streams.",
+      "proof": [
+        {
+          "at": "pkg/commands/docker.go:378",
+          "has": "c.Client.ContainerList("
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Source of Docker resource state and container telemetry",
+      "mode": "Docker Engine API over configured SDK transport"
+    },
+    {
+      "name": "Compose service discovery",
+      "type": "funzionalità",
+      "what": "Determines project scope and reads the service names from the supported Compose CLI.",
+      "proof": [
+        {
+          "at": "pkg/commands/docker.go:439",
+          "has": "config --services"
+        }
+      ],
+      "members": [
+        "pkg/commands/docker.go",
+        "pkg/commands/service.go",
+        "pkg/gui/services_panel.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Resource panels",
+      "type": "schermata",
+      "what": "Displays project, services and container lists along with image, network and volume panels.",
+      "proof": [
+        {
+          "at": "pkg/gui/containers_panel.go:286",
+          "has": "gui.Panels.Containers.SetItems(containers)"
+        }
+      ],
+      "members": [
+        "pkg/gui/containers_panel.go",
+        "pkg/gui/project_panel.go",
+        "pkg/gui/images_panel.go",
+        "pkg/gui/networks_panel.go",
+        "pkg/gui/volumes_panel.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Event-driven refresh",
+      "type": "funzionalità",
+      "what": "Listens to Docker events, throttles refreshes and updates periodic container details.",
+      "proof": [
+        {
+          "at": "pkg/gui/gui.go:262",
+          "has": "go gui.listenForEvents(ctx, throttledRefresh.Trigger)"
+        }
+      ],
+      "members": [
+        "pkg/gui/gui.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Container log view",
+      "type": "schermata",
+      "what": "Streams the selected container stdout and stderr logs into the main terminal pane.",
+      "proof": [
+        {
+          "at": "pkg/gui/container_logs.go:108",
+          "has": "gui.DockerCommand.Client.ContainerLogs("
+        }
+      ],
+      "members": [
+        "pkg/gui/container_logs.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Container statistics view",
+      "type": "schermata",
+      "what": "Displays CPU and memory figures and graphs for the selected container.",
+      "proof": [
+        {
+          "at": "pkg/gui/containers_panel.go:237",
+          "has": "presentation.RenderStats("
+        }
+      ],
+      "members": [
+        "pkg/gui/presentation/container_stats.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Container statistics history",
+      "type": "entità",
+      "what": "In-memory timestamped container statistics subject to the configured history duration.",
+      "proof": [
+        {
+          "at": "pkg/commands/container_stats.go:162",
+          "has": "c.StatHistory = append(c.StatHistory, stats)"
+        }
+      ],
+      "members": [
+        "pkg/commands/container_stats.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Build and packaging",
+      "type": "funzionalità",
+      "what": "CI builds amd64 binaries. The Dockerfile and tagged GoReleaser workflow define separate packaging paths.",
+      "proof": [
+        {
+          "at": "Dockerfile:13",
+          "has": "go build -a -mod=vendor"
+        }
+      ],
+      "members": [
+        "Dockerfile",
+        ".goreleaser.yml"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Go test suite",
+      "type": "funzionalità",
+      "what": "Runs Go tests of client setup, terminal list logic, configuration, and CPU calculation with package coverage.",
+      "proof": [
+        {
+          "at": "test.sh:15",
+          "has": "-race -coverprofile=profile.out -covermode=atomic"
+        }
+      ],
+      "members": [
+        "test.sh",
+        "pkg/commands/docker_test.go",
+        "pkg/commands/container_stats_test.go",
+        "pkg/gui/panels/filtered_list_test.go"
+      ],
+      "inside": "lazydocker"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Tests Ubuntu and Windows on Go 1.24.x and cross-builds Linux, macOS and Windows binaries on Ubuntu.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:40",
+          "has": "bash ./test.sh"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Automated platform tests and native build checks",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Initialize the terminal and Docker client",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command entry",
+        "Settings loader",
+        "Local lazydocker settings",
+        "Docker connection",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command entry",
+          "kind": "attiva",
+          "data": "Start lazydocker",
+          "cite": "main.go:48",
+          "has": "flaggy.SetName(\"lazydocker\")"
+        },
+        {
+          "from": "Command entry",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Load per-user settings on normal launch",
+          "cite": "main.go:76",
+          "has": "config.NewAppConfig(\"lazydocker\""
+        },
+        {
+          "from": "Local lazydocker settings",
+          "to": "Settings loader",
+          "kind": "legge",
+          "data": "Read the existing config.yml after checking its path",
+          "cite": "pkg/config/app_config.go:577",
+          "has": "os.ReadFile(fileName)"
+        },
+        {
+          "from": "Command entry",
+          "to": "Docker connection",
+          "kind": "chiama",
+          "data": "Create the configured Docker client before constructing the GUI",
+          "cite": "pkg/app/app.go:46",
+          "has": "commands.NewDockerCommand("
+        },
+        {
+          "from": "Command entry",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Start the gocui main loop",
+          "cite": "pkg/gui/gui.go:275",
+          "has": "g.MainLoop()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Open lazydocker in a terminal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows Docker inventory and relevant project panels when daemon access succeeds."
+        }
+      ]
+    },
+    {
+      "name": "Refresh Docker status from events",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Event-driven refresh",
+        "Docker Engine",
+        "Docker connection",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Event-driven refresh",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Subscribe to the Docker event stream",
+          "cite": "pkg/gui/gui.go:339",
+          "has": "gui.DockerCommand.Client.Events("
+        },
+        {
+          "from": "Docker Engine",
+          "to": "Event-driven refresh",
+          "kind": "trasferisce",
+          "data": "A Docker event requests a refresh",
+          "cite": "pkg/gui/gui.go:365",
+          "has": "case message := <-messageChan:"
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Docker connection",
+          "kind": "chiama",
+          "data": "Reload cached container details",
+          "cite": "pkg/gui/gui.go:295",
+          "has": "gui.DockerCommand.RefreshContainerDetails("
+        },
+        {
+          "from": "Docker connection",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "List containers and their current state",
+          "cite": "pkg/commands/docker.go:378",
+          "has": "c.Client.ContainerList("
+        },
+        {
+          "from": "Event-driven refresh",
+          "to": "Resource panels",
+          "kind": "attiva",
+          "data": "Refresh resource lists after event updates",
+          "cite": "pkg/gui/gui.go:302",
+          "has": "gui.refreshContainersAndServices()"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Render updated container and service lists",
+          "cite": "pkg/gui/containers_panel.go:301",
+          "has": "gui.renderContainersAndServices()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Docker Engine",
+          "kind": "messaggio",
+          "what": "Docker notifies the event listener of a resource state change."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Displays refreshed resources and their state."
+        }
+      ]
+    },
+    {
+      "name": "Read Compose project services",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Command entry",
+        "Compose service discovery",
+        "Resource panels",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Command entry",
+          "to": "Compose service discovery",
+          "kind": "chiama",
+          "data": "Check whether the current launch is in a Compose project",
+          "cite": "pkg/commands/docker.go:148",
+          "has": "config.UserConfig.CommandTemplates.CheckDockerComposeConfig"
+        },
+        {
+          "from": "Compose service discovery",
+          "to": "Resource panels",
+          "kind": "trasferisce",
+          "data": "Render services returned by the Compose service listing",
+          "cite": "pkg/gui/containers_panel.go:285",
+          "has": "gui.Panels.Services.SetItems(services)"
+        },
+        {
+          "from": "Resource panels",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the service list in the terminal",
+          "cite": "pkg/gui/containers_panel.go:305",
+          "has": "gui.Panels.Services.RerenderList()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Command entry",
+          "kind": "avvio di un processo",
+          "what": "Start the terminal from a Compose project or choose an existing project explicitly."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource panels",
+          "what": "Service lists are scoped to the detected project."
+        }
+      ]
+    },
+    {
+      "name": "Read container logs and statistics",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Container log view",
+        "Docker Engine",
+        "Terminal display",
+        "Container statistics view",
+        "Container statistics history"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Container log view",
+          "kind": "attiva",
+          "data": "Select the container log view",
+          "cite": "pkg/gui/container_logs.go:19",
+          "has": "renderContainerLogsToMain("
+        },
+        {
+          "from": "Container log view",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Read the selected container output stream",
+          "cite": "pkg/gui/container_logs.go:108",
+          "has": "gui.DockerCommand.Client.ContainerLogs("
+        },
+        {
+          "from": "Container log view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Stream log output into the main terminal view",
+          "cite": "pkg/gui/container_logs.go:40",
+          "has": "gui.writeContainerLogs(container, ctx, mainView)"
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Docker Engine",
+          "kind": "chiama",
+          "data": "Subscribe to the selected container statistics",
+          "cite": "pkg/commands/docker.go:194",
+          "has": "c.Client.ContainerStats("
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Container statistics history",
+          "kind": "scrive",
+          "data": "Save timestamped samples to bounded history",
+          "cite": "pkg/commands/docker.go:220",
+          "has": "container.appendStats(recordedStats, c.Config.UserConfig.Stats.MaxDuration)"
+        },
+        {
+          "from": "Container statistics view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Render requested usage graphs in the main pane",
+          "cite": "pkg/gui/containers_panel.go:242",
+          "has": "gui.reRenderStringMain(contents)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose the log or statistics view for a container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Displays the selected log stream or the computed usage data."
+        }
+      ]
+    },
+    {
+      "name": "Run native platform checks",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Go test suite",
+        "Docker connection",
+        "Build and packaging"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Go test suite",
+          "kind": "attiva",
+          "data": "Run test.sh on both configured runners",
+          "cite": ".github/workflows/ci.yml:40",
+          "has": "bash ./test.sh"
+        },
+        {
+          "from": "Go test suite",
+          "to": "Docker connection",
+          "kind": "usa",
+          "data": "Exercise client API negotiation configuration without an actual Docker daemon",
+          "cite": "pkg/commands/docker_test.go:49",
+          "has": "newDockerClient allows version negotiation"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and packaging",
+          "kind": "attiva",
+          "data": "Cross-compile the platform binaries using the checked-in vendor tree",
+          "cite": ".github/workflows/ci.yml:62",
+          "has": "GOOS=linux go build"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request or push to the configured branch triggers CI."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and packaging",
+          "what": "Reports Linux, Windows and macOS build status alongside package test results."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "go.mod",
+      "kind": "go-module"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Docker daemon setup and user access",
+      "why": "The terminal app targets an existing authorized daemon. The repository includes synthetic Compose services as a development fixture."
+    }
+  ]
+}

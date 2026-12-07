@@ -1,0 +1,1123 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "pywebview-lib",
+  "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:28",
+      "has": "uv sync",
+      "also_in": [
+        "docs/contributing/development.md:53"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/ci.yml:20"
+          }
+        ]
+      },
+      "what": "Install pywebview in editable mode along with its dev dependency group using uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        ".[ssl]"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:240",
+      "has": "pip install -e \".[ssl]\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "pip"
+          ],
+          "declared_in": ".github/workflows/ci.yml:239"
+        }
+      ],
+      "what": "Install pywebview in editable mode with the optional ssl extra before running CI test suites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        ".[dev]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/contributing/development.md:47",
+      "has": "pip install -e \".[dev]\"",
+      "what": "Install pywebview in editable mode with development, lint, build, and test tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": "tests",
+      "argv": [
+        "python",
+        "run.py"
+      ],
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:264",
+      "has": "python run.py",
+      "configured_in": "pyproject.toml:85",
+      "needs": {
+        "env": [
+          {
+            "name": "PYWEBVIEW_GUI",
+            "at": ".github/workflows/ci.yml:156"
+          },
+          {
+            "name": "PYWEBVIEW_LOG",
+            "at": ".github/workflows/ci.yml:157"
+          },
+          {
+            "name": "DISPLAY",
+            "at": ".github/workflows/ci.yml:158"
+          },
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": ".github/workflows/ci.yml:159"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-e",
+            ".[ssl]"
+          ],
+          "declared_in": ".github/workflows/ci.yml:240"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "pytest",
+            "pytest-timeout"
+          ],
+          "declared_in": ".github/workflows/ci.yml:241"
+        }
+      ],
+      "what": "Run the desktop pytest suite opening native webview windows across Ubuntu Qt/GTK, Windows EdgeChromium, and macOS Cocoa.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": "tests",
+      "argv": [
+        "./run.ps1"
+      ],
+      "shell": true,
+      "env": {
+        "PYWEBVIEW_GUI": "winui3"
+      },
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:353",
+      "has": "./run.ps1",
+      "configured_in": "pyproject.toml:85",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-e",
+            ".[winui3,ssl]"
+          ],
+          "declared_in": ".github/workflows/ci.yml:320"
+        }
+      ],
+      "what": "Run the Windows WinUI 3 pytest suite one test file at a time via PowerShell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": "tests/android",
+      "argv": [
+        "./ci_check.sh"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "android",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:474",
+      "has": "script: ./ci_check.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PYWEBVIEW_ANDROID_TEST_TIMEOUT",
+            "at": "tests/android/ci_check.sh:11"
+          },
+          {
+            "name": "PYWEBVIEW_ANDROID_LOGCAT",
+            "at": "tests/android/ci_check.sh:13"
+          },
+          {
+            "name": "PYWEBVIEW_ANDROID_SUMMARY",
+            "at": "tests/android/ci_check.sh:14"
+          }
+        ],
+        "tools": [
+          {
+            "name": "adb",
+            "at": "tests/android/ci_check.sh:99"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "tests/android",
+          "argv": [
+            "buildozer",
+            "-v",
+            "android",
+            "debug"
+          ],
+          "declared_in": ".github/workflows/ci.yml:454"
+        }
+      ],
+      "what": "Install and launch the Android pytest APK on an emulator via adb and verify PYWEBVIEW_TEST_RESULT markers in logcat.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:85",
+      "has": "[tool.pytest.ini_options]",
+      "configured_in": "pyproject.toml:85",
+      "also_in": [
+        "docs/contributing/development.md:147"
+      ],
+      "what": "Run the configured pytest suite from the repository root with a 60-second per-test timeout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": "tests",
+      "argv": [
+        "./run.sh"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/run.sh:10",
+      "has": "python3 -m pytest ${PYTEST_OPTIONS} \"$@\"",
+      "what": "Run each test_*.py file sequentially in its own pytest process on Unix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "pywebview",
+      "root": "tests",
+      "argv": [
+        "python",
+        "run_qt.py"
+      ],
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/run_qt.py:7",
+      "has": "pytest.main()",
+      "what": "Run the pytest suite forcing the Qt webview backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pywebview",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:34",
+      "has": "python -m build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "build",
+            "twine"
+          ],
+          "declared_in": ".github/workflows/release.yml:33"
+        }
+      ],
+      "what": "Build the pywebview source distribution and wheel into dist/ using setuptools and setuptools_scm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pywebview",
+      "root": "tests/android",
+      "argv": [
+        "buildozer",
+        "-v",
+        "android",
+        "debug"
+      ],
+      "env": {
+        "APP_ANDROID_ARCHS": "x86_64"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:454",
+      "has": "buildozer -v android debug",
+      "needs": {
+        "tools": [
+          {
+            "name": "buildozer",
+            "at": ".github/workflows/ci.yml:434"
+          },
+          {
+            "name": "java",
+            "at": ".github/workflows/ci.yml:373"
+          }
+        ]
+      },
+      "what": "Build the Android pytest debug APK via Buildozer and python-for-android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "pywebview",
+      "interface": "Smoke test dashboard",
+      "root": "tests/smoke_test",
+      "argv": [
+        "python",
+        "main.py"
+      ],
+      "surface": "webview",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/contributing/development.md:185",
+      "has": "python main.py",
+      "also_in": [
+        "tests/smoke_test/README.md:9"
+      ],
+      "note": "Runs an interactive native webview window with a dedicated Bottle WSGI server bound to an OS-assigned ephemeral loopback port and loads Mocha/Chai from unpkg.com.",
+      "what": "Start the interactive pywebview smoke test dashboard on desktop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "pywebview",
+      "interface": "Smoke test dashboard",
+      "root": "tests/smoke_test",
+      "argv": [
+        "buildozer",
+        "android",
+        "debug",
+        "deploy",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "tests/smoke_test/README.md:87",
+      "has": "buildozer android debug deploy run",
+      "also_in": [
+        "docs/contributing/development.md:191"
+      ],
+      "what": "Build, deploy, and run the smoke test dashboard APK on an Android device via Buildozer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "pywebview",
+      "interface": "Smoke test dashboard",
+      "root": "tests/smoke_test",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "main.py"
+      ],
+      "surface": "webview",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "tests/smoke_test/main.py:692",
+        "tests/smoke_test/README.md:9"
+      ],
+      "why": "No debug launcher is declared; Python's documented debugpy attachment runs tests/smoke_test/main.py under a debugger.",
+      "what": "Start the smoke test dashboard with Python debugpy listening on port 5678.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docs/package-lock.json:3",
+      "has": "\"lockfileVersion\": 3,",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "docs/.nvmrc:1"
+          }
+        ]
+      },
+      "what": "Install locked VuePress and Vite documentation dependencies from docs/package-lock.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "docs",
+      "interface": "Documentation web pages",
+      "root": "docs",
+      "argv": [
+        "npm",
+        "run",
+        "docs:dev"
+      ],
+      "surface": "web",
+      "port": 8082,
+      "port_in": "docs/.vuepress/config.js:16",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:3",
+      "has": "\"docs:dev\": \"vuepress dev --debug .\"",
+      "what": "Start the VuePress development server for the documentation site on port 8082.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [
+        "npm",
+        "run",
+        "docs:build"
+      ],
+      "shell": true,
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/package.json:4",
+      "has": "\"docs:build\": \"NODE_ENV=production vuepress build . && cp _redirects .vuepress/dist\"",
+      "what": "Build the static VuePress documentation site into docs/.vuepress/dist and copy _redirects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "docs",
+      "interface": "Documentation web pages",
+      "root": "docs",
+      "argv": [
+        "node",
+        "--inspect",
+        "node_modules/.bin/vuepress",
+        "dev",
+        "--debug",
+        "."
+      ],
+      "surface": "web",
+      "port": 8082,
+      "port_in": "docs/.vuepress/config.js:16",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "docs/package.json:3",
+        "docs/.vuepress/config.js:16"
+      ],
+      "why": "No debug script is declared; Node's documented --inspect flag attaches a debugger to the VuePress dev server.",
+      "what": "Start the VuePress documentation dev server with Node.js inspector enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "javac",
+        "-g",
+        "--release",
+        "11",
+        "-classpath",
+        "$ANDROID_HOME/platforms/android-31/android.jar",
+        "-d",
+        "/tmp/jar-rebuilt",
+        "interop/android/lib/src/main/java/com/pywebview/*.java"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:67",
+      "has": "javac -g --release 11 -classpath \"$platform\" -d /tmp/jar-rebuilt",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": ".github/workflows/ci.yml:59"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/ci.yml:53"
+          }
+        ]
+      },
+      "what": "Compile Android Java interop classes against Android API 31 to verify byte parity with webview/lib/pywebview-android.jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":",
+      "root": "interop/android",
+      "argv": [
+        "gradle",
+        "jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "interop/android/build.gradle:32",
+      "has": "task jar(type: Jar) {",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": ".github/workflows/ci.yml:59"
+          }
+        ]
+      },
+      "what": "Run the Gradle jar task to compile interop/android and write ../../webview/lib/pywebview-android.jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "examples/flask_app",
+      "root": "examples/flask_app",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/flask_app/requirements.txt:1",
+      "has": "flask",
+      "what": "Install Flask and pywebview dependencies for the Flask example app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples/flask_app",
+      "interface": "Flask example UI",
+      "root": "examples/flask_app",
+      "argv": [
+        "python",
+        "src/backend/main.py"
+      ],
+      "surface": "webview",
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/flask_app/README:3",
+        "examples/flask_app/src/backend/main.py:12",
+        "examples/flask_app/src/backend/main.py:15"
+      ],
+      "why": "examples/flask_app/README identifies src/backend/main.py as the entry point without declaring a runnable script.",
+      "what": "Start the Flask desktop example app in a pywebview native window.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "examples/flask_app",
+      "interface": "Flask example UI",
+      "root": "examples/flask_app",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "src/backend/main.py"
+      ],
+      "surface": "webview",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/flask_app/src/backend/main.py:12",
+        "examples/flask_app/src/backend/server.py:16"
+      ],
+      "why": "No debug launcher is declared; Python's documented debugpy attachment runs src/backend/main.py under a debugger.",
+      "what": "Start the Flask desktop example app with Python debugpy listening on port 5678.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PYWEBVIEW_GUI",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/guilib.py:79"
+      ],
+      "required": false,
+      "feature": "forcing a specific GUI backend (qt, gtk, edgechromium, android, cocoa, winui3)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:156",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:350",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/run_qt.py:6",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/contributing/development.md:149",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides automatic platform GUI backend selection."
+    },
+    {
+      "name": "PYWEBVIEW_LOG",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "webview/__init__.py:90",
+        "webview/__init__.py:265"
+      ],
+      "required": false,
+      "feature": "custom pywebview logger level",
+      "default_in": "webview/__init__.py:90",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:157",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "tests/run.ps1:3",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/guide/debugging.md:55",
+          "how": "literal"
+        }
+      ],
+      "what": "Sets the Python logging level for the pywebview logger (defaults to INFO)."
+    },
+    {
+      "name": "PYWEBVIEW_TEST",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:319",
+        "webview/util.py:327"
+      ],
+      "required": false,
+      "feature": "suppressing window focus stealing and adjusting app root during pytest",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/conftest.py:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Signals that pywebview is running under the automated pytest suite."
+    },
+    {
+      "name": "KDE_FULL_SESSION",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/guilib.py:82"
+      ],
+      "required": false,
+      "feature": "auto-selecting Qt backend on KDE desktops",
+      "default_in": null,
+      "set_in": [],
+      "what": "Detects a KDE desktop session so Linux defaults to the Qt backend instead of GTK."
+    },
+    {
+      "name": "PYTHONNET_RUNTIME",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:234",
+        "webview/util.py:1093",
+        "webview/platforms/winforms.py:46"
+      ],
+      "required": false,
+      "feature": "selecting coreclr or netfx .NET runtime on Windows",
+      "default_in": "webview/util.py:246",
+      "set_in": [],
+      "what": "Chooses whether pythonnet loads .NET Core (coreclr) or .NET Framework (netfx) on Windows."
+    },
+    {
+      "name": "PYTHONNET_CORECLR_RUNTIME_CONFIG",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:197"
+      ],
+      "required": false,
+      "feature": "custom CoreCLR runtimeconfig.json path",
+      "default_in": "webview/util.py:197",
+      "set_in": [],
+      "what": "Points pythonnet CoreCLR to webview/lib/pywebview-runtimeconfig.json unless overridden."
+    },
+    {
+      "name": "DOTNET_ROOT",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:205"
+      ],
+      "required": false,
+      "feature": "locating x64 .NET runtime on Windows ARM64",
+      "default_in": "webview/util.py:205",
+      "set_in": [],
+      "what": "Overrides the .NET runtime directory used by pythonnet CoreCLR."
+    },
+    {
+      "name": "DOTNET_ROOT_X64",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:206"
+      ],
+      "required": false,
+      "feature": "locating x64 .NET runtime under emulation on Windows",
+      "default_in": "webview/util.py:206",
+      "set_in": [],
+      "what": "Overrides the x64 .NET runtime directory used by pythonnet CoreCLR."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/instance.py:181"
+      ],
+      "required": false,
+      "feature": "per-user runtime directory for single-instance sockets",
+      "default_in": "webview/instance.py:181",
+      "set_in": [],
+      "what": "Base directory for single-instance lock files and Unix sockets on Linux/macOS (falls back to tempfile.gettempdir())."
+    },
+    {
+      "name": "ANDROID_APP_PATH",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "webview/util.py:317"
+      ],
+      "required": false,
+      "feature": "resolving local asset root on Android",
+      "default_in": "webview/util.py:317",
+      "set_in": [],
+      "what": "Application base directory used by get_app_root() on Android."
+    },
+    {
+      "name": "RESOURCEPATH",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "webview/util.py:306"
+      ],
+      "required": false,
+      "feature": "resolving macOS py2app bundle resources",
+      "default_in": null,
+      "set_in": [],
+      "what": "macOS py2app bundle resource directory checked by get_app_root()."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:158"
+      ],
+      "required": false,
+      "feature": "X11 display server for Linux GTK and Qt GUI windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:158",
+          "how": "variable"
+        }
+      ],
+      "what": "X11 display socket (for example :99 under Xvfb) used when running Linux GUI tests headlessly."
+    },
+    {
+      "name": "QT_QPA_PLATFORM",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:159"
+      ],
+      "required": false,
+      "feature": "headless Qt platform plugin",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:159",
+          "how": "variable"
+        }
+      ],
+      "what": "Qt platform abstraction plugin (set to offscreen in Ubuntu Qt CI)."
+    },
+    {
+      "name": "ANDROID_HOME",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:59"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path to the Android SDK containing platforms/android-31/android.jar needed to compile interop/android."
+    },
+    {
+      "name": "APP_ANDROID_ARCHS",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:448"
+      ],
+      "required": false,
+      "feature": "overriding Buildozer Android target ABIs",
+      "default_in": "tests/android/buildozer.spec:43",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:448",
+          "how": "literal"
+        }
+      ],
+      "what": "Overrides [app] android.archs in tests/android/buildozer.spec to build only x86_64 in CI."
+    },
+    {
+      "name": "PYWEBVIEW_ANDROID_TEST_TIMEOUT",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/android/ci_check.sh:11"
+      ],
+      "required": false,
+      "feature": "custom Android emulator test wait timeout",
+      "default_in": "tests/android/ci_check.sh:11",
+      "set_in": [],
+      "what": "Maximum seconds tests/android/ci_check.sh waits for PYWEBVIEW_TEST_RESULT::DONE (default 600)."
+    },
+    {
+      "name": "PYWEBVIEW_ANDROID_LOGCAT",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/android/ci_check.sh:13"
+      ],
+      "required": false,
+      "feature": "custom output path for Android logcat capture",
+      "default_in": "tests/android/ci_check.sh:13",
+      "set_in": [],
+      "what": "File path where tests/android/ci_check.sh writes captured adb logcat output (default logcat.txt)."
+    },
+    {
+      "name": "PYWEBVIEW_ANDROID_SUMMARY",
+      "secret": false,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/android/ci_check.sh:14"
+      ],
+      "required": false,
+      "feature": "custom output path for Android test Markdown summary",
+      "default_in": "tests/android/ci_check.sh:14",
+      "set_in": [],
+      "what": "File path where tests/android/ci_check.sh writes the Markdown run summary (default summary.md)."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "pywebview",
+      "what": "pywebview core Python package is not a standalone running service",
+      "why": "pywebview is a library imported by host Python applications; only its smoke test dashboard (tests/smoke_test/main.py) and standalone examples are started directly."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "pywebview",
+      "what": "pywebview has no separate headless pure-unit test command; pytest tests runs the full suite and opens real native webview windows",
+      "why": "Although tests/test_util.py (78 tests), tests/test_clr_runtime.py (14 unit tests plus 4 Windows runtime checks), and tests/test_webview2core_header_diff.py (5 Windows unit tests) contain pure headless unit tests, no pytest marker or unit-only command separates them from the GUI integration tests documented in AGENTS.md:172 and docs/contributing/development.md:156."
+    },
+    {
+      "class": "no_debug",
+      "unit": "pywebview",
+      "what": "no debug launcher declared for the pywebview library itself",
+      "why": "pywebview is an embedded library; applications enable WebView developer tools at runtime via webview.start(debug=True) or REMOTE_DEBUGGING_PORT."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "pywebview",
+      "what": "no fixed HTTP port declared for tests/smoke_test/main.py",
+      "why": "tests/smoke_test/main.py passes a Bottle WSGI app to webview.create_window() without http_port, so Window._create_server() binds an OS-assigned ephemeral loopback port rather than a fixed port."
+    },
+    {
+      "class": "other_kind",
+      "unit": "pywebview",
+      "what": "lint, format, type-check, compile-check, security audit, and release commands declared in CI and docs",
+      "why": "uv run pre-commit run --all-files --show-diff-on-failure (.github/workflows/ci.yml:32), uv run python -m compileall -q examples tests (.github/workflows/ci.yml:36), uv run --no-dev --with mypy mypy webview (.github/workflows/ci.yml:115), pip-audit --strict --desc=auto . (.github/workflows/ci.yml:296), twine check --strict dist/* (.github/workflows/release.yml:35), ruff check --fix . / ruff format . (docs/contributing/development.md:103-104), and PyPI/docs/WebView2 release workflows are outside the five command kinds."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs",
+      "what": "no test suite declared for the VuePress documentation package",
+      "why": "docs/package.json defines only docs:dev and docs:build scripts and no test runner or test files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "docs",
+      "what": "no automated UI tests for Documentation web pages",
+      "why": "Only link checking during VuePress build (@vuepress/plugin-links-check) is configured; no browser UI test runner exists."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":",
+      "what": "no Java unit or instrumented tests in interop/android",
+      "why": "interop/android contains only lib/src/main/java sources and no test source set; Java behavior is exercised indirectly via the Android pytest APK in tests/android/."
+    },
+    {
+      "class": "not_started",
+      "unit": ":",
+      "what": "interop/android is a compiled Java library (pywebview-android.jar), not a runnable service",
+      "why": "interop/android/build.gradle applies com.android.library and packages classes into webview/lib/pywebview-android.jar for embedding in Android APKs."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":",
+      "what": "no debug command for interop/android",
+      "why": "interop/android is a static Android library JAR without a standalone runtime entry point."
+    },
+    {
+      "class": "no_tests",
+      "unit": "examples/flask_app",
+      "what": "no automated tests in examples/flask_app",
+      "why": "examples/flask_app is a sample skeleton application with no test files or test runner configuration."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "examples/flask_app",
+      "what": "no UI tests for Flask example UI",
+      "why": "No automated browser or webview test targets examples/flask_app/gui/index.html."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "examples/flask_app",
+      "what": "no fixed HTTP port declared for examples/flask_app",
+      "why": "examples/flask_app/src/backend/main.py passes the Flask WSGI app to webview.create_window() and calls webview.start() without http_port, letting BottleServer bind an ephemeral loopback port."
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the repository has no user accounts or login screens",
+      "why": "pywebview is a GUI wrapper library; examples/flask_app verifies only an ephemeral per-session webview.token embedded in index.html for CSRF protection, with no user credentials."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "docs",
+      "what": "documentation hosting deployment pipeline for https://pywebview.flowrl.com/",
+      "why": ".github/workflows/docs.yaml merges master into the docs branch on release, while the external static host build/deploy trigger is configured outside this repository."
+    }
+  ]
+}

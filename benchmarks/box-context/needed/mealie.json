@@ -1,0 +1,97 @@
+{
+  "case": "mealie",
+  "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
+  "needs": [
+    {
+      "units": ["mealie @."],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["mise", "run", "py"],
+      "port": 9000,
+      "declared_in": "mise.toml:86"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["mise", "run", "ui"],
+      "port": 3000,
+      "declared_in": "mise.toml:175"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["pnpm", "run", "dev", "--no-fork"],
+      "port": 3000,
+      "declared_in": "mise.toml:178"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["pnpm", "run", "dev"],
+      "port": 3000,
+      "declared_in": "frontend/package.json:6"
+    },
+    {
+      "units": ["mealie @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["mise", "run", "py:test"],
+      "port": null,
+      "declared_in": "mise.toml:102"
+    },
+    {
+      "units": ["mealie @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "-n", "auto", "--dist", "loadfile"],
+      "port": null,
+      "declared_in": "mise.toml:105"
+    },
+    {
+      "units": ["mealie @."],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests/"],
+      "port": null,
+      "declared_in": "AGENTS.md:109"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["mise", "run", "ui:test"],
+      "port": null,
+      "declared_in": "mise.toml:196"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "tests",
+      "surface": null,
+      "root": "frontend",
+      "argv": ["pnpm", "test"],
+      "port": null,
+      "declared_in": "frontend/package.json:14"
+    },
+    {
+      "units": ["mealie @frontend"],
+      "kind": "tests",
+      "surface": null,
+      "root": "frontend",
+      "argv": ["pnpm", "test:ci"],
+      "port": null,
+      "declared_in": "frontend/package.json:15"
+    }
+  ],
+  "gaps": []
+}

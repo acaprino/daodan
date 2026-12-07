@@ -1,0 +1,666 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "sharex",
+  "modules": [
+    {
+      "name": "ShareX.Avalonia",
+      "root": "ShareX.Avalonia",
+      "manifest": "ShareX.Avalonia/ShareX.Avalonia.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "skiasharp"
+      ],
+      "target_framework": "net11.0"
+    },
+    {
+      "name": "ShareX.HelpersLib",
+      "root": "ShareX.HelpersLib",
+      "manifest": "ShareX.HelpersLib/ShareX.HelpersLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.HistoryLib",
+      "root": "ShareX.HistoryLib",
+      "manifest": "ShareX.HistoryLib/ShareX.HistoryLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "sqlite",
+        "avalonia"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.Icons",
+      "root": "ShareX.Icons",
+      "manifest": "ShareX.Icons/ShareX.Icons.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0"
+    },
+    {
+      "name": "ShareX.ImageEditor.App",
+      "root": "ShareX.ImageEditor.App",
+      "manifest": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia"
+      ],
+      "target_framework": "net11.0"
+    },
+    {
+      "name": "ShareX.ImageEditor",
+      "root": "ShareX.ImageEditor",
+      "manifest": "ShareX.ImageEditor/ShareX.ImageEditor.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "skiasharp"
+      ],
+      "target_framework": "net11.0"
+    },
+    {
+      "name": "ShareX.ImageEffectsLib",
+      "root": "ShareX.ImageEffectsLib",
+      "manifest": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.NativeMessagingHost",
+      "root": "ShareX.NativeMessagingHost",
+      "manifest": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.OCR",
+      "root": "ShareX.OCR",
+      "manifest": "ShareX.OCR/ShareX.OCR.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "onnxruntime",
+        "skiasharp"
+      ],
+      "target_framework": "net11.0"
+    },
+    {
+      "name": "ShareX.PhotoEditor",
+      "root": "ShareX.PhotoEditor",
+      "manifest": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "skiasharp"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.PixelEditor",
+      "root": "ShareX.PixelEditor",
+      "manifest": "ShareX.PixelEditor/ShareX.PixelEditor.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "skiasharp"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.ScreenCaptureLib",
+      "root": "ShareX.ScreenCaptureLib",
+      "manifest": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "direct3d11",
+        "gdi"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.ScreenRecordingLib",
+      "root": "ShareX.ScreenRecordingLib",
+      "manifest": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "mediafoundation",
+        "direct3d11"
+      ],
+      "target_framework": "net11.0-windows10.0.22621.0"
+    },
+    {
+      "name": "ShareX.Setup",
+      "root": "ShareX.Setup",
+      "manifest": "ShareX.Setup/ShareX.Setup.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "inno setup"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.Steam",
+      "root": "ShareX.Steam",
+      "manifest": "ShareX.Steam/ShareX.Steam.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "net framework"
+      ],
+      "target_framework": "net48"
+    },
+    {
+      "name": "ShareX.Tools",
+      "root": "ShareX.Tools",
+      "manifest": "ShareX.Tools/ShareX.Tools.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX.UploadersLib",
+      "root": "ShareX.UploadersLib",
+      "manifest": "ShareX.UploadersLib/ShareX.UploadersLib.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "http",
+        "fluentftp",
+        "ssh.net"
+      ],
+      "target_framework": "net11.0-windows"
+    },
+    {
+      "name": "ShareX",
+      "root": "ShareX",
+      "manifest": "ShareX/ShareX.csproj",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "csharp",
+        "xml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "avalonia",
+        "skiasharp",
+        "win32"
+      ],
+      "target_framework": "net11.0-windows10.0.22621.0"
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "ShareX.Avalonia",
+      "to": "ShareX.Icons",
+      "kind": "project-reference",
+      "at": "ShareX.Avalonia/ShareX.Avalonia.csproj"
+    },
+    {
+      "from": "ShareX.HelpersLib",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.HelpersLib/ShareX.HelpersLib.csproj"
+    },
+    {
+      "from": "ShareX.HistoryLib",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj"
+    },
+    {
+      "from": "ShareX.HistoryLib",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj"
+    },
+    {
+      "from": "ShareX.ImageEditor.App",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+    },
+    {
+      "from": "ShareX.ImageEditor.App",
+      "to": "ShareX.ImageEditor",
+      "kind": "project-reference",
+      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+    },
+    {
+      "from": "ShareX.ImageEditor",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.ImageEditor/ShareX.ImageEditor.csproj"
+    },
+    {
+      "from": "ShareX.ImageEffectsLib",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj"
+    },
+    {
+      "from": "ShareX.ImageEffectsLib",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj"
+    },
+    {
+      "from": "ShareX.NativeMessagingHost",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj"
+    },
+    {
+      "from": "ShareX.PhotoEditor",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+    },
+    {
+      "from": "ShareX.PhotoEditor",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+    },
+    {
+      "from": "ShareX.PhotoEditor",
+      "to": "ShareX.ImageEditor",
+      "kind": "project-reference",
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+    },
+    {
+      "from": "ShareX.PixelEditor",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+    },
+    {
+      "from": "ShareX.PixelEditor",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+    },
+    {
+      "from": "ShareX.PixelEditor",
+      "to": "ShareX.PhotoEditor",
+      "kind": "project-reference",
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+    },
+    {
+      "from": "ShareX.ScreenCaptureLib",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+    },
+    {
+      "from": "ShareX.ScreenCaptureLib",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+    },
+    {
+      "from": "ShareX.ScreenCaptureLib",
+      "to": "ShareX.ImageEditor",
+      "kind": "project-reference",
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+    },
+    {
+      "from": "ShareX.ScreenRecordingLib",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj"
+    },
+    {
+      "from": "ShareX.Setup",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.Setup/ShareX.Setup.csproj"
+    },
+    {
+      "from": "ShareX.Tools",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.Tools/ShareX.Tools.csproj"
+    },
+    {
+      "from": "ShareX.Tools",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.Tools/ShareX.Tools.csproj"
+    },
+    {
+      "from": "ShareX.Tools",
+      "to": "ShareX.OCR",
+      "kind": "project-reference",
+      "at": "ShareX.Tools/ShareX.Tools.csproj"
+    },
+    {
+      "from": "ShareX.UploadersLib",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj"
+    },
+    {
+      "from": "ShareX.UploadersLib",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.Avalonia",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.Tools",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.HistoryLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.ImageEditor",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.PhotoEditor",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.PixelEditor",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.ImageEffectsLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.NativeMessagingHost",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.ScreenCaptureLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.ScreenRecordingLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.HelpersLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.UploadersLib",
+      "kind": "project-reference",
+      "at": "ShareX/ShareX.csproj"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Imgur",
+      "type": "servizio o API",
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/build.yml:1",
+        ".github/workflows/pr.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "ShareX",
+        "at": "ShareX/Program.cs:47",
+        "name": "Capture application",
+        "symbol": "ShareX/Program.cs::Main"
+      },
+      {
+        "module": "ShareX.ImageEditor.App",
+        "at": "ShareX.ImageEditor.App/Program.cs:37",
+        "name": "Standalone editor",
+        "symbol": "ShareX.ImageEditor.App/Program.cs::Main"
+      },
+      {
+        "module": "ShareX.Setup",
+        "at": "ShareX.Setup/Program.cs:95",
+        "name": "Packaging helper",
+        "symbol": "ShareX.Setup/Program.cs::Main"
+      }
+    ],
+    "test": [
+      {
+        "module": "ShareX",
+        "at": "Scripts/Test-ResxTools.ps1:15",
+        "name": "Resource tooling tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
+      "to": "Imgur",
+      "kind": "HTTPS upload",
+      "operation": "Send a user-selected image to the configured Imgur destination"
+    }
+  ],
+  "stores": {
+    "Screenshot files": {
+      "kind": "local images",
+      "declared_in": "ShareX/Infrastructure/AppPaths.cs:96",
+      "reads": [],
+      "writes": [
+        "ShareX/WorkerTask.cs:646"
+      ]
+    },
+    "Task history": {
+      "kind": "SQLite",
+      "declared_in": "ShareX/Infrastructure/AppPaths.cs:50",
+      "reads": [
+        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:91"
+      ],
+      "writes": [
+        "ShareX/TaskManager.cs:444",
+        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:145"
+      ]
+    },
+    "Application settings": {
+      "kind": "local JSON",
+      "declared_in": "ShareX/SettingManager.cs:150",
+      "reads": [
+        "ShareX/SettingManager.cs:150",
+        "ShareX/SettingManager.cs:189"
+      ],
+      "writes": [
+        "ShareX/SettingManager.cs:368",
+        "ShareX/SettingManager.cs:379"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Central NuGet version definitions",
+      "at": "Directory.Packages.props:3"
+    },
+    {
+      "name": "Supported Windows runtime architecture mappings",
+      "at": "Directory.build.props:13"
+    },
+    {
+      "name": "Personal data path selection",
+      "at": "ShareX/Infrastructure/AppPaths.cs:46"
+    },
+    {
+      "name": "After-capture task selection",
+      "at": "ShareX/Presentation/AfterCapture/AfterCaptureGoals.cs:107"
+    },
+    {
+      "name": "Optional upload confirmation",
+      "at": "ShareX/WorkerTask.cs:395"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No public application HTTP routes",
+      "why": "ShareX is a GUI capture client. Optional desktop IPC and outbound destination integrations are separate from an application server."
+    }
+  ]
+}

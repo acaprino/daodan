@@ -1,0 +1,34 @@
+{
+  "case": "healthchecks",
+  "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+  "needs": [
+    {
+      "units": ["project"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["./manage.py", "runserver"],
+      "port": 8000,
+      "declared_in": "README.md:132"
+    },
+    {
+      "units": ["project"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["./manage.py", "test"],
+      "port": null,
+      "declared_in": "README.md:126"
+    },
+    {
+      "units": ["project"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["python", "manage.py", "test"],
+      "port": null,
+      "declared_in": ".github/workflows/tests.yml:59"
+    }
+  ],
+  "gaps": []
+}

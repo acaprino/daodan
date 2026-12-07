@@ -114,10 +114,10 @@ image = (modal.Image.debian_slim(python_version="3.13")
                        "node /opt/playwright/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium")
          .run_commands("npm install --prefix /opt/components-vue2 --no-audit --no-fund --ignore-scripts "
                        + " ".join(COMPONENTS_VUE2))
-         .pip_install("pytest", "pytest-xdist", "pytest-split==0.11.0", "uv==0.11.28", "tree-sitter==0.26.0",
-                      "tree-sitter-language-pack==1.13.5",
+         .pip_install("pytest", "pytest-xdist", "pytest-split==0.11.0", "uv==0.11.28", "mcp>=2.0.0,<3",
+                      "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
                       "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
-                      "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0")
+                      "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0")
          .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
          .run_commands(f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
                        f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
@@ -126,7 +126,7 @@ if LOCAL:
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.
     fixtures = "fixtures/benchmarks/project-model/fixtures"
-    for folder in ("daodan", "datasets", "plugins", "tests", "examples", "benchmarks", "docs"):
+    for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
     for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):

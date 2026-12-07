@@ -1,0 +1,319 @@
+{
+  "case": "zustand",
+  "root": "zustand",
+  "scope": "sistema",
+  "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Application developer",
+      "type": "attore",
+      "what": "Imports the package into a React app or starts a development example.",
+      "proof": [
+        {
+          "at": "README.md:24",
+          "has": "npm install zustand"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Vanilla store",
+      "type": "funzionalità",
+      "what": "Stores state and notifies listeners after an actual change.",
+      "proof": [
+        {
+          "at": "src/vanilla.ts:79",
+          "has": "listeners.forEach("
+        }
+      ],
+      "members": [
+        "src/vanilla.ts"
+      ]
+    },
+    {
+      "name": "React binding",
+      "type": "funzionalità",
+      "what": "Subscribes React to a selected slice of the vanilla store.",
+      "proof": [
+        {
+          "at": "src/react.ts:30",
+          "has": "React.useSyncExternalStore("
+        }
+      ],
+      "members": [
+        "src/react.ts"
+      ]
+    },
+    {
+      "name": "Persistence middleware",
+      "type": "funzionalità",
+      "what": "Writes versioned state and rehydrates through the configured storage.",
+      "proof": [
+        {
+          "at": "src/middleware/persist.ts:212",
+          "has": "setItem(options.name"
+        }
+      ],
+      "members": [
+        "src/middleware/persist.ts"
+      ]
+    },
+    {
+      "name": "Application storage",
+      "type": "filesystem",
+      "what": "Storage interface provided by the consuming application.",
+      "proof": [
+        {
+          "at": "src/middleware/persist.ts:259",
+          "has": "storage.getItem.bind(storage)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Vite demo",
+      "type": "schermata",
+      "what": "Interactive demo served by its own Vite package.",
+      "proof": [
+        {
+          "at": "examples/demo/package.json:7",
+          "has": "vite"
+        }
+      ],
+      "members": [
+        "examples/demo"
+      ]
+    },
+    {
+      "name": "Vite starter",
+      "type": "schermata",
+      "what": "Small React starter served by a separate Vite dev command.",
+      "proof": [
+        {
+          "at": "examples/starter/README.md:15",
+          "has": "pnpm dev"
+        }
+      ],
+      "members": [
+        "examples/starter"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Update a subscribed React component",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application developer",
+        "Vanilla store",
+        "React binding"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "Changes application state."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React binding",
+          "what": "React re-reads the selected snapshot for the component."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Vanilla store",
+          "kind": "scrive",
+          "data": "Update the store through setState",
+          "cite": "src/vanilla.ts:66",
+          "has": "const setState"
+        },
+        {
+          "from": "Vanilla store",
+          "to": "React binding",
+          "kind": "attiva",
+          "data": "Notify listeners of the changed state",
+          "cite": "src/vanilla.ts:79",
+          "has": "listeners.forEach("
+        },
+        {
+          "from": "Vanilla store",
+          "to": "React binding",
+          "kind": "legge",
+          "data": "Read the selected snapshot",
+          "cite": "src/react.ts:32",
+          "has": "selector(api.getState())"
+        }
+      ]
+    },
+    {
+      "name": "Persist and hydrate application state",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application developer",
+        "Persistence middleware",
+        "Application storage"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "comando",
+          "what": "Uses the persist middleware for the application store."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Application storage",
+          "what": "Reuses the stored state across store creation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Persistence middleware",
+          "kind": "attiva",
+          "data": "Wrap store updates to persist the new state",
+          "cite": "src/middleware/persist.ts:220",
+          "has": "api.setState ="
+        },
+        {
+          "from": "Persistence middleware",
+          "to": "Application storage",
+          "kind": "scrive",
+          "data": "Write the selected state under the configured key",
+          "cite": "src/middleware/persist.ts:212",
+          "has": "setItem(options.name"
+        },
+        {
+          "from": "Application storage",
+          "to": "Persistence middleware",
+          "kind": "legge",
+          "data": "Read state on hydration",
+          "cite": "src/middleware/persist.ts:259",
+          "has": "storage.getItem.bind(storage)"
+        }
+      ]
+    },
+    {
+      "name": "Start a local browser example",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application developer",
+        "Vite demo",
+        "Vite starter"
+      ],
+      "entries": [
+        {
+          "node": "Application developer",
+          "kind": "avvio di un processo",
+          "what": "Chooses one of the checked-in Vite examples."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Vite demo",
+          "what": "Serves the independent demo for the browser."
+        },
+        {
+          "node": "Vite starter",
+          "what": "Serves the starter and its counter component."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application developer",
+          "to": "Vite demo",
+          "kind": "attiva",
+          "data": "Start the large demo development server",
+          "cite": "examples/demo/package.json:7",
+          "has": "vite"
+        },
+        {
+          "from": "Application developer",
+          "to": "Vite starter",
+          "kind": "attiva",
+          "data": "Start the small starter development server",
+          "cite": "examples/starter/README.md:15",
+          "has": "pnpm dev"
+        },
+        {
+          "from": "Application developer",
+          "to": "Vite starter",
+          "kind": "chiama",
+          "data": "Increment the starter counter with its subscribed handler",
+          "cite": "examples/starter/src/index.tsx:28",
+          "has": "onClick={inc}"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "examples/demo",
+      "manifest": "examples/demo/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "examples/starter",
+      "manifest": "examples/starter/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Repository has no docs server package.",
+      "why": "Local preview is provided by the separate pmndrs/docs repository documented in CONTRIBUTING.md."
+    }
+  ]
+}

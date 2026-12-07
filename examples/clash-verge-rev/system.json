@@ -1,0 +1,777 @@
+{
+  "case": "clash-verge-rev",
+  "root": "clash-verge-rev",
+  "scope": "sistema",
+  "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Clash Verge Rev",
+      "type": "applicazione",
+      "members": [
+        "."
+      ],
+      "what": "Cross-platform desktop application composed of a React webview, a Rust Tauri application and shared Cargo libraries.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:30",
+          "has": "\"productName\": \"Clash Verge\""
+        }
+      ]
+    },
+    {
+      "name": "React webview",
+      "type": "schermata",
+      "members": [
+        "src",
+        "vite.config.mts"
+      ],
+      "what": "React interface with routed desktop pages, mounted by Vite in development and bundled into the native webview.",
+      "proof": [
+        {
+          "at": "src/main.tsx:40",
+          "has": "createRoot"
+        }
+      ],
+      "inside": "Clash Verge Rev"
+    },
+    {
+      "name": "Tauri desktop application",
+      "type": "applicazione",
+      "members": [
+        "src-tauri"
+      ],
+      "what": "Tauri host providing startup, window lifecycle, native APIs and IPC.",
+      "proof": [
+        {
+          "at": "src-tauri/src/lib.rs:183",
+          "has": "tauri::Builder::default()"
+        }
+      ],
+      "inside": "Clash Verge Rev"
+    },
+    {
+      "name": "Tauri command bridge",
+      "type": "funzionalità",
+      "members": [
+        "src/services/bindings.ts",
+        "src/services/cmds.ts",
+        "src-tauri/src/cmd",
+        "src-tauri/src/lib.rs"
+      ],
+      "what": "Generated TypeScript calls map to the typed Rust commands registered at startup.",
+      "proof": [
+        {
+          "at": "src-tauri/src/lib.rs:240",
+          "has": ".invoke_handler(app_init::generate_handlers())"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Settings and profiles",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/config",
+        "crates/clash-verge-draft"
+      ],
+      "what": "Keeps draft versions of settings and profiles and persists their YAML state.",
+      "proof": [
+        {
+          "at": "src-tauri/src/config/config.rs:48",
+          "has": "profiles_config: Draft::new(IProfiles::new().await)"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Core lifecycle",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/core/manager"
+      ],
+      "what": "Coordinates the packaged engine or installed service as an application dependency.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/manager/lifecycle.rs:347",
+          "has": "pub async fn start_core"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Profile refresh scheduler",
+      "type": "lavoro a orario",
+      "members": [
+        "src-tauri/src/core/timer.rs"
+      ],
+      "what": "Schedules refreshes for profiles with a configured update interval.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/timer.rs:324",
+          "has": "fn spawn_update_task"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Automatic backup scheduler",
+      "type": "lavoro a orario",
+      "members": [
+        "src-tauri/src/core/auto_backup.rs"
+      ],
+      "what": "Schedules local backup creation and retention cleanup when enabled.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/auto_backup.rs:202",
+          "has": "create_local_backup_with_namer"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Backup operations",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/cmd/backup.rs",
+        "src-tauri/src/cmd/webdav.rs",
+        "src-tauri/src/feat/backup.rs",
+        "src-tauri/src/core/backup.rs"
+      ],
+      "what": "Creates ZIP backups from user data and can upload the result to the configured WebDAV server.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/backup.rs:271",
+          "has": "pub async fn create_backup"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Background release updater",
+      "type": "lavoro a orario",
+      "members": [
+        "src-tauri/src/core/updater.rs"
+      ],
+      "what": "Checks for releases when enabled, downloads eligible updates for the user and caches the result.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/updater.rs:441",
+          "has": "pub async fn start_background_check"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Sidecar and resource preparation",
+      "type": "funzionalità",
+      "members": [
+        "scripts/prebuild.mjs",
+        "src-tauri/tauri.conf.json"
+      ],
+      "what": "Downloads and stages target-specific resources and sidecar binaries before native dev or bundling.",
+      "proof": [
+        {
+          "at": "package.json:16",
+          "has": "\"prebuild\": \"node scripts/prebuild.mjs\""
+        }
+      ],
+      "inside": "Clash Verge Rev"
+    },
+    {
+      "name": "Development and CI tasks",
+      "type": "funzionalità",
+      "members": [
+        ".github/workflows",
+        "package.json",
+        "Cargo.toml"
+      ],
+      "what": "Build and verification steps for the frontend, native project and generated contract.",
+      "proof": [
+        {
+          "at": ".github/workflows/frontend-check.yml:62",
+          "has": "run: pnpm test"
+        }
+      ],
+      "inside": "Clash Verge Rev"
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "position": "external",
+      "what": "Opens the desktop interface to inspect profiles, settings and backups.",
+      "proof": [
+        {
+          "at": "src/pages/_routers.tsx:6",
+          "has": "export const router = createBrowserRouter"
+        }
+      ]
+    },
+    {
+      "name": "Local configuration files",
+      "type": "filesystem",
+      "position": "external",
+      "what": "YAML settings and profile files in the platform-specific application data directory.",
+      "proof": [
+        {
+          "at": "src-tauri/src/utils/dirs.rs:23",
+          "has": "\"profiles.yaml\""
+        }
+      ]
+    },
+    {
+      "name": "Local backup archives",
+      "type": "filesystem",
+      "position": "external",
+      "what": "ZIP backup archives stored under the local application data directory.",
+      "proof": [
+        {
+          "at": "src-tauri/src/utils/dirs.rs:95",
+          "has": "pub fn local_backup_dir"
+        }
+      ]
+    },
+    {
+      "name": "Mihomo sidecar",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Separately built engine bundled with the desktop application.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:17",
+          "has": "\"externalBin\""
+        }
+      ],
+      "family": "provider",
+      "role": "Native engine",
+      "mode": "sidecar process"
+    },
+    {
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Hosts update metadata for the packaged app.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:36",
+          "has": "/releases/download/updater/update.json"
+        }
+      ],
+      "registry": "github",
+      "family": "provider",
+      "role": "Release distribution",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "WebDAV server",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "User-configured WebDAV destination for optional off-device backups.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/backup.rs:197",
+          "has": "client.put"
+        }
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "Remote backup storage",
+      "mode": "WebDAV"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Runs the pinned development and verification workflows.",
+      "proof": [
+        {
+          "at": ".github/workflows/frontend-check.yml:33",
+          "has": "uses: pnpm/action-setup"
+        }
+      ],
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Continuous integration",
+      "mode": "CI workflows"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Desktop startup and renderer mount",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tauri desktop application",
+        "Tauri command bridge",
+        "React webview",
+        "Core lifecycle",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Launches the desktop application."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "The routed React UI mounts in the native window."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tauri desktop application",
+          "kind": "attiva",
+          "data": "Native entry point",
+          "cite": "src-tauri/src/main.rs:37",
+          "has": "app_lib::run()"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Tauri command bridge",
+          "kind": "attiva",
+          "data": "Tauri command handler registration",
+          "cite": "src-tauri/src/lib.rs:240",
+          "has": ".invoke_handler(app_init::generate_handlers())"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Desktop webview window",
+          "cite": "src-tauri/src/utils/resolve/mod.rs:221",
+          "has": "WindowManager::create_window"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Core lifecycle",
+          "kind": "attiva",
+          "data": "Core initialization task",
+          "cite": "src-tauri/src/utils/resolve/mod.rs:80",
+          "has": "init_core_manager().await"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Conditional sidecar fallback",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:661",
+          "has": "self.start_sidecar_after_service_failure"
+        }
+      ]
+    },
+    {
+      "name": "Profile list query",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Local configuration files",
+        "Settings and profiles"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the profile list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "The profile query returns the current in-memory list."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Profile view query",
+          "cite": "src/hooks/use-profiles.ts:20",
+          "has": "useQuery({"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "get_profiles",
+          "cite": "src/services/bindings.ts:136",
+          "has": "'get_profiles'"
+        },
+        {
+          "from": "Local configuration files",
+          "to": "Settings and profiles",
+          "kind": "legge",
+          "data": "Persisted profile YAML on initial load",
+          "cite": "src-tauri/src/config/profiles.rs:104",
+          "has": "help::read_yaml::<Self>"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Current profile draft",
+          "cite": "src-tauri/src/cmd/profile.rs:40",
+          "has": "Config::profiles().await"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Tauri command bridge",
+          "kind": "trasferisce",
+          "data": "Current profile data",
+          "cite": "src-tauri/src/cmd/profile.rs:41",
+          "has": "draft.data_arc()"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Profile query result",
+          "cite": "src/hooks/use-profiles.ts:28",
+          "has": "return data"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled profile refresh",
+      "area": "dati dell'utente",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Profile refresh scheduler",
+        "Settings and profiles",
+        "Local configuration files",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Profile refresh scheduler",
+          "kind": "orario",
+          "what": "The configured profile refresh deadline expires."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "Refresh status can be reflected in the profile UI."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Profile refresh scheduler",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Refreshes the profile data",
+          "cite": "src-tauri/src/core/timer.rs:371",
+          "has": "feat::update_profile(uid, None, false)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profiles metadata persisted as YAML",
+          "cite": "src-tauri/src/config/profiles.rs:142",
+          "has": "help::save_yaml"
+        },
+        {
+          "from": "Profile refresh scheduler",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Profile update completed notification",
+          "cite": "src-tauri/src/core/timer.rs:361",
+          "has": "notify_profile_update_completed"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled local backup",
+      "area": "dati dell'utente",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Automatic backup scheduler",
+        "Backup operations",
+        "Local configuration files",
+        "Local backup archives"
+      ],
+      "entries": [
+        {
+          "node": "Automatic backup scheduler",
+          "kind": "orario",
+          "what": "An enabled automatic backup interval becomes due."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local backup archives",
+          "what": "A new backup archive is retained locally."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Automatic backup scheduler",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Create a named local backup",
+          "cite": "src-tauri/src/core/auto_backup.rs:202",
+          "has": "create_local_backup_with_namer"
+        },
+        {
+          "from": "Local configuration files",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "Profile files to archive",
+          "cite": "src-tauri/src/core/backup.rs:282",
+          "has": "fs::read_dir(dirs::app_profiles_dir()?"
+        },
+        {
+          "from": "Backup operations",
+          "to": "Local backup archives",
+          "kind": "scrive",
+          "data": "Local ZIP archive",
+          "cite": "src-tauri/src/feat/backup.rs:203",
+          "has": "move_file(temp_file_path.clone(), target_path.clone())"
+        }
+      ]
+    },
+    {
+      "name": "Backup to configured WebDAV",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "React webview",
+        "Tauri command bridge",
+        "Backup operations",
+        "Local configuration files",
+        "WebDAV server"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "Requests a WebDAV backup."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WebDAV server",
+          "what": "Receives an archive from the desktop app."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "create_webdav_backup",
+          "cite": "src/services/bindings.ts:171",
+          "has": "'create_webdav_backup'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Create archive and upload",
+          "cite": "src-tauri/src/cmd/webdav.rs:37",
+          "has": "feat::create_backup_and_upload_webdav"
+        },
+        {
+          "from": "Local configuration files",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "Profile files to archive",
+          "cite": "src-tauri/src/core/backup.rs:282",
+          "has": "fs::read_dir(dirs::app_profiles_dir()?"
+        },
+        {
+          "from": "Backup operations",
+          "to": "WebDAV server",
+          "kind": "scrive",
+          "data": "Backup ZIP upload",
+          "cite": "src-tauri/src/core/backup.rs:197",
+          "has": "client.put"
+        }
+      ]
+    },
+    {
+      "name": "Periodic release check",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Background release updater",
+        "GitHub Releases"
+      ],
+      "entries": [
+        {
+          "node": "Background release updater",
+          "kind": "orario",
+          "what": "The background update task wakes if checks are enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Background release updater",
+          "what": "Receives metadata and may stage an update."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Background release updater",
+          "to": "GitHub Releases",
+          "kind": "chiama",
+          "data": "Release metadata request",
+          "cite": "src-tauri/src/core/updater.rs:378",
+          "has": "updater.check().await"
+        },
+        {
+          "from": "GitHub Releases",
+          "to": "Background release updater",
+          "kind": "trasferisce",
+          "data": "Available release response",
+          "cite": "src-tauri/src/core/updater.rs:379",
+          "has": "Ok(Some(update)) => update"
+        }
+      ]
+    },
+    {
+      "name": "Desktop build preparation",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "tecnico"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Development and CI tasks",
+        "Sidecar and resource preparation",
+        "Tauri desktop application",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A build workflow starts for a selected target."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tauri desktop application",
+          "what": "The bundle step produces a platform artifact."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Development and CI tasks",
+          "kind": "attiva",
+          "data": "Matrix build job prepares a target",
+          "cite": ".github/workflows/release.yml:240",
+          "has": "pnpm run prebuild"
+        },
+        {
+          "from": "Development and CI tasks",
+          "to": "Sidecar and resource preparation",
+          "kind": "chiama",
+          "data": "Target-specific prebuild script",
+          "cite": "package.json:16",
+          "has": "node scripts/prebuild.mjs"
+        },
+        {
+          "from": "Sidecar and resource preparation",
+          "to": "Tauri desktop application",
+          "kind": "trasferisce",
+          "data": "Bundled sidecar binaries",
+          "cite": "src-tauri/tauri.conf.json:17",
+          "has": "\"externalBin\""
+        },
+        {
+          "from": "Development and CI tasks",
+          "to": "React webview",
+          "kind": "chiama",
+          "data": "Frontend bundle build",
+          "cite": "src-tauri/tauri.conf.json:24",
+          "has": "pnpm run web:build"
+        },
+        {
+          "from": "Development and CI tasks",
+          "to": "Tauri desktop application",
+          "kind": "chiama",
+          "data": "Native package build",
+          "cite": ".github/workflows/release.yml:395",
+          "has": "pnpm build --target"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [],
+  "gaps": [
+    {
+      "what": "Network engine and installed helper implementation",
+      "why": "This checkout integrates separately produced binaries. Their internals are not represented."
+    },
+    {
+      "what": "Actual remote backup destinations and update availability",
+      "why": "The app reads user-provided settings or remote release data at runtime."
+    },
+    {
+      "what": "Platform installer, window, and OS service behavior",
+      "why": "Only source contracts and declared commands are checked; platform execution is not measured."
+    }
+  ]
+}

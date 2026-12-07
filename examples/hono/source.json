@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/honojs/hono",
+ "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+ "licence": "MIT",
+ "why": "The Hono web framework on Web Standards: a pnpm workspace whose root npm package (also published to JSR from jsr.json) holds the router, middleware, helpers, JSX and RPC client, with eight runtime adapter packages under adapters/ that duplicate deprecated copies in src/adapter, runtime test suites for Deno, Bun, Node.js, workerd and Fastly, stand-alone benchmark packages with stale lockfiles, and nothing that a person starts, which the case proves as a library with zero starts and real tests, builds and releases."
+}

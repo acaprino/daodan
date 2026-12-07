@@ -22,8 +22,8 @@ export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
+export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [], steeringRequests = [];
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [], steering: { queue: [], applied: {} } };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -390,6 +390,20 @@ export const respond = async route => {
   if (path === '/api/app/egress') {
     hostRequests.push(route.request().postDataJSON());
     return route.fulfill({ json: { ...fresh, egress: mode.egress } });
+  }
+  if (path === '/api/app/steering') {
+    const body = route.request().postDataJSON();
+    steeringRequests.push(body);
+    const next = { queue: [...mode.steering.queue], applied: { ...mode.steering.applied } };
+    if (body.action === 'queue') next.queue.push({ id: `note-${steeringRequests.length}`, text: body.text });
+    else if (body.action === 'remove') next.queue = next.queue.filter(n => n.id !== body.id);
+    else if (body.action === 'interrupt') {
+      next.queue = next.queue.filter(n => n.id !== body.id);
+      const id = body.id || `note-${steeringRequests.length}`;
+      next.applied.link_calls = [...(next.applied.link_calls ?? []), { id, text: body.text }];
+    }
+    mode.steering = next;
+    return route.fulfill({ json: { ...fresh, steering: mode.steering } });
   }
   if (path === '/api/app/symbols') return route.fulfill({ json: { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
   if (path === '/api/app/ask') {

@@ -37,7 +37,11 @@ file (one that imports JUnit, TestNG, kotlin.test, Kotest or Spock) runs its bui
 phase, Surefire's where the packaging binds it; under Gradle, in each project, its `test` task, else (Kotlin
 Multiplatform, which has none) each task of type Test it has (`jvmTest`), as Gradle names them once it has
 configured the build. A folder Gradle and Maven both build runs the same tests under each: Maven's run only when
-Gradle's did not. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
+Gradle's did not. An Ant build (`ant-project`) runs the target its pre-map names as its tests (`premap/ant.py`: one
+that runs Ant's `junit` or `junitlauncher` task), `ant <target>` as written, Ant unpacked by the preparation, which
+compiles nothing: the target's own dependencies compile in the execution, offline, so a build that fetches its
+libraries there (Ivy, `<get>`) does not reach them; its `<junit>` forks inherit JAVA_TOOL_OPTIONS unless it sets
+`newenvironment`. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
 entry that runs it there with its own words (the CI's `./gradlew test`, `mvn -B verify`: `dynamic.declared`) runs in
 place of the convention, its goals and tasks as written, with the convention's options it does not give (`OPTIONS`:
 offline, every module's tests); its preparation is the convention's, Surefire's provider resolved by its goals.
@@ -88,12 +92,15 @@ SYNTHETIC, BRIDGE = 0x1000, 0x40
 # What the tests need of a build tool's command line here: offline (the execution reaches no registry), every
 # module's tests whatever fails, a log to read; the convention has them, a declared command gets those it lacks.
 OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain"],
-           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"]}
+           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"],
+           "ant": [],
+           "sbt": ["-batch", "-no-colors", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false"]}
 GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
 # The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
-from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS as RUNNERS
+from daodan.core.test_runners import ANT_RUNNER as ANT, JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS, SBT_RUNNER as SBT
+RUNNERS = (*JVM_RUNNERS, ANT, SBT)  # Ant and sbt builds run via their pre-map / declared `tests` entry
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",
@@ -143,12 +150,13 @@ def plan(record: dict, files: list[str], read) -> dict:
     the command a `tests` entry declares for that runner and folder (`dynamic.declared`, with its `declared_in`)
     else the convention; a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files
     `place` reads and `toolchains` the JDKs the pre-map states."""
+    from daodan.core import premap
     common = {"sources": sorted(rel for rel in files if rel.endswith(SOURCES)), "toolchains": jvm.toolchains(record)}
-    builds = jvm.build_tools(record)
-    if not builds:
+    builds, ants, sbts = jvm.build_tools(record), premap.roots(record, {"ant-project"}), premap.roots(record, {"sbt-project"})
+    if not builds and not ants and not sbts:
         others = ", ".join(sorted({kind.split("-")[0] for kind in jvm.other_builds(record)}))
-        detail = (f"built with {others}: Daodan runs the tests of Gradle and Maven builds only" if others else
-                  "the pre-map names no Gradle or Maven build: no `test` to run")
+        detail = (f"built with {others}: Daodan runs the tests of Gradle, Maven, Ant and sbt builds only" if others else
+                  "the pre-map names no Gradle, Maven, Ant or sbt build: no `test` to run")
         return {"runs": [], "gaps": [{"kind": "no_tests", "detail": detail}], **common}
     runs, gaps, listed = [], [], set(files)
     for root, tools in sorted(builds.items()):
@@ -165,7 +173,25 @@ def plan(record: dict, files: list[str], read) -> dict:
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "
                              "test file (none imports JUnit, TestNG, kotlin.test, Kotest or Spock): no test runs"})
-    runs += [{**run, "tool": builds[run["root"]][0]} for run in dynamic.scripted(record, builds)]
+    for root in sorted(ants):  # Ant has no convention: the command a `tests` entry declares, as written
+        chosen = dynamic.declared(record, ANT, root)
+        if chosen:
+            runs.append({"root": root, "tool": ANT, "runner": ANT, "argv": chosen["argv"],
+                         "declared_in": chosen.get("declared_in")})
+        elif root not in builds:
+            gaps.append({"kind": "no_tests", "path": root, "detail": f"the ant build in {root or '.'} has no target "
+                         "whose own tasks run Ant's junit or junitlauncher task (one nested in another task, a macro or an "
+                         "antcall is not seen): no test runs"})
+    for root in sorted(sbts):
+        chosen = dynamic.declared(record, SBT, root)
+        if chosen:
+            runs.append({"root": root, "tool": SBT, "runner": SBT, "argv": chosen["argv"],
+                         "declared_in": chosen.get("declared_in")})
+        elif root not in builds:
+            gaps.append({"kind": "no_tests", "path": root,
+                         "detail": f"the sbt build in {root or '.'} has no declared test entry: no sbt test runs"})
+    runs += [{**run, "tool": builds[run["root"]][0] if run["root"] in builds else (SBT if run["root"] in sbts else ANT)}
+             for run in dynamic.scripted(record, {*builds, *ants, *sbts})]
     return {"runs": runs, "gaps": gaps, **common}
 
 
@@ -175,7 +201,10 @@ def executed(run: dict) -> list[str]:
     if run.get("script"):
         return run["argv"]
     given = {word.split("=", 1)[0] for word in run["argv"]}
-    return [*run["argv"], *(word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given)]
+    missing = [word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given]
+    if run["tool"] == SBT and run["argv"]:
+        return [run["argv"][0], *missing, *run["argv"][1:]]
+    return [*run["argv"], *missing]
 
 
 def scripts(run: dict) -> tuple[str, str]:
@@ -184,10 +213,19 @@ def scripts(run: dict) -> tuple[str, str]:
     build = " && ".join(shlex.join(command) for command in agent_commands(AGENT, AGENT, bin=IMAGE_JDK))
     # The build compiles as declared; a Gradle one that fails and states a level under 8, which the image's JDK
     # does not compile, compiles once more with the levels raised (`jvm.RAISE_LEVELS`), a declared second attempt.
-    compile = f"step compile {COMPILE[run['tool']]}"
-    again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
-             if run["tool"] == "gradle" else "")
-    prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70", f"{{ {compile}{again}; }} || exit $?"]
+    prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70"]
+    if run["tool"] == ANT:  # Ant compiles as the target's own dependencies say, in the execution
+        prepare.append(f"step ant sh -c {shlex.quote(preparation.UNPACK_ANT)} || exit 70")
+    elif run["tool"] == SBT:
+        sbt_compile = (f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
+                       f'sbt {" ".join(OPTIONS[SBT])} update Test/compile')
+        prepare.append(f"step sbt sh -c {shlex.quote(preparation.UNPACK_SBT)} || exit 70")
+        prepare.append(f"step compile sh -c {shlex.quote(sbt_compile)} || exit $?")
+    else:
+        compile = f"step compile {COMPILE[run['tool']]}"
+        again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
+                 if run["tool"] == "gradle" else "")
+        prepare.append(f"{{ {compile}{again}; }} || exit $?")
     words = executed(run)
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
         goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
@@ -197,11 +235,15 @@ def scripts(run: dict) -> tuple[str, str]:
                     f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
-        if run["tool"] == "maven" or run.get("declared_in") else [
+        if run["tool"] in ("maven", ANT, SBT) or run.get("declared_in") else [
         f'if [ -s "{TASKS}" ]; then', f'  {tests} $(sort -u "{TASKS}") > $OUT/tests.log 2>&1',
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
     execute = [jvm.ON_PATH,
+               *([f'export ANT_HOME={preparation.ANT_HOME} PATH="{preparation.ANT_HOME}/bin:$PATH"']
+                 if run["tool"] == ANT else []),
+               *([f'export PATH="{preparation.SBT_HOME}/bin:$PATH" SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
+                 if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
@@ -251,8 +293,31 @@ def _where(row: dict):
     return where
 
 
+def _shaped(row) -> bool:
+    """Whether a line of a recorder's file is one the agent writes (`Agent.java`, `Recorder.java`): the project's
+    processes write in that folder too, so a line of another shape is no fact."""
+    def row_of(values, kinds) -> bool:
+        return isinstance(values, list) and len(values) == len(kinds) and all(
+            type(value) is kind for value, kind in zip(values, kinds))
+
+    if not isinstance(row, dict):
+        return False
+    if "class" in row:
+        return (isinstance(row["class"], str) and isinstance(row.get("from"), str)
+                and all(isinstance(row.get(key), (str, type(None))) for key in ("source", "smap"))
+                and isinstance(row.get("methods"), list) and isinstance(row.get("sites"), list)
+                and all(row_of(method, (int, str, str, int, int)) for method in row["methods"])
+                and all(row_of(site, (int, int, int, str, str, str)) for site in row["sites"]))
+    if "call" in row:
+        return row_of(row["call"], (int, int))
+    if "outside" in row:
+        return type(row["outside"]) is int
+    return "skipped" not in row or (isinstance(row["skipped"], str) and isinstance(row.get("why"), str))
+
+
 def read(folder: Path) -> dict:
-    """What the recorder's files in `folder` say, one file per JVM: `sites`, each call site that ran, with the
+    """What the recorder's files in `folder` say, one file per JVM (untrusted, `dynamic.recorded`; a line of
+    another shape, `_shaped`, is left out): `sites`, each call site that ran, with the
     class and method holding it, the `package`, `source` file and `line` it is written at (through the class's
     `smap`), the `owner`, `name` and `desc` it names, the project methods it reached (`callees`, each with its
     class, name, descriptor, source place and whether it is a `lambda` body) and whether it also ran `outside`
@@ -268,13 +333,19 @@ def read(folder: Path) -> dict:
         methods, inside, places, calls, outside = {}, collections.defaultdict(list), {}, \
             collections.defaultdict(set), set()
         jvms += 1
-        for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            lines = dynamic.recorded(path, "replace").splitlines()
+        except (OSError, ValueError):
+            lines = []
+        for text in lines:
             try:
-                row = json.loads(text)
-            except ValueError:
-                continue  # the line a JVM was writing when it was killed
+                row = dynamic.decoded(text)
+                if not _shaped(row):
+                    continue
+                where = _where(row) if "class" in row else None
+            except (ValueError, IndexError):
+                continue  # the line a JVM was writing when it was killed, or a class's map no compiler writes
             if "class" in row:
-                where = _where(row)
                 classes.add(row["class"])
                 for identity, name, desc, access, line in row["methods"]:
                     package, source, mapped = where(line)
@@ -296,6 +367,8 @@ def read(folder: Path) -> dict:
         def ends(site: int, seen: frozenset) -> tuple[list[int], bool]:
             found, out = [], site in outside
             for method in sorted(calls.get(site, ())):
+                if method not in methods:
+                    continue  # a call to a method no class of the file declares
                 if not methods[method]["forwards"] or method in seen:
                     found.append(method)
                     continue
@@ -305,9 +378,12 @@ def read(folder: Path) -> dict:
             return found, out
 
         for site, (method, (package, source, line), owner, name, desc) in places.items():
-            if site not in calls and site not in outside:
+            if (site not in calls and site not in outside) or method not in methods:
                 continue
-            found, out = ends(site, frozenset())
+            try:
+                found, out = ends(site, frozenset())
+            except RecursionError:
+                continue  # a chain of forwarding methods no compiler writes
             holder = methods[method]
             key = (holder["class"], holder["name"], holder["desc"], package, source, line, owner, name, desc)
             entry = merged.setdefault(key, {
@@ -457,6 +533,21 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     counts = collections.Counter()
     for key, value in SUITE.findall(suites):
         counts[key] += int(value)
+    if not counts["tests"] and run.get("tool") == SBT:
+        for raw_line in log.splitlines():
+            for prefix in ("Passed: Total ", "Failed: Total "):
+                if prefix in raw_line:
+                    fields = {}
+                    for part in raw_line.partition(prefix)[2].split(","):
+                        words = part.strip().split()
+                        if len(words) == 1 and words[0].isdigit() and "Total" not in fields:
+                            fields["Total"] = int(words[0])
+                        elif len(words) == 2 and words[1].isdigit():
+                            fields[words[0]] = int(words[1])
+                    if {"Total", "Failed", "Errors", "Passed"} <= fields.keys():
+                        counts["tests"] += fields["Total"]
+                        counts["failures"] += fields["Failed"]
+                        counts["errors"] += fields["Errors"]
     entry = {"root": run["root"], "runner": run["runner"], "state": "ran", "tool": run["tool"], "argv": run["argv"],
              "exit_code": int(code) if code.strip().isdigit() else None,
              **{key: counts[key] for key in ("tests", "failures", "errors", "skipped")}}
@@ -515,6 +606,18 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                 "facts": {}}
     carried = {f"{AGENT}/asm.jar": asm,
                **{f"{AGENT}/{path.name}": path for path in sorted(RECORD.iterdir()) if path.is_file()}}
+    if any(run["tool"] == ANT for run in runs):  # Ant's distribution, unpacked by the preparation (`scripts`)
+        try:
+            carried[f"{preparation.IN}/{preparation.ANT[2]}"] = preparation.fetched(*preparation.ANT)
+        except container.Gap as gap:
+            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
+                    "facts": {}}
+    if any(run["tool"] == SBT for run in runs):
+        try:
+            carried[f"{preparation.IN}/{preparation.SBT[2]}"] = preparation.fetched(*preparation.SBT)
+        except container.Gap as gap:
+            return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "sites": [], "runs": [], "gaps": [],
+                    "facts": {}}
 
     def text(rel: str) -> str:
         return _text(Path(project) / rel)
@@ -530,12 +633,14 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         work = out_dir / f"build-{number}"
         prepare, execute = scripts(run)
         prepare = jvm.raise_line(planned.get("toolchains"), run["root"], 8, "levels") + prepare
+        extra_hosts = (*planned.get("declared", {}).get("hosts", ()),
+                       *(preparation.NEEDS["sbt"]["hosts"] if run["tool"] == SBT else ()))
         result, steps, back = jvm.run(Path(project) / run["root"] if run["root"] else Path(project), work, prepare,
                                       execute, memory=MEMORY, engine=engine,
                                       toolchains=jvm.for_tool(planned.get("toolchains"), run["tool"]),
                                       timeout=LIMIT + 300, inputs=carried,
                                       jdk=jvm.build_jdk(run, planned.get("toolchains")),
-                                      hosts=planned.get("declared", {}).get("hosts", ()), checkout=Path(project))
+                                      hosts=extra_hosts, checkout=Path(project))
         attempt = {"root": run["root"], "script": run.get("script", False), "gaps": [
             *result.get("gaps", []),
             *jvm.edited(steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}

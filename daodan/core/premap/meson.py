@@ -22,8 +22,12 @@ import re
 from pathlib import PurePosixPath
 
 from daodan.core import preparation
+from daodan.core.premap import command_nodes
+from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
+COMMAND_NODES = True
+MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
     ("https://files.pythonhosted.org/packages/py3/m/meson/meson-1.12.1-py3-none-any.whl",
      "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02"),
@@ -31,9 +35,18 @@ DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which th
      "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
      "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c"))
 FILE = "meson.build"
-SECTIONS = ["--targets", "--projectinfo"]
+SECTIONS = ["--targets", "--projectinfo", "--tests"]
 SETUP = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))
+
+
+def _key(folder: str) -> str:
+    return "root" if folder in ("", ".") else folder.replace("/", "__")
+
+
+def build_folder(top: str) -> str:
+    """The build folder of a top Meson folder in the dynamic step, outside the copy."""
+    return f"{preparation.STATE}/build/meson-{_key(top)}"
 
 
 CROSS = ('b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2'
@@ -101,6 +114,53 @@ def _units(targets: list[dict], top: str, rel) -> list[dict]:
     return units
 
 
+def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
+    """Build command nodes, starts, builds and tests from Meson's introspected targets and tests."""
+    entry = posixpath.join(top, FILE).removeprefix("./")
+    targets = data.get("targets") or []
+    listed_tests = data.get("tests") if isinstance(data.get("tests"), list) else None
+    test_ids = {dep for t in (listed_tests or ()) for dep in (t.get("depends") or ()) if isinstance(dep, str)}
+    test_bins = {posixpath.basename(t["cmd"][0]) for t in (listed_tests or ()) if t.get("cmd")}
+    nodes, starts, folders_built, gaps = [], [], set(), []
+    for target in targets:
+        if target.get("type") != "executable":
+            continue
+        manifest = rel(target["defined_in"], top) or entry
+        folder = _folder(manifest)
+        nodes.append(command_nodes.tool_node(entry, manifest, None, target["name"],
+                                             ["meson", "compile", "-C", "build", target["name"]]))
+        if target.get("id") in test_ids or target["name"] in test_bins:
+            continue
+        filenames = target.get("filename") or []
+        binary = posixpath.basename(filenames[0]) if filenames else target["name"]
+        sub = posixpath.relpath(folder, top) if top != "." and folder != top else ("" if folder == top else folder)
+        artifact = posixpath.join(build_folder(top), sub, binary) if sub and sub != "." else posixpath.join(
+            build_folder(top), binary)
+        starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": manifest,
+                       "port": None, "needs_build": True, "argv": [artifact]})
+        folders_built.add(folder)
+    for test in listed_tests or ():
+        name = test.get("name")
+        if name:
+            nodes.append(command_nodes.tool_node(entry, entry, None, f"test:{name}",
+                                                 ["meson", "test", "-C", "build", name]))
+    tests = []
+    if configured and listed_tests is not None:
+        if listed_tests:
+            tests.append({"root": top, "runner": MESON_RUNNER, "declared_in": entry, "count": len(listed_tests)})
+        else:
+            gaps.append({"kind": "no_tests", "path": entry,
+                         "detail": f"{entry}: Meson registers no test (`meson introspect --tests`): no test to run"})
+    facts = {
+        "starts": starts,
+        "builds": [{"root": folder, "runner": NAME, "argv": ["meson", "compile", "-C", build_folder(top)],
+                    "declared_in": entry} for folder in sorted(folders_built)],
+        "tests": tests,
+        "command_files": [{"path": entry, "nodes": nodes, "partial": True}] if nodes else [],
+    }
+    return facts, gaps
+
+
 def read(context, commands, results):
     root = next((r["root"] for r in results if r.get("root")), "/")
     by_folder: dict[str, dict] = {}
@@ -112,7 +172,7 @@ def read(context, commands, results):
             group["cross"].append((command["argv"][4], result))
         else:
             group["configured"] = result
-    units, gaps = {}, []
+    units, starts, builds, tests, listings, gaps = {}, [], [], [], [], []
 
     def rel(path: str, base: str) -> str | None:
         full = posixpath.normpath(path if posixpath.isabs(path) else posixpath.join(root, base, path))
@@ -130,8 +190,15 @@ def read(context, commands, results):
             if chosen is plain:
                 gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {(configured['stderr'] or '').strip()[-300:]}"})
-            for unit in _units(json.loads(chosen["stdout"])["targets"], top, rel):
+            data = json.loads(chosen["stdout"])
+            for unit in _units(data["targets"], top, rel):
                 units[(unit["manifest"], unit["name"])] = unit
+            declared, declared_gaps = _declared(top, data, rel, chosen is configured)
+            starts += declared["starts"]
+            builds += declared["builds"]
+            tests += declared["tests"]
+            listings += declared["command_files"]
+            gaps += declared_gaps
         for cross, result in group["cross"]:
             path = posixpath.normpath(posixpath.join(top, cross))
             if result["returncode"] != 0:
@@ -143,4 +210,6 @@ def read(context, commands, results):
             for unit in _units(json.loads(result["stdout"])["targets"], top, rel):
                 kept = units.setdefault((unit["manifest"], unit["name"]), unit)
                 kept["config"].setdefault("cross_files", []).append(path)
-    return {"facts": {"units": list(units.values())} if units else {}, "gaps": gaps}
+    facts = {k: v for k, v in (("units", list(units.values())), ("starts", starts), ("builds", builds),
+                               ("tests", tests), ("command_files", listings)) if v}
+    return {"facts": facts, "gaps": gaps}

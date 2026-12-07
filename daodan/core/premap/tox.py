@@ -1,0 +1,205 @@
+"""Source: tox's own resolved configuration (`tox list` and `tox config`), run in Daodan's container.
+
+`commands` describes, for each folder holding a tox configuration (`tox.toml`, `tox.ini`, `[tool.tox]` in
+`pyproject.toml`, or `[tox:tox]` in `setup.cfg`), two offline read-only commands in Daodan's container:
+`tox list --no-desc` (all default and extra environments, factor-expanded) and `tox config -e ALL -k ...`
+(each environment's resolved `commands`, `deps`, `extras`, `dependency_groups`, `base_python`, `description`,
+`package`, `skip_install`, with every factor condition and `{...}` substitution expanded by tox itself).
+Neither creates virtual environments, installs packages, or runs project code.
+
+`read` produces:
+- `command_files` (`by: "tool"`): one `tox run -e <env>` command node per environment that declares commands,
+  with declaration lines from `command_nodes._tox` when configured in `tox.ini`;
+- `tests`: one runnable `tox` test entry per folder whose resolved environments run `pytest` or `unittest`
+  on a Python version compatible with Daodan's recorder (`>= 3.12`), preferring `py313` -> `py312` -> `py3` -> `py`.
+"""
+from __future__ import annotations
+
+import configparser
+import posixpath
+import tomllib
+from pathlib import PurePosixPath
+
+from daodan.core import preparation
+from daodan.core.premap import command_nodes, python_tests
+
+NAME, VERSION, RANK = "tox", preparation.TOX_VERSION, "model"
+COMMAND_NODES = True
+COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
+# tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
+CONFIG_NAMES = ("tox.toml", "tox.ini", "pyproject.toml", "setup.cfg")
+CONFIG_KEYS = ("commands", "deps", "extras", "dependency_groups", "description", "package", "skip_install", "base_python")
+ENV = {"NO_COLOR": "1", "TOX_WORK_DIR": "/tmp/daodan-tox-work"}
+
+
+def _has_tox_config(rel: str, text: str) -> bool:
+    name = PurePosixPath(rel).name
+    if name in ("tox.toml", "tox.ini"):
+        return True
+    if name == "pyproject.toml":
+        try:
+            data = tomllib.loads(text)
+        except ValueError:
+            return False
+        tool = data.get("tool")
+        return isinstance(tool, dict) and "tox" in tool
+    if name == "setup.cfg":
+        parser = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            parser.read_string(text)
+        except configparser.Error:
+            return False
+        return parser.has_section("tox:tox")
+    return False
+
+
+def _config_files(inventory) -> dict[str, str]:
+    """Map folder -> highest-precedence tox config file relative path in `inventory`."""
+    by_folder: dict[str, dict[str, str]] = {}
+    for rel in sorted(inventory.files):
+        name = PurePosixPath(rel).name
+        if name not in CONFIG_NAMES:
+            continue
+        text = inventory.text(rel) or ""
+        if _has_tox_config(rel, text):
+            folder = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
+            by_folder.setdefault(folder, {})[name] = rel
+    chosen: dict[str, str] = {}
+    for folder, found in sorted(by_folder.items(), key=lambda item: (item[0].count("/"), item[0])):
+        for name in CONFIG_NAMES:
+            if name in found:
+                chosen[folder] = found[name]
+                break
+    return chosen
+
+
+def commands(context):
+    configs = _config_files(context.inventory)
+    if not configs:
+        return None
+    specs = []
+    for folder in configs:
+        specs.append({"tool": NAME, "argv": ["tox", "list", "--no-desc"], "cwd": folder, "env": ENV,
+                      "phase": "execute", "needs": [NAME]})
+        specs.append({"tool": NAME, "argv": ["tox", "config", "-e", "ALL", "-k", *CONFIG_KEYS], "cwd": folder,
+                      "env": ENV, "phase": "execute", "needs": [NAME]})
+    return specs
+
+
+def _env_lines(rel: str, text: str) -> dict[str, dict]:
+    """Static `tox.ini` declaration metadata keyed by env name (empty for TOML/pyproject/setup.cfg)."""
+    if PurePosixPath(rel).name != "tox.ini":
+        return {}
+    try:
+        nodes, _, _ = command_nodes._tox(rel, text, "npm")
+    except Exception:
+        return {}
+    return {node["name"]: node for node in nodes}
+
+
+def _py_factor(token: str) -> tuple[int, int] | None:
+    """Extract `(major, minor)` from a tox factor like `py313`, `python312`, or `py311-django`."""
+    for part in token.lower().split("-"):
+        digits = part.removeprefix("python") if part.startswith("python") else part.removeprefix("py") if part.startswith("py") else ""
+        if digits.isdigit() and 2 <= len(digits) <= 3:
+            return int(digits[0]), int(digits[1:])
+    return None
+
+
+def _env_rank(name: str, base_python: str) -> tuple[int, int, str] | None:
+    """Preference tuple for picking a recorder-compatible (`>= 3.12`) test environment; None if explicitly `< 3.12`."""
+    for token in (name, base_python):
+        found = _py_factor(token)
+        if found is not None:
+            major, minor = found
+            if (major, minor) < (3, 12):
+                return None
+            if (major, minor) == (3, 13):
+                return (0, 0, name)
+            if (major, minor) == (3, 12):
+                return (0, 1, name)
+            return (1, minor, name)
+    low = name.lower()
+    if low in ("py3", "py", "test", "tests", "unit"):
+        return (0, 2, name)
+    return (2, 0, name)
+
+
+def _is_test_command(commands_text: str) -> bool:
+    return any(pattern.search(commands_text) for pattern in python_tests.RUNS.values())
+
+
+def _deps_block(rel: str, section: str, cfg) -> dict | None:
+    reqs = [line.strip() for line in cfg.get("deps", "").splitlines() if line.strip()]
+    extras = [w for w in cfg.get("extras", "").replace(",", " ").split() if w]
+    groups = [w for w in cfg.get("dependency_groups", "").replace(",", " ").split() if w]
+    found = {k: v for k, v in (("requirements", reqs), ("extras", extras), ("groups", groups)) if v}
+    return {"declared_in": f"{rel}#{section}", **found} if found else None
+
+
+def read(context, commands, results):
+    configs = _config_files(context.inventory)
+    by_cwd: dict[str, dict[str, dict]] = {}
+    for cmd, res in zip(commands, results):
+        key = cmd["argv"][1] if len(cmd["argv"]) > 1 else ""
+        by_cwd.setdefault(cmd["cwd"], {})[key] = res
+
+    listings, tests, gaps = [], [], []
+    for folder, rel in configs.items():
+        answers = by_cwd.get(folder) or {}
+        cfg_res = answers.get("config")
+        if not cfg_res or cfg_res["returncode"] != 0:
+            said = ((cfg_res or {}).get("stderr") or (cfg_res or {}).get("stdout") or "").strip()[-400:]
+            rc = (cfg_res or {}).get("returncode")
+            gaps.append({"kind": "model_failed", "path": rel,
+                         "detail": f"tox config failed (status {rc}): {said}"})
+            continue
+        parser = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            parser.read_string(cfg_res["stdout"])
+        except configparser.Error as exc:
+            gaps.append({"kind": "model_failed", "path": rel,
+                         "detail": f"tox config output was not valid INI: {exc}"})
+            continue
+
+        list_res = answers.get("list")
+        listed_order = ([line.strip() for line in list_res["stdout"].splitlines() if line.strip()]
+                        if list_res and list_res["returncode"] == 0 else [])
+        static_nodes = _env_lines(rel, context.inventory.text(rel) or "")
+        env_sections = {sec[len("testenv:"):]: sec for sec in parser.sections() if sec.startswith("testenv:")}
+        ordered_envs = [*dict.fromkeys([*(e for e in listed_order if e in env_sections), *sorted(env_sections)])]
+
+        nodes = []
+        test_candidates: list[tuple[tuple[int, int, str], str, str, dict | None]] = []
+        for env in ordered_envs:
+            section = env_sections[env]
+            cfg = parser[section]
+            cmd_text = cfg.get("commands", "").strip()
+            if not cmd_text:
+                continue
+            declared = static_nodes.get(env) or static_nodes.get("testenv")
+            line = declared["line"] if declared else None
+            runs = [[line, command_nodes._flat(item)] for item in cmd_text.splitlines() if item.strip()]
+            node = command_nodes.tool_node(rel, rel, line, env, ["tox", "run", "-e", env], declared=declared)
+            node["runs"] = runs
+            node["open"] = []
+            node["root"] = folder
+            nodes.append(node)
+            if _is_test_command(cmd_text):
+                rank = _env_rank(env, cfg.get("base_python", ""))
+                if rank is not None:
+                    test_candidates.append((rank, env, section, _deps_block(rel, section, cfg)))
+
+        if nodes:
+            listings.append({"path": rel, "nodes": nodes, "partial": any(n["line"] is None for n in nodes)})
+        if test_candidates:
+            test_candidates.sort(key=lambda item: item[0])
+            _, best_env, best_section, deps = test_candidates[0]
+            entry = {"root": folder, "runner": NAME, "argv": ["tox", "run", "-e", best_env],
+                     "declared_in": f"{rel}#{best_section}", "args": []}
+            if deps:
+                entry["deps"] = deps
+            tests.append(entry)
+
+    facts = {k: v for k, v in (("command_files", listings), ("tests", tests)) if v}
+    return {"facts": facts, "gaps": gaps}

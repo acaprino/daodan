@@ -16,13 +16,32 @@ from __future__ import annotations
 
 import json
 import posixpath
-import re
 from pathlib import PurePosixPath
 
-NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3, pinned by the pre-map
-EXTENDS = re.compile(r'"extends"\s*:\s*"([^"]+)"')  # the one tsconfig a tsconfig extends
+from daodan.core.premap import command_nodes
+
+NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
+COMMAND_NODES = True
+MODEL_FACETS = ("units", "builds")
+CLI = ("npx", "--no", "tsc")
 OWNERS = (("project.json", "nx-project"), ("deno.json", "deno-project"), ("deno.jsonc", "deno-project"),
           ("package.json", "npm-package"))
+
+
+def tsconfig_info(text: str) -> tuple[list[str], bool]:
+    """Read `(extends_paths, has_compiler_options_paths)` from a tsconfig JSON/JSONC file via tree-sitter `json`."""
+    try:
+        root, said, _ = command_nodes._tree("json", text)
+    except LookupError:
+        return [], False
+    top = next((part for part in root.named_children if part.type == "object"), None)
+    if top is None:
+        return [], False
+    fields = {key: value for key, value, _ in command_nodes._pairs(top, said)}
+    extends = command_nodes.json_strings(fields.get("extends"), said)
+    compiler_options = fields.get("compilerOptions")
+    has_paths = any(key == "paths" for key, _, _ in command_nodes._pairs(compiler_options, said))
+    return extends, has_paths
 
 
 def _parent(rel: str) -> str:
@@ -40,12 +59,16 @@ def _written_in(context, rel: str) -> str:
     seen = set()
     while rel in context.inventory.headers and rel not in seen:
         seen.add(rel)
-        text = context.inventory.text(rel)
-        extended = EXTENDS.search(text)
-        if '"paths"' in text or not extended or not extended.group(1).startswith("."):
+        extends, has_paths = tsconfig_info(context.inventory.text(rel) or "")
+        if has_paths:
             break
-        rel = _join(_parent(rel), extended.group(1))
-        rel = rel if rel.endswith(".json") else f"{rel}.json"
+        # TypeScript 5+ array `extends` resolves left-to-right with later entries taking precedence.
+        relative = [target for target in reversed(extends) if target.startswith(".")]
+        if not relative:
+            break
+        candidates = [_join(_parent(rel), target) for target in relative]
+        candidates = [c if c.endswith(".json") else f"{c}.json" for c in candidates]
+        rel = next((c for c in candidates if c in context.inventory.headers), candidates[0])
     return _parent(rel)
 
 
@@ -92,17 +115,31 @@ def read(context, commands, results):
         folder, kind = owner
         unit = units.setdefault(owner, {"root": folder, "kind": kind, "config": {"tsconfig": []}})
         unit["config"]["tsconfig"].append(rel)
+    builds, listings = [], []
     for (folder, _), unit in units.items():
         order = unit["config"]["tsconfig"]
         first = [r for r in order if PurePosixPath(r).name == "tsconfig.json" and _parent(r) == folder]
         references = []
+        external_refs = []
         for start in first:
+            refs_of_start = []
             for reference in (shown.get(start) or {}).get("references") or []:
-                target = _join(_parent(start), reference.get("path", ""))
+                ref_path = reference.get("path", "") if isinstance(reference, dict) else ""
+                if not isinstance(ref_path, str) or not ref_path:
+                    continue
+                target = _join(_parent(start), ref_path)
                 target = target if target.endswith(".json") else _join(target, "tsconfig.json")
+                refs_of_start.append(target)
                 if target in order and target not in references:
                     references.append(target)
+                elif target not in order and target not in external_refs:
+                    external_refs.append(target)
+            if refs_of_start:
+                builds.append({"root": folder, "runner": CLI[0], "argv": [*CLI, "-b"],
+                               "declared_in": f"{start}#references"})
         unit["config"]["tsconfig"] = first + references + sorted(r for r in order if r not in first and r not in references)
+        if external_refs:
+            unit["config"]["references"] = external_refs
         paths = {}
         for rel in unit["config"]["tsconfig"]:
             options = (shown.get(rel) or {}).get("compilerOptions") or {}
@@ -114,4 +151,32 @@ def read(context, commands, results):
                 paths.setdefault(key, [_join(base, t) for t in targets if isinstance(t, str)])
         if paths:
             unit["config"]["paths"] = paths
-    return {"facts": {"units": list(units.values())}, "gaps": gaps}
+
+    for rel in sorted(shown):
+        if rel not in context.inventory.headers:
+            continue
+        data = shown[rel]
+        name = PurePosixPath(rel).name
+        cwd = _parent(rel)
+        lines = command_nodes.json_lines(context.inventory.text(rel) or "{}")
+        refs = [r.get("path", "") for r in (data.get("references") or []) if isinstance(r, dict) and r.get("path")]
+        if refs:
+            label = "build" if name == "tsconfig.json" else f"build:{name}"
+            argv = [*CLI, "-b"] if name == "tsconfig.json" else [*CLI, "-b", name]
+            line = lines.get(("references",)) or 1
+            needs = [_join(cwd, p) if p.endswith(".json") else _join(_join(cwd, p), "tsconfig.json") for p in refs]
+            node = command_nodes.tool_node(rel, rel, line, label, argv, needs=needs)
+        else:
+            no_emit = bool((data.get("compilerOptions") or {}).get("noEmit"))
+            prefix = "typecheck" if no_emit else "compile"
+            label = prefix if name == "tsconfig.json" else f"{prefix}:{name}"
+            argv = [*CLI, "--noEmit", "-p", name] if no_emit else [*CLI, "-p", name]
+            line = lines.get(("compilerOptions",)) or 1
+            node = command_nodes.tool_node(rel, rel, line, label, argv)
+        listings.append({"path": rel, "nodes": [{**node, "root": cwd}], "partial": False})
+
+    builds.sort(key=lambda item: (item["root"], item["declared_in"]))
+    facts = {k: v for k, v in (("units", list(units.values())), ("builds", builds), ("command_files", listings)) if v}
+    if "units" not in facts:
+        facts["units"] = []
+    return {"facts": facts, "gaps": gaps}

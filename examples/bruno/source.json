@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/usebruno/bruno",
+  "commit": "ad05959d45893743d618b2c3c73b05a8d18566db",
+  "licence": "MIT",
+  "why": "Large npm-workspaces Electron, React/Rsbuild, and Node.js CLI monorepo (18 workspace packages plus one non-workspace stub package) with 264 Electron IPC channels, embedded SQLite cache via node:sqlite, electron-store JSON stores, file-based .bru and OpenCollection YAML storage, an Express mock server, AI provider integrations including GitHub Copilot OAuth device flow, and Jest plus Playwright E2E suites."
+}

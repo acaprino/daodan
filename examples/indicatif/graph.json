@@ -1,0 +1,102 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "indicatif",
+  "modules": [
+    {
+      "name": "indicatif",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.85",
+          "declared_in": "Cargo.toml:5"
+        }
+      ],
+      "technologies": [
+        "Rust",
+        "Cargo",
+        "console",
+        "Tokio",
+        "Rayon",
+        "vt100"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/rust.yml:1"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "indicatif",
+        "symbol": "src/progress_bar.rs::ProgressBar",
+        "at": "src/progress_bar.rs:47"
+      },
+      {
+        "module": "indicatif",
+        "symbol": "src/multi.rs::MultiProgress",
+        "at": "src/multi.rs:159"
+      }
+    ],
+    "example": [
+      {
+        "module": "indicatif",
+        "name": "single",
+        "at": "examples/single.rs:6"
+      },
+      {
+        "module": "indicatif",
+        "name": "multi",
+        "at": "examples/multi.rs:8"
+      },
+      {
+        "module": "indicatif",
+        "name": "tokio",
+        "at": "examples/tokio.rs:7"
+      }
+    ],
+    "test": [
+      {
+        "module": "indicatif",
+        "symbol": "tests/render.rs::basic_progress_bar",
+        "at": "tests/render.rs:12",
+        "feature": "in_memory"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "at": "Cargo.toml:37",
+      "what": "Optional terminal rendering, Unicode and async features."
+    },
+    {
+      "at": "tests/render.rs:1",
+      "what": "Renderer integration tests require in_memory."
+    },
+    {
+      "at": ".github/workflows/rust.yml:11",
+      "what": "CI configures CLICOLOR_FORCE for console output."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No root executable, network routes or application services.",
+      "why": "The crate is a library with embedded examples and mainly terminal-side effects."
+    }
+  ]
+}

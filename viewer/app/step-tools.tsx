@@ -102,7 +102,7 @@ export function useActivity(stage: Stage, name: string) {
 
 // The whole analysis again, from any step: what did not change is reused. Always at its place, and off while it runs.
 const AGAIN = 'Rianalizza';
-const again = () => { model.analyseAgain(); };
+export const again = () => { model.analyseAgain(); };
 // The same from every screen.
 export function AgainCommand() {
   const off = useModelSlice(againOff);

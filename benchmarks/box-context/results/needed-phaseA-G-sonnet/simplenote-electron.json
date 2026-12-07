@@ -1,0 +1,183 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "package.json:14",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 4000,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "decrypt_conf"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:221",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "confirmed",
+     "modules": {
+      "node_modules": [
+       "desktop"
+      ],
+      "project": [
+       "desktop"
+      ],
+      "simplenote @.": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:16",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "node_modules": [
+       null
+      ],
+      "project": [
+       null
+      ],
+      "simplenote @.": [
+       null
+      ],
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "vip",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "vip/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:3": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: npm@bundled with Node: 7 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "node_modules",
+  "project",
+  "simplenote @.",
+  "simplenote @vip"
+ ],
+ "cost": {
+  "calls": 4,
+  "sent": 62239,
+  "repeated": 10008,
+  "received": 2509,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"vip/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":\"desktop\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

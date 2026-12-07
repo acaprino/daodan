@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/DaveGamble/cJSON",
+ "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+ "licence": "MIT",
+ "why": "cJSON is a single-file ANSI C JSON parser and printer with an optional JSON Pointer/Patch utilities library, built by both CMake and a deprecated Makefile with Unity tests that include the library source directly, vendored test frameworks and data, AFL and OSS-Fuzz harnesses and three CI systems, and the case proves Daodan maps a C library with zero starts, build-target units shared between two build systems, and CI-only variables."
+}

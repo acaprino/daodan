@@ -1,0 +1,248 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "gum",
+  "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "charm.land/gum/v2@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:140",
+      "has": "go install charm.land/gum/v2@latest",
+      "what": "Installs the latest published CLI, which may differ from the pinned checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "input"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:188",
+      "has": "gum input",
+      "what": "Prompts for input and prints the submitted line.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "choose",
+        "fix",
+        "feat",
+        "docs",
+        "style",
+        "refactor",
+        "test",
+        "chore",
+        "revert"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:31",
+      "has": "gum choose",
+      "what": "Prompts the caller to select a commit type.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "spin",
+        "--spinner",
+        "dot",
+        "--title",
+        "Buying Bubble Gum...",
+        "--",
+        "sleep",
+        "5"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:293",
+      "has": "gum spin --spinner dot",
+      "what": "Shows a spinner while the documented sleep example runs.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interactive": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "gum",
+        "format",
+        "--",
+        "# Gum Formats",
+        "- Markdown",
+        "- Code",
+        "- Template",
+        "- Emoji"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:351",
+      "has": "gum format --",
+      "what": "Formats the supplied short Markdown document.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "This documented example assumes an installed Gum binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        ".",
+        "input"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "main.go:32",
+        "input/command.go:19",
+        "README.md:188"
+      ],
+      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
+      "what": "Runs the pinned input command directly.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "gum",
+        "."
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "main.go:32",
+        "Dockerfile:2"
+      ],
+      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
+      "what": "Builds the local terminal CLI executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/gum/v2",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "filter/filter_test.go:10"
+      ],
+      "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
+      "what": "Runs Go tests for the pinned module.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GUM_INPUT_PLACEHOLDER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:11"
+      ],
+      "default_in": "input/options.go:11",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Sets the input placeholder."
+    },
+    {
+      "name": "GUM_INPUT_PROMPT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:12"
+      ],
+      "default_in": "input/options.go:12",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Sets the text displayed before the input."
+    },
+    {
+      "name": "GUM_INPUT_WIDTH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "input/options.go:19"
+      ],
+      "default_in": "input/options.go:19",
+      "units": [
+        "charm.land/gum/v2"
+      ],
+      "what": "Sets the input width, with zero using terminal width."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/gum/v2",
+      "what": "CI delegates build and release commands.",
+      "why": "The pinned workflow references charmbracelet/meta rather than declaring the shared build script locally."
+    },
+    {
+      "class": "no_debug",
+      "unit": "charm.land/gum/v2",
+      "what": "No debugger workflow is declared.",
+      "why": "The Go module exposes an ordinary main package."
+    },
+    {
+      "class": "no_login",
+      "unit": "charm.land/gum/v2",
+      "what": "No application login.",
+      "why": "Subcommands prompt for caller data locally in a shell."
+    }
+  ]
+}

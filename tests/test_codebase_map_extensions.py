@@ -344,7 +344,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
                              (command["to"], "src-tauri/src/main.rs:2", "lacuna", command["n"]))
             decision = {"card_id": button["card_id"], "disposition": "unresolved", "reason": stop["reason"]}
             self.assertEqual(flow_paths.record(manifest, [], decision)["status"], "unresolved")
-            with mock.patch.object(flow_paths, "_steps", side_effect=AssertionError("path walked twice")):
+            with mock.patch.object(flow_paths, "_bfs_steps", side_effect=AssertionError("path walked twice")):
                 reopened = flow_paths.page(manifest, [], card_id=button["card_id"])
             self.assertEqual(reopened["steps"], path["steps"])
             self.assertEqual(reopened["review"]["reason"], stop["reason"])

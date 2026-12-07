@@ -1,0 +1,356 @@
+{
+  "languages": [
+    { "path": "crates/core/main.rs", "language": "Rust" },
+    { "path": "build.rs", "language": "Rust" },
+    { "path": "benchsuite/benchsuite", "language": "Python" },
+    { "path": "scripts/copy-examples", "language": "Python" },
+    { "path": "ci/sha256-releases", "language": "Shell" },
+    { "path": "ci/test-complete", "language": "Shell" },
+    { "path": "ci/ubuntu-install-packages", "language": "Shell" },
+    { "path": "ci/utils.sh", "language": "Shell" },
+    { "path": "crates/core/flags/complete/encodings.sh", "language": "Shell" },
+    { "path": "pkg/brew/ripgrep-bin.rb", "language": "Ruby" },
+    { "path": ".nvim.lua", "language": "Lua" },
+    { "path": "Cargo.toml", "language": "TOML" },
+    { "path": ".github/workflows/ci.yml", "language": "YAML" },
+    { "path": "pkg/windows/Manifest.xml", "language": "XML" },
+    { "path": "README.md", "language": "Markdown" },
+    { "path": "crates/core/flags/doc/template.rg.1", "language": "Roff" },
+    { "path": "benchsuite/runs/2022-12-16-archlinux-duff/raw.csv", "language": "CSV" }
+  ],
+  "excluded": [
+    { "path": ".github/ISSUE_TEMPLATE/", "why": "documentation" },
+    { "path": "AI_POLICY.md", "why": "documentation" },
+    { "path": "CHANGELOG.md", "why": "documentation" },
+    { "path": "CONTRIBUTING.md", "why": "documentation" },
+    { "path": "COPYING", "why": "documentation" },
+    { "path": "FAQ.md", "why": "documentation" },
+    { "path": "GUIDE.md", "why": "documentation" },
+    { "path": "LICENSE-MIT", "why": "documentation" },
+    { "path": "README.md", "why": "documentation" },
+    { "path": "RELEASE-CHECKLIST.md", "why": "documentation" },
+    { "path": "UNLICENSE", "why": "documentation" },
+    { "path": "benchsuite/runs/", "why": "documentation" },
+    { "path": "crates/cli/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/cli/README.md", "why": "documentation" },
+    { "path": "crates/cli/UNLICENSE", "why": "documentation" },
+    { "path": "crates/core/README.md", "why": "documentation" },
+    { "path": "crates/globset/COPYING", "why": "documentation" },
+    { "path": "crates/globset/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/globset/README.md", "why": "documentation" },
+    { "path": "crates/globset/UNLICENSE", "why": "documentation" },
+    { "path": "crates/grep/COPYING", "why": "documentation" },
+    { "path": "crates/grep/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/grep/README.md", "why": "documentation" },
+    { "path": "crates/grep/UNLICENSE", "why": "documentation" },
+    { "path": "crates/ignore/COPYING", "why": "documentation" },
+    { "path": "crates/ignore/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/ignore/README.md", "why": "documentation" },
+    { "path": "crates/ignore/UNLICENSE", "why": "documentation" },
+    { "path": "crates/ignore/benches/README.md", "why": "documentation" },
+    { "path": "crates/matcher/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/matcher/README.md", "why": "documentation" },
+    { "path": "crates/matcher/UNLICENSE", "why": "documentation" },
+    { "path": "crates/pcre2/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/pcre2/README.md", "why": "documentation" },
+    { "path": "crates/pcre2/UNLICENSE", "why": "documentation" },
+    { "path": "crates/printer/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/printer/README.md", "why": "documentation" },
+    { "path": "crates/printer/UNLICENSE", "why": "documentation" },
+    { "path": "crates/regex/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/regex/README.md", "why": "documentation" },
+    { "path": "crates/regex/UNLICENSE", "why": "documentation" },
+    { "path": "crates/searcher/LICENSE-MIT", "why": "documentation" },
+    { "path": "crates/searcher/README.md", "why": "documentation" },
+    { "path": "crates/searcher/UNLICENSE", "why": "documentation" },
+    { "path": "fuzz/README.md", "why": "documentation" },
+    { "path": "pkg/windows/README.md", "why": "documentation" },
+    { "path": "tests/data/sherlock-nul.txt", "why": "binary" },
+    { "path": "tests/data/sherlock.Z", "why": "binary" },
+    { "path": "tests/data/sherlock.br", "why": "binary" },
+    { "path": "tests/data/sherlock.bz2", "why": "binary" },
+    { "path": "tests/data/sherlock.gz", "why": "binary" },
+    { "path": "tests/data/sherlock.lz4", "why": "binary" },
+    { "path": "tests/data/sherlock.lzma", "why": "binary" },
+    { "path": "tests/data/sherlock.xz", "why": "binary" },
+    { "path": "tests/data/sherlock.zst", "why": "binary" }
+  ],
+  "units": [
+    {
+      "name": "ripgrep",
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": ["crates/core", "tests"],
+      "depends_on": ["grep", "ignore"],
+      "config": {
+        "entry_files": ["crates/core/main.rs"],
+        "build_tags": ["pcre2"]
+      }
+    },
+    {
+      "name": "grep-cli",
+      "kind": "cargo-crate",
+      "root": "crates/cli",
+      "manifest": "crates/cli/Cargo.toml",
+      "source_roots": ["crates/cli/src"],
+      "depends_on": ["globset"],
+      "config": {
+        "entry_files": ["crates/cli/src/lib.rs"]
+      }
+    },
+    {
+      "name": "globset",
+      "kind": "cargo-crate",
+      "root": "crates/globset",
+      "manifest": "crates/globset/Cargo.toml",
+      "source_roots": ["crates/globset/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["crates/globset/src/lib.rs"],
+        "build_tags": ["default", "log", "arbitrary", "simd-accel", "serde1"]
+      }
+    },
+    {
+      "name": "grep",
+      "kind": "cargo-crate",
+      "root": "crates/grep",
+      "manifest": "crates/grep/Cargo.toml",
+      "source_roots": ["crates/grep/src"],
+      "depends_on": ["grep-cli", "grep-matcher", "grep-pcre2", "grep-printer", "grep-regex", "grep-searcher"],
+      "config": {
+        "entry_files": ["crates/grep/src/lib.rs"],
+        "build_tags": ["pcre2", "simd-accel", "avx-accel"]
+      }
+    },
+    {
+      "name": "ignore",
+      "kind": "cargo-crate",
+      "root": "crates/ignore",
+      "manifest": "crates/ignore/Cargo.toml",
+      "source_roots": ["crates/ignore/src"],
+      "depends_on": ["globset"],
+      "config": {
+        "entry_files": ["crates/ignore/src/lib.rs"],
+        "build_tags": ["simd-accel"]
+      }
+    },
+    {
+      "name": "grep-matcher",
+      "kind": "cargo-crate",
+      "root": "crates/matcher",
+      "manifest": "crates/matcher/Cargo.toml",
+      "source_roots": ["crates/matcher/src", "crates/matcher/tests"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["crates/matcher/src/lib.rs"]
+      }
+    },
+    {
+      "name": "grep-pcre2",
+      "kind": "cargo-crate",
+      "root": "crates/pcre2",
+      "manifest": "crates/pcre2/Cargo.toml",
+      "source_roots": ["crates/pcre2/src"],
+      "depends_on": ["grep-matcher"],
+      "config": {
+        "entry_files": ["crates/pcre2/src/lib.rs"]
+      }
+    },
+    {
+      "name": "grep-printer",
+      "kind": "cargo-crate",
+      "root": "crates/printer",
+      "manifest": "crates/printer/Cargo.toml",
+      "source_roots": ["crates/printer/src"],
+      "depends_on": ["grep-matcher", "grep-regex", "grep-searcher"],
+      "config": {
+        "entry_files": ["crates/printer/src/lib.rs"],
+        "build_tags": ["default", "serde"]
+      }
+    },
+    {
+      "name": "grep-regex",
+      "kind": "cargo-crate",
+      "root": "crates/regex",
+      "manifest": "crates/regex/Cargo.toml",
+      "source_roots": ["crates/regex/src"],
+      "depends_on": ["grep-matcher"],
+      "config": {
+        "entry_files": ["crates/regex/src/lib.rs"]
+      }
+    },
+    {
+      "name": "grep-searcher",
+      "kind": "cargo-crate",
+      "root": "crates/searcher",
+      "manifest": "crates/searcher/Cargo.toml",
+      "source_roots": ["crates/searcher/src"],
+      "depends_on": ["grep-matcher", "grep-regex"],
+      "config": {
+        "entry_files": ["crates/searcher/src/lib.rs"],
+        "build_tags": ["simd-accel", "avx-accel"]
+      }
+    },
+    {
+      "name": "fuzz",
+      "kind": "cargo-crate",
+      "root": "fuzz",
+      "manifest": "fuzz/Cargo.toml",
+      "source_roots": ["fuzz/fuzz_targets"],
+      "depends_on": ["globset"],
+      "config": {
+        "entry_files": ["fuzz/fuzz_targets/fuzz_glob.rs"]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "cargo",
+      "root": ".",
+      "members": [
+        ".",
+        "crates/cli",
+        "crates/globset",
+        "crates/grep",
+        "crates/ignore",
+        "crates/matcher",
+        "crates/pcre2",
+        "crates/printer",
+        "crates/regex",
+        "crates/searcher"
+      ]
+    },
+    {
+      "tool": "cargo",
+      "root": "fuzz",
+      "members": ["fuzz"]
+    }
+  ],
+  "toolchains": [
+    { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml#workspace.package.rust-version" },
+    { "tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml#package.rust-version" },
+    { "tool": "rust", "version": "1.88", "declared_in": "crates/ignore/Cargo.toml#package.rust-version" },
+    { "tool": "rust", "version": "1.96.0", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "beta", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "nightly-x86_64-gnu", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml#jobs.build-release.strategy.matrix" },
+    { "tool": "rust", "version": "nightly", "declared_in": ".github/workflows/release.yml#jobs.build-release.strategy.matrix" },
+    { "tool": "rust", "version": "nightly-x86_64-gnu", "declared_in": ".github/workflows/release.yml#jobs.build-release.strategy.matrix" }
+  ],
+  "dependencies": [
+    { "unit": "ripgrep", "name": "anyhow", "declared": "1.0.75", "resolved": "1.0.104", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "bstr", "declared": "1.7.0", "resolved": "1.14.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "lexopt", "declared": "0.3.0", "resolved": "0.3.2", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "log", "declared": "0.4.5", "resolved": "0.4.35", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "serde_json", "declared": "1.0.23", "resolved": "1.0.154", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "termcolor", "declared": "1.4.0", "resolved": "1.4.1", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "textwrap", "declared": "0.16.0", "resolved": "0.16.4", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "tikv-jemallocator", "declared": "0.7.0", "resolved": "0.7.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "serde", "declared": "1.0.77", "resolved": "1.0.229", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "serde_derive", "declared": "1.0.77", "resolved": "1.0.229", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "ripgrep", "name": "walkdir", "declared": "2", "resolved": "2.5.1", "scope": "dev", "declared_in": "Cargo.toml" },
+
+    { "unit": "grep-cli", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "runtime", "declared_in": "crates/cli/Cargo.toml" },
+    { "unit": "grep-cli", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/cli/Cargo.toml" },
+    { "unit": "grep-cli", "name": "termcolor", "declared": "1.3.0", "resolved": "1.4.1", "scope": "runtime", "declared_in": "crates/cli/Cargo.toml" },
+    { "unit": "grep-cli", "name": "winapi-util", "declared": "0.1.6", "resolved": "0.1.11", "scope": "runtime", "declared_in": "crates/cli/Cargo.toml" },
+    { "unit": "grep-cli", "name": "libc", "declared": "0.2.148", "resolved": "0.2.191", "scope": "runtime", "declared_in": "crates/cli/Cargo.toml" },
+
+    { "unit": "globset", "name": "aho-corasick", "declared": "1.1.1", "resolved": "1.1.5", "scope": "runtime", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "runtime", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "regex-syntax", "declared": "0.8.0", "resolved": "0.8.12", "scope": "runtime", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "regex-automata", "declared": "0.4.18", "resolved": "0.4.19", "scope": "runtime", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "arbitrary", "declared": "1.3.2", "resolved": "1.5.0", "scope": "optional", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "optional", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "serde", "declared": "1.0.188", "resolved": "1.0.229", "scope": "optional", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "glob", "declared": "0.3.1", "resolved": "0.3.4", "scope": "dev", "declared_in": "crates/globset/Cargo.toml" },
+    { "unit": "globset", "name": "serde_json", "declared": "1.0.107", "resolved": "1.0.154", "scope": "dev", "declared_in": "crates/globset/Cargo.toml" },
+
+    { "unit": "grep", "name": "termcolor", "declared": "1.0.4", "resolved": "1.4.1", "scope": "dev", "declared_in": "crates/grep/Cargo.toml" },
+    { "unit": "grep", "name": "walkdir", "declared": "2.2.7", "resolved": "2.5.1", "scope": "dev", "declared_in": "crates/grep/Cargo.toml" },
+
+    { "unit": "ignore", "name": "crossbeam-deque", "declared": "0.8.3", "resolved": "0.8.8", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "memchr", "declared": "2.6.3", "resolved": "2.8.3", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "same-file", "declared": "1.0.6", "resolved": "1.0.6", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "walkdir", "declared": "2.4.0", "resolved": "2.5.1", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "regex-automata", "declared": "0.4.18", "resolved": "0.4.19", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "winapi-util", "declared": "0.1.2", "resolved": "0.1.11", "scope": "runtime", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "dev", "declared_in": "crates/ignore/Cargo.toml" },
+    { "unit": "ignore", "name": "crossbeam-channel", "declared": "0.5.15", "resolved": "0.5.17", "scope": "dev", "declared_in": "crates/ignore/Cargo.toml" },
+
+    { "unit": "grep-matcher", "name": "memchr", "declared": "2.6.3", "resolved": "2.8.3", "scope": "runtime", "declared_in": "crates/matcher/Cargo.toml" },
+    { "unit": "grep-matcher", "name": "regex", "declared": "1.9.5", "resolved": "1.13.2", "scope": "dev", "declared_in": "crates/matcher/Cargo.toml" },
+
+    { "unit": "grep-pcre2", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/pcre2/Cargo.toml" },
+    { "unit": "grep-pcre2", "name": "pcre2", "declared": "0.2.6", "resolved": "0.2.11", "scope": "runtime", "declared_in": "crates/pcre2/Cargo.toml" },
+
+    { "unit": "grep-printer", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "runtime", "declared_in": "crates/printer/Cargo.toml" },
+    { "unit": "grep-printer", "name": "log", "declared": "0.4.5", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/printer/Cargo.toml" },
+    { "unit": "grep-printer", "name": "termcolor", "declared": "1.3.0", "resolved": "1.4.1", "scope": "runtime", "declared_in": "crates/printer/Cargo.toml" },
+    { "unit": "grep-printer", "name": "serde", "declared": "1.0.193", "resolved": "1.0.229", "scope": "optional", "declared_in": "crates/printer/Cargo.toml" },
+    { "unit": "grep-printer", "name": "serde_json", "declared": "1.0.107", "resolved": "1.0.154", "scope": "optional", "declared_in": "crates/printer/Cargo.toml" },
+
+    { "unit": "grep-regex", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "runtime", "declared_in": "crates/regex/Cargo.toml" },
+    { "unit": "grep-regex", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/regex/Cargo.toml" },
+    { "unit": "grep-regex", "name": "regex-automata", "declared": "0.4.0", "resolved": "0.4.19", "scope": "runtime", "declared_in": "crates/regex/Cargo.toml" },
+    { "unit": "grep-regex", "name": "regex-syntax", "declared": "0.8.0", "resolved": "0.8.12", "scope": "runtime", "declared_in": "crates/regex/Cargo.toml" },
+
+    { "unit": "grep-searcher", "name": "bstr", "declared": "1.6.2", "resolved": "1.14.0", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "encoding_rs", "declared": "0.8.33", "resolved": "0.8.44", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "encoding_rs_io", "declared": "0.1.7", "resolved": "0.1.8", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "log", "declared": "0.4.20", "resolved": "0.4.35", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "memchr", "declared": "2.6.3", "resolved": "2.8.3", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "memmap2", "declared": "0.9.0", "resolved": "0.9.12", "scope": "runtime", "declared_in": "crates/searcher/Cargo.toml" },
+    { "unit": "grep-searcher", "name": "regex", "declared": "1.9.5", "resolved": "1.13.2", "scope": "dev", "declared_in": "crates/searcher/Cargo.toml" },
+
+    { "unit": "fuzz", "name": "libfuzzer-sys", "declared": "0.4", "resolved": "0.4.7", "scope": "runtime", "declared_in": "fuzz/Cargo.toml" }
+  ],
+  "frameworks": [
+    { "name": "PCRE2", "unit": "grep-pcre2", "evidence": "crates/pcre2/Cargo.toml#L19" },
+    { "name": "Serde", "unit": "grep-printer", "evidence": "crates/printer/Cargo.toml#L27" },
+    { "name": "Serde", "unit": "globset", "evidence": "crates/globset/Cargo.toml#L27" },
+    { "name": "Serde", "unit": "ripgrep", "evidence": "Cargo.toml#L69" },
+    { "name": "cargo-fuzz", "unit": "fuzz", "evidence": "fuzz/Cargo.toml#L8" },
+    { "name": "cargo-deb", "unit": "ripgrep", "evidence": "Cargo.toml#L94" }
+  ],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "Root crate runs build.rs at compile time (invoking git rev-parse and setting Windows MSVC linker manifest arguments), optional pcre2 feature compiles and links the C pcre2 library via pcre2-sys, and the fuzz crate compiles libfuzzer-sys with a C++ toolchain."
+  },
+  "traps": [
+    "Root Cargo.toml is both a package (ripgrep, building the rg binary from custom path crates/core/main.rs) and the Cargo workspace root listing 9 member crates under crates/*; crates/core has no Cargo.toml of its own.",
+    "fuzz/ is an independent nested Cargo workspace ([workspace] members = ['.']) with its own fuzz/Cargo.lock excluded from the root workspace, depending on ../crates/globset via a path dependency.",
+    "Root Cargo.toml declares [workspace.package] rust-version = '1.96', while crates/globset/Cargo.toml and crates/ignore/Cargo.toml override rust-version = '1.88'.",
+    "crates/searcher/Cargo.toml renames dependency memmap2 as memmap (memmap = { package = 'memmap2', version = '0.9.0' }).",
+    "Root Cargo.toml sets autotests = false and registers a single integration test harness at tests/tests.rs; crates/matcher/Cargo.toml likewise registers [[test]] name = 'integration' at tests/tests.rs.",
+    "HomebrewFormula at the repository root is a git symlink (mode 120000) pointing to pkg/brew.",
+    "Five executable scripts have no file extension and require shebang inspection: benchsuite/benchsuite (Python), scripts/copy-examples (Python), ci/sha256-releases (Shell), ci/test-complete (Zsh/Shell), and ci/ubuntu-install-packages (Shell).",
+    "build.rs invokes git rev-parse --short=10 HEAD to inject RIPGREP_BUILD_GIT_HASH and on Windows MSVC embeds pkg/windows/Manifest.xml via linker flags.",
+    "Target-gated dependencies exist on ripgrep (tikv-jemallocator on 64-bit musl), grep-cli (winapi-util on Windows, libc on Unix), and ignore (winapi-util on Windows)."
+  ],
+  "cases": [
+    "nested-module",
+    "name-mismatch",
+    "custom-source-roots",
+    "inherited-settings",
+    "build-variants",
+    "version-disagree",
+    "version-matrix",
+    "locked-versions",
+    "transitive-not-direct",
+    "internal-link",
+    "scope-from-groups",
+    "shebang-only",
+    "documentation-tree",
+    "binary-file",
+    "symlinks",
+    "dot-folder-facts",
+    "needs-build",
+    "framework-per-unit"
+  ]
+}

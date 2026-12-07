@@ -42,7 +42,9 @@ claim-check. Return computed advice verbatim; never widen.
 ## 3. Tools first
 
 Run candidate-scoped commands from the run's `environment` or project configuration:
-affected tests, lint, types, dependency audit for changed manifests. Record command,
+affected tests, lint, types, dependency audit for changed manifests. They run the
+candidate's code: only in Daodan's container, never on the host; without a container
+each is a gap with its cause. Record command,
 tool/version, exit, output and candidate. Missing tool: gap and install command.
 Preserve red results as `tool-reported`; reviewers do not repeat settled lines.
 

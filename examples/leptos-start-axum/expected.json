@@ -1,0 +1,84 @@
+{
+  "languages": [
+    {"path": "src/main.rs", "language": "Rust"},
+    {"path": "src/lib.rs", "language": "Rust"},
+    {"path": "src/app.rs", "language": "Rust"},
+    {"path": "style/main.scss", "language": "SCSS"},
+    {"path": "Cargo.toml", "language": "TOML"},
+    {"path": "cargo-generate.toml", "language": "TOML"},
+    {"path": "rust-toolchain.toml", "language": "TOML"},
+    {"path": "end2end/playwright.config.ts", "language": "TypeScript"},
+    {"path": "end2end/tests/example.spec.ts", "language": "TypeScript"},
+    {"path": "end2end/package.json", "language": "JSON"},
+    {"path": "end2end/package-lock.json", "language": "JSON"},
+    {"path": "end2end/tsconfig.json", "language": "JSON with Comments"}
+  ],
+  "excluded": [
+    {"path": "public/favicon.ico", "why": "binary"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"}
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": ["src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["src/main.rs", "src/lib.rs"],
+        "build_tags": ["hydrate", "ssr"],
+        "crate_types": ["cdylib", "rlib"]
+      }
+    },
+    {
+      "name": "end2end",
+      "kind": "npm-package",
+      "root": "end2end",
+      "manifest": "end2end/package.json",
+      "source_roots": ["end2end/tests"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": ["end2end/tsconfig.json"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "rust", "version": "nightly", "declared_in": "rust-toolchain.toml"}
+  ],
+  "dependencies": [
+    {"unit": ".", "name": "leptos", "declared": "0.8.0", "resolved": null, "scope": "runtime", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "leptos_router", "declared": "0.8.0", "resolved": null, "scope": "runtime", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "axum", "declared": "0.8.0", "resolved": null, "scope": "optional", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "console_error_panic_hook", "declared": "0.1", "resolved": null, "scope": "optional", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "leptos_axum", "declared": "0.8.0", "resolved": null, "scope": "optional", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "leptos_meta", "declared": "0.8.0", "resolved": null, "scope": "runtime", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "tokio", "declared": "1", "resolved": null, "scope": "optional", "declared_in": "Cargo.toml"},
+    {"unit": ".", "name": "wasm-bindgen", "declared": "0.2.106", "resolved": null, "scope": "optional", "declared_in": "Cargo.toml"},
+    {"unit": "end2end", "name": "@playwright/test", "declared": "^1.44.1", "resolved": "1.44.1", "scope": "dev", "declared_in": "end2end/package.json"},
+    {"unit": "end2end", "name": "@types/node", "declared": "^20.12.12", "resolved": "20.12.12", "scope": "dev", "declared_in": "end2end/package.json"},
+    {"unit": "end2end", "name": "typescript", "declared": "^5.4.5", "resolved": "5.4.5", "scope": "dev", "declared_in": "end2end/package.json"}
+  ],
+  "frameworks": [
+    {"name": "Leptos", "unit": ".", "evidence": "Cargo.toml#L10"},
+    {"name": "Axum", "unit": ".", "evidence": "Cargo.toml#L12"},
+    {"name": "Tokio", "unit": ".", "evidence": "Cargo.toml#L16"},
+    {"name": "Playwright", "unit": "end2end", "evidence": "end2end/package.json#L11"}
+  ],
+  "services": [],
+  "needs": {"container": false, "reason": ""},
+  "traps": [
+    "the repository is a cargo-generate template: Cargo.toml:10-11 carry Liquid tags ({% if nightly == \"Yes\" %}, features = [\"nightly\"]{% endif %}) inside inline tables, so a strict TOML parser cannot read the manifest; src/main.rs:9 imports {{crate_name}}, which is not valid Rust",
+    "the package name in Cargo.toml:2 is the placeholder {{project-name}}, not a name Cargo accepts: the unit has no real name and is named by its root; the same placeholder is output-name (Cargo.toml:44) and the stylesheet URL (src/app.rs:34)",
+    "one crate is built twice by cargo-leptos: the bin with the ssr feature and no default features (Cargo.toml:82, :87) and the lib (crate-type cdylib and rlib) with the hydrate feature for WebAssembly (Cargo.toml:7, :92); axum, tokio, leptos_axum, wasm-bindgen and console_error_panic_hook are optional and come in only through those features; src/main.rs has one main per cfg(feature = \"ssr\")",
+    "rust-toolchain.toml asks for nightly, but cargo-generate.toml:4-5 drops it from the generated project when the nightly prompt is answered No, the default",
+    "Cargo.lock is ignored by .gitignore:8, so no Rust dependency has a resolved version; end2end/ commits package-lock.json (lockfileVersion 2)",
+    "end2end/package.json:5 names main index.js, which does not exist, and declares no scripts: the package is run by cargo-leptos through end2end-cmd and end2end-dir in Cargo.toml:70-71",
+    "cargo-leptos settings (site address 127.0.0.1:3000, reload port 3001, style file, assets dir, end-to-end command, lib release profile wasm-release) live in [package.metadata.leptos], which Cargo itself ignores",
+    "end2end/tsconfig.json is JSON with comments",
+    "no file declares a Node or sass version: README.md:46 only says npm install -g sass"
+  ],
+  "cases": ["templated-config", "unit-no-name", "binary-file", "documentation-tree", "build-variants", "no-lockfile", "locked-versions", "one-unit-many-parts", "framework-per-unit", "test-only-framework", "missing-file", "version-absent", "version-range"]
+}

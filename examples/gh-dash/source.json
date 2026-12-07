@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dlvhdr/gh-dash",
+  "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
+  "licence": "MIT",
+  "why": "Bubble Tea terminal dashboard for GitHub pull requests, issues and notifications, available as a gh extension. The Go module reads layered YAML and persists notification state in local JSON. A separate Astro/Starlight documentation app has its own pnpm lock and container build."
+}

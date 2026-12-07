@@ -1,0 +1,1689 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "auto-dark-mode",
+ "modules": [
+  {
+   "name": "AutoDarkModeApp",
+   "root": "AutoDarkModeApp",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeApp/AutoDarkModeApp.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net9.0-windows10.0.22621.0",
+     "declared_in": "AutoDarkModeApp/AutoDarkModeApp.csproj:4"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "winui3",
+    "windows-app-sdk",
+    "communitytoolkit-mvvm",
+    "communitytoolkit-winui",
+    "microsoft-extensions-hosting",
+    "nettopologysuite",
+    "geojson",
+    "named-pipes",
+    "msix-tooling",
+    "system-text-json",
+    "system-drawing",
+    "xaml-behaviors"
+   ],
+   "start": {
+    "command": "dotnet run",
+    "declared_in": "AutoDarkModeApp/Properties/launchSettings.json:4",
+    "surface": "windows"
+   },
+   "test": null
+  },
+  {
+   "name": "AutoDarkModeComms",
+   "root": "AutoDarkModeComms",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeComms/AutoDarkModeComms.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net9.0-windows10.0.22621.0",
+     "declared_in": "AutoDarkModeComms/AutoDarkModeComms.csproj:5"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "named-pipes"
+   ],
+   "start": null,
+   "test": null
+  },
+  {
+   "name": "AutoDarkModeLib",
+   "root": "AutoDarkModeLib",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeLib/AutoDarkModeLib.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net9.0-windows10.0.22621.0",
+     "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj:4"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "yamldotnet",
+    "msbuild-exec-git"
+   ],
+   "start": null,
+   "test": null
+  },
+  {
+   "name": "AutoDarkModeShell",
+   "root": "AutoDarkModeShell",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeShell/AutoDarkModeShell.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net9.0-windows10.0.22621.0",
+     "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj:5"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "sharprompt",
+    "named-pipes"
+   ],
+   "start": {
+    "command": "dotnet run",
+    "declared_in": "AutoDarkModeShell/Properties/launchSettings.json:4",
+    "surface": "tui"
+   },
+   "test": null
+  },
+  {
+   "name": "AutoDarkModeSvc",
+   "root": "AutoDarkModeSvc",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeSvc/AutoDarkModeSvc.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net9.0-windows10.0.22621.0",
+     "declared_in": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:5"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "winforms",
+    "nlog",
+    "taskscheduler",
+    "wmi",
+    "winrt-geolocation",
+    "winrt-light-sensor",
+    "toast-notifications",
+    "named-pipes",
+    "com-interop",
+    "yamldotnet",
+    "system-drawing",
+    "system-management",
+    "vsix-color-compiler",
+    "system-text-encoding-codepages"
+   ],
+   "start": {
+    "command": "dotnet run",
+    "declared_in": "AutoDarkModeSvc/Properties/launchSettings.json:4",
+    "surface": "windows"
+   },
+   "test": null
+  },
+  {
+   "name": "AutoDarkModeUpdater",
+   "root": "AutoDarkModeUpdater",
+   "tool": "dotnet",
+   "manifest": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj",
+   "lockfile": null,
+   "languages": [
+    "csharp",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "dotnet",
+     "version": "net5.0-windows10.0.19041.0",
+     "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:5"
+    },
+    {
+     "tool": "dotnet",
+     "version": "9.0",
+     "declared_in": ".vsconfig:4"
+    }
+   ],
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "nlog",
+    "named-pipes",
+    "microsoft-win32-registry"
+   ],
+   "start": null,
+   "test": null
+  },
+  {
+   "name": "adm-updater-rs",
+   "root": "adm-updater-rs",
+   "tool": "cargo",
+   "manifest": "adm-updater-rs/Cargo.toml",
+   "lockfile": "adm-updater-rs/Cargo.lock",
+   "languages": [
+    "rust",
+    "toml",
+    "handlebars",
+    "html",
+    "json",
+    "batchfile"
+   ],
+   "toolchains": [
+    {
+     "tool": "rust-edition",
+     "version": "2021",
+     "declared_in": "adm-updater-rs/Cargo.toml:5"
+    }
+   ],
+   "technologies": [
+    "rust",
+    "cargo",
+    "windows-rs",
+    "winreg",
+    "named_pipe",
+    "sysinfo",
+    "fern",
+    "winres",
+    "static_vcruntime",
+    "cargo-about",
+    "whoami",
+    "walkdir",
+    "windows-permissions",
+    "platform-dirs",
+    "chrono",
+    "rand",
+    "lazy_static",
+    "log"
+   ],
+   "start": null,
+   "test": {
+    "command": "cargo test",
+    "declared_in": "adm-updater-rs/Cargo.toml:1"
+   }
+  },
+  {
+   "name": "adm-downloader-rs",
+   "root": "adm-downloader-rs",
+   "tool": "cargo",
+   "manifest": "adm-downloader-rs/Cargo.toml",
+   "lockfile": "adm-downloader-rs/Cargo.lock",
+   "languages": [
+    "rust",
+    "toml",
+    "handlebars",
+    "html",
+    "markdown"
+   ],
+   "toolchains": [
+    {
+     "tool": "rust-edition",
+     "version": "2024",
+     "declared_in": "adm-downloader-rs/Cargo.toml:5"
+    }
+   ],
+   "technologies": [
+    "rust",
+    "cargo",
+    "reqwest",
+    "sha2",
+    "windows-rs",
+    "winres",
+    "static_vcruntime",
+    "cargo-about",
+    "anyhow",
+    "hex"
+   ],
+   "start": {
+    "command": "adm-downloader-rs /verysilent",
+    "declared_in": "adm-downloader-rs/README.md:10"
+   },
+   "test": null
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "AutoDarkModeApp",
+   "to": "AutoDarkModeLib",
+   "kind": "project_reference",
+   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:71"
+  },
+  {
+   "from": "AutoDarkModeApp",
+   "to": "AutoDarkModeComms",
+   "kind": "project_reference",
+   "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:72"
+  },
+  {
+   "from": "AutoDarkModeShell",
+   "to": "AutoDarkModeComms",
+   "kind": "project_reference",
+   "at": "AutoDarkModeShell/AutoDarkModeShell.csproj:43"
+  },
+  {
+   "from": "AutoDarkModeSvc",
+   "to": "AutoDarkModeLib",
+   "kind": "project_reference",
+   "at": "AutoDarkModeSvc/AutoDarkModeSvc.csproj:117"
+  },
+  {
+   "from": "AutoDarkModeUpdater",
+   "to": "AutoDarkModeComms",
+   "kind": "project_reference",
+   "at": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:29",
+   "note": "net5.0 project referencing a net9.0 project: the reference cannot restore."
+  },
+  {
+   "from": "AutoDarkModeComms",
+   "to": "AutoDarkModeSvc",
+   "kind": "linked_source",
+   "at": "AutoDarkModeComms/AutoDarkModeComms.csproj:15",
+   "note": "Compiles AutoDarkModeSvc/Communication/Command.cs (commands, pipe names, ApiResponse) into the client library."
+  },
+  {
+   "from": "AutoDarkModeApp",
+   "to": "AutoDarkModeSvc",
+   "kind": "named_pipe",
+   "at": "AutoDarkModeComms/PipeClient.cs:30",
+   "note": "Through AutoDarkModeComms.PipeClient."
+  },
+  {
+   "from": "AutoDarkModeShell",
+   "to": "AutoDarkModeSvc",
+   "kind": "named_pipe",
+   "at": "AutoDarkModeShell/Program.cs:112"
+  },
+  {
+   "from": "AutoDarkModeUpdater",
+   "to": "AutoDarkModeSvc",
+   "kind": "named_pipe",
+   "at": "AutoDarkModeUpdater/Program.cs:92"
+  },
+  {
+   "from": "adm-updater-rs",
+   "to": "AutoDarkModeSvc",
+   "kind": "named_pipe",
+   "at": "adm-updater-rs/src/comms.rs:56"
+  },
+  {
+   "from": "AutoDarkModeApp",
+   "to": "AutoDarkModeSvc",
+   "kind": "shared_file",
+   "at": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
+   "note": "The app saves config.yaml; the service watches it (AdmConfigMonitor.cs:79)."
+  },
+  {
+   "from": "AutoDarkModeSvc",
+   "to": "adm-updater-rs",
+   "kind": "process_spawn",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:374",
+   "note": "Launches adm-updater/AutoDarkModeUpdater.exe, which publish.bat copies from the adm-updater-rs build."
+  },
+  {
+   "from": "AutoDarkModeSvc",
+   "to": "adm-updater-rs",
+   "kind": "shared_file",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:505",
+   "note": "Unpacked update in adm-update-data, read by io_v3::patch."
+  },
+  {
+   "from": "AutoDarkModeSvc",
+   "to": "AutoDarkModeApp",
+   "kind": "process_spawn",
+   "at": "AutoDarkModeSvc/Service.cs:466"
+  },
+  {
+   "from": "AutoDarkModeApp",
+   "to": "AutoDarkModeSvc",
+   "kind": "process_spawn",
+   "at": "AutoDarkModeApp/Services/ActivationService.cs:164"
+  },
+  {
+   "from": "AutoDarkModeShell",
+   "to": "AutoDarkModeSvc",
+   "kind": "process_spawn",
+   "at": "AutoDarkModeShell/Program.cs:52"
+  },
+  {
+   "from": "adm-updater-rs",
+   "to": "AutoDarkModeSvc",
+   "kind": "process_spawn",
+   "at": "adm-updater-rs/src/main.rs:284"
+  },
+  {
+   "from": "adm-updater-rs",
+   "to": "AutoDarkModeApp",
+   "kind": "process_spawn",
+   "at": "adm-updater-rs/src/main.rs:298"
+  }
+ ],
+ "externals": [
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "url": "https://raw.githubusercontent.com/AutoDarkMode/AutoDarkModeVersion/master/version.yaml",
+   "declared_in": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:41",
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:42",
+    "adm-downloader-rs/src/main.rs:76",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:231"
+   ],
+   "used_by": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml",
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
+    "adm-downloader-rs/src/main.rs::download_file",
+    "adm-downloader-rs/src/main.rs::fetch_expected_sha256"
+   ]
+  },
+  {
+   "registry": "paypal",
+   "type": "gateway",
+   "url": "https://www.paypal.com/donate/?hosted_button_id=H65KZYMHKCB6E",
+   "declared_in": [
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs:120"
+   ],
+   "used_by": [
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs:131"
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "declared_in": [
+    "AutoDarkModeApp/AutoDarkModeApp.csproj:11"
+   ],
+   "used_by": [
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs:109",
+    "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292",
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs:90",
+    "AutoDarkModeSvc/Handlers/WMIHandler.cs:33",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189"
+   ]
+  }
+ ],
+ "entry_points": {
+  "route": [],
+  "main": [
+   {
+    "module": "AutoDarkModeApp",
+    "symbol": "AutoDarkModeApp/App.xaml.cs::OnLaunched",
+    "at": "AutoDarkModeApp/App.xaml.cs:159"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "symbol": "AutoDarkModeSvc/Program.cs::Main",
+    "at": "AutoDarkModeSvc/Program.cs:52"
+   },
+   {
+    "module": "AutoDarkModeShell",
+    "symbol": "AutoDarkModeShell/Program.cs::Main",
+    "at": "AutoDarkModeShell/Program.cs:36"
+   },
+   {
+    "module": "AutoDarkModeUpdater",
+    "symbol": "AutoDarkModeUpdater/Program.cs::Main",
+    "at": "AutoDarkModeUpdater/Program.cs:27"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/main.rs::main",
+    "at": "adm-updater-rs/src/main.rs:73"
+   },
+   {
+    "module": "adm-downloader-rs",
+    "symbol": "adm-downloader-rs/src/main.rs::main",
+    "at": "adm-downloader-rs/src/main.rs:59"
+   }
+  ],
+  "page": [
+   {
+    "module": "AutoDarkModeApp",
+    "name": "AutoSwitchPage",
+    "title": "Auto Switch",
+    "template": "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs::AutoSwitchPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:15"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "ConditionsPage",
+    "title": "Conditions",
+    "template": "AutoDarkModeApp/Views/ConditionsPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/ConditionsPage.xaml.cs::ConditionsPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:16"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "HotkeysPage",
+    "title": "Hotkeys",
+    "template": "AutoDarkModeApp/Views/HotkeysPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/HotkeysPage.xaml.cs::HotkeysPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:17"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "SystemAreasPage",
+    "title": "System areas",
+    "template": "AutoDarkModeApp/Views/SystemAreasPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs::SystemAreasPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:18"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "PersonalizationPage",
+    "title": "Personalization",
+    "template": "AutoDarkModeApp/Views/PersonalizationPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/PersonalizationPage.xaml.cs::PersonalizationPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:19"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "ScriptsPage",
+    "title": "Scripts",
+    "template": "AutoDarkModeApp/Views/ScriptsPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/ScriptsPage.xaml.cs::ScriptsPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:20"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "DonationPage",
+    "title": "Donate",
+    "template": "AutoDarkModeApp/Views/DonationPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/DonationPage.xaml.cs::DonationPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:21"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "AboutPage",
+    "title": "About",
+    "template": "AutoDarkModeApp/Views/AboutPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/AboutPage.xaml.cs::AboutPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:22"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "SettingsPage",
+    "title": "Settings",
+    "template": "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/SettingsPage.xaml.cs::SettingsPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:23"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "WallpaperPickerPage",
+    "title": "Background",
+    "template": "AutoDarkModeApp/Views/WallpaperPickerPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/WallpaperPickerPage.xaml.cs::WallpaperPickerPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:24"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "ColorizationPage",
+    "title": "Accent color",
+    "template": "AutoDarkModeApp/Views/ColorizationPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/ColorizationPage.xaml.cs::ColorizationPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:25"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "CursorsPage",
+    "title": "Mouse pointers",
+    "template": "AutoDarkModeApp/Views/CursorsPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/CursorsPage.xaml.cs::CursorsPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:26"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "ThemePickerPage",
+    "title": "Theme",
+    "template": "AutoDarkModeApp/Views/ThemePickerPage.xaml",
+    "symbol": "AutoDarkModeApp/Views/ThemePickerPage.xaml.cs::ThemePickerPage",
+    "at": "AutoDarkModeApp/Services/PageService.cs:27"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "name": "MainWindow",
+    "title": "Auto Dark Mode",
+    "template": "AutoDarkModeApp/MainWindow.xaml",
+    "symbol": "AutoDarkModeApp/MainWindow.xaml.cs::MainWindow",
+    "at": "AutoDarkModeApp/MainWindow.xaml:38"
+   }
+  ],
+  "tray": [
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Exit",
+    "handler": "AutoDarkModeSvc/Service.cs::RequestExit",
+    "at": "AutoDarkModeSvc/Service.cs:154"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Open config directory",
+    "handler": "AutoDarkModeSvc/Service.cs::OpenConfigDir",
+    "at": "AutoDarkModeSvc/Service.cs:155"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Force dark theme",
+    "handler": "AutoDarkModeSvc/Service.cs::ForceMode",
+    "at": "AutoDarkModeSvc/Service.cs:156"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Force light theme",
+    "handler": "AutoDarkModeSvc/Service.cs::ForceMode",
+    "at": "AutoDarkModeSvc/Service.cs:157"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Automatic theme switch toggle",
+    "handler": "AutoDarkModeSvc/Service.cs::ToggleAutoThemeSwitching",
+    "at": "AutoDarkModeSvc/Service.cs:158"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Toggle theme",
+    "handler": "AutoDarkModeSvc/Service.cs::ToggleTheme",
+    "at": "AutoDarkModeSvc/Service.cs:159"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Pause theme switch",
+    "handler": "AutoDarkModeSvc/Service.cs::PauseThemeSwitch",
+    "at": "AutoDarkModeSvc/Service.cs:160"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Try to fix theme",
+    "handler": "AutoDarkModeSvc/Service.cs::TryFixTheme",
+    "at": "AutoDarkModeSvc/Service.cs:161"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Left click on the icon opens the app",
+    "handler": "AutoDarkModeSvc/Service.cs::OpenApp",
+    "at": "AutoDarkModeSvc/Service.cs:165"
+   }
+  ],
+  "ipc": [
+   {
+    "module": "AutoDarkModeSvc",
+    "transport": "named pipe admpipe_request_<username> with per-request admpipe_response_<id>",
+    "handler": "AutoDarkModeSvc/Communication/AsyncPipeServer.cs",
+    "at": "AutoDarkModeSvc/Communication/AsyncPipeServer.cs:152",
+    "declared_in": "AutoDarkModeSvc/Communication/Command.cs:24"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Main module timer, 60 s or the first command-line argument",
+    "at": "AutoDarkModeSvc/Service.cs:97",
+    "declared_in": "AutoDarkModeSvc/Timers/TimerFrequency.cs:22"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "IO timer for the update check, 2 h",
+    "at": "AutoDarkModeSvc/Service.cs:99",
+    "declared_in": "AutoDarkModeSvc/Timers/TimerFrequency.cs:27"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "Geoposition timer, 1 h",
+    "at": "AutoDarkModeSvc/Service.cs:100",
+    "declared_in": "AutoDarkModeSvc/Timers/TimerFrequency.cs:29"
+   },
+   {
+    "module": null,
+    "what": "Stale issue workflow, cron 42 16 * * *",
+    "at": ".github/workflows/stale.yml:10"
+   }
+  ],
+  "event": [
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "config.yaml, scripts.yaml and location_data.yaml file watchers",
+    "handler": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs::OnChangedConfigCached",
+    "at": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:79"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "battery status change",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::PowerManager_BatteryStatusChanged",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:128"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "energy saver change",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::EnergySaverRegistryChanged",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:146"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "session unlock and resume",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::SystemEvents_Windows11_SessionSwitch",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:226"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "system time change",
+    "handler": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs::RegisterTimeChangedEvent",
+    "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:387"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "night light registry value change via WMI",
+    "handler": "AutoDarkModeSvc/Governors/NightLightGovernor.cs::UpdateNightLightState",
+    "at": "AutoDarkModeSvc/Governors/NightLightGovernor.cs:194"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "ambient light sensor reading",
+    "handler": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs::OnReadingChanged",
+    "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "global hotkey WM_HOTKEY",
+    "handler": "AutoDarkModeSvc/Service.cs::WndProc",
+    "at": "AutoDarkModeSvc/Service.cs:488"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "what": "toast button activation",
+    "handler": "AutoDarkModeSvc/Handlers/ToastHandler.cs::HandleToastAction",
+    "at": "AutoDarkModeSvc/Program.cs:217"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "what": "config, script and location file watchers that refresh the pages",
+    "handler": "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs",
+    "at": "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:215"
+   }
+  ],
+  "cli": [
+   {
+    "module": "AutoDarkModeSvc",
+    "command": "AutoDarkModeSvc <milliseconds>",
+    "role": "main timer override",
+    "at": "AutoDarkModeSvc/Program.cs:193"
+   },
+   {
+    "module": "AutoDarkModeSvc",
+    "command": "AutoDarkModeSvc /debug | /trace",
+    "role": "log level override",
+    "at": "AutoDarkModeSvc/Program.cs:148"
+   },
+   {
+    "module": "AutoDarkModeShell",
+    "command": "AutoDarkModeShell <command> [timeout] [--and-launch-service]",
+    "role": "send one command to the service",
+    "at": "AutoDarkModeShell/Program.cs:43"
+   },
+   {
+    "module": "AutoDarkModeShell",
+    "command": "AutoDarkModeShell",
+    "role": "interactive command picker",
+    "at": "AutoDarkModeShell/Program.cs:101"
+   },
+   {
+    "module": "AutoDarkModeApp",
+    "command": "AutoDarkModeApp <command>",
+    "role": "jump list argument forwarded to the service",
+    "at": "AutoDarkModeApp/App.xaml.cs:169"
+   },
+   {
+    "module": "adm-updater-rs",
+    "command": "adm-updater-rs --notify <restartShell> <restartApp>",
+    "role": "update run started by the service",
+    "at": "adm-updater-rs/src/main.rs:86"
+   },
+   {
+    "module": "adm-updater-rs",
+    "command": "adm-updater-rs --info",
+    "role": "show licences",
+    "at": "adm-updater-rs/src/main.rs:98"
+   },
+   {
+    "module": "adm-downloader-rs",
+    "command": "adm-downloader-rs [installer args]",
+    "role": "download and run the installer",
+    "at": "adm-downloader-rs/src/main.rs:59"
+   },
+   {
+    "module": "adm-downloader-rs",
+    "command": "adm-downloader-rs --updater-licenses",
+    "role": "open the embedded licence page",
+    "at": "adm-downloader-rs/src/main.rs:68"
+   }
+  ],
+  "workflow": [
+   {
+    "module": null,
+    "what": "Mark stale issues and pull requests, on schedule",
+    "at": ".github/workflows/stale.yml:6"
+   }
+  ],
+  "test": [
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/comms.rs::test_message_capabilities",
+    "at": "adm-updater-rs/src/comms.rs:130",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/extensions.rs::print_updater_paths",
+    "at": "adm-updater-rs/src/extensions.rs:103",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/io_v2.rs::get_service_version",
+    "at": "adm-updater-rs/src/io_v2.rs:337",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/io_v2.rs::test_dir_traverser",
+    "at": "adm-updater-rs/src/io_v2.rs:345",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/io_v2.rs::clean_adm_test",
+    "at": "adm-updater-rs/src/io_v2.rs:353",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/main.rs::test_adm_shutdown",
+    "at": "adm-updater-rs/src/main.rs:408",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/main.rs::try_relaunch_adm",
+    "at": "adm-updater-rs/src/main.rs:419",
+    "runner": "cargo test"
+   },
+   {
+    "module": "adm-updater-rs",
+    "symbol": "adm-updater-rs/src/regedit.rs::change_version_test",
+    "at": "adm-updater-rs/src/regedit.rs:45",
+    "runner": "cargo test"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--switch",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:50",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:109",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--switch",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:50",
+   "caller": "AutoDarkModeApp/Services/ThemeSwitchService.cs:9",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--swap",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:62",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--add-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:74",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:582",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--add-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:74",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:642",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--add-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:74",
+   "caller": "AutoDarkModeApp/Utils/Handlers/AutostartHandler.cs:53",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--remove-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:81",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:607",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-autostart-state",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:88",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:258",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--validate-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:95",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:134",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--validate-autostart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:95",
+   "caller": "AutoDarkModeApp/Utils/Handlers/AutostartHandler.cs:36",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--location-access",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:110",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:95",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--location-access",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:110",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:137",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--location-access",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:110",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:238",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--geolocator-is-updating",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:134",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs:115",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--check-for-update",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:154",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:510",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--check-for-update-notify",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:161",
+   "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs:15",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--update",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:178",
+   "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs:36",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--check-for-downgrade-notify",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:209",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:511",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--exit",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:226",
+   "caller": "AutoDarkModeUpdater/Program.cs:92",
+   "from": "AutoDarkModeUpdater"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--exit",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:226",
+   "caller": "adm-updater-rs/src/main.rs:173",
+   "from": "adm-updater-rs"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--restart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:237",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:103",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--restart",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:237",
+   "caller": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:380",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--test-error",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:248",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--alive",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:259",
+   "caller": "AutoDarkModeApp/Services/ActivationService.cs:180",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--alive",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:259",
+   "caller": "AutoDarkModeUpdater/Program.cs:111",
+   "from": "AutoDarkModeUpdater"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--alive",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:259",
+   "caller": "adm-updater-rs/src/main.rs:183",
+   "from": "adm-updater-rs"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--alive",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:259",
+   "caller": "AutoDarkModeShell/Program.cs:74",
+   "from": "AutoDarkModeShell"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--light",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:269",
+   "caller": "AutoDarkModeApp/App.xaml.cs:169",
+   "from": "AutoDarkModeApp",
+   "note": "Jump list entry created in ActivationService.cs (Command.Light / Command.Dark) and forwarded as a launch argument."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--dark",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:281",
+   "caller": "AutoDarkModeApp/App.xaml.cs:169",
+   "from": "AutoDarkModeApp",
+   "note": "Jump list entry created in ActivationService.cs (Command.Light / Command.Dark) and forwarded as a launch argument."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--force-light",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:290",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--force-dark",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:303",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--no-force",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:313",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--toggle-skip-next",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:325",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:104",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-postpone-status",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:337",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:26",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--clear-postpone-queue",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:348",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:108",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--delay-by",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:358",
+   "caller": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:100",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-requested-theme",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:379",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-colorization",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:390",
+   "caller": "AutoDarkModeApp/ViewModels/ColorizationViewModel.cs:123",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-colorization",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:390",
+   "caller": "AutoDarkModeApp/ViewModels/ColorizationViewModel.cs:211",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--detect-monitors",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:416",
+   "caller": "AutoDarkModeApp/Views/WallpaperPickerPage.xaml.cs:35",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--clean-monitors",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:427",
+   "caller": "AutoDarkModeApp/Views/WallpaperPickerPage.xaml.cs:93",
+   "from": "AutoDarkModeApp"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--update-failed",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:438",
+   "caller": "AutoDarkModeUpdater/Program.cs:316",
+   "from": "AutoDarkModeUpdater"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--update-failed",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:438",
+   "caller": "adm-updater-rs/src/main.rs:338",
+   "from": "adm-updater-rs"
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--get-learned-theme-names",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:446",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--test-notifications",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:457",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--test-notifications2",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:468",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--test",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:483",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  },
+  {
+   "kind": "named_pipe",
+   "method": "RPC",
+   "path": "--test2",
+   "module": "AutoDarkModeSvc",
+   "handler": "AutoDarkModeSvc/Communication/MessageParser.cs::Parse",
+   "at": "AutoDarkModeSvc/Communication/MessageParser.cs:495",
+   "caller": null,
+   "from": null,
+   "note": "No caller in the repository; reachable from AutoDarkModeShell's list or custom input."
+  }
+ ],
+ "external_calls": [
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "version.yaml (VersionQueryUrl or the default)",
+   "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::FetchVersionYaml",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:212"
+  },
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "changelog URL from version.yaml",
+   "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:446"
+  },
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "update hash file",
+   "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:452"
+  },
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "update zip archive",
+   "caller": "AutoDarkModeSvc/Handlers/UpdateHandler.cs::GetPatchData",
+   "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:474"
+  },
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/releases/download/11.1.1.1/AutoDarkMode_Setup_11.1.1.1_<arch>.exe",
+   "caller": "adm-downloader-rs/src/main.rs::download_file",
+   "at": "adm-downloader-rs/src/main.rs:123"
+  },
+  {
+   "external": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "url": "<installer url>.sha256",
+   "caller": "adm-downloader-rs/src/main.rs::fetch_expected_sha256",
+   "at": "adm-downloader-rs/src/main.rs:160"
+  },
+  {
+   "external": "Paypal",
+   "kind": "browser_open",
+   "url": "https://www.paypal.com/donate/?hosted_button_id=H65KZYMHKCB6E",
+   "caller": "AutoDarkModeApp/Views/DonationPage.xaml.cs",
+   "at": "AutoDarkModeApp/Views/DonationPage.xaml.cs:131",
+   "note": "Also opens https://github.com/sponsors/AutoDarkMode (line 126)."
+  },
+  {
+   "external": "GitHub",
+   "kind": "browser_open",
+   "url": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode/issues",
+   "caller": "AutoDarkModeApp/Utils/Handlers/Updater.cs",
+   "at": "AutoDarkModeApp/Utils/Handlers/Updater.cs:83"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "Windows.Devices.Geolocation.Geolocator",
+   "caller": "AutoDarkModeSvc/Handlers/LocationHandler.cs::UpdateGeoposition",
+   "at": "AutoDarkModeSvc/Handlers/LocationHandler.cs:109"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "Windows.Devices.Sensors.LightSensor",
+   "caller": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs::OnReadingChanged",
+   "at": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "Task Scheduler logon task",
+   "caller": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs::CreateLogonTask",
+   "at": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "ThemeManagerClass.ApplyTheme (COM)",
+   "caller": "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
+   "at": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "WMI RegistryValueChangeEvent",
+   "caller": "AutoDarkModeSvc/Handlers/WMIHandler.cs::CreateHKCURegistryValueMonitor",
+   "at": "AutoDarkModeSvc/Handlers/WMIHandler.cs:33"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "toast notifications",
+   "caller": "AutoDarkModeSvc/Handlers/ToastHandler.cs::InvokeDelayAutoSwitchNotifyToast",
+   "at": "AutoDarkModeSvc/Handlers/ToastHandler.cs:90"
+  },
+  {
+   "external": "Windows PC",
+   "kind": "os_api",
+   "url": "HKCU Themes\\Personalize registry values",
+   "caller": "AutoDarkModeSvc/Handlers/RegistryHandler.cs::SetAppsTheme",
+   "at": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189"
+  }
+ ],
+ "stores": {
+  "config.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/config.yaml (YAML via YamlDotNet)",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:42",
+   "writes": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs:152",
+    "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
+    "AutoDarkModeSvc/Service.cs:396",
+    "AutoDarkModeSvc/Program.cs:119"
+   ],
+   "reads": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs:169",
+    "AutoDarkModeSvc/Program.cs:103",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:79",
+    "AutoDarkModeApp/Utils/Handlers/StateUpdateHandler.cs:87"
+   ]
+  },
+  "scripts.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/scripts.yaml, edited by hand; AdmConfigBuilder.SaveScripts has no caller",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:45",
+   "writes": [],
+   "reads": [
+    "AutoDarkModeSvc/Program.cs:131",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:158"
+   ]
+  },
+  "location_data.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/location_data.yaml",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:43",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs:78"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Program.cs:140",
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:145",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs:29"
+   ]
+  },
+  "postpone_data.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/postpone_data.yaml",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:46",
+   "writes": [
+    "AutoDarkModeSvc/Core/PostponeManager.cs:447"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Core/PostponeManager.cs:396"
+   ]
+  },
+  "update.yaml": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/update.yaml",
+   "declared_in": "AutoDarkModeLib/AdmConfigBuilder.cs:44",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:82"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Modules/UpdaterModule.cs:36",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:160"
+   ]
+  },
+  "service.log": {
+   "kind": "filesystem",
+   "path_note": "%APPDATA%/AutoDarkMode/service.log (NLog)",
+   "declared_in": "AutoDarkModeSvc/Core/LoggerSetup.cs:33",
+   "writes": [
+    "AutoDarkModeSvc/Core/LoggerSetup.cs:33"
+   ],
+   "reads": []
+  },
+  "updater.log": {
+   "kind": "filesystem",
+   "path_note": "<config dir>/AutoDarkMode/updater.log (fern)",
+   "declared_in": "adm-updater-rs/src/main.rs:350",
+   "writes": [
+    "adm-updater-rs/src/main.rs:350"
+   ],
+   "reads": []
+  },
+  "ADMTheme.theme": {
+   "kind": "filesystem",
+   "path_note": "%LOCALAPPDATA%/Microsoft/Windows/Themes/ADMTheme.theme and the ADMUnmanaged copies",
+   "declared_in": "AutoDarkModeLib/Helper.cs:50",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/ThemeFiles/ThemeFile.cs:238",
+    "AutoDarkModeSvc/Core/ThemeManager.cs:377"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Handlers/ThemeFiles/ThemeFile.cs:149",
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230"
+   ]
+  },
+  "adm-update-data": {
+   "kind": "filesystem",
+   "path_note": "<install>/adm-update-data with update.zip and unpacked/",
+   "declared_in": "AutoDarkModeLib/Helper.cs:215",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:505"
+   ],
+   "reads": [
+    "adm-updater-rs/src/io_v3.rs:61"
+   ]
+  },
+  "Windows personalization registry": {
+   "kind": "os_config",
+   "path_note": "HKCU Software/Microsoft/Windows/CurrentVersion/Themes/Personalize and DWM keys",
+   "declared_in": "AutoDarkModeSvc/Handlers/RegistryHandler.cs:186",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:189",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:199",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:209"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs:243"
+   ]
+  },
+  "Logon task": {
+   "kind": "os_config",
+   "path_note": "Windows Task Scheduler logon task that starts the service",
+   "declared_in": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:33",
+   "writes": [
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55"
+   ],
+   "reads": [
+    "AutoDarkModeSvc/Handlers/AutostartHandler.cs:116"
+   ]
+  },
+  "App local settings": {
+   "kind": "app_settings",
+   "path_note": "ApplicationData.GetForUnpackaged(\"AutoDarkMode\", \"Windows-Auto-Night-Mode\")",
+   "declared_in": "AutoDarkModeApp/Services/LocalSettingsService.cs:15",
+   "writes": [
+    "AutoDarkModeApp/Services/ActivationService.cs:202"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "name": "appsettings.json",
+   "at": "AutoDarkModeApp/appsettings.json:2",
+   "keys": [
+    "LocalSettingsOptions"
+   ]
+  },
+  {
+   "name": "AdmConfig (config.yaml)",
+   "at": "AutoDarkModeLib/Configs/AdmConfig.cs:25",
+   "note": "The whole user configuration; Updater.VersionQueryUrl, DownloadBaseUrl, ZipCustomUrl and HashCustomUrl override the update sources."
+  },
+  {
+   "name": "Install mode variables",
+   "at": "AutoDarkModeLib/Helper.cs:221",
+   "keys": [
+    "ProgramFiles(x86)",
+    "ProgramFiles"
+   ]
+  },
+  {
+   "name": "Publish profiles",
+   "at": "AutoDarkModeApp/Properties/PublishProfiles/AppPublish.pubxml:11",
+   "note": "Each published project has an x64 and an ARM64 FileSystem profile; AutoDarkModeApp.csproj:12 names win-$(Platform).pubxml, which is not tracked."
+  }
+ ],
+ "gaps": [
+  {
+   "class": "no_http_server",
+   "what": "No HTTP routes: the service API is a named pipe; its 35 command strings are listed in routes with method RPC and joined to their callers."
+  },
+  {
+   "class": "generic_caller",
+   "what": "AutoDarkModeShell can send every command marked [Includable] in Command.cs and any custom text (Program.cs:112, 118); these generic calls are not enumerated per command."
+  },
+  {
+   "class": "outside_repository",
+   "what": "The IThemeManager2Bridge executable launched by ThemeDllHandler.cs:37 is not built here, and the method that launches it has no caller."
+  },
+  {
+   "class": "dead_code",
+   "what": "ZeroMQClient.cs and ZeroMQServer.cs are commented out; Command.cs still declares DefaultPort 54345, which nothing uses."
+  },
+  {
+   "class": "not_buildable",
+   "what": "AutoDarkModeUpdater (net5.0) references AutoDarkModeComms (net9.0), is not in WindowsAutoDarkMode.slnx and its publish line is commented out."
+  },
+  {
+   "class": "not_enumerated",
+   "what": "Hyperlinks written in XAML (About page credits, Telegram, wiki and discussion links on Scripts and Auto Switch pages) are not listed as external calls; only links opened from code are."
+  }
+ ]
+}

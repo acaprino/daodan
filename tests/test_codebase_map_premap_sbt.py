@@ -75,3 +75,12 @@ def test_commands_load_each_top_build_with_the_registries_open():
     assert commands(["build.sbt", "project/build.properties", "tools/build.sbt"]) == [(".", "prepare", ["sh", "-c"])]
     assert commands(["a/build.sbt", "b/project/build.properties"]) == [
         ("a", "prepare", ["sh", "-c"]), ("b", "prepare", ["sh", "-c"])]
+
+
+def test_sbt_read_emits_command_files_builds_and_tests(tmp_path):
+    record = build(tmp_path, "projects-in-code")
+    assert [b["argv"] for b in record["builds"]] == [["sbt", "-batch", "-no-colors", "compile"]]
+    assert [t["argv"] for t in record["tests"]] == [["sbt", "-batch", "-no-colors", "test"]]
+    nodes = {n["name"]: n for cf in record["command_files"] for n in cf["nodes"]}
+    assert {"root:compile", "root:test", "core:compile", "api:test"} <= set(nodes)
+    assert nodes["api:test"]["call"] == ["sbt", "-batch", "-no-colors", "api/test"]

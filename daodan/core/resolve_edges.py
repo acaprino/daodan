@@ -116,8 +116,10 @@ def main(argv: list[str] | None = None) -> int:
                          "the pipeline ended before assemble_graph")
             print(f"the analysis failed: {cause}", file=sys.stderr)
             return 1
-        print(json.dumps({key: report[key] for key in ("available", "languages")}, indent=2, sort_keys=True))
-        return 0 if report.get("available") or not report["languages"] else 1
+        assembly = results[pipeline.AssembleGraph.NAME]["assembly"]
+        print(json.dumps({"available": report.get("available", False), "languages": report.get("languages", {}),
+                          "assembly": assembly}, indent=2, sort_keys=True))
+        return 0 if assembly["state"] != "failed" and (report.get("available") or not report.get("languages")) else 1
     report = _stage(args, manifest)
     report_out = None
     if args.report_out is not None:

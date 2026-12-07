@@ -1,0 +1,108 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py::test_real_meson_model_and_callgrind_observe tests/test_real_compiled_build_tools.py::test_real_autotools_model_and_callgrind_observe tests/test_real_compiled_build_tools.py::test_real_bazel_model_package_graph_and_callgrind_observe -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model-tests",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "introspect",
+        "--tests"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "count=14, nodes=30",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "observe",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "test",
+        "--print-errorlogs",
+        "test_unit_laplace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tests={'passed': 1, 'failed': 0}, sites=27",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "model-container",
+      "cwd": ".",
+      "argv": [
+        "autoreconf",
+        "-fi",
+        "&&",
+        "configure",
+        "&&",
+        "make",
+        "-pnk"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "unit=libogg, goals=['all', 'check', 'clean', 'install']",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "observe",
+      "cwd": ".",
+      "argv": [
+        "make",
+        "check"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "sites=498",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model-graph",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "mod",
+        "graph",
+        "--output=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bzlmod_nodes=27, test_count=44",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "observe",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "test",
+        "--test_output=errors",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tests={'passed': 1, 'failed': 0}, sites=3207",
+      "gap": ""
+    }
+  ]
+}

@@ -1,0 +1,918 @@
+{
+  "languages": [
+    {
+      "path": "src/Lively/Lively/App.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/Lively/Lively/App.xaml",
+      "language": "XAML"
+    },
+    {
+      "path": "src/Lively/Lively/Lively.csproj",
+      "language": "XML"
+    },
+    {
+      "path": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj",
+      "language": "XML"
+    },
+    {
+      "path": "src/Lively/Lively.UI.WinUI/Package.appxmanifest",
+      "language": "XML"
+    },
+    {
+      "path": "src/Lively/Lively.UI.WinUI/App.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/Lively/Lively.Player.WebView2/Form1.cs",
+      "language": "C#"
+    },
+    {
+      "path": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto",
+      "language": "Protobuf"
+    },
+    {
+      "path": "src/installer/Script_x64.iss",
+      "language": "Inno Setup"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "Lively.Common.Services",
+      "root": "src/Lively/Lively.Common.Services",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Common.Services"
+      ],
+      "depends_on": [
+        "Lively.Common"
+      ]
+    },
+    {
+      "name": "Lively.Common",
+      "root": "src/Lively/Lively.Common",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Common/Lively.Common.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Common"
+      ],
+      "depends_on": [
+        "Lively.Models"
+      ]
+    },
+    {
+      "name": "Lively.Gallery.Client",
+      "root": "src/Lively/Lively.Gallery.Client",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Gallery.Client"
+      ],
+      "depends_on": [
+        "Lively.Common",
+        "Lively.Models"
+      ]
+    },
+    {
+      "name": "Lively.Grpc.Client",
+      "root": "src/Lively/Lively.Grpc.Client",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Grpc.Client"
+      ],
+      "depends_on": [
+        "Lively.Common",
+        "Lively.Grpc.Common",
+        "Lively.Models"
+      ]
+    },
+    {
+      "name": "Lively.Grpc.Common",
+      "root": "src/Lively/Lively.Grpc.Common",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Grpc.Common"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "Lively.ML",
+      "root": "src/Lively/Lively.ML",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.ML/Lively.ML.csproj",
+      "source_roots": [
+        "src/Lively/Lively.ML"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "Lively.Models",
+      "root": "src/Lively/Lively.Models",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Models/Lively.Models.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Models"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "Lively.Player.CefSharp",
+      "root": "src/Lively/Lively.Player.CefSharp",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Player.CefSharp"
+      ],
+      "depends_on": [
+        "Lively.Common.Services",
+        "Lively.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Player.CefSharp/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Player.Vlc",
+      "root": "src/Lively/Lively.Player.Vlc",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Player.Vlc"
+      ],
+      "depends_on": [
+        "Lively.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Player.Vlc/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Player.WebView2",
+      "root": "src/Lively/Lively.Player.WebView2",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Player.WebView2"
+      ],
+      "depends_on": [
+        "Lively.Common.Services",
+        "Lively.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Player.WebView2/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Player.Wmf",
+      "root": "src/Lively/Lively.Player.Wmf",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Player.Wmf"
+      ],
+      "depends_on": [
+        "Lively.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Player.Wmf/App.xaml"
+        ]
+      }
+    },
+    {
+      "name": "Lively.UI.WinUI",
+      "root": "src/Lively/Lively.UI.WinUI",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj",
+      "source_roots": [
+        "src/Lively/Lively.UI.WinUI",
+        "src/Lively/Lively.UI.Shared/ViewModels"
+      ],
+      "depends_on": [
+        "Lively.Common.Services",
+        "Lively.Common",
+        "Lively.Grpc.Client",
+        "Lively.ML",
+        "Lively.Models",
+        "Lively.Gallery.Client"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.UI.WinUI/App.xaml"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Utility.Commandline",
+      "root": "src/Lively/Lively.Utility.Commandline",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Utility.Commandline"
+      ],
+      "depends_on": [
+        "Lively.Grpc.Client"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Utility.Commandline/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Utility.ConsoleDemo",
+      "root": "src/Lively/Lively.Utility.ConsoleDemo",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Utility.ConsoleDemo"
+      ],
+      "depends_on": [
+        "Lively.Grpc.Client",
+        "Lively.Grpc.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Utility.ConsoleDemo/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Utility.Screensaver",
+      "root": "src/Lively/Lively.Utility.Screensaver",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Utility.Screensaver/Lively.Utility.Screensaver.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Utility.Screensaver"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Utility.Screensaver/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively.Utility.Watchdog",
+      "root": "src/Lively/Lively.Utility.Watchdog",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively.Utility.Watchdog/Lively.Utility.Watchdog.csproj",
+      "source_roots": [
+        "src/Lively/Lively.Utility.Watchdog"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively.Utility.Watchdog/Program.cs"
+        ]
+      }
+    },
+    {
+      "name": "Lively",
+      "root": "src/Lively/Lively",
+      "kind": "dotnet-project",
+      "manifest": "src/Lively/Lively/Lively.csproj",
+      "source_roots": [
+        "src/Lively/Lively"
+      ],
+      "depends_on": [
+        "Lively.Common.Services",
+        "Lively.Grpc.Common",
+        "Lively.Models"
+      ],
+      "config": {
+        "entry_files": [
+          "src/Lively/Lively/App.xaml"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": "src/Lively",
+    "manifest": "src/Lively/Lively.sln",
+    "members": [
+      "src/Lively/Lively.Common.Services",
+      "src/Lively/Lively.Common",
+      "src/Lively/Lively.Gallery.Client",
+      "src/Lively/Lively.Grpc.Client",
+      "src/Lively/Lively.Grpc.Common",
+      "src/Lively/Lively.ML",
+      "src/Lively/Lively.Models",
+      "src/Lively/Lively.Player.CefSharp",
+      "src/Lively/Lively.Player.Vlc",
+      "src/Lively/Lively.Player.WebView2",
+      "src/Lively/Lively.Player.Wmf",
+      "src/Lively/Lively.UI.WinUI",
+      "src/Lively/Lively.Utility.Commandline",
+      "src/Lively/Lively.Utility.ConsoleDemo",
+      "src/Lively/Lively.Utility.Screensaver",
+      "src/Lively/Lively.Utility.Watchdog",
+      "src/Lively/Lively"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "dotnet",
+      "version": "netstandard2.0",
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "v4.7.2",
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj#TargetFrameworkVersion"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net9.0-windows10.0.22621.0",
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net8.0",
+      "declared_in": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj#TargetFramework"
+    },
+    {
+      "tool": "dotnet",
+      "version": "net9.0-windows10.0.18362.0",
+      "declared_in": "src/Lively/Lively/Lively.csproj#TargetFramework"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "Lively.Common.Services",
+      "name": "MathNet.Numerics",
+      "scope": "runtime",
+      "declared": "5.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+    },
+    {
+      "unit": "Lively.Common.Services",
+      "name": "NAudio",
+      "scope": "runtime",
+      "declared": "2.2.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+    },
+    {
+      "unit": "Lively.Common.Services",
+      "name": "NPSMLib",
+      "scope": "runtime",
+      "declared": "0.9.14",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "CommandLineParser",
+      "scope": "runtime",
+      "declared": "2.9.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "Microsoft.Extensions.Http",
+      "scope": "runtime",
+      "declared": "10.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "Newtonsoft.Json",
+      "scope": "runtime",
+      "declared": "13.0.4",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "Octokit",
+      "scope": "runtime",
+      "declared": "14.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "SharpZipLib",
+      "scope": "runtime",
+      "declared": "1.4.2",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "System.Diagnostics.PerformanceCounter",
+      "scope": "runtime",
+      "declared": "10.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "System.Drawing.Common",
+      "scope": "runtime",
+      "declared": "9.0.8",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "System.Management",
+      "scope": "runtime",
+      "declared": "10.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "System.Security.Cryptography.ProtectedData",
+      "scope": "runtime",
+      "declared": "10.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Common",
+      "name": "UACHelper",
+      "scope": "runtime",
+      "declared": "1.3.0.5",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Common/Lively.Common.csproj"
+    },
+    {
+      "unit": "Lively.Gallery.Client",
+      "name": "CSharp.OperationResult",
+      "scope": "runtime",
+      "declared": "0.1.6",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+    },
+    {
+      "unit": "Lively.Gallery.Client",
+      "name": "Watson",
+      "scope": "runtime",
+      "declared": "5.1.3",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Client",
+      "name": "GrpcDotNetNamedPipes",
+      "scope": "runtime",
+      "declared": "3.1.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "Google.Protobuf",
+      "scope": "runtime",
+      "declared": "3.33.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "Grpc",
+      "scope": "runtime",
+      "declared": "2.46.6",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "Grpc.Core",
+      "scope": "runtime",
+      "declared": "2.46.6",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "Grpc.Core.Api",
+      "scope": "runtime",
+      "declared": "2.71.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "Grpc.Tools",
+      "scope": "build",
+      "declared": "2.76.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "System.Buffers",
+      "scope": "runtime",
+      "declared": "4.6.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "System.Memory",
+      "scope": "runtime",
+      "declared": "4.6.3",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "System.Runtime.CompilerServices.Unsafe",
+      "scope": "runtime",
+      "declared": "6.1.2",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Grpc.Common/Lively.Grpc.Common.csproj"
+    },
+    {
+      "unit": "Lively.ML",
+      "name": "Microsoft.ML.OnnxRuntime",
+      "scope": "runtime",
+      "declared": "1.23.2",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj"
+    },
+    {
+      "unit": "Lively.ML",
+      "name": "Magick.NET-Q8-AnyCPU",
+      "scope": "runtime",
+      "declared": "14.9.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.ML/Lively.ML.csproj"
+    },
+    {
+      "unit": "Lively.Models",
+      "name": "Newtonsoft.Json",
+      "scope": "runtime",
+      "declared": "13.0.4",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+    },
+    {
+      "unit": "Lively.Models",
+      "name": "CommunityToolkit.Mvvm",
+      "scope": "runtime",
+      "declared": "8.4.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+    },
+    {
+      "unit": "Lively.Models",
+      "name": "System.Drawing.Primitives",
+      "scope": "runtime",
+      "declared": "4.3.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Models/Lively.Models.csproj"
+    },
+    {
+      "unit": "Lively.Player.CefSharp",
+      "name": "CefSharp.WinForms",
+      "scope": "runtime",
+      "declared": "141.0.110",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+    },
+    {
+      "unit": "Lively.Player.CefSharp",
+      "name": "CommandLineParser",
+      "scope": "runtime",
+      "declared": "2.9.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+    },
+    {
+      "unit": "Lively.Player.Vlc",
+      "name": "LibVLCSharp.WinForms",
+      "scope": "runtime",
+      "declared": "3.9.4",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+    },
+    {
+      "unit": "Lively.Player.Vlc",
+      "name": "Microsoft.Win32.Registry",
+      "scope": "runtime",
+      "declared": "5.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+    },
+    {
+      "unit": "Lively.Player.Vlc",
+      "name": "VideoLAN.LibVLC.Windows",
+      "scope": "runtime",
+      "declared": "3.0.21",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+    },
+    {
+      "unit": "Lively.Player.WebView2",
+      "name": "CommandLineParser",
+      "scope": "runtime",
+      "declared": "2.9.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+    },
+    {
+      "unit": "Lively.Player.WebView2",
+      "name": "Microsoft.Web.WebView2",
+      "scope": "runtime",
+      "declared": "1.0.3595.46",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+    },
+    {
+      "unit": "Lively.Player.Wmf",
+      "name": "Newtonsoft.Json",
+      "scope": "runtime",
+      "declared": "13.0.3",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Animations",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Behaviors",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Collections",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Controls.Primitives",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Controls.Segmented",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Converters",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Helpers",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "CommunityToolkit.WinUI.Media",
+      "scope": "runtime",
+      "declared": "8.2.250402",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "H.Hooks",
+      "scope": "runtime",
+      "declared": "1.7.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "Microsoft.Graphics.Win2D",
+      "scope": "runtime",
+      "declared": "1.3.2",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "Microsoft.WindowsAppSDK",
+      "scope": "runtime",
+      "declared": "1.7.250606001",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "Microsoft.Windows.SDK.BuildTools",
+      "scope": "build",
+      "declared": "10.0.26100.4948",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "Microsoft.Xaml.Behaviors.WinUI.Managed",
+      "scope": "runtime",
+      "declared": "3.0.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "NLog",
+      "scope": "runtime",
+      "declared": "6.0.3",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "WinUIEx",
+      "scope": "runtime",
+      "declared": "2.6.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "GrpcDotNetNamedPipes",
+      "scope": "runtime",
+      "declared": "3.1.0",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "Magick.NET-Q8-AnyCPU",
+      "scope": "runtime",
+      "declared": "14.9.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "NLog",
+      "scope": "runtime",
+      "declared": "6.0.6",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "RawInput.Sharp",
+      "scope": "runtime",
+      "declared": "0.1.3",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "Sentinel.NLogViewer",
+      "scope": "runtime",
+      "declared": "2.0.1",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    },
+    {
+      "unit": "Lively",
+      "name": "WinEventHook",
+      "scope": "runtime",
+      "declared": "0.3.6",
+      "resolved": null,
+      "declared_in": "src/Lively/Lively/Lively.csproj"
+    }
+  ],
+  "frameworks": [
+    {
+      "unit": "Lively.Grpc.Common",
+      "name": "gRPC",
+      "evidence": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto#L5"
+    },
+    {
+      "unit": "Lively.ML",
+      "name": "ONNX Runtime",
+      "evidence": "src/Lively/Lively.ML/Lively.ML.csproj"
+    },
+    {
+      "unit": "Lively.Player.CefSharp",
+      "name": "CefSharp",
+      "evidence": "src/Lively/Lively.Player.CefSharp/Program.cs#L13"
+    },
+    {
+      "unit": "Lively.Player.Vlc",
+      "name": "LibVLCSharp",
+      "evidence": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+    },
+    {
+      "unit": "Lively.Player.WebView2",
+      "name": "WebView2",
+      "evidence": "src/Lively/Lively.Player.WebView2/Form1.cs#L149"
+    },
+    {
+      "unit": "Lively.Player.Wmf",
+      "name": "WPF",
+      "evidence": "src/Lively/Lively.Player.Wmf/App.xaml.cs#L25"
+    },
+    {
+      "unit": "Lively.UI.WinUI",
+      "name": "WinUI 3",
+      "evidence": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj#L11"
+    },
+    {
+      "unit": "Lively",
+      "name": "WPF",
+      "evidence": "src/Lively/Lively/Lively.csproj#L6"
+    },
+    {
+      "unit": "Lively",
+      "name": "gRPC named pipes",
+      "evidence": "src/Lively/Lively/App.xaml.cs#L275"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.Common/Helpers/GithubUtil.cs#L18"
+    },
+    {
+      "name": "Lively Gallery API",
+      "kind": "HTTPS",
+      "evidence": "src/Lively/Lively.Gallery.Client/GalleryClient.cs#L211"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The model is static. A development build needs Windows .NET desktop, WinUI and .NET Framework support. An interactive run also needs a desktop session and the required staged player/UI binaries."
+  },
+  "traps": [
+    "Building the core project alone does not produce the peer WinUI process and player executables; its project file copies staged Plugins and Bundle contents.",
+    "The WinUI project imports Lively.UI.Shared source and defaults to unpackaged output. MSIX release mode expects a separate prepared core build and platform publish profile.",
+    "The solution mixes .NET 9 Windows targets, .NET 8, .NET Standard 2.0 and legacy .NET Framework 4.7.2.",
+    "WinUI and the CLI helper call the already-running core over a local gRPC named pipe. Renderer control uses process stdin and status output rather than the public network.",
+    "GitHub update lookups are skipped by the update service in a packaged or debug build."
+  ]
+}

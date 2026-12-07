@@ -31,13 +31,8 @@ def code_lines(content: str, grammar: str) -> int | None:
     except Exception:  # parse() is contractually non-raising; a failure is an unknown count, never a guess
         return None
     rows: set[int] = set()
-    stack = [root]
-    while stack:
-        node = stack.pop()
-        if node.type in _COMMENTS:
-            continue
-        if node.children:
-            stack.extend(node.children)
+    for node in _treesitter.descendants(root, mirrored=True, descend=lambda node: node.type not in _COMMENTS):
+        if node.type in _COMMENTS or node.children:
             continue
         first = node.start_point[0]
         for offset, piece in enumerate(source[node.start_byte:node.end_byte].split(b"\n")):

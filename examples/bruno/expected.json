@@ -1,0 +1,1019 @@
+{
+  "languages": [
+    {
+      "path": "packages/bruno-electron/src/index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/bruno-app/rsbuild.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/bruno-app/src/components/RunnerResults/index.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/bruno-common/src/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/bruno-graphql-docs/src/components/DocExplorer.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/bruno-electron/src/about/about.css",
+      "language": "CSS"
+    },
+    {
+      "path": "packages/bruno-cli/examples/report.html",
+      "language": "HTML"
+    },
+    {
+      "path": "scripts/build-electron.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "packages/bruno-electron/resources/installer.nsh",
+      "language": "NSIS"
+    },
+    {
+      "path": "packages/bruno-cli/docker/images/alpine/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "packages/bruno-tests/src/grpc/hello.proto",
+      "language": "Protocol Buffer"
+    },
+    {
+      "path": "packages/bruno-tests/docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "packages/bruno-electron/resources/entitlements.mac.plist",
+      "language": "XML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "license.md",
+      "why": "documentation"
+    },
+    {
+      "path": "contributing.md",
+      "why": "documentation"
+    },
+    {
+      "path": "governance.md",
+      "why": "documentation"
+    },
+    {
+      "path": "publishing.md",
+      "why": "documentation"
+    },
+    {
+      "path": "security.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODING_STANDARDS.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "packages/bruno-docs/readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "packages/bruno-sqlite/SCHEMA.md",
+      "why": "generated"
+    },
+    {
+      "path": "packages/bruno-app/public/static/diff2Html.js",
+      "why": "vendored"
+    },
+    {
+      "path": "packages/bruno-app/public/static/diff2Html.min.css",
+      "why": "vendored"
+    },
+    {
+      "path": "assets/",
+      "why": "binary"
+    },
+    {
+      "path": "packages/bruno-electron/resources/icons/",
+      "why": "binary"
+    },
+    {
+      "path": "packages/bruno-electron/src/about/256x256.png",
+      "why": "binary"
+    },
+    {
+      "path": "packages/bruno-cli/assets/images/cli-demo.png",
+      "why": "binary"
+    },
+    {
+      "path": "packages/bruno-app/public/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "e2e/tests/interpolation/prompt-variables/fixtures/client.pfx",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "usebruno",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "scripts",
+        "e2e"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "scripts/dev.js",
+          "scripts/setup.js",
+          "scripts/build-electron.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/app",
+      "kind": "npm-package",
+      "root": "packages/bruno-app",
+      "manifest": "packages/bruno-app/package.json",
+      "source_roots": [
+        "packages/bruno-app/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/graphql-docs",
+        "@usebruno/schema"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-app/jsconfig.json"
+        ],
+        "paths": {
+          "assets/*": [
+            "packages/bruno-app/src/assets/*"
+          ],
+          "ui/*": [
+            "packages/bruno-app/src/ui/*"
+          ],
+          "components/*": [
+            "packages/bruno-app/src/components/*"
+          ],
+          "hooks/*": [
+            "packages/bruno-app/src/hooks/*"
+          ],
+          "themes/*": [
+            "packages/bruno-app/src/themes/*"
+          ],
+          "api/*": [
+            "packages/bruno-app/src/api/*"
+          ],
+          "pageComponents/*": [
+            "packages/bruno-app/src/pageComponents/*"
+          ],
+          "providers/*": [
+            "packages/bruno-app/src/providers/*"
+          ],
+          "utils/*": [
+            "packages/bruno-app/src/utils/*"
+          ]
+        },
+        "entry_files": [
+          "packages/bruno-app/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "bruno",
+      "kind": "npm-package",
+      "root": "packages/bruno-electron",
+      "manifest": "packages/bruno-electron/package.json",
+      "source_roots": [
+        "packages/bruno-electron/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/converters",
+        "@usebruno/filestore",
+        "@usebruno/js",
+        "@usebruno/mock-server",
+        "@usebruno/requests",
+        "@usebruno/schema",
+        "@usebruno/sqlite"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/bruno-electron/src/index.js",
+          "packages/bruno-electron/src/preload.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/cli",
+      "kind": "npm-package",
+      "root": "packages/bruno-cli",
+      "manifest": "packages/bruno-cli/package.json",
+      "source_roots": [
+        "packages/bruno-cli/src",
+        "packages/bruno-cli/bin"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/converters",
+        "@usebruno/filestore",
+        "@usebruno/io",
+        "@usebruno/js",
+        "@usebruno/lang",
+        "@usebruno/requests"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/bruno-cli/bin/bru.js",
+          "packages/bruno-cli/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/common",
+      "kind": "npm-package",
+      "root": "packages/bruno-common",
+      "manifest": "packages/bruno-common/package.json",
+      "source_roots": [
+        "packages/bruno-common/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-common/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-common/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/converters",
+      "kind": "npm-package",
+      "root": "packages/bruno-converters",
+      "manifest": "packages/bruno-converters/package.json",
+      "source_roots": [
+        "packages/bruno-converters/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/schema",
+        "@usebruno/schema-types"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-converters/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-converters/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/filestore",
+      "kind": "npm-package",
+      "root": "packages/bruno-filestore",
+      "manifest": "packages/bruno-filestore/package.json",
+      "source_roots": [
+        "packages/bruno-filestore/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/lang",
+        "@usebruno/schema-types"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-filestore/tsconfig.json"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/graphql-docs",
+      "kind": "npm-package",
+      "root": "packages/bruno-graphql-docs",
+      "manifest": "packages/bruno-graphql-docs/package.json",
+      "source_roots": [
+        "packages/bruno-graphql-docs/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-graphql-docs/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-graphql-docs/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/io",
+      "kind": "npm-package",
+      "root": "packages/bruno-io",
+      "manifest": "packages/bruno-io/package.json",
+      "source_roots": [
+        "packages/bruno-io/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/filestore",
+        "@usebruno/schema-types"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-io/tsconfig.json"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/js",
+      "kind": "npm-package",
+      "root": "packages/bruno-js",
+      "manifest": "packages/bruno-js/package.json",
+      "source_roots": [
+        "packages/bruno-js/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/query",
+        "@usebruno/requests"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/bruno-js/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/lang",
+      "kind": "npm-package",
+      "root": "packages/bruno-lang",
+      "manifest": "packages/bruno-lang/package.json",
+      "source_roots": [
+        "packages/bruno-lang/src",
+        "packages/bruno-lang/v1/src",
+        "packages/bruno-lang/v2/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-lang/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/mock-server",
+      "kind": "npm-package",
+      "root": "packages/bruno-mock-server",
+      "manifest": "packages/bruno-mock-server/package.json",
+      "source_roots": [
+        "packages/bruno-mock-server/src"
+      ],
+      "depends_on": [
+        "@usebruno/common",
+        "@usebruno/filestore"
+      ],
+      "config": {
+        "entry_files": [
+          "packages/bruno-mock-server/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/query",
+      "kind": "npm-package",
+      "root": "packages/bruno-query",
+      "manifest": "packages/bruno-query/package.json",
+      "source_roots": [
+        "packages/bruno-query/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-query/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-query/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/requests",
+      "kind": "npm-package",
+      "root": "packages/bruno-requests",
+      "manifest": "packages/bruno-requests/package.json",
+      "source_roots": [
+        "packages/bruno-requests/src"
+      ],
+      "depends_on": [
+        "@usebruno/common"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-requests/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-requests/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/schema",
+      "kind": "npm-package",
+      "root": "packages/bruno-schema",
+      "manifest": "packages/bruno-schema/package.json",
+      "source_roots": [
+        "packages/bruno-schema/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-schema/src/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/schema-types",
+      "kind": "npm-package",
+      "root": "packages/bruno-schema-types",
+      "manifest": "packages/bruno-schema-types/package.json",
+      "source_roots": [
+        "packages/bruno-schema-types/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-schema-types/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-schema-types/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/sqlite",
+      "kind": "npm-package",
+      "root": "packages/bruno-sqlite",
+      "manifest": "packages/bruno-sqlite/package.json",
+      "source_roots": [
+        "packages/bruno-sqlite/src",
+        "packages/bruno-sqlite/migrations"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/bruno-sqlite/tsconfig.json",
+          "packages/bruno-sqlite/scripts/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/bruno-sqlite/src/node/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/tests",
+      "kind": "npm-package",
+      "root": "packages/bruno-tests",
+      "manifest": "packages/bruno-tests/package.json",
+      "source_roots": [
+        "packages/bruno-tests/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-tests/src/index.js",
+          "packages/bruno-tests/src/grpc/index.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/toml",
+      "kind": "npm-package",
+      "root": "packages/bruno-toml",
+      "manifest": "packages/bruno-toml/package.json",
+      "source_roots": [
+        "packages/bruno-toml/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/bruno-toml/src/tomlToJson.js",
+          "packages/bruno-toml/src/jsonToToml.js"
+        ]
+      }
+    },
+    {
+      "name": "@usebruno/docs",
+      "kind": "npm-package",
+      "root": "packages/bruno-docs",
+      "manifest": "packages/bruno-docs/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "npm",
+    "root": ".",
+    "members": [
+      "packages/bruno-app",
+      "packages/bruno-electron",
+      "packages/bruno-cli",
+      "packages/bruno-common",
+      "packages/bruno-converters",
+      "packages/bruno-schema",
+      "packages/bruno-schema-types",
+      "packages/bruno-query",
+      "packages/bruno-js",
+      "packages/bruno-lang",
+      "packages/bruno-mock-server",
+      "packages/bruno-tests",
+      "packages/bruno-toml",
+      "packages/bruno-graphql-docs",
+      "packages/bruno-requests",
+      "packages/bruno-filestore",
+      "packages/bruno-io",
+      "packages/bruno-sqlite"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "v24.22.3",
+      "declared_in": ".nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.3-alpine",
+      "declared_in": "packages/bruno-cli/docker/images/alpine/Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.3-slim",
+      "declared_in": "packages/bruno-cli/docker/images/debian/Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "v22.23.5",
+      "declared_in": "packages/bruno-tests/.nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": "v18",
+      "declared_in": "packages/bruno-tests/collection/.nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": "v18",
+      "declared_in": "packages/bruno-tests/collection_level_oauth2/.nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": "v18",
+      "declared_in": "packages/bruno-tests/collection_oauth2/.nvmrc"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Playwright",
+      "unit": "usebruno",
+      "evidence": "package.json#L32"
+    },
+    {
+      "name": "Jest",
+      "unit": "usebruno",
+      "evidence": "package.json#L50"
+    },
+    {
+      "name": "Lerna-Lite",
+      "unit": "usebruno",
+      "evidence": "package.json#L29"
+    },
+    {
+      "name": "React",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L89"
+    },
+    {
+      "name": "Redux Toolkit",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L19"
+    },
+    {
+      "name": "Rsbuild",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L121"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L142"
+    },
+    {
+      "name": "Styled Components",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L106"
+    },
+    {
+      "name": "Storybook",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/package.json#L140"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/app",
+      "evidence": "packages/bruno-app/jest.config.js#L1"
+    },
+    {
+      "name": "Electron",
+      "unit": "bruno",
+      "evidence": "packages/bruno-electron/package.json#L86"
+    },
+    {
+      "name": "Vercel AI SDK",
+      "unit": "bruno",
+      "evidence": "packages/bruno-electron/package.json#L48"
+    },
+    {
+      "name": "Jest",
+      "unit": "bruno",
+      "evidence": "packages/bruno-electron/package.json#L27"
+    },
+    {
+      "name": "Yargs",
+      "unit": "@usebruno/cli",
+      "evidence": "packages/bruno-cli/package.json#L76"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/common",
+      "evidence": "packages/bruno-common/package.json#L54"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/common",
+      "evidence": "packages/bruno-common/jest.config.js#L1"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/converters",
+      "evidence": "packages/bruno-converters/package.json#L46"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/converters",
+      "evidence": "packages/bruno-converters/jest.config.js#L1"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/filestore",
+      "evidence": "packages/bruno-filestore/package.json#L37"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/filestore",
+      "evidence": "packages/bruno-filestore/package.json#L35"
+    },
+    {
+      "name": "React",
+      "unit": "@usebruno/graphql-docs",
+      "evidence": "packages/bruno-graphql-docs/package.json#L28"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/graphql-docs",
+      "evidence": "packages/bruno-graphql-docs/package.json#L30"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/graphql-docs",
+      "evidence": "packages/bruno-graphql-docs/package.json#L24"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/io",
+      "evidence": "packages/bruno-io/package.json#L34"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/io",
+      "evidence": "packages/bruno-io/package.json#L32"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/js",
+      "evidence": "packages/bruno-js/package.json#L49"
+    },
+    {
+      "name": "Express",
+      "unit": "@usebruno/mock-server",
+      "evidence": "packages/bruno-mock-server/package.json#L19"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/query",
+      "evidence": "packages/bruno-query/package.json#L27"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/query",
+      "evidence": "packages/bruno-query/jest.config.js#L1"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/requests",
+      "evidence": "packages/bruno-requests/package.json#L57"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/requests",
+      "evidence": "packages/bruno-requests/package.json#L56"
+    },
+    {
+      "name": "gRPC",
+      "unit": "@usebruno/requests",
+      "evidence": "packages/bruno-requests/package.json#L25"
+    },
+    {
+      "name": "Rollup",
+      "unit": "@usebruno/sqlite",
+      "evidence": "packages/bruno-sqlite/package.json#L55"
+    },
+    {
+      "name": "Jest",
+      "unit": "@usebruno/sqlite",
+      "evidence": "packages/bruno-sqlite/package.json#L53"
+    },
+    {
+      "name": "Express",
+      "unit": "@usebruno/tests",
+      "evidence": "packages/bruno-tests/package.json#L37"
+    },
+    {
+      "name": "gRPC",
+      "unit": "@usebruno/tests",
+      "evidence": "packages/bruno-tests/package.json#L30"
+    },
+    {
+      "name": "GraphQL",
+      "unit": "@usebruno/tests",
+      "evidence": "packages/bruno-tests/package.json#L40"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "packages/bruno-electron/src/services/sqlite/index.js#L31"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "packages/bruno-electron/src/ipc/ai/providers.js#L32"
+    },
+    {
+      "name": "Anthropic",
+      "kind": "ai",
+      "evidence": "packages/bruno-electron/src/ipc/ai/providers.js#L43"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "packages/bruno-electron/src/ipc/ai/copilot.js#L17"
+    },
+    {
+      "name": "PostHog",
+      "kind": "analytics",
+      "evidence": "packages/bruno-app/src/providers/App/useTelemetry.js#L10"
+    },
+    {
+      "name": "Bruno App Info API",
+      "kind": "api",
+      "evidence": "packages/bruno-electron/src/ipc/notifications.js#L6"
+    },
+    {
+      "name": "Vault",
+      "kind": "secrets",
+      "evidence": "packages/bruno-requests/src/utils/node-vault.ts#L259"
+    },
+    {
+      "name": "Apple",
+      "kind": "notarization",
+      "evidence": "packages/bruno-electron/notarize.js#L22"
+    },
+    {
+      "name": "AWS CloudFront",
+      "kind": "cdn",
+      "evidence": "packages/bruno-app/rsbuild.config.mjs#L27"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/tests-linux.yml#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "unknown": [
+    "dependencies"
+  ],
+  "connections": [
+    {
+      "kind": "ipc-command",
+      "key": "send-http-request",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/network/index.js",
+        "packages/bruno-app/src/utils/network/index.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:run-collection-folder",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/network/index.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:save-request",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/collection.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:ai-chat-stream",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/ai/chat.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/chat.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:ai-copilot-sign-in",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/ai/copilot.js",
+        "packages/bruno-app/src/utils/ai/index.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:mock-server-start",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/mock-server/index.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/mock-server/index.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:check-openapi-updates",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/openapi-sync.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/openapi-sync.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "renderer:clone-git-repository",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/git.js",
+        "packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "datastore:runner_responses:get_runner_response",
+      "provided_by": [
+        "bruno"
+      ],
+      "used_by": [
+        "@usebruno/app"
+      ],
+      "evidence": [
+        "packages/bruno-electron/src/ipc/sqlite.js",
+        "packages/bruno-app/src/hooks/useStoredRunnerExchange/index.js"
+      ]
+    },
+    {
+      "kind": "embedded-assets",
+      "key": "packages/bruno-electron/web",
+      "provided_by": [
+        "@usebruno/app"
+      ],
+      "used_by": [
+        "bruno"
+      ],
+      "evidence": [
+        "scripts/build-electron.js",
+        "packages/bruno-electron/src/utils/trusted-url.js"
+      ]
+    }
+  ],
+  "traps": [
+    "packages/bruno-electron declares package name 'bruno' while root package.json is named 'usebruno' (private workspace root) and packages/bruno-app is named '@usebruno/app'",
+    "packages/bruno-docs/package.json (@usebruno/docs) is a stub package under packages/ that is NOT listed in root package.json workspaces",
+    "18 nested package.json files under e2e/tests/ and packages/bruno-tests/ (collection, collection_oauth2, collection_level_oauth2, additional-context-root-lib, external-lib-with-bru-req-res-objects, SSL and custom-search fixtures) are test fixture manifests rather than workspace build units",
+    "@usebruno/node-machine-id in packages/bruno-electron/package.json is an external npm dependency despite sharing the @usebruno scope, not a workspace package in this repository",
+    "packages/bruno-app uses Rsbuild (rsbuild.config.mjs) rather than Next.js, despite legacy NEXT_PUBLIC_POSTHOG_API_KEY and NEXT_PUBLIC_ENV variable names in source and packages/bruno-app/.env.production",
+    "Node versions disagree across .nvmrc files: root .nvmrc pins v24.22.3 (matching CLI Dockerfiles), packages/bruno-tests/.nvmrc pins v22.23.5, and test collection .nvmrc files pin v18",
+    "Direct dependencies across all 20 packages are omitted via unknown:['dependencies'] rather than partially enumerated; packages/bruno-app/public/static/diff2Html.js and diff2Html.min.css are vendored assets; packages/bruno-sqlite/SCHEMA.md is generated from migrations; .bru files are Bruno's custom plain-text API collection markup parsed by @usebruno/lang",
+    "packages/bruno-js requires building the browser sandbox bundle (sandbox:bundle-libraries) and packages/bruno-sqlite requires running generate before tests/builds; packages/bruno-electron/src/index.js throws in dev mode if bundle-browser-rollup.js is missing"
+  ],
+  "cases": [
+    "binary-file",
+    "build-generates-code",
+    "documentation-tree",
+    "dot-folder-facts",
+    "framework-per-unit",
+    "generated-file",
+    "independent-units",
+    "name-mismatch",
+    "path-alias",
+    "saas-service",
+    "service-from-config",
+    "test-only-framework",
+    "undeclared-connections",
+    "vendored-code",
+    "version-disagree",
+    "version-in-image",
+    "virtual-root"
+  ]
+}

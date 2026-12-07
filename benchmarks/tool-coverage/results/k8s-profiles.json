@@ -1,0 +1,97 @@
+{
+  "args": "tests/test_real_k8s_profiles.py -q --tb=short -p no:randomly",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "skaffold",
+      "repository": "GoogleCloudPlatform/bank-of-anthos",
+      "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+      "phase": "render",
+      "cwd": ".",
+      "argv": [
+        "skaffold",
+        "render",
+        "-p",
+        "<profile>",
+        "&&",
+        "skaffold",
+        "diagnose"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "profiles ['default', 'init-db-production', 'init-db-production-fwi', 'init-db-staging', 'production', 'production-fwi', 'production-fwi-ingress', 'staging']; production artifacts tied {'contacts': 'contacts', 'e2e-tests': 'bank-of-anthos', 'frontend': 'frontend', 'userservice': 'userservice'}, workloads tied {'contacts': 'contacts', 'frontend': 'frontend', 'userservice': 'userservice'}; services ['balancereader', 'contacts', 'frontend', 'ledgerwriter', 'transactionhistory', 'userservice']; development: [\"skaffold.yaml (skaffold profile development): opilot/base/jwt-secret.yaml' : lstat /work/iac/acm-multienv-cicd-anthos-au\"]",
+      "gap": ""
+    },
+    {
+      "tool": "skaffold",
+      "repository": "GoogleContainerTools/skaffold",
+      "commit": "d915e113210eb7590ccbc8363aeab38053172ab3",
+      "phase": "render",
+      "cwd": "examples/getting-started",
+      "argv": [
+        "skaffold",
+        "render",
+        "&&",
+        "skaffold",
+        "diagnose"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "no profiles: base rendered, units ['getting-started'], artifacts [{'context': '.', 'dockerfile': 'Dockerfile', 'image': 'skaffold-example', 'module': 'github-com-googlecontainertools-skaffold-examples-getting-started'}]",
+      "gap": ""
+    },
+    {
+      "tool": "kustomize",
+      "repository": "GoogleCloudPlatform/bank-of-anthos",
+      "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+      "phase": "render",
+      "cwd": ".",
+      "argv": [
+        "kustomize",
+        "build",
+        "<overlay>"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "27 overlays rendered, 19 with Service targets, 6 also with container ports; src/accounts/accounts-db/k8s/overlays/development/kustomization.yaml: ports {'accounts-db': [5432]}, Service ports {'accounts-db': [{'name': 'tcp', 'port': 5432, 'target': '5432'}]}, targets {'accounts-db': ['accounts-db']}",
+      "gap": ""
+    },
+    {
+      "tool": "helm",
+      "repository": "linkerd/linkerd2",
+      "commit": "1ea6b271718f90182bdf747490895784988e980e",
+      "phase": "render",
+      "cwd": "charts, viz/charts",
+      "argv": [
+        "helm",
+        "dependency",
+        "build",
+        "--skip-refresh",
+        "&&",
+        "helm",
+        "template"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "file:// subcharts built offline; rendered ['linkerd-viz:default', 'linkerd-viz:ha', 'linkerd2-cni:default']; linkerd-viz ports {'metrics-api': [8085, 9995], 'prometheus': [9090], 'tap': [8088, 8089, 9998], 'tap-injector': [8443, 9995], 'web': [8084, 9994]}",
+      "gap": ""
+    },
+    {
+      "tool": "helm",
+      "repository": "elastic/cloud-on-k8s",
+      "commit": "fea1947f389ea80d6d65986a2659987438afec2d",
+      "phase": "render",
+      "cwd": "deploy",
+      "argv": [
+        "helm",
+        "template",
+        "daodan",
+        "deploy/eck-operator"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "eck-operator: ports {'elastic-operator': [9443]}, Service ports {'elastic-operator-webhook': [{'name': 'https', 'port': 443, 'target': '9443'}]}, targets {'elastic-operator-webhook': ['elastic-operator']}",
+      "gap": ""
+    }
+  ]
+}

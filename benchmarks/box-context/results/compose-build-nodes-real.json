@@ -1,0 +1,126 @@
+{
+  "args": "tests/test_real_native_task_tools.py::test_real_compose_service_built_and_started_with_daodan tests/test_real_native_task_tools.py::test_real_otel_cart_build_is_owned_by_the_cart_module tests/test_command_nodes.py tests/test_module_commands.py tests/test_box_runnable.py tests/test_codebase_map_premap_dockerfile.py tests/test_codebase_map_premap_profiles.py tests/test_codebase_map_premap.py -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 command_files entries",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "sh",
+        "-c",
+        "cd . && exec daodan-dockerfile --compose compose.yaml",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 docker_builds entries",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "v6-pair",
+      "cwd": "flask",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "web"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "v6 uses project root . for build at compose.yaml:3 and up at compose.yaml:2",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "image",
+      "cwd": "flask",
+      "argv": [
+        "buildctl",
+        "build",
+        "--opt",
+        "target=builder"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Build and image import; on this temporary checkout only: registry-1.docker.io, auth.docker.io, production.cloudfront.docker.com",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "service",
+      "cwd": "flask",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "web"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Daodan checks web readiness on port 8000",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "module",
+      "cwd": ".",
+      "argv": [
+        "daodan-dockerfile",
+        "--compose",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cart owns src/cart/src/Dockerfile; build context: .",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "v6-pair",
+      "cwd": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "build",
+        "cart"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "v6 uses root . for build at compose.yaml:83 and up at compose.yaml:80. Sibling checkout commands are not citable for cart.",
+      "gap": ""
+    }
+  ]
+}

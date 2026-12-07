@@ -1,0 +1,80 @@
+"""pip's requirements files: uv's resolution of a unit's files (`uv pip compile`) as a package graph, and every
+requirements file the pre-map names in the analyzer's environment and in the dynamic step's restore.
+
+The answer here is in the shape uv 0.11 prints it (`uv pip compile --universal --no-header`); the run on a real
+project is on Modal (`tests/test_real_package_build_tools.py`).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from daodan.core import engine_tools, premap, preparation, snapshot
+from daodan.core.premap import requirements, uv_pip
+
+# `-e ./lib`: an unnamed line, whose `via` is its own; `-c constraints.txt` constrains and requires nothing
+COMPILED = ("certifi==2026.11.20\n    # via requests\nflask==3.1.0\n    # via -r requirements/base.txt\n"
+            "-e ./lib\n    # via requests\n"
+            "idna==3.21\n    # via\n    #   -c constraints.txt\n    #   requests\n    #   yarl\nrequests==2.32.3\n"
+            "    # via -r requirements/base.txt\npytest==8.3.2\n    # via -r requirements-dev.txt\n"
+            "yarl==1.18.0\n    # via requests[socks]\n")
+
+
+def project(tmp_path: Path, files: dict) -> Path:
+    root = tmp_path / "proj"
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    return manifest
+
+
+def test_uv_resolves_the_files_pip_is_given_and_its_via_lines_are_the_edges(tmp_path):
+    manifest = project(tmp_path, {"requirements/base.txt": "flask\nrequests\n",
+                                  "requirements-dev.txt": "-r requirements/base.txt\npytest\n",
+                                  "constraints.txt": "idna<4\n", "requirements.txt": "-r requirements/base.txt\n"
+                                                                                     "-c constraints.txt\n",
+                                  # pip-tools' layered `.in`: constrained by the lock pip is still given
+                                  "requirements/prod.in": "flask\n",
+                                  "requirements/prod.txt": "# pip-compile --output-file=prod.txt prod.in\nflask==3.1.0\n",
+                                  "requirements/dev.in": "-c prod.txt\npytest\n"})
+    asked = []
+
+    def run(commands, **_):
+        asked.extend(commands)
+        return [{"returncode": 0, "stdout": COMPILED, "stderr": "", "root": "/work"} for _ in commands]
+
+    record = premap.write(manifest, sources=(requirements, uv_pip), runner=run)
+    assert [(c["cwd"], c["argv"]) for c in asked] == [(".", [*uv_pip.COMPILE, "requirements-dev.txt"]),
+                                                       (".", [*uv_pip.COMPILE, "requirements.txt"]),
+                                                       (".", [*uv_pip.COMPILE, "requirements/prod.txt"])]  # one at a time
+    graph, _, _ = record["package_graphs"]
+    assert (graph["ecosystem"], graph["path"]) == ("pypi", "requirements-dev.txt")
+    nodes = graph["nodes"]
+    assert nodes[0]["manifest"] == "requirements-dev.txt"
+    edges = {(nodes[i]["name"] if i else "unit", nodes[e["to"]]["name"]) for i, node in enumerate(nodes)
+             for e in node["dependencies"]}
+    assert edges == {("unit", "flask"), ("unit", "requests"), ("unit", "pytest"), ("requests", "certifi"),
+                     ("requests", "idna"), ("yarl", "idna"), ("requests", "yarl")}
+    assert [(node["name"], node["version"]) for node in nodes[1:3]] == [("certifi", "2026.11.20"), ("flask", "3.1.0")]
+
+
+def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path):
+    manifest = project(tmp_path, {"requirements.txt": "nosuchpackage==9\n"})
+    record = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
+        {"returncode": 1, "stdout": "", "stderr": "  x No solution found when resolving dependencies", "root": "/work"}
+        for _ in commands])
+    assert "package_graphs" not in record
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
+    assert gap["path"] == "." and "No solution" in gap["detail"]
+
+
+def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path):
+    for rel in ("requirements/base.txt", "requirements-dev.txt", "requirements.in", "setup.py"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("x\n", encoding="utf-8")
+    names = ["requirements/base.txt", "requirements-dev.txt", "requirements.in", "setup.py"]
+    assert engine_tools.python_manifests(tmp_path, names) == ["requirements-dev.txt", "requirements/base.txt"]
+    line = preparation.restore("pip", ["."])
+    # the root file, the project's own dependencies, always; every other requirements file beside it
+    assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line

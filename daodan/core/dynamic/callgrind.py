@@ -37,6 +37,7 @@ import posixpath
 import re
 from pathlib import Path
 
+from daodan.core import confinement
 from daodan.core import dynamic
 from daodan.core import preparation
 
@@ -68,6 +69,7 @@ DECLARATORS = ("identifier", "field_identifier", "qualified_identifier", "destru
 RUSTC = re.compile(r"^/rustc/[0-9a-f]+/library/([^/]+)/")
 REGISTRY = re.compile(r"/registry/src/[^/]+/([^/]+)-(\d+\.\d+\.\d+[^/]*)/")
 CHECKOUT = re.compile(r"/git/checkouts/([^/]+)-[0-9a-f]+/[^/]+/")
+MALFORMED = "a record that is not what the reader writes"  # the project's processes write in the folder too
 OUTSIDE, NOT_READ, NOT_AT_CALL, AMBIGUOUS = ("made outside the project", "a file tree-sitter does not read",
                                              "not at a call expression", "more than one call at the position")
 ACCERR = "Bad permissions for mapped region"  # how Valgrind words a fatal SIGSEGV whose code is SEGV_ACCERR
@@ -224,7 +226,7 @@ class _Source:
     """One file as tree-sitter reads it: its call expressions by the lines they can be placed at, its callables."""
 
     def __init__(self, path: Path, language: str):
-        from daodan.core.languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser, nodes_of_types
         loaded = get_parser(language)
         if loaded is None:
             raise OSError(f"no tree-sitter grammar of {language}")
@@ -233,10 +235,7 @@ class _Source:
             from daodan.core.languages import cfamily
             data = cfamily.prepare(data, language)[0]  # what the snapshot's reader parses: lengths kept
         self.data, self.calls, self.callables = data, collections.defaultdict(list), []
-        stack = [loaded[0].parse(data).root_node]
-        while stack:
-            node = stack.pop()
-            stack.extend(node.children)
+        for node in nodes_of_types(language, loaded[0].parse(data).root_node, (*CALLABLES, "call_expression")):
             if node.type in CALLABLES:
                 self.callables.append(node)
             function = node.child_by_field_name("function") if node.type == "call_expression" else None
@@ -287,10 +286,14 @@ class _Source:
 def read(folder: Path, project: Path, root: str = WORK) -> tuple[list[dict], dict]:
     """The sites of an observation, `calls.json` in `folder` as `callgrind_sites.py` wrote it, placed on the
     sources of `project`; and what it says of itself: the traced `processes`, the `calls` read, the calls with no
-    site by cause (`unplaced`, the container's causes among them)."""
+    site by cause (`unplaced`, the container's causes among them). The file is untrusted (`dynamic.recorded`):
+    one that is no such table reads as none, a call of another shape is counted `MALFORMED`, and a file name that
+    leaves `project` (`confinement.safe_subpath`) is `OUTSIDE`."""
     try:
-        data = json.loads((Path(folder) / "calls.json").read_text(encoding="utf-8"))
+        data = dynamic.decoded(dynamic.recorded(Path(folder) / "calls.json"))
     except (OSError, ValueError):
+        return [], {}
+    if not isinstance(data, dict) or not isinstance(data.get("calls"), list):
         return [], {}
     prefix, sources = root.rstrip("/") + "/", {}
 
@@ -299,15 +302,26 @@ def read(folder: Path, project: Path, root: str = WORK) -> tuple[list[dict], dic
         if rel is None:
             return None, OUTSIDE
         if rel not in sources:
-            language, path = LANGUAGE.get(posixpath.splitext(rel)[1].lower()), Path(project) / rel
+            language = LANGUAGE.get(posixpath.splitext(rel)[1].lower())
+            try:
+                path = confinement.safe_subpath(Path(project), rel, check_links=False)  # a link inside stays
+            except confinement.ConfinementError:
+                return None, OUTSIDE
             try:
                 sources[rel] = _Source(path, language) if language and path.is_file() else None
             except OSError:
                 sources[rel] = None
         return (rel, sources[rel]) if sources[rel] is not None else (None, NOT_READ)
 
-    found, unplaced = collections.defaultdict(dict), collections.Counter(data.get("unread") or {})
-    for file, line, column, callee_file, callee_line, _callee_column, callee, obj, _count in data["calls"]:
+    unread, shape = data.get("unread"), (str, int, int, str, int, int, str, str, int)
+    found, unplaced = collections.defaultdict(dict), collections.Counter(
+        {why: count for why, count in unread.items() if type(count) is int} if isinstance(unread, dict) else {})
+    for call in data["calls"]:
+        if not (isinstance(call, list) and len(call) == len(shape)
+                and all(type(value) is kind for value, kind in zip(call, shape))):
+            unplaced[MALFORMED] += 1
+            continue
+        file, line, column, callee_file, callee_line, _callee_column, callee, obj, _count = call
         rel, held = source(file)
         if rel is None:
             unplaced[held] += 1
@@ -329,5 +343,6 @@ def read(folder: Path, project: Path, root: str = WORK) -> tuple[list[dict], dic
     sites = [{"file": rel, "line": row, "column": col, "name": name, "role": "call",
               "callees": [end for _key, end in sorted(ends.items())]}
              for (rel, row, col, name), ends in sorted(found.items())]
-    return sites, {"processes": data.get("processes", 0), "calls": len(data["calls"]),
+    processes = data.get("processes", 0)
+    return sites, {"processes": processes if type(processes) is int else 0, "calls": len(data["calls"]),
                    "unplaced": dict(sorted(unplaced.items()))}

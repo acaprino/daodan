@@ -1,0 +1,71 @@
+{
+  "args": "tests/test_real_extra_build_tools.py -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "lerna",
+      "repository": "lerna/getting-started-example",
+      "commit": "71f430ff5df8ca48de465dcb288983bf472c5cc1",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "node_modules/.bin/lerna",
+        "bootstrap",
+        "--ignore-scripts"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "{'restores': {'npm': ['.', 'packages/footer', 'packages/header', 'packages/remixapp']}, 'lines': ['for f in \\'.\\' \\'packages/footer\\' \\'packages/header\\' \\'packages/remixapp\\'; do ( cd \"$f\" && if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then npm ci --ignore-scripts --no-audit --no-fund; else npm install --ignore-scripts --no-audit --no-fund; fi ) > /tmp/daodan-restore.log 2>&1 || { printf \\'DAODAN-RESTORE-FAILED npm %s\\\\n\\' \"$f\"; { grep -E \\'^npm (error|ERR!)\\' /tmp/daodan-restore.log || tail -n 30 /tmp/daodan-restore.log; } | head -n 30; echo DAODAN-RESTORE-END; } >&2; done; true'], 'generate': ['for f in \\'.\\' \\'packages/footer\\' \\'packages/header\\' \\'packages/remixapp\\'; do ( cd \"$f\" && timeout 600 sh -c \\'npm rebuild\\' ) > /tmp/daodan-restore.log 2>&1 || { printf \\'DAODAN-GENERATE-FAILED npm %s\\\\n\\' \"$f\"; { grep -E \\'^npm (error|ERR!)\\' /tmp/daodan-restore.log || tail -n 30 /tmp/daodan-restore.log; } | head -n 30; echo DAODAN-GENERATE-END; } >&2; done; true'], 'gaps': [], 'hosts': ()}"
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "package.json#scripts.build (vite build); package.json#scripts.dev (vite --port 4173)",
+      "gap": ""
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/corepack/bin/corepack",
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "   0.59 kB \u2502 gzip:  0.41 kB\ndist/assets/use-favorite-article-BnGGh3g0.js        0.65 kB \u2502 gzip:  0.41 kB\ndist/assets/use-profile-DiF83Oo2.js                 0.67 kB \u2502 gzip:  0.38 kB\ndist/assets/Home-O2J4nHRm.js                        1.53 kB \u2502 gzip:  0.80 kB\ndist/assets/Login-BsjIOD3P.js                       1.85 kB \u2502 gzip:  0.97 kB\ndist/assets/Register-B9sJn9y5.js                    2.09 kB \u2502 gzip:  1.02 kB\ndist/assets/Profile-C_UWrdUA.js                     2.14 kB \u2502 gzip:  1.06 kB\ndist/assets/EditArticle-BrLM8dEp.js                 2.64 kB \u2502 gzip:  1.17 kB\ndist/assets/Settings-DF577C22.js                    2.81 kB \u2502 gzip:  1.21 kB\ndist/assets/index-0FUQad_1.js                       3.43 kB \u2502 gzip:  1.63 kB\ndist/assets/ArticlesList-7xCnyuUF.js                6.31 kB \u2502 gzip:  2.41 kB\ndist/assets/runtime-dom.esm-bundler-DdIrJhYr.js     7.72 kB \u2502 gzip:  3.57 kB\ndist/assets/router-Da_FE6Zq.js                     10.32 kB \u2502 gzip:  4.40 kB\ndist/assets/vue-router-CLppPpmR.js                 29.77 kB \u2502 gzip: 11.12 kB\ndist/assets/Article-DgFKicBs.js                    54.12 kB \u2502 gzip: 17.24 kB\ndist/assets/runtime-core.esm-bundler-DvtSYmKL.js   61.42 kB \u2502 gzip: 23.86 kB\n\n\u2713 built in 288ms",
+      "gap": ""
+    },
+    {
+      "tool": "vite",
+      "repository": "mutoe/vue3-realworld-example-app",
+      "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port 4173 ready",
+      "gap": ""
+    }
+  ]
+}

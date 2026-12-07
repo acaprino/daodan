@@ -1,0 +1,363 @@
+{
+  "case": "lipgloss-lib",
+  "root": "lipgloss-lib",
+  "scope": "sistema",
+  "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Lip Gloss library",
+      "type": "altro",
+      "what": "Go API for rendering styled terminal output.",
+      "proof": [
+        {
+          "at": "go.mod:1",
+          "has": "module charm.land/lipgloss/v2"
+        }
+      ],
+      "members": [
+        "style.go",
+        "join.go",
+        "table",
+        "list",
+        "tree",
+        "writer.go"
+      ]
+    },
+    {
+      "name": "Style rendering",
+      "type": "funzionalità",
+      "what": "Applies a style to one or more strings.",
+      "proof": [
+        {
+          "at": "style.go:268",
+          "has": "func (s Style) Render"
+        }
+      ],
+      "inside": "Lip Gloss library",
+      "members": [
+        "style.go",
+        "set.go",
+        "color.go"
+      ]
+    },
+    {
+      "name": "Block layout",
+      "type": "funzionalità",
+      "what": "Aligns and joins rendered text blocks in two dimensions.",
+      "proof": [
+        {
+          "at": "join.go:28",
+          "has": "func JoinHorizontal"
+        }
+      ],
+      "inside": "Lip Gloss library",
+      "members": [
+        "join.go",
+        "align.go",
+        "size.go"
+      ]
+    },
+    {
+      "name": "Table rendering",
+      "type": "funzionalità",
+      "what": "Builds and renders styled tables from structured entries.",
+      "proof": [
+        {
+          "at": "table/table.go:402",
+          "has": "func (t *Table) Render"
+        }
+      ],
+      "inside": "Lip Gloss library",
+      "members": [
+        "table"
+      ]
+    },
+    {
+      "name": "Color-adapting writer",
+      "type": "funzionalità",
+      "what": "Writes output through a color-profile-aware stdout writer.",
+      "proof": [
+        {
+          "at": "writer.go:14",
+          "has": "colorprofile.NewWriter(os.Stdout"
+        }
+      ],
+      "inside": "Lip Gloss library",
+      "members": [
+        "writer.go"
+      ]
+    },
+    {
+      "name": "Test and coverage automation",
+      "type": "altro",
+      "what": "Runs Go tests and coverage jobs.",
+      "proof": [
+        {
+          "at": "Taskfile.yaml:14",
+          "has": "go test ./..."
+        }
+      ],
+      "members": [
+        "Taskfile.yaml",
+        ".github/workflows"
+      ]
+    },
+    {
+      "name": "Calling Go application",
+      "type": "attore",
+      "what": "Embeds Lip Gloss or runs an example in a terminal.",
+      "proof": [
+        {
+          "at": "examples/layout/main.go:36",
+          "has": "func main()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Terminal output",
+      "type": "dispositivo",
+      "what": "Receives formatted output strings.",
+      "proof": [
+        {
+          "at": "writer.go:25",
+          "has": "fmt.Fprintln(Writer"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs repository coverage workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:1",
+          "has": "name: coverage"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository workflow"
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "what": "Collects CI coverage reports.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:32",
+          "has": "goveralls -coverprofile"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "coverage reporting",
+      "mode": "CI upload"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Render a styled terminal layout",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "Style rendering",
+        "Block layout",
+        "Color-adapting writer",
+        "Terminal output"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Uses the layout example or integrates the styling API."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "Style rendering",
+          "kind": "chiama",
+          "data": "Rendered block",
+          "cite": "examples/layout/main.go:328",
+          "has": "NewStyle().MarginLeft(1).Render(colors)"
+        },
+        {
+          "from": "Style rendering",
+          "to": "Block layout",
+          "kind": "trasferisce",
+          "data": "Styled blocks for horizontal composition",
+          "cite": "examples/layout/main.go:328",
+          "has": "JoinHorizontal"
+        },
+        {
+          "from": "Block layout",
+          "to": "Color-adapting writer",
+          "kind": "trasferisce",
+          "data": "Composed terminal output",
+          "cite": "examples/layout/main.go:328",
+          "has": "doc.WriteString"
+        },
+        {
+          "from": "Color-adapting writer",
+          "to": "Terminal output",
+          "kind": "scrive",
+          "data": "Color-adapted standard output",
+          "cite": "writer.go:25",
+          "has": "fmt.Fprintln(Writer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal output",
+          "what": "Receives the resulting ANSI-styled text."
+        }
+      ]
+    },
+    {
+      "name": "Render a terminal table",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "Table rendering",
+        "Style rendering"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Builds a table of data and supplies styling rules."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "Table rendering",
+          "kind": "chiama",
+          "data": "Table builder",
+          "cite": "examples/table/languages/main.go:36",
+          "has": "table.New()"
+        },
+        {
+          "from": "Table rendering",
+          "to": "Style rendering",
+          "kind": "usa",
+          "data": "Styles selected per row and column",
+          "cite": "examples/table/languages/main.go:43",
+          "has": "table.HeaderRow"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Table rendering",
+          "what": "Returns a rendered terminal table string."
+        }
+      ]
+    },
+    {
+      "name": "Run the workspace coverage job",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Test and coverage automation",
+        "Coveralls"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Starts the coverage workflow on a repository event."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Test and coverage automation",
+          "kind": "attiva",
+          "data": "Go test with race detection",
+          "cite": ".github/workflows/coverage.yml:30",
+          "has": "go test -race"
+        },
+        {
+          "from": "Test and coverage automation",
+          "to": "Coveralls",
+          "kind": "trasferisce",
+          "data": "Coverage profile sent by goveralls",
+          "cite": ".github/workflows/coverage.yml:32",
+          "has": "goveralls -coverprofile"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Coveralls",
+          "what": "Receives the Go test coverage report."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "charm.land/lipgloss/v2",
+      "path": ".",
+      "manifest": "go.mod"
+    },
+    {
+      "name": "examples",
+      "path": "examples",
+      "manifest": "examples/go.mod"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Local rendering and color output depend on the terminal.",
+      "why": "No terminal program is executed to generate this static reference."
+    }
+  ]
+}

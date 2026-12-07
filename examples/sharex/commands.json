@@ -1,0 +1,512 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "sharex",
+  "commit": "9a806cad31da045b8d474f406a2ddc20280a86df",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "--runtime",
+        "${{ env.RUNTIME_ID }}",
+        "${{ env.SOLUTION_FILE_PATH }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Restore NuGet packages for the selected Windows runtime and main solution.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "declared_in": ".github/workflows/pr.yml:53",
+      "has": "dotnet restore --runtime",
+      "also_in": [
+        ".github/workflows/build.yml:101"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME_ID",
+            "at": ".github/workflows/pr.yml:49"
+          },
+          {
+            "name": "SOLUTION_FILE_PATH",
+            "at": ".github/workflows/pr.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "--runtime",
+        "win-x64",
+        "ShareX.Setup/ShareX.Setup.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Restore x64 packages for the setup helper in ARM64 build jobs.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/pr.yml:56",
+      "has": "dotnet restore --runtime \"win-x64\"",
+      "also_in": [
+        ".github/workflows/build.yml:104"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--no-restore",
+        "--configuration",
+        "${{ matrix.configuration }}",
+        "-p:Platform=${{ matrix.platform }}",
+        "--self-contained",
+        "true",
+        "/m",
+        "${{ env.SOLUTION_FILE_PATH }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the restored solution for the selected configuration and architecture. Steam jobs build x64 only.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "declared_in": ".github/workflows/pr.yml:60",
+      "has": "dotnet build --no-restore",
+      "also_in": [
+        ".github/workflows/build.yml:108"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "--runtime",
+            "${{ env.RUNTIME_ID }}",
+            "${{ env.SOLUTION_FILE_PATH }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/pr.yml:53"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "SOLUTION_FILE_PATH",
+            "at": ".github/workflows/pr.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "--no-build",
+        "--configuration",
+        "${{ matrix.configuration }}",
+        "-p:Platform=${{ matrix.platform }}",
+        "--self-contained",
+        "true",
+        "-o",
+        "ShareX/bin/${{ matrix.configuration }}/${{ env.RUNTIME_ID }}",
+        "ShareX/ShareX.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the already-built desktop app as self-contained output under its configuration and Windows runtime folder.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:113",
+      "has": "dotnet publish --no-build",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "--runtime",
+            "${{ env.RUNTIME_ID }}",
+            "${{ env.SOLUTION_FILE_PATH }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:101"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "--configuration",
+            "${{ matrix.configuration }}",
+            "-p:Platform=${{ matrix.platform }}",
+            "--self-contained",
+            "true",
+            "/m",
+            "${{ env.SOLUTION_FILE_PATH }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:108"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME_ID",
+            "at": ".github/workflows/build.yml:62"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--configuration",
+        "${{ matrix.configuration }}",
+        "-p:Platform=x64",
+        "--self-contained",
+        "true",
+        "ShareX.Setup/ShareX.Setup.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the package helper as an x64 executable for execution on the Windows runner.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:188",
+      "has": "dotnet build --configuration",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ShareX.Setup",
+      "root": ".",
+      "argv": [
+        "ShareX.Setup/bin/${{ matrix.configuration }}/win-x64/ShareX.Setup.exe",
+        "-silent",
+        "-job",
+        "${{ matrix.configuration }}",
+        "-platform",
+        "${{ matrix.platform }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Package the prepared desktop outputs using the selected Windows configuration and target architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:193",
+      "has": "ShareX.Setup.exe\" -silent -job",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "publish",
+            "--no-build",
+            "--configuration",
+            "${{ matrix.configuration }}",
+            "-p:Platform=${{ matrix.platform }}",
+            "--self-contained",
+            "true",
+            "-o",
+            "ShareX/bin/${{ matrix.configuration }}/${{ env.RUNTIME_ID }}",
+            "ShareX/ShareX.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:113"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "--configuration",
+            "${{ matrix.configuration }}",
+            "-p:Platform=x64",
+            "--self-contained",
+            "true",
+            "ShareX.Setup/ShareX.Setup.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:188"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          },
+          {
+            "name": "Inno Setup for the desktop installer recipe",
+            "at": "ShareX.Setup/Program.cs:273"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [
+        "ShareX.exe"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Open the installed Windows desktop capture client.",
+      "in_daodan": "not measured",
+      "declared_in": "ShareX.Setup/InnoSetup/ShareX-setup.iss:15",
+      "has": "MyAppName + \".exe\"",
+      "also_in": [
+        "ShareX/Program.cs:47"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive Windows desktop compatible with the main project platform",
+            "at": "ShareX/ShareX.csproj:8"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Avalonia capture app"
+    },
+    {
+      "kind": "starts",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "ShareX/ShareX.csproj",
+        "--configuration",
+        "Debug",
+        "-p:Platform=x64"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Propose a Windows x64 development launch of the main Avalonia desktop app.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "ShareX/ShareX.csproj:3",
+        "ShareX/Program.cs:47",
+        "Directory.build.props:13",
+        ".github/workflows/pr.yml:60"
+      ],
+      "why": "The GUI executable project and x64 debug configuration are defined in the checkout. The development invocation maps those declarations onto dotnet run.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop compatible with the main project platform",
+            "at": "ShareX/ShareX.csproj:8"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Avalonia capture app"
+    },
+    {
+      "kind": "starts",
+      "unit": "ShareX.ImageEditor.App",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj",
+        "--configuration",
+        "Debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Propose launching the stand-alone desktop editor from its companion project.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "ShareX.ImageEditor.sln:7",
+        "ShareX.ImageEditor.App/Program.cs:37"
+      ],
+      "why": "The editor app has its own solution member and entry point, so it can be launched separately for editor development.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows .NET SDK 11.0.x as configured in CI",
+            "at": ".github/workflows/pr.yml:43"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive Windows desktop compatible with the main project platform",
+            "at": "ShareX/ShareX.csproj:8"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Image editing"
+    },
+    {
+      "kind": "tests",
+      "unit": "ShareX",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "Scripts/Test-ResxTools.ps1"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "what": "Run fixture-driven resource tooling assertions in a temporary artifact area.",
+      "in_daodan": "not measured",
+      "declared_in": "Scripts/Test-ResxTools.ps1:1",
+      "has": "#requires -Version 7.2",
+      "runner": "PowerShell resource fixture assertions",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "PowerShell 7.2 or newer for the resource test harness",
+            "at": "Scripts/Test-ResxTools.ps1:1"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "SOLUTION_FILE_PATH",
+      "what": "Selects the primary solution for the CI restore and build steps.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr.yml:53",
+        ".github/workflows/pr.yml:60",
+        ".github/workflows/build.yml:101"
+      ],
+      "default_in": null,
+      "units": [
+        "ShareX",
+        "ShareX.Setup"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/pr.yml:34"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:42"
+        }
+      ]
+    },
+    {
+      "name": "RUNTIME_ID",
+      "what": "The CI matrix maps x64 and ARM64 to the corresponding win-x64 or win-arm64 runtime used for restore and publish.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/pr.yml:53",
+        ".github/workflows/build.yml:113"
+      ],
+      "default_in": null,
+      "units": [
+        "ShareX",
+        "ShareX.Setup"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/pr.yml:49"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build.yml:62"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "what": "End-to-end desktop capture test command",
+      "why": "The pinned CI workflows build the application. The repository resource scripts check localization and theme conventions separately."
+    },
+    {
+      "class": "no_debug",
+      "what": "Project-declared command-line debugger launch",
+      "why": "The main window provides access to the application debug log, and the solution exposes a Debug build configuration."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Credentials for optional configured upload destinations",
+      "why": "Account or service setup belongs to the selected destination. A standard local screen capture does not require destination credentials."
+    },
+    {
+      "class": "other_kind",
+      "what": "Translation and accent contrast checks.",
+      "why": "Scripts/ValidateTranslations.ps1 and Scripts/ValidateAccentContrast.ps1 validate resource conventions. Scripts/Test-ResxTools.ps1 is the fixture-driven test harness."
+    }
+  ]
+}

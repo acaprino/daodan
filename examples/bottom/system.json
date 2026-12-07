@@ -1,0 +1,795 @@
+{
+  "case": "bottom",
+  "root": "bottom",
+  "scope": "sistema",
+  "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Bottom",
+      "type": "altro",
+      "members": [
+        "src",
+        "tests",
+        "build.rs",
+        "Cargo.toml",
+        "Cargo.lock",
+        ".cargo",
+        "scripts",
+        "docs",
+        "schema",
+        "sample_configs",
+        "assets",
+        "desktop",
+        "wix",
+        ".github",
+        "Cross.toml",
+        "clippy.toml",
+        "rustfmt.toml",
+        "codecov.yml"
+      ],
+      "what": "A customizable cross-platform TUI system and process monitor (btm) written in Rust on Ratatui and Crossterm, together with its JSON Schema generator and validator, MkDocs documentation site, packaging metadata, and GitHub Actions CI and release pipelines.",
+      "proof": [
+        {"at": "Cargo.toml:2", "has": "name = \"bottom\""},
+        {"at": "Cargo.toml:60", "has": "name = \"btm\""}
+      ]
+    },
+
+    {
+      "name": "System monitor application",
+      "type": "applicazione",
+      "inside": "Bottom",
+      "on": ["Terminal"],
+      "members": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "build.rs",
+        "src",
+        "tests",
+        "sample_configs",
+        ".cargo"
+      ],
+      "what": "The bottom Rust crate and btm TUI binary: parses CLI flags and bottom.toml configuration, polls OS and hardware metrics on a background thread, renders interactive graphs and tables in the terminal, and lets the user search, filter, and kill processes.",
+      "proof": [
+        {"at": "src/bin/main.rs:5", "has": "fn main() -> anyhow::Result<()>"},
+        {"at": "src/lib.rs:332", "has": "pub fn start_bottom("}
+      ]
+    },
+    {
+      "name": "Config schema generator",
+      "type": "funzionalità",
+      "inside": "Bottom",
+      "members": [
+        "scripts/schema_gen",
+        "scripts/schema",
+        "schema"
+      ],
+      "what": "Standalone schema_gen Rust crate, shell wrapper scripts, and Python jsonschema-rs validator that produce and test versioned JSON Schema files for bottom.toml.",
+      "proof": [
+        {"at": "scripts/schema_gen/Cargo.toml:2", "has": "name = \"schema_gen\""},
+        {"at": "scripts/schema/validator.py:12", "has": "def main():"}
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "inside": "Bottom",
+      "on": ["Browser"],
+      "members": ["docs"],
+      "what": "Versioned MkDocs Material documentation site published with mike to bottom.pages.dev, including Python build hooks for the nightly banner and latest nightly release redirect.",
+      "proof": [
+        {"at": "docs/mkdocs.yml:2", "has": "site_name: bottom"},
+        {"at": "docs/mkdocs.yml:4", "has": "site_url: https://bottom.pages.dev"}
+      ]
+    },
+    {
+      "name": "Packaging and CI",
+      "type": "altro",
+      "inside": "Bottom",
+      "members": [
+        ".github",
+        "scripts/ci",
+        "scripts/hooks",
+        "scripts/windows",
+        "assets",
+        "desktop",
+        "wix",
+        "Cross.toml",
+        "codecov.yml",
+        "clippy.toml",
+        "rustfmt.toml"
+      ],
+      "what": "GitHub Actions workflows, composite BSD VM test action, Chocolatey/WiX/deb/rpm/desktop packaging assets, Cross configuration, and developer git hook scripts.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:10", "has": "name: ci"},
+        {"at": "wix/main.wxs:40", "has": "Name='bottom'"}
+      ]
+    },
+
+    {
+      "name": "Entry point and options",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": [
+        "src/bin/main.rs",
+        "src/lib.rs::start_bottom",
+        "src/lib.rs::cleanup_terminal",
+        "src/lib.rs::reset_stdout",
+        "src/lib.rs::panic_hook",
+        "src/options.rs",
+        "src/options",
+        "src/constants.rs",
+        "src/utils/cancellation_token.rs"
+      ],
+      "what": "CLI argument parsing with clap, bottom.toml lookup and auto-creation, layout and theme resolution (including terminal light/dark detection), terminal raw-mode setup/teardown, and Ctrl-C termination handling.",
+      "proof": [
+        {"at": "src/options/args.rs:795", "has": "pub fn get_args() -> BottomArgs"},
+        {"at": "src/options.rs:282", "has": "pub(crate) fn init_app("}
+      ]
+    },
+    {
+      "name": "Terminal UI",
+      "type": "schermata",
+      "inside": "System monitor application",
+      "on": ["Terminal"],
+      "members": [
+        "src/canvas.rs",
+        "src/canvas/widgets",
+        "src/canvas/components",
+        "src/canvas/dialogs",
+        "src/canvas/drawing_utils.rs",
+        "src/components.rs",
+        "src/components",
+        "src/widgets"
+      ],
+      "what": "Ratatui-rendered TUI dashboard with CPU, memory, network, disk, disk I/O, temperature, GPU, battery, and process widgets, basic mode, process search bar, help dialog, command dialog, and process kill dialog.",
+      "proof": [
+        {"at": "src/canvas.rs:32", "has": "pub struct Painter"},
+        {"at": "src/canvas.rs:88", "has": "pub fn draw_data<B: Backend>("}
+      ]
+    },
+    {
+      "name": "Event loop and input",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": [
+        "src/lib.rs::create_input_thread",
+        "src/event.rs",
+        "src/app.rs",
+        "src/app/layout_manager.rs",
+        "src/app/states.rs",
+        "src/app/filter.rs",
+        "src/utils/input.rs",
+        "src/utils/natural_sort.rs",
+        "src/utils/strings.rs",
+        "src/utils/conversion.rs",
+        "src/utils/data_units.rs",
+        "src/utils/general.rs",
+        "src/utils/int_hash.rs"
+      ],
+      "what": "Crossterm input polling thread and main event loop dispatching keyboard, mouse, paste, resize, data update, retention cleanup, and termination events to App state.",
+      "proof": [
+        {"at": "src/lib.rs:181", "has": "fn create_input_thread("},
+        {"at": "src/app.rs:132", "has": "pub struct App"}
+      ]
+    },
+    {
+      "name": "Telemetry collector",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": [
+        "src/lib.rs::create_collection_thread",
+        "src/collection.rs",
+        "src/collection"
+      ],
+      "what": "Background collection thread harvesting CPU, memory (RAM, swap, ZFS ARC, zram, zswap), disks and I/O counters, network, temperatures, processes, batteries, and NVIDIA/AMD/Intel GPUs across platforms.",
+      "proof": [
+        {"at": "src/lib.rs:253", "has": "fn create_collection_thread("},
+        {"at": "src/collection.rs:442", "has": "pub fn update_data(&mut self)"}
+      ]
+    },
+    {
+      "name": "Data store",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": ["src/app/data"],
+      "what": "In-memory DataStore holding time-series history, latest process/disk/temperature/battery snapshots, freeze mode state, and retention-based data pruning.",
+      "proof": [
+        {"at": "src/app/data/store.rs:414", "has": "pub struct DataStore"},
+        {"at": "src/app/data/store.rs:462", "has": "pub fn eat_data("}
+      ]
+    },
+    {
+      "name": "Process killer",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": ["src/utils/process_killer.rs"],
+      "what": "Platform-specific process termination via libc::kill on Unix and OpenProcess/TerminateProcess on Windows.",
+      "proof": [
+        {"at": "src/utils/process_killer.rs:63", "has": "pub fn kill_process_given_pid(pid: Pid, signal: usize)"},
+        {"at": "src/utils/process_killer.rs:54", "has": "pub fn kill_process_given_pid(pid: Pid)"}
+      ]
+    },
+    {
+      "name": "Debug logger",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": ["src/utils/logging.rs"],
+      "what": "Optional fern and log backend compiled behind the logging feature flag that writes diagnostic records to debug.log.",
+      "proof": [
+        {"at": "src/utils/logging.rs:2", "has": "pub fn init_logger("}
+      ]
+    },
+    {
+      "name": "Build-time asset generator",
+      "type": "funzionalità",
+      "inside": "System monitor application",
+      "members": ["build.rs"],
+      "what": "Cargo build script that compiles src/options/args.rs to emit shell completions (Bash, Zsh, Fish, PowerShell, Elvish, Fig, Nushell) and btm.1 manpage when BTM_GENERATE is set, and injects NIGHTLY_VERSION in CI builds.",
+      "proof": [
+        {"at": "build.rs:39", "has": "fn btm_generate() -> io::Result<()>"},
+        {"at": "build.rs:87", "has": "fn nightly_version()"}
+      ]
+    },
+    {
+      "name": "Configuration file",
+      "type": "filesystem",
+      "inside": "System monitor application",
+      "members": [
+        "src/options.rs::get_config_path",
+        "src/options.rs::get_or_create_config",
+        "src/options.rs::create_config_at_path"
+      ],
+      "what": "User TOML configuration file (bottom.toml) in the XDG/platform config directory or passed via -C, automatically created with defaults if absent.",
+      "proof": [
+        {"at": "src/options.rs:147", "has": "const DEFAULT_CONFIG_FILE_LOCATION: &str = \"bottom/bottom.toml\";"},
+        {"at": "src/options.rs:236", "has": "fs::read_to_string(path)"}
+      ]
+    },
+    {
+      "name": "Debug log file",
+      "type": "filesystem",
+      "inside": "System monitor application",
+      "members": ["src/utils/logging.rs::init_logger"],
+      "what": "Local debug.log file created in the working directory when compiled with the logging Cargo feature.",
+      "proof": [
+        {"at": "src/lib.rs:340", "has": "Some(std::ffi::OsStr::new(\"debug.log\"))"},
+        {"at": "src/utils/logging.rs:18", "has": "fern::log_file(debug_file_name)"}
+      ]
+    },
+    {
+      "name": "Integration test suite",
+      "type": "altro",
+      "inside": "System monitor application",
+      "members": ["tests"],
+      "what": "Integration tests verifying CLI flags, invalid TOML errors, and live btm TUI execution inside a pseudoterminal via portable-pty on Linux and macOS.",
+      "proof": [
+        {"at": "tests/integration/util.rs:122", "has": "pub fn spawn_btm_in_pty("},
+        {"at": "tests/integration/util.rs:188", "has": "pub fn run_and_kill("}
+      ]
+    },
+
+    {
+      "name": "Schema generator CLI",
+      "type": "funzionalità",
+      "inside": "Config schema generator",
+      "members": [
+        "scripts/schema_gen",
+        "scripts/schema/generate.sh",
+        "scripts/schema/nightly.sh"
+      ],
+      "what": "Independent schema_gen binary that reflects on bottom's Config and widget column enums with schemars and strum to emit JSON Schema definitions.",
+      "proof": [
+        {"at": "scripts/schema_gen/src/main.rs:49", "has": "schemars::schema_for!(config::Config)"},
+        {"at": "scripts/schema/nightly.sh:8", "has": "cargo run --manifest-path scripts/schema_gen/Cargo.toml"}
+      ]
+    },
+    {
+      "name": "Schema validator",
+      "type": "funzionalità",
+      "inside": "Config schema generator",
+      "members": [
+        "scripts/schema/validator.py",
+        "scripts/schema/requirements.txt",
+        "scripts/schema/bad_file.toml"
+      ],
+      "what": "Python CLI using jsonschema-rs and tomllib to validate sample and invalid bottom.toml files against generated JSON Schemas.",
+      "proof": [
+        {"at": "scripts/schema/validator.py:43", "has": "jsonschema_rs.validator_for(s.read())"}
+      ]
+    },
+    {
+      "name": "JSON Schema files",
+      "type": "filesystem",
+      "inside": "Config schema generator",
+      "members": ["schema"],
+      "what": "Committed versioned JSON Schema files (schema/nightly/bottom.json and schema/v*/bottom.json) describing bottom.toml.",
+      "proof": [
+        {"at": "scripts/schema/nightly.sh:8", "has": "schema/nightly/bottom.json"},
+        {"at": "scripts/schema/generate.sh:9", "has": "schema/v$1/bottom.json"}
+      ]
+    },
+
+    {
+      "name": "MkDocs site",
+      "type": "schermata",
+      "inside": "Documentation site",
+      "on": ["Browser"],
+      "members": [
+        "docs/mkdocs.yml",
+        "docs/overrides",
+        "docs/content",
+        "docs/requirements.txt",
+        "docs/serve.sh",
+        "docs/mike.sh"
+      ],
+      "what": "Static documentation pages built with MkDocs Material and versioned with mike, served locally via docs/serve.sh or hosted at bottom.pages.dev.",
+      "proof": [
+        {"at": "docs/mkdocs.yml:17", "has": "name: material"},
+        {"at": "docs/serve.sh:14", "has": "mkdocs serve"}
+      ]
+    },
+    {
+      "name": "Nightly release hooks",
+      "type": "funzionalità",
+      "inside": "Documentation site",
+      "members": ["docs/hooks"],
+      "what": "MkDocs Python hooks that toggle the nightly documentation banner from MIKE_DOCS_VERSION and fetch the latest nightly tag from the GitHub Releases API for nightly-release.md redirects.",
+      "proof": [
+        {"at": "docs/hooks/nightly_banner.py:12", "has": "os.environ.get(\"MIKE_DOCS_VERSION\")"},
+        {"at": "docs/hooks/nightly_redirect.py:22", "has": "https://api.github.com/repos/ClementTsang/bottom/releases"}
+      ]
+    },
+
+    {
+      "name": "CI and coverage workflows",
+      "type": "altro",
+      "inside": "Packaging and CI",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/audit.yml",
+        ".github/workflows/zizmor.yml",
+        ".github/workflows/test_docs.yml",
+        ".github/workflows/validate_schema.yml",
+        ".github/actions",
+        "scripts/ci/bsd_tests.sh",
+        "codecov.yml"
+      ],
+      "what": "Automated checks running rustfmt, cargo test (including FreeBSD/NetBSD VMs), clippy, cargo-llvm-cov coverage uploads to Codecov, RustSec dependency audits, zizmor workflow audits, MkDocs build checks, and JSON Schema validation.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:105", "has": "run: cargo fmt --all -- --check"},
+        {"at": ".github/workflows/coverage.yml:81", "has": "cargo llvm-cov --all-features"}
+      ]
+    },
+    {
+      "name": "Release and deployment workflows",
+      "type": "altro",
+      "inside": "Packaging and CI",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/workflows/build_releases.yml",
+        ".github/workflows/deployment.yml",
+        ".github/workflows/nightly.yml",
+        ".github/workflows/post_release.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/publish_github_pages.yml",
+        "scripts/ci/configure_git.sh",
+        "scripts/ci/setup_windows_gnullvm.ps1",
+        "scripts/windows",
+        "wix",
+        "desktop",
+        "assets",
+        "Cross.toml"
+      ],
+      "what": "Release automation building cross-platform binaries, SignPath-signed Windows executables, WiX MSI, Debian .deb, RPM, and Chocolatey packages, uploading GitHub releases, publishing crates.io releases, dispatching choco-bottom, and deploying versioned docs to GitHub Pages.",
+      "proof": [
+        {"at": ".github/workflows/build_releases.yml:13", "has": "name: \"build releases\""},
+        {"at": ".github/workflows/post_release.yml:98", "has": "- run: cargo publish"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["src/bin/main.rs:5", "src/event.rs:53", "docs/mkdocs.yml:2"],
+      "what": "The person running btm in a terminal to monitor system telemetry, filter or kill processes, or browsing the documentation site.",
+      "proof": [
+        {"at": "src/bin/main.rs:5", "has": "fn main() -> anyhow::Result<()>"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["scripts/schema/generate.sh:9", "docs/serve.sh:14", "scripts/hooks/pre-push:8"],
+      "what": "A contributor running tests, pre-push lint/format hooks, local documentation previews, or JSON Schema regeneration.",
+      "proof": [
+        {"at": "scripts/hooks/pre-push:8", "has": "cargo fmt --all -- --check"}
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/lib.rs:428", "src/lib.rs:448", "src/options/config/style.rs:153"],
+      "what": "The user's terminal emulator providing alternate screen rendering, raw keyboard/mouse/paste input, resize events, and background theme color queries.",
+      "proof": [
+        {"at": "src/lib.rs:428", "has": "execute!(stdout_val, EnterAlternateScreen)?"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["docs/mkdocs.yml:4", "docs/serve.sh:14"],
+      "what": "Web browser displaying the MkDocs documentation site at bottom.pages.dev or localhost.",
+      "proof": [
+        {"at": "docs/mkdocs.yml:4", "has": "site_url: https://bottom.pages.dev"}
+      ]
+    },
+    {
+      "name": "Host operating system",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/collection/processes/linux/mod.rs:422", "src/collection/gpu/nvidia.rs:38", "src/utils/process_killer.rs:66"],
+      "what": "The Linux, macOS, Windows, FreeBSD, or NetBSD kernel, virtual filesystems (/proc, /sys), sysctl/IOKit/Win32 APIs, hardware sensors, GPUs, batteries, and running processes.",
+      "proof": [
+        {"at": "src/collection/processes/linux/mod.rs:422", "has": "fs::read_dir(\"/proc\")"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "evidence": ["docs/hooks/nightly_redirect.py:22", ".github/workflows/deployment.yml:140", ".github/workflows/post_release.yml:77"],
+      "family": "provider",
+      "role": "source repository, releases host, and repository dispatch endpoint",
+      "mode": "REST API calls and gh CLI release commands",
+      "what": "Hosts the repository, serves release metadata to the nightly docs hook, stores stable and nightly release artifacts, and receives dispatches to ClementTsang/choco-bottom.",
+      "proof": [
+        {"at": "docs/hooks/nightly_redirect.py:22", "has": "https://api.github.com/repos/ClementTsang/bottom/releases"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "evidence": [".github/workflows/ci.yml:10", ".github/workflows/build_releases.yml:13"],
+      "family": "provider",
+      "role": "CI, coverage, schema validation, and release build runner",
+      "mode": "workflow YAML triggered by pushes, pull requests, tags, releases, and daily cron",
+      "what": "Executes Linux, macOS, Windows, and BSD VM test, audit, docs, and release packaging workflows.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:10", "has": "name: ci"}
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "evidence": [".github/workflows/publish_github_pages.yml:44", "docs/README.md:3"],
+      "family": "provider",
+      "role": "static hosting for versioned MkDocs documentation",
+      "mode": "mike push to gh-pages branch and actions/deploy-pages deployment",
+      "what": "Hosts the built versioned documentation published by docs.yml and publish_github_pages.yml.",
+      "proof": [
+        {"at": ".github/workflows/publish_github_pages.yml:44", "has": "uses: actions/deploy-pages@"}
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "evidence": [".github/workflows/coverage.yml:87", "codecov.yml:1"],
+      "family": "provider",
+      "role": "code coverage reporting service",
+      "mode": "LCOV coverage report upload from GitHub Actions",
+      "what": "Receives lcov.info coverage reports generated by cargo-llvm-cov across Linux, macOS, and Windows.",
+      "proof": [
+        {"at": ".github/workflows/coverage.yml:87", "has": "uses: codecov/codecov-action@"}
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "evidence": [".github/workflows/post_release.yml:98"],
+      "family": "provider",
+      "role": "Rust package registry for publishing bottom",
+      "mode": "cargo publish authenticated with CARGO_REGISTRY_TOKEN",
+      "what": "Publishes the bottom crate after a GitHub release is published.",
+      "proof": [
+        {"at": ".github/workflows/post_release.yml:98", "has": "- run: cargo publish"}
+      ]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [".github/workflows/build_releases.yml:271"],
+      "family": "provider",
+      "role": "Windows code signing service for release binaries",
+      "mode": "GitHub Action signing request submission",
+      "what": "Signs Windows x86_64, i686, and ARM64 btm.exe release artifacts during build_releases.yml.",
+      "proof": [
+        {"at": ".github/workflows/build_releases.yml:271", "has": "uses: signpath/github-action-submit-signing-request@"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Application startup and configuration loading",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Entry point and options",
+        "Debug logger",
+        "Debug log file",
+        "Configuration file",
+        "Terminal",
+        "Telemetry collector",
+        "Event loop and input",
+        "Terminal UI"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Entry point and options", "data": "btm command and CLI flags", "kind": "attiva", "cite": "src/bin/main.rs:8", "has": "start_bottom(&mut run_error_hook)"},
+        {"from": "Entry point and options", "to": "Debug logger", "data": "log level and debug.log path (logging feature)", "kind": "chiama", "cite": "src/lib.rs:338", "has": "init_logger("},
+        {"from": "Debug logger", "to": "Debug log file", "data": "diagnostic log records", "kind": "scrive", "cite": "src/utils/logging.rs:18", "has": "fern::log_file(debug_file_name)"},
+        {"from": "Configuration file", "to": "Entry point and options", "data": "TOML configuration", "kind": "legge", "cite": "src/options.rs:236", "has": "fs::read_to_string(path)"},
+        {"from": "Entry point and options", "to": "Configuration file", "data": "default bottom.toml when missing", "kind": "scrive", "cite": "src/options.rs:214", "has": "fs::File::create(path)"},
+        {"from": "Terminal", "to": "Entry point and options", "data": "detected light or dark terminal theme", "kind": "legge", "cite": "src/options/config/style.rs:153", "has": "terminal_colorsaurus::theme_mode("},
+        {"from": "Entry point and options", "to": "Telemetry collector", "data": "filters, widget flags, and update interval", "kind": "attiva", "cite": "src/lib.rs:367", "has": "create_collection_thread("},
+        {"from": "Entry point and options", "to": "Event loop and input", "data": "input polling thread and event channel", "kind": "attiva", "cite": "src/lib.rs:377", "has": "create_input_thread("},
+        {"from": "Entry point and options", "to": "Terminal", "data": "alternate screen, mouse capture, and raw mode", "kind": "scrive", "cite": "src/lib.rs:428", "has": "EnterAlternateScreen"},
+        {"from": "Entry point and options", "to": "Terminal UI", "data": "initial frame draw", "kind": "chiama", "cite": "src/lib.rs:477", "has": "try_drawing(&mut terminal, &mut app, &mut painter)"}
+      ],
+      "entries": [{"node": "User", "kind": "comando", "what": "user launches btm in a terminal"}],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "initial TUI dashboard drawn on alternate screen"},
+        {"node": "Configuration file", "kind": "state change", "what": "default bottom.toml created if absent"}
+      ]
+    },
+    {
+      "name": "Periodic system telemetry collection and rendering",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo", "hardware"],
+      "nodes": [
+        "Host operating system",
+        "Telemetry collector",
+        "Event loop and input",
+        "Data store",
+        "Terminal UI",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Host operating system", "to": "Telemetry collector", "data": "CPU, memory, disk, network, temperature, process, battery, and GPU metrics", "kind": "legge", "cite": "src/collection.rs:442", "has": "pub fn update_data(&mut self)"},
+        {"from": "Telemetry collector", "to": "Event loop and input", "data": "BottomEvent::Update snapshot", "kind": "trasferisce", "cite": "src/lib.rs:318", "has": "sender.send(event)"},
+        {"from": "Event loop and input", "to": "Data store", "data": "new telemetry sample appended to history", "kind": "scrive", "cite": "src/lib.rs:504", "has": "app.data_store.eat_data(data, &app.app_config_fields)"},
+        {"from": "Event loop and input", "to": "Terminal UI", "data": "redraw request with updated widget states", "kind": "chiama", "cite": "src/lib.rs:542", "has": "try_drawing(&mut terminal, &mut app, &mut painter)"},
+        {"from": "Data store", "to": "Terminal UI", "data": "time-series and table data", "kind": "legge", "cite": "src/canvas.rs:88", "has": "pub fn draw_data<B: Backend>("},
+        {"from": "Terminal UI", "to": "Terminal", "data": "rendered Ratatui frame", "kind": "scrive", "cite": "src/canvas.rs:93", "has": "terminal.draw(|f| {"}
+      ],
+      "entries": [{"node": "Telemetry collector", "kind": "orario", "what": "periodic collection tick every update_rate milliseconds"}],
+      "effects": [{"node": "Terminal", "kind": "shown value", "what": "live system graphs and tables refreshed in the terminal"}]
+    },
+    {
+      "name": "Interactive navigation, filtering, and process search",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Terminal",
+        "Event loop and input",
+        "Terminal UI"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Terminal", "data": "keyboard, mouse, or paste input", "kind": "attiva", "cite": "src/lib.rs:200", "has": "let Ok(event) = read()"},
+        {"from": "Terminal", "to": "Event loop and input", "data": "Crossterm input event", "kind": "legge", "cite": "src/lib.rs:200", "has": "let Ok(event) = read()"},
+        {"from": "Event loop and input", "to": "Terminal UI", "data": "updated process query, selection, or dialog state", "kind": "chiama", "cite": "src/app.rs:1026", "has": "proc_widget_state.update_query()"},
+        {"from": "Terminal UI", "to": "Terminal", "data": "redrawn widgets, filtered process list, or help/command dialog", "kind": "scrive", "cite": "src/canvas.rs:93", "has": "terminal.draw(|f| {"}
+      ],
+      "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "key press, mouse click/scroll, or pasted text in the TUI"}],
+      "effects": [{"node": "Terminal", "kind": "shown value", "what": "focused widget, search query results, or dialog updated"}]
+    },
+    {
+      "name": "Interactive process termination",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "User",
+        "Event loop and input",
+        "Terminal UI",
+        "Process killer",
+        "Host operating system"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Event loop and input", "data": "dd key sequence and Enter confirmation", "kind": "attiva", "cite": "src/app.rs:1102", "has": "self.process_kill_dialog.start_process_kill("},
+        {"from": "Event loop and input", "to": "Terminal UI", "data": "confirmation forwarded to process kill dialog", "kind": "chiama", "cite": "src/app.rs:560", "has": "self.process_kill_dialog.on_enter()"},
+        {"from": "Terminal UI", "to": "Process killer", "data": "target PID and selected signal", "kind": "chiama", "cite": "src/canvas/dialogs/process_kill_dialog.rs:253", "has": "process_killer::kill_process_given_pid(pid, signal)"},
+        {"from": "Process killer", "to": "Host operating system", "data": "POSIX signal via libc::kill or Win32 TerminateProcess", "kind": "attiva", "cite": "src/utils/process_killer.rs:66", "has": "libc::kill(pid, signal as i32)"}
+      ],
+      "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "user selects a process, presses dd, chooses a signal, and confirms"}],
+      "effects": [{"node": "Host operating system", "kind": "state change", "what": "signal delivered to or termination requested for target OS process"}]
+    },
+    {
+      "name": "Historical data retention cleanup",
+      "area": "esercizio",
+      "types": ["tecnico", "operativo"],
+      "nodes": [
+        "Entry point and options",
+        "Event loop and input",
+        "Data store"
+      ],
+      "arrows": [
+        {"from": "Entry point and options", "to": "Event loop and input", "data": "periodic BottomEvent::Clean signal", "kind": "attiva", "cite": "src/lib.rs:394", "has": "cleaning_sender.send(BottomEvent::Clean)"},
+        {"from": "Event loop and input", "to": "Data store", "data": "retention_ms cutoff for pruning old samples", "kind": "scrive", "cite": "src/lib.rs:546", "has": "app.data_store"}
+      ],
+      "entries": [{"node": "Entry point and options", "kind": "orario", "what": "cleaning thread wakes every retention_ms + 60s"}],
+      "effects": [{"node": "Data store", "kind": "state change", "what": "time-series points older than retention window evicted from memory"}]
+    },
+    {
+      "name": "Graceful shutdown on termination signal",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Host operating system",
+        "Entry point and options",
+        "Event loop and input",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Host operating system", "to": "Entry point and options", "data": "SIGINT or SIGTERM signal", "kind": "attiva", "cite": "src/lib.rs:467", "has": "ctrlc::set_handler("},
+        {"from": "Entry point and options", "to": "Event loop and input", "data": "BottomEvent::Terminate", "kind": "attiva", "cite": "src/lib.rs:470", "has": "sender.send(BottomEvent::Terminate)"},
+        {"from": "Event loop and input", "to": "Entry point and options", "data": "main loop exit and cancellation token signal", "kind": "chiama", "cite": "src/lib.rs:556", "has": "cleanup_terminal(&mut terminal, terminal_features)"},
+        {"from": "Entry point and options", "to": "Terminal", "data": "raw mode disabled, cursor restored, alternate screen left", "kind": "scrive", "cite": "src/lib.rs:110", "has": "LeaveAlternateScreen"}
+      ],
+      "entries": [{"node": "Host operating system", "kind": "evento del sistema operativo", "what": "termination signal delivered to btm"}],
+      "effects": [{"node": "Terminal", "kind": "state change", "what": "terminal restored to normal screen and cursor state"}]
+    },
+    {
+      "name": "Build-time completion and manpage generation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Release and deployment workflows",
+        "Build-time asset generator",
+        "Entry point and options"
+      ],
+      "arrows": [
+        {"from": "Release and deployment workflows", "to": "Build-time asset generator", "data": "cargo build with BTM_GENERATE=true", "kind": "attiva", "cite": ".github/workflows/build_releases.yml:232", "has": "BTM_GENERATE: true"},
+        {"from": "Entry point and options", "to": "Build-time asset generator", "data": "BottomArgs clap command definition", "kind": "legge", "cite": "build.rs:55", "has": "let mut app = BottomArgs::command();"}
+      ],
+      "entries": [{"node": "Release and deployment workflows", "kind": "avvio di un processo", "what": "Cargo executes build.rs during release compilation"}],
+      "effects": [{"node": "Build-time asset generator", "kind": "state change", "what": "shell completions and btm.1 manpage written to COMPLETION_DIR and MANPAGE_DIR"}]
+    },
+    {
+      "name": "Config JSON Schema generation and validation",
+      "area": "dati dell'utente",
+      "types": ["devops", "dati"],
+      "nodes": [
+        "Developer",
+        "Schema generator CLI",
+        "Entry point and options",
+        "Terminal UI",
+        "JSON Schema files",
+        "Schema validator"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Schema generator CLI", "data": "scripts/schema/nightly.sh or generate.sh", "kind": "attiva", "cite": "scripts/schema/nightly.sh:8", "has": "cargo run --manifest-path scripts/schema_gen/Cargo.toml"},
+        {"from": "Entry point and options", "to": "Schema generator CLI", "data": "Config struct via generate_schema feature", "kind": "legge", "cite": "scripts/schema_gen/src/main.rs:49", "has": "schemars::schema_for!(config::Config)"},
+        {"from": "Terminal UI", "to": "Schema generator CLI", "data": "ProcColumn, DiskWidgetColumn, and TempWidgetColumn variants via generate_schema feature", "kind": "legge", "cite": "scripts/schema_gen/src/main.rs:52", "has": "widgets::ProcColumn::VARIANTS"},
+        {"from": "Schema generator CLI", "to": "JSON Schema files", "data": "pretty-printed bottom.json schema", "kind": "scrive", "cite": "scripts/schema_gen/src/main.rs:90", "has": "serde_json::to_string_pretty(&schema)"},
+        {"from": "JSON Schema files", "to": "Schema validator", "data": "nightly bottom.json schema", "kind": "legge", "cite": "scripts/schema/validator.py:43", "has": "jsonschema_rs.validator_for(s.read())"}
+      ],
+      "entries": [{"node": "Developer", "kind": "comando", "what": "running schema generation scripts or CI validate_schema.yml"}],
+      "effects": [{"node": "JSON Schema files", "kind": "state change", "what": "updated bottom.json schema validated against sample configs"}]
+    },
+    {
+      "name": "Continuous integration, PTY tests, and coverage",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "GitHub",
+        "CI and coverage workflows",
+        "System monitor application",
+        "Integration test suite",
+        "Schema validator",
+        "MkDocs site",
+        "Codecov"
+      ],
+      "arrows": [
+        {"from": "GitHub", "to": "CI and coverage workflows", "data": "push or pull request event", "kind": "attiva", "cite": ".github/workflows/ci.yml:14", "has": "pull_request:"},
+        {"from": "CI and coverage workflows", "to": "System monitor application", "data": "rustfmt, cargo test, clippy, and cargo-llvm-cov", "kind": "chiama", "cite": ".github/workflows/ci.yml:111", "has": "command: test"},
+        {"from": "CI and coverage workflows", "to": "Integration test suite", "data": "PTY-backed TUI and CLI tests", "kind": "chiama", "cite": "tests/integration/util.rs:169", "has": "pair.slave.spawn_command(cmd)"},
+        {"from": "CI and coverage workflows", "to": "Schema validator", "data": "sample config validation runs", "kind": "chiama", "cite": ".github/workflows/validate_schema.yml:58", "has": "python3 scripts/schema/validator.py"},
+        {"from": "CI and coverage workflows", "to": "MkDocs site", "data": "mkdocs build validation", "kind": "chiama", "cite": ".github/workflows/test_docs.yml:50", "has": "mkdocs build"},
+        {"from": "CI and coverage workflows", "to": "Codecov", "data": "lcov.info coverage report", "kind": "scrive", "cite": ".github/workflows/coverage.yml:87", "has": "uses: codecov/codecov-action@"}
+      ],
+      "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push to main or pull request"}],
+      "effects": [
+        {"node": "CI and coverage workflows", "kind": "returned value", "what": "test, lint, format, schema, and docs build status"},
+        {"node": "Codecov", "kind": "state change", "what": "coverage report uploaded"}
+      ]
+    },
+    {
+      "name": "Release build, signing, and publication",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "GitHub",
+        "Release and deployment workflows",
+        "System monitor application",
+        "SignPath",
+        "crates.io"
+      ],
+      "arrows": [
+        {"from": "GitHub", "to": "Release and deployment workflows", "data": "version tag push, nightly schedule, or published release", "kind": "attiva", "cite": ".github/workflows/deployment.yml:12", "has": "tags:"},
+        {"from": "Release and deployment workflows", "to": "System monitor application", "data": "release binaries, WiX MSI, Debian deb, RPM, and Chocolatey package builds", "kind": "chiama", "cite": ".github/workflows/build_releases.yml:230", "has": "uses: ClementTsang/cargo-action@"},
+        {"from": "Release and deployment workflows", "to": "SignPath", "data": "unsigned Windows btm.exe artifacts for code signing", "kind": "chiama", "cite": ".github/workflows/build_releases.yml:271", "has": "uses: signpath/github-action-submit-signing-request@"},
+        {"from": "Release and deployment workflows", "to": "GitHub", "data": "draft/nightly release artifacts and choco-bottom dispatch", "kind": "scrive", "cite": ".github/workflows/deployment.yml:140", "has": "gh release create"},
+        {"from": "Release and deployment workflows", "to": "crates.io", "data": "bottom crate publication", "kind": "scrive", "cite": ".github/workflows/post_release.yml:98", "has": "- run: cargo publish"}
+      ],
+      "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "version tag pushed, daily nightly cron, or release published"}],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "signed release artifacts published and choco-bottom triggered"},
+        {"node": "crates.io", "kind": "state change", "what": "bottom crate published"}
+      ]
+    },
+    {
+      "name": "Versioned documentation build and GitHub Pages deploy",
+      "area": "integrazioni esterne",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "Release and deployment workflows",
+        "MkDocs site",
+        "Nightly release hooks",
+        "GitHub",
+        "Github Pages",
+        "Browser",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Release and deployment workflows", "to": "MkDocs site", "data": "mike deploy for stable or nightly version", "kind": "chiama", "cite": ".github/workflows/docs.yml:59", "has": "mike deploy --push"},
+        {"from": "MkDocs site", "to": "Nightly release hooks", "data": "MkDocs on_config hook invocation", "kind": "chiama", "cite": "docs/mkdocs.yml:204", "has": "- ./hooks/nightly_redirect.py"},
+        {"from": "GitHub", "to": "Nightly release hooks", "data": "latest nightly release tag from Releases API", "kind": "legge", "cite": "docs/hooks/nightly_redirect.py:22", "has": "https://api.github.com/repos/ClementTsang/bottom/releases"},
+        {"from": "Release and deployment workflows", "to": "Github Pages", "data": "gh-pages static site artifact deployed", "kind": "scrive", "cite": ".github/workflows/publish_github_pages.yml:44", "has": "uses: actions/deploy-pages@"},
+        {"from": "Github Pages", "to": "Browser", "data": "hosted HTML documentation pages", "kind": "trasferisce", "cite": "docs/mkdocs.yml:4", "has": "site_url: https://bottom.pages.dev"},
+        {"from": "Browser", "to": "User", "data": "rendered documentation", "kind": "trasferisce", "cite": "docs/mkdocs.yml:2", "has": "site_name: bottom"}
+      ],
+      "entries": [{"node": "Release and deployment workflows", "kind": "evento del repository", "what": "docs.yml invoked after nightly or stable release"}],
+      "effects": [{"node": "Github Pages", "kind": "state change", "what": "updated versioned documentation live on bottom.pages.dev"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate"},
+    {"path": "scripts/schema_gen", "manifest": "scripts/schema_gen/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "docs", "manifest": "docs/requirements.txt", "kind": "python-project"},
+    {"path": "scripts/schema", "manifest": "scripts/schema/requirements.txt", "kind": "python-project"}
+  ],
+  "gaps": [
+    {"what": "demos/ is not owned by a runtime or CI node", "why": "demos/demo.tape and demos/demo.gif are VHS promotional recording assets for the README, not part of the application or release builds"},
+    {"what": "top-level repository metadata and Markdown files (README.md, CHANGELOG.md, CONTRIBUTING.md, AI_POLICY.md, LICENSE, .gitignore, .all-contributorsrc, .markdownlint.json) are not owned by a node", "why": "documentation, licensing, and repository linting metadata only"},
+    {"what": "platform-specific telemetry sub-collectors (Linux /proc and /sys, macOS IOKit/sysctl, Windows Win32, FreeBSD sysctl, NVIDIA NVML, AMD/Intel DRM, starship-battery) are grouped into the single Telemetry collector node", "why": "all platform collectors sit behind DataCollector::update_data (src/collection.rs:442) and feed the same BottomEvent::Update channel; splitting every OS/hardware backend into separate nodes would duplicate the same collection flow"},
+    {"what": "individual TUI widget types (CPU, memory, network, disk, disk I/O, temperature table/graph, GPU, battery, process table) and dialogs (help, command, kill) are grouped inside Terminal UI", "why": "all widgets and dialogs are rendered within the single full-screen Ratatui alternate-screen canvas by Painter::draw_data (src/canvas.rs:88)"},
+    {"what": "Windows TerminateProcess path is not drawn as a separate flow from Unix libc::kill", "why": "ProcessKillDialog::on_enter dispatches to process_killer::kill_process_given_pid on both platforms (src/canvas/dialogs/process_kill_dialog.rs:253 and :271); the flow cites the Unix path"}
+  ]
+}

@@ -57,6 +57,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
+from daodan.core import graph_algorithms
 from daodan.core.languages import stylesheet
 from daodan.core.tree_scope import DEPENDENCY_DIRS
 
@@ -527,13 +528,8 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
         # The template's class sites; a style block's `@apply` or `@extend` is the sheet's, with no scopes.
         if record["t"] != "classes" or not record["file"].endswith(".vue") or "scopes" not in record:
             continue
-        ancestors, queue = set(), [record["file"]]
-        while queue:
-            current = queue.pop()
-            for parent in parents_of[current] - ancestors:
-                ancestors.add(parent)
-                queue.append(parent)
-        record["scopes"] = [*record["scopes"], *([f"deep:{f}", []] for f in sorted(ancestors | {record["file"]}))]
+        ancestors = graph_algorithms.reachable([record["file"]], parents_of.__getitem__)
+        record["scopes"] = [*record["scopes"], *([f"deep:{f}", []] for f in sorted(ancestors))]
         if record.get("root"):
             record["scopes"] += [[f"scoped:{parent}", ["child-root"]] for parent in sorted(parents_of[record["file"]])]
     for engine, items in ((css_sass, sass_items), (css_less, less_items), (css_stylus, stylus_items),
@@ -2007,13 +2003,7 @@ def load_units(refs: list, imports: dict, loads: dict, in_snapshot: set, read: s
                     sheets[ref["file"]].add("tailwindcss")
 
     def closure(starts, edges):
-        seen, queue = set(), list(starts)
-        while queue:
-            current = queue.pop()
-            if current not in seen:
-                seen.add(current)
-                queue += sorted(edges.get(current, ()))
-        return seen
+        return graph_algorithms.reachable(starts, lambda current: edges.get(current, ()))
 
     def unit(files):
         members = set(files)
@@ -2318,15 +2308,8 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                     {"manager": "npm", "package": "tailwindcss", "version": version_of.get(name, version)})["id"]
 
     def closure(start, keys):
-        seen, queue = [], [start]
-        while queue:
-            current = queue.pop(0)
-            if current in seen:
-                continue
-            seen.append(current)
-            for key in keys:
-                queue += [item[0] if isinstance(item, tuple) else item for item in sass[current][key]]
-        return seen
+        return list(graph_algorithms.breadth_first_search([start], lambda current: [
+            item[0] if isinstance(item, tuple) else item for key in keys for item in sass[current][key]]))
 
     def members(module, name, key, seen=None):
         """A module's members of that name: its own, then those its `@forward`s make visible (prefix, show, hide)."""
@@ -2352,14 +2335,8 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
 
     def import_group(start):
         """Every file joined to this one by `@import`, either way: one compilation shares their globals."""
-        seen, queue = [], [start]
-        while queue:
-            current = queue.pop(0)
-            if current in seen:
-                continue
-            seen.append(current)
-            queue += sass[current]["import"] + sorted(importers[current])
-        return seen
+        return list(graph_algorithms.breadth_first_search(
+            [start], lambda current: sass[current]["import"] + sorted(importers[current])))
 
     less_importers = collections.defaultdict(set)
     for rel_, targets_ in list(less_imports.items()):
@@ -2369,14 +2346,8 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
     reference_only = {rel_ for rel_, sets in options.items() if sets and all("reference" in o for o in sets)}
 
     def less_group(start):
-        seen, queue = [], [start]
-        while queue:
-            current = queue.pop(0)
-            if current in seen:
-                continue
-            seen.append(current)
-            queue += less_imports[current] + sorted(less_importers[current])
-        return seen
+        return list(graph_algorithms.breadth_first_search(
+            [start], lambda current: less_imports[current] + sorted(less_importers[current])))
 
     def less_variable(rel, name):
         """The declarations a Less variable reads: lazy evaluation keeps the last one of a file; declarations in
@@ -2419,7 +2390,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
         if (module, name) in values:
             origin = values[(module, name)]
             out += [(target, ("from",)) for target in names[("css-value", origin[1], origin[0])]]
-        while queue:
+        while queue:  # breadth-first search; each class carries the chain of `composes` it was reached through
             scope, current, chain = queue.pop(0)
             if (scope, current) in seen:
                 continue

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ArthurSonzogni/git-tui",
+  "commit": "43e954de171444168ab1b896200491506487ff4f",
+  "licence": "MIT",
+  "why": "Single C++ and CMake terminal application providing interactive Git diff and log views, with other subcommands delegated to native Git. It uses FTXUI and subprocess, a find-or-fetch CMake resolver, a Linux/macOS/Windows compiler matrix, CPack release artifacts and a separate Snap recipe."
+}

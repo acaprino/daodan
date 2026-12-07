@@ -377,6 +377,31 @@ def test_the_lines_of_a_crlf_file_stay_crlf(tmp_path):
     assert path.read_bytes() == b"x = 1\r\n"
 
 
+def test_a_form_feed_is_not_a_line_end_for_the_rewrite(tmp_path):
+    """The rows of the syntax tree end at a line feed only: a form feed above a comment must not shift the line
+    that goes, nor be rewritten inside a string."""
+    path = _write(tmp_path, "a.py", 's = "a\x0cb\u2028c"\n# y = compute(a)\nz = 1\n')
+    rewritten, _ = comment_rewriter.rewrite_file(path, dry_run=False)
+    assert rewritten == 's = "a\x0cb\u2028c"\nz = 1\n'
+    assert path.read_bytes() == rewritten.encode("utf-8")
+
+
+def test_a_file_with_no_comment_to_change_is_not_written(tmp_path):
+    path = tmp_path / "a.py"
+    path.write_bytes(b'x = "\xff"\n')
+    _, changes = comment_rewriter.rewrite_file(path, dry_run=False)
+    assert path.read_bytes() == b'x = "\xff"\n'
+    assert not any(change.startswith("Wrote changes") for change in changes)
+
+
+def test_no_rewrite_line_is_inserted_with_a_guessed_comment_marker(tmp_path):
+    """Kotlin's marker is not in the table: a `#` line above the comment would not compile."""
+    source = "// TODO: later\nval x = 1\n"
+    rewritten, changes = _rewrite(tmp_path, "a.kt", source)
+    assert rewritten == source
+    assert any("[skipped] Rewrite not inserted" in change for change in changes)
+
+
 # ---------------------------------------------------------------- a grammar that does not load: no guess
 
 

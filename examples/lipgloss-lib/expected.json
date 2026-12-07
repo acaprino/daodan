@@ -1,0 +1,237 @@
+{
+  "languages": [
+    {
+      "path": "style.go",
+      "language": "Go"
+    },
+    {
+      "path": "examples/layout/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "table/table.go",
+      "language": "Go"
+    },
+    {
+      "path": "Taskfile.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "charm.land/lipgloss/v2",
+      "root": ".",
+      "manifest": "go.mod",
+      "kind": "go-module",
+      "source_roots": [
+        ".",
+        "table",
+        "list",
+        "tree"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "examples",
+      "root": "examples",
+      "manifest": "examples/go.mod",
+      "kind": "go-module",
+      "source_roots": [
+        "examples"
+      ],
+      "depends_on": [
+        "charm.land/lipgloss/v2"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/layout/main.go",
+          "examples/table/languages/main.go",
+          "examples/color/bubbletea/main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "examples/go.mod#go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/aymanbagabas/go-udiff",
+      "declared": "v0.4.1",
+      "resolved": "v0.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/charmbracelet/colorprofile",
+      "declared": "v0.4.3",
+      "resolved": "v0.4.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/charmbracelet/ultraviolet",
+      "declared": "v0.0.0-20260811164956-006e29f97886",
+      "resolved": "v0.0.0-20260811164956-006e29f97886",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.11.8",
+      "resolved": "v0.11.8",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/charmbracelet/x/exp/golden",
+      "declared": "v0.0.0-20250806222409-83e3a29d542f",
+      "resolved": "v0.0.0-20250806222409-83e3a29d542f",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/charmbracelet/x/term",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/clipperhouse/displaywidth",
+      "declared": "v0.11.0",
+      "resolved": "v0.11.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/lucasb-eyer/go-colorful",
+      "declared": "v1.4.1",
+      "resolved": "v1.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "github.com/rivo/uniseg",
+      "declared": "v0.4.7",
+      "resolved": "v0.4.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/lipgloss/v2",
+      "name": "golang.org/x/sys",
+      "declared": "v0.47.0",
+      "resolved": "v0.47.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "charm.land/bubbletea/v2",
+      "declared": "v2.0.4",
+      "resolved": "v2.0.4",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/colorprofile",
+      "declared": "v0.4.3",
+      "resolved": "v0.4.3",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/ssh",
+      "declared": "v0.0.0-20241211182756-4fe22b0f1b7c",
+      "resolved": "v0.0.0-20241211182756-4fe22b0f1b7c",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/wish/v2",
+      "declared": "v2.0.0-20251106193208-3cd15da8229f",
+      "resolved": "v2.0.0-20251106193208-3cd15da8229f",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/x/exp/charmtone",
+      "declared": "v0.0.0-20250627134340-c144409e381c",
+      "resolved": "v0.0.0-20250627134340-c144409e381c",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/charmbracelet/x/term",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    },
+    {
+      "unit": "examples",
+      "name": "github.com/rivo/uniseg",
+      "declared": "v0.4.7",
+      "resolved": "v0.4.7",
+      "scope": "runtime",
+      "declared_in": "examples/go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Bubble Tea",
+      "unit": "examples",
+      "evidence": "examples/go.mod#L8"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "Library rendering and standalone terminal examples need no service."
+  },
+  "traps": [
+    "The examples directory is its own Go module rather than a root package subtree.",
+    "Its replace directive overrides the published Lip Gloss version.",
+    "Root go test ./... does not descend into the examples module.",
+    "The main module is a terminal-rendering library, not the SSH demo under examples."
+  ]
+}

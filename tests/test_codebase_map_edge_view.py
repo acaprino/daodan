@@ -33,7 +33,7 @@ def outside(package):
             "external": {"manager": "npm", "package": package, "version": "1"}, "chain": []}
 
 
-def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None):
+def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None, *, options_digest=None):
     """The edge store of an indexer's stage (`code_graph.write_store`), with ends written by hand: `answers` maps a
     call's `(file, line)`, or `(file, line, callee)` where a line holds several, to its ends (`end`, `outside`); a
     call or read without ends that the lexical resolver left unresolved is a `no-occurrence` hole. One entry per
@@ -73,7 +73,7 @@ def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None):
                     holes.append({**place, "class": "no-occurrence", "reason": "-", "resolver": resolver})
             coverage = resolve_edges.language_coverage(code_graph._sites(snap, language), edges, holes)
             rows[language] = (edges, holes, coverage, {"name": "stub", "version": "1.0"})
-        return code_graph.write_store(snap, out, {}, resolver, rows)
+        return code_graph.write_store(snap, out, {}, resolver, rows, options_digest=options_digest)
 
 
 class EdgeViewTests(unittest.TestCase):
@@ -197,6 +197,19 @@ class EdgeViewTests(unittest.TestCase):
             rejected_view = edge_view.load_edge_view(store, engine_store=self.edges)
         self.assertEqual(rejected_view["coverage"]["status"], "rejected_store")
         self.assertTrue(rejected_view["gaps"])
+
+    def test_implicit_edge_store_excludes_answers_with_stale_options(self):
+        from daodan.core import edge_view, engine_pass, premap
+
+        write_answers(self.manifest, self.edges, {("app/use.py", 5): [end("app/tool.py", "run", 2)]},
+                      options_digest=engine_pass._key({"units": ["old layout"]}))
+        with mock.patch.object(engine_pass, "from_source", return_value=True), \
+                mock.patch.object(premap, "load_record", return_value={}), open_snapshot(self.manifest) as store:
+            implicit = edge_view.load_edge_view(store)
+            explicit = edge_view.load_edge_view(store, engine_store=self.edges)
+        self.assertNotIn("python", implicit["coverage"]["languages"])
+        self.assertTrue(any("model options changed for python" in gap for gap in implicit["gaps"]))
+        self.assertIn("python", explicit["coverage"]["languages"])
 
     def test_load_edge_view_keeps_the_engine_answers_at_sites_the_snapshot_lists_no_reference_for(self):
         """A language server's index answers at positions no snapshot reference names (an attribute, a type's member):

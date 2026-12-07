@@ -8,6 +8,7 @@ and the edges between units, also to a package a `file:` dependency links to a f
 (`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap), and each unit's
 `config.entry_files`: the files its `main`, `module`, `browser`, `bin` and `exports` name, relative to the
 project's root, as written (a build output the snapshot does not hold stays as declared).
+The same answer confirms scripts, with their declaration lines from the manifest.
 """
 from __future__ import annotations
 
@@ -16,6 +17,9 @@ import posixpath
 from pathlib import PurePosixPath
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
+COMMAND_NODES = True
+COMMAND_MANIFESTS = ("package.json",)
+MODEL_FACETS = ("units", "workspace")
 QUERY = ["npm", "query", ":root, .workspace"]
 # The packages a `file:` dependency links to a folder of the project: outside any workspace npm lists them
 # only here, and an edge to one is an edge between units.
@@ -74,14 +78,33 @@ def _local(nodes: list) -> list[dict]:
     return [n for n in nodes if isinstance(n, dict) and "node_modules/" not in f"/{n.get('location', '')}/"]
 
 
+def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> dict | None:
+    from daodan.core.premap import command_nodes, npm_start
+
+    scripts, reported = manifest.get("scripts"), node.get("scripts")
+    if not isinstance(scripts, dict) or not isinstance(reported, dict) or not reported:
+        return None
+    rel = _join(root, "package.json")
+    manager = npm_start.runner(root, context.inventory, managers)
+    declared, _, gaps = command_nodes.read(rel, context.inventory.text(rel), npm=manager)
+    nodes = [command_nodes.tool_node(rel, rel, item["line"], item["name"], item["call"], declared=item)
+             for item in declared if item["name"] in reported and reported[item["name"]] == scripts.get(item["name"])]
+    return {"path": rel, "nodes": nodes, "partial": bool(gaps) or len(nodes) != len(declared)
+            or len(nodes) != len(reported)}
+
+
 def read(context, commands, results):
+    from daodan.core.premap import npm_start
+
+    manifests = npm_start._manifests(context)
+    managers = npm_start.named(manifests)
     answers: dict[str, dict] = {}
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
     for command, result in zip(commands[1:], results[1:]):
         locked = "--package-lock-only" in command["argv"]
         mode = "links" if command["argv"] == LINKS else "lock" if locked else "tree"
         answers.setdefault(command["cwd"], {})[mode] = result
-    gaps, units, workspaces, covered = [], [], [], set()
+    gaps, units, workspaces, command_files, covered = [], [], [], [], set()
     for folder in sorted(answers, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
@@ -129,6 +152,10 @@ def read(context, commands, results):
             if entries:
                 unit["config"] = {"entry_files": entries}
             units.append(unit)
+            if root in manifests:
+                listing = _scripts(context, node, root, manifests[root], managers)
+                if listing is not None:
+                    command_files.append(listing)
         if locked and linked is None:
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": "npm query :link did not answer: no edge between units stated"})
@@ -142,4 +169,5 @@ def read(context, commands, results):
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location"))})
-    return {"version": version, "facts": {"units": units, "workspace": workspaces}, "gaps": gaps}
+    return {"version": version, "facts": {"units": units, "workspace": workspaces, "command_files": command_files},
+            "gaps": gaps}

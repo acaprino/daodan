@@ -55,14 +55,9 @@ def _tag_attrs(start_tag, raw: bytes) -> dict[str, str]:
 
 def _iter_elements(root, element_type: str):
     """Yield every node of `element_type` in document order without recursion depth limits."""
-    stack = [root]
-    while stack:
-        node = stack.pop()
+    for node in _treesitter.descendants(root, descend=lambda node: node.type != element_type):
         if node.type == element_type:
             yield node
-            continue
-        if node.children:
-            stack.extend(reversed(node.children))
 
 
 def _markup_parser(language: str | None = None):

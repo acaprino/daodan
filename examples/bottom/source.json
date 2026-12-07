@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ClementTsang/bottom",
+  "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+  "licence": "MIT",
+  "why": "Cross-platform Rust TUI system and process monitor (btm) built on Ratatui and Crossterm, combining multi-threaded OS telemetry collection (Linux /proc and /sys, macOS IOKit/sysctl, Windows Win32, FreeBSD sysctl, NVIDIA NVML, AMD/Intel DRM), a build.rs completion/manpage generator, PTY-driven TUI integration tests, a standalone non-workspace Cargo crate (scripts/schema_gen) with a path dependency on the root crate, and Python MkDocs and JSON Schema validation tooling."
+}

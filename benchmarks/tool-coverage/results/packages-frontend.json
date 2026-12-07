@@ -1,0 +1,71 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k \"bun or angular\" -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, deadcode, dev, release, test, test:cf, test:functionality, test:imports, test:node, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/bun/bin/bun",
+        "run",
+        "build"
+      ],
+      "returncode": 127,
+      "status": "failed",
+      "evidence": "0 dist files\n$ rm -rf dist && bun build.ts\n/usr/bin/bash: line 1: bun: command not found\nerror: script \"build\" exited with code 127",
+      "gap": "no build artifacts under dist"
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "daodan-angular-workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[{'argv': ['npx', '--no', 'ng', 'build', '--project', 'angular-conduit'], 'declared_in': 'angular.json#projects.angular-conduit.targets.build', 'root': '.', 'runner': 'npx', 'sources': ['angular-workspace@daodan/premap/v1']}]",
+      "gap": ""
+    },
+    {
+      "tool": "angular",
+      "repository": "gothinkster/angular-realworld-example-app",
+      "commit": "a7a19c511b0b25aab1d929a4c0fe6ba55aaeff5c",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "ng",
+        "build",
+        "--project",
+        "angular-conduit"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "\u2718 [ERROR] Could not resolve \"realworld/assets/theme/styles.css\"\n\n    angular:styles/global:styles:1:8:\n      1 \u2502 @import 'realworld/assets/theme/styles.css';\n        \u2575         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n  You can mark the path \"realworld/assets/theme/styles.css\" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.\n\n\n\n\u276f Building...\n\u2714 Building...\nApplication bundle generation failed. [2.651 seconds] - 2026-12-06T11:29:43.291Z",
+      "gap": "missing expected output 'Output location:'"
+    }
+  ]
+}

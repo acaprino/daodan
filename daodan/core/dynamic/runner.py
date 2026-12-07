@@ -1,7 +1,8 @@
 """Reusable container process runner for Daodan dynamic runs (`builds`, `starts`, services, and pilots).
 
 Handles the generic container lifecycle extracted from `daodan.core.dynamic.app`:
-- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `image`)
+- runtime family resolution (`node`, `cargo`, `go`, `dotnet`, `python`, `gradle`, `maven`, `ant`, `cmake`, the task
+  runners `make`, `mise`, `just`, `task`, `image`)
 - toolchain and dependency restoration scripts (`prepare`)
 - optional BuildKit rootless image builds and pod service specs (`container.build_image`, `container.beside`)
 - process start, port/address readiness wait, and clean process-group shutdown via `app.cjs`
@@ -24,8 +25,10 @@ from pathlib import Path
 from daodan.core import preparation
 from daodan.core.dynamic import jvm as jvm_tests
 from daodan.core.dynamic import rust
+from daodan.core.indexers import clang as clang_index
 from daodan.core.indexers import jvm
 from daodan.core.indexers import typescript
+from daodan.core.premap import command_nodes, make as premap_make
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 IN, T = preparation.IN, preparation.T
@@ -42,7 +45,23 @@ COREPACK = tuple(
 )
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "image")
+TASK_RUNNERS = ("make", "mise", "just", "task", "tox")  # a start or build of a task runner's node: the family is the runner
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "sbt", "cmake", "meson", "autotools",
+            "bazel", "zig", "clojure", *TASK_RUNNERS, "image")
+# A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
+# project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
+TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
+MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
+            " MISE_YES=1")
+TOX_WORK = f"{preparation.STATE}/tox-work"
+TOX_ENV = f"export TOX_WORK_DIR={TOX_WORK} TOX_SKIP_PKG_INSTALL=1"
+NX_ENV = "export NX_DAEMON=false NX_NO_CLOUD=true"
+TURBO_ENV = "export TURBO_TELEMETRY_DISABLED=1"
+ZIG_ENV = f"export PATH={T}/zig:$PATH NO_COLOR=1 ZIG_GLOBAL_CACHE_DIR={preparation.STATE}/zig-cache"
+SBT_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.SBT_HOME}/bin:{preparation.JDK_HOME}/bin:$PATH'
+           ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
+CLJ_ENV = (f'export JAVA_HOME={preparation.JDK_HOME} PATH={preparation.JDK_HOME}/bin:$PATH'
+           ' CLJ_CACHE="$HOME/.cache/clojure" JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 SCREEN = {
     "packages": {
         "electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
@@ -62,8 +81,11 @@ def family(entry: dict, record: dict) -> str | None:
     if entry.get("image"):
         return "image"
     runner = entry["runner"]
-    if posixpath.basename(runner) in JVM:
-        return JVM[posixpath.basename(runner)]
+    program = posixpath.basename(runner)
+    if program in JVM:
+        return JVM[program]
+    if runner in ("ant", "sbt", "cmake", "meson", "autotools", "bazel", "zig", "clojure") or runner in TASK_RUNNERS:
+        return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
     if runner in preparation.RESTORES:
@@ -109,11 +131,32 @@ def crates_root(one: dict) -> str | None:
     return root if one.get("family") == "cargo" else None
 
 
+def _mised(stated: list[dict], root: str) -> list[dict]:
+    """What mise installs for a task in `root`: the tools its configurations and `.tool-versions` (Renovate's mise
+    and asdf managers) state in `root` and the folders above it, each tool at the nearest folder's version, as mise
+    merges them (mise.jdx.dev/configuration.html#configuration-hierarchy)."""
+    def above(item):
+        path = str(item.get("declared_in") or "").partition("#")[0]
+        if command_nodes.named((*command_nodes.MISEFILES, TOOL_VERSIONS), path) is None:
+            return None
+        held = command_nodes.folder(path)
+        if held == ".":
+            return 0
+        return held.count("/") + 1 if root == held or root.startswith(held + "/") else None
+    found = [(depth, item) for item in stated if (depth := above(item)) is not None]
+    nearest = {}
+    for depth, item in found:
+        nearest[item.get("tool")] = max(nearest.get(item.get("tool"), depth), depth)
+    return [item for depth, item in found if depth == nearest[item.get("tool")]]
+
+
 def stated_toolchains(record: dict, one: dict) -> list[dict]:
     """Toolchains declared in `record` for an `OWN`-family process (`cargo`, `go`, `dotnet`)."""
     stated = record.get("toolchains") or []
     if (crates := crates_root(one)) is not None:
         return rust._toolchain(stated, crates)
+    if one["family"] == "mise":
+        return _mised(stated, posixpath.normpath(one["root"] or "."))
     if one["family"] not in OWN:
         return []
     tool = preparation.RESTORES[one["family"]]["needs"][0]
@@ -199,11 +242,20 @@ def command_text(entry: dict) -> str:
     return f"image:{image.get('dockerfile') or entry.get('declared_in') or 'Dockerfile'}"
 
 
+def _exec_command(entry: dict) -> str:
+    """Format `entry`'s command for container execution, injecting Bazel's offline cache flags."""
+    argv = entry.get("argv")
+    if argv and argv[0] == "bazel" and len(argv) >= 2 and argv[1] in ("build", "run", "test"):
+        broot = f"--output_user_root={preparation.ENV['HOME']}/.cache/bazel-root"
+        return shlex.join(["bazel", broot, "--batch", argv[1], "--nofetch", *argv[2:]])
+    return command_text(entry)
+
+
 def chains(planned: dict) -> dict:
     return preparation.toolchains([
         item for item in planned.get("toolchains") or ()
-        if preparation.EXACT.match(str(item.get("version") or ""))
-    ])
+        if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
+    ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
 def folder(root: str) -> str:
@@ -235,8 +287,8 @@ def restored(project: Path, planned: dict) -> dict:
     """Preparation setup, restores, hosts, paths, and JVM build scripts for non-Node runtimes."""
     stated = {
         item.get("tool") for item in planned.get("toolchains") or ()
-        if preparation.EXACT.match(str(item.get("version") or ""))
-    }
+        if item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or ""))
+    } - set(chains(planned)["bundled"])
     restores: dict[str, list[str]] = {}
     installs: list[str] = []
     paths: dict[str, str] = {}
@@ -268,7 +320,112 @@ def restored(project: Path, planned: dict) -> dict:
                         f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                         f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
                     )
-    needs = sorted({need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated)
+    needs = {need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated
+    configured = {}  # a CMake build's top folder -> its configure, in the preparation: FetchContent reaches the registries
+    tops = list(dict.fromkeys(posixpath.dirname(one["build"]["declared_in"]) or "." for one in planned["apps"]
+                              if (one.get("build") or {}).get("runner") == "cmake"))
+    managed = clang_index.restores(project, tops, "Debug") if tops else {}  # vcpkg's or Conan's, as Steps 4 and 6
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "cmake":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            init = f"-C {shlex.quote(managed[top]['init'])} " if top in managed else ""
+            configured.setdefault(top, (
+                f"( cd {folder(top)} && cmake {init}-S . -B {shlex.quote(build['argv'][-1])} -DCMAKE_BUILD_TYPE=Debug )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED cmake %s\\n' {shlex.quote(top)};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if configured:
+        needs.update(["cmake", *(item["manager"] for item in managed.values())])
+        installs += [*(item["line"] for item in managed.values()), *configured.values()]
+    meson_configured = {}
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "meson":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            bdir = build["argv"][-1]
+            meson_configured.setdefault(top, (
+                f"( cd {folder(top)} && meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(bdir)} )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED meson %s\\n' {shlex.quote(top)};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if meson_configured:
+        needs.add("meson")
+        installs += list(meson_configured.values())
+    autotools_configured = {}
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "autotools":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            bdir = build["argv"][2] if len(build.get("argv") or ()) > 2 and build["argv"][1] == "-C" else ""
+            if bdir:
+                src = posixpath.normpath(f"/work/{top}")
+                autotools_configured.setdefault(top, (
+                    f"( cd {folder(top)} && autoreconf -fi && mkdir -p {shlex.quote(bdir)}"
+                    f" && ( cd {shlex.quote(bdir)} && {shlex.quote(src)}/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' ) )"
+                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED autotools %s\\n' {shlex.quote(top)};"
+                    f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if autotools_configured:
+        installs += list(autotools_configured.values())
+    bazel_fetches = []
+    for one in planned["apps"]:
+        if one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel":
+            needs.add("bazel")
+            target = (one.get("argv") or [""])[-1]
+            if target.startswith("//"):
+                bazel_fetches.append(
+                    f"( cd {folder(one['root'])} && USER=daodan bazel"
+                    f" --output_user_root={preparation.ENV['HOME']}/.cache/bazel-root --batch fetch {shlex.quote(target)} )"
+                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED bazel %s\\n' {shlex.quote(one['root'])};"
+                    f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+                )
+    installs += bazel_fetches
+    installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.own_configure`)
+        f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
+        f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
+        " echo DAODAN-RESTORE-END; } >&2"
+        for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
+                                  for run in (one, one.get("build")) if run and run.get("runner") == "make"
+                                  and premap_make.own_configure(
+                                      lambda name, run=run: (project / (run["root"] or ".") / name).is_file()))]
+    for tool in ("ant", "sbt", "zig", "clojure", "mise", "just", "task", "tox"):
+        if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
+            needs.add(tool)
+    for one in planned["apps"]:
+        if one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt":
+            installs.append(
+                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {SBT_ENV};"
+                f" sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false update compile )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED sbt %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
+        if one.get("family") == "zig" and (project / (one["root"] or ".") / "build.zig.zon").is_file():
+            installs.append(
+                f"( cd {folder(one['root'])} && {ZIG_ENV}; zig build --list-steps )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED zig %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
+        if one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure":
+            alias_args = [w for w in (one.get("argv") or ())[1:] if w.startswith(("-M:", "-X:", "-A:"))]
+            installs.append(
+                f"( cd {folder(one['root'])} && {preparation.JAVA_PROXY}; {CLJ_ENV};"
+                f" clojure -Srepro -P {shlex.join(alias_args)} )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED clojure %s\\n' {shlex.quote(one['root'])};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+            )
+    for one in planned["apps"]:
+        for run in (one, one.get("build")):
+            if run and run.get("runner") == "tox":
+                argv = list(run.get("argv") or [])
+                env_flags = []
+                for idx, word in enumerate(argv):
+                    if word in ("-e", "--env") and idx + 1 < len(argv):
+                        env_flags = ["-e", argv[idx + 1]]
+                        break
+                installs.append(
+                    f"( cd {folder(run['root'])} && tox run --workdir {TOX_WORK}"
+                    f" {shlex.join([*env_flags, '--notest'])} ) > {preparation.LOG} 2>&1 || {{ printf"
+                    f" 'DAODAN-RESTORE-FAILED tox %s\\n' {shlex.quote(run['root'])}; tail -n 30 {preparation.LOG};"
+                    " echo DAODAN-RESTORE-END; } >&2"
+                )
     tools = preparation.setup(needs)
     std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
@@ -384,8 +541,19 @@ def build_scripts(
         *tc["lines"], *extra_prepare, "cd /work || exit 70", *restores, *corepack, *own["lines"],
         *own["jvm"], *windowed_prepare(piloted),
     ]
+    mised = any(run.get("runner") == "mise" for one in planned["apps"] for run in (one, one.get("build")) if run)
+    toxed = any(run.get("runner") == "tox" for one in planned["apps"] for run in (one, one.get("build")) if run)
+    nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
+    turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
+    bazeled = any(one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel" for one in planned["apps"])
+    ziged = any(one.get("family") == "zig" or (one.get("build") or {}).get("runner") == "zig" for one in planned["apps"])
+    sbted = any(one.get("family") == "sbt" or (one.get("build") or {}).get("runner") == "sbt" for one in planned["apps"])
+    cljed = any(one.get("family") == "clojure" or (one.get("build") or {}).get("runner") == "clojure" for one in planned["apps"])
     execute = [
-        "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
+        "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
+        *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []),
+        *(["export USER=daodan"] if bazeled else []), *([ZIG_ENV] if ziged else []),
+        *([SBT_ENV] if sbted else []), *([CLJ_ENV] if cljed else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):
@@ -394,7 +562,7 @@ def build_scripts(
         execute.append("s=$(date +%s); c=0")
         if one.get("build") and not one.get("image"):
             execute += [
-                f"( cd {cwd} && timeout -k 30 {BUILD} {command_text(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                f"( cd {cwd} && timeout -k 30 {BUILD} {_exec_command(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
             ]
         port = one.get("port") or "-"
@@ -406,7 +574,7 @@ def build_scripts(
         extra_timeout = int(spec.get("extra_timeout", 0))
         execute.extend(spec.get("pre_lines") or ())
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
-        cmd_word = "--pod" if one.get("image") else command_text(one)
+        cmd_word = "--pod" if one.get("image") else _exec_command(one)
         line = (
             f"{path_prefix}{app_env}timeout -k 30 {extra_timeout + ready + 60} {T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
@@ -509,13 +677,15 @@ def outcome(
 
 
 def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
-    """Git-tracked example `.env` files in the folders of `apps`, passed to `container.run_in_container`."""
+    """Git-tracked example environment files (`secrets.is_env_example`) in the folders of `apps`, passed to
+    `container.run_in_container`."""
+    from daodan import secrets
     from daodan.core import container
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [
         ("*", path) for path in sorted(tracked)
-        if container.example(posixpath.basename(path)) and posixpath.dirname(path) in folders
+        if secrets.is_env_example(posixpath.basename(path)) and posixpath.dirname(path) in folders
     ]
 
 
@@ -527,8 +697,11 @@ def image_service(
     beside_env: dict,
     sibling_names: list[str],
 ) -> dict:
-    """Create a `container.beside` service spec for a BuildKit-built project image."""
+    """Create a `container.beside` service spec for a BuildKit-built project image: it starts after its siblings
+    with the conditions Compose's `depends_on` gives (`after`), else once each is healthy."""
     spec = one["image"]
+    declared = {name: how for name, how in (spec.get("after") or {}).items() if name in sibling_names}
+    after = declared if spec.get("after") else {name: "service_healthy" for name in sibling_names}
     ep = spec.get("entrypoint")
     ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
     cmd = spec.get("command")
@@ -550,7 +723,7 @@ def image_service(
         "wait": "ports",
         "ports": [str(port)],
         "wait_seconds": READY,
-        **({"after": {name: "service_healthy" for name in sibling_names}} if sibling_names else {}),
+        **({"after": after} if after else {}),
         **({"files": files} if files else {}),
         **({"dotenv": dict(spec["dotenv"])} if spec.get("dotenv") else {}),
     }
@@ -640,6 +813,52 @@ def _build_images(
         runnable.append({**one, "_index": number, "port": int(port), "_service": app_svc["name"]})
 
     return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, None
+
+
+STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
+
+
+def stage_entries(record: dict) -> list[dict]:
+    return [test for test in record.get("tests") or () if test.get("runner") == STAGE_RUNNER and test.get("image")]
+STAGE_LIMIT = 3600  # the seconds one stage may take: it runs tests, which have the observers' limit (`clang.LIMIT`)
+
+
+def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict:
+    """Each `tests` entry of `record` whose runner is `STAGE_RUNNER`: the stage the CI builds by name, built as it does
+    (`container.build_image`: BuildKit rootless, its Dockerfile, context, arguments and `--target`), the image then
+    removed; its RUN instructions are the step's check, which no recorder enters. `{runs, gaps}`, a run `{root,
+    runner, declared_in, dockerfile, target, state}`: `passed` where the build ended, `failed` with the instruction that
+    failed (`line`, a `tests_failed` gap naming it), `not_started` where it did not start (an approval asked for)."""
+    from daodan.core import container
+    runs, gaps = [], []
+    entries = stage_entries(record)
+    if not entries:
+        return {"runs": runs, "gaps": gaps}
+    with container.lease(engine) as found:
+        for number, test in enumerate(entries):
+            spec = test["image"]
+            run = {"root": test["root"], "runner": STAGE_RUNNER, "declared_in": test.get("declared_in"),
+                   "dockerfile": spec["dockerfile"], "target": spec.get("target")}
+            built = container.build_image(project, spec, out_dir=Path(out_dir) / f"stage-{number}", engine=found,
+                                          timeout=STAGE_LIMIT, memory=MEMORY, keep_engine=True)
+            gaps += list(built.get("gaps") or ())
+            if built["state"] == "built":
+                container.remove_image(found, built["image"], built.get("registry_entry"))
+                runs.append({**run, "state": "passed"})
+                continue
+            line = built.get("line")
+            where = f"{spec['dockerfile']}:{line}" if line else spec["dockerfile"]
+            if built["state"] == "gap" or built.get("asked"):
+                runs.append({**run, "state": "not_started"})
+                if built["state"] == "gap":
+                    gaps.append({"kind": "tests_not_started", "path": where,
+                                 "detail": f"{where} (stage {spec.get('target')}): {built.get('cause')}"})
+                continue
+            runs.append({**run, "state": "failed", **({"line": line} if line is not None else {})})
+            gaps.append({"kind": "tests_failed", "path": where,
+                         "detail": f"{where}: the stage {spec.get('target')} that {test.get('declared_in')} builds "
+                                   f"failed: {built.get('cause') or 'image build failed'}"})
+    return {"runs": runs, "gaps": gaps}
 
 
 def run_processes(

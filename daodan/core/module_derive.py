@@ -35,7 +35,7 @@ ECOSYSTEM_TOOLS: dict[str, tuple[str, ...]] = {
     "dotnet": ("dotnet",), "msbuild": ("msbuild",), "composer": ("composer", "php"),
     "bundler": ("bundler", "ruby"), "rubygems": ("rubygems", "ruby"), "pub": ("pub", "dart"),
     "melos": ("melos", "dart"), "swiftpm": ("swift",), "mix": ("mix", "elixir"), "cmake": ("cmake",),
-    "meson": ("meson",), "bazel": ("bazel",), "make": ("make",), "autotools": ("autotools",),
+    "meson": ("meson",), "bazel": ("bazel",), "make": ("make",), "autotools": ("autotools",), "ant": ("ant", "java"),
     "cabal": ("cabal", "ghc"), "stack": ("stack", "ghc"), "terraform": ("terraform",), "zig": ("zig",),
     "julia": ("julia",), "dune": ("dune", "ocaml"), "buf": ("buf",),
 }
@@ -52,7 +52,9 @@ LANGUAGE_TOOLS: dict[str, str] = {
 PREMAP_KIND_ECOSYSTEM: dict[str, str] = {
     "npm-package": "npm", "deno-project": "deno", "angular-project": "angular", "nx-project": "nx",
     "python-project": "python", "cargo-crate": "cargo", "go-module": "go", "maven-module": "maven",
-    "gradle-project": "gradle", "sbt-project": "sbt", "dotnet-project": "dotnet", "msbuild-project": "msbuild",
+    "gradle-project": "gradle", "sbt-project": "sbt", "ant-project": "ant", "dotnet-project": "dotnet",
+    "msbuild-project": "msbuild",
+    "clojure-project": "clojure",
     "cmake-target": "cmake", "meson-target": "meson", "bazel-target": "bazel", "bazel-module": "bazel",
     "make-target": "make", "autotools-project": "autotools", "composer-package": "composer", "gem": "rubygems",
     "bundler-project": "bundler", "pub-package": "pub", "swift-package": "swiftpm", "mix-project": "mix",
@@ -694,16 +696,10 @@ def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> di
 
 
 def premap_digest(premap_record: dict) -> str | None:
-    """Which pre-map a module graph holds: its `inputs_digest` with the state of each source (without its `seconds`).
-    The commands a quick caller left `not_run` and a later run ran give the same inputs and other facts (a toolchain's
-    version), and the graph must take them; the binding to the store file stays out, so an inventory and its read
-    snapshot hold the same graph. None for a record with no `inputs_digest`, which binds to no snapshot."""
+    """Fingerprint the pre-map facts attached to the module graph."""
     if not premap_record.get("inputs_digest"):
         return None
-    sources = [{key: value for key, value in source.items() if key != "seconds"}
-               for source in premap_record.get("sources") or ()]
-    text = json.dumps([premap_record["inputs_digest"], sources], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return _digest({key: premap_record.get(key) for key in ("inputs_digest", "units", "excluded", "toolchains")})
 
 
 def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:

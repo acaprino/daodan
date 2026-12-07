@@ -1,0 +1,1846 @@
+{
+  "languages": [
+    {
+      "path": "src/main.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "scripts/prebuild.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/assets/styles/index.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "language": "JSON"
+    },
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/frontend-check.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "src/services/bindings.ts",
+      "why": "generated"
+    },
+    {
+      "path": "src-tauri/icons/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "clash-verge",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/index.html",
+          "src/main.tsx"
+        ],
+        "tsconfig": "tsconfig.json"
+      }
+    },
+    {
+      "name": "clash-verge",
+      "kind": "cargo-crate",
+      "root": "src-tauri",
+      "manifest": "src-tauri/Cargo.toml",
+      "source_roots": [
+        "src-tauri/src"
+      ],
+      "depends_on": [
+        "clash-verge-draft",
+        "clash-verge-task",
+        "clash-verge-media-unlock",
+        "clash-verge-logging",
+        "clash-verge-i18n",
+        "clash-verge-limiter",
+        "tauri-plugin-clash-verge-sysinfo",
+        "clash-verge-signal"
+      ],
+      "config": {
+        "entry_files": [
+          "src-tauri/src/main.rs",
+          "src-tauri/src/lib.rs",
+          "src-tauri/build.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-draft",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-draft",
+      "manifest": "crates/clash-verge-draft/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-draft/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-draft/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-task",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-task",
+      "manifest": "crates/clash-verge-task/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-task/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-task/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-media-unlock",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-media-unlock",
+      "manifest": "crates/clash-verge-media-unlock/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-media-unlock/src"
+      ],
+      "depends_on": [
+        "clash-verge-logging"
+      ],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-media-unlock/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-logging",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-logging",
+      "manifest": "crates/clash-verge-logging/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-logging/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-logging/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-signal",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-signal",
+      "manifest": "crates/clash-verge-signal/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-signal/src"
+      ],
+      "depends_on": [
+        "clash-verge-logging"
+      ],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-signal/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "tauri-plugin-clash-verge-sysinfo",
+      "kind": "cargo-crate",
+      "root": "crates/tauri-plugin-clash-verge-sysinfo",
+      "manifest": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml",
+      "source_roots": [
+        "crates/tauri-plugin-clash-verge-sysinfo/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/tauri-plugin-clash-verge-sysinfo/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-i18n",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-i18n",
+      "manifest": "crates/clash-verge-i18n/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-i18n/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-i18n/src/lib.rs"
+        ]
+      }
+    },
+    {
+      "name": "clash-verge-limiter",
+      "kind": "cargo-crate",
+      "root": "crates/clash-verge-limiter",
+      "manifest": "crates/clash-verge-limiter/Cargo.toml",
+      "source_roots": [
+        "crates/clash-verge-limiter/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "crates/clash-verge-limiter/src/lib.rs"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "cargo",
+    "root": ".",
+    "members": [
+      "src-tauri",
+      "crates/clash-verge-draft",
+      "crates/clash-verge-task",
+      "crates/clash-verge-media-unlock",
+      "crates/clash-verge-logging",
+      "crates/clash-verge-signal",
+      "crates/tauri-plugin-clash-verge-sysinfo",
+      "crates/clash-verge-i18n",
+      "crates/clash-verge-limiter"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "pnpm",
+      "version": "12.25.1",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "node",
+      "version": "26.14.0",
+      "declared_in": ".github/workflows/frontend-check.yml#jobs.frontend.steps.node-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.100.1",
+      "declared_in": "rust-toolchain.toml#toolchain.channel"
+    },
+    {
+      "tool": "rust",
+      "version": "1.100",
+      "declared_in": "src-tauri/Cargo.toml#package.rust-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "@dnd-kit/collision",
+      "scope": "runtime",
+      "declared": "^0.5.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@dnd-kit/dom",
+      "scope": "runtime",
+      "declared": "^0.5.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@dnd-kit/helpers",
+      "scope": "runtime",
+      "declared": "^0.5.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@dnd-kit/react",
+      "scope": "runtime",
+      "declared": "^0.5.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@emotion/react",
+      "scope": "runtime",
+      "declared": "^11.14.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@emotion/styled",
+      "scope": "runtime",
+      "declared": "^11.14.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@juggle/resize-observer",
+      "scope": "runtime",
+      "declared": "^3.4.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@monaco-editor/react",
+      "scope": "runtime",
+      "declared": "^4.7.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@mui/icons-material",
+      "scope": "runtime",
+      "declared": "^9.4.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@mui/material",
+      "scope": "runtime",
+      "declared": "^9.4.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tanstack/react-virtual",
+      "scope": "runtime",
+      "declared": "^3.14.13",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/api",
+      "scope": "runtime",
+      "declared": "2.12.5",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-clipboard-manager",
+      "scope": "runtime",
+      "declared": "2.5.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-dialog",
+      "scope": "runtime",
+      "declared": "2.8.4",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-fs",
+      "scope": "runtime",
+      "declared": "2.7.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-http",
+      "scope": "runtime",
+      "declared": "2.9.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-opener",
+      "scope": "runtime",
+      "declared": "2.7.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/plugin-updater",
+      "scope": "runtime",
+      "declared": "2.14.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "ahooks",
+      "scope": "runtime",
+      "declared": "^3.10.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "cidr-block",
+      "scope": "runtime",
+      "declared": "^2.3.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "dayjs",
+      "scope": "runtime",
+      "declared": "1.11.23",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "i18next",
+      "scope": "runtime",
+      "declared": "^27.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "js-yaml",
+      "scope": "runtime",
+      "declared": "^5.4.2",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "lodash-es",
+      "scope": "runtime",
+      "declared": "^4.18.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "meta-json-schema",
+      "scope": "runtime",
+      "declared": "^1.19.31",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "monaco-editor",
+      "scope": "runtime",
+      "declared": "^0.58.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "monaco-yaml",
+      "scope": "runtime",
+      "declared": "^5.5.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "nanoid",
+      "scope": "runtime",
+      "declared": "^6.0.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "qrcode.react",
+      "scope": "runtime",
+      "declared": "^4.2.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "19.3.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "19.3.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-error-boundary",
+      "scope": "runtime",
+      "declared": "6.1.6",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-hook-form",
+      "scope": "runtime",
+      "declared": "^7.88.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-i18next",
+      "scope": "runtime",
+      "declared": "18.0.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-markdown",
+      "scope": "runtime",
+      "declared": "10.1.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-router",
+      "scope": "runtime",
+      "declared": "^8.4.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "rehype-raw",
+      "scope": "runtime",
+      "declared": "^7.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "rehype-sanitize",
+      "scope": "runtime",
+      "declared": "^6.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "swr",
+      "scope": "runtime",
+      "declared": "^2.5.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tauri-plugin-mihomo-api",
+      "scope": "runtime",
+      "declared": "github:clash-verge-rev/tauri-plugin-mihomo#main",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tldts",
+      "scope": "runtime",
+      "declared": "7.6.4",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "types-pac",
+      "scope": "runtime",
+      "declared": "^1.0.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "validator",
+      "scope": "runtime",
+      "declared": "^13.15.35",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@actions/github",
+      "scope": "dev",
+      "declared": "^9.1.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@biomejs/biome",
+      "scope": "dev",
+      "declared": "^2.5.14",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@eslint-react/eslint-plugin",
+      "scope": "dev",
+      "declared": "^5.20.5",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@eslint/js",
+      "scope": "dev",
+      "declared": "^10.0.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@tauri-apps/cli",
+      "scope": "dev",
+      "declared": "2.12.6",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/lodash-es",
+      "scope": "dev",
+      "declared": "^4.17.12",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "19.3.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "19.3.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/validator",
+      "scope": "dev",
+      "declared": "^13.15.10",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@vitejs/plugin-legacy",
+      "scope": "dev",
+      "declared": "^8.2.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@vitejs/plugin-react",
+      "scope": "dev",
+      "declared": "^6.1.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "adm-zip",
+      "scope": "dev",
+      "declared": "^0.6.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "axios",
+      "scope": "dev",
+      "declared": "^1.20.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "cli-color",
+      "scope": "dev",
+      "declared": "^2.0.4",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "commander",
+      "scope": "dev",
+      "declared": "^15.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "cross-env",
+      "scope": "dev",
+      "declared": "^10.1.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^10.16.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-import-resolver-typescript",
+      "scope": "dev",
+      "declared": "^4.4.5",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-es-x",
+      "scope": "dev",
+      "declared": "^10.0.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-import-x",
+      "scope": "dev",
+      "declared": "^4.18.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-react-compiler",
+      "scope": "dev",
+      "declared": "19.1.0-rc.2",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-react-hooks",
+      "scope": "dev",
+      "declared": "^7.1.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-react-refresh",
+      "scope": "dev",
+      "declared": "^0.5.7",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-unused-imports",
+      "scope": "dev",
+      "declared": "^4.4.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "globals",
+      "scope": "dev",
+      "declared": "^17.12.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "https-proxy-agent",
+      "scope": "dev",
+      "declared": "^9.1.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "husky",
+      "scope": "dev",
+      "declared": "^9.1.7",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jiti",
+      "scope": "dev",
+      "declared": "^2.7.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "knip",
+      "scope": "dev",
+      "declared": "6.49.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "lint-staged",
+      "scope": "dev",
+      "declared": "^17.5.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "sass",
+      "scope": "dev",
+      "declared": "^1.104.1",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tar",
+      "scope": "dev",
+      "declared": "^8.0.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "terser",
+      "scope": "dev",
+      "declared": "^5.51.2",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tsrs",
+      "scope": "dev",
+      "declared": "0.20.0-ts7.1.0-beta",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "typescript-eslint",
+      "scope": "dev",
+      "declared": "^8.74.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "vite",
+      "scope": "dev",
+      "declared": "^8.3.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "vite-plugin-svgr",
+      "scope": "dev",
+      "declared": "^5.2.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^5.0.3",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-clipboard-manager",
+      "scope": "runtime",
+      "declared": "2.5.0",
+      "resolved": "2.5.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri",
+      "scope": "runtime",
+      "declared": "2.12.7",
+      "resolved": "2.12.7",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "parking_lot",
+      "scope": "runtime",
+      "declared": "0.13.0",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "anyhow",
+      "scope": "runtime",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "log",
+      "scope": "runtime",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "serde",
+      "scope": "runtime",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "serde_json",
+      "scope": "runtime",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "serde_yaml_ng",
+      "scope": "runtime",
+      "declared": "0.10.0",
+      "resolved": "0.10.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tristr",
+      "scope": "runtime",
+      "declared": "https://github.com/Tunglies/tristr",
+      "resolved": "0.1.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "socket2",
+      "scope": "runtime",
+      "declared": "0.6.5",
+      "resolved": "0.6.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "warp",
+      "scope": "runtime",
+      "declared": "0.4.4",
+      "resolved": "0.4.4",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "open",
+      "scope": "runtime",
+      "declared": "5.4.5",
+      "resolved": "5.4.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "rfd",
+      "scope": "runtime",
+      "declared": "0.18.0",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "dirs",
+      "scope": "runtime",
+      "declared": "7.0.0",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "dunce",
+      "scope": "runtime",
+      "declared": "1.0.5",
+      "resolved": "1.0.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "nanoid",
+      "scope": "runtime",
+      "declared": "0.5",
+      "resolved": "0.5.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "chrono",
+      "scope": "runtime",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "boa_engine",
+      "scope": "runtime",
+      "declared": "0.22.0",
+      "resolved": "0.22.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "http-body-util",
+      "scope": "runtime",
+      "declared": "0.1.5",
+      "resolved": "0.1.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "percent-encoding",
+      "scope": "runtime",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "reqwest",
+      "scope": "runtime",
+      "declared": "0.13.5",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "sysproxy",
+      "scope": "runtime",
+      "declared": "0.7.2",
+      "resolved": "0.7.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "network-interface",
+      "scope": "runtime",
+      "declared": "2.0.5",
+      "resolved": "2.0.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-shell",
+      "scope": "runtime",
+      "declared": "2.6.0",
+      "resolved": "2.6.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-opener",
+      "scope": "runtime",
+      "declared": "2.7.3",
+      "resolved": "2.7.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-dialog",
+      "scope": "runtime",
+      "declared": "2.8.4",
+      "resolved": "2.8.4",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-fs",
+      "scope": "runtime",
+      "declared": "2.7.1",
+      "resolved": "2.7.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-deep-link",
+      "scope": "runtime",
+      "declared": "2.6.3",
+      "resolved": "2.6.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-window-state",
+      "scope": "runtime",
+      "declared": "2.5.0",
+      "resolved": "2.5.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "zip",
+      "scope": "runtime",
+      "declared": "9.9.0",
+      "resolved": "9.9.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "flate2",
+      "scope": "runtime",
+      "declared": "1.1.11",
+      "resolved": "1.1.11",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "reqwest_dav",
+      "scope": "runtime",
+      "declared": "0.4.0",
+      "resolved": "0.4.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "aes-gcm",
+      "scope": "runtime",
+      "declared": "0.11.1",
+      "resolved": "0.11.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "base64",
+      "scope": "runtime",
+      "declared": "0.23.1",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "sha2",
+      "scope": "runtime",
+      "declared": "0.11.2",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "getrandom",
+      "scope": "runtime",
+      "declared": "0.4.3",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "futures",
+      "scope": "runtime",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "gethostname",
+      "scope": "runtime",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-notification",
+      "scope": "runtime",
+      "declared": "2.8.1",
+      "resolved": "2.8.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "backon",
+      "scope": "runtime",
+      "declared": "1.6.0",
+      "resolved": "1.6.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-http",
+      "scope": "runtime",
+      "declared": "2.9.0",
+      "resolved": "2.9.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tracing",
+      "scope": "runtime",
+      "declared": "0.1.44",
+      "resolved": "0.1.44",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-devtools",
+      "scope": "runtime",
+      "declared": "2.2.3",
+      "resolved": "2.2.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-mihomo",
+      "scope": "runtime",
+      "declared": "https://github.com/clash-verge-rev/tauri-plugin-mihomo",
+      "resolved": "0.7.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "async-trait",
+      "scope": "runtime",
+      "declared": "0.1.92",
+      "resolved": "0.1.92",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "clash_verge_service_ipc",
+      "scope": "runtime",
+      "declared": "2.8.2",
+      "resolved": "2.8.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "arc-swap",
+      "scope": "runtime",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tokio-rustls",
+      "scope": "runtime",
+      "declared": "0.26.6",
+      "resolved": "0.26.6",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "rustls",
+      "scope": "runtime",
+      "declared": "0.23.46",
+      "resolved": "0.23.46",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "webpki-roots",
+      "scope": "runtime",
+      "declared": "1.0.12",
+      "resolved": "1.0.12",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "dark-light",
+      "scope": "runtime",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "bytes",
+      "scope": "runtime",
+      "declared": "1.12.2",
+      "resolved": "1.12.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tokio-util",
+      "scope": "runtime",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "specta",
+      "scope": "runtime",
+      "declared": "=2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-specta",
+      "scope": "runtime",
+      "declared": "=2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "specta-typescript",
+      "scope": "runtime",
+      "declared": "=0.0.13",
+      "resolved": "0.0.13",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-build",
+      "scope": "build",
+      "declared": "2.7.6",
+      "resolved": "2.7.6",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tokio",
+      "scope": "dev",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "warp",
+      "scope": "dev",
+      "declared": "0.4.4",
+      "resolved": "0.4.4",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "libc",
+      "scope": "runtime",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(unix).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-wdio-webdriver",
+      "scope": "runtime",
+      "declared": "=1.5.1",
+      "resolved": "1.5.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "objc2",
+      "scope": "runtime",
+      "declared": "0.6.5",
+      "resolved": "0.6.5",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "objc2-foundation",
+      "scope": "runtime",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "objc2-app-kit",
+      "scope": "runtime",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "deelevate",
+      "scope": "runtime",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "quick-xml",
+      "scope": "runtime",
+      "declared": "0.42.0",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "runas",
+      "scope": "runtime",
+      "declared": "=1.2.0",
+      "resolved": "1.2.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "winreg",
+      "scope": "runtime",
+      "declared": "0.56.0",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "windows-service",
+      "scope": "runtime",
+      "declared": "0.8.1",
+      "resolved": "0.8.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "windows",
+      "scope": "runtime",
+      "declared": "0.62.2",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "windows-sys",
+      "scope": "runtime",
+      "declared": "0.61.2",
+      "resolved": null,
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-autostart",
+      "scope": "runtime",
+      "declared": "2.7.0",
+      "resolved": "2.7.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-global-shortcut",
+      "scope": "runtime",
+      "declared": "2.4.1",
+      "resolved": "2.4.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "tauri-plugin-updater",
+      "scope": "runtime",
+      "declared": "2.14.1",
+      "resolved": "2.14.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+    },
+    {
+      "unit": "clash-verge-draft",
+      "name": "parking_lot",
+      "scope": "runtime",
+      "declared": "0.13.0",
+      "resolved": null,
+      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-draft",
+      "name": "anyhow",
+      "scope": "runtime",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-draft",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-draft",
+      "name": "criterion",
+      "scope": "dev",
+      "declared": "0.8.2",
+      "resolved": "0.8.2",
+      "declared_in": "crates/clash-verge-draft/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-task",
+      "name": "futures",
+      "scope": "runtime",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "declared_in": "crates/clash-verge-task/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-task",
+      "name": "parking_lot",
+      "scope": "runtime",
+      "declared": "0.13.0",
+      "resolved": null,
+      "declared_in": "crates/clash-verge-task/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-task",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "crates/clash-verge-task/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-task",
+      "name": "tokio",
+      "scope": "dev",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "crates/clash-verge-task/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "specta",
+      "scope": "runtime",
+      "declared": "=2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "chrono",
+      "scope": "runtime",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "log",
+      "scope": "runtime",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "reqwest",
+      "scope": "runtime",
+      "declared": "0.13.5",
+      "resolved": null,
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "rust_iso3166",
+      "scope": "runtime",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "serde",
+      "scope": "runtime",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "serde_json",
+      "scope": "runtime",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-media-unlock",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "crates/clash-verge-media-unlock/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-logging",
+      "name": "log",
+      "scope": "runtime",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-logging",
+      "name": "parking_lot",
+      "scope": "runtime",
+      "declared": "0.13.0",
+      "resolved": null,
+      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-logging",
+      "name": "anyhow",
+      "scope": "runtime",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-logging",
+      "name": "flexi_logger",
+      "scope": "runtime",
+      "declared": "0.32.0",
+      "resolved": "0.32.0",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-logging",
+      "name": "tracing-estuary",
+      "scope": "runtime",
+      "declared": "https://github.com/Tunglies/tracing-estuary.git",
+      "resolved": "0.1.0",
+      "declared_in": "crates/clash-verge-logging/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-signal",
+      "name": "log",
+      "scope": "runtime",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "declared_in": "crates/clash-verge-signal/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-signal",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "declared_in": "crates/clash-verge-signal/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "specta",
+      "scope": "runtime",
+      "declared": "=2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "tauri",
+      "scope": "runtime",
+      "declared": "2.12.7",
+      "resolved": "2.12.7",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "tauri-plugin-clipboard-manager",
+      "scope": "runtime",
+      "declared": "2.5.0",
+      "resolved": "2.5.0",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "parking_lot",
+      "scope": "runtime",
+      "declared": "0.13.0",
+      "resolved": null,
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "serde",
+      "scope": "runtime",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "sysinfo",
+      "scope": "runtime",
+      "declared": "0.40.4",
+      "resolved": "0.40.4",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "libc",
+      "scope": "runtime",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml#target.cfg(not(windows)).dependencies"
+    },
+    {
+      "unit": "tauri-plugin-clash-verge-sysinfo",
+      "name": "deelevate",
+      "scope": "runtime",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "declared_in": "crates/tauri-plugin-clash-verge-sysinfo/Cargo.toml#target.cfg(windows).dependencies"
+    },
+    {
+      "unit": "clash-verge-i18n",
+      "name": "rust-i18n",
+      "scope": "runtime",
+      "declared": "4.2.4",
+      "resolved": "4.2.4",
+      "declared_in": "crates/clash-verge-i18n/Cargo.toml"
+    },
+    {
+      "unit": "clash-verge-i18n",
+      "name": "sys-locale",
+      "scope": "runtime",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "declared_in": "crates/clash-verge-i18n/Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": ".",
+      "evidence": "src/main.tsx#L4"
+    },
+    {
+      "name": "Vite",
+      "unit": ".",
+      "evidence": "vite.config.mts#L8"
+    },
+    {
+      "name": "Vitest",
+      "unit": ".",
+      "evidence": "vitest.config.mts#L5"
+    },
+    {
+      "name": "Material UI",
+      "unit": ".",
+      "evidence": "package.json"
+    },
+    {
+      "name": "Tauri",
+      "unit": "src-tauri",
+      "evidence": "src-tauri/Cargo.toml"
+    },
+    {
+      "name": "Tokio",
+      "unit": "src-tauri",
+      "evidence": "src-tauri/Cargo.toml"
+    }
+  ],
+  "services": [
+    {
+      "name": "WebDAV server",
+      "kind": "http",
+      "evidence": "src-tauri/src/core/backup.rs#L197"
+    },
+    {
+      "name": "GitHub Releases",
+      "kind": "http",
+      "evidence": "src-tauri/tauri.conf.json#L36"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The manifests and checked-in bindings can be read statically; running the desktop target requires operating-system WebView and prebuild assets."
+  },
+  "traps": [
+    "The root pnpm package and the desktop Rust crate are both named clash-verge; the distinct roots and manifests identify them.",
+    "The virtual root Cargo.toml has workspace dependencies; member manifests opt into them with workspace = true.",
+    "The Vite development surface serves src on port 3000 and the Tauri development script starts it automatically; desktop IPC needs the native shell.",
+    "Tauri expects sidecar executables and bundled resource files supplied by prebuild; vitest runs in Node, while native tests are run through Cargo.",
+    "Generated TypeScript bindings bridge to Rust IPC handlers; they are checked in and compared by the contract parity job."
+  ]
+}

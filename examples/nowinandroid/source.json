@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/android/nowinandroid",
+ "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
+ "licence": "Apache-2.0",
+ "why": "Now in Android is Google's fully modularised Jetpack Compose news reader for Android (Gradle multi-project with an included convention-plugin build, demo/prod flavors, Room, Proto DataStore, WorkManager sync and Firebase), and the case proves that Daodan maps an offline-first mobile app whose backend is outside the repository, whose dependencies are computed by convention plugins and whose only runnable targets are APKs on a device."
+}

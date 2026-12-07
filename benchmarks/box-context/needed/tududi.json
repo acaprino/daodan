@@ -1,0 +1,67 @@
+{
+  "case": "tududi",
+  "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+  "needs": [
+    {
+      "units": ["tududi"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["npm", "start"],
+      "port": 8080,
+      "declared_in": "package.json:9",
+      "prepare": {
+        "root": ".",
+        "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
+        "declared_in": "README.md:263"
+      }
+    },
+    {
+      "units": ["tududi"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["npm", "run", "frontend:dev"],
+      "port": 8080,
+      "declared_in": "package.json:19"
+    },
+    {
+      "units": ["tududi"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["npm", "test"],
+      "port": null,
+      "declared_in": "package.json:13",
+      "prepare": {
+        "root": ".",
+        "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
+        "declared_in": "README.md:263"
+      }
+    },
+    {
+      "units": ["tududi"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["npm", "run", "backend:test"],
+      "port": null,
+      "declared_in": "package.json:30",
+      "prepare": {
+        "root": ".",
+        "argv": ["docker", "compose", "-f", "docker-compose.dev.yml", "up", "-d", "db"],
+        "declared_in": "README.md:263"
+      }
+    },
+    {
+      "units": ["tududi"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["npm", "run", "frontend:test"],
+      "port": null,
+      "declared_in": "package.json:21"
+    }
+  ],
+  "gaps": []
+}

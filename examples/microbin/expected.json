@@ -1,0 +1,100 @@
+{
+  "languages": [
+    {"path": "src/main.rs", "language": "Rust"},
+    {"path": "src/endpoints/create.rs", "language": "Rust"},
+    {"path": "src/util/db_sqlite.rs", "language": "Rust"},
+    {"path": "templates/index.html", "language": "HTML"},
+    {"path": "templates/upload.html", "language": "HTML"},
+    {"path": "templates/assets/file_card.html", "language": "HTML"},
+    {"path": "templates/assets/water.css", "language": "CSS"},
+    {"path": "docker-setup.sh", "language": "Shell"},
+    {"path": "Dockerfile", "language": "Dockerfile"},
+    {"path": "compose.yaml", "language": "YAML"},
+    {"path": ".github/workflows/release.yml", "language": "YAML"},
+    {"path": "Cargo.toml", "language": "TOML"},
+    {"path": ".cargo/config.toml", "language": "TOML"}
+  ],
+  "excluded": [
+    {"path": "templates/assets/aes.js", "why": "vendored"},
+    {"path": "templates/assets/jszip.min.js", "why": "vendored"},
+    {"path": "templates/assets/highlight/", "why": "vendored"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": ".github/ISSUE_TEMPLATE/", "why": "documentation"},
+    {"path": ".github/index.png", "why": "binary"},
+    {"path": ".github/logo.png", "why": "binary"},
+    {"path": "templates/assets/favicon.ico", "why": "binary"},
+    {"path": "templates/assets/logo-square.png", "why": "binary"},
+    {"path": "templates/assets/logo.png", "why": "binary"}
+  ],
+  "units": [
+    {"name": "microbin", "kind": "cargo-crate", "root": ".", "manifest": "Cargo.toml", "source_roots": ["src", "templates"], "depends_on": [],
+     "config": {"entry_files": ["src/main.rs"], "build_tags": ["default", "no-c-deps", "__default-tls", "__rustcrypto-tls", "__syntect-fast", "__syntect-rust", "__zstd"]}}
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml#package.rust-version"},
+    {"tool": "rust", "version": "1", "declared_in": "Dockerfile"},
+    {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/rust-clippy.yml#jobs.rust-clippy-analyze"},
+    {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml#jobs.release"}
+  ],
+  "dependencies": [
+    {"unit": "microbin", "name": "actix-files", "declared": "0.6.6", "resolved": "0.6.10", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "actix-multipart", "declared": "0.7.2", "resolved": "0.7.2", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "actix-web", "declared": "4", "resolved": "4.13.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "actix-web-httpauth", "declared": "0.8.2", "resolved": "0.8.2", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "askama", "declared": "0.10", "resolved": "0.10.5", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "askama-filters", "declared": "0.1.3", "resolved": "0.1.3", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "bytesize", "declared": "1.1", "resolved": "1.3.3", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "chrono", "declared": "0.4.19", "resolved": "0.4.44", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "clap", "declared": "3.1.12", "resolved": "3.2.25", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "env_logger", "declared": "0.9.0", "resolved": "0.9.3", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "futures", "declared": "0.3", "resolved": "0.3.32", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "harsh", "declared": "0.2", "resolved": "0.2.2", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "html-escape", "declared": "0.2.13", "resolved": "0.2.13", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "lazy_static", "declared": "1.4.0", "resolved": "1.5.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "linkify", "declared": "0.10.0", "resolved": "0.10.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "log", "declared": "0.4.21", "resolved": "0.4.29", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "magic-crypt", "declared": "3.1.13", "resolved": "3.1.13", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "mime_guess", "declared": "2.0.4", "resolved": "2.0.5", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "once_cell", "declared": "1.19.0", "resolved": "1.21.4", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "qrcode-generator", "declared": "4.1.9", "resolved": "4.1.9", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "rand", "declared": "0.8.5", "resolved": "0.8.5", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "reqwest", "declared": "0.12", "resolved": "0.12.28", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "rusqlite", "declared": "0.32", "resolved": "0.32.1", "scope": "runtime", "declared_in": "Cargo.toml#dependencies", "feature": "default"},
+    {"unit": "microbin", "name": "rust-embed", "declared": "8.3.0", "resolved": "8.11.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "rustls", "declared": "0.23", "resolved": "0.23.37", "scope": "runtime", "declared_in": "Cargo.toml#dependencies", "feature": "no-c-deps"},
+    {"unit": "microbin", "name": "rustls-rustcrypto", "declared": "0.0.2-alpha", "resolved": "0.0.2-alpha", "scope": "runtime", "declared_in": "Cargo.toml#dependencies", "feature": "no-c-deps"},
+    {"unit": "microbin", "name": "percent-encoding", "declared": "2.3", "resolved": "2.3.2", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "sanitize-filename", "declared": "0.5.0", "resolved": "0.5.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "serde_json", "declared": "1.0.114", "resolved": "1.0.149", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "serde", "declared": "1.0.197", "resolved": "1.0.228", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "syntect", "declared": "5.2.0", "resolved": "5.3.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "webpki-roots", "declared": "0.26", "resolved": "0.26.11", "scope": "runtime", "declared_in": "Cargo.toml#dependencies", "feature": "no-c-deps"},
+    {"unit": "microbin", "name": "zip", "declared": "2.4.2", "resolved": "2.4.2", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "tempfile", "declared": "3.25.0", "resolved": "3.27.0", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "bytes", "declared": "1.11.0", "resolved": "1.11.1", "scope": "runtime", "declared_in": "Cargo.toml#dependencies"},
+    {"unit": "microbin", "name": "openssl", "declared": "0.10.64", "resolved": "0.10.76", "scope": "runtime", "declared_in": "Cargo.toml#dependencies.openssl", "feature": "default"}
+  ],
+  "frameworks": [
+    {"name": "Actix Web", "unit": "microbin", "evidence": "Cargo.toml#L18"},
+    {"name": "Askama", "unit": "microbin", "evidence": "Cargo.toml#L21"},
+    {"name": "clap", "unit": "microbin", "evidence": "Cargo.toml#L25"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "src/util/db_sqlite.rs#L15"},
+    {"name": "MicroBin API", "kind": "api", "evidence": "src/util/telemetry.rs#L34"}
+  ],
+  "connections": [],
+  "needs": {"container": false, "reason": ""},
+  "traps": [
+    "one crate is both the Actix-web server and the browser code: client-side AES encryption and zipping run in inline scripts of templates/index.html and templates/upload.html with vendored aes.js and jszip.min.js",
+    "the Cargo features default and no-c-deps swap the TLS stack (openssl vendored or rustls-rustcrypto) and the syntect regex engine; rusqlite is optional and src/util/db.rs only works without it when MICROBIN_JSON_DB is set; the release matrix builds one target with --no-default-features --features no-c-deps (.github/workflows/release.yml:28)",
+    "the Rust version is 1.88.0 in Cargo.toml rust-version, rust:1 in the Dockerfile build image and stable in two workflows; rust.yml uses the runner's preinstalled toolchain without declaring one",
+    ".env is tracked although .gitignore:14 ignores *.env, and it holds literal values, the admin password included",
+    "the JSON store path pasta_data/database.json is relative to the working directory, not under MICROBIN_DATA_DIR",
+    "api.microbin.eu is reachable only from two literal URLs in the code (src/util/telemetry.rs:34, src/util/version.rs:48), not from a dependency or a setting"
+  ],
+  "cases": ["one-unit-many-parts", "documentation-tree", "build-variants", "version-disagree", "version-in-image", "locked-versions", "transitive-not-direct", "vendored-code", "binary-file", "committed-ignored", "dot-folder-facts", "service-from-config"]
+}

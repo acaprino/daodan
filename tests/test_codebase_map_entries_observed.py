@@ -12,6 +12,7 @@ import sys
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import observed_entries  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot  # noqa: E402
 
 FILES = {"src/App.tsx", "src/lib/actions.ts"}
 
@@ -86,10 +87,37 @@ def test_each_control_of_a_page_is_its_own_row_with_its_page():
 
 def test_the_rows_are_read_from_the_file_beside_the_manifest_and_none_without_it(tmp_path):
     manifest = tmp_path / "manifest.sqlite"
-    assert observed_entries.rows(manifest, [], FILES) == []
-    observed_entries.write(manifest, pages(SAVE))
+    assert observed_entries.rows(manifest, [], FILES, "d1") == []
+    observed_entries.write(manifest, [{**one, "digest": "d1"} for one in pages(SAVE)])
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"][0]["pages"]
-    assert [row["label"] for row in observed_entries.rows(manifest, [], FILES)] == ["Save"]
+    assert [row["label"] for row in observed_entries.rows(manifest, [], FILES, "d1")] == ["Save"]
+
+
+def test_the_apps_explored_on_another_snapshot_give_no_row(tmp_path):
+    """A control names lines of the snapshot it was pressed on: after the code changes they are other code."""
+    manifest = tmp_path / "manifest.sqlite"
+    observed_entries.write(manifest, [{**pages(SAVE)[0], "digest": "d1"}, {**pages(control("Old", requests=[
+        {"method": "GET", "url": "/api/old"}]))[0], "digest": "d0"}, pages(control("Undated", requests=[
+            {"method": "GET", "url": "/api/undated"}]))[0]])
+    assert [row["label"] for row in observed_entries.rows(manifest, [], FILES, "d1")] == ["Save"]
+    assert observed_entries.rows(manifest, [], FILES, "d2") == []
+
+
+def test_a_write_that_fails_leaves_the_file_as_it_was(tmp_path):
+    """The file is written apart and put in its place: a write that ends halfway leaves the one before, whole."""
+    from unittest import mock
+    manifest = tmp_path / "manifest.sqlite"
+    observed_entries.write(manifest, [{**pages(SAVE)[0], "digest": "d1"}])
+    before = (tmp_path / observed_entries.FILE).read_bytes()
+    with mock.patch.object(observed_entries.json, "dumps", side_effect=OSError("disk full")):
+        try:
+            observed_entries.write(manifest, [])
+        except OSError:
+            pass
+        else:
+            raise AssertionError("the failed write said nothing")
+    assert (tmp_path / observed_entries.FILE).read_bytes() == before
+    assert [path.name for path in tmp_path.iterdir()] == [observed_entries.FILE]
 
 
 def test_the_public_candidates_carry_the_observed_rows_beside_the_static_ones(tmp_path):
@@ -101,7 +129,9 @@ def test_the_public_candidates_carry_the_observed_rows_beside_the_static_ones(tm
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     assert [row for row in entries.cached_syntax(manifest) if row["reader"] == "observed"] == []
-    observed_entries.write(manifest, pages(SAVE))
+    with open_snapshot(manifest) as store:
+        digest = logical_digest(store)
+    observed_entries.write(manifest, [{**one, "digest": digest} for one in pages(SAVE)])
     [row] = [row for row in entries.cached_syntax(manifest) if row["reader"] == "observed"]
     assert row["label"] == "Save"
     assert row["observed_calls"] == ["src/lib/actions.ts:1 validate", "src/lib/actions.ts:5 save"]

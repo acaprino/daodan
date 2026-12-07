@@ -1,0 +1,40 @@
+[
+	{
+		"Name": "alizer-gate-library",
+		"Path": "/tmp/project/",
+		"Languages": [
+			{
+				"Name": "JavaScript",
+				"Aliases": [
+					"js",
+					"node",
+					"nodejs",
+					"TypeScript"
+				],
+				"Weight": 50,
+				"Frameworks": [],
+				"Tools": [
+					"NodeJs",
+					"Node.js"
+				],
+				"CanBeComponent": true,
+				"CanBeContainerComponent": false
+			},
+			{
+				"Name": "Python",
+				"Aliases": [
+					"python3",
+					"rusthon"
+				],
+				"Weight": 50,
+				"Frameworks": [],
+				"Tools": [],
+				"CanBeComponent": true,
+				"CanBeContainerComponent": false
+			}
+		],
+		"Ports": [
+			5002
+		]
+	}
+]

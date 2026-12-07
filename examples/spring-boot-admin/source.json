@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/codecentric/spring-boot-admin",
+  "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
+  "licence": "Apache-2.0",
+  "why": "Multi-module Java 17 Maven Spring Boot 4 server, client, Spring Cloud discovery, Spring AI MCP server, and Vue 3 + TypeScript + Vite web UI with shared-root Maven/npm builds, 10 runnable sample apps, Docusaurus site, and Playwright E2E suite"
+}

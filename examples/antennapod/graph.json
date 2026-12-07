@@ -1,0 +1,4240 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "antennapod",
+ "modules": [
+  {
+   "name": ":",
+   "root": ".",
+   "tool": "gradle",
+   "manifest": "build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "toml",
+    "yaml",
+    "shell",
+    "python"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "agp",
+     "version": "9.0.1",
+     "declared_in": "gradle/libs.versions.toml:2"
+    },
+    {
+     "tool": "kotlin",
+     "version": "2.3.20",
+     "declared_in": "gradle/libs.versions.toml:3"
+    }
+   ],
+   "technologies": [
+    "gradle",
+    "android-gradle-plugin",
+    "version-catalog",
+    "checkstyle",
+    "spotbugs",
+    "ktlint",
+    "github-actions"
+   ]
+  },
+  {
+   "name": ":app",
+   "root": "app",
+   "tool": "gradle",
+   "manifest": "app/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "css",
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-application",
+    "androidx-appcompat",
+    "androidx-core",
+    "androidx-fragment",
+    "androidx-media",
+    "androidx-preference",
+    "androidx-recyclerview",
+    "awaitility",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "espresso",
+    "eventbus",
+    "glide",
+    "gradle",
+    "gradle-play-publisher",
+    "jsoup",
+    "junit",
+    "material-design",
+    "media3",
+    "media3-session",
+    "media3-ui",
+    "nanohttpd",
+    "okhttp",
+    "product-flavors-free-play",
+    "robolectric",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "storage-access-framework",
+    "view-binding",
+    "viewpager2",
+    "wearable-data-layer",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":app-wearos",
+   "root": "app-wearos",
+   "tool": "gradle",
+   "manifest": "app-wearos/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "kotlin",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "kotlin",
+     "version": "2.3.20",
+     "declared_in": "gradle/libs.versions.toml:3"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "25",
+     "declared_in": "app-wearos/build.gradle:15"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-application",
+    "androidx-appcompat",
+    "androidx-core-ktx",
+    "androidx-lifecycle",
+    "checkstyle",
+    "gradle",
+    "jetpack-compose",
+    "junit",
+    "kotlin",
+    "kotlin-coroutines",
+    "ktlint",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding",
+    "wear-compose",
+    "wear-compose-material3",
+    "wear-os",
+    "wearable-data-layer"
+   ]
+  },
+  {
+   "name": ":event",
+   "root": "event",
+   "tool": "gradle",
+   "manifest": "event/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "gradle",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":model",
+   "root": "model",
+   "tool": "gradle",
+   "manifest": "model/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-media",
+    "checkstyle",
+    "commons-lang3",
+    "gradle",
+    "junit",
+    "mockito",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":system",
+   "root": "system",
+   "tool": "gradle",
+   "manifest": "system/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "gradle",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:common",
+   "root": "net/common",
+   "tool": "gradle",
+   "manifest": "net/common/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "junit",
+    "okhttp",
+    "product-flavors-free-play",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:discovery",
+   "root": "net/discovery",
+   "tool": "gradle",
+   "manifest": "net/discovery/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "okhttp",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:download:service-interface",
+   "root": "net/download/service-interface",
+   "tool": "gradle",
+   "manifest": "net/download/service-interface/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "junit",
+    "product-flavors-free-play",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:download:service",
+   "root": "net/download/service",
+   "tool": "gradle",
+   "manifest": "net/download/service/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "androidx-preference",
+    "awaitility",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "eventbus",
+    "glide",
+    "gradle",
+    "guava",
+    "junit",
+    "material-design",
+    "mockito",
+    "okhttp",
+    "product-flavors-free-play",
+    "robolectric",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "storage-access-framework",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":net:ssl",
+   "root": "net/ssl",
+   "tool": "gradle",
+   "manifest": "net/ssl/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "conscrypt",
+    "google-play-services",
+    "gradle",
+    "okhttp",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:sync:gpoddernet",
+   "root": "net/sync/gpoddernet",
+   "tool": "gradle",
+   "manifest": "net/sync/gpoddernet/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "junit",
+    "okhttp",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:sync:service-interface",
+   "root": "net/sync/service-interface",
+   "tool": "gradle",
+   "manifest": "net/sync/service-interface/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":net:sync:service",
+   "root": "net/sync/service",
+   "tool": "gradle",
+   "manifest": "net/sync/service/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "commons-lang3",
+    "eventbus",
+    "gradle",
+    "guava",
+    "junit",
+    "okhttp",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":net:sync:wear-interface",
+   "root": "net/sync/wear-interface",
+   "tool": "gradle",
+   "manifest": "net/sync/wear-interface/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "junit",
+    "robolectric",
+    "spotbugs",
+    "view-binding",
+    "wearable-data-layer"
+   ]
+  },
+  {
+   "name": ":parser:feed",
+   "root": "parser/feed",
+   "tool": "gradle",
+   "manifest": "parser/feed/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "jsoup",
+    "junit",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":parser:media",
+   "root": "parser/media",
+   "tool": "gradle",
+   "manifest": "parser/media/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "gradle",
+    "junit",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":parser:transcript",
+   "root": "parser/transcript",
+   "tool": "gradle",
+   "manifest": "parser/transcript/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "jsoup",
+    "junit",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":playback:base",
+   "root": "playback/base",
+   "tool": "gradle",
+   "manifest": "playback/base/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-preference",
+    "checkstyle",
+    "exoplayer",
+    "glide",
+    "gradle",
+    "junit",
+    "media3-session",
+    "product-flavors-free-play",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":playback:cast",
+   "root": "playback/cast",
+   "tool": "gradle",
+   "manifest": "playback/cast/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "eventbus",
+    "exoplayer",
+    "google-cast",
+    "gradle",
+    "media3-cast",
+    "mediarouter",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":playback:service",
+   "root": "playback/service",
+   "tool": "gradle",
+   "manifest": "playback/service/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-auto",
+    "android-library",
+    "androidx-appcompat",
+    "androidx-core",
+    "androidx-media",
+    "checkstyle",
+    "commons-lang3",
+    "eventbus",
+    "exoplayer",
+    "glide",
+    "gradle",
+    "junit",
+    "media3-session",
+    "media3-ui",
+    "mockito",
+    "product-flavors-free-play",
+    "robolectric",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":storage:database",
+   "root": "storage/database",
+   "tool": "gradle",
+   "manifest": "storage/database/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "eventbus",
+    "gradle",
+    "guava",
+    "junit",
+    "product-flavors-free-play",
+    "robolectric",
+    "spotbugs",
+    "sqlite",
+    "storage-access-framework",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":storage:database-maintenance-service",
+   "root": "storage/database-maintenance-service",
+   "tool": "gradle",
+   "manifest": "storage/database-maintenance-service/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "gradle",
+    "guava",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":storage:importexport",
+   "root": "storage/importexport",
+   "tool": "gradle",
+   "manifest": "storage/importexport/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "html",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "commons-io",
+    "eventbus",
+    "gradle",
+    "guava",
+    "junit",
+    "product-flavors-free-play",
+    "robolectric",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "storage-access-framework",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":storage:preferences",
+   "root": "storage/preferences",
+   "tool": "gradle",
+   "manifest": "storage/preferences/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-fragment",
+    "androidx-preference",
+    "checkstyle",
+    "gradle",
+    "shared-preferences",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:app-start-intent",
+   "root": "ui/app-start-intent",
+   "tool": "gradle",
+   "manifest": "ui/app-start-intent/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "media3",
+    "media3-session",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:chapters",
+   "root": "ui/chapters",
+   "tool": "gradle",
+   "manifest": "ui/chapters/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "junit",
+    "okhttp",
+    "product-flavors-free-play",
+    "robolectric",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:common",
+   "root": "ui/common",
+   "tool": "gradle",
+   "manifest": "ui/common/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "junit",
+    "material-design",
+    "spotbugs",
+    "view-binding",
+    "viewpager2"
+   ]
+  },
+  {
+   "name": ":ui:discovery",
+   "root": "ui/discovery",
+   "tool": "gradle",
+   "manifest": "ui/discovery/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "eventbus",
+    "glide",
+    "gradle",
+    "material-design",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:echo",
+   "root": "ui/echo",
+   "tool": "gradle",
+   "manifest": "ui/echo/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "glide",
+    "gradle",
+    "material-design",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:episodes",
+   "root": "ui/episodes",
+   "tool": "gradle",
+   "manifest": "ui/episodes/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "androidx-core",
+    "checkstyle",
+    "gradle",
+    "material-design",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:glide",
+   "root": "ui/glide",
+   "tool": "gradle",
+   "manifest": "ui/glide/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "glide",
+    "glide-okhttp",
+    "gradle",
+    "okhttp",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:i18n",
+   "root": "ui/i18n",
+   "tool": "gradle",
+   "manifest": "ui/i18n/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "gradle",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:notifications",
+   "root": "ui/notifications",
+   "tool": "gradle",
+   "manifest": "ui/notifications/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-core",
+    "checkstyle",
+    "gradle",
+    "spotbugs",
+    "view-binding"
+   ]
+  },
+  {
+   "name": ":ui:preferences",
+   "root": "ui/preferences",
+   "tool": "gradle",
+   "manifest": "ui/preferences/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "androidx-fragment",
+    "androidx-preference",
+    "androidx-recyclerview",
+    "checkstyle",
+    "eventbus",
+    "glide",
+    "gradle",
+    "material-design",
+    "okhttp",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":ui:statistics",
+   "root": "ui/statistics",
+   "tool": "gradle",
+   "manifest": "ui/statistics/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "androidx-core",
+    "androidx-fragment",
+    "androidx-recyclerview",
+    "checkstyle",
+    "eventbus",
+    "glide",
+    "gradle",
+    "material-design",
+    "product-flavors-free-play",
+    "rxandroid",
+    "rxjava",
+    "spotbugs",
+    "view-binding",
+    "viewpager2"
+   ]
+  },
+  {
+   "name": ":ui:widget",
+   "root": "ui/widget",
+   "tool": "gradle",
+   "manifest": "ui/widget/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "androidx-appcompat",
+    "checkstyle",
+    "glide",
+    "gradle",
+    "guava",
+    "media3",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding",
+    "workmanager"
+   ]
+  },
+  {
+   "name": ":ui:transcript",
+   "root": "ui/transcript",
+   "tool": "gradle",
+   "manifest": "ui/transcript/build.gradle",
+   "lockfile": null,
+   "languages": [
+    "groovy",
+    "java"
+   ],
+   "toolchains": [
+    {
+     "tool": "gradle",
+     "version": "9.3.1",
+     "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"
+    },
+    {
+     "tool": "java",
+     "version": "21",
+     "declared_in": "common.gradle:37"
+    },
+    {
+     "tool": "android-compile-sdk",
+     "version": "36",
+     "declared_in": "common.gradle:2"
+    },
+    {
+     "tool": "android-min-sdk",
+     "version": "23",
+     "declared_in": "common.gradle:6"
+    }
+   ],
+   "technologies": [
+    "android",
+    "android-library",
+    "checkstyle",
+    "commons-io",
+    "commons-lang3",
+    "gradle",
+    "okhttp",
+    "product-flavors-free-play",
+    "spotbugs",
+    "view-binding"
+   ]
+  }
+ ],
+ "module_edges": [
+  {
+   "from": ":app",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "app/build.gradle:60"
+  },
+  {
+   "from": ":app",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "app/build.gradle:61"
+  },
+  {
+   "from": ":app",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "app/build.gradle:62"
+  },
+  {
+   "from": ":app",
+   "to": ":net:discovery",
+   "kind": "dependency",
+   "at": "app/build.gradle:63"
+  },
+  {
+   "from": ":app",
+   "to": ":net:download:service-interface",
+   "kind": "dependency",
+   "at": "app/build.gradle:64"
+  },
+  {
+   "from": ":app",
+   "to": ":net:download:service",
+   "kind": "dependency",
+   "at": "app/build.gradle:65"
+  },
+  {
+   "from": ":app",
+   "to": ":net:ssl",
+   "kind": "dependency",
+   "at": "app/build.gradle:66"
+  },
+  {
+   "from": ":app",
+   "to": ":net:sync:service",
+   "kind": "dependency",
+   "at": "app/build.gradle:67"
+  },
+  {
+   "from": ":app",
+   "to": ":net:sync:wear-interface",
+   "kind": "dependency",
+   "at": "app/build.gradle:68"
+  },
+  {
+   "from": ":app",
+   "to": ":parser:feed",
+   "kind": "dependency",
+   "at": "app/build.gradle:69"
+  },
+  {
+   "from": ":app",
+   "to": ":parser:transcript",
+   "kind": "dependency",
+   "at": "app/build.gradle:70"
+  },
+  {
+   "from": ":app",
+   "to": ":playback:base",
+   "kind": "dependency",
+   "at": "app/build.gradle:71"
+  },
+  {
+   "from": ":app",
+   "to": ":playback:cast",
+   "kind": "dependency",
+   "at": "app/build.gradle:72"
+  },
+  {
+   "from": ":app",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "app/build.gradle:73"
+  },
+  {
+   "from": ":app",
+   "to": ":storage:database-maintenance-service",
+   "kind": "dependency",
+   "at": "app/build.gradle:74"
+  },
+  {
+   "from": ":app",
+   "to": ":storage:importexport",
+   "kind": "dependency",
+   "at": "app/build.gradle:75"
+  },
+  {
+   "from": ":app",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "app/build.gradle:76"
+  },
+  {
+   "from": ":app",
+   "to": ":system",
+   "kind": "dependency",
+   "at": "app/build.gradle:77"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "app/build.gradle:78"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "app/build.gradle:79"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:discovery",
+   "kind": "dependency",
+   "at": "app/build.gradle:80"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:echo",
+   "kind": "dependency",
+   "at": "app/build.gradle:81"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "app/build.gradle:82"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:glide",
+   "kind": "dependency",
+   "at": "app/build.gradle:83"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "app/build.gradle:84"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "app/build.gradle:85"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:widget",
+   "kind": "dependency",
+   "at": "app/build.gradle:86"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:preferences",
+   "kind": "dependency",
+   "at": "app/build.gradle:87"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:statistics",
+   "kind": "dependency",
+   "at": "app/build.gradle:88"
+  },
+  {
+   "from": ":app",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "app/build.gradle:89"
+  },
+  {
+   "from": ":app",
+   "to": ":playback:service",
+   "kind": "dependency",
+   "at": "app/build.gradle:90"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:chapters",
+   "kind": "dependency",
+   "at": "app/build.gradle:91"
+  },
+  {
+   "from": ":app",
+   "to": ":ui:transcript",
+   "kind": "dependency",
+   "at": "app/build.gradle:92"
+  },
+  {
+   "from": ":app-wearos",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "app-wearos/build.gradle:60"
+  },
+  {
+   "from": ":app-wearos",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "app-wearos/build.gradle:61"
+  },
+  {
+   "from": ":app-wearos",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "app-wearos/build.gradle:62"
+  },
+  {
+   "from": ":app-wearos",
+   "to": ":net:sync:wear-interface",
+   "kind": "dependency",
+   "at": "app-wearos/build.gradle:63"
+  },
+  {
+   "from": ":event",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "event/build.gradle:11"
+  },
+  {
+   "from": ":system",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "system/build.gradle:11"
+  },
+  {
+   "from": ":net:common",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/common/build.gradle:16"
+  },
+  {
+   "from": ":net:common",
+   "to": ":net:ssl",
+   "kind": "dependency",
+   "at": "net/common/build.gradle:17"
+  },
+  {
+   "from": ":net:common",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/common/build.gradle:18"
+  },
+  {
+   "from": ":net:discovery",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/discovery/build.gradle:22"
+  },
+  {
+   "from": ":net:discovery",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "net/discovery/build.gradle:23"
+  },
+  {
+   "from": ":net:discovery",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/discovery/build.gradle:24"
+  },
+  {
+   "from": ":net:discovery",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "net/discovery/build.gradle:25"
+  },
+  {
+   "from": ":net:download:service-interface",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/download/service-interface/build.gradle:16"
+  },
+  {
+   "from": ":net:download:service-interface",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "net/download/service-interface/build.gradle:17"
+  },
+  {
+   "from": ":net:download:service-interface",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/download/service-interface/build.gradle:18"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:13"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:14"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:15"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":net:download:service-interface",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:16"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:17"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":parser:media",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:18"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":parser:feed",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:19"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:20"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:21"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:22"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:23"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":ui:chapters",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:24"
+  },
+  {
+   "from": ":net:download:service",
+   "to": ":ui:transcript",
+   "kind": "dependency",
+   "at": "net/download/service/build.gradle:25"
+  },
+  {
+   "from": ":net:sync:gpoddernet",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "net/sync/gpoddernet/build.gradle:11"
+  },
+  {
+   "from": ":net:sync:service-interface",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/sync/service-interface/build.gradle:11"
+  },
+  {
+   "from": ":net:sync:service-interface",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/sync/service-interface/build.gradle:12"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:12"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:13"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:14"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":net:sync:gpoddernet",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:15"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:16"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:17"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:18"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:19"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:20"
+  },
+  {
+   "from": ":net:sync:service",
+   "to": ":net:download:service-interface",
+   "kind": "dependency",
+   "at": "net/sync/service/build.gradle:21"
+  },
+  {
+   "from": ":net:sync:wear-interface",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "net/sync/wear-interface/build.gradle:11"
+  },
+  {
+   "from": ":parser:feed",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "parser/feed/build.gradle:11"
+  },
+  {
+   "from": ":parser:media",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "parser/media/build.gradle:11"
+  },
+  {
+   "from": ":parser:transcript",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "parser/transcript/build.gradle:11"
+  },
+  {
+   "from": ":playback:base",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "playback/base/build.gradle:12"
+  },
+  {
+   "from": ":playback:base",
+   "to": ":system",
+   "kind": "dependency",
+   "at": "playback/base/build.gradle:13"
+  },
+  {
+   "from": ":playback:base",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "playback/base/build.gradle:14"
+  },
+  {
+   "from": ":playback:base",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "playback/base/build.gradle:15"
+  },
+  {
+   "from": ":playback:base",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "playback/base/build.gradle:22"
+  },
+  {
+   "from": ":playback:cast",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "playback/cast/build.gradle:12"
+  },
+  {
+   "from": ":playback:cast",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "playback/cast/build.gradle:13"
+  },
+  {
+   "from": ":playback:cast",
+   "to": ":playback:base",
+   "kind": "dependency",
+   "at": "playback/cast/build.gradle:14"
+  },
+  {
+   "from": ":playback:cast",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "playback/cast/build.gradle:15"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:19"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:20"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:21"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:22"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":playback:base",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:23"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":playback:cast",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:24"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:25"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:26"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:27"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:28"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:29"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:30"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:31"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:widget",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:32"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:chapters",
+   "kind": "dependency",
+   "at": "playback/service/build.gradle:33"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:16"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:17"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":net:download:service-interface",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:18"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:19"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:20"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":system",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:21"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:22"
+  },
+  {
+   "from": ":storage:database",
+   "to": ":parser:feed",
+   "kind": "dependency",
+   "at": "storage/database/build.gradle:33"
+  },
+  {
+   "from": ":storage:database-maintenance-service",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "storage/database-maintenance-service/build.gradle:12"
+  },
+  {
+   "from": ":storage:database-maintenance-service",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "storage/database-maintenance-service/build.gradle:13"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:12"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:13"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:14"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:15"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":ui:notifications",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:16"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:17"
+  },
+  {
+   "from": ":storage:importexport",
+   "to": ":net:download:service-interface",
+   "kind": "dependency",
+   "at": "storage/importexport/build.gradle:18"
+  },
+  {
+   "from": ":storage:preferences",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "storage/preferences/build.gradle:15"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:16"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:17"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":parser:media",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:18"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":parser:feed",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:19"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":parser:transcript",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:20"
+  },
+  {
+   "from": ":ui:chapters",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "ui/chapters/build.gradle:21"
+  },
+  {
+   "from": ":ui:common",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/common/build.gradle:15"
+  },
+  {
+   "from": ":ui:common",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "ui/common/build.gradle:16"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:12"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:13"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":net:discovery",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:14"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:15"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:16"
+  },
+  {
+   "from": ":ui:discovery",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/discovery/build.gradle:17"
+  },
+  {
+   "from": ":ui:echo",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/echo/build.gradle:16"
+  },
+  {
+   "from": ":ui:echo",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "ui/echo/build.gradle:17"
+  },
+  {
+   "from": ":ui:echo",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/echo/build.gradle:18"
+  },
+  {
+   "from": ":ui:echo",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/echo/build.gradle:19"
+  },
+  {
+   "from": ":ui:echo",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "ui/echo/build.gradle:20"
+  },
+  {
+   "from": ":ui:episodes",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/episodes/build.gradle:11"
+  },
+  {
+   "from": ":ui:episodes",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/episodes/build.gradle:12"
+  },
+  {
+   "from": ":ui:episodes",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/episodes/build.gradle:13"
+  },
+  {
+   "from": ":ui:glide",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/glide/build.gradle:12"
+  },
+  {
+   "from": ":ui:glide",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "ui/glide/build.gradle:13"
+  },
+  {
+   "from": ":ui:notifications",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/notifications/build.gradle:16"
+  },
+  {
+   "from": ":ui:notifications",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "ui/notifications/build.gradle:17"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:27"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:28"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:29"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":net:sync:gpoddernet",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:30"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:31"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":storage:importexport",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:32"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":system",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:33"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:34"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:35"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":net:sync:service-interface",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:36"
+  },
+  {
+   "from": ":ui:preferences",
+   "to": ":net:sync:service",
+   "kind": "dependency",
+   "at": "ui/preferences/build.gradle:37"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":event",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:16"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:17"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:18"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:19"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:20"
+  },
+  {
+   "from": ":ui:statistics",
+   "to": ":ui:echo",
+   "kind": "dependency",
+   "at": "ui/statistics/build.gradle:21"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:21"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":playback:base",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:22"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":storage:preferences",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:23"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":storage:database",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:24"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":ui:app-start-intent",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:25"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":ui:common",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:26"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":ui:episodes",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:27"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":ui:i18n",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:28"
+  },
+  {
+   "from": ":ui:widget",
+   "to": ":ui:glide",
+   "kind": "dependency",
+   "at": "ui/widget/build.gradle:29"
+  },
+  {
+   "from": ":ui:transcript",
+   "to": ":model",
+   "kind": "dependency",
+   "at": "ui/transcript/build.gradle:12"
+  },
+  {
+   "from": ":ui:transcript",
+   "to": ":net:common",
+   "kind": "dependency",
+   "at": "ui/transcript/build.gradle:13"
+  },
+  {
+   "from": ":ui:transcript",
+   "to": ":parser:media",
+   "kind": "dependency",
+   "at": "ui/transcript/build.gradle:14"
+  },
+  {
+   "from": ":ui:transcript",
+   "to": ":parser:transcript",
+   "kind": "dependency",
+   "at": "ui/transcript/build.gradle:15"
+  },
+  {
+   "from": ":app-wearos",
+   "to": ":app",
+   "kind": "wear-message",
+   "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearMessageSender.kt:18",
+   "note": "Wearable MessageClient messages on WearDataPaths"
+  },
+  {
+   "from": ":app",
+   "to": ":app-wearos",
+   "kind": "wear-message",
+   "at": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:173",
+   "note": "Serialized feeds, episodes, and now-playing replies over Wearable MessageClient"
+  },
+  {
+   "from": ":app",
+   "to": ":playback:service",
+   "kind": "media3-service",
+   "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:23",
+   "note": "MediaController binding to Media3PlaybackService"
+  },
+  {
+   "from": ":playback:service",
+   "to": ":ui:widget",
+   "kind": "widget-broadcast",
+   "at": "ui/widget/src/main/AndroidManifest.xml:20",
+   "note": "AppWidget update broadcast and WidgetUpdaterWorker trigger"
+  }
+ ],
+ "externals": [
+  {
+   "name": "Podcast RSS and media servers",
+   "kind": "http",
+   "declared_in": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248"
+   ],
+   "used_by": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java::HttpDownloader",
+    "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java::ChapterUtils",
+    "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java::TranscriptUtils"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "Apple Podcasts directory",
+   "registry": "apple",
+   "kind": "http",
+   "declared_in": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java:79"
+   ],
+   "used_by": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java::ItunesPodcastSearcher",
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java::ItunesTopListLoader"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "PodcastIndex",
+   "kind": "http",
+   "declared_in": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29"
+   ],
+   "used_by": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java::PodcastIndexPodcastSearcher"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "fyyd",
+   "kind": "http",
+   "declared_in": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22"
+   ],
+   "used_by": [
+    "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java::FyydPodcastSearcher"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "gPodder.net",
+   "kind": "http",
+   "declared_in": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:48"
+   ],
+   "used_by": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "Nextcloud GPodder Sync",
+   "registry": "nextcloud",
+   "kind": "http",
+   "declared_in": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52",
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72"
+   ],
+   "used_by": [
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
+    "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java::NextcloudLoginFlow"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "Chromecast receiver",
+   "kind": "cast",
+   "declared_in": [
+    "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastOptionsProvider.java:18"
+   ],
+   "used_by": [
+    "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java::CastPlayerWrapper"
+   ],
+   "type": "dispositivo"
+  },
+  {
+   "name": "Google Android Backup Service",
+   "registry": "google",
+   "kind": "backup",
+   "declared_in": [
+    "app/src/main/AndroidManifest.xml:35"
+   ],
+   "used_by": [
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java::OpmlBackupAgent"
+   ],
+   "type": "servizio o API"
+  },
+  {
+   "name": "GitHub",
+   "registry": "github",
+   "kind": "http",
+   "declared_in": [
+    ".github/workflows/checks.yml:4",
+    "scripts/getChangelog.py:16",
+    "scripts/createContributors.py:16"
+   ],
+   "used_by": [
+    "scripts/getChangelog.py",
+    "scripts/createContributors.py"
+   ],
+   "type": "servizio o API"
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": ":app",
+    "symbol": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java::PodcastApp",
+    "at": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java:16",
+    "how": "Android Application.onCreate initializing EventBus, SQLite, preferences, SSL, download/feed/sync managers"
+   },
+   {
+    "module": ":app",
+    "symbol": "app/src/main/java/de/danoeh/antennapod/activity/SplashActivity.java::SplashActivity",
+    "at": "app/src/main/AndroidManifest.xml:79",
+    "how": "Android LAUNCHER activity routing to MainActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "symbol": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt::MainListActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:23",
+    "how": "Wear OS LAUNCHER activity"
+   }
+  ],
+  "page": [
+   {
+    "module": ":app",
+    "name": "MainActivity",
+    "at": "app/src/main/AndroidManifest.xml:98",
+    "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity"
+   },
+   {
+    "module": ":app",
+    "name": "PreferenceActivity",
+    "at": "app/src/main/AndroidManifest.xml:133",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/PreferenceActivity.java::PreferenceActivity"
+   },
+   {
+    "module": ":app",
+    "name": "OpmlImportActivity",
+    "at": "app/src/main/AndroidManifest.xml:146",
+    "handler": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java::OpmlImportActivity"
+   },
+   {
+    "module": ":app",
+    "name": "Media3VideoPlayerActivity",
+    "at": "app/src/main/AndroidManifest.xml:169",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java::Media3VideoPlayerActivity"
+   },
+   {
+    "module": ":app",
+    "name": "OnlineFeedViewActivity",
+    "at": "app/src/main/AndroidManifest.xml:182",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity"
+   },
+   {
+    "module": ":app",
+    "name": "PlaybackSpeedDialogActivity",
+    "at": "app/src/main/AndroidManifest.xml:48",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/PlaybackSpeedDialogActivity.java::PlaybackSpeedDialogActivity"
+   },
+   {
+    "module": ":app",
+    "name": "SelectSubscriptionActivity",
+    "at": "app/src/main/AndroidManifest.xml:256",
+    "handler": "app/src/main/java/de/danoeh/antennapod/activity/SelectSubscriptionActivity.java::SelectSubscriptionActivity"
+   },
+   {
+    "module": ":ui:echo",
+    "name": "EchoActivity",
+    "at": "ui/echo/src/main/AndroidManifest.xml:11",
+    "handler": "ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java::EchoActivity"
+   },
+   {
+    "module": ":ui:widget",
+    "name": "WidgetConfigActivity",
+    "at": "ui/widget/src/main/AndroidManifest.xml:7",
+    "handler": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetConfigActivity.java::WidgetConfigActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "MainListActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:23",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainListActivity.kt::MainListActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "FeedListActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:33",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListActivity.kt::FeedListActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "EpisodeListActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:38",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeListActivity.kt::EpisodeListActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "EpisodeDetailActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:43",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeDetailActivity.kt::EpisodeDetailActivity"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "EpisodeActionsActivity",
+    "at": "app-wearos/src/main/AndroidManifest.xml:48",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeActionsActivity.kt::EpisodeActionsActivity"
+   }
+  ],
+  "service": [
+   {
+    "module": ":playback:service",
+    "name": "Media3PlaybackService",
+    "at": "playback/service/src/main/AndroidManifest.xml:21",
+    "handler": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java::Media3PlaybackService"
+   },
+   {
+    "module": ":app",
+    "name": "WearListenerService",
+    "at": "app/src/play/AndroidManifest.xml:10",
+    "handler": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java::WearListenerService"
+   },
+   {
+    "module": ":app-wearos",
+    "name": "WearDataListenerService",
+    "at": "app-wearos/src/main/AndroidManifest.xml:53",
+    "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt::WearDataListenerService"
+   },
+   {
+    "module": ":storage:importexport",
+    "name": "OpmlBackupAgent",
+    "at": "app/src/main/AndroidManifest.xml:35",
+    "handler": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlBackupAgent.java::OpmlBackupAgent"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": ":net:download:service",
+    "name": "FeedUpdateWorker",
+    "schedule": "every 1 hour (WorkManager PeriodicWorkRequest)",
+    "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:49",
+    "handler": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java::FeedUpdateWorker"
+   },
+   {
+    "module": ":storage:database-maintenance-service",
+    "name": "DatabaseMaintenanceWorker",
+    "schedule": "every 3 days (WorkManager PeriodicWorkRequest)",
+    "at": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:23",
+    "handler": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java::DatabaseMaintenanceWorker"
+   },
+   {
+    "module": ":storage:importexport",
+    "name": "AutomaticDatabaseExportWorker",
+    "schedule": "every 3 days when export folder set (WorkManager PeriodicWorkRequest)",
+    "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43",
+    "handler": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java::AutomaticDatabaseExportWorker"
+   }
+  ],
+  "worker": [
+   {
+    "module": ":net:download:service",
+    "name": "EpisodeDownloadWorker",
+    "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:50",
+    "handler": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java::EpisodeDownloadWorker"
+   },
+   {
+    "module": ":net:sync:service",
+    "name": "SyncService",
+    "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SynchronizationQueueImpl.java:64",
+    "handler": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java::SyncService"
+   },
+   {
+    "module": ":ui:widget",
+    "name": "WidgetUpdaterWorker",
+    "at": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java:27",
+    "handler": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdaterWorker.java::WidgetUpdaterWorker"
+   }
+  ],
+  "event": [
+   {
+    "module": ":net:download:service",
+    "kind": "broadcast_receiver",
+    "name": "FeedUpdateReceiver",
+    "at": "net/download/service/src/main/AndroidManifest.xml:12",
+    "handler": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateReceiver.java::FeedUpdateReceiver"
+   },
+   {
+    "module": ":net:download:service",
+    "kind": "broadcast_receiver",
+    "name": "ConnectivityActionReceiver",
+    "at": "net/download/service/src/main/AndroidManifest.xml:18",
+    "handler": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/ConnectivityActionReceiver.java::ConnectivityActionReceiver"
+   },
+   {
+    "module": ":net:download:service",
+    "kind": "broadcast_receiver",
+    "name": "PowerConnectionReceiver",
+    "at": "net/download/service/src/main/AndroidManifest.xml:26",
+    "handler": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/PowerConnectionReceiver.java::PowerConnectionReceiver"
+   },
+   {
+    "module": ":playback:service",
+    "kind": "broadcast_receiver",
+    "name": "Media3MediaButtonReceiver",
+    "at": "playback/service/src/main/AndroidManifest.xml:35",
+    "handler": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3MediaButtonReceiver.java::Media3MediaButtonReceiver"
+   },
+   {
+    "module": ":ui:widget",
+    "kind": "app_widget_provider",
+    "name": "PlayerWidget",
+    "at": "ui/widget/src/main/AndroidManifest.xml:16",
+    "handler": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/PlayerWidget.java::PlayerWidget"
+   }
+  ],
+  "deeplink": [
+   {
+    "module": ":app",
+    "scheme": "https://antennapod.org/deeplink/main",
+    "at": "app/src/main/AndroidManifest.xml:111",
+    "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity"
+   },
+   {
+    "module": ":app",
+    "scheme": "https://antennapod.org/deeplink/search",
+    "at": "app/src/main/AndroidManifest.xml:122",
+    "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity"
+   },
+   {
+    "module": ":app",
+    "scheme": "https://antennapod.org/deeplink/subscribe",
+    "at": "app/src/main/AndroidManifest.xml:226",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity"
+   },
+   {
+    "module": ":app",
+    "scheme": "itpc/pcast/feed/antennapod-subscribe",
+    "at": "app/src/main/AndroidManifest.xml:213",
+    "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity"
+   }
+  ],
+  "ipc": [
+   {
+    "module": ":app",
+    "transport": "Wearable MessageClient",
+    "method": "WearDataPaths (/queue, /downloads, /episodes, /subscriptions, /feed_episodes/*, /play/*, /now_playing, /pause, /skip_forward, /skip_backward, /skip_episode, /next_playback_speed, /open_on_phone/*)",
+    "handler": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java::onMessageReceived",
+    "at": "app/src/play/java/de/danoeh/antennapod/WearListenerService.java:65",
+    "declared_in": "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java:4"
+   },
+   {
+    "module": ":playback:service",
+    "transport": "AndroidX Media3 MediaLibraryService / MediaBrowserService",
+    "method": "onGetLibraryRoot / onGetChildren / onSearch",
+    "handler": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java::onGetChildren",
+    "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:433",
+    "declared_in": "playback/service/src/main/AndroidManifest.xml:28"
+   }
+  ],
+  "test": [
+   {
+    "module": ":app",
+    "at": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/PlainTextLinksConverterTest.java:12",
+    "symbol": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/PlainTextLinksConverterTest.java::PlainTextLinksConverterTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":app",
+    "at": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/ShownotesCleanerTest.java:34",
+    "symbol": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/ShownotesCleanerTest.java::ShownotesCleanerTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 16
+   },
+   {
+    "module": ":app",
+    "at": "app/src/test/java/de/danoeh/antennapod/ui/screen/onlinefeedview/FeedDiscovererTest.java:94",
+    "symbol": "app/src/test/java/de/danoeh/antennapod/ui/screen/onlinefeedview/FeedDiscovererTest.java::FeedDiscovererTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 7
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/dialogs/ShareDialogTest.java:63",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/dialogs/ShareDialogTest.java::ShareDialogTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/service/download/HttpDownloaderTest.java:99",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/service/download/HttpDownloaderTest.java::HttpDownloaderTest",
+    "runner": "android-junit-runner",
+    "scope": "instrumented",
+    "tests": 9
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/service/playback/SleepTimerPreferencesTest.java:11",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/service/playback/SleepTimerPreferencesTest.java::SleepTimerPreferencesTest",
+    "runner": "android-junit-runner",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/AboutFragmentTest.java:25",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/AboutFragmentTest.java::AboutFragmentTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 4
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/AddFeedFragmentTest.java:56",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/AddFeedFragmentTest.java::AddFeedFragmentTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/BottomNavigationTest.java:58",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/BottomNavigationTest.java::BottomNavigationTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/DownloadLogTest.java:68",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/DownloadLogTest.java::DownloadLogTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 5
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/FeedSettingsTest.java:57",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/FeedSettingsTest.java::FeedSettingsTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/NavigationDrawerTest.java:76",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/NavigationDrawerTest.java::NavigationDrawerTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 2
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/PreferencesTest.java:70",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/PreferencesTest.java::PreferencesTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 22
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/QueueFragmentTest.java:40",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/QueueFragmentTest.java::QueueFragmentTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 3
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/SubscriptionFragmentTagsTest.java:76",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/SubscriptionFragmentTagsTest.java::SubscriptionFragmentTagsTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 5
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/TextOnlyFeedsTest.java:54",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/TextOnlyFeedsTest.java::TextOnlyFeedsTest",
+    "runner": "espresso",
+    "scope": "instrumented",
+    "tests": 1
+   },
+   {
+    "module": ":app",
+    "at": "app/src/androidTest/java/de/test/antennapod/ui/UITestUtilsTest.java:40",
+    "symbol": "app/src/androidTest/java/de/test/antennapod/ui/UITestUtilsTest.java::UITestUtilsTest",
+    "runner": "android-junit-runner",
+    "scope": "instrumented",
+    "tests": 3
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedFilterTest.java:13",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedFilterTest.java::FeedFilterTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 7
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedItemFallbackLinkTest.java:44",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedItemFallbackLinkTest.java::FeedItemFallbackLinkTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedItemTest.java:27",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedItemTest.java::FeedItemTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 9
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedMediaTest.java:24",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedMediaTest.java::FeedMediaTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedTest.java:21",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedTest.java::FeedTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":model",
+    "at": "model/src/test/java/de/danoeh/antennapod/model/VolumeAdaptionSettingTest.java:27",
+    "symbol": "model/src/test/java/de/danoeh/antennapod/model/VolumeAdaptionSettingTest.java::VolumeAdaptionSettingTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 14
+   },
+   {
+    "module": ":net:common",
+    "at": "net/common/src/test/java/de/danoeh/antennapod/net/common/UriUtilTest.java:13",
+    "symbol": "net/common/src/test/java/de/danoeh/antennapod/net/common/UriUtilTest.java::UriUtilTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 2
+   },
+   {
+    "module": ":net:common",
+    "at": "net/common/src/test/java/de/danoeh/antennapod/net/common/UrlCheckerTest.java:20",
+    "symbol": "net/common/src/test/java/de/danoeh/antennapod/net/common/UrlCheckerTest.java::UrlCheckerTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 32
+   },
+   {
+    "module": ":net:download:service-interface",
+    "at": "net/download/service-interface/src/test/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestBuilderTest.java:20",
+    "symbol": "net/download/service-interface/src/test/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestBuilderTest.java::DownloadRequestBuilderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":net:download:service-interface",
+    "at": "net/download/service-interface/src/test/java/de/danoeh/antennapod/net/download/serviceinterface/FilenameGeneratorTest.java:25",
+    "symbol": "net/download/service-interface/src/test/java/de/danoeh/antennapod/net/download/serviceinterface/FilenameGeneratorTest.java::FilenameGeneratorTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 9
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/APCleanupAlgorithmTest.java:12",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/APCleanupAlgorithmTest.java::APCleanupAlgorithmTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbCleanupTests.java:107",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbCleanupTests.java::DbCleanupTests",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbNullCleanupAlgorithmTest.java:90",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbNullCleanupAlgorithmTest.java::DbNullCleanupAlgorithmTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbQueueCleanupAlgorithmTest.java:38",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbQueueCleanupAlgorithmTest.java::DbQueueCleanupAlgorithmTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbReaderTest.java:75",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbReaderTest.java::DbReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 21
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbWriterTest.java:100",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/DbWriterTest.java::DbWriterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 22
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/ExceptFavoriteCleanupAlgorithmTest.java:32",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/ExceptFavoriteCleanupAlgorithmTest.java::ExceptFavoriteCleanupAlgorithmTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":net:download:service",
+    "at": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/feed/local/LocalFeedUpdaterTest.java:101",
+    "symbol": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/feed/local/LocalFeedUpdaterTest.java::LocalFeedUpdaterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 13
+   },
+   {
+    "module": ":net:sync:gpoddernet",
+    "at": "net/sync/gpoddernet/src/test/java/de/danoeh/antennapod/net/sync/HostnameParserTest.java:8",
+    "symbol": "net/sync/gpoddernet/src/test/java/de/danoeh/antennapod/net/sync/HostnameParserTest.java::HostnameParserTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":net:sync:service",
+    "at": "net/sync/service/src/test/java/de/danoeh/antennapod/net/sync/service/EpisodeActionFilterTest.java:20",
+    "symbol": "net/sync/service/src/test/java/de/danoeh/antennapod/net/sync/service/EpisodeActionFilterTest.java::EpisodeActionFilterTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":net:sync:service",
+    "at": "net/sync/service/src/test/java/de/danoeh/antennapod/net/sync/service/GuidValidatorTest.java:7",
+    "symbol": "net/sync/service/src/test/java/de/danoeh/antennapod/net/sync/service/GuidValidatorTest.java::GuidValidatorTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 2
+   },
+   {
+    "module": ":net:sync:wear-interface",
+    "at": "net/sync/wear-interface/src/test/java/de/danoeh/antennapod/net/sync/wearinterface/WearSerializerTest.java:20",
+    "symbol": "net/sync/wear-interface/src/test/java/de/danoeh/antennapod/net/sync/wearinterface/WearSerializerTest.java::WearSerializerTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 8
+   },
+   {
+    "module": ":parser:feed",
+    "at": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/element/AtomTextTest.java:29",
+    "symbol": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/element/AtomTextTest.java::AtomTextTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":parser:feed",
+    "at": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/namespace/AtomParserTest.java:25",
+    "symbol": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/namespace/AtomParserTest.java::AtomParserTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":parser:feed",
+    "at": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/namespace/RssParserTest.java:26",
+    "symbol": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/namespace/RssParserTest.java::RssParserTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 7
+   },
+   {
+    "module": ":parser:feed",
+    "at": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/util/DateUtilsTest.java:18",
+    "symbol": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/util/DateUtilsTest.java::DateUtilsTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 17
+   },
+   {
+    "module": ":parser:feed",
+    "at": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/util/DurationParserTest.java:14",
+    "symbol": "parser/feed/src/test/java/de/danoeh/antennapod/parser/feed/element/util/DurationParserTest.java::DurationParserTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/ChapterReaderTest.java:28",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/ChapterReaderTest.java::ChapterReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 10
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/Id3ReaderTest.java:21",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/Id3ReaderTest.java::Id3ReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 8
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/MetadataReaderTest.java:14",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/id3/MetadataReaderTest.java::MetadataReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 6
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/m4a/M4AChapterReaderTest.java:17",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/m4a/M4AChapterReaderTest.java::M4AChapterReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/m4a/M4AMetadataReaderTest.java:16",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/m4a/M4AMetadataReaderTest.java::M4AMetadataReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 2
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/MediaFormatDetectorTest.java:11",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/MediaFormatDetectorTest.java::MediaFormatDetectorTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 8
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/vorbis/VorbisCommentChapterReaderTest.java:17",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/vorbis/VorbisCommentChapterReaderTest.java::VorbisCommentChapterReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":parser:media",
+    "at": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/vorbis/VorbisCommentMetadataReaderTest.java:15",
+    "symbol": "parser/media/src/test/java/de/danoeh/antennapod/parser/media/vorbis/VorbisCommentMetadataReaderTest.java::VorbisCommentMetadataReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 6
+   },
+   {
+    "module": ":parser:transcript",
+    "at": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/JsonTranscriptParserTest.java:20",
+    "symbol": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/JsonTranscriptParserTest.java::JsonTranscriptParserTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 2
+   },
+   {
+    "module": ":parser:transcript",
+    "at": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/SrtTranscriptParserTest.java:21",
+    "symbol": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/SrtTranscriptParserTest.java::SrtTranscriptParserTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":parser:transcript",
+    "at": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/VttTranscriptParserTest.java:129",
+    "symbol": "parser/transcript/src/test/java/de/danoeh/antennapod/parser/transcript/VttTranscriptParserTest.java::VttTranscriptParserTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":playback:base",
+    "at": "playback/base/src/test/java/de/danoeh/antennapod/playback/base/MediaItemAdapterTest.java:41",
+    "symbol": "playback/base/src/test/java/de/danoeh/antennapod/playback/base/MediaItemAdapterTest.java::MediaItemAdapterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":playback:base",
+    "at": "playback/base/src/test/java/de/danoeh/antennapod/playback/base/RewindAfterPauseUtilTest.java:12",
+    "symbol": "playback/base/src/test/java/de/danoeh/antennapod/playback/base/RewindAfterPauseUtilTest.java::RewindAfterPauseUtilTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 6
+   },
+   {
+    "module": ":playback:service",
+    "at": "playback/service/src/test/java/de/danoeh/antennapod/playback/service/internal/ClockSleepTimerTest.java:43",
+    "symbol": "playback/service/src/test/java/de/danoeh/antennapod/playback/service/internal/ClockSleepTimerTest.java::ClockSleepTimerTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":playback:service",
+    "at": "playback/service/src/test/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallbackTest.java:55",
+    "symbol": "playback/service/src/test/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallbackTest.java::MediaLibrarySessionCallbackTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedDatabaseWriterTest.java:49",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedDatabaseWriterTest.java::FeedDatabaseWriterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 11
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemDuplicateGuesserPoolTest.java:17",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemDuplicateGuesserPoolTest.java::FeedItemDuplicateGuesserPoolTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemDuplicateGuesserTest.java:20",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemDuplicateGuesserTest.java::FeedItemDuplicateGuesserTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 4
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemPermutorsTest.java:28",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/FeedItemPermutorsTest.java::FeedItemPermutorsTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 15
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ItemEnqueuePositionCalculatorTest.java:70",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ItemEnqueuePositionCalculatorTest.java::ItemEnqueuePositionCalculatorTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/mapper/FeedCursorMapperTest.java:40",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/mapper/FeedCursorMapperTest.java::FeedCursorMapperTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/NonSubscribedFeedsCleanerTest.java:31",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/NonSubscribedFeedsCleanerTest.java::NonSubscribedFeedsCleanerTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 7
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ReleaseScheduleGuesserRealWorldTest.java:41",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ReleaseScheduleGuesserRealWorldTest.java::ReleaseScheduleGuesserRealWorldTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":storage:database",
+    "at": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ReleaseScheduleGuesserTest.java:35",
+    "symbol": "storage/database/src/test/java/de/danoeh/antennapod/storage/database/ReleaseScheduleGuesserTest.java::ReleaseScheduleGuesserTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 10
+   },
+   {
+    "module": ":storage:importexport",
+    "at": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/FavoritesWriterTest.java:19",
+    "symbol": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/FavoritesWriterTest.java::FavoritesWriterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 1
+   },
+   {
+    "module": ":storage:importexport",
+    "at": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/OpmlReaderTest.java:16",
+    "symbol": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/OpmlReaderTest.java::OpmlReaderTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 7
+   },
+   {
+    "module": ":storage:importexport",
+    "at": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/OpmlWriterTest.java:23",
+    "symbol": "storage/importexport/src/test/java/de/danoeh/antennapod/storage/importexport/OpmlWriterTest.java::OpmlWriterTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 3
+   },
+   {
+    "module": ":ui:chapters",
+    "at": "ui/chapters/src/test/java/de/danoeh/antennapod/ui/chapters/ChapterUtilsCacheTest.java:43",
+    "symbol": "ui/chapters/src/test/java/de/danoeh/antennapod/ui/chapters/ChapterUtilsCacheTest.java::ChapterUtilsCacheTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 5
+   },
+   {
+    "module": ":ui:chapters",
+    "at": "ui/chapters/src/test/java/de/danoeh/antennapod/ui/chapters/ChapterUtilsTest.java:23",
+    "symbol": "ui/chapters/src/test/java/de/danoeh/antennapod/ui/chapters/ChapterUtilsTest.java::ChapterUtilsTest",
+    "runner": "robolectric",
+    "scope": "unit",
+    "tests": 28
+   },
+   {
+    "module": ":ui:common",
+    "at": "ui/common/src/test/java/de/danoeh/antennapod/ui/common/ConverterTest.java:13",
+    "symbol": "ui/common/src/test/java/de/danoeh/antennapod/ui/common/ConverterTest.java::ConverterTest",
+    "runner": "junit",
+    "scope": "unit",
+    "tests": 4
+   }
+  ],
+  "workflow": [
+   {
+    "module": ":",
+    "at": ".github/workflows/checks.yml:4",
+    "what": "CI pipeline: Gradle wrapper validation, XML formatting, Checkstyle, Android Lint, SpotBugs, ktlint, multi-variant unit tests, and Android emulator Espresso tests"
+   },
+   {
+    "module": ":",
+    "at": ".github/workflows/create-changelog.yml:4",
+    "what": "Manual workflow_dispatch changelog generator via scripts/getChangelog.py"
+   }
+  ]
+ },
+ "routes": [],
+ "external_calls": [
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://itunes.apple.com/search",
+   "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java::ItunesPodcastSearcher",
+   "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+   "to": "Apple Podcasts directory"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://itunes.apple.com/lookup",
+   "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java::ItunesPodcastSearcher",
+   "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:82",
+   "to": "Apple Podcasts directory"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://itunes.apple.com/{country}/rss/toppodcasts/limit={limit}/explicit=true/json",
+   "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java::ItunesTopListLoader",
+   "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java:79",
+   "to": "Apple Podcasts directory"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://api.podcastindex.org/api/1.0/search/byterm",
+   "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java::PodcastIndexPodcastSearcher",
+   "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29",
+   "to": "PodcastIndex"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://api.fyyd.de/0.2/search/podcast",
+   "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java::FyydPodcastSearcher",
+   "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22",
+   "to": "fyyd"
+  },
+  {
+   "kind": "http",
+   "method": "POST",
+   "url": "https://{host}/api/2/auth/{username}/login.json",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300",
+   "to": "gPodder.net"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://{host}/api/2/devices/{username}.json",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:93",
+   "to": "gPodder.net"
+  },
+  {
+   "kind": "http",
+   "method": "GET/POST",
+   "url": "https://{host}/api/2/subscriptions/{username}/{deviceId}.json",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:158",
+   "to": "gPodder.net"
+  },
+  {
+   "kind": "http",
+   "method": "GET/POST",
+   "url": "https://{host}/api/2/episodes/{username}.json",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:235",
+   "to": "gPodder.net"
+  },
+  {
+   "kind": "http",
+   "method": "POST",
+   "url": "https://{host}/index.php/login/v2",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java::NextcloudLoginFlow",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72",
+   "to": "Nextcloud GPodder Sync"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://{host}/index.php/apps/gpoddersync/subscriptions",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52",
+   "to": "Nextcloud GPodder Sync"
+  },
+  {
+   "kind": "http",
+   "method": "POST",
+   "url": "https://{host}/index.php/apps/gpoddersync/subscription_change/create",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:71",
+   "to": "Nextcloud GPodder Sync"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://{host}/index.php/apps/gpoddersync/episode_action",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:89",
+   "to": "Nextcloud GPodder Sync"
+  },
+  {
+   "kind": "http",
+   "method": "POST",
+   "url": "https://{host}/index.php/apps/gpoddersync/episode_action/create",
+   "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
+   "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:124",
+   "to": "Nextcloud GPodder Sync"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "{feed_or_media_url}",
+   "caller": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java::HttpDownloader",
+   "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:250",
+   "to": "Podcast RSS and media servers"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "{chapters_url}",
+   "caller": "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java::ChapterUtils",
+   "at": "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:311",
+   "to": "Podcast RSS and media servers"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "{transcript_url}",
+   "caller": "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java::TranscriptUtils",
+   "at": "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:42",
+   "to": "Podcast RSS and media servers"
+  },
+  {
+   "kind": "http",
+   "method": "GET",
+   "url": "https://api.github.com/repos/AntennaPod/AntennaPod/contributors",
+   "caller": "scripts/createContributors.py",
+   "at": "scripts/createContributors.py:16",
+   "to": "GitHub"
+  },
+  {
+   "kind": "http",
+   "method": "POST",
+   "url": "https://api.github.com/graphql",
+   "caller": "scripts/getChangelog.py",
+   "at": "scripts/getChangelog.py:33",
+   "to": "GitHub"
+  }
+ ],
+ "stores": {
+  "sqlite": {
+   "kind": "sqlite",
+   "database_name": "Antennapod.db",
+   "tables": [
+    "Feeds",
+    "FeedItems",
+    "FeedMedia",
+    "DownloadLog",
+    "Queue",
+    "SimpleChapters",
+    "Favorites"
+   ],
+   "declared_in": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:57",
+   "writes": [
+    "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java",
+    "storage/database/src/main/java/de/danoeh/antennapod/storage/database/FeedDatabaseWriter.java",
+    "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:38",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:90"
+   ],
+   "reads": [
+    "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBReader.java",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:46"
+   ]
+  },
+  "shared_preferences": {
+   "kind": "android_shared_preferences",
+   "files": [
+    "default SharedPreferences (UserPreferences, PlaybackPreferences, SleepTimerPreferences)",
+    "gpodder.net (SynchronizationCredentials)",
+    "synchronization (SynchronizationSettings)",
+    "UsageStatistics"
+   ],
+   "declared_in": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:42",
+   "writes": [
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java",
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:107",
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19"
+   ],
+   "reads": [
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java",
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:79",
+    "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19"
+   ]
+  },
+  "filesystem_media": {
+   "kind": "filesystem",
+   "path_note": "App external/internal media directory holding downloaded podcast audio and video files",
+   "declared_in": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:53",
+   "writes": [
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140",
+    "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:142"
+   ],
+   "reads": [
+    "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:123",
+    "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:130"
+   ]
+  },
+  "filesystem_exports": {
+   "kind": "filesystem",
+   "path_note": "User-selected SAF documents for OPML, HTML, favorites, and dated SQLite backups (AntennaPodBackup-YYYY-MM-DD.db)",
+   "declared_in": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:76",
+   "writes": [
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:24",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:78"
+   ],
+   "reads": [
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlReader.java:27",
+    "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:76"
+   ]
+  },
+  "wear_data_repository": {
+   "kind": "memory",
+   "path_note": "In-memory MutableStateFlow cache on Wear OS holding feeds, episodes, and now-playing payloads synced from phone",
+   "declared_in": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataRepository.kt",
+   "writes": [
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:16",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:19"
+   ],
+   "reads": [
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainViewModel.kt:28",
+    "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListViewModel.kt:33"
+   ]
+  }
+ },
+ "config": [
+  {
+   "name": "Gradle version catalog",
+   "at": "gradle/libs.versions.toml:1",
+   "keys": [
+    "agp",
+    "kotlin",
+    "media3",
+    "wear-compose",
+    "compose",
+    "glide",
+    "okhttp",
+    "espresso",
+    "androidx-test"
+   ]
+  },
+  {
+   "name": "Shared Android and static analysis build config",
+   "at": "common.gradle:1",
+   "keys": [
+    "compileSdk",
+    "minSdk",
+    "targetSdk",
+    "enableKotlin",
+    "sourceCompatibility",
+    "viewBinding",
+    "buildConfig",
+    "spotbugs",
+    "checkstyle"
+   ]
+  },
+  {
+   "name": "Product flavor dimensions",
+   "at": "playFlavor.gradle:2",
+   "keys": [
+    "free",
+    "play"
+   ]
+  },
+  {
+   "name": "Gradle build properties",
+   "at": "app/build.gradle:23",
+   "keys": [
+    "releaseStoreFile",
+    "releaseStorePassword",
+    "releaseKeyAlias",
+    "releaseKeyPassword",
+    "testBuildType",
+    "antennaPodPlayPublisherCredentials",
+    "podcastindexApiKey",
+    "podcastindexApiSecret"
+   ]
+  },
+  {
+   "name": "Gradle JVM and Android flags",
+   "at": "gradle.properties:1",
+   "keys": [
+    "android.onlyEnableUnitTestForTheTestedBuildType",
+    "android.nonTransitiveRClass",
+    "org.gradle.jvmargs"
+   ]
+  },
+  {
+   "name": "Checkstyle and SpotBugs rules",
+   "at": "config/checkstyle/checkstyle.xml:1",
+   "note": "Checkstyle rules with suppressions.xml and SpotBugs excludeFilter config/spotbugs/exclude.xml"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "no HTTP server routes (routes is empty)",
+   "why": "AntennaPod is a native Android and Wear OS client application; its external interfaces are Android Activities, deep-link intent filters, Media3 MediaLibraryService, AppWidgetProvider, and Wearable MessageClient paths."
+  },
+  {
+   "what": "UI Fragments and dialogs inside :app and :ui:* are not individually listed in entry_points.page",
+   "why": "MainActivity hosts dozens of Fragment screens (HomeFragment, QueueFragment, SubscriptionFragment, AllEpisodesFragment, AudioPlayerFragment, AddFeedFragment, DiscoveryFragment, StatisticsFragment, preference fragments); entry_points.page lists the 14 screen Android Activities (with launcher SplashActivity in entry_points.main)."
+  },
+  {
+   "what": "DBReader/DBWriter call sites across every UI fragment are not exhaustively enumerated in stores.sqlite",
+   "why": "All database reads and writes go through the centralized DBReader, DBWriter, and FeedDatabaseWriter DAOs in :storage:database, cited at the DAO level."
+  },
+  {
+   "what": "Gradle dependency lockfile is absent",
+   "why": "No gradle.lockfile is committed; library versions are managed in gradle/libs.versions.toml and resolved dynamically from Google Maven and Maven Central."
+  }
+ ]
+}

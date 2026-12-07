@@ -1,0 +1,543 @@
+{
+ "summary": {
+  "projects": 46,
+  "with_files": 19,
+  "files": 41,
+  "register": 30,
+  "linguist": 11,
+  "examples": 20,
+  "examples_linguist": 4,
+  "found": 4,
+  "unrecognised": 0,
+  "untracked": 6,
+  "shaped_unknown_name": 4,
+  "shaped_known_name": 9
+ },
+ "projects": [
+  {
+   "case": "actual",
+   "files": {},
+   "declared": {},
+   "shaped": {
+    "packages/mobile-client/android/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
+  },
+  {
+   "case": "biff",
+   "files": {
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.env": {
+     "example": true,
+     "by": "linguist"
+    },
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.prod.env": {
+     "example": true,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "czkawka",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "fiber-go-template",
+   "files": {
+    ".env.example": {
+     "example": true,
+     "by": "register"
+    },
+    ".env.test": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "healthchecks",
+   "files": {
+    "docker/.env.example": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {
+    "docker/.env": "untracked"
+   },
+   "shaped": {}
+  },
+  {
+   "case": "javapoet",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "linkding",
+   "files": {
+    ".env.sample": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {
+    ".env": "untracked"
+   },
+   "shaped": {}
+  },
+  {
+   "case": "mealie",
+   "files": {
+    "frontend/template.env": {
+     "example": true,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "otel-demo",
+   "files": {
+    ".env": {
+     "example": false,
+     "by": "register"
+    },
+    ".env.override": {
+     "example": false,
+     "by": "register"
+    },
+    "src/react-native-app/.env": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {
+    ".env": "found",
+    ".env.override": "found"
+   },
+   "shaped": {
+    "src/ad/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "src/fraud-detection/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "src/recommendation/gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ],
+    "test/telemetry/requirements.in": []
+   }
+  },
+  {
+   "case": "python-semver",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "simplenote-electron",
+   "files": {
+    "fastlane/example.env": {
+     "example": true,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {
+    ".buildkite/shared-pipeline-vars": []
+   }
+  },
+  {
+   "case": "tududi",
+   "files": {
+    ".env.example": {
+     "example": true,
+     "by": "register"
+    },
+    "backend/.env.example": {
+     "example": true,
+     "by": "register"
+    },
+    "e2e/.env.example": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {
+    ".env": "untracked",
+    "docs/examples/.env": "untracked"
+   },
+   "shaped": {}
+  },
+  {
+   "case": "zls",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "atuin",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "bank-of-anthos",
+   "files": {
+    "src/ledgermonolith/init/ledgermonolith.env": {
+     "example": false,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {
+    ".mvn/wrapper/maven-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
+  },
+  {
+   "case": "ctfd",
+   "files": {},
+   "declared": {},
+   "shaped": {
+    ".flaskenv": [
+     "Shell"
+    ]
+   }
+  },
+  {
+   "case": "ctk-theme-builder",
+   "files": {},
+   "declared": {},
+   "shaped": {
+    ".codex_sdk": []
+   }
+  },
+  {
+   "case": "customtkinter-lib",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "dialect",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "elia",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "fastapi-forge",
+   "files": {
+    "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "flower",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "frogmouth",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "full-stack-fastapi",
+   "files": {
+    ".env": {
+     "example": false,
+     "by": "register"
+    },
+    "frontend/.env": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "geolibre",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "glances",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "harlequin",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "kotaemon",
+   "files": {
+    ".env.example": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "kuvasz",
+   "files": {},
+   "declared": {},
+   "shaped": {
+    "gradle/wrapper/gradle-wrapper.properties": [
+     "INI",
+     "Java Properties"
+    ]
+   }
+  },
+  {
+   "case": "litestar-fullstack",
+   "files": {
+    ".env.local.example": {
+     "example": true,
+     "by": "register"
+    },
+    "src/py/tests/.env.testing": {
+     "example": false,
+     "by": "register"
+    },
+    "tools/deploy/docker/.env.docker": {
+     "example": false,
+     "by": "register"
+    },
+    "tools/deploy/railway/.env.railway.example": {
+     "example": true,
+     "by": "register"
+    }
+   },
+   "declared": {
+    "tools/deploy/docker/.env.docker": "found"
+   },
+   "shaped": {}
+  },
+  {
+   "case": "locust",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "mitmproxy",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "netbox",
+   "files": {
+    "contrib/netbox.env": {
+     "example": false,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {
+    "requirements_testing.txt": [
+     "Adblock Filter List",
+     "Text",
+     "Vim Help File"
+    ]
+   }
+  },
+  {
+   "case": "normcap",
+   "files": {
+    ".env.test": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "paperless-ngx",
+   "files": {
+    ".env": {
+     "example": false,
+     "by": "register"
+    },
+    "docker/compose/.env": {
+     "example": false,
+     "by": "register"
+    },
+    "docker/compose/docker-compose.env": {
+     "example": false,
+     "by": "linguist"
+    }
+   },
+   "declared": {
+    "docker/compose/docker-compose.env": "found",
+    "docker/compose/stack.env": "untracked"
+   },
+   "shaped": {
+    "paperless.conf.example": []
+   }
+  },
+  {
+   "case": "polar",
+   "files": {
+    "clients/adapters/better-auth/example/.env.template": {
+     "example": true,
+     "by": "register"
+    },
+    "clients/apps/app/.env.template": {
+     "example": true,
+     "by": "register"
+    },
+    "clients/apps/web/.env.template": {
+     "example": true,
+     "by": "register"
+    },
+    "clients/apps/web/.env.test": {
+     "example": false,
+     "by": "register"
+    },
+    "clients/packages/i18n/.env.template": {
+     "example": true,
+     "by": "register"
+    },
+    "dev/docker/.env.docker.template": {
+     "example": true,
+     "by": "register"
+    },
+    "server/.env.template": {
+     "example": true,
+     "by": "register"
+    },
+    "server/.env.testing": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {
+    "server/.env": "untracked"
+   },
+   "shaped": {}
+  },
+  {
+   "case": "posting",
+   "files": {
+    "demo/sample-api/local.env": {
+     "example": false,
+     "by": "linguist"
+    },
+    "demo/sample-api/staging.env": {
+     "example": false,
+     "by": "linguist"
+    },
+    "tests/sample-envs/sample_base.env": {
+     "example": false,
+     "by": "linguist"
+    },
+    "tests/sample-envs/sample_extra.env": {
+     "example": false,
+     "by": "linguist"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "pyfa",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "pywebview-lib",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "radicale",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "requests",
+   "files": {},
+   "declared": {},
+   "shaped": {
+    "docs/requirements.txt": [
+     "Pip Requirements"
+    ]
+   }
+  },
+  {
+   "case": "rich",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "sqlmodel",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "tqdm",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "typer",
+   "files": {
+    ".env": {
+     "example": false,
+     "by": "register"
+    }
+   },
+   "declared": {},
+   "shaped": {}
+  },
+  {
+   "case": "wger",
+   "files": {},
+   "declared": {},
+   "shaped": {}
+  }
+ ]
+}

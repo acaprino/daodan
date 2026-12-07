@@ -1,0 +1,724 @@
+{
+  "case": "ink-lib",
+  "root": "ink-lib",
+  "scope": "sistema",
+  "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Ink package",
+      "type": "applicazione",
+      "what": "npm package exports a React renderer, components and hooks for terminal programs.",
+      "proof": [
+        {
+          "at": "package.json:4",
+          "has": "React for CLI"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Library API",
+      "type": "funzionalità",
+      "what": "Exports mounted and headless rendering, components, accessibility, input, cursor and focus hooks.",
+      "proof": [
+        {
+          "at": "src/index.ts:2",
+          "has": "export {default as render}"
+        }
+      ],
+      "members": [
+        "src/index.ts",
+        "src/render.ts",
+        "src/components",
+        "src/hooks"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Consumer React application",
+      "type": "attore",
+      "what": "Caller provides a React tree and can handle terminal input or request exit.",
+      "proof": [
+        {
+          "at": "examples/use-input/use-input.tsx:41",
+          "has": "render(<Robot />)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Interactive keyboard example",
+      "type": "funzionalità",
+      "what": "Robot demo updates its coordinates on arrow keys and exits on q.",
+      "proof": [
+        {
+          "at": "examples/use-input/use-input.tsx:9",
+          "has": "useInput((input, key)"
+        }
+      ],
+      "members": [
+        "examples/use-input"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Mounted renderer",
+      "type": "funzionalità",
+      "what": "Per-stream mount schedules commits, frame writes and terminal cleanup. Options choose streams, sync or concurrent scheduling, and terminal modes.",
+      "proof": [
+        {
+          "at": "src/ink.tsx:1269",
+          "has": "render(node: ReactNode)"
+        }
+      ],
+      "members": [
+        "src/ink.tsx",
+        "src/stream.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Mounted instances by stdout",
+      "type": "entità",
+      "what": "WeakMap keyed by the stdout object reuses a live renderer and drops it on unmount.",
+      "proof": [
+        {
+          "at": "src/instances.ts:9",
+          "has": "new WeakMap<NodeJS.WritableStream, Ink>()"
+        }
+      ],
+      "members": [
+        "src/instances.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "React reconciler",
+      "type": "funzionalità",
+      "what": "Custom host configuration applies React commit operations to the internal terminal element tree.",
+      "proof": [
+        {
+          "at": "src/reconciler.ts:561",
+          "has": "createReconciler(hostConfig)"
+        }
+      ],
+      "members": [
+        "src/reconciler.ts",
+        "src/dom.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Yoga layout",
+      "type": "funzionalità",
+      "what": "Yoga computes element dimensions from terminal width, style and text measurements.",
+      "proof": [
+        {
+          "at": "src/ink.tsx:454",
+          "has": "yogaNode.calculateLayout(undefined, undefined, Yoga.DIRECTION_LTR)"
+        }
+      ],
+      "members": [
+        "src/dom.ts",
+        "src/styles.ts",
+        "src/measure-text.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Terminal frame rendering",
+      "type": "funzionalità",
+      "what": "Converts laid-out nodes into text frames and static output. Writes can be incremental; screen-reader output follows a separate renderer path.",
+      "proof": [
+        {
+          "at": "src/renderer.ts:99",
+          "has": "renderNodeToOutput(node, output"
+        }
+      ],
+      "members": [
+        "src/renderer.ts",
+        "src/output.ts",
+        "src/render-node-to-output.ts",
+        "src/log-update.ts",
+        "src/line-update.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Terminal streams",
+      "type": "dispositivo",
+      "what": "Node streams deliver terminal input, frame output and resize events. A caller may substitute streams.",
+      "proof": [
+        {
+          "at": "src/render.ts:208",
+          "has": "stdout = process.stdout"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Keyboard and paste handling",
+      "type": "funzionalità",
+      "what": "Enables raw stdin for subscribed handlers, parses keys and bracketed paste, routes focus, and dispatches input or paste events to hooks.",
+      "proof": [
+        {
+          "at": "src/components/App.tsx:386",
+          "has": "stdin.addListener('readable', handleReadable)"
+        }
+      ],
+      "members": [
+        "src/components/App.tsx",
+        "src/input-parser.ts",
+        "src/parse-keypress.ts",
+        "src/hooks/use-input.ts",
+        "src/hooks/use-paste.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Headless string rendering",
+      "type": "funzionalità",
+      "what": "Synchronously reconciles an isolated React tree and returns text for the requested width.",
+      "proof": [
+        {
+          "at": "src/render-to-string.ts:175",
+          "has": "return staticOutput + output;"
+        }
+      ],
+      "members": [
+        "src/render-to-string.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Inspector bridge",
+      "type": "funzionalità",
+      "what": "With DEV enabled and the optional peer installed, the bridge checks the local listener and shares its inspector connection among mounted instances.",
+      "proof": [
+        {
+          "at": "src/devtools.ts:30",
+          "has": "const connectToDevTools"
+        }
+      ],
+      "members": [
+        "src/devtools.ts",
+        "src/is-devtools-reachable.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "React DevTools",
+      "type": "servizio o API",
+      "what": "Optional local React DevTools GUI and listener.",
+      "proof": [
+        {
+          "at": "src/devtools.ts:38",
+          "has": "new WebSocket('ws://localhost:8097')"
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Inspect mounted React components during development",
+      "mode": "Local WebSocket on localhost:8097"
+    },
+    {
+      "name": "Package build",
+      "type": "funzionalità",
+      "what": "TypeScript compiles src into build, the npm distribution directory. The prepare hook compiles on installation.",
+      "proof": [
+        {
+          "at": "package.json:20",
+          "has": "\"prepare\": \"npm run build\""
+        }
+      ],
+      "members": [
+        "package.json",
+        "tsconfig.json"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Node test suite",
+      "type": "funzionalità",
+      "what": "Repository test task type-checks and lints, then runs the Node suite including render-to-string, package exports and PTY subprocess fixtures.",
+      "proof": [
+        {
+          "at": "package.json:21",
+          "has": "--test-concurrency=1"
+        }
+      ],
+      "members": [
+        "test"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the Ubuntu Node 22/24 matrix and the scheduled or manually triggered Windows Node 24 job.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:19",
+          "has": "run: npm test"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Automated platform compatibility tests",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Mount and refresh a terminal UI",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Library API",
+        "Mounted instances by stdout",
+        "Mounted renderer",
+        "React reconciler",
+        "Yoga layout",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "Caller-mounted React tree",
+          "cite": "examples/counter/counter.tsx:20",
+          "has": "render(<Counter />)"
+        },
+        {
+          "from": "Mounted instances by stdout",
+          "to": "Library API",
+          "kind": "legge",
+          "data": "Existing renderer for the supplied stdout",
+          "cite": "src/render.ts:268",
+          "has": "instances.get(stdout)"
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted instances by stdout",
+          "kind": "scrive",
+          "data": "Cache the newly created mount by stdout",
+          "cite": "src/render.ts:272",
+          "has": "instances.set(stdout, newInstance)"
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Render the supplied tree",
+          "cite": "src/render.ts:233",
+          "has": "instance.render(node)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Update the host container",
+          "cite": "src/ink.tsx:1306",
+          "has": "reconciler.updateContainerSync(tree"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Yoga layout",
+          "kind": "attiva",
+          "data": "Compute layout on commit",
+          "cite": "src/reconciler.ts:287",
+          "has": "rootNode.onComputeLayout()"
+        },
+        {
+          "from": "Yoga layout",
+          "to": "Terminal frame rendering",
+          "kind": "trasferisce",
+          "data": "Computed frame dimensions",
+          "cite": "src/renderer.ts:95",
+          "has": "node.yogaNode.getComputedWidth()"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Draw the frame on the output stream",
+          "cite": "src/ink.tsx:1065",
+          "has": "this.log(outputToRender)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "Consumer calls render with a React component."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Dynamic and static output are painted to stdout using the selected stream mode."
+        }
+      ]
+    },
+    {
+      "name": "Handle interactive terminal input",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "Interactive keyboard example",
+        "Keyboard and paste handling",
+        "Terminal streams",
+        "Mounted renderer"
+      ],
+      "arrows": [
+        {
+          "from": "Interactive keyboard example",
+          "to": "Keyboard and paste handling",
+          "kind": "attiva",
+          "data": "Register example keyboard handler",
+          "cite": "examples/use-input/use-input.tsx:9",
+          "has": "useInput((input, key)"
+        },
+        {
+          "from": "Terminal streams",
+          "to": "Keyboard and paste handling",
+          "kind": "legge",
+          "data": "Read terminal bytes",
+          "cite": "src/components/App.tsx:362",
+          "has": "stdin.read()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Interactive keyboard example",
+          "kind": "chiama",
+          "data": "Deliver parsed key state to the subscribed handler",
+          "cite": "src/hooks/use-input.ts:255",
+          "has": "inputHandler(input, key)"
+        },
+        {
+          "from": "Interactive keyboard example",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Request exit on q",
+          "cite": "examples/use-input/use-input.tsx:11",
+          "has": "exit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal streams",
+          "kind": "evento del sistema operativo",
+          "what": "Input bytes arrive while an active handler owns raw-mode input."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive keyboard example",
+          "what": "Arrow keys update coordinates, and q requests unmount. Paste can be delivered separately to a paste hook."
+        }
+      ]
+    },
+    {
+      "name": "Resize an interactive terminal",
+      "area": "funzioni principali",
+      "types": [
+        "hardware",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal streams",
+        "Mounted renderer",
+        "Yoga layout",
+        "Terminal frame rendering"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal streams",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Output stream resize event",
+          "cite": "src/ink.tsx:710",
+          "has": "options.stdout.on('resize', this.resized)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Yoga layout",
+          "kind": "chiama",
+          "data": "Use current terminal columns as layout width",
+          "cite": "src/ink.tsx:450",
+          "has": "getWindowSize(this.options.stdout).columns"
+        },
+        {
+          "from": "Yoga layout",
+          "to": "Terminal frame rendering",
+          "kind": "trasferisce",
+          "data": "Updated layout dimensions",
+          "cite": "src/renderer.ts:96",
+          "has": "node.yogaNode.getComputedHeight()"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Update the terminal frame",
+          "cite": "src/ink.tsx:1065",
+          "has": "this.log(outputToRender)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal streams",
+          "kind": "evento del sistema operativo",
+          "what": "The interactive output stream reports a change in size."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The renderer redraws at the new size."
+        }
+      ]
+    },
+    {
+      "name": "Render a string without mounting a terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Library API",
+        "Headless string rendering",
+        "React reconciler",
+        "Yoga layout",
+        "Terminal frame rendering"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "Request text from a React element",
+          "cite": "test/render-to-string.tsx:20",
+          "has": "renderToString(<Text>Hello World</Text>)"
+        },
+        {
+          "from": "Library API",
+          "to": "Headless string rendering",
+          "kind": "trasferisce",
+          "data": "Export the synchronous string renderer",
+          "cite": "src/index.ts:4",
+          "has": "export {default as renderToString}"
+        },
+        {
+          "from": "Headless string rendering",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Reconcile an isolated container synchronously",
+          "cite": "src/render-to-string.ts:134",
+          "has": "reconciler.updateContainerSync("
+        },
+        {
+          "from": "React reconciler",
+          "to": "Yoga layout",
+          "kind": "attiva",
+          "data": "Compute layout for the synchronous commit",
+          "cite": "src/reconciler.ts:287",
+          "has": "rootNode.onComputeLayout()"
+        },
+        {
+          "from": "Yoga layout",
+          "to": "Terminal frame rendering",
+          "kind": "trasferisce",
+          "data": "Use computed dimensions for rendering",
+          "cite": "src/renderer.ts:95",
+          "has": "node.yogaNode.getComputedWidth()"
+        },
+        {
+          "from": "Headless string rendering",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "Return consolidated static and dynamic text",
+          "cite": "src/render-to-string.ts:175",
+          "has": "return staticOutput + output;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "controllo dell'interfaccia",
+          "what": "Call the renderToString library function."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Consumer React application",
+          "what": "Receives formatted text without needing a PTY."
+        }
+      ]
+    },
+    {
+      "name": "Inspect a mounted React tree",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Mounted renderer",
+        "Inspector bridge",
+        "React DevTools"
+      ],
+      "arrows": [
+        {
+          "from": "Mounted renderer",
+          "to": "Inspector bridge",
+          "kind": "chiama",
+          "data": "Opt-in bridge attaches after DEV mode injection",
+          "cite": "src/ink.tsx:702",
+          "has": "connectToDevTools?.()"
+        },
+        {
+          "from": "Inspector bridge",
+          "to": "React DevTools",
+          "kind": "chiama",
+          "data": "Open the local websocket when a listener is reachable",
+          "cite": "src/devtools.ts:38",
+          "has": "new WebSocket('ws://localhost:8097')"
+        },
+        {
+          "from": "Inspector bridge",
+          "to": "React DevTools",
+          "kind": "trasferisce",
+          "data": "Send React inspector protocol messages",
+          "cite": "src/devtools.ts:66",
+          "has": "socket.send(JSON.stringify({event, payload}))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Mounted renderer",
+          "kind": "avvio di un processo",
+          "what": "Start a consumer with DEV=true and the optional inspector peer installed."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React DevTools",
+          "what": "Local React DevTools exchanges component inspection messages. The last unmount releases the connection."
+        }
+      ]
+    },
+    {
+      "name": "Build and test the npm package",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Package build",
+        "Node test suite"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Package build",
+          "kind": "attiva",
+          "data": "Install package dependencies and run the prepare lifecycle",
+          "cite": ".github/workflows/test.yml:18",
+          "has": "run: npm install"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Node test suite",
+          "kind": "attiva",
+          "data": "Run the declared test script",
+          "cite": ".github/workflows/windows.yml:16",
+          "has": "run: npm test"
+        },
+        {
+          "from": "Package build",
+          "to": "Node test suite",
+          "kind": "trasferisce",
+          "data": "Compiled exports consumed by package test assertions",
+          "cite": "test/build-output.ts:30",
+          "has": "package.json export paths resolve to existing files"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push and pull request run the Ubuntu matrix. Windows runs weekly or on workflow dispatch."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Node test suite",
+          "what": "Unit, build-output, and terminal subprocess assertions report to CI."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No standalone application environment or persistent business data",
+      "why": "Consumers choose their own terminal components, streams and state; the repository contains runnable examples and test fixtures."
+    }
+  ]
+}

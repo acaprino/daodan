@@ -1,0 +1,3821 @@
+{
+  "case": "eshop-support",
+  "root": "eshop-support",
+  "scope": "sistema",
+  "commit": "1a772ff84f750167c020fc8b678b7433290ba783",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "eShopSupport",
+      "type": "altro",
+      "members": [
+        "src",
+        "seeddata",
+        "test",
+        "eShopSupport.sln",
+        "Directory.Build.props",
+        "Directory.Packages.props",
+        "nuget.config",
+        ".config/dotnet-tools.json"
+      ],
+      "what": "AI-assisted e-commerce customer support system orchestrated with .NET Aspire, combining a C# Minimal API backend, Customer and Staff Blazor web UIs, Duende IdentityServer, a Python FastAPI inference service, offline seed data pipelines, and E2E/evaluation test suites.",
+      "proof": [
+        {
+          "at": "eShopSupport.sln:8",
+          "has": "src\\Backend\\Backend.csproj"
+        },
+        {
+          "at": "src/AppHost/Program.cs:5",
+          "has": "DistributedApplication.CreateBuilder(args)"
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:14",
+        "src/IdentityServer/Pages/TestUsers.cs:31"
+      ],
+      "what": "Authenticated e-commerce customer creating, viewing, replying to, and closing their own support requests.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:14",
+          "has": "FormName=\"support\""
+        },
+        {
+          "at": "src/IdentityServer/Pages/TestUsers.cs:31",
+          "has": "Username = \"alice\""
+        }
+      ]
+    },
+    {
+      "name": "Support agent",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:1",
+        "src/IdentityServer/Pages/TestUsers.cs:58"
+      ],
+      "what": "Customer support staff member with the staff role triaging tickets, editing metadata, replying to customers, and consulting the AI assistant and product manuals.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:11",
+          "has": "<Title>Tickets</Title>"
+        },
+        {
+          "at": "src/IdentityServer/Pages/TestUsers.cs:58",
+          "has": "new Claim(JwtClaimTypes.Role, \"staff\")"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:80",
+        "src/DataIngestor/Program.cs:26",
+        "src/Evaluator/Program.cs:29"
+      ],
+      "what": "Developer running the Aspire local stack, generating or ingesting synthetic seed data, and executing E2E and AI evaluation suites.",
+      "proof": [
+        {
+          "at": "README.md:80",
+          "has": "dotnet run --project src/AppHost"
+        },
+        {
+          "at": "src/DataIngestor/Program.cs:26",
+          "has": "Usage: DataIngestor [path_to_generated_data]"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/CustomerWebUI/Properties/launchSettings.json:7",
+        "src/StaffWebUI/Properties/launchSettings.json:7",
+        "src/AppHost/Properties/launchSettings.json:7"
+      ],
+      "what": "Web browser rendering the Customer Web UI, Staff Web UI, Identity Server Razor Pages, PDF.js manual viewer, and Aspire Dashboard.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Properties/launchSettings.json:7",
+          "has": "\"launchBrowser\": true"
+        },
+        {
+          "at": "src/StaffWebUI/Properties/launchSettings.json:7",
+          "has": "\"launchBrowser\": true"
+        }
+      ]
+    },
+    {
+      "name": "Developer workstation",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "README.md:30",
+        "README.md:80"
+      ],
+      "what": "Local host machine running .NET 8 processes, Python 3.12 Uvicorn inference (with CUDA GPU), and Docker Desktop.",
+      "proof": [
+        {
+          "at": "README.md:30",
+          "has": "A device with an Nvidia GPU"
+        },
+        {
+          "at": "src/PythonInference/routers/classifier.py:6",
+          "has": "device='cuda'"
+        }
+      ]
+    },
+    {
+      "name": "Docker",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker",
+      "family": "provider",
+      "role": "local container runtime hosting Aspire infrastructure containers",
+      "mode": "container orchestration managed by .NET Aspire AppHost",
+      "evidence": [
+        "src/AppHost/Program.cs:13",
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:27",
+        "README.md:32"
+      ],
+      "what": "Local Docker container engine running PostgreSQL, Qdrant, Redis, Azurite, and Ollama containers provisioned by Aspire AppHost.",
+      "proof": [
+        {
+          "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:27",
+          "has": ".WithImage(\"ollama/ollama\", tag: \"0.6.5\")"
+        },
+        {
+          "at": "README.md:32",
+          "has": "Install & start Docker Desktop"
+        }
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "relational database server for support tickets, messages, customers, and catalog",
+      "mode": "Npgsql TCP wire protocol via Entity Framework Core",
+      "on": [
+        "Docker"
+      ],
+      "evidence": [
+        "src/AppHost/Program.cs:13",
+        "src/Backend/Program.cs:16"
+      ],
+      "what": "PostgreSQL database server provisioned by Aspire as eshopsupport-postgres hosting backenddb.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:13",
+          "has": ".AddPostgres(\"eshopsupport-postgres\", password: dbPassword)"
+        },
+        {
+          "at": "src/Backend/Program.cs:16",
+          "has": "builder.AddNpgsqlDbContext<AppDbContext>(\"backenddb\")"
+        }
+      ]
+    },
+    {
+      "name": "Qdrant",
+      "type": "database",
+      "position": "external",
+      "registry": "qdrant",
+      "family": "provider",
+      "role": "vector database for semantic search over product names and manual chunks",
+      "mode": "HTTP REST API with api-key header and Semantic Kernel QdrantMemoryStore",
+      "on": [
+        "Docker"
+      ],
+      "evidence": [
+        "src/AppHost/Program.cs:18",
+        "src/Backend/Services/ProductManualSemanticSearch.cs:29"
+      ],
+      "what": "Qdrant vector database container provisioned by Aspire as vector-db holding products and manuals collections.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:18",
+          "has": ".AddQdrant(\"vector-db\")"
+        },
+        {
+          "at": "src/Backend/Services/ProductManualSemanticSearch.cs:29",
+          "has": "collections/{ManualCollectionName}/points/search"
+        }
+      ]
+    },
+    {
+      "name": "Redis",
+      "type": "coda",
+      "position": "external",
+      "registry": "redis",
+      "family": "provider",
+      "role": "pub/sub broker broadcasting ticket update notifications to staff UI circuits",
+      "mode": "StackExchange.Redis pub/sub protocol",
+      "on": [
+        "Docker"
+      ],
+      "evidence": [
+        "src/AppHost/Program.cs:49",
+        "src/Backend/Api/TicketApi.cs:150",
+        "src/StaffWebUI/Components/Pages/RedisSubscribingComponent.cs:43"
+      ],
+      "what": "Redis server container provisioned by Aspire for pub/sub notifications on ticket:* channels.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:49",
+          "has": "builder.AddRedis(\"redis\")"
+        },
+        {
+          "at": "src/Backend/Api/TicketApi.cs:150",
+          "has": "redisConnection.GetSubscriber().PublishAsync"
+        }
+      ]
+    },
+    {
+      "name": "Azure Blob Storage",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure.blobstorage",
+      "family": "provider",
+      "role": "object storage for product manual PDF files (emulated locally by Azurite)",
+      "mode": "Azure Blob Storage REST API via Azure.Storage.Blobs SDK",
+      "on": [
+        "Docker"
+      ],
+      "evidence": [
+        "src/AppHost/Program.cs:32",
+        "src/Backend/Api/CatalogApi.cs:72"
+      ],
+      "what": "Azure Blob Storage service (running locally in the Azurite emulator in Development) storing product manual PDFs under the manuals container.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:44",
+          "has": "storage.AddBlobs(\"eshopsupport-blobs\")"
+        },
+        {
+          "at": "src/Backend/Api/CatalogApi.cs:72",
+          "has": "GetBlobContainerClient(\"manuals\")"
+        }
+      ]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "family": "provider",
+      "role": "default local LLM runtime for AI assistant chat and ticket summarization",
+      "mode": "HTTP API on port 11434 for model tags/pull and chat completion",
+      "on": [
+        "Docker"
+      ],
+      "evidence": [
+        "src/AppHost/Program.cs:27",
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:27",
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:42"
+      ],
+      "what": "Local Ollama LLM server container (ollama/ollama:0.6.5) serving llama3.1 for tool-enabled assistant chat and ticket summarization.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:27",
+          "has": "builder.AddOllama(\"chatcompletion\")"
+        },
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:42",
+          "has": "new OllamaChatClient(uri, modelName, httpClient)"
+        }
+      ]
+    },
+    {
+      "name": "OpenAI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "optional cloud LLM chat completion provider",
+      "mode": "HTTPS REST API via OpenAI .NET SDK",
+      "evidence": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:88",
+        "src/AppHost/Program.cs:29"
+      ],
+      "what": "Optional OpenAI API backend selectable via the chatcompletion connection string when no custom Azure endpoint is configured.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:88",
+          "has": "new OpenAIClient(apiKey)"
+        }
+      ]
+    },
+    {
+      "name": "Azure OpenAI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure.openai",
+      "family": "provider",
+      "role": "cloud LLM provider for optional chat completion, synthetic data generation, and answer evaluation",
+      "mode": "HTTPS REST API via Azure.AI.OpenAI SDK with API key or DefaultAzureCredential",
+      "evidence": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:89",
+        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29",
+        "src/Evaluator/Program.cs:205",
+        "test/EvaluationTests/EvaluationTests.cs:31"
+      ],
+      "what": "Azure OpenAI service used optionally by Backend chat completion and directly by DataGenerator, Evaluator, and EvaluationTests.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:89",
+          "has": "new AzureOpenAIClient(endpoint, new ApiKeyCredential(apiKey))"
+        },
+        {
+          "at": "test/EvaluationTests/EvaluationTests.cs:31",
+          "has": "new AzureOpenAIClient(new Uri(Settings.Current.Endpoint), new DefaultAzureCredential())"
+        }
+      ]
+    },
+    {
+      "name": "Hugging Face",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "huggingface",
+      "family": "provider",
+      "role": "model hub supplying zero-shot classification and sentence embedding weights",
+      "mode": "HTTPS model download on PythonInference startup via transformers and sentence-transformers",
+      "evidence": [
+        "src/PythonInference/routers/classifier.py:6",
+        "src/PythonInference/routers/embedder.py:6"
+      ],
+      "what": "Hugging Face model repository from which PythonInference downloads cross-encoder/nli-MiniLM2-L6-H768 and sentence-transformers/all-MiniLM-L6-v2.",
+      "proof": [
+        {
+          "at": "src/PythonInference/routers/classifier.py:6",
+          "has": "model='cross-encoder/nli-MiniLM2-L6-H768'"
+        },
+        {
+          "at": "src/PythonInference/routers/embedder.py:6",
+          "has": "SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+        }
+      ]
+    },
+    {
+      "name": "Aspire AppHost",
+      "type": "applicazione",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/AppHost"
+      ],
+      "what": ".NET Aspire distributed application host wiring PostgreSQL, Qdrant, Redis, Azurite/Azure Storage, Ollama, PythonInference, IdentityServer, Backend, StaffWebUI, and CustomerWebUI.",
+      "proof": [
+        {
+          "at": "src/AppHost/AppHost.csproj:8",
+          "has": "<IsAspireHost>true</IsAspireHost>"
+        },
+        {
+          "at": "src/AppHost/Program.cs:82",
+          "has": "builder.Build().Run()"
+        }
+      ]
+    },
+    {
+      "name": "Backend API",
+      "type": "servizio o API",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/Backend"
+      ],
+      "what": "ASP.NET Core 8 Minimal API service implementing ticket workflows, messaging, product/category/manual catalog lookup, AI assistant streaming chat, background summarization, and startup data seeding.",
+      "proof": [
+        {
+          "at": "src/Backend/Program.cs:52",
+          "has": "app.MapAssistantApiEndpoints()"
+        },
+        {
+          "at": "src/Backend/Program.cs:56",
+          "has": "app.Run()"
+        }
+      ]
+    },
+    {
+      "name": "Customer Web UI",
+      "type": "applicazione",
+      "inside": "eShopSupport",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/CustomerWebUI"
+      ],
+      "what": "ASP.NET Core 8 server-rendered Blazor web application for AdventureWorks customers to submit, track, reply to, and close support requests.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Program.cs:16",
+          "has": "builder.Services.AddRazorComponents()"
+        },
+        {
+          "at": "src/CustomerWebUI/Program.cs:63",
+          "has": "app.MapRazorComponents<App>()"
+        }
+      ]
+    },
+    {
+      "name": "Staff Web UI",
+      "type": "applicazione",
+      "inside": "eShopSupport",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI"
+      ],
+      "what": "ASP.NET Core 8 Interactive Server Blazor and Fluent UI web application for support staff with real-time Redis updates, AI assistant sidebar, and PDF.js manual viewer.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Program.cs:15",
+          "has": "builder.Services.AddRazorComponents()"
+        },
+        {
+          "at": "src/StaffWebUI/Program.cs:18",
+          "has": "builder.Services.AddFluentUIComponents()"
+        }
+      ]
+    },
+    {
+      "name": "Identity Server",
+      "type": "autenticazione",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/IdentityServer"
+      ],
+      "what": "Duende IdentityServer 7 OpenID Connect and OAuth 2.0 identity provider issuing tokens for CustomerWebUI, StaffWebUI, and dev/test tools.",
+      "proof": [
+        {
+          "at": "src/IdentityServer/HostingExtensions.cs:11",
+          "has": "builder.Services.AddIdentityServer"
+        },
+        {
+          "at": "src/IdentityServer/HostingExtensions.cs:40",
+          "has": "app.UseIdentityServer()"
+        }
+      ]
+    },
+    {
+      "name": "Python Inference",
+      "type": "servizio o API",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/PythonInference"
+      ],
+      "what": "Python FastAPI/Uvicorn microservice hosting local PyTorch/Transformers zero-shot classification and SentenceTransformers embedding models.",
+      "proof": [
+        {
+          "at": "src/PythonInference/main.py:4",
+          "has": "app = FastAPI()"
+        },
+        {
+          "at": "src/AppHost/Program.cs:46",
+          "has": "AddPythonUvicornApp(\"python-inference\""
+        }
+      ]
+    },
+    {
+      "name": "Service Defaults",
+      "type": "altro",
+      "inside": "eShopSupport",
+      "members": [
+        "src/ServiceDefaults"
+      ],
+      "what": "Shared .NET Aspire class library providing OpenTelemetry, health checks, service discovery, resilience, typed HTTP clients, and the chat completion pipeline.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/ServiceDefaults.csproj:7",
+          "has": "<IsAspireSharedProject>true</IsAspireSharedProject>"
+        },
+        {
+          "at": "src/ServiceDefaults/Extensions.cs:14",
+          "has": "public static IHostApplicationBuilder AddServiceDefaults"
+        }
+      ]
+    },
+    {
+      "name": "Support database",
+      "type": "database",
+      "inside": "eShopSupport",
+      "on": [
+        "Postgres"
+      ],
+      "members": [
+        "src/Backend/Data/AppDbContext.cs",
+        "src/Backend/Data/Customer.cs",
+        "src/Backend/Data/Ticket.cs",
+        "src/Backend/Data/Message.cs",
+        "src/Backend/Data/ProductCategory.cs",
+        "src/Backend/Data/Product.cs"
+      ],
+      "what": "EF Core relational database backenddb storing customers, tickets, messages, product categories, and products.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:8",
+          "has": "public class AppDbContext : DbContext"
+        },
+        {
+          "at": "src/AppHost/Program.cs:15",
+          "has": ".AddDatabase(\"backenddb\")"
+        }
+      ]
+    },
+    {
+      "name": "Vector store",
+      "type": "database",
+      "inside": "eShopSupport",
+      "on": [
+        "Qdrant"
+      ],
+      "members": [
+        "src/Backend/Services/ProductSemanticSearch.cs",
+        "src/Backend/Services/ProductManualSemanticSearch.cs",
+        "src/Backend/Data/ManualChunk.cs",
+        "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs"
+      ],
+      "what": "Qdrant vector database collections storing 384-dimensional local embeddings for product names and product manual paragraphs.",
+      "proof": [
+        {
+          "at": "src/Backend/Program.cs:19",
+          "has": "new QdrantMemoryStore("
+        },
+        {
+          "at": "src/Backend/Services/ProductManualSemanticSearch.cs:13",
+          "has": "ManualCollectionName = \"manuals\""
+        }
+      ]
+    },
+    {
+      "name": "Manual blob container",
+      "type": "filesystem",
+      "inside": "eShopSupport",
+      "on": [
+        "Azure Blob Storage"
+      ],
+      "members": [
+        "src/Backend/Api/CatalogApi.cs",
+        "src/Backend/Services/ProductManualSemanticSearch.cs",
+        "store:azure.blobstorage/manuals"
+      ],
+      "what": "Azure Blob Storage container named manuals holding PDF product manuals uploaded at startup and streamed to the staff manual viewer.",
+      "proof": [
+        {
+          "at": "src/Backend/Services/ProductManualSemanticSearch.cs:59",
+          "has": "GetBlobContainerClient(\"manuals\")"
+        },
+        {
+          "at": "src/Backend/Api/CatalogApi.cs:72",
+          "has": "GetBlobContainerClient(\"manuals\")"
+        }
+      ]
+    },
+    {
+      "name": "Ticket update channel",
+      "type": "coda",
+      "inside": "eShopSupport",
+      "on": [
+        "Redis"
+      ],
+      "members": [
+        "src/Backend/Api/TicketApi.cs",
+        "src/Backend/Services/TicketSummarizer.cs",
+        "src/StaffWebUI/Components/Pages/RedisSubscribingComponent.cs",
+        "store:redis/ticket:*"
+      ],
+      "what": "Redis pub/sub channels named ticket:{ticketId} carrying ticket update notifications from Backend to StaffWebUI.",
+      "proof": [
+        {
+          "at": "src/Backend/Services/TicketSummarizer.cs:126",
+          "has": "RedisChannel.Literal($\"ticket:{ticketId}\")"
+        },
+        {
+          "at": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68",
+          "has": "RedisChannel.Pattern(\"ticket:*\")"
+        }
+      ]
+    },
+    {
+      "name": "Seed data files",
+      "type": "filesystem",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "seeddata/dev",
+        "seeddata/test"
+      ],
+      "what": "Pre-ingested JSON datasets and manual PDF archives under seeddata/dev and seeddata/test imported by Backend on first startup and read by evaluation tools.",
+      "proof": [
+        {
+          "at": "src/AppHost/Program.cs:59",
+          "has": "ImportInitialDataDir"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:52",
+          "has": "customers.json"
+        }
+      ]
+    },
+    {
+      "name": "Data Generator",
+      "type": "altro",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "seeddata/DataGenerator"
+      ],
+      "what": "Offline .NET console application calling Azure OpenAI and Markdown2Pdf to synthesize categories, products, manual PDFs, tickets, threads, summaries, and evaluation Q&A pairs.",
+      "proof": [
+        {
+          "at": "seeddata/DataGenerator/Program.cs:9",
+          "has": "builder.AddOpenAIChatCompletion(\"chatcompletion\")"
+        },
+        {
+          "at": "seeddata/DataGenerator/Program.cs:25",
+          "has": "new ManualPdfConverter(products, manuals)"
+        }
+      ]
+    },
+    {
+      "name": "Data Ingestor",
+      "type": "altro",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/DataIngestor"
+      ],
+      "what": "Offline .NET console tool parsing generated PDFs with PdfPig, chunking text, computing local embeddings, and writing seeddata/dev JSON files and manuals.zip.",
+      "proof": [
+        {
+          "at": "src/DataIngestor/Program.cs:40",
+          "has": "await new TicketIngestor().RunAsync"
+        },
+        {
+          "at": "src/DataIngestor/ManualIngestor.cs:30",
+          "has": "PdfDocument.Open(file)"
+        }
+      ]
+    },
+    {
+      "name": "Assistant Evaluator",
+      "type": "altro",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/Evaluator"
+      ],
+      "what": "Standalone .NET console tool benchmarking Backend /api/assistant/chat against dev evaluation questions and grading responses with Azure OpenAI.",
+      "proof": [
+        {
+          "at": "src/Evaluator/Program.cs:29",
+          "has": "DevToolBackendClient.GetDevToolStaffBackendClientAsync"
+        },
+        {
+          "at": "src/Evaluator/Program.cs:154",
+          "has": "backend.AssistantChatAsync"
+        }
+      ]
+    },
+    {
+      "name": "Test suites",
+      "type": "altro",
+      "inside": "eShopSupport",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "test/E2ETest",
+        "test/EvaluationTests"
+      ],
+      "what": "xUnit test projects covering Playwright browser E2E flows against Aspire AppHost and Microsoft.Extensions.AI.Evaluation quality assessments.",
+      "proof": [
+        {
+          "at": "test/E2ETest/E2ETest.csproj:10",
+          "has": "<IsTestProject>true</IsTestProject>"
+        },
+        {
+          "at": "test/EvaluationTests/EvaluationTests.csproj:9",
+          "has": "<IsTestProject>true</IsTestProject>"
+        }
+      ]
+    },
+    {
+      "name": "Aspire Dashboard",
+      "type": "schermata",
+      "inside": "Aspire AppHost",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/AppHost/Properties/launchSettings.json",
+        "src/AppHost/Program.cs"
+      ],
+      "what": "Browser-based .NET Aspire dashboard displaying running resources, container/process logs, and OpenTelemetry traces and metrics.",
+      "proof": [
+        {
+          "at": "src/AppHost/Properties/launchSettings.json:8",
+          "has": "https://localhost:17191;http://localhost:15202"
+        },
+        {
+          "at": "src/AppHost/Properties/launchSettings.json:12",
+          "has": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL"
+        }
+      ]
+    },
+    {
+      "name": "Ollama model downloader",
+      "type": "funzionalità",
+      "inside": "Aspire AppHost",
+      "members": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs",
+        "src/AppHost/Ollama/OllamaResource.cs"
+      ],
+      "what": "Aspire lifecycle hook inspecting Ollama /api/tags after endpoint allocation and pulling missing models via /api/pull.",
+      "proof": [
+        {
+          "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:98",
+          "has": "{httpEndpoint.Url}/api/tags"
+        },
+        {
+          "at": "src/AppHost/Ollama/OllamaResourceExtensions.cs:142",
+          "has": "{httpEndpoint.Url}/api/pull"
+        }
+      ]
+    },
+    {
+      "name": "Python Uvicorn host",
+      "type": "funzionalità",
+      "inside": "Aspire AppHost",
+      "members": [
+        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs"
+      ],
+      "what": "Custom Aspire executable resource launching PythonInference via python -m uvicorn main:app with UVICORN_PORT.",
+      "proof": [
+        {
+          "at": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
+          "has": ".WithArgs(\"-m\", \"uvicorn\", \"main:app\")"
+        },
+        {
+          "at": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9",
+          "has": "env: \"UVICORN_PORT\""
+        }
+      ]
+    },
+    {
+      "name": "Ticket API",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Api/TicketApi.cs",
+        "src/Backend/HttpContextUserIdentityExtensions.cs"
+      ],
+      "routes": [
+        "POST /tickets",
+        "GET /tickets/{ticketId:int}",
+        "PUT /api/ticket/{ticketId:int}",
+        "GET /customer/tickets",
+        "GET /customer/tickets/{ticketId:int}",
+        "POST /customer/tickets/create",
+        "PUT /api/customer/ticket/{ticketId:int}/close"
+      ],
+      "what": "Minimal API endpoints for listing, inspecting, creating, classifying, updating, and closing customer and staff tickets.",
+      "proof": [
+        {
+          "at": "src/Backend/Api/TicketApi.cs:17",
+          "has": "app.MapPost(\"/tickets\", ListTicketsAsync)"
+        },
+        {
+          "at": "src/Backend/Api/TicketApi.cs:32",
+          "has": "app.MapPost(\"/customer/tickets/create\", CreateTicketAsync)"
+        }
+      ]
+    },
+    {
+      "name": "Ticket messaging API",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Api/TicketMessagingApi.cs"
+      ],
+      "routes": [
+        "POST /api/ticket/{ticketId}/message",
+        "POST /api/customer/ticket/{ticketId}/message"
+      ],
+      "what": "Minimal API endpoints appending customer or staff messages to a ticket and triggering background summarization.",
+      "proof": [
+        {
+          "at": "src/Backend/Api/TicketMessagingApi.cs:12",
+          "has": "app.MapPost(\"/api/ticket/{ticketId}/message\""
+        },
+        {
+          "at": "src/Backend/Api/TicketMessagingApi.cs:18",
+          "has": "app.MapPost(\"/api/customer/ticket/{ticketId}/message\""
+        }
+      ]
+    },
+    {
+      "name": "Assistant API",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Api/AssistantApi.cs"
+      ],
+      "routes": [
+        "POST /api/assistant/chat"
+      ],
+      "what": "Streaming Minimal API endpoint running the tool-enabled AI assistant with manual search citations and customer-reply classification.",
+      "proof": [
+        {
+          "at": "src/Backend/Api/AssistantApi.cs:17",
+          "has": "app.MapPost(\"/api/assistant/chat\", GetStreamingChatResponseAsync)"
+        },
+        {
+          "at": "src/Backend/Api/AssistantApi.cs:59",
+          "has": "chatClient.GetStreamingResponseAsync"
+        }
+      ]
+    },
+    {
+      "name": "Catalog API",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Api/CatalogApi.cs"
+      ],
+      "routes": [
+        "GET /manual",
+        "GET /api/categories",
+        "GET /api/products",
+        "GET /api/customer/products"
+      ],
+      "what": "Minimal API endpoints serving semantic category lookup, semantic product search, and manual PDF downloads from Blob Storage.",
+      "proof": [
+        {
+          "at": "src/Backend/Api/CatalogApi.cs:16",
+          "has": "app.MapGet(\"/manual\", GetManualPdfAsync)"
+        },
+        {
+          "at": "src/Backend/Api/CatalogApi.cs:22",
+          "has": "app.MapGet(\"/api/customer/products\", SearchProductsAsync)"
+        }
+      ]
+    },
+    {
+      "name": "Ticket summarizer",
+      "type": "funzionalità",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Services/TicketSummarizer.cs"
+      ],
+      "what": "Rate-limited background service generating short/long ticket summaries and customer satisfaction scores via LLM and publishing updates to Redis.",
+      "proof": [
+        {
+          "at": "src/Backend/Services/TicketSummarizer.cs:27",
+          "has": "public void UpdateSummary(int ticketId, bool enforceRateLimit)"
+        },
+        {
+          "at": "src/Backend/Services/TicketSummarizer.cs:106",
+          "has": "chatClient.GetResponseAsync<Response>(prompt)"
+        }
+      ]
+    },
+    {
+      "name": "Semantic search services",
+      "type": "funzionalità",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Services/ProductSemanticSearch.cs",
+        "src/Backend/Services/ProductManualSemanticSearch.cs"
+      ],
+      "what": "Embedding and Qdrant similarity search services finding matching products and product manual chunks.",
+      "proof": [
+        {
+          "at": "src/Backend/Services/ProductSemanticSearch.cs:15",
+          "has": "semanticTextMemory.SearchAsync(ProductCollectionName"
+        },
+        {
+          "at": "src/Backend/Services/ProductManualSemanticSearch.cs:15",
+          "has": "public async Task<IReadOnlyList<MemoryQueryResult>> SearchAsync"
+        }
+      ]
+    },
+    {
+      "name": "JWT bearer authentication",
+      "type": "autenticazione",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Program.cs",
+        "src/Backend/HttpContextUserIdentityExtensions.cs"
+      ],
+      "what": "JWT bearer validation against IdentityServer enforcing the StaffApi fallback policy and CustomerApi authenticated-user policy with sub-claim scoping.",
+      "proof": [
+        {
+          "at": "src/Backend/Program.cs:36",
+          "has": "AddAuthentication().AddJwtBearer"
+        },
+        {
+          "at": "src/Backend/Program.cs:43",
+          "has": "AddFallbackPolicy(\"StaffApi\""
+        }
+      ]
+    },
+    {
+      "name": "Seed data importer",
+      "type": "funzionalità",
+      "inside": "Backend API",
+      "members": [
+        "src/Backend/Program.cs",
+        "src/Backend/Data/AppDbContext.cs",
+        "src/Backend/Services/ProductSemanticSearch.cs",
+        "src/Backend/Services/ProductManualSemanticSearch.cs"
+      ],
+      "what": "Startup bootstrap routines creating backenddb, populating PostgreSQL tables, upserting Qdrant collections, and uploading manual PDFs from ImportInitialDataDir.",
+      "proof": [
+        {
+          "at": "src/Backend/Program.cs:48",
+          "has": "AppDbContext.EnsureDbCreatedAsync"
+        },
+        {
+          "at": "src/Backend/Program.cs:50",
+          "has": "ProductManualSemanticSearch.EnsureSeedDataImportedAsync"
+        }
+      ]
+    },
+    {
+      "name": "Customer support list",
+      "type": "schermata",
+      "inside": "Customer Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/CustomerWebUI/Components/Pages/Support/TicketList.razor",
+        "src/CustomerWebUI/Components/Pages/Home.razor"
+      ],
+      "routes": [
+        "GET /",
+        "GET /support"
+      ],
+      "what": "Customer landing and ticket list screen redirecting / to /support and streaming the logged-in customer's support requests.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:1",
+          "has": "@page \"/support\""
+        },
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Home.razor:6",
+          "has": "Nav.NavigateTo(\"support\")"
+        }
+      ]
+    },
+    {
+      "name": "New support request",
+      "type": "schermata",
+      "inside": "Customer Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor"
+      ],
+      "routes": [
+        "GET /support/new"
+      ],
+      "what": "Customer ticket submission form with SmartComboBox semantic product search and message validation.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:1",
+          "has": "@page \"/support/new\""
+        },
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:38",
+          "has": "<SmartComboBox Url=\"api/product-search\""
+        }
+      ]
+    },
+    {
+      "name": "Customer ticket detail",
+      "type": "schermata",
+      "inside": "Customer Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/CustomerWebUI/Components/Pages/Support/Ticket.razor"
+      ],
+      "routes": [
+        "GET /support/tickets/{TicketId:int}"
+      ],
+      "what": "Customer ticket conversation view allowing the customer to post follow-up messages or close an open ticket.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:1",
+          "has": "@page \"/support/tickets/{TicketId:int}\""
+        },
+        {
+          "at": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:104",
+          "has": "Backend.SendTicketMessageAsync"
+        }
+      ]
+    },
+    {
+      "name": "Customer web endpoints",
+      "type": "servizio o API",
+      "inside": "Customer Web UI",
+      "members": [
+        "src/CustomerWebUI/Program.cs",
+        "src/CustomerWebUI/Components/Layout/UserMenu.razor"
+      ],
+      "routes": [
+        "POST /api/product-search",
+        "POST /user/signout"
+      ],
+      "what": "CustomerWebUI HTTP endpoints serving SmartComboBox product autocomplete and antiforgery-protected OIDC sign-out.",
+      "proof": [
+        {
+          "at": "src/CustomerWebUI/Program.cs:65",
+          "has": "app.MapSmartComboBox(\"api/product-search\""
+        },
+        {
+          "at": "src/CustomerWebUI/Program.cs:72",
+          "has": "app.MapPost(\"/user/signout\""
+        }
+      ]
+    },
+    {
+      "name": "Staff tickets list",
+      "type": "schermata",
+      "inside": "Staff Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor",
+        "src/StaffWebUI/Components/Pages/Tickets/TicketsFilter.razor",
+        "src/StaffWebUI/Components/Pages/Tickets/SatisfactionIndicator.razor",
+        "src/StaffWebUI/Components/Pages/Tickets/Columns"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Virtualized QuickGrid inbox of open and closed support tickets with semantic category filter, satisfaction indicator, and live Redis refresh.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:15",
+          "has": "<QuickGrid @ref=\"ticketsGrid\""
+        },
+        {
+          "at": "src/StaffWebUI/Components/Pages/Tickets/TicketsFilter.razor:85",
+          "has": "Backend.FindCategoriesAsync"
+        }
+      ]
+    },
+    {
+      "name": "Staff ticket workspace",
+      "type": "schermata",
+      "inside": "Staff Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketMessages.razor"
+      ],
+      "routes": [
+        "GET /ticket/{ticketId:int}"
+      ],
+      "what": "Staff ticket detail screen showing AI summary, message history, editable ticket metadata, reply composer, and live Redis subscription.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:1",
+          "has": "@page \"/ticket/{ticketId:int}\""
+        },
+        {
+          "at": "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor:79",
+          "has": "Backend.UpdateTicketDetailsAsync"
+        }
+      ]
+    },
+    {
+      "name": "Staff AI assistant panel",
+      "type": "schermata",
+      "inside": "Staff Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor.js",
+        "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor.js"
+      ],
+      "what": "Interactive AI chat sidebar streaming answers from Assistant API, rendering manual citation links, and offering one-click suggested customer replies.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor:86",
+          "has": "Backend.AssistantChatAsync"
+        },
+        {
+          "at": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor:131",
+          "has": "manual.html?file="
+        }
+      ]
+    },
+    {
+      "name": "Manual PDF viewer",
+      "type": "schermata",
+      "inside": "Staff Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI/wwwroot/manual.html",
+        "src/StaffWebUI/Program.cs"
+      ],
+      "routes": [
+        "GET /manual"
+      ],
+      "what": "Static PDF.js viewer page and StaffWebUI /manual proxy endpoint displaying cited manual PDF pages with highlighted search phrases.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/wwwroot/manual.html:14",
+          "has": "pdfjs-4.2.67-dist/web/viewer.html"
+        },
+        {
+          "at": "src/StaffWebUI/Program.cs:74",
+          "has": "app.MapGet(\"/manual\""
+        }
+      ]
+    },
+    {
+      "name": "Staff sign-out and access denied",
+      "type": "schermata",
+      "inside": "Staff Web UI",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/StaffWebUI/Components/Layout/LoginDisplay.razor",
+        "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor",
+        "src/StaffWebUI/Program.cs"
+      ],
+      "routes": [
+        "GET /user/signout",
+        "GET /Account/AccessDenied"
+      ],
+      "what": "Staff navigation login display, /Account/AccessDenied page for non-staff users, and /user/signout endpoint.",
+      "proof": [
+        {
+          "at": "src/StaffWebUI/Components/Pages/Account/AccessDenied.razor:1",
+          "has": "@page \"/Account/AccessDenied\""
+        },
+        {
+          "at": "src/StaffWebUI/Program.cs:80",
+          "has": "app.MapGet(\"/user/signout\""
+        }
+      ]
+    },
+    {
+      "name": "Login screen",
+      "type": "schermata",
+      "inside": "Identity Server",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/IdentityServer/Pages/Account/Login"
+      ],
+      "routes": [
+        "GET /Account/Login",
+        "POST /Account/Login"
+      ],
+      "what": "IdentityServer Razor Page authenticating local test accounts (alice and bob) via username and password form.",
+      "proof": [
+        {
+          "at": "src/IdentityServer/Pages/Account/Login/Index.cshtml:23",
+          "has": "<form asp-page=\"/Account/Login/Index\">"
+        },
+        {
+          "at": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:99",
+          "has": "_users.ValidateCredentials"
+        }
+      ]
+    },
+    {
+      "name": "Logout and consent screens",
+      "type": "schermata",
+      "inside": "Identity Server",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/IdentityServer/Pages/Account/Logout",
+        "src/IdentityServer/Pages/Consent",
+        "src/IdentityServer/Pages/Grants",
+        "src/IdentityServer/Pages/Account/Create"
+      ],
+      "routes": [
+        "GET /Account/Logout",
+        "POST /Account/Logout"
+      ],
+      "what": "IdentityServer Razor Pages handling OIDC sign-out confirmation, consent, grant revocation, and quickstart account pages.",
+      "proof": [
+        {
+          "at": "src/IdentityServer/Pages/Account/Logout/Index.cshtml.cs:72",
+          "has": "await HttpContext.SignOutAsync()"
+        }
+      ]
+    },
+    {
+      "name": "OIDC token service",
+      "type": "servizio o API",
+      "inside": "Identity Server",
+      "members": [
+        "src/IdentityServer/Config.cs",
+        "src/IdentityServer/HostingExtensions.cs",
+        "src/IdentityServer/Pages/TestUsers.cs"
+      ],
+      "routes": [
+        "GET /.well-known/openid-configuration",
+        "GET /connect/authorize",
+        "POST /connect/token",
+        "GET /connect/userinfo",
+        "GET /connect/endsession"
+      ],
+      "what": "Duende IdentityServer OIDC/OAuth2 protocol endpoints configured with in-memory identity resources, staff-api scope, and three clients (customer-webui, staff-webui, dev-and-test-tools).",
+      "proof": [
+        {
+          "at": "src/IdentityServer/Config.cs:25",
+          "has": "ClientId = \"dev-and-test-tools\""
+        },
+        {
+          "at": "src/IdentityServer/Config.cs:50",
+          "has": "ClientId = \"staff-webui\""
+        }
+      ]
+    },
+    {
+      "name": "Ticket classifier endpoint",
+      "type": "servizio o API",
+      "inside": "Python Inference",
+      "members": [
+        "src/PythonInference/routers/classifier.py",
+        "src/PythonInference/main.py"
+      ],
+      "routes": [
+        "POST /classify"
+      ],
+      "what": "FastAPI router running CUDA zero-shot text classification (cross-encoder/nli-MiniLM2-L6-H768) to infer new ticket types.",
+      "proof": [
+        {
+          "at": "src/PythonInference/routers/classifier.py:13",
+          "has": "@router.post(\"/classify\")"
+        },
+        {
+          "at": "src/PythonInference/routers/classifier.py:15",
+          "has": "classifier(item.text, item.candidate_labels)"
+        }
+      ]
+    },
+    {
+      "name": "Text embedder endpoint",
+      "type": "servizio o API",
+      "inside": "Python Inference",
+      "members": [
+        "src/PythonInference/routers/embedder.py",
+        "src/PythonInference/main.py"
+      ],
+      "routes": [
+        "POST /embed"
+      ],
+      "what": "FastAPI router encoding sentences into embeddings with SentenceTransformer (all-MiniLM-L6-v2); exposed but currently uncalled by the C# backend.",
+      "proof": [
+        {
+          "at": "src/PythonInference/routers/embedder.py:11",
+          "has": "@router.post(\"/embed\")"
+        },
+        {
+          "at": "src/PythonInference/routers/embedder.py:13",
+          "has": "model.encode(req.sentences)"
+        }
+      ]
+    },
+    {
+      "name": "Backend and inference HTTP clients",
+      "type": "funzionalità",
+      "inside": "Service Defaults",
+      "members": [
+        "src/ServiceDefaults/Clients/Backend",
+        "src/ServiceDefaults/Clients/PythonInference",
+        "src/ServiceDefaults/Clients/HttpClientExtensions.cs"
+      ],
+      "what": "Typed HTTP clients (CustomerBackendClient, StaffBackendClient, DevToolBackendClient, PythonInferenceClient) and bearer token forwarding handler.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:6",
+          "has": "public class CustomerBackendClient"
+        },
+        {
+          "at": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:8",
+          "has": "public class StaffBackendClient"
+        }
+      ]
+    },
+    {
+      "name": "Chat completion client pipeline",
+      "type": "funzionalità",
+      "inside": "Service Defaults",
+      "members": [
+        "src/ServiceDefaults/Clients/ChatCompletion"
+      ],
+      "what": "Microsoft.Extensions.AI IChatClient builder selecting Ollama, OpenAI, or Azure OpenAI with function invocation, OpenTelemetry, and optional E2E disk caching.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs:7",
+          "has": "public static void AddChatCompletionService"
+        },
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:35",
+          "has": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR"
+        }
+      ]
+    },
+    {
+      "name": "OpenTelemetry and health defaults",
+      "type": "funzionalità",
+      "inside": "Service Defaults",
+      "members": [
+        "src/ServiceDefaults/Extensions.cs"
+      ],
+      "routes": [
+        "GET /health",
+        "GET /alive"
+      ],
+      "what": "Shared Aspire service defaults registering OpenTelemetry logging/metrics/tracing, OTLP export, service discovery, HTTP resilience, and /health and /alive probes.",
+      "proof": [
+        {
+          "at": "src/ServiceDefaults/Extensions.cs:66",
+          "has": "OTEL_EXPORTER_OTLP_ENDPOINT"
+        },
+        {
+          "at": "src/ServiceDefaults/Extensions.cs:106",
+          "has": "app.MapHealthChecks(\"/health\")"
+        }
+      ]
+    },
+    {
+      "name": "Ticket",
+      "type": "entità",
+      "inside": "Support database",
+      "on": [
+        "Support database"
+      ],
+      "members": [
+        "src/Backend/Data/Ticket.cs",
+        "store:postgresql/Tickets"
+      ],
+      "what": "Support ticket record storing customer, optional product, inferred type, open/closed status, AI summaries, and satisfaction score.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/Ticket.cs:6",
+          "has": "public class Ticket"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:16",
+          "has": "DbSet<Ticket> Tickets"
+        }
+      ]
+    },
+    {
+      "name": "Message",
+      "type": "entità",
+      "inside": "Support database",
+      "on": [
+        "Support database"
+      ],
+      "members": [
+        "src/Backend/Data/Message.cs",
+        "store:postgresql/Messages"
+      ],
+      "what": "Individual customer or support agent message attached to a ticket.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/Message.cs:3",
+          "has": "public class Message"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:18",
+          "has": "DbSet<Message> Messages"
+        }
+      ]
+    },
+    {
+      "name": "Customer profile",
+      "type": "entità",
+      "inside": "Support database",
+      "on": [
+        "Support database"
+      ],
+      "members": [
+        "src/Backend/Data/Customer.cs",
+        "store:postgresql/Customers"
+      ],
+      "what": "Customer profile record linked by CustomerId to IdentityServer subject IDs and support tickets.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/Customer.cs:3",
+          "has": "public class Customer"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:14",
+          "has": "DbSet<Customer> Customers"
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "type": "entità",
+      "inside": "Support database",
+      "on": [
+        "Support database"
+      ],
+      "members": [
+        "src/Backend/Data/Product.cs",
+        "store:postgresql/Products"
+      ],
+      "what": "Catalog product record with brand, model, category link, and precomputed embedding metadata.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/Product.cs:8",
+          "has": "public class Product"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:22",
+          "has": "DbSet<Product> Products"
+        }
+      ]
+    },
+    {
+      "name": "Product category",
+      "type": "entità",
+      "inside": "Support database",
+      "on": [
+        "Support database"
+      ],
+      "members": [
+        "src/Backend/Data/ProductCategory.cs",
+        "store:postgresql/ProductCategories"
+      ],
+      "what": "Product category record storing category name and base64-encoded embedding vector for in-process semantic filtering.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/ProductCategory.cs:5",
+          "has": "public class ProductCategory"
+        },
+        {
+          "at": "src/Backend/Data/AppDbContext.cs:20",
+          "has": "DbSet<ProductCategory> ProductCategories"
+        }
+      ]
+    },
+    {
+      "name": "Product embedding",
+      "type": "entità",
+      "inside": "Vector store",
+      "on": [
+        "Vector store"
+      ],
+      "members": [
+        "src/Backend/Services/ProductSemanticSearch.cs",
+        "store:qdrant/products"
+      ],
+      "what": "Qdrant vector records in the products collection indexing product ID, brand, and model embeddings.",
+      "proof": [
+        {
+          "at": "src/Backend/Services/ProductSemanticSearch.cs:10",
+          "has": "ProductCollectionName = \"products\""
+        }
+      ]
+    },
+    {
+      "name": "Manual chunk",
+      "type": "entità",
+      "inside": "Vector store",
+      "on": [
+        "Vector store"
+      ],
+      "members": [
+        "src/Backend/Data/ManualChunk.cs",
+        "src/Backend/Services/ProductManualSemanticSearch.cs",
+        "store:qdrant/manuals"
+      ],
+      "what": "Qdrant vector records in the manuals collection indexing PDF manual paragraph text, product ID, and page number.",
+      "proof": [
+        {
+          "at": "src/Backend/Data/ManualChunk.cs:3",
+          "has": "public class ManualChunk"
+        },
+        {
+          "at": "src/Backend/Services/ProductManualSemanticSearch.cs:13",
+          "has": "ManualCollectionName = \"manuals\""
+        }
+      ]
+    },
+    {
+      "name": "Playwright E2E tests",
+      "type": "funzionalità",
+      "inside": "Test suites",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "test/E2ETest/TicketsListTest.cs",
+        "test/E2ETest/TicketAssistantTest.cs",
+        "test/E2ETest/Infrastructure"
+      ],
+      "what": "xUnit and Playwright Chromium end-to-end test suite launching AppHost via Aspire.Hosting.Testing and exercising StaffWebUI ticket listing and AI assistant flows.",
+      "proof": [
+        {
+          "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:25",
+          "has": "DistributedApplicationTestingBuilder.CreateAsync<Projects.AppHost>()"
+        },
+        {
+          "at": "test/E2ETest/TicketAssistantTest.cs:41",
+          "has": "CanSearchManualToGetAnswer"
+        }
+      ]
+    },
+    {
+      "name": "Chat completion test cache",
+      "type": "filesystem",
+      "inside": "Test suites",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "test/E2ETest/ChatCompletionCache",
+        "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs"
+      ],
+      "what": "Committed disk cache of serialized LLM responses replayed during E2E tests when E2E_TEST_CHAT_COMPLETION_CACHE_DIR is set.",
+      "proof": [
+        {
+          "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:23",
+          "has": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR"
+        },
+        {
+          "at": "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:38",
+          "has": "new DiskCache(cacheDir)"
+        }
+      ]
+    },
+    {
+      "name": "AI evaluation tests",
+      "type": "funzionalità",
+      "inside": "Test suites",
+      "members": [
+        "test/EvaluationTests"
+      ],
+      "what": "xUnit evaluation test suite calling Backend /api/assistant/chat and scoring answers via Microsoft.Extensions.AI.Evaluation and Azure OpenAI.",
+      "proof": [
+        {
+          "at": "test/EvaluationTests/EvaluationTests.cs:28",
+          "has": "DevToolBackendClient.GetDevToolStaffBackendClientAsync"
+        },
+        {
+          "at": "test/EvaluationTests/EvaluationTests.cs:67",
+          "has": "DiskBasedReportingConfiguration.Create"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Customer sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Customer",
+        "Customer support list",
+        "Login screen",
+        "OIDC token service"
+      ],
+      "arrows": [
+        {
+          "from": "Customer",
+          "to": "Customer support list",
+          "data": "request to open /support",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:1",
+          "has": "@page \"/support\""
+        },
+        {
+          "from": "Customer support list",
+          "to": "OIDC token service",
+          "data": "OpenID Connect authorization code challenge for customer-webui",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Program.cs:37",
+          "has": "options.ClientId = \"customer-webui\""
+        },
+        {
+          "from": "Customer",
+          "to": "Login screen",
+          "data": "username and password form submission",
+          "kind": "attiva",
+          "cite": "src/IdentityServer/Pages/Account/Login/Index.cshtml:23",
+          "has": "<form asp-page=\"/Account/Login/Index\">"
+        },
+        {
+          "from": "Login screen",
+          "to": "OIDC token service",
+          "data": "credential check against TestUsers and IdentityServer cookie sign-in",
+          "kind": "chiama",
+          "cite": "src/IdentityServer/Pages/Account/Login/Index.cshtml.cs:99",
+          "has": "_users.ValidateCredentials(Input.Username, Input.Password)"
+        },
+        {
+          "from": "OIDC token service",
+          "to": "Customer support list",
+          "data": "authorization code callback to /signin-oidc with ID and access tokens",
+          "kind": "trasferisce",
+          "cite": "src/IdentityServer/Config.cs:39",
+          "has": "/signin-oidc"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Customer support list",
+          "kind": "rotta",
+          "what": "GET /support triggering OIDC challenge"
+        },
+        {
+          "node": "Login screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Login form submission on /Account/Login"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Customer support list",
+          "kind": "shown value",
+          "what": "Authenticated customer session cookie saved and redirected to /support"
+        }
+      ]
+    },
+    {
+      "name": "Staff sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff tickets list",
+        "Login screen",
+        "OIDC token service"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff tickets list",
+          "data": "request to open staff inbox /",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:1",
+          "has": "@page \"/\""
+        },
+        {
+          "from": "Staff tickets list",
+          "to": "OIDC token service",
+          "data": "OpenID Connect challenge requesting staff-api and role scopes",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Program.cs:35",
+          "has": "options.ClientId = \"staff-webui\""
+        },
+        {
+          "from": "Support agent",
+          "to": "Login screen",
+          "data": "staff username and password submission",
+          "kind": "attiva",
+          "cite": "src/IdentityServer/Pages/Account/Login/Index.cshtml:23",
+          "has": "<form asp-page=\"/Account/Login/Index\">"
+        },
+        {
+          "from": "Login screen",
+          "to": "OIDC token service",
+          "data": "credential verification and role claim issuance",
+          "kind": "chiama",
+          "cite": "src/IdentityServer/Pages/TestUsers.cs:58",
+          "has": "new Claim(JwtClaimTypes.Role, \"staff\")"
+        },
+        {
+          "from": "OIDC token service",
+          "to": "Staff tickets list",
+          "data": "OIDC authorization callback to /signin-oidc with staff role token",
+          "kind": "trasferisce",
+          "cite": "src/IdentityServer/Config.cs:55",
+          "has": "/signin-oidc"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff tickets list",
+          "kind": "rotta",
+          "what": "GET / protected by Authorize(Roles = staff)"
+        },
+        {
+          "node": "Login screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Login form submission on /Account/Login"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Staff tickets list",
+          "kind": "shown value",
+          "what": "Staff user authenticated with staff role and redirected to ticket inbox"
+        }
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Customer",
+        "Support agent",
+        "Customer web endpoints",
+        "Staff sign-out and access denied",
+        "Logout and consent screens",
+        "OIDC token service"
+      ],
+      "arrows": [
+        {
+          "from": "Customer",
+          "to": "Customer web endpoints",
+          "data": "POST /user/signout form submission with antiforgery token",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Layout/UserMenu.razor:11",
+          "has": "action=\"user/signout\""
+        },
+        {
+          "from": "Support agent",
+          "to": "Staff sign-out and access denied",
+          "data": "click on Log out link to /user/signout",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Layout/LoginDisplay.razor:12",
+          "has": "<a href=\"user/signout\">Log out</a>"
+        },
+        {
+          "from": "Customer web endpoints",
+          "to": "OIDC token service",
+          "data": "cookie and OIDC end-session sign-out request",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Program.cs:76",
+          "has": "SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme)"
+        },
+        {
+          "from": "Staff sign-out and access denied",
+          "to": "OIDC token service",
+          "data": "cookie and OIDC end-session sign-out request",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Program.cs:83",
+          "has": "SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme)"
+        },
+        {
+          "from": "OIDC token service",
+          "to": "Logout and consent screens",
+          "data": "logout session termination and sign-out cookie removal",
+          "kind": "chiama",
+          "cite": "src/IdentityServer/Pages/Account/Logout/Index.cshtml.cs:72",
+          "has": "await HttpContext.SignOutAsync()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Customer web endpoints",
+          "kind": "rotta",
+          "what": "POST /user/signout from CustomerWebUI user menu"
+        },
+        {
+          "node": "Staff sign-out and access denied",
+          "kind": "rotta",
+          "what": "GET /user/signout from StaffWebUI header"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Logout and consent screens",
+          "kind": "state change",
+          "what": "Local application and IdentityServer authentication cookies cleared"
+        }
+      ]
+    },
+    {
+      "name": "Developer tool token acquisition",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Assistant Evaluator",
+        "AI evaluation tests",
+        "Playwright E2E tests",
+        "Backend and inference HTTP clients",
+        "OIDC token service",
+        "JWT bearer authentication"
+      ],
+      "arrows": [
+        {
+          "from": "Assistant Evaluator",
+          "to": "Backend and inference HTTP clients",
+          "data": "request for pre-authenticated StaffBackendClient",
+          "kind": "chiama",
+          "cite": "src/Evaluator/Program.cs:29",
+          "has": "DevToolBackendClient.GetDevToolStaffBackendClientAsync"
+        },
+        {
+          "from": "AI evaluation tests",
+          "to": "Backend and inference HTTP clients",
+          "data": "request for pre-authenticated StaffBackendClient",
+          "kind": "chiama",
+          "cite": "test/EvaluationTests/EvaluationTests.cs:28",
+          "has": "DevToolBackendClient.GetDevToolStaffBackendClientAsync"
+        },
+        {
+          "from": "Playwright E2E tests",
+          "to": "Backend and inference HTTP clients",
+          "data": "request for pre-authenticated StaffBackendClient during fixture readiness check",
+          "kind": "chiama",
+          "cite": "test/E2ETest/Infrastructure/AppHostFixture.cs:30",
+          "has": "DevToolBackendClient.GetDevToolStaffBackendClientAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "OIDC token service",
+          "data": "OAuth2 client_credentials token request for dev-and-test-tools with staff-api scope",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs:19",
+          "has": "RequestClientCredentialsTokenAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "JWT bearer authentication",
+          "data": "bearer access token attached to Backend API HTTP requests",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/DevToolBackendClient.cs:27",
+          "has": "backendHttpClient.SetBearerToken"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Assistant Evaluator",
+          "kind": "avvio di un processo",
+          "what": "Evaluator startup acquiring staff-api token"
+        },
+        {
+          "node": "AI evaluation tests",
+          "kind": "avvio di un processo",
+          "what": "EvaluationTests.InitializeAsync acquiring staff-api token"
+        },
+        {
+          "node": "Playwright E2E tests",
+          "kind": "avvio di un processo",
+          "what": "AppHostFixture readiness probe acquiring staff-api token"
+        }
+      ],
+      "effects": [
+        {
+          "node": "JWT bearer authentication",
+          "kind": "state change",
+          "what": "Dev and test tool HTTP requests authorized for staff Backend endpoints"
+        }
+      ]
+    },
+    {
+      "name": "Customer ticket creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Customer",
+        "New support request",
+        "Customer web endpoints",
+        "Backend and inference HTTP clients",
+        "Catalog API",
+        "Semantic search services",
+        "Product embedding",
+        "Ticket API",
+        "Ticket classifier endpoint",
+        "Product",
+        "Ticket",
+        "Message",
+        "Ticket summarizer"
+      ],
+      "arrows": [
+        {
+          "from": "Customer",
+          "to": "New support request",
+          "data": "product query and support message submission",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:14",
+          "has": "OnValidSubmit=\"@HandleSubmitAsync\""
+        },
+        {
+          "from": "New support request",
+          "to": "Customer web endpoints",
+          "data": "SmartComboBox search query to api/product-search",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:38",
+          "has": "<SmartComboBox Url=\"api/product-search\""
+        },
+        {
+          "from": "Customer web endpoints",
+          "to": "Backend and inference HTTP clients",
+          "data": "product autocomplete lookup",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Program.cs:68",
+          "has": "backend.FindProductsAsync(request.Query.SearchText)"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Catalog API",
+          "data": "GET /api/customer/products?searchText=...",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:24",
+          "has": "/api/customer/products?searchText="
+        },
+        {
+          "from": "Catalog API",
+          "to": "Semantic search services",
+          "data": "semantic product search query",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/CatalogApi.cs:68",
+          "has": "productSemanticSearch.FindProductsAsync(searchText)"
+        },
+        {
+          "from": "Product embedding",
+          "to": "Semantic search services",
+          "data": "top matching product vectors from Qdrant products collection",
+          "kind": "legge",
+          "cite": "src/Backend/Services/ProductSemanticSearch.cs:15",
+          "has": "semanticTextMemory.SearchAsync(ProductCollectionName"
+        },
+        {
+          "from": "New support request",
+          "to": "Backend and inference HTTP clients",
+          "data": "CreateTicketRequest with optional product name and message",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketCreate.razor:79",
+          "has": "Backend.CreateTicketAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket API",
+          "data": "POST /customer/tickets/create with bearer token",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:9",
+          "has": "/customer/tickets/create"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket classifier endpoint",
+          "data": "message text and TicketType candidate labels",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/TicketApi.cs:176",
+          "has": "pythonInference.ClassifyTextAsync"
+        },
+        {
+          "from": "Product",
+          "to": "Ticket API",
+          "data": "matched product record by brand and model",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:195",
+          "has": "dbContext.Products.FirstOrDefaultAsync"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket",
+          "data": "new open ticket with inferred type and customer ID",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:206",
+          "has": "dbContext.Tickets.Add(ticket)"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Message",
+          "data": "initial customer message attached to ticket",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:199",
+          "has": "ticket.Messages.Add(new Message"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket summarizer",
+          "data": "rate-limited asynchronous summary trigger for new ticket ID",
+          "kind": "attiva",
+          "cite": "src/Backend/Api/TicketApi.cs:209",
+          "has": "summarizer.UpdateSummary(ticket.TicketId, enforceRateLimit: true)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "New support request",
+          "kind": "controllo dell'interfaccia",
+          "what": "Support request form submit on /support/new"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ticket",
+          "kind": "state change",
+          "what": "New open ticket persisted with classified TicketType"
+        },
+        {
+          "node": "Message",
+          "kind": "state change",
+          "what": "Initial customer message persisted"
+        },
+        {
+          "node": "Ticket summarizer",
+          "kind": "background trigger",
+          "what": "Asynchronous LLM summary and sentiment update scheduled"
+        }
+      ]
+    },
+    {
+      "name": "Customer ticket listing and viewing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Customer",
+        "Customer support list",
+        "Customer ticket detail",
+        "Backend and inference HTTP clients",
+        "JWT bearer authentication",
+        "Ticket API",
+        "Ticket",
+        "Message",
+        "Product"
+      ],
+      "arrows": [
+        {
+          "from": "Customer",
+          "to": "Customer support list",
+          "data": "navigation to / or /support",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:66",
+          "has": "OnInitializedAsync"
+        },
+        {
+          "from": "Customer support list",
+          "to": "Backend and inference HTTP clients",
+          "data": "request to list authenticated customer's tickets",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/TicketList.razor:68",
+          "has": "Backend.ListTicketsAsync()"
+        },
+        {
+          "from": "Customer",
+          "to": "Customer ticket detail",
+          "data": "navigation to /support/tickets/{TicketId}",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:81",
+          "has": "OnInitializedAsync"
+        },
+        {
+          "from": "Customer ticket detail",
+          "to": "Backend and inference HTTP clients",
+          "data": "request for single ticket details by TicketId",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:83",
+          "has": "Backend.GetTicketDetailsAsync(TicketId)"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "JWT bearer authentication",
+          "data": "GET /customer/tickets and GET /customer/tickets/{ticketId} with bearer token",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:12",
+          "has": "/customer/tickets"
+        },
+        {
+          "from": "JWT bearer authentication",
+          "to": "Ticket API",
+          "data": "validated customer sub claim restricting queries to own tickets",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/TicketApi.cs:25",
+          "has": "httpContext.GetRequiredCustomerId()"
+        },
+        {
+          "from": "Ticket",
+          "to": "Ticket API",
+          "data": "customer's tickets filtered by CustomerId",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:59",
+          "has": "t.CustomerId == customerId"
+        },
+        {
+          "from": "Message",
+          "to": "Ticket API",
+          "data": "ordered conversation messages for ticket",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:116",
+          "has": ".Include(t => t.Messages)"
+        },
+        {
+          "from": "Product",
+          "to": "Ticket API",
+          "data": "associated product brand and model",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:117",
+          "has": ".Include(t => t.Product)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Customer support list",
+          "kind": "rotta",
+          "what": "GET /support"
+        },
+        {
+          "node": "Customer ticket detail",
+          "kind": "rotta",
+          "what": "GET /support/tickets/{TicketId:int}"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Customer support list",
+          "kind": "shown value",
+          "what": "Customer's support ticket table rendered"
+        },
+        {
+          "node": "Customer ticket detail",
+          "kind": "shown value",
+          "what": "Ticket message thread and open/closed status rendered"
+        }
+      ]
+    },
+    {
+      "name": "Customer ticket reply and closure",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Customer",
+        "Customer ticket detail",
+        "Backend and inference HTTP clients",
+        "Ticket messaging API",
+        "Ticket API",
+        "Ticket",
+        "Message",
+        "Ticket summarizer"
+      ],
+      "arrows": [
+        {
+          "from": "Customer",
+          "to": "Customer ticket detail",
+          "data": "reply text and Send or Close form submission",
+          "kind": "attiva",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:46",
+          "has": "OnValidSubmit=\"@SubmitAsync\""
+        },
+        {
+          "from": "Customer ticket detail",
+          "to": "Backend and inference HTTP clients",
+          "data": "follow-up message and optional close command",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Components/Pages/Support/Ticket.razor:104",
+          "has": "Backend.SendTicketMessageAsync(ticketId, new(NewMessage))"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket messaging API",
+          "data": "POST /api/customer/ticket/{ticketId}/message",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:18",
+          "has": "/api/customer/ticket/{ticketId}/message"
+        },
+        {
+          "from": "Ticket",
+          "to": "Ticket messaging API",
+          "data": "ticket ownership check by CustomerId",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketMessagingApi.cs:21",
+          "has": "dbContext.Tickets.FindAsync(ticketId)"
+        },
+        {
+          "from": "Ticket messaging API",
+          "to": "Message",
+          "data": "new customer message row",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketMessagingApi.cs:34",
+          "has": "dbContext.Messages.Add(new Message"
+        },
+        {
+          "from": "Ticket messaging API",
+          "to": "Ticket summarizer",
+          "data": "rate-limited summary recalculation trigger",
+          "kind": "attiva",
+          "cite": "src/Backend/Api/TicketMessagingApi.cs:44",
+          "has": "summarizer.UpdateSummary(ticketId, enforceRateLimit: isCustomerMessage)"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket API",
+          "data": "PUT /api/customer/ticket/{ticketId}/close when Close is clicked",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/CustomerBackendClient.cs:21",
+          "has": "/api/customer/ticket/{ticketId}/close"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket",
+          "data": "ticket status updated to Closed",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:167",
+          "has": "ticket.TicketStatus = TicketStatus.Closed"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Customer ticket detail",
+          "kind": "controllo dell'interfaccia",
+          "what": "Send or Close submit button on /support/tickets/{TicketId}"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Message",
+          "kind": "state change",
+          "what": "Customer reply appended to ticket thread"
+        },
+        {
+          "node": "Ticket",
+          "kind": "state change",
+          "what": "Ticket marked Closed when requested"
+        },
+        {
+          "node": "Ticket summarizer",
+          "kind": "background trigger",
+          "what": "Asynchronous summary and satisfaction score refreshed"
+        }
+      ]
+    },
+    {
+      "name": "Staff ticket browsing and filtering",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff tickets list",
+        "Backend and inference HTTP clients",
+        "Catalog API",
+        "Product category",
+        "Ticket API",
+        "Ticket",
+        "Product",
+        "Customer profile"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff tickets list",
+          "data": "status tab, sort order, and category filter selection",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:14",
+          "has": "<TicketsFilter @bind-Filter=\"@filter\""
+        },
+        {
+          "from": "Staff tickets list",
+          "to": "Backend and inference HTTP clients",
+          "data": "category semantic search and paginated ticket list query",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:51",
+          "has": "Backend.ListTicketsAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Catalog API",
+          "data": "GET /api/categories?searchText=... or ?ids=...",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:55",
+          "has": "/api/categories?searchText="
+        },
+        {
+          "from": "Product category",
+          "to": "Catalog API",
+          "data": "categories and base64 embeddings for prefix and cosine similarity ranking",
+          "kind": "legge",
+          "cite": "src/Backend/Api/CatalogApi.cs:28",
+          "has": "dbContext.ProductCategories"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket API",
+          "data": "POST /tickets with status, category IDs, paging, and sort column",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:12",
+          "has": "PostAsJsonAsync(\"/tickets\", request)"
+        },
+        {
+          "from": "Ticket",
+          "to": "Ticket API",
+          "data": "filtered and sorted tickets with open/closed counts",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:47",
+          "has": "dbContext.Tickets"
+        },
+        {
+          "from": "Product",
+          "to": "Ticket API",
+          "data": "product category and model joined to tickets",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:48",
+          "has": ".Include(t => t.Product)"
+        },
+        {
+          "from": "Customer profile",
+          "to": "Ticket API",
+          "data": "customer full name projected into ticket grid rows",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:107",
+          "has": "t.Customer.FullName"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff tickets list",
+          "kind": "rotta",
+          "what": "GET / with optional status and categories query parameters"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Staff tickets list",
+          "kind": "shown value",
+          "what": "Virtualized ticket QuickGrid and open/closed counts rendered"
+        }
+      ]
+    },
+    {
+      "name": "Staff ticket inspection and update",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff ticket workspace",
+        "Backend and inference HTTP clients",
+        "Catalog API",
+        "Semantic search services",
+        "Product embedding",
+        "Ticket API",
+        "Ticket",
+        "Message",
+        "Ticket update channel"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff ticket workspace",
+          "data": "open ticket and edit type, status, or product",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor:4",
+          "has": "OnValidSubmit=\"@SaveChangesAsync\""
+        },
+        {
+          "from": "Staff ticket workspace",
+          "to": "Backend and inference HTTP clients",
+          "data": "ticket detail fetch, product search, and metadata update",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketDetails.razor:79",
+          "has": "Backend.UpdateTicketDetailsAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Catalog API",
+          "data": "GET /api/products?searchText=...",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:65",
+          "has": "/api/products?searchText="
+        },
+        {
+          "from": "Catalog API",
+          "to": "Semantic search services",
+          "data": "semantic product autocomplete lookup",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/CatalogApi.cs:68",
+          "has": "productSemanticSearch.FindProductsAsync(searchText)"
+        },
+        {
+          "from": "Product embedding",
+          "to": "Semantic search services",
+          "data": "matching products from Qdrant products collection",
+          "kind": "legge",
+          "cite": "src/Backend/Services/ProductSemanticSearch.cs:15",
+          "has": "semanticTextMemory.SearchAsync(ProductCollectionName"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket API",
+          "data": "GET /tickets/{ticketId} and PUT /api/ticket/{ticketId}",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:50",
+          "has": "/api/ticket/{ticketId}"
+        },
+        {
+          "from": "Ticket",
+          "to": "Ticket API",
+          "data": "ticket header, summaries, and status loaded for workspace",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:114",
+          "has": "dbContext.Tickets"
+        },
+        {
+          "from": "Message",
+          "to": "Ticket API",
+          "data": "ticket messages loaded for workspace",
+          "kind": "legge",
+          "cite": "src/Backend/Api/TicketApi.cs:116",
+          "has": ".Include(t => t.Messages)"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket",
+          "data": "updated ProductId, TicketType, and TicketStatus",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:148",
+          "has": "await dbContext.SaveChangesAsync()"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Ticket update channel",
+          "data": "Updated notification published to ticket:{ticketId}",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:151",
+          "has": "RedisChannel.Literal($\"ticket:{ticketId}\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff ticket workspace",
+          "kind": "rotta",
+          "what": "GET /ticket/{ticketId:int}"
+        },
+        {
+          "node": "Staff ticket workspace",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save changes form submission in TicketDetails"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ticket",
+          "kind": "state change",
+          "what": "Ticket metadata saved in backenddb"
+        },
+        {
+          "node": "Ticket update channel",
+          "kind": "message published",
+          "what": "Updated event broadcast on Redis ticket:{ticketId}"
+        }
+      ]
+    },
+    {
+      "name": "Staff ticket reply",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff ticket workspace",
+        "Backend and inference HTTP clients",
+        "Ticket messaging API",
+        "Message",
+        "Ticket summarizer"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff ticket workspace",
+          "data": "support reply text submission (typed or accepted from AI assistant)",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:23",
+          "has": "OnValidSubmit=\"@SendReplyAsync\""
+        },
+        {
+          "from": "Staff ticket workspace",
+          "to": "Backend and inference HTTP clients",
+          "data": "SendTicketMessageRequest for TicketId",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:82",
+          "has": "Backend.SendTicketMessageAsync(TicketId, new(replyText))"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket messaging API",
+          "data": "POST /api/ticket/{ticketId}/message",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:45",
+          "has": "/api/ticket/{ticketId}/message"
+        },
+        {
+          "from": "Ticket messaging API",
+          "to": "Message",
+          "data": "support agent message row (IsCustomerMessage = false)",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketMessagingApi.cs:34",
+          "has": "dbContext.Messages.Add(new Message"
+        },
+        {
+          "from": "Ticket messaging API",
+          "to": "Ticket summarizer",
+          "data": "unthrottled summary update trigger for ticket ID",
+          "kind": "attiva",
+          "cite": "src/Backend/Api/TicketMessagingApi.cs:44",
+          "has": "summarizer.UpdateSummary(ticketId, enforceRateLimit: isCustomerMessage)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff ticket workspace",
+          "kind": "controllo dell'interfaccia",
+          "what": "Send button on /ticket/{ticketId}"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Message",
+          "kind": "state change",
+          "what": "Support agent reply persisted in Messages table"
+        },
+        {
+          "node": "Ticket summarizer",
+          "kind": "background trigger",
+          "what": "Ticket summary and sentiment score updated asynchronously"
+        }
+      ]
+    },
+    {
+      "name": "AI assistant manual search and chat",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff AI assistant panel",
+        "Staff ticket workspace",
+        "Backend and inference HTTP clients",
+        "Assistant API",
+        "Product",
+        "Chat completion client pipeline",
+        "Semantic search services",
+        "Manual chunk"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff AI assistant panel",
+          "data": "question or quick suggestion click in assistant sidebar",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor:31",
+          "has": "@onsubmit=\"@SendMessage\""
+        },
+        {
+          "from": "Staff AI assistant panel",
+          "to": "Backend and inference HTTP clients",
+          "data": "AssistantChatRequest with product ID, summary, customer message, and chat history",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistant.razor:86",
+          "has": "Backend.AssistantChatAsync(request, cancellationToken)"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Assistant API",
+          "data": "streaming POST /api/assistant/chat request",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:21",
+          "has": "/api/assistant/chat"
+        },
+        {
+          "from": "Product",
+          "to": "Assistant API",
+          "data": "product model name injected into system prompt",
+          "kind": "legge",
+          "cite": "src/Backend/Api/AssistantApi.cs:23",
+          "has": "dbContext.Products.FindAsync(request.ProductId.Value)"
+        },
+        {
+          "from": "Assistant API",
+          "to": "Chat completion client pipeline",
+          "data": "streaming chat completion with SearchManual tool and reply classification",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/AssistantApi.cs:59",
+          "has": "chatClient.GetStreamingResponseAsync"
+        },
+        {
+          "from": "Assistant API",
+          "to": "Semantic search services",
+          "data": "SearchManual tool invocation with productId and searchPhrase",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/AssistantApi.cs:108",
+          "has": "manualSearch.SearchAsync(productId, searchPhrase)"
+        },
+        {
+          "from": "Manual chunk",
+          "to": "Semantic search services",
+          "data": "top 3 matching manual paragraphs and page numbers from Qdrant manuals collection",
+          "kind": "legge",
+          "cite": "src/Backend/Services/ProductManualSemanticSearch.cs:29",
+          "has": "collections/{ManualCollectionName}/points/search"
+        },
+        {
+          "from": "Assistant API",
+          "to": "Staff AI assistant panel",
+          "data": "streamed JSON array of Search, SearchResult, AnswerChunk, and IsAddressedToCustomer items",
+          "kind": "trasferisce",
+          "cite": "src/Backend/Api/AssistantApi.cs:66",
+          "has": "AssistantChatReplyItemType.AnswerChunk"
+        },
+        {
+          "from": "Staff AI assistant panel",
+          "to": "Staff ticket workspace",
+          "data": "accepted suggested reply text copied into reply composer",
+          "kind": "trasferisce",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor:141",
+          "has": "OnSuggestedReply.InvokeAsync(State.Message.Text)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff AI assistant panel",
+          "kind": "controllo dell'interfaccia",
+          "what": "Assistant prompt submission or suggestion click"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Staff AI assistant panel",
+          "kind": "shown value",
+          "what": "Streamed answer with manual citation link and optional Use as reply button"
+        },
+        {
+          "node": "Staff ticket workspace",
+          "kind": "shown value",
+          "what": "Suggested reply populated into agent reply textarea when accepted"
+        }
+      ]
+    },
+    {
+      "name": "Manual citation PDF viewing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Support agent",
+        "Staff AI assistant panel",
+        "Manual PDF viewer",
+        "Backend and inference HTTP clients",
+        "Catalog API",
+        "Manual blob container",
+        "Azure Blob Storage"
+      ],
+      "arrows": [
+        {
+          "from": "Support agent",
+          "to": "Staff AI assistant panel",
+          "data": "click on assistant manual citation link",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor:44",
+          "has": "href=\"@citationUrl\""
+        },
+        {
+          "from": "Staff AI assistant panel",
+          "to": "Manual PDF viewer",
+          "data": "manual.html query with product PDF filename, page number, and quoted phrase",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/TicketAssistantMessage.razor:131",
+          "has": "manual.html?file="
+        },
+        {
+          "from": "Manual PDF viewer",
+          "to": "Backend and inference HTTP clients",
+          "data": "GET /manual?file=... proxied by StaffWebUI",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Program.cs:76",
+          "has": "backend.ReadManualAsync(file, cancellationToken)"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Catalog API",
+          "data": "GET /manual?file=... with staff bearer token",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:38",
+          "has": "/manual?file="
+        },
+        {
+          "from": "Azure Blob Storage",
+          "to": "Manual blob container",
+          "data": "stored PDF blob stream from Azurite or Azure Storage",
+          "kind": "legge",
+          "cite": "src/Backend/Api/CatalogApi.cs:78",
+          "has": "blobClient.DownloadStreamingAsync()"
+        },
+        {
+          "from": "Manual blob container",
+          "to": "Catalog API",
+          "data": "application/pdf file stream from manuals container",
+          "kind": "legge",
+          "cite": "src/Backend/Api/CatalogApi.cs:72",
+          "has": "GetBlobContainerClient(\"manuals\").GetBlobClient(file)"
+        },
+        {
+          "from": "Catalog API",
+          "to": "Manual PDF viewer",
+          "data": "streamed PDF bytes rendered in PDF.js iframe at cited page",
+          "kind": "trasferisce",
+          "cite": "src/StaffWebUI/wwwroot/manual.html:14",
+          "has": "pdfjs-4.2.67-dist/web/viewer.html"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Staff AI assistant panel",
+          "kind": "controllo dell'interfaccia",
+          "what": "Citation link in TicketAssistantMessage"
+        },
+        {
+          "node": "Manual PDF viewer",
+          "kind": "rotta",
+          "what": "GET /manual?file={productId}.pdf"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Manual PDF viewer",
+          "kind": "shown value",
+          "what": "Product manual PDF opened at exact page with highlighted quote"
+        }
+      ]
+    },
+    {
+      "name": "LLM chat completion routing",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Chat completion client pipeline",
+        "Ollama",
+        "OpenAI",
+        "Azure OpenAI",
+        "Chat completion test cache"
+      ],
+      "arrows": [
+        {
+          "from": "Chat completion client pipeline",
+          "to": "Ollama",
+          "data": "chat completion requests when chatcompletion:Type is ollama",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/ChatCompletion/ChatCompletionServiceExtensions.cs:10",
+          "has": "builder.AddOllamaChatClient(serviceName)"
+        },
+        {
+          "from": "Chat completion client pipeline",
+          "to": "OpenAI",
+          "data": "chat completion requests when chatcompletion connection string omits endpoint",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:88",
+          "has": "new OpenAIClient(apiKey)"
+        },
+        {
+          "from": "Chat completion client pipeline",
+          "to": "Azure OpenAI",
+          "data": "chat completion requests when chatcompletion connection string includes Azure endpoint",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:89",
+          "has": "new AzureOpenAIClient(endpoint, new ApiKeyCredential(apiKey))"
+        },
+        {
+          "from": "Chat completion test cache",
+          "to": "Chat completion client pipeline",
+          "data": "cached serialized LLM responses replayed during E2E tests",
+          "kind": "legge",
+          "cite": "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:58",
+          "has": "File.ReadAllBytesAsync(path, token)"
+        },
+        {
+          "from": "Chat completion client pipeline",
+          "to": "Chat completion test cache",
+          "data": "serialized LLM response saved to disk cache on cache miss",
+          "kind": "scrive",
+          "cite": "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs:88",
+          "has": "File.WriteAllBytesAsync(path, value, token)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Chat completion client pipeline",
+          "kind": "avvio di un processo",
+          "what": "Backend AddChatCompletionService configuring IChatClient pipeline"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ollama",
+          "kind": "external request",
+          "what": "Local LLM inference executed on Ollama by default"
+        },
+        {
+          "node": "OpenAI",
+          "kind": "external request",
+          "what": "Cloud LLM inference executed on OpenAI when configured"
+        },
+        {
+          "node": "Azure OpenAI",
+          "kind": "external request",
+          "what": "Cloud LLM inference executed on Azure OpenAI when configured"
+        }
+      ]
+    },
+    {
+      "name": "Zero-shot ticket classification",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Ticket API",
+        "Backend and inference HTTP clients",
+        "Ticket classifier endpoint",
+        "Hugging Face"
+      ],
+      "arrows": [
+        {
+          "from": "Hugging Face",
+          "to": "Ticket classifier endpoint",
+          "data": "cross-encoder/nli-MiniLM2-L6-H768 model weights loaded on startup",
+          "kind": "legge",
+          "cite": "src/PythonInference/routers/classifier.py:6",
+          "has": "model='cross-encoder/nli-MiniLM2-L6-H768'"
+        },
+        {
+          "from": "Ticket API",
+          "to": "Backend and inference HTTP clients",
+          "data": "new ticket message and candidate TicketType labels",
+          "kind": "chiama",
+          "cite": "src/Backend/Api/TicketApi.cs:176",
+          "has": "pythonInference.ClassifyTextAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Ticket classifier endpoint",
+          "data": "POST /classify JSON payload over Aspire service discovery",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/PythonInference/PythonInferenceClient.cs:9",
+          "has": "PostAsJsonAsync(\"/classify\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ticket classifier endpoint",
+          "kind": "rotta",
+          "what": "POST /classify invoked on customer ticket creation"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ticket classifier endpoint",
+          "kind": "shown value",
+          "what": "Highest-scoring TicketType label returned to Backend"
+        }
+      ]
+    },
+    {
+      "name": "Python text embedding model loading",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Python Inference",
+        "Text embedder endpoint",
+        "Hugging Face"
+      ],
+      "arrows": [
+        {
+          "from": "Python Inference",
+          "to": "Text embedder endpoint",
+          "data": "FastAPI embedder router registration on startup",
+          "kind": "attiva",
+          "cite": "src/PythonInference/main.py:6",
+          "has": "app.include_router(embedder.router)"
+        },
+        {
+          "from": "Hugging Face",
+          "to": "Text embedder endpoint",
+          "data": "sentence-transformers/all-MiniLM-L6-v2 weights downloaded at module import",
+          "kind": "legge",
+          "cite": "src/PythonInference/routers/embedder.py:6",
+          "has": "SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Python Inference",
+          "kind": "avvio di un processo",
+          "what": "Uvicorn loading main:app and importing routers.embedder"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Text embedder endpoint",
+          "kind": "state change",
+          "what": "POST /embed endpoint ready to encode sentence vectors"
+        }
+      ]
+    },
+    {
+      "name": "Real-time ticket update broadcast",
+      "area": "comunicazioni",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Ticket API",
+        "Ticket summarizer",
+        "Ticket update channel",
+        "Redis",
+        "Staff tickets list",
+        "Staff ticket workspace"
+      ],
+      "arrows": [
+        {
+          "from": "Ticket API",
+          "to": "Ticket update channel",
+          "data": "Updated message published after staff metadata save",
+          "kind": "scrive",
+          "cite": "src/Backend/Api/TicketApi.cs:150",
+          "has": "PublishAsync("
+        },
+        {
+          "from": "Ticket summarizer",
+          "to": "Ticket update channel",
+          "data": "Updated message published after AI summary recalculation",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:125",
+          "has": "PublishAsync("
+        },
+        {
+          "from": "Ticket update channel",
+          "to": "Redis",
+          "data": "pub/sub notification on literal channel ticket:{ticketId}",
+          "kind": "trasferisce",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:126",
+          "has": "RedisChannel.Literal($\"ticket:{ticketId}\")"
+        },
+        {
+          "from": "Redis",
+          "to": "Staff tickets list",
+          "data": "pattern ticket:* update triggering QuickGrid refresh",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68",
+          "has": "RedisChannel.Pattern(\"ticket:*\")"
+        },
+        {
+          "from": "Redis",
+          "to": "Staff ticket workspace",
+          "data": "ticket:{TicketId} update triggering detail reload",
+          "kind": "attiva",
+          "cite": "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:64",
+          "has": "RedisChannel.Literal($\"ticket:{TicketId}\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ticket API",
+          "kind": "cambio di un dato",
+          "what": "Ticket metadata update saved"
+        },
+        {
+          "node": "Ticket summarizer",
+          "kind": "cambio di un dato",
+          "what": "Ticket summary and satisfaction score updated"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Staff tickets list",
+          "kind": "shown value",
+          "what": "Open staff ticket grids refresh live over Blazor Server circuit"
+        },
+        {
+          "node": "Staff ticket workspace",
+          "kind": "shown value",
+          "what": "Open staff ticket detail view reloads updated summary and fields"
+        }
+      ]
+    },
+    {
+      "name": "Aspire local stack startup and model pull",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Aspire AppHost",
+        "Docker",
+        "Aspire Dashboard",
+        "Ollama model downloader",
+        "Ollama",
+        "Python Uvicorn host",
+        "Python Inference"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Aspire AppHost",
+          "data": "dotnet run --project src/AppHost startup command",
+          "kind": "attiva",
+          "cite": "README.md:80",
+          "has": "dotnet run --project src/AppHost"
+        },
+        {
+          "from": "Aspire AppHost",
+          "to": "Docker",
+          "data": "container startup for PostgreSQL, Qdrant, Redis, Azurite, and Ollama",
+          "kind": "chiama",
+          "cite": "src/AppHost/Program.cs:13",
+          "has": ".AddPostgres(\"eshopsupport-postgres\""
+        },
+        {
+          "from": "Aspire AppHost",
+          "to": "Aspire Dashboard",
+          "data": "local dashboard HTTP/HTTPS endpoints and OTLP receiver startup",
+          "kind": "attiva",
+          "cite": "src/AppHost/Properties/launchSettings.json:8",
+          "has": "https://localhost:17191;http://localhost:15202"
+        },
+        {
+          "from": "Aspire AppHost",
+          "to": "Ollama model downloader",
+          "data": "AfterEndpointsAllocatedAsync lifecycle hook",
+          "kind": "attiva",
+          "cite": "src/AppHost/Ollama/OllamaResourceExtensions.cs:34",
+          "has": "TryAddLifecycleHook<OllamaEnsureModelAvailableHook>()"
+        },
+        {
+          "from": "Ollama model downloader",
+          "to": "Ollama",
+          "data": "GET /api/tags check and POST /api/pull for configured OllamaModel (llama3.1)",
+          "kind": "chiama",
+          "cite": "src/AppHost/Ollama/OllamaResourceExtensions.cs:142",
+          "has": "{httpEndpoint.Url}/api/pull"
+        },
+        {
+          "from": "Aspire AppHost",
+          "to": "Python Uvicorn host",
+          "data": "AddPythonUvicornApp resource registration on port 62394",
+          "kind": "attiva",
+          "cite": "src/AppHost/Program.cs:46",
+          "has": "AddPythonUvicornApp(\"python-inference\""
+        },
+        {
+          "from": "Python Uvicorn host",
+          "to": "Python Inference",
+          "data": "python -m uvicorn main:app process launch with UVICORN_PORT",
+          "kind": "attiva",
+          "cite": "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8",
+          "has": ".WithArgs(\"-m\", \"uvicorn\", \"main:app\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Aspire AppHost",
+          "kind": "comando",
+          "what": "dotnet run --project src/AppHost"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Aspire Dashboard",
+          "kind": "shown value",
+          "what": "Aspire Dashboard live on localhost:17191 / 15202"
+        },
+        {
+          "node": "Ollama",
+          "kind": "state change",
+          "what": "Configured llama3.1 model pulled into Ollama volume"
+        },
+        {
+          "node": "Python Inference",
+          "kind": "state change",
+          "what": "FastAPI Uvicorn inference server listening on port 62394"
+        }
+      ]
+    },
+    {
+      "name": "Initial seed data import",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Backend API",
+        "Seed data importer",
+        "Seed data files",
+        "Customer profile",
+        "Product category",
+        "Product",
+        "Ticket",
+        "Message",
+        "Product embedding",
+        "Manual chunk",
+        "Manual blob container",
+        "Azure Blob Storage"
+      ],
+      "arrows": [
+        {
+          "from": "Backend API",
+          "to": "Seed data importer",
+          "data": "ImportInitialDataDir startup bootstrap invocation",
+          "kind": "attiva",
+          "cite": "src/Backend/Program.cs:48",
+          "has": "AppDbContext.EnsureDbCreatedAsync"
+        },
+        {
+          "from": "Seed data files",
+          "to": "Seed data importer",
+          "data": "customers.json, categories.json, products.json, tickets.json, manual-chunks.json, and manuals.zip",
+          "kind": "legge",
+          "cite": "src/Backend/Data/AppDbContext.cs:52",
+          "has": "File.ReadAllText(Path.Combine(dirPath, \"customers.json\"))"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Customer profile",
+          "data": "Alice Smith, Bob Smith, and seed customer records",
+          "kind": "scrive",
+          "cite": "src/Backend/Data/AppDbContext.cs:81",
+          "has": "FullName = \"Alice Smith\""
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Product category",
+          "data": "seeded categories with base64 name embeddings",
+          "kind": "scrive",
+          "cite": "src/Backend/Data/AppDbContext.cs:85",
+          "has": "dbContext.ProductCategories.AddRangeAsync(categories)"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Product",
+          "data": "seeded products with brand and model metadata",
+          "kind": "scrive",
+          "cite": "src/Backend/Data/AppDbContext.cs:86",
+          "has": "dbContext.Products.AddRangeAsync(products)"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Ticket",
+          "data": "seeded support tickets",
+          "kind": "scrive",
+          "cite": "src/Backend/Data/AppDbContext.cs:87",
+          "has": "dbContext.Tickets.AddRangeAsync(tickets)"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Message",
+          "data": "seeded conversation messages cascaded with tickets",
+          "kind": "scrive",
+          "cite": "src/Backend/Data/AppDbContext.cs:69",
+          "has": "foreach (var message in ticket.Messages)"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Product embedding",
+          "data": "product vector records upserted into Qdrant products collection",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/ProductSemanticSearch.cs:51",
+          "has": "semanticMemory.UpsertBatchAsync(ProductCollectionName"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Manual chunk",
+          "data": "manual paragraph embeddings upserted in batches into Qdrant manuals collection",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/ProductManualSemanticSearch.cs:97",
+          "has": "semanticMemory.UpsertBatchAsync(ManualCollectionName"
+        },
+        {
+          "from": "Seed data importer",
+          "to": "Manual blob container",
+          "data": "extracted PDF manual files uploaded from manuals.zip",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/ProductManualSemanticSearch.cs:72",
+          "has": "blobClient.UploadBlobAsync(file.FullName, fileStream)"
+        },
+        {
+          "from": "Manual blob container",
+          "to": "Azure Blob Storage",
+          "data": "PDF blobs persisted in manuals container",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/ProductManualSemanticSearch.cs:65",
+          "has": "blobClient.CreateIfNotExistsAsync()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Backend API",
+          "kind": "avvio di un processo",
+          "what": "Backend startup when database, Qdrant collections, or manuals container are empty"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ticket",
+          "kind": "state change",
+          "what": "PostgreSQL backenddb populated with dev or test seed records"
+        },
+        {
+          "node": "Manual chunk",
+          "kind": "state change",
+          "what": "Qdrant products and manuals collections populated"
+        },
+        {
+          "node": "Azure Blob Storage",
+          "kind": "state change",
+          "what": "PDF manuals uploaded to manuals blob container"
+        }
+      ]
+    },
+    {
+      "name": "Background ticket summarization and sentiment scoring",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Ticket summarizer",
+        "Ticket",
+        "Message",
+        "Product",
+        "Chat completion client pipeline",
+        "Ticket update channel"
+      ],
+      "arrows": [
+        {
+          "from": "Ticket",
+          "to": "Ticket summarizer",
+          "data": "ticket context loaded in background DI scope",
+          "kind": "legge",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:52",
+          "has": "db.Tickets"
+        },
+        {
+          "from": "Product",
+          "to": "Ticket summarizer",
+          "data": "product brand and model included in prompt",
+          "kind": "legge",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:53",
+          "has": ".Include(t => t.Product)"
+        },
+        {
+          "from": "Message",
+          "to": "Ticket summarizer",
+          "data": "full customer and support message log formatted for LLM",
+          "kind": "legge",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:54",
+          "has": ".Include(t => t.Messages)"
+        },
+        {
+          "from": "Ticket summarizer",
+          "to": "Chat completion client pipeline",
+          "data": "structured JSON summarization and satisfaction prompt",
+          "kind": "chiama",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:106",
+          "has": "chatClient.GetResponseAsync<Response>(prompt)"
+        },
+        {
+          "from": "Ticket summarizer",
+          "to": "Ticket",
+          "data": "updated ShortSummary, LongSummary, and CustomerSatisfaction columns",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:120",
+          "has": "ExecuteUpdateAsync"
+        },
+        {
+          "from": "Ticket summarizer",
+          "to": "Ticket update channel",
+          "data": "Updated event published to Redis channel ticket:{ticketId}",
+          "kind": "scrive",
+          "cite": "src/Backend/Services/TicketSummarizer.cs:125",
+          "has": "PublishAsync("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Ticket summarizer",
+          "kind": "cambio di un dato",
+          "what": "UpdateSummary triggered after ticket creation or message post"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ticket",
+          "kind": "state change",
+          "what": "ShortSummary, LongSummary, and CustomerSatisfaction updated in PostgreSQL"
+        },
+        {
+          "node": "Ticket update channel",
+          "kind": "message published",
+          "what": "Live UI update broadcast on ticket:{ticketId}"
+        }
+      ]
+    },
+    {
+      "name": "OpenTelemetry telemetry export",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Backend API",
+        "Customer Web UI",
+        "Staff Web UI",
+        "Identity Server",
+        "OpenTelemetry and health defaults",
+        "Aspire Dashboard"
+      ],
+      "arrows": [
+        {
+          "from": "Backend API",
+          "to": "OpenTelemetry and health defaults",
+          "data": "ASP.NET Core, HTTP, runtime, and AI telemetry registration",
+          "kind": "chiama",
+          "cite": "src/Backend/Program.cs:14",
+          "has": "builder.AddServiceDefaults()"
+        },
+        {
+          "from": "Customer Web UI",
+          "to": "OpenTelemetry and health defaults",
+          "data": "ASP.NET Core, HTTP, and runtime telemetry registration",
+          "kind": "chiama",
+          "cite": "src/CustomerWebUI/Program.cs:15",
+          "has": "builder.AddServiceDefaults()"
+        },
+        {
+          "from": "Staff Web UI",
+          "to": "OpenTelemetry and health defaults",
+          "data": "ASP.NET Core, HTTP, and runtime telemetry registration",
+          "kind": "chiama",
+          "cite": "src/StaffWebUI/Program.cs:12",
+          "has": "builder.AddServiceDefaults()"
+        },
+        {
+          "from": "Identity Server",
+          "to": "OpenTelemetry and health defaults",
+          "data": "ASP.NET Core, HTTP, and runtime telemetry registration",
+          "kind": "chiama",
+          "cite": "src/IdentityServer/Program.cs:14",
+          "has": "builder.AddServiceDefaults()"
+        },
+        {
+          "from": "OpenTelemetry and health defaults",
+          "to": "Aspire Dashboard",
+          "data": "OTLP logs, traces, and metrics exported when OTEL_EXPORTER_OTLP_ENDPOINT is set",
+          "kind": "trasferisce",
+          "cite": "src/ServiceDefaults/Extensions.cs:70",
+          "has": "UseOtlpExporter()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "OpenTelemetry and health defaults",
+          "kind": "avvio di un processo",
+          "what": "AddServiceDefaults invoked by Backend, CustomerWebUI, StaffWebUI, and IdentityServer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Aspire Dashboard",
+          "kind": "shown value",
+          "what": "Structured logs, distributed traces, and AI/HTTP metrics visible in Aspire Dashboard"
+        }
+      ]
+    },
+    {
+      "name": "Synthetic dataset generation and ingestion",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Data Generator",
+        "Azure OpenAI",
+        "Data Ingestor",
+        "Seed data files"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Data Generator",
+          "data": "offline synthetic data generation run",
+          "kind": "attiva",
+          "cite": "seeddata/DataGenerator/Program.cs:13",
+          "has": "new CategoryGenerator(services).GenerateAsync()"
+        },
+        {
+          "from": "Data Generator",
+          "to": "Azure OpenAI",
+          "data": "prompts generating categories, products, manual TOCs/text, tickets, threads, summaries, and Q&A",
+          "kind": "chiama",
+          "cite": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29",
+          "has": "new AzureOpenAIClient("
+        },
+        {
+          "from": "Developer",
+          "to": "Data Ingestor",
+          "data": "DataIngestor run pointing to generated output folder",
+          "kind": "attiva",
+          "cite": "src/DataIngestor/Program.cs:23",
+          "has": "var generatedDataPath = args.Length > 0 ? args[0] : null"
+        },
+        {
+          "from": "Data Ingestor",
+          "to": "Seed data files",
+          "data": "ingested JSON files with local embeddings and manuals.zip written to seeddata/dev",
+          "kind": "scrive",
+          "cite": "src/DataIngestor/ManualIngestor.cs:55",
+          "has": "manual-chunks.json"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Data Generator",
+          "kind": "comando",
+          "what": "dotnet run in seeddata/DataGenerator"
+        },
+        {
+          "node": "Data Ingestor",
+          "kind": "comando",
+          "what": "dotnet run -- <generatedDataPath> in src/DataIngestor"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Seed data files",
+          "kind": "state change",
+          "what": "Updated seeddata/dev JSON datasets and manuals.zip ready for Backend import"
+        }
+      ]
+    },
+    {
+      "name": "End-to-end Playwright test execution",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Playwright E2E tests",
+        "Aspire AppHost",
+        "Chat completion test cache",
+        "Staff tickets list",
+        "Staff AI assistant panel"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Playwright E2E tests",
+          "data": "dotnet test execution of E2ETest xUnit suite",
+          "kind": "attiva",
+          "cite": "test/E2ETest/TicketsListTest.cs:12",
+          "has": "[Fact]"
+        },
+        {
+          "from": "Playwright E2E tests",
+          "to": "Aspire AppHost",
+          "data": "DistributedApplicationTestingBuilder launch with E2E_TEST=true",
+          "kind": "chiama",
+          "cite": "test/E2ETest/Infrastructure/AppHostFixture.cs:25",
+          "has": "DistributedApplicationTestingBuilder.CreateAsync<Projects.AppHost>()"
+        },
+        {
+          "from": "Playwright E2E tests",
+          "to": "Chat completion test cache",
+          "data": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR pointing to test/E2ETest/ChatCompletionCache",
+          "kind": "usa",
+          "cite": "test/E2ETest/Infrastructure/AppHostFixture.cs:23",
+          "has": "E2E_TEST_CHAT_COMPLETION_CACHE_DIR"
+        },
+        {
+          "from": "Playwright E2E tests",
+          "to": "Staff tickets list",
+          "data": "headless Chromium login as bob and ticket filter assertions",
+          "kind": "chiama",
+          "cite": "test/E2ETest/TicketsListTest.cs:15",
+          "has": "app.StaffWebUI.ResolveUrlAsync(\"/\")"
+        },
+        {
+          "from": "Playwright E2E tests",
+          "to": "Staff AI assistant panel",
+          "data": "assistant prompt submission and manual citation link verification on /ticket/1",
+          "kind": "chiama",
+          "cite": "test/E2ETest/TicketAssistantTest.cs:43",
+          "has": "app.StaffWebUI.ResolveUrlAsync(\"/ticket/1\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Playwright E2E tests",
+          "kind": "comando",
+          "what": "dotnet test test/E2ETest"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Playwright E2E tests",
+          "kind": "shown value",
+          "what": "xUnit pass/fail verdict for StaffWebUI listing and AI assistant flows"
+        }
+      ]
+    },
+    {
+      "name": "AI assistant quality evaluation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Assistant Evaluator",
+        "AI evaluation tests",
+        "Seed data files",
+        "Backend and inference HTTP clients",
+        "Assistant API",
+        "Azure OpenAI"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Assistant Evaluator",
+          "data": "standalone evaluation CLI run",
+          "kind": "attiva",
+          "cite": "src/Evaluator/Program.cs:33",
+          "has": "LoadEvaluationQuestions()"
+        },
+        {
+          "from": "Developer",
+          "to": "AI evaluation tests",
+          "data": "dotnet test test/EvaluationTests run",
+          "kind": "attiva",
+          "cite": "test/EvaluationTests/README.md:7",
+          "has": "dotnet test"
+        },
+        {
+          "from": "Seed data files",
+          "to": "Assistant Evaluator",
+          "data": "grounded dev evaluation questions from seeddata/dev/evalquestions.json",
+          "kind": "legge",
+          "cite": "src/Evaluator/Program.cs:142",
+          "has": "File.ReadAllText(questionDataPath)"
+        },
+        {
+          "from": "Seed data files",
+          "to": "AI evaluation tests",
+          "data": "grounded test evaluation questions from seeddata/test/evalquestions.json",
+          "kind": "legge",
+          "cite": "test/EvaluationTests/EvaluationTests.cs:46",
+          "has": "File.ReadAllText(questionDataPath)"
+        },
+        {
+          "from": "Assistant Evaluator",
+          "to": "Backend and inference HTTP clients",
+          "data": "batch assistant questions sent via StaffBackendClient",
+          "kind": "chiama",
+          "cite": "src/Evaluator/Program.cs:154",
+          "has": "backend.AssistantChatAsync"
+        },
+        {
+          "from": "AI evaluation tests",
+          "to": "Backend and inference HTTP clients",
+          "data": "evaluation scenario questions sent via StaffBackendClient",
+          "kind": "chiama",
+          "cite": "test/EvaluationTests/EvaluationTests.cs:156",
+          "has": "backend!.AssistantChatAsync"
+        },
+        {
+          "from": "Backend and inference HTTP clients",
+          "to": "Assistant API",
+          "data": "POST /api/assistant/chat requests to running Backend",
+          "kind": "chiama",
+          "cite": "src/ServiceDefaults/Clients/Backend/StaffBackendClient.cs:21",
+          "has": "/api/assistant/chat"
+        },
+        {
+          "from": "Assistant Evaluator",
+          "to": "Azure OpenAI",
+          "data": "LLM-as-a-judge batch scoring prompt",
+          "kind": "chiama",
+          "cite": "src/Evaluator/Program.cs:117",
+          "has": "chatCompletion.GetResponseAsync(prompt"
+        },
+        {
+          "from": "AI evaluation tests",
+          "to": "Azure OpenAI",
+          "data": "Microsoft.Extensions.AI.Evaluation quality metrics (coherence, fluency, groundedness, RTC, answer score)",
+          "kind": "chiama",
+          "cite": "test/EvaluationTests/EvaluationTests.cs:175",
+          "has": "scenario.EvaluateAsync"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Assistant Evaluator",
+          "kind": "comando",
+          "what": "dotnet run --project src/Evaluator"
+        },
+        {
+          "node": "AI evaluation tests",
+          "kind": "comando",
+          "what": "dotnet test test/EvaluationTests"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Assistant Evaluator",
+          "kind": "state change",
+          "what": "Scores and durations written to log.txt and console"
+        },
+        {
+          "node": "AI evaluation tests",
+          "kind": "state change",
+          "what": "Evaluation results written to disk reporting cache for dotnet aieval report"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": true
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "src/AppHost",
+      "manifest": "src/AppHost/AppHost.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Backend",
+      "manifest": "src/Backend/Backend.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/CustomerWebUI",
+      "manifest": "src/CustomerWebUI/CustomerWebUI.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/StaffWebUI",
+      "manifest": "src/StaffWebUI/StaffWebUI.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/IdentityServer",
+      "manifest": "src/IdentityServer/IdentityServer.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/ServiceDefaults",
+      "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/DataIngestor",
+      "manifest": "src/DataIngestor/DataIngestor.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/Evaluator",
+      "manifest": "src/Evaluator/Evaluator.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "src/PythonInference",
+      "manifest": "src/PythonInference/requirements.txt",
+      "kind": "python-project"
+    },
+    {
+      "path": "seeddata/DataGenerator",
+      "manifest": "seeddata/DataGenerator/DataGenerator.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "test/E2ETest",
+      "manifest": "test/E2ETest/E2ETest.csproj",
+      "kind": "dotnet-project"
+    },
+    {
+      "path": "test/EvaluationTests",
+      "manifest": "test/EvaluationTests/EvaluationTests.csproj",
+      "kind": "dotnet-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation and repository metadata files (docs/Architecture.pptx, README.md, LICENSE, CODE_OF_CONDUCT.md, SECURITY.md, .editorconfig, .gitignore) are not runtime node members",
+      "why": "Documentation, binary presentation deck, legal notices, and editor/git configuration outside runtime execution."
+    },
+    {
+      "what": "Vendored client-side libraries under src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/ and src/IdentityServer/wwwroot/lib/ are excluded from code modeling",
+      "why": "Third-party prebuilt distributions (PDF.js 4.2.67, Bootstrap, jQuery, Glyphicons) served as static assets."
+    },
+    {
+      "what": "PythonInference POST /embed endpoint (src/PythonInference/routers/embedder.py) has no caller in the C# backend",
+      "why": "Backend and DataIngestor compute embeddings in-process using SmartComponents.LocalEmbeddings; /embed is registered on FastAPI but uninvoked."
+    },
+    {
+      "what": "ServiceDefaults.MapDefaultEndpoints (/health and /alive) is defined in src/ServiceDefaults/Extensions.cs:96 but not explicitly called by Backend, CustomerWebUI, StaffWebUI, or IdentityServer",
+      "why": "Each web project calls builder.AddServiceDefaults() without calling app.MapDefaultEndpoints(), so health probe routes exist in library code only."
+    }
+  ]
+}

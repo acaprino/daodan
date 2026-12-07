@@ -1,0 +1,337 @@
+{
+  "case": "otel-demo",
+  "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+  "needs": [
+    {
+      "units": ["flagd_ui", "frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "start"],
+      "port": 8080,
+      "declared_in": "Makefile:313",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
+    },
+    {
+      "units": ["Accounting", "cart @src/cart/src", "currency", "email", "fraud-detection", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "start"],
+      "port": null,
+      "declared_in": "Makefile:313",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
+    },
+    {
+      "units": ["frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["make", "start-minimal"],
+      "port": 8080,
+      "declared_in": "Makefile:325",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
+    },
+    {
+      "units": ["cart @src/cart/src", "currency", "email", "github.com/open-telemetry/opentelemetry-demo/src/checkout", "github.com/opentelemetry/opentelemetry-demo/src/product-catalog", "opentelemetry-demo-ad", "opentelemetry-demo-recommendation", "openteletry-demo/quote", "payment", "shipping"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "start-minimal"],
+      "port": null,
+      "declared_in": "Makefile:325",
+      "build": {"root": ".", "argv": ["make", "build"], "declared_in": "Makefile:177"}
+    },
+    {
+      "units": ["opentelemetry-demo-ad"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "ad"],
+      "port": null,
+      "declared_in": "compose.yaml:32",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "ad"], "declared_in": "compose.yaml:35", "exact_argv": true}
+    },
+    {
+      "units": ["cart @src/cart/src"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "cart"],
+      "port": null,
+      "declared_in": "compose.yaml:80",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "cart"], "declared_in": "compose.yaml:83", "exact_argv": true}
+    },
+    {
+      "units": ["github.com/open-telemetry/opentelemetry-demo/src/checkout"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "checkout"],
+      "port": null,
+      "declared_in": "compose.yaml:118",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "checkout"], "declared_in": "compose.yaml:121", "exact_argv": true}
+    },
+    {
+      "units": ["currency"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "currency"],
+      "port": null,
+      "declared_in": "compose.yaml:180",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "currency"], "declared_in": "compose.yaml:183", "exact_argv": true}
+    },
+    {
+      "units": ["email"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "email"],
+      "port": null,
+      "declared_in": "compose.yaml:218",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "email"], "declared_in": "compose.yaml:221", "exact_argv": true}
+    },
+    {
+      "units": ["frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "frontend"],
+      "port": null,
+      "declared_in": "compose.yaml:255",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "frontend"], "declared_in": "compose.yaml:258", "exact_argv": true}
+    },
+    {
+      "units": ["payment"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "payment"],
+      "port": null,
+      "declared_in": "compose.yaml:471",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "payment"], "declared_in": "compose.yaml:474", "exact_argv": true}
+    },
+    {
+      "units": ["github.com/opentelemetry/opentelemetry-demo/src/product-catalog"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "product-catalog"],
+      "port": null,
+      "declared_in": "compose.yaml:520",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "product-catalog"], "declared_in": "compose.yaml:523", "exact_argv": true}
+    },
+    {
+      "units": ["openteletry-demo/quote"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "quote"],
+      "port": null,
+      "declared_in": "compose.yaml:570",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "quote"], "declared_in": "compose.yaml:573", "exact_argv": true}
+    },
+    {
+      "units": ["opentelemetry-demo-recommendation"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "recommendation"],
+      "port": null,
+      "declared_in": "compose.yaml:607",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "recommendation"], "declared_in": "compose.yaml:610", "exact_argv": true}
+    },
+    {
+      "units": ["shipping"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "up", "shipping"],
+      "port": null,
+      "declared_in": "compose.yaml:653",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "shipping"], "declared_in": "compose.yaml:656", "exact_argv": true}
+    },
+    {
+      "units": ["flagd_ui"],
+      "kind": "starts",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "flagd-ui"],
+      "port": null,
+      "declared_in": "compose.yaml:728",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "build", "flagd-ui"], "declared_in": "compose.yaml:731", "exact_argv": true}
+    },
+    {
+      "units": ["Accounting"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "up", "accounting"],
+      "port": null,
+      "declared_in": "compose.full.yaml:12",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "build", "accounting"], "declared_in": "compose.full.yaml:15", "exact_argv": true}
+    },
+    {
+      "units": ["fraud-detection"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "up", "fraud-detection"],
+      "port": null,
+      "declared_in": "compose.full.yaml:47",
+      "exact_argv": true,
+      "build": {"root": ".", "argv": ["docker", "compose", "-f", "compose.yaml", "-f", "compose.full.yaml", "build", "fraud-detection"], "declared_in": "compose.full.yaml:50", "exact_argv": true}
+    },
+    {
+      "units": ["flagd_ui"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "src/flagd-ui",
+      "argv": ["mix", "phx.server"],
+      "port": 4000,
+      "declared_in": "src/flagd-ui/README.md:19"
+    },
+    {
+      "units": ["flagd_ui"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "src/flagd-ui",
+      "argv": ["iex", "-S", "mix", "phx.server"],
+      "port": 4000,
+      "declared_in": "src/flagd-ui/README.md:19"
+    },
+    {
+      "units": ["frontend"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "src/frontend",
+      "argv": ["npm", "run", "dev"],
+      "port": null,
+      "declared_in": "src/frontend/package.json:6"
+    },
+    {
+      "units": ["opentelemetry-demo-recommendation"],
+      "kind": "starts",
+      "surface": null,
+      "root": "src/recommendation",
+      "argv": ["./gradlew", "bootRun"],
+      "port": 9001,
+      "declared_in": "src/recommendation/build.gradle:8"
+    },
+    {
+      "units": ["cart @src/cart/src"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/cart",
+      "argv": ["dotnet", "test"],
+      "port": null,
+      "declared_in": "src/cart/cart.slnx:8"
+    },
+    {
+      "units": ["cart @src/cart/src"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/cart",
+      "argv": ["dotnet", "test", "./tests/cart.tests.csproj"],
+      "port": null,
+      "declared_in": "src/cart/src/Dockerfile:30"
+    },
+    {
+      "units": ["github.com/open-telemetry/opentelemetry-demo/src/checkout"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/checkout",
+      "argv": ["go", "test", "./..."],
+      "port": null,
+      "declared_in": "src/checkout/go.mod:1"
+    },
+    {
+      "units": ["flagd_ui"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/flagd-ui",
+      "argv": ["mix", "test"],
+      "port": null,
+      "declared_in": "src/flagd-ui/Dockerfile:45"
+    },
+    {
+      "units": ["frontend"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "run-frontend-tests"],
+      "port": null,
+      "declared_in": "Makefile:230"
+    },
+    {
+      "units": ["github.com/opentelemetry/opentelemetry-demo/src/product-catalog"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/product-catalog",
+      "argv": ["go", "test", "./..."],
+      "port": null,
+      "declared_in": "src/product-catalog/go.mod:1"
+    },
+    {
+      "units": ["opentelemetry-demo-recommendation"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/recommendation",
+      "argv": ["./gradlew", "test"],
+      "port": null,
+      "declared_in": "src/recommendation/build.gradle:110"
+    },
+    {
+      "units": ["shipping"],
+      "kind": "tests",
+      "surface": null,
+      "root": "src/shipping",
+      "argv": ["cargo", "test"],
+      "port": null,
+      "declared_in": "src/shipping/README.md:22"
+    },
+    {
+      "units": ["Accounting", "currency", "email", "fraud-detection", "opentelemetry-demo-ad", "openteletry-demo/quote", "payment"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["make", "run-telemetry-tests"],
+      "port": null,
+      "declared_in": "Makefile:234"
+    }
+  ],
+  "gaps": [
+    {
+      "units": ["react-native-app @src/react-native-app"],
+      "kind": "starts",
+      "why": "Android surface: `npm run android` (expo run:android, in src/react-native-app) compiles the app and deploys it to a running Android emulator or device; it needs the Android SDK and an emulator, which the project does not provide (its android.Dockerfile only builds a release APK).",
+      "at": "src/react-native-app/package.json:7"
+    },
+    {
+      "units": ["react-native-app @src/react-native-app"],
+      "kind": "starts",
+      "why": "iOS surface: `npm run ios` (expo run:ios, in src/react-native-app) needs macOS with Xcode, CocoaPods and an iOS simulator; it cannot start outside macOS.",
+      "at": "src/react-native-app/package.json:8"
+    },
+    {
+      "units": ["react-native-app @src/react-native-app"],
+      "kind": "tests",
+      "why": "No tests: package.json has no test script and the folder holds no test files; CI only builds the APK and the iOS app, and the telemetry tests do not cover this app.",
+      "at": "src/react-native-app/package.json:5"
+    }
+  ]
+}

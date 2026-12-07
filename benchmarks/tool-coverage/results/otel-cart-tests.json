@@ -1,0 +1,41 @@
+{
+  "args": "tests/test_real_native_task_tools.py -k otel_cart_runs_its_own_tests -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "dotnet",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "restore",
+      "cwd": "src/cart",
+      "argv": [
+        "dotnet",
+        "restore",
+        "./tests/cart.tests.csproj"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Determining projects to restore...\n  Restored /work/src/cart/src/cart.csproj (in 5.06 sec).\n/work/src/cart/tests/cart.tests.csproj : warning NU1902: Package 'System.Formats.Cbor' 8.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-vmv3-wvjp-wqpj\n  Restored /work/src/cart/tests/cart.tests.csproj (in 5.34 sec).",
+      "gap": ""
+    },
+    {
+      "tool": "dotnet",
+      "repository": "open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "phase": "test",
+      "cwd": "src/cart",
+      "argv": [
+        "dotnet",
+        "test",
+        "./tests/cart.tests.csproj",
+        "--no-restore",
+        "--configuration",
+        "Release"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "he locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): warning NETSDK1188: Package Microsoft.TestPlatform.TestHost 18.11.0 has a resource with the locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): warning NETSDK1188: Package Microsoft.TestPlatform.TestHost 18.11.0 has a resource with the locale 'zh-hant'. This locale is not recognized by .NET. Consider notifying the package author that it appears to be using an invalid locale. [/work/src/cart/tests/cart.tests.csproj]\n/work/src/cart/tests/cart.tests.csproj : warning NU1902: Package 'System.Formats.Cbor' 8.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-vmv3-wvjp-wqpj\n  cart -> /work/src/cart/src/bin/Release/net10.0/linux-x64/cart.dll\n  cart.tests -> /work/src/cart/tests/bin/Release/net10.0/cart.tests.dll\nTest run for /work/src/cart/tests/bin/Release/net10.0/cart.tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 159 ms - cart.tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "gap": ""
+    }
+  ]
+}

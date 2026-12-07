@@ -1,0 +1,723 @@
+{
+ "case": "tiny-rdm",
+ "root": "tiny-rdm",
+ "scope": "sistema",
+ "commit": "c46b9934ff52cb82bc31bdd3738e77832520f1ea",
+ "made": "2026-12-02",
+ "nodes": [
+  {"name": "Tiny RDM", "type": "altro", "members": ["."],
+   "what": "Redis desktop manager: one Go module built either as a Wails desktop app or, with the web build tag, as a Gin web server behind nginx, both serving the same Vue user interface.",
+   "proof": [{"at": "main.go:33", "has": "const appName = \"Tiny RDM\""}, {"at": "main_web.go:1", "has": "//go:build web"}]},
+
+  {"name": "Desktop shell", "type": "applicazione", "inside": "Tiny RDM", "on": ["Desktop computer"],
+   "members": ["main.go", "wails.json", "build/darwin", "build/windows", "build/appicon.png"],
+   "what": "Wails window of the desktop build: it starts the Go services, binds them to the web view, embeds the built front end and keeps the window size and position.",
+   "proof": [{"at": "main.go:62", "has": "wails.Run(&options.App{"}, {"at": "main.go:104", "has": "Bind: []interface{}{"}]},
+
+  {"name": "User interface", "type": "applicazione", "inside": "Tiny RDM", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend"],
+   "what": "Vue 3 single-page interface with Naive UI and Pinia: it runs in the Wails web view on the desktop and in a browser in the web build.",
+   "proof": [{"at": "frontend/src/main.js:19", "has": "createApp(App)"}, {"at": "frontend/index.html:12", "has": "./src/main.js"}]},
+
+  {"name": "Core services", "type": "servizio o API", "inside": "Tiny RDM",
+   "members": ["backend/services", "backend/storage", "backend/types", "backend/utils", "backend/consts"],
+   "what": "Go services shared by both builds: connections, key browsing and editing, console, monitor, pub/sub, preferences, system dialogs and analytics, with the local configuration files.",
+   "proof": [{"at": "backend/services/browser_service.go:97", "has": "OpenConnection"}, {"at": "backend/services/platform_desktop.go:1", "has": "//go:build !web"}]},
+
+  {"name": "Web server", "type": "servizio o API", "inside": "Tiny RDM",
+   "members": ["main_web.go", "backend/api"],
+   "what": "Gin HTTP server of the web build: it starts the same services, checks the optional login and exposes every service method as a JSON route plus a WebSocket for events.",
+   "proof": [{"at": "main_web.go:59", "has": "api.SetupRouter()"}, {"at": "backend/api/router.go:67", "has": "api.Use(AuthMiddleware())"}]},
+
+  {"name": "Web deployment", "type": "altro", "inside": "Tiny RDM",
+   "members": ["Dockerfile", "docker-compose.yml", "docker"],
+   "what": "Container image of the web build: front end served by nginx, Go server behind it, published to ghcr.io and started with Docker Compose.",
+   "proof": [{"at": "Dockerfile:56", "has": "ENTRYPOINT [\"/entrypoint.sh\"]"}, {"at": "docker-compose.yml:3", "has": "ghcr.io/tiny-craft/tiny-rdm:latest"}]},
+
+  {"name": "Release automation", "type": "altro", "inside": "Tiny RDM",
+   "members": [".github/workflows", "build/linux", "build/dmg"],
+   "what": "GitHub Actions workflows that, on a published release, build the desktop app for Linux, macOS and Windows and the Docker image, and upload them.",
+   "proof": [{"at": ".github/workflows/release-linux.yaml:89", "has": "wails build -platform"}, {"at": ".github/workflows/docker-publish.yml:62", "has": "docker/build-push-action@v6"}]},
+
+  {"name": "Window and navigation", "type": "funzionalità", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/index.html", "frontend/src/main.js", "frontend/src/App.vue", "frontend/src/AppContent.vue", "frontend/src/components/sidebar/Ribbon.vue", "frontend/src/components/common", "frontend/src/components/icons", "frontend/src/langs", "frontend/src/styles", "frontend/src/assets", "frontend/src/consts", "frontend/public",
+               "frontend/src/utils/analytics.js", "frontend/src/utils/byte_convert.js", "frontend/src/utils/chart.js", "frontend/src/utils/date.js", "frontend/src/utils/decoder_cmd.js", "frontend/src/utils/discrete.js", "frontend/src/utils/extra_theme.js", "frontend/src/utils/glob_pattern.js", "frontend/src/utils/i18n.js", "frontend/src/utils/key_convert.js", "frontend/src/utils/monaco.js", "frontend/src/utils/platform.js", "frontend/src/utils/promise.js", "frontend/src/utils/render.js", "frontend/src/utils/rgb.js", "frontend/src/utils/theme.js", "frontend/src/utils/version.js"],
+   "what": "Application frame: start-up, theme and language, the ribbon that switches between Data Browser, Server and Log, the menu (preferences, update check, about) and the analytics loader.",
+   "proof": [{"at": "frontend/src/components/sidebar/Ribbon.vue:48", "has": "ribbon.browser"}, {"at": "frontend/src/App.vue:88", "has": "const initApp = async () => {"}]},
+
+  {"name": "UI state stores", "type": "funzionalità", "inside": "User interface",
+   "members": ["frontend/src/stores", "frontend/src/objects"],
+   "what": "Pinia stores for connections, browser tabs and keys, preferences and dialogs; they are the only callers of the service bindings.",
+   "proof": [{"at": "frontend/src/stores/browser.js:56", "has": "defineStore('browser'"}, {"at": "frontend/src/stores/connections.js:24", "has": "defineStore('connections'"}]},
+
+  {"name": "Web transport adapter", "type": "funzionalità", "inside": "User interface", "on": ["Browser"],
+   "members": ["frontend/src/utils/api.js", "frontend/src/utils/wails_runtime.js", "frontend/src/utils/websocket.js", "frontend/vite.config.js"],
+   "what": "Web-build replacement of the Wails bindings and runtime: Vite aliases the generated imports to an HTTP client of /api and a WebSocket client of /ws.",
+   "proof": [{"at": "frontend/vite.config.js:36", "has": "'wailsjs/go/services/connectionService.js': rootPath + 'src/utils/api.js'"}, {"at": "frontend/src/utils/api.js:6", "has": "const API_BASE = '/api'"}]},
+
+  {"name": "Login", "type": "schermata", "inside": "User interface", "on": ["Browser"],
+   "members": ["frontend/src/components/LoginPage.vue"],
+   "what": "Sign-in page of the web build, shown when the server has an administrator account configured.",
+   "proof": [{"at": "frontend/src/components/LoginPage.vue:131", "has": "await Login(username.value, password.value)"}]},
+
+  {"name": "Server", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/sidebar/ConnectionPane.vue", "frontend/src/components/sidebar/ConnectionTree.vue", "frontend/src/components/sidebar/ConnectionTreeItem.vue", "frontend/src/components/content/ContentServerPane.vue"],
+   "what": "List of saved connections and groups, with new connection, import and export of the connection list.",
+   "proof": [{"at": "frontend/src/components/sidebar/ConnectionTree.vue:291", "has": "browserStore.openConnection(name)"}]},
+
+  {"name": "Data Browser", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/sidebar/BrowserPane.vue", "frontend/src/components/sidebar/BrowserTree.vue", "frontend/src/components/content/ContentPane.vue", "frontend/src/components/content/ContentValueTab.vue"],
+   "what": "Key tree of an opened server and database, with the tabs of one server: Status, Key Detail, Console, Slow Log, Monitor Commands and Pub/Sub.",
+   "proof": [{"at": "frontend/src/components/sidebar/BrowserPane.vue:165", "has": "browserStore.loadMoreKeys(props.server, props.db)"}]},
+
+  {"name": "Status", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentServerStatus.vue"],
+   "what": "Server status tab: INFO figures, key counts and charts of the opened server.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentServerStatus.vue:83", "has": "browserStore.getServerInfo(props.server, true)"}]},
+
+  {"name": "Key Detail", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentValueWrapper.vue", "frontend/src/components/content_value/ContentValueString.vue", "frontend/src/components/content_value/ContentValueHash.vue", "frontend/src/components/content_value/ContentValueList.vue", "frontend/src/components/content_value/ContentValueSet.vue", "frontend/src/components/content_value/ContentValueZSet.vue", "frontend/src/components/content_value/ContentValueStream.vue", "frontend/src/components/content_value/ContentValueJson.vue", "frontend/src/components/content_value/ContentEditor.vue", "frontend/src/components/content_value/ContentEntryEditor.vue", "frontend/src/components/content_value/ContentToolbar.vue", "frontend/src/components/content_value/ContentSearchInput.vue", "frontend/src/components/content_value/FormatSelector.vue"],
+   "what": "Value of the selected key by type (string, hash, list, set, sorted set, stream, JSON) with decoding, formatting and editing.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentValueString.vue:141", "has": "browserStore.setKey({"}]},
+
+  {"name": "Console", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentCli.vue"],
+   "what": "xterm terminal that sends typed Redis commands to the server and prints the replies.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentCli.vue:589", "has": "EventsEmit(`cmd:input:${props.name}`, currentLine)"}]},
+
+  {"name": "Slow Log", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentSlog.vue"],
+   "what": "Table of the server's slow log entries.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentSlog.vue:126", "has": ".getSlowLog(props.server, data.listLimit)"}]},
+
+  {"name": "Monitor Commands", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentMonitor.vue"],
+   "what": "Live list of the commands the server executes (MONITOR), with filter and export to a text file.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentMonitor.vue:67", "has": "await StartMonitor(props.server)"}]},
+
+  {"name": "Pub/Sub", "type": "schermata", "inside": "Data Browser", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content_value/ContentPubsub.vue"],
+   "what": "Subscription to every channel of the server and publication of a message to a channel.",
+   "proof": [{"at": "frontend/src/components/content_value/ContentPubsub.vue:152", "has": "await StartSubscribe(props.server)"}]},
+
+  {"name": "Log", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/content/ContentLogPane.vue"],
+   "what": "Launch log: history of the commands the app sent to the servers, with their cost.",
+   "proof": [{"at": "frontend/src/components/content/ContentLogPane.vue:106", "has": "await browserStore.getCmdHistory()"}]},
+
+  {"name": "Connection dialog", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/dialogs/ConnectionDialog.vue", "frontend/src/components/dialogs/GroupDialog.vue"],
+   "what": "Form of a connection (address, credentials, SSL/TLS, SSH tunnel, sentinel, cluster, proxy) with Test and Save, and the group dialog.",
+   "proof": [{"at": "frontend/src/components/dialogs/ConnectionDialog.vue:856", "has": "@click=\"onSaveConnection\""}]},
+
+  {"name": "Preferences", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/dialogs/PreferencesDialog.vue", "frontend/src/components/dialogs/DecoderDialog.vue"],
+   "what": "Preferences dialog: general, editor, CLI and custom decoder settings.",
+   "proof": [{"at": "frontend/src/components/dialogs/PreferencesDialog.vue:176", "has": "await prefStore.savePreferences()"}]},
+
+  {"name": "Key dialogs", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/dialogs/NewKeyDialog.vue", "frontend/src/components/dialogs/AddFieldsDialog.vue", "frontend/src/components/dialogs/RenameKeyDialog.vue", "frontend/src/components/dialogs/SetTtlDialog.vue", "frontend/src/components/dialogs/DeleteKeyDialog.vue", "frontend/src/components/dialogs/FlushDbDialog.vue", "frontend/src/components/dialogs/KeyFilterDialog.vue", "frontend/src/components/dialogs/ExportKeyDialog.vue", "frontend/src/components/dialogs/ImportKeyDialog.vue", "frontend/src/components/new_value"],
+   "what": "Dialogs that act on keys: new key, add fields, rename, TTL, delete, flush database, filter, export to CSV and import from CSV.",
+   "proof": [{"at": "frontend/src/components/dialogs/ExportKeyDialog.vue:46", "has": "browserStore.exportKeys(server, db, keys, file, expire)"}]},
+
+  {"name": "About", "type": "schermata", "inside": "User interface", "on": ["Desktop computer", "Browser"],
+   "members": ["frontend/src/components/dialogs/AboutDialog.vue"],
+   "what": "About dialog with version and links to the project's site and repository.",
+   "proof": [{"at": "frontend/src/components/dialogs/AboutDialog.vue:13", "has": "BrowserOpenURL('https://github.com/tiny-craft/tiny-rdm')"}]},
+
+  {"name": "Connection service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/connection_service.go", "backend/services/connection_service_web.go", "backend/utils/proxy"],
+   "what": "Saved connections and groups, connection test, sentinel masters, URL parsing, export and import of the list, and creation of Redis clients through TLS, SSH or a proxy.",
+   "proof": [{"at": "backend/services/connection_service.go:398", "has": "SaveConnection(name string, param types.ConnectionConfig)"}]},
+
+  {"name": "Browser service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/browser_service.go", "backend/utils/redis"],
+   "what": "Opened servers and databases, key scanning, value reading and writing by type, TTL, deletion, rename, CSV export and import, flush, slow log, client list and command history.",
+   "proof": [{"at": "backend/services/browser_service.go:564", "has": "LoadNextKeys"}]},
+
+  {"name": "CLI service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/cli_service.go"],
+   "what": "One Redis client per console: it receives command lines as events and emits the replies.",
+   "proof": [{"at": "backend/services/cli_service.go:114", "has": "StartCli"}]},
+
+  {"name": "Monitor service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/monitor_service.go"],
+   "what": "MONITOR sessions per server, streamed as events, and export of the captured log.",
+   "proof": [{"at": "backend/services/monitor_service.go:79", "has": "StartMonitor"}]},
+
+  {"name": "Pub/Sub service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/pubsub_service.go"],
+   "what": "PUBLISH to a channel and PSUBSCRIBE to all channels per server, streamed as events.",
+   "proof": [{"at": "backend/services/pubsub_service.go:77", "has": "Publish(server, channel, payload string)"}]},
+
+  {"name": "Preferences service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/preferences_service.go"],
+   "what": "Preferences, window size and position, fonts, built-in decoders and the update check.",
+   "proof": [{"at": "backend/services/preferences_service.go:240", "has": "CheckForUpdate()"}]},
+
+  {"name": "System service", "type": "servizio o API", "inside": "Core services",
+   "members": ["backend/services/system_service.go", "backend/services/platform_desktop.go", "backend/services/platform_web.go"],
+   "what": "System information, native file dialogs, the window watcher and the event bridge (Wails runtime on the desktop, WebSocket hub on the web).",
+   "proof": [{"at": "backend/services/system_service.go:125", "has": "loopWindowEvent()"}]},
+
+  {"name": "Analytics reporter", "type": "funzionalità", "inside": "Core services",
+   "members": ["backend/services/ga_service.go"],
+   "what": "Sends a startup event to Google Analytics when the desktop build carries a measurement id and secret.",
+   "proof": [{"at": "backend/services/ga_service.go:98", "has": "func (a *gaService) Startup(version string)"}]},
+
+  {"name": "Value converters", "type": "funzionalità", "inside": "Core services",
+   "members": ["backend/utils/convert", "backend/utils/string"],
+   "what": "Decoders and formatters of Redis values (base64, gzip, zstd, lz4, brotli, msgpack, PHP, pickle, JSON, YAML, XML, custom commands).",
+   "proof": [{"at": "backend/services/browser_service.go:1282", "has": "convutil.SaveAs(str, param.Format, param.Decode"}]},
+
+  {"name": "Configuration folder", "type": "filesystem", "inside": "Core services",
+   "members": ["backend/storage/local_storage.go", "backend/consts/app_name_desktop.go", "backend/consts/app_name_web.go"],
+   "what": "Folder TinyRDM (tinyrdm in the web build) under the user configuration directory, holding connections.yaml, preferences.yaml and device.txt.",
+   "proof": [{"at": "backend/storage/local_storage.go:21", "has": "path.Join(userdir.GetConfigHome(), consts.APP_DATA_FOLDER, filename)"}]},
+
+  {"name": "Connection", "type": "entità", "inside": "Configuration folder", "on": ["Configuration folder"], "evidence": ["backend/storage/connections.go:20"],
+   "members": ["backend/types/connection.go", "backend/storage/connections.go"],
+   "what": "A saved Redis connection or group of connections, kept in connections.yaml.",
+   "proof": [{"at": "backend/storage/connections.go:20", "has": "NewLocalStore(\"connections.yaml\")"}]},
+
+  {"name": "Preference set", "type": "entità", "inside": "Configuration folder", "on": ["Configuration folder"], "evidence": ["backend/storage/preferences.go:21"],
+   "members": ["backend/types/preferences.go", "backend/storage/preferences.go"],
+   "what": "The user's preferences (general, editor, CLI, decoders, window state), kept in preferences.yaml.",
+   "proof": [{"at": "backend/storage/preferences.go:21", "has": "NewLocalStore(\"preferences.yaml\")"}]},
+
+  {"name": "Command history", "type": "entità", "inside": "Browser service", "on": ["Browser service"], "evidence": ["backend/services/browser_service.go:62"],
+   "members": ["backend/services/browser_service.go::cmdHistory"],
+   "what": "In-memory list of the commands sent to the servers with their cost, filled by a go-redis hook.",
+   "proof": [{"at": "backend/services/browser_service.go:62", "has": "cmdHistory []cmdHistoryItem"}]},
+
+  {"name": "Auth routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/auth.go"],
+   "routes": ["POST /api/auth/login", "POST /api/auth/logout", "GET /api/auth/status"],
+   "what": "Login with the administrator account from the environment, a signed rdm_token cookie, rate limiting and the middleware that guards /api.",
+   "proof": [{"at": "backend/api/auth.go:235", "has": "r.POST(\"/api/auth/login\", handleLogin)"}]},
+
+  {"name": "Connection routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/connection_api.go"],
+   "routes": ["GET /api/connection/list", "GET /api/connection/get", "POST /api/connection/save", "POST /api/connection/save-sorted", "POST /api/connection/test", "DELETE /api/connection/delete", "POST /api/connection/group/create", "POST /api/connection/group/rename", "DELETE /api/connection/group/delete", "POST /api/connection/save-last-db", "POST /api/connection/save-refresh-interval", "POST /api/connection/export", "POST /api/connection/import", "GET /api/connection/export-download", "POST /api/connection/import-upload", "POST /api/connection/list-sentinel-masters", "POST /api/connection/parse-url"],
+   "what": "HTTP face of the Connection service.",
+   "proof": [{"at": "backend/api/connection_api.go:18", "has": "g.GET(\"/list\""}]},
+
+  {"name": "Browser routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/browser_api.go"],
+   "routes": ["POST /api/browser/open-connection", "POST /api/browser/close-connection", "POST /api/browser/open-database", "POST /api/browser/server-info", "POST /api/browser/load-next-keys", "POST /api/browser/load-next-all-keys", "POST /api/browser/load-all-keys", "POST /api/browser/get-key-type", "POST /api/browser/get-key-summary", "POST /api/browser/get-key-detail", "POST /api/browser/convert-value", "POST /api/browser/set-key-value", "POST /api/browser/get-hash-value", "POST /api/browser/set-hash-value", "POST /api/browser/add-hash-field", "POST /api/browser/add-list-item", "POST /api/browser/set-list-item", "POST /api/browser/set-set-item", "POST /api/browser/update-set-item", "POST /api/browser/update-zset-value", "POST /api/browser/add-zset-value", "POST /api/browser/add-stream-value", "POST /api/browser/remove-stream-values", "POST /api/browser/set-key-ttl", "POST /api/browser/batch-set-ttl", "POST /api/browser/delete-key", "POST /api/browser/delete-keys", "POST /api/browser/delete-keys-by-pattern", "POST /api/browser/rename-key", "POST /api/browser/export-key", "POST /api/browser/import-csv", "POST /api/browser/flush-db", "POST /api/browser/get-slow-logs", "POST /api/browser/get-client-list", "POST /api/browser/get-cmd-history", "POST /api/browser/clean-cmd-history"],
+   "what": "HTTP face of the Browser service.",
+   "proof": [{"at": "backend/api/browser_api.go:16", "has": "g.POST(\"/open-connection\""}]},
+
+  {"name": "CLI routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/cli_api.go"],
+   "routes": ["POST /api/cli/start", "POST /api/cli/close"],
+   "what": "HTTP face of the CLI service; the command lines themselves travel on the WebSocket.",
+   "proof": [{"at": "backend/api/cli_api.go:16", "has": "g.POST(\"/start\""}]},
+
+  {"name": "Monitor routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/monitor_api.go"],
+   "routes": ["POST /api/monitor/start", "POST /api/monitor/stop", "POST /api/monitor/export-log"],
+   "what": "HTTP face of the Monitor service.",
+   "proof": [{"at": "backend/api/monitor_api.go:16", "has": "g.POST(\"/start\""}]},
+
+  {"name": "Pub/Sub routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/pubsub_api.go"],
+   "routes": ["POST /api/pubsub/publish", "POST /api/pubsub/subscribe", "POST /api/pubsub/unsubscribe"],
+   "what": "HTTP face of the Pub/Sub service.",
+   "proof": [{"at": "backend/api/pubsub_api.go:16", "has": "g.POST(\"/publish\""}]},
+
+  {"name": "Preferences routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/preferences_api.go"],
+   "routes": ["GET /api/preferences/get", "POST /api/preferences/set", "POST /api/preferences/update", "POST /api/preferences/restore", "GET /api/preferences/font-list", "GET /api/preferences/buildin-decoder", "GET /api/preferences/check-update", "GET /api/preferences/version"],
+   "what": "HTTP face of the Preferences service; the version route is public and declared in router.go.",
+   "proof": [{"at": "backend/api/preferences_api.go:16", "has": "g.GET(\"/get\""}, {"at": "backend/api/router.go:58", "has": "r.GET(\"/api/preferences/version\""}]},
+
+  {"name": "System routes", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/system_api.go"],
+   "routes": ["GET /api/system/info", "POST /api/system/select-file", "GET /api/system/download"],
+   "what": "System information and the web replacements of the native file dialogs (upload to the temporary folder, download from it).",
+   "proof": [{"at": "backend/api/system_api.go:56", "has": "g.POST(\"/select-file\""}]},
+
+  {"name": "WebSocket hub", "type": "servizio o API", "inside": "Web server",
+   "members": ["backend/api/websocket_hub.go"],
+   "routes": ["GET /ws"],
+   "what": "WebSocket that broadcasts service events to every browser and dispatches incoming events (console input) to the registered handlers.",
+   "proof": [{"at": "backend/api/router.go:63", "has": "r.GET(\"/ws\", wsAuthCheck(), Hub().HandleWebSocket)"}]},
+
+  {"name": "Reverse proxy", "type": "gateway", "inside": "Web deployment",
+   "members": ["docker/nginx.conf", "docker/entrypoint.sh"],
+   "what": "nginx on port 8086 that serves the built front end and forwards /api and /ws to the Go server on 127.0.0.1:8088.",
+   "proof": [{"at": "docker/nginx.conf:2", "has": "listen 8086;"}, {"at": "docker/nginx.conf:15", "has": "proxy_pass http://127.0.0.1:8088;"}]},
+
+  {"name": "Desktop release workflows", "type": "altro", "inside": "Release automation", "on": ["Github Actions"],
+   "members": [".github/workflows/release-linux.yaml", ".github/workflows/release-linux-webkit2-41.yaml", ".github/workflows/release-macos.yaml", ".github/workflows/release-windows.yaml", "build/linux", "build/dmg"],
+   "what": "Four workflows that build the desktop app with wails build and package it as deb, AppImage, dmg, portable zip and signed NSIS installer.",
+   "proof": [{"at": ".github/workflows/release-windows.yaml:106", "has": "wails build -clean -platform"}]},
+
+  {"name": "Docker image workflow", "type": "altro", "inside": "Release automation", "on": ["Github Actions"],
+   "members": [".github/workflows/docker-publish.yml"],
+   "what": "Workflow that builds the web image for amd64 and arm64 and pushes it to ghcr.io.",
+   "proof": [{"at": ".github/workflows/docker-publish.yml:16", "has": "IMAGE_NAME: tiny-craft/tiny-rdm"}]},
+
+  {"name": "User", "type": "attore", "position": "external",
+   "evidence": ["frontend/src/components/sidebar/ConnectionTree.vue:291", "frontend/src/components/LoginPage.vue:131"],
+   "what": "Developer or operator who manages Redis servers through the app.",
+   "proof": [{"at": "frontend/src/components/sidebar/ConnectionTree.vue:291", "has": "openConnection"}]},
+
+  {"name": "Operator", "type": "attore", "position": "external",
+   "evidence": ["docker-compose.yml:11", "backend/api/auth.go:101"],
+   "what": "Person who runs the web container and sets its administrator account.",
+   "proof": [{"at": "docker-compose.yml:11", "has": "ADMIN_USERNAME=admin"}]},
+
+  {"name": "Maintainer", "type": "attore", "position": "external",
+   "evidence": [".github/workflows/release-linux.yaml:6", ".github/workflows/docker-publish.yml:7"],
+   "what": "Project maintainer who publishes a release or runs the release workflows by hand.",
+   "proof": [{"at": ".github/workflows/release-linux.yaml:6", "has": "types: [ published ]"}]},
+
+  {"name": "Desktop computer", "type": "dispositivo", "position": "external",
+   "evidence": ["main.go:62", "build/windows/info.json", "build/darwin/Info.plist"],
+   "what": "Windows, macOS or Linux computer that runs the desktop build in a native web view.",
+   "proof": [{"at": "main.go:53", "has": "isMacOS := runtime.GOOS == \"darwin\""}]},
+
+  {"name": "Browser", "type": "dispositivo", "position": "external",
+   "evidence": ["docker/nginx.conf:2", "frontend/src/utils/platform.js:18"],
+   "what": "Web browser that opens the web build.",
+   "proof": [{"at": "frontend/src/utils/platform.js:18", "has": "export function isWeb()"}]},
+
+  {"name": "Redis server", "type": "database", "position": "external", "registry": "redis",
+   "evidence": ["backend/services/connection_service.go:273", "backend/services/browser_service.go:492"],
+   "family": "provider", "role": "the Redis, sentinel or cluster server the user manages", "mode": "Redis protocol over TCP or a Unix socket, optionally through TLS, an SSH tunnel or a proxy",
+   "what": "Any Redis server, sentinel or cluster the user connects to.",
+   "proof": [{"at": "backend/services/connection_service.go:273", "has": "redis.NewClient(option)"}]},
+
+  {"name": "SSH server", "type": "servizio o API", "position": "external",
+   "evidence": ["backend/services/connection_service.go:203"],
+   "family": "provider", "role": "tunnel host towards a Redis server", "mode": "SSH connection with password, private key or agent, then TCP dialled through it",
+   "what": "SSH host through which a connection reaches Redis.",
+   "proof": [{"at": "backend/services/connection_service.go:203", "has": "ssh.Dial(\"tcp\", sshAddr, sshConfig)"}]},
+
+  {"name": "Network proxy", "type": "gateway", "position": "external",
+   "evidence": ["backend/services/connection_service.go:65", "backend/services/connection_service.go:80"],
+   "family": "provider", "role": "HTTP or SOCKS5 proxy towards a Redis or SSH server", "mode": "proxy dialer from the system environment or from the connection's proxy address",
+   "what": "Proxy configured on a connection, or the system proxy.",
+   "proof": [{"at": "backend/services/connection_service.go:80", "has": "proxy.FromURL(&proxyUrl, proxy.Direct)"}]},
+
+  {"name": "Google Analytics", "type": "servizio o API", "position": "external", "registry": "google.analytics",
+   "evidence": ["backend/services/ga_service.go:73"],
+   "family": "provider", "role": "usage statistics of the desktop app", "mode": "Measurement Protocol POST at start-up",
+   "what": "Google Analytics 4 Measurement Protocol endpoint.",
+   "proof": [{"at": "backend/services/ga_service.go:73", "has": "https://www.google-analytics.com/mp/collect"}]},
+
+  {"name": "Umami analytics", "type": "servizio o API", "position": "external",
+   "evidence": ["frontend/src/utils/analytics.js:12"],
+   "family": "provider", "role": "page and event analytics of the interface", "mode": "tracking script loaded from analytics.tinycraft.cc and umami.track calls",
+   "what": "Umami instance of the authors at analytics.tinycraft.cc.",
+   "proof": [{"at": "frontend/src/utils/analytics.js:12", "has": "https://analytics.tinycraft.cc/script.js"}]},
+
+  {"name": "Tiny RDM website", "type": "servizio o API", "position": "external",
+   "evidence": ["backend/services/preferences_service.go:243", "frontend/src/components/dialogs/AboutDialog.vue:17"],
+   "family": "provider", "role": "source of the latest version, download page and sponsor banners", "mode": "HTTP GET of client_version.json; links opened in the browser",
+   "what": "The project's site tinyrdm.com.",
+   "proof": [{"at": "backend/services/preferences_service.go:243", "has": "https://tinyrdm.com/client_version.json"}]},
+
+  {"name": "GitHub Releases", "type": "servizio o API", "position": "external", "registry": "github",
+   "evidence": [".github/workflows/release-linux.yaml:172", ".github/workflows/release-windows.yaml:122", ".github/workflows/release-macos.yaml:129"],
+   "family": "provider", "role": "download host of the desktop packages", "mode": "release assets uploaded by the workflows",
+   "what": "Releases of the tiny-craft/tiny-rdm repository.",
+   "proof": [{"at": ".github/workflows/release-linux.yaml:172", "has": "softprops/action-gh-release@v1"}]},
+
+  {"name": "GitHub Container Registry", "type": "servizio o API", "position": "external", "registry": "github",
+   "evidence": [".github/workflows/docker-publish.yml:15", "docker-compose.yml:3"],
+   "family": "provider", "role": "registry of the web image", "mode": "image pushed by the workflow and pulled by Docker Compose",
+   "what": "ghcr.io, where the tiny-craft/tiny-rdm image is published.",
+   "proof": [{"at": ".github/workflows/docker-publish.yml:15", "has": "REGISTRY: ghcr.io"}]},
+
+  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions",
+   "evidence": [".github/workflows/release-linux.yaml:1", ".github/workflows/docker-publish.yml:1"],
+   "family": "provider", "role": "runner of the release workflows", "mode": "workflows triggered by a published release or by hand",
+   "what": "GitHub's CI service.",
+   "proof": [{"at": ".github/workflows/docker-publish.yml:1", "has": "name: Release Docker Image"}]},
+
+  {"name": "User-chosen files", "type": "filesystem", "position": "external",
+   "evidence": ["backend/services/browser_service.go:2412", "backend/services/browser_service.go:2487", "backend/services/monitor_service.go:183", "backend/services/connection_service.go:536", "backend/services/connection_service.go:585"],
+   "what": "Files the user picks in a dialog: CSV exports and imports of keys, the zip of connections, monitor logs.",
+   "proof": [{"at": "backend/services/browser_service.go:2412", "has": "os.Create(path)"}]}
+ ],
+ "flows": [
+  {"name": "Connection creation", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Connection dialog", "UI state stores", "Connection service", "Redis server", "Connection"],
+   "arrows": [
+    {"from": "User", "to": "Connection dialog", "data": "connection parameters and Save click", "kind": "attiva", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:856", "has": "@click=\"onSaveConnection\""},
+    {"from": "User", "to": "Connection dialog", "data": "Test click before saving", "kind": "attiva", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:845", "has": "@click=\"onTestConnection\""},
+    {"from": "Connection dialog", "to": "Connection service", "data": "connection parameters to test", "kind": "chiama", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:281", "has": "TestConnection(generalForm.value)"},
+    {"from": "Connection service", "to": "Redis server", "data": "PING on a new client", "kind": "chiama", "cite": "backend/services/connection_service.go:370", "has": "client.Ping(c.ctx)"},
+    {"from": "Connection dialog", "to": "UI state stores", "data": "connection to save", "kind": "chiama", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:233", "has": "connectionStore.saveConnection("},
+    {"from": "UI state stores", "to": "Connection service", "data": "connection name and parameters", "kind": "chiama", "cite": "frontend/src/stores/connections.js:260", "has": "await SaveConnection(name, param)"},
+    {"from": "Connection service", "to": "Connection", "data": "new or updated connection entry", "kind": "scrive", "cite": "backend/services/connection_service.go:407", "has": "c.conns.CreateConnection(param)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Test or Save in the connection dialog"}],
+   "effects": [{"node": "Connection", "kind": "cambio di stato", "what": "connection written to connections.yaml"}]},
+
+  {"name": "Server opening", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Server", "UI state stores", "Browser service", "Connection", "Connection service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Server", "data": "choice of a saved connection", "kind": "attiva", "cite": "frontend/src/components/sidebar/ConnectionTree.vue:291", "has": "browserStore.openConnection(name)"},
+    {"from": "Server", "to": "UI state stores", "data": "connection name to open", "kind": "chiama", "cite": "frontend/src/components/sidebar/ConnectionTree.vue:291", "has": "browserStore.openConnection(name)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "OpenConnection with the server name", "kind": "chiama", "cite": "frontend/src/stores/browser.js:246", "has": "await OpenConnection(name)"},
+    {"from": "Connection", "to": "Browser service", "data": "saved connection parameters", "kind": "legge", "cite": "backend/services/browser_service.go:99", "has": "Connection().getConnection(name)"},
+    {"from": "Browser service", "to": "Connection service", "data": "connection parameters for a new client", "kind": "chiama", "cite": "backend/services/browser_service.go:279", "has": "Connection().createRedisClient(selConn)"},
+    {"from": "Browser service", "to": "Redis server", "data": "INFO keyspace", "kind": "chiama", "cite": "backend/services/browser_service.go:160", "has": "client.Info(ctx, \"keyspace\")"},
+    {"from": "Redis server", "to": "Browser service", "data": "databases with their key counts", "kind": "legge", "cite": "backend/services/browser_service.go:160", "has": "client.Info(ctx, \"keyspace\")"},
+    {"from": "Browser service", "to": "UI state stores", "data": "databases of the opened server", "kind": "trasferisce", "cite": "frontend/src/stores/browser.js:246", "has": "await OpenConnection(name)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "opening a connection in the Server list"}],
+   "effects": [{"node": "UI state stores", "kind": "cambio di stato", "what": "server opened with its databases"}]},
+
+  {"name": "Tunnelled connection", "area": "funzioni principali", "types": ["funzionale", "hardware"],
+   "nodes": ["Connection service", "Network proxy", "SSH server", "Redis server"],
+   "arrows": [
+    {"from": "Connection service", "to": "Network proxy", "data": "TCP connection through the configured proxy", "kind": "chiama", "cite": "backend/services/connection_service.go:192", "has": "dialer.Dial(\"tcp\", sshAddr)"},
+    {"from": "Connection service", "to": "SSH server", "data": "SSH login with password, key or agent", "kind": "chiama", "cite": "backend/services/connection_service.go:203", "has": "ssh.Dial(\"tcp\", sshAddr, sshConfig)"},
+    {"from": "SSH server", "to": "Redis server", "data": "Redis connection dialled through the tunnel", "kind": "trasferisce", "cite": "backend/services/connection_service.go:212", "has": "return dialer.Dial(network, addr)"}
+   ],
+   "entries": [{"node": "Connection service", "kind": "avvio di un processo", "what": "creation of a Redis client for a connection with SSH or proxy enabled"}],
+   "effects": [{"node": "Redis server", "kind": "cambio di stato", "what": "Redis reached through the tunnel"}]},
+
+  {"name": "Key list loading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Data Browser", "UI state stores", "Browser service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Data Browser", "data": "load more keys", "kind": "attiva", "cite": "frontend/src/components/sidebar/BrowserPane.vue:165", "has": "browserStore.loadMoreKeys(props.server, props.db)"},
+    {"from": "Data Browser", "to": "UI state stores", "data": "server and database", "kind": "chiama", "cite": "frontend/src/components/sidebar/BrowserPane.vue:165", "has": "browserStore.loadMoreKeys(props.server, props.db)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "match pattern, key type and exact flag", "kind": "chiama", "cite": "frontend/src/stores/browser.js:613", "has": "LoadNextKeys(server, db, match, matchType, exact)"},
+    {"from": "Browser service", "to": "Redis server", "data": "SCAN with cursor and match", "kind": "chiama", "cite": "backend/services/browser_service.go:492", "has": "cli.Scan(ctx, cursor, match, scanSize)"},
+    {"from": "Redis server", "to": "Browser service", "data": "key names", "kind": "legge", "cite": "backend/services/browser_service.go:492", "has": "cli.Scan(ctx, cursor, match, scanSize)"},
+    {"from": "Browser service", "to": "UI state stores", "data": "next page of keys", "kind": "trasferisce", "cite": "frontend/src/stores/browser.js:613", "has": "resp = await LoadNextKeys("},
+    {"from": "UI state stores", "to": "Data Browser", "data": "key tree", "kind": "trasferisce", "cite": "frontend/src/components/sidebar/BrowserPane.vue:165", "has": "fullyLoaded.value = await"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Load more in the key tree"}],
+   "effects": [{"node": "Data Browser", "kind": "valore mostrato", "what": "keys shown in the tree"}]},
+
+  {"name": "Key value change", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Key Detail", "UI state stores", "Browser service", "Value converters", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Key Detail", "data": "edited value and Save", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentValueString.vue:141", "has": "browserStore.setKey({"},
+    {"from": "Key Detail", "to": "UI state stores", "data": "key, type, value, TTL, format and decoder", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentValueString.vue:141", "has": "browserStore.setKey({"},
+    {"from": "UI state stores", "to": "Browser service", "data": "SetKeyValue parameters", "kind": "chiama", "cite": "frontend/src/stores/browser.js:847", "has": "await SetKeyValue({"},
+    {"from": "Browser service", "to": "Value converters", "data": "value to encode back to its stored form", "kind": "chiama", "cite": "backend/services/browser_service.go:1282", "has": "convutil.SaveAs(str, param.Format, param.Decode"},
+    {"from": "Browser service", "to": "Redis server", "data": "SET of the encoded value", "kind": "scrive", "cite": "backend/services/browser_service.go:1286", "has": "client.Set(ctx, key, savedValue, 0)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Save in the value editor"}],
+   "effects": [{"node": "Redis server", "kind": "cambio di stato", "what": "key value replaced"}]},
+
+  {"name": "Key deletion", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Key dialogs", "UI state stores", "Browser service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Key dialogs", "data": "confirmation of the keys to delete", "kind": "attiva", "cite": "frontend/src/components/dialogs/DeleteKeyDialog.vue:76", "has": "browserStore.deleteKeys(server, db, affectedKeys)"},
+    {"from": "Key dialogs", "to": "UI state stores", "data": "affected keys", "kind": "chiama", "cite": "frontend/src/components/dialogs/DeleteKeyDialog.vue:76", "has": "browserStore.deleteKeys(server, db, affectedKeys)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "keys and a serial number to cancel", "kind": "chiama", "cite": "frontend/src/stores/browser.js:1754", "has": "await DeleteKeys(server, db, keys, serialNo)"},
+    {"from": "Browser service", "to": "Redis server", "data": "DEL in pipelines", "kind": "scrive", "cite": "backend/services/browser_service.go:2288", "has": "pipe.Del(ctx"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Delete in the delete-key dialog"}],
+   "effects": [{"node": "Redis server", "kind": "cambio di stato", "what": "keys removed"}]},
+
+  {"name": "Key export to CSV", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["User", "Key dialogs", "UI state stores", "Browser service", "Redis server", "User-chosen files"],
+   "arrows": [
+    {"from": "User", "to": "Key dialogs", "data": "keys, target file and expiry option", "kind": "attiva", "cite": "frontend/src/components/dialogs/ExportKeyDialog.vue:46", "has": "browserStore.exportKeys(server, db, keys, file, expire)"},
+    {"from": "Key dialogs", "to": "UI state stores", "data": "export request", "kind": "chiama", "cite": "frontend/src/components/dialogs/ExportKeyDialog.vue:46", "has": "browserStore.exportKeys(server, db, keys, file, expire)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "ExportKey parameters", "kind": "chiama", "cite": "frontend/src/stores/browser.js:1887", "has": "await ExportKey(server, db, keys, path, expire)"},
+    {"from": "Browser service", "to": "Redis server", "data": "DUMP of each key", "kind": "chiama", "cite": "backend/services/browser_service.go:2442", "has": "client.Dump(ctx, key)"},
+    {"from": "Redis server", "to": "Browser service", "data": "serialized values", "kind": "legge", "cite": "backend/services/browser_service.go:2442", "has": "client.Dump(ctx, key)"},
+    {"from": "Browser service", "to": "User-chosen files", "data": "CSV rows of key, value and TTL", "kind": "scrive", "cite": "backend/services/browser_service.go:2455", "has": "writer.Write(record)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Export in the export dialog"}],
+   "effects": [{"node": "User-chosen files", "kind": "cambio di stato", "what": "CSV file written"}]},
+
+  {"name": "Key import from CSV", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["User", "Key dialogs", "UI state stores", "Browser service", "User-chosen files", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Key dialogs", "data": "CSV file, conflict rule and TTL", "kind": "attiva", "cite": "frontend/src/components/dialogs/ImportKeyDialog.vue:87", "has": "browserStore.importKeysFromCSVFile("},
+    {"from": "Key dialogs", "to": "UI state stores", "data": "import request", "kind": "chiama", "cite": "frontend/src/components/dialogs/ImportKeyDialog.vue:87", "has": "browserStore.importKeysFromCSVFile("},
+    {"from": "UI state stores", "to": "Browser service", "data": "ImportCSV parameters", "kind": "chiama", "cite": "frontend/src/stores/browser.js:1947", "has": "await ImportCSV(server, db, path, conflict, ttl)"},
+    {"from": "User-chosen files", "to": "Browser service", "data": "CSV rows", "kind": "legge", "cite": "backend/services/browser_service.go:2494", "has": "csv.NewReader(file)"},
+    {"from": "Browser service", "to": "Redis server", "data": "RESTORE of each key", "kind": "scrive", "cite": "backend/services/browser_service.go:2537", "has": "client.RestoreReplace("}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Import in the import dialog"}],
+   "effects": [{"node": "Redis server", "kind": "cambio di stato", "what": "keys restored"}]},
+
+  {"name": "Console command", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Console", "CLI service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Console", "data": "typed command line", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentCli.vue:589", "has": "EventsEmit(`cmd:input:${props.name}`, currentLine)"},
+    {"from": "Console", "to": "CLI service", "data": "start of the console session", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentCli.vue:113", "has": "await StartCli(props.name, 0)"},
+    {"from": "Console", "to": "CLI service", "data": "command line as a cmd:input event", "kind": "trasferisce", "cite": "frontend/src/components/content_value/ContentCli.vue:589", "has": "EventsEmit(`cmd:input:${props.name}`, currentLine)"},
+    {"from": "CLI service", "to": "Redis server", "data": "the typed command", "kind": "chiama", "cite": "backend/services/cli_service.go:51", "has": "client.Do(c.ctx, args...)"},
+    {"from": "Redis server", "to": "CLI service", "data": "command reply", "kind": "legge", "cite": "backend/services/cli_service.go:51", "has": "client.Do(c.ctx, args...)"},
+    {"from": "CLI service", "to": "Console", "data": "formatted reply as a cmd:output event", "kind": "trasferisce", "cite": "backend/services/cli_service.go:79", "has": "EventsEmit(c.ctx, \"cmd:output:\"+server, output)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Enter in the console"}],
+   "effects": [{"node": "Console", "kind": "valore mostrato", "what": "reply printed in the terminal"}]},
+
+  {"name": "Command monitoring", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Monitor Commands", "Monitor service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Monitor Commands", "data": "start monitoring", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentMonitor.vue:67", "has": "await StartMonitor(props.server)"},
+    {"from": "Monitor Commands", "to": "Monitor service", "data": "server to monitor", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentMonitor.vue:67", "has": "await StartMonitor(props.server)"},
+    {"from": "Monitor service", "to": "Redis server", "data": "MONITOR", "kind": "chiama", "cite": "backend/services/monitor_service.go:89", "has": "item.client.Monitor(c.ctx, item.ch)"},
+    {"from": "Redis server", "to": "Monitor service", "data": "executed commands", "kind": "legge", "cite": "backend/services/monitor_service.go:89", "has": "item.client.Monitor(c.ctx, item.ch)"},
+    {"from": "Monitor service", "to": "Monitor Commands", "data": "batched command lines as events", "kind": "trasferisce", "cite": "backend/services/monitor_service.go:116", "has": "EventsEmit(c.ctx, eventName, cache)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Start in Monitor Commands"}],
+   "effects": [{"node": "Monitor Commands", "kind": "valore mostrato", "what": "live command list"}]},
+
+  {"name": "Monitor log export", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["User", "Monitor Commands", "Monitor service", "User-chosen files"],
+   "arrows": [
+    {"from": "User", "to": "Monitor Commands", "data": "export of the captured log", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentMonitor.vue:101", "has": "ExportLog(data.list)"},
+    {"from": "Monitor Commands", "to": "Monitor service", "data": "captured command lines", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentMonitor.vue:101", "has": "ExportLog(data.list)"},
+    {"from": "Monitor service", "to": "User-chosen files", "data": "text file of the lines", "kind": "scrive", "cite": "backend/services/monitor_service.go:183", "has": "os.Create(filepath)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Export in Monitor Commands"}],
+   "effects": [{"node": "User-chosen files", "kind": "cambio di stato", "what": "monitor_log_<time>.txt written"}]},
+
+  {"name": "Message publication", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Pub/Sub", "Pub/Sub service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Pub/Sub", "data": "channel and message", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentPubsub.vue:193", "has": "PublishSend(props.server, publishData.channel"},
+    {"from": "Pub/Sub", "to": "Pub/Sub service", "data": "server, channel and payload", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentPubsub.vue:193", "has": "PublishSend(props.server, publishData.channel"},
+    {"from": "Pub/Sub service", "to": "Redis server", "data": "PUBLISH", "kind": "scrive", "cite": "backend/services/pubsub_service.go:85", "has": "rdb.client.Publish(p.ctx, channel, payload)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Publish in Pub/Sub"}],
+   "effects": [{"node": "Redis server", "kind": "evento emesso", "what": "message delivered to the channel's subscribers"}]},
+
+  {"name": "Channel subscription", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Pub/Sub", "Pub/Sub service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Pub/Sub", "data": "start subscription", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentPubsub.vue:152", "has": "await StartSubscribe(props.server)"},
+    {"from": "Pub/Sub", "to": "Pub/Sub service", "data": "server to subscribe", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentPubsub.vue:152", "has": "await StartSubscribe(props.server)"},
+    {"from": "Pub/Sub service", "to": "Redis server", "data": "PSUBSCRIBE *", "kind": "chiama", "cite": "backend/services/pubsub_service.go:110", "has": "item.client.PSubscribe(p.ctx, \"*\")"},
+    {"from": "Redis server", "to": "Pub/Sub service", "data": "messages of every channel", "kind": "legge", "cite": "backend/services/pubsub_service.go:110", "has": "item.client.PSubscribe(p.ctx, \"*\")"},
+    {"from": "Pub/Sub service", "to": "Pub/Sub", "data": "batched messages as events", "kind": "trasferisce", "cite": "backend/services/pubsub_service.go:140", "has": "EventsEmit(p.ctx, eventName, cache)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Subscribe in Pub/Sub"}],
+   "effects": [{"node": "Pub/Sub", "kind": "valore mostrato", "what": "received messages listed"}]},
+
+  {"name": "Server status view", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Status", "UI state stores", "Browser service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Status", "data": "refresh of the status tab", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentServerStatus.vue:83", "has": "browserStore.getServerInfo(props.server, true)"},
+    {"from": "Status", "to": "UI state stores", "data": "server name", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentServerStatus.vue:83", "has": "browserStore.getServerInfo(props.server, true)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "ServerInfo", "kind": "chiama", "cite": "frontend/src/stores/browser.js:367", "has": "await ServerInfo(server)"},
+    {"from": "Browser service", "to": "Redis server", "data": "INFO", "kind": "chiama", "cite": "backend/services/browser_service.go:445", "has": "client.Info(ctx).Result()"},
+    {"from": "Redis server", "to": "Browser service", "data": "server information sections", "kind": "legge", "cite": "backend/services/browser_service.go:445", "has": "client.Info(ctx).Result()"},
+    {"from": "Browser service", "to": "UI state stores", "data": "parsed INFO", "kind": "trasferisce", "cite": "frontend/src/stores/browser.js:367", "has": "await ServerInfo(server)"},
+    {"from": "UI state stores", "to": "Status", "data": "status figures", "kind": "trasferisce", "cite": "frontend/src/components/content_value/ContentServerStatus.vue:83", "has": "const info = await"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Status tab opened or refreshed"}],
+   "effects": [{"node": "Status", "kind": "valore mostrato", "what": "server figures and charts"}]},
+
+  {"name": "Slow log view", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Slow Log", "UI state stores", "Browser service", "Redis server"],
+   "arrows": [
+    {"from": "User", "to": "Slow Log", "data": "refresh of the slow log", "kind": "attiva", "cite": "frontend/src/components/content_value/ContentSlog.vue:126", "has": ".getSlowLog(props.server, data.listLimit)"},
+    {"from": "Slow Log", "to": "UI state stores", "data": "server and number of entries", "kind": "chiama", "cite": "frontend/src/components/content_value/ContentSlog.vue:126", "has": ".getSlowLog(props.server, data.listLimit)"},
+    {"from": "UI state stores", "to": "Browser service", "data": "GetSlowLogs", "kind": "chiama", "cite": "frontend/src/stores/browser.js:2085", "has": "await GetSlowLogs(server, num)"},
+    {"from": "Browser service", "to": "Redis server", "data": "SLOWLOG GET", "kind": "chiama", "cite": "backend/services/browser_service.go:2702", "has": "client.SlowLogGet(ctx, num)"},
+    {"from": "Redis server", "to": "Browser service", "data": "slow log entries", "kind": "legge", "cite": "backend/services/browser_service.go:2702", "has": "client.SlowLogGet(ctx, num)"},
+    {"from": "Browser service", "to": "UI state stores", "data": "slow log list", "kind": "trasferisce", "cite": "frontend/src/stores/browser.js:2085", "has": "await GetSlowLogs(server, num)"},
+    {"from": "UI state stores", "to": "Slow Log", "data": "slow log rows", "kind": "trasferisce", "cite": "frontend/src/components/content_value/ContentSlog.vue:126", "has": ".getSlowLog("}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Slow Log tab opened or refreshed"}],
+   "effects": [{"node": "Slow Log", "kind": "valore mostrato", "what": "slow log table"}]},
+
+  {"name": "Launch log review", "area": "funzioni principali", "types": ["funzionale", "tecnico"],
+   "nodes": ["User", "Log", "UI state stores", "Browser service", "Command history"],
+   "arrows": [
+    {"from": "Browser service", "to": "Command history", "data": "each command sent with its cost", "kind": "scrive", "cite": "backend/services/browser_service.go:271", "has": "b.cmdHistory = append(b.cmdHistory, cmdHistoryItem{"},
+    {"from": "User", "to": "Log", "data": "opening of the Log view", "kind": "attiva", "cite": "frontend/src/components/content/ContentLogPane.vue:106", "has": "await browserStore.getCmdHistory()"},
+    {"from": "Log", "to": "UI state stores", "data": "history request", "kind": "chiama", "cite": "frontend/src/components/content/ContentLogPane.vue:106", "has": "await browserStore.getCmdHistory()"},
+    {"from": "UI state stores", "to": "Browser service", "data": "GetCmdHistory", "kind": "chiama", "cite": "frontend/src/stores/browser.js:2036", "has": "await GetCmdHistory(pageNo, pageSize)"},
+    {"from": "Command history", "to": "Browser service", "data": "recorded commands", "kind": "legge", "cite": "backend/services/browser_service.go:2663", "has": "b.cmdHistory"},
+    {"from": "Browser service", "to": "UI state stores", "data": "history page", "kind": "trasferisce", "cite": "frontend/src/stores/browser.js:2036", "has": "await GetCmdHistory(pageNo, pageSize)"},
+    {"from": "UI state stores", "to": "Log", "data": "history rows", "kind": "trasferisce", "cite": "frontend/src/components/content/ContentLogPane.vue:106", "has": "const list = await"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Log in the ribbon"}],
+   "effects": [{"node": "Log", "kind": "valore mostrato", "what": "command history table"}]},
+
+  {"name": "Preferences change", "area": "dati dell'utente", "types": ["funzionale"],
+   "nodes": ["User", "Preferences", "UI state stores", "Preferences service", "Preference set"],
+   "arrows": [
+    {"from": "User", "to": "Preferences", "data": "changed settings and Save", "kind": "attiva", "cite": "frontend/src/components/dialogs/PreferencesDialog.vue:176", "has": "await prefStore.savePreferences()"},
+    {"from": "Preferences", "to": "UI state stores", "data": "settings to save", "kind": "chiama", "cite": "frontend/src/components/dialogs/PreferencesDialog.vue:176", "has": "await prefStore.savePreferences()"},
+    {"from": "UI state stores", "to": "Preferences service", "data": "whole preference set", "kind": "chiama", "cite": "frontend/src/stores/preferences.js:383", "has": "await SetPreferences(pf)"},
+    {"from": "Preferences service", "to": "Preference set", "data": "preferences.yaml content", "kind": "scrive", "cite": "backend/services/preferences_service.go:48", "has": "p.pref.SetPreferences(&pf)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Save in the preferences dialog"}],
+   "effects": [{"node": "Preference set", "kind": "cambio di stato", "what": "preferences.yaml rewritten"}]},
+
+  {"name": "Connection list export", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["User", "Server", "UI state stores", "Connection service", "Connection", "User-chosen files"],
+   "arrows": [
+    {"from": "User", "to": "Server", "data": "Export Connections menu", "kind": "attiva", "cite": "frontend/src/components/sidebar/ConnectionPane.vue:34", "has": "connectionStore.exportConnections()"},
+    {"from": "Server", "to": "UI state stores", "data": "export request", "kind": "chiama", "cite": "frontend/src/components/sidebar/ConnectionPane.vue:34", "has": "connectionStore.exportConnections()"},
+    {"from": "UI state stores", "to": "Connection service", "data": "ExportConnections", "kind": "chiama", "cite": "frontend/src/stores/connections.js:430", "has": "await ExportConnections()"},
+    {"from": "Connection", "to": "Connection service", "data": "connections.yaml", "kind": "legge", "cite": "backend/services/connection_service.go:529", "has": "os.Open(path.Join(userdir.GetConfigHome(), consts.APP_DATA_FOLDER, connectionFilename))"},
+    {"from": "Connection service", "to": "User-chosen files", "data": "zip holding connections.yaml", "kind": "scrive", "cite": "backend/services/connection_service.go:536", "has": "os.Create(filepath)"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Export Connections in the Server list"}],
+   "effects": [{"node": "User-chosen files", "kind": "cambio di stato", "what": "zip archive written"}]},
+
+  {"name": "Connection list import", "area": "dati dell'utente", "types": ["funzionale", "dati"],
+   "nodes": ["User", "Server", "UI state stores", "Connection service", "User-chosen files", "Connection"],
+   "arrows": [
+    {"from": "User", "to": "Server", "data": "Import Connections menu", "kind": "attiva", "cite": "frontend/src/components/sidebar/ConnectionPane.vue:30", "has": "connectionStore.importConnections()"},
+    {"from": "Server", "to": "UI state stores", "data": "import request", "kind": "chiama", "cite": "frontend/src/components/sidebar/ConnectionPane.vue:30", "has": "connectionStore.importConnections()"},
+    {"from": "UI state stores", "to": "Connection service", "data": "ImportConnections", "kind": "chiama", "cite": "frontend/src/stores/connections.js:446", "has": "await ImportConnections()"},
+    {"from": "User-chosen files", "to": "Connection service", "data": "zip of a connection list", "kind": "legge", "cite": "backend/services/connection_service.go:585", "has": "zip.OpenReader(filepath)"},
+    {"from": "Connection service", "to": "Connection", "data": "replaced connections.yaml", "kind": "scrive", "cite": "backend/services/connection_service.go:605", "has": "os.Create(path.Join(userdir.GetConfigHome(), consts.APP_DATA_FOLDER, connectionFilename))"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Import Connections in the Server list"}],
+   "effects": [{"node": "Connection", "kind": "cambio di stato", "what": "connection list replaced"}]},
+
+  {"name": "Update check", "area": "integrazioni esterne", "types": ["funzionale", "operativo"],
+   "nodes": ["User", "Window and navigation", "UI state stores", "Preferences service", "Tiny RDM website"],
+   "arrows": [
+    {"from": "User", "to": "Window and navigation", "data": "Check Update menu", "kind": "attiva", "cite": "frontend/src/components/sidebar/Ribbon.vue:109", "has": "prefStore.checkForUpdate(true)"},
+    {"from": "Window and navigation", "to": "UI state stores", "data": "update check at start-up or on request", "kind": "chiama", "cite": "frontend/src/App.vue:104", "has": "prefStore.checkForUpdate()"},
+    {"from": "UI state stores", "to": "Preferences service", "data": "CheckForUpdate", "kind": "chiama", "cite": "frontend/src/stores/preferences.js:498", "has": "await CheckForUpdate()"},
+    {"from": "Preferences service", "to": "Tiny RDM website", "data": "GET client_version.json", "kind": "chiama", "cite": "backend/services/preferences_service.go:243", "has": "http.Get(\"https://tinyrdm.com/client_version.json\")"},
+    {"from": "Tiny RDM website", "to": "Preferences service", "data": "latest version, download page and sponsors", "kind": "legge", "cite": "backend/services/preferences_service.go:250", "has": "json.NewDecoder(res.Body).Decode(&respObj)"},
+    {"from": "Preferences service", "to": "UI state stores", "data": "current and latest version", "kind": "trasferisce", "cite": "frontend/src/stores/preferences.js:498", "has": "await CheckForUpdate()"}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Check Update in the menu"}, {"node": "Window and navigation", "kind": "avvio di un processo", "what": "start-up of the desktop build with automatic update check on"}],
+   "effects": [{"node": "UI state stores", "kind": "valore mostrato", "what": "new-version notice"}]},
+
+  {"name": "Startup report to Google Analytics", "area": "integrazioni esterne", "types": ["operativo"],
+   "nodes": ["Desktop shell", "Analytics reporter", "Configuration folder", "Google Analytics"],
+   "arrows": [
+    {"from": "Desktop shell", "to": "Analytics reporter", "data": "application version at start-up", "kind": "chiama", "cite": "main.go:86", "has": "services.GA().Startup(version)"},
+    {"from": "Configuration folder", "to": "Analytics reporter", "data": "device identifier from device.txt", "kind": "legge", "cite": "backend/services/ga_service.go:40", "has": "uidByte, err := st.Load()"},
+    {"from": "Analytics reporter", "to": "Configuration folder", "data": "new random device identifier", "kind": "scrive", "cite": "backend/services/ga_service.go:43", "has": "st.Store(uidByte)"},
+    {"from": "Analytics reporter", "to": "Google Analytics", "data": "startup event with OS, architecture and version", "kind": "chiama", "cite": "backend/services/ga_service.go:84", "has": "http.DefaultClient.Do(req)"}
+   ],
+   "entries": [{"node": "Desktop shell", "kind": "avvio di un processo", "what": "OnStartup of the Wails app"}],
+   "effects": [{"node": "Google Analytics", "kind": "evento emesso", "what": "startup event recorded"}]},
+
+  {"name": "Usage tracking with Umami", "area": "integrazioni esterne", "types": ["operativo"],
+   "nodes": ["Window and navigation", "Umami analytics"],
+   "arrows": [
+    {"from": "Window and navigation", "to": "Umami analytics", "data": "tracking script request", "kind": "chiama", "cite": "frontend/src/utils/analytics.js:12", "has": "script.setAttribute('src', 'https://analytics.tinycraft.cc/script.js')"},
+    {"from": "Window and navigation", "to": "Umami analytics", "data": "named events such as startup with system data", "kind": "trasferisce", "cite": "frontend/src/utils/analytics.js:40", "has": "umami.track("}
+   ],
+   "entries": [{"node": "Window and navigation", "kind": "avvio di un processo", "what": "initialisation of the interface when tracking is allowed and the build is not dev"}],
+   "effects": [{"node": "Umami analytics", "kind": "evento emesso", "what": "page view and events recorded"}]},
+
+  {"name": "Web sign-in", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Login", "Web transport adapter", "Reverse proxy", "Auth routes"],
+   "arrows": [
+    {"from": "User", "to": "Login", "data": "username and password", "kind": "attiva", "cite": "frontend/src/components/LoginPage.vue:131", "has": "await Login(username.value, password.value)"},
+    {"from": "Login", "to": "Web transport adapter", "data": "credentials", "kind": "chiama", "cite": "frontend/src/utils/api.js:461", "has": "post('/auth/login', { username, password })"},
+    {"from": "Web transport adapter", "to": "Reverse proxy", "data": "POST /api/auth/login", "kind": "chiama", "cite": "frontend/src/utils/api.js:9", "has": "await fetch(`${API_BASE}${path}`"},
+    {"from": "Reverse proxy", "to": "Auth routes", "data": "forwarded login request", "kind": "chiama", "cite": "docker/nginx.conf:15", "has": "proxy_pass http://127.0.0.1:8088;"},
+    {"from": "Auth routes", "to": "Web transport adapter", "data": "signed rdm_token cookie", "kind": "trasferisce", "cite": "backend/api/auth.go:277", "has": "c.SetCookie(\"rdm_token\", token"},
+    {"from": "Web transport adapter", "to": "Login", "data": "login result", "kind": "trasferisce", "cite": "frontend/src/components/LoginPage.vue:131", "has": "const { msg, success = false } = await Login("}
+   ],
+   "entries": [{"node": "User", "kind": "controllo dell'interfaccia", "what": "Login button"}],
+   "effects": [{"node": "Login", "kind": "cambio di stato", "what": "session cookie set and the app loaded"}]},
+
+  {"name": "API request relay in the web build", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["UI state stores", "Web transport adapter", "Reverse proxy", "Browser routes", "Auth routes", "Browser service"],
+   "arrows": [
+    {"from": "UI state stores", "to": "Web transport adapter", "data": "service call that the Vite alias sends to the HTTP adapter", "kind": "chiama", "cite": "frontend/vite.config.js:37", "has": "'wailsjs/go/services/browserService.js': rootPath + 'src/utils/api.js'"},
+    {"from": "Web transport adapter", "to": "Reverse proxy", "data": "JSON request under /api with the session cookie", "kind": "chiama", "cite": "frontend/src/utils/api.js:9", "has": "await fetch(`${API_BASE}${path}`"},
+    {"from": "Reverse proxy", "to": "Browser routes", "data": "forwarded request", "kind": "chiama", "cite": "docker/nginx.conf:15", "has": "proxy_pass http://127.0.0.1:8088;"},
+    {"from": "Auth routes", "to": "Browser routes", "data": "rdm_token check of the guarded group", "kind": "usa", "cite": "backend/api/auth.go:208", "has": "c.Cookie(\"rdm_token\")"},
+    {"from": "Browser routes", "to": "Browser service", "data": "the same service method", "kind": "chiama", "cite": "backend/api/browser_api.go:24", "has": "services.Browser().OpenConnection(req.Name)"}
+   ],
+   "entries": [{"node": "UI state stores", "kind": "controllo dell'interfaccia", "what": "any action of a screen in the web build"}],
+   "effects": [{"node": "Browser service", "kind": "valore restituito", "what": "JSON response of the service"}]},
+
+  {"name": "Event push over WebSocket", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Web transport adapter", "Reverse proxy", "WebSocket hub", "Core services"],
+   "arrows": [
+    {"from": "Web transport adapter", "to": "Reverse proxy", "data": "WebSocket upgrade on /ws", "kind": "chiama", "cite": "frontend/src/utils/websocket.js:29", "has": "ws = new WebSocket(getWsUrl())"},
+    {"from": "Reverse proxy", "to": "WebSocket hub", "data": "upgraded connection", "kind": "chiama", "cite": "docker/nginx.conf:25", "has": "proxy_pass http://127.0.0.1:8088;"},
+    {"from": "Web transport adapter", "to": "WebSocket hub", "data": "console input events", "kind": "trasferisce", "cite": "frontend/src/utils/websocket.js:131", "has": "ws.send(JSON.stringify(msg))"},
+    {"from": "WebSocket hub", "to": "Core services", "data": "event to its registered handler", "kind": "chiama", "cite": "backend/api/websocket_hub.go:125", "has": "incomingHandlers[msg.Event]"},
+    {"from": "Core services", "to": "WebSocket hub", "data": "service events (console output, monitor, pub/sub, progress)", "kind": "trasferisce", "cite": "backend/services/platform_web.go:48", "has": "EmitEventFunc(event, data[0])"},
+    {"from": "WebSocket hub", "to": "Web transport adapter", "data": "events as JSON messages", "kind": "trasferisce", "cite": "backend/api/websocket_hub.go:71", "has": "conn.WriteMessage(websocket.TextMessage, jsonData)"}
+   ],
+   "entries": [{"node": "Web transport adapter", "kind": "avvio di un processo", "what": "connection of the WebSocket after login"}],
+   "effects": [{"node": "Web transport adapter", "kind": "evento emesso", "what": "events dispatched to the screens' listeners"}]},
+
+  {"name": "Window state persistence", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Desktop shell", "System service", "Preferences service", "Preference set"],
+   "arrows": [
+    {"from": "Desktop shell", "to": "Preferences service", "data": "window position at close", "kind": "chiama", "cite": "main.go:95", "has": "prefSvc.SaveWindowPosition(x, y)"},
+    {"from": "System service", "to": "Preferences service", "data": "window size after a change", "kind": "chiama", "cite": "backend/services/system_service.go:179", "has": "Preferences().SaveWindowSize(width, height, maximised)"},
+    {"from": "Preferences service", "to": "Preference set", "data": "window size and position", "kind": "scrive", "cite": "backend/services/preferences_service.go:192", "has": "p.UpdatePreferences(map[string]any{"},
+    {"from": "Preference set", "to": "Desktop shell", "data": "saved window size at the next start", "kind": "legge", "cite": "main.go:46", "has": "prefSvc.GetWindowSize()"}
+   ],
+   "entries": [{"node": "Desktop shell", "kind": "evento del sistema operativo", "what": "window closed"}, {"node": "System service", "kind": "orario", "what": "window watcher polling every 300 ms"}],
+   "effects": [{"node": "Preference set", "kind": "cambio di stato", "what": "window state saved"}]},
+
+  {"name": "Desktop release build", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Maintainer", "Github Actions", "Desktop release workflows", "Desktop shell", "GitHub Releases"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Github Actions", "data": "published release or manual run with a tag", "kind": "attiva", "cite": ".github/workflows/release-linux.yaml:6", "has": "types: [ published ]"},
+    {"from": "Github Actions", "to": "Desktop release workflows", "data": "release job per platform", "kind": "attiva", "cite": ".github/workflows/release-windows.yaml:17", "has": "runs-on: windows-latest"},
+    {"from": "Desktop release workflows", "to": "Desktop shell", "data": "wails build with version and analytics ids", "kind": "chiama", "cite": ".github/workflows/release-linux.yaml:89", "has": "wails build -platform"},
+    {"from": "Desktop release workflows", "to": "GitHub Releases", "data": "deb, AppImage, dmg, portable zip and installer", "kind": "scrive", "cite": ".github/workflows/release-linux.yaml:172", "has": "softprops/action-gh-release@v1"}
+   ],
+   "entries": [{"node": "Maintainer", "kind": "evento del repository", "what": "release published"}],
+   "effects": [{"node": "GitHub Releases", "kind": "cambio di stato", "what": "release assets uploaded"}]},
+
+  {"name": "Docker image publication", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Maintainer", "Github Actions", "Docker image workflow", "Web deployment", "GitHub Container Registry"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Github Actions", "data": "published release or manual run with a tag", "kind": "attiva", "cite": ".github/workflows/docker-publish.yml:6", "has": "types: [ published ]"},
+    {"from": "Github Actions", "to": "Docker image workflow", "data": "build-and-push job", "kind": "attiva", "cite": ".github/workflows/docker-publish.yml:19", "has": "build-and-push:"},
+    {"from": "Docker image workflow", "to": "Web deployment", "data": "multi-stage Dockerfile build for amd64 and arm64", "kind": "chiama", "cite": ".github/workflows/docker-publish.yml:64", "has": "context: ."},
+    {"from": "Docker image workflow", "to": "GitHub Container Registry", "data": "image tagged with the version and latest", "kind": "scrive", "cite": ".github/workflows/docker-publish.yml:65", "has": "push: true"}
+   ],
+   "entries": [{"node": "Maintainer", "kind": "evento del repository", "what": "release published"}],
+   "effects": [{"node": "GitHub Container Registry", "kind": "cambio di stato", "what": "image pushed"}]},
+
+  {"name": "Web container startup", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Operator", "GitHub Container Registry", "Web deployment", "Reverse proxy", "Web server", "Auth routes"],
+   "arrows": [
+    {"from": "Operator", "to": "Web deployment", "data": "docker compose up with port, administrator account and data volume", "kind": "attiva", "cite": "docker-compose.yml:11", "has": "ADMIN_USERNAME=admin"},
+    {"from": "GitHub Container Registry", "to": "Web deployment", "data": "published image", "kind": "legge", "cite": "docker-compose.yml:3", "has": "image: ghcr.io/tiny-craft/tiny-rdm:latest"},
+    {"from": "Web deployment", "to": "Reverse proxy", "data": "nginx started in the background", "kind": "attiva", "cite": "docker/entrypoint.sh:5", "has": "nginx"},
+    {"from": "Web deployment", "to": "Web server", "data": "Go server started in the foreground", "kind": "attiva", "cite": "docker/entrypoint.sh:8", "has": "exec ./tinyrdm-server"},
+    {"from": "Web server", "to": "Auth routes", "data": "administrator account from the environment", "kind": "chiama", "cite": "main_web.go:50", "has": "api.InitAuth()"}
+   ],
+   "entries": [{"node": "Operator", "kind": "comando", "what": "docker compose up -d"}],
+   "effects": [{"node": "Web server", "kind": "cambio di stato", "what": "web build listening behind nginx on 8086"}]}
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": true},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+  {"path": "frontend", "manifest": "frontend/package.json", "kind": "npm-package"}
+ ],
+ "gaps": [
+  {"what": "the Wails bindings between the UI state stores and the services (frontend/wailsjs)", "why": "generated by wails build or wails dev and git-ignored; the arrows cite the call in the store and the method of the service"},
+  {"what": "the built front end embedded by main.go (frontend/dist) and copied into the image", "why": "produced by vite build, not in the repository"},
+  {"what": "Redis keys as an entity", "why": "they live on the user's own Redis server; the map shows only the commands the services send"},
+  {"what": "bound service methods without a caller in the front end: DeleteOneKey, GetLanguage, GetWindowSize, GetWindowPosition, GetScanSize, GetDecoder, UpdatePreferences and the Start, Stop, CloseAll, StopAll life-cycle methods", "why": "exported methods of bound structs that only Go code calls, or that nothing calls"},
+  {"what": "routes without a caller in the front end: POST /api/connection/export, POST /api/connection/import, GET /api/preferences/font-list, POST /api/preferences/update, GET /api/system/download", "why": "frontend/src/utils/api.js uses export-download, import-upload and browser fonts instead, and calls no download route"},
+  {"what": "Web sign-out, key rename, TTL, flush, hash/list/set/zset/stream field editing, client list, sentinel master listing and URL parsing", "why": "they follow the same screen, store, service and Redis path as the drawn flows and are not drawn one by one"},
+  {"what": "docs/, screenshots/, README.md, README_*.md, build/README.md, LICENSE, .github/ISSUE_TEMPLATE and .github/CONTRIBUTING*.md", "why": "documentation and images; docs/index.html only redirects to the repository"},
+  {"what": "macOS signing and notarisation", "why": "commented out in .github/workflows/release-macos.yaml"},
+  {"what": "root files go.mod (manifest of the package .), go.sum, .gitignore, .prettierignore and frontend/.prettierrc", "why": "lockfile and tooling configuration"}
+ ]
+}

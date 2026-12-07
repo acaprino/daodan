@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/tajo/ladle",
+  "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
+  "licence": "MIT",
+  "why": "React story browser with a Node CLI and programmatic API, local Vite development and production preview, and a pnpm workspace containing examples, docs and browser-test fixtures."
+}

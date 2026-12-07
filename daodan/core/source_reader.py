@@ -20,7 +20,7 @@ import json
 import stat
 import sys
 from contextlib import ExitStack
-from collections import Counter, deque
+from collections import Counter
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -383,7 +383,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
         return query_graph(manifest, paths, hops, limit, engine_store=engine_store)
     if engine_store is not None:
         raise ValueError("engine edges require a SQLite snapshot")
-    from daodan.core.dependency_graph import dependency_graph_metrics, transitive_importers
+    from daodan.core.dependency_graph import pagerank_and_cycles, bfs_importers
     from daodan.core.semantic_index import build_semantic_index
 
     files = _files(manifest)
@@ -474,16 +474,10 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             caller, callee = caller_node(call), call["target_id"]
             adjacency.setdefault(caller, set()).add(callee)
             adjacency.setdefault(callee, set()).add(caller)
-    distance = dict.fromkeys(seeds, 0)
-    pending = deque(sorted(seeds))
-    while pending:
-        node = pending.popleft()
-        if distance[node] == hops:
-            continue
-        for neighbor in sorted(adjacency.get(node, ())):
-            if neighbor not in distance:
-                distance[neighbor] = distance[node] + 1
-                pending.append(neighbor)
+    # The neighbourhood within `hops` resolved calls of the seeds, in either direction.
+    from daodan.core import graph_algorithms
+    distance = {node: depth for node, (depth, _parent) in graph_algorithms.breadth_first_search(
+        sorted(seeds), lambda node: sorted(adjacency.get(node, ())), limit=hops).items()}
     selected_calls = []
     for call in calls:
         depth = distance.get(caller_node(call), hops)
@@ -501,7 +495,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     imports = {rel: sorted({dependency for targets in index["_import_graph"].get(rel, {}).values()
                             for dependency in targets if dependency in verified})
                for rel in sorted(verified)}
-    metrics = dependency_graph_metrics(imports)
+    metrics = pagerank_and_cycles(imports)
     reverse = {}
     for importer, dependencies in imports.items():
         for dependency in dependencies:
@@ -532,7 +526,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     }
     packet["diagnostics"] = {
         "import_cycles": bounded("import_cycles", metrics["import_cycles"]),
-        "transitive_importers": bounded("transitive_importers", transitive_importers(reverse, selected)),
+        "transitive_importers": bounded("transitive_importers", bfs_importers(reverse, selected)),
         "pagerank": bounded("pagerank", [{"file": rel, "score": score} for rel, score in sorted(
             metrics["pagerank"].items(), key=lambda item: (-item[1], item[0]))]),
         **{name: value for name, value in metrics.items() if name.startswith("pagerank_")},

@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { counted, has } from '../app/facet.ts';
 import {
-  categoryFacet, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet, moduleOf,
+  categoryFacet, dependenciesIn, dependencyFacts, dependencyRows, fileMapFiles, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet, moduleOf,
   modulesVerdict, nameOf, openBranches, provenanceFacts, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet, stateFacet, stateName, technologiesIn,
-  technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
+  technologiesVerdict, technologyModules, technologyRows, technologyTreemap, unitFacts, unitOf, unitTree, usedIn,
 } from '../app/premap.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: 'a'.repeat(40), run_id: 'r1' };
@@ -45,6 +45,11 @@ test('the files say how each stands, and are filtered by that, by language and b
   assert.deepEqual(filesVerdict(rows), { title: 'Daodan vede 3 file; 3 restano fuori.', out: 3,
     text: '1 contiene segreti e non viene mai aperto. Controlla che fra gli esclusi non ci sia codice tuo.' });
   assert.deepEqual(filesVerdict(rows.slice(0, 1)), { title: 'Daodan vede 1 file.', out: 0, text: '' });
+  assert.deepEqual(fileMapFiles(rows), [
+    { path: 'README.md', size: 1 },
+    { path: 'web/a.ts', size: 9, kind: 'TypeScript' },
+    { path: 'api/a.py', size: 9, kind: 'Python' },
+  ]);
 });
 
 test('the reading says the files it could not read and those it found nothing in, the blind spots first', () => {
@@ -132,6 +137,15 @@ test('a technology is there once, with the modules and the files it was found in
   assert.equal(technologiesVerdict(rows).title, '4 tecnologie riconosciute; solo 1 con la versione.');
   assert.equal(technologiesVerdict(rows.slice(0, 1)).title, '1 tecnologia riconosciuta.');
   assert.equal(technologiesVerdict(rows.slice(1)).title, '3 tecnologie riconosciute; nessuna con la versione.');
+  const map = technologyTreemap(rows);
+  assert.deepEqual(map.unit, ['modulo', 'moduli']);
+  assert.deepEqual(map.items, [
+    { id: 'maven', label: 'Maven', value: 2, kind: 'strumento' },
+    { id: 'boh', label: 'Boh', value: 1, kind: 'tecnologia' },
+    { id: 'react', label: 'React', value: 1, kind: 'framework' },
+    { id: 'postgres', label: 'postgres', value: 1, kind: 'servizio' },
+  ]);
+  assert.deepEqual(technologyTreemap(rows.slice(3)).unit, ['file', 'file']);
 });
 
 test('where the modules come from', () => {

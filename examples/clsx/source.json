@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/lukeed/clsx",
+  "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+  "licence": "MIT",
+  "why": "Minimal zero-runtime-dependency JavaScript/TypeScript utility library (clsx and clsx/lite) with a custom Node.js + Terser build script (bin/index.js) emitting ESM/CJS/UMD bundles into gitignored dist/, dual .d.ts/.d.mts type declarations, uvu + esm test suite, an unnamed nested private bench/package.json benchmarking local ../dist/* against published clsx@1.1.0, gitignored lockfiles, and a GitHub Actions Node 8-18 matrix with c8 coverage upload to Codecov."
+}

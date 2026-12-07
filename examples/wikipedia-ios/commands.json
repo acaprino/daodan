@@ -1,0 +1,1502 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "wikipedia-ios",
+  "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./scripts/setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:15",
+      "has": "./scripts/setup",
+      "what": "Run contributor setup at the repository root. Setup installs tools, configures Git hooks and updates local bundle settings.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "scripts/setup:4",
+        "scripts/setup:5",
+        "scripts/setup:6"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS with Xcode",
+            "at": "README.md:14"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "README.md:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "xcode-select",
+        "-switch",
+        "/Applications/Xcode_${XCODE_VERSION}.app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+      "has": "sudo xcode-select -switch",
+      "what": "Select the Xcode version supplied by the test workflow on its macOS runner.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:68",
+        ".github/workflows/run_ui_tests.yml:42"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "list",
+        "devices",
+        "available"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+      "has": "xcrun simctl list devices available",
+      "what": "List available devices before resolving an Xcode test destination.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "bootstatus",
+        "${SIMULATOR_UDID}",
+        "-b"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:93",
+      "has": "xcrun simctl bootstatus",
+      "what": "After compiling the unit schemes, wait for the selected simulator to finish booting.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "also_in": [
+        ".github/actions/unit-test-scheme/action.yml:92"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:19",
+      "has": "iOS Simulator",
+      "what": "Open the project in Xcode and run the Wikipedia scheme on an iOS Simulator.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Xcode",
+        "type": "Product > Run",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Wikipedia",
+        "target": "Wikipedia",
+        "destination": "iOS Simulator"
+      },
+      "before": [
+        {
+          "argv": [
+            "./scripts/setup"
+          ],
+          "declared_in": "README.md:15",
+          "root": "."
+        }
+      ],
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:92",
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS with Xcode",
+            "at": "README.md:14"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "README.md:19"
+          }
+        ]
+      },
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "debug",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:94",
+      "has": "selectedDebuggerIdentifier = \"Xcode.DebuggerFoundation.Debugger.LLDB\"",
+      "what": "Run the Wikipedia app on the simulator with the shared Debug launch action and LLDB.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "Xcode",
+        "type": "Debug with LLDB",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Wikipedia",
+        "configuration": "Debug",
+        "destination": "iOS Simulator"
+      },
+      "before": [
+        {
+          "argv": [
+            "./scripts/setup"
+          ],
+          "declared_in": "README.md:15",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS with Xcode",
+            "at": "README.md:14"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "README.md:19"
+          }
+        ]
+      },
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUnitTests",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:56",
+      "has": "Cmd+U",
+      "what": "Run the Wikipedia scheme's unit tests in Xcode using the documented en-US simulator language and region.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "launcher": {
+        "tool": "Xcode",
+        "type": "Product > Test (Command-U)",
+        "project": "Wikipedia.xcodeproj",
+        "scheme": "Wikipedia",
+        "test_plan": "Wikipedia"
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:46",
+      "before": [
+        {
+          "argv": [
+            "./scripts/setup"
+          ],
+          "declared_in": "README.md:15",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS with Xcode",
+            "at": "README.md:14"
+          },
+          {
+            "name": "iOS Simulator",
+            "at": "README.md:19"
+          }
+        ]
+      },
+      "runner": "XCTest / Swift Testing",
+      "scope": "unit",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "builds",
+      "unit": "Wikipedia",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "build-for-testing",
+        "-scheme",
+        "Wikipedia",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "COMPILATION_CACHE_ENABLE_CACHING=YES",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+      "has": "xcodebuild build-for-testing",
+      "what": "Compile the Wikipedia test products for a generic iOS Simulator before the shared simulator boots.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:93"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUnitTests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test-without-building",
+        "-scheme",
+        "Wikipedia",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "${DESTINATION}",
+        "-resultBundlePath",
+        "Wikipedia_TestResults",
+        "COMPILATION_CACHE_ENABLE_CACHING=YES",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:99",
+      "has": "xcodebuild test-without-building",
+      "what": "Run the built Wikipedia tests on the shared CI simulator.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "xcodebuild",
+            "build-for-testing",
+            "-scheme",
+            "Wikipedia",
+            "-project",
+            "Wikipedia.xcodeproj",
+            "-onlyUsePackageVersionsFromResolvedFile",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "COMPILATION_CACHE_ENABLE_CACHING=YES",
+            "ARCHS=arm64",
+            "ONLY_ACTIVE_ARCH=YES",
+            "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+            "SWIFT_COMPILATION_MODE=singlefile",
+            "GCC_OPTIMIZATION_LEVEL=0",
+            "COMPILER_INDEX_STORE_ENABLE=NO"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+          "root": "."
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "bootstatus",
+            "${SIMULATOR_UDID}",
+            "-b"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:93",
+          "root": ".",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest / Swift Testing",
+      "scope": "unit",
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:129"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "builds",
+      "unit": "WMFComponents",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "build-for-testing",
+        "-scheme",
+        "WMFComponents",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+      "has": "xcodebuild build-for-testing",
+      "what": "Compile the WMFComponents test products for a generic iOS Simulator before the shared simulator boots.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:103"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WMFComponents",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test-without-building",
+        "-scheme",
+        "WMFComponents",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "${DESTINATION}",
+        "-resultBundlePath",
+        "WMFComponents_TestResults",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:99",
+      "has": "xcodebuild test-without-building",
+      "what": "Run the built WMFComponents tests on the shared CI simulator.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "xcodebuild",
+            "build-for-testing",
+            "-scheme",
+            "WMFComponents",
+            "-project",
+            "Wikipedia.xcodeproj",
+            "-onlyUsePackageVersionsFromResolvedFile",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "ARCHS=arm64",
+            "ONLY_ACTIVE_ARCH=YES",
+            "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+            "SWIFT_COMPILATION_MODE=singlefile",
+            "GCC_OPTIMIZATION_LEVEL=0",
+            "COMPILER_INDEX_STORE_ENABLE=NO"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+          "root": "."
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "bootstatus",
+            "${SIMULATOR_UDID}",
+            "-b"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:93",
+          "root": ".",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest / Swift Testing",
+      "scope": "unit",
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:140"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "builds",
+      "unit": "WMFData",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "build-for-testing",
+        "-scheme",
+        "WMFData",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+      "has": "xcodebuild build-for-testing",
+      "what": "Compile the WMFData test products for a generic iOS Simulator before the shared simulator boots.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:112"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WMFData",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test-without-building",
+        "-scheme",
+        "WMFData",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "${DESTINATION}",
+        "-resultBundlePath",
+        "WMFData_TestResults",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=YES",
+        "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+        "SWIFT_COMPILATION_MODE=singlefile",
+        "GCC_OPTIMIZATION_LEVEL=0",
+        "COMPILER_INDEX_STORE_ENABLE=NO"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/unit-test-scheme/action.yml:99",
+      "has": "xcodebuild test-without-building",
+      "what": "Run the built WMFData tests on the shared CI simulator.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "xcodebuild",
+            "build-for-testing",
+            "-scheme",
+            "WMFData",
+            "-project",
+            "Wikipedia.xcodeproj",
+            "-onlyUsePackageVersionsFromResolvedFile",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "ARCHS=arm64",
+            "ONLY_ACTIVE_ARCH=YES",
+            "SWIFT_OPTIMIZATION_LEVEL=-Onone",
+            "SWIFT_COMPILATION_MODE=singlefile",
+            "GCC_OPTIMIZATION_LEVEL=0",
+            "COMPILER_INDEX_STORE_ENABLE=NO"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:71",
+          "root": "."
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "bootstatus",
+            "${SIMULATOR_UDID}",
+            "-b"
+          ],
+          "declared_in": ".github/actions/unit-test-scheme/action.yml:93",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "scripts/lint-wmfdata-test-fixtures.sh"
+          ],
+          "declared_in": ".github/workflows/run_unit_tests.yml:149",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest / Swift Testing",
+      "scope": "unit",
+      "also_in": [
+        ".github/workflows/run_unit_tests.yml:156"
+      ],
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "${UI_TEST_CONFIGURATION}",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "-resultBundlePath",
+        "WikipediaUITests_TestResults"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_ui_tests.yml:50",
+      "has": "xcodebuild test",
+      "what": "Execute the UI scheme. Run the fixture-backed English Light UI configuration.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest",
+      "scope": "ui",
+      "env": {
+        "UI_TEST_CONFIGURATION": "English (Light)"
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "${UI_TEST_CONFIGURATION}",
+        "-only-testing:${UI_TEST_CLASS}",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "-resultBundlePath",
+        "SavedUITests_TestResults"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_saved_ui_tests.yml:70",
+      "has": "xcodebuild test",
+      "what": "Execute the UI scheme. Run the fixture-backed Saved tab test class.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest",
+      "scope": "ui",
+      "env": {
+        "UI_TEST_CONFIGURATION": "English (Light)",
+        "UI_TEST_CLASS": "WikipediaUITests/SavedUITests"
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-testPlan",
+        "UITests",
+        "-only-test-configuration",
+        "${UI_TEST_CONFIGURATION}",
+        "${only_testing_args[@]}",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "-resultBundlePath",
+        "WikipediaUITests_E2E_TestResults"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_e2e_ui_tests.yml:77",
+      "has": "xcodebuild test",
+      "what": "Execute the UI scheme. Run live-network smoke tests selected by WikipediaUITests/E2ESmokeTests.txt.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ],
+        "services": [
+          {
+            "name": "Wikipedia public content and search",
+            "at": "Wikipedia/Code/ArticleFetcher.swift:294"
+          }
+        ]
+      },
+      "runner": "XCTest",
+      "scope": "ui",
+      "env": {
+        "UI_TEST_CONFIGURATION": "English (Light, E2E)"
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "builds",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "build-for-testing",
+        "-scheme",
+        "WikipediaUITests",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-testPlan",
+        "UITests",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "-testProductsPath",
+        "WikipediaUITests.xctestproducts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_full_ui_test_plan.yml:53",
+      "has": "xcodebuild build-for-testing",
+      "what": "Build and archive the complete UI test products once for the full-plan workflow.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "tests",
+      "unit": "WikipediaUITests",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "test-without-building",
+        "-only-test-configuration",
+        "${UI_TEST_CONFIGURATION}",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "-testProductsPath",
+        "WikipediaUITests.xctestproducts",
+        "-resultBundlePath",
+        "${RESULT_BUNDLE_PATH}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/run_full_ui_test_plan.yml:115",
+      "has": "xcodebuild test-without-building",
+      "what": "Run one matrix configuration from the uploaded UI test products. The checked-in test plan lists English (Light), English (Light, E2E), Hebrew (Sepia), German (Dark), Vietnamese (Black).",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "argv": [
+            "xcodebuild",
+            "build-for-testing",
+            "-scheme",
+            "WikipediaUITests",
+            "-project",
+            "Wikipedia.xcodeproj",
+            "-onlyUsePackageVersionsFromResolvedFile",
+            "-testPlan",
+            "UITests",
+            "-destination",
+            "${{ steps.simulator.outputs.destination }}",
+            "-testProductsPath",
+            "WikipediaUITests.xctestproducts"
+          ],
+          "declared_in": ".github/workflows/run_full_ui_test_plan.yml:53",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          },
+          {
+            "name": "xcpretty",
+            "at": ".github/actions/unit-test-scheme/action.yml:77"
+          }
+        ]
+      },
+      "runner": "XCTest",
+      "scope": "ui",
+      "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:30",
+      "surface": "ios",
+      "interface": "Wikipedia iOS reader"
+    },
+    {
+      "kind": "builds",
+      "unit": "WMFComponents",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "build",
+        "-scheme",
+        "${BUILD_SCHEME}",
+        "-project",
+        "Wikipedia.xcodeproj",
+        "-onlyUsePackageVersionsFromResolvedFile",
+        "-destination",
+        "${{ steps.simulator.outputs.destination }}",
+        "SWIFT_STRICT_CONCURRENCY=complete"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/strict_concurrency_check.yml:72",
+      "has": "xcodebuild build",
+      "what": "Compile the WMFComponents scheme with strict concurrency and collect warnings for the two named packages.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "env": {
+        "BUILD_SCHEME": "WMFComponents"
+      },
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "xcode-select",
+            "-switch",
+            "/Applications/Xcode_${XCODE_VERSION}.app"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:43",
+          "root": ".",
+          "shell": true
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available"
+          ],
+          "declared_in": ".github/actions/prepare-simulator/action.yml:56",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode 27.1",
+            "at": ".github/workflows/run_unit_tests.yml:18"
+          },
+          {
+            "name": "iOS 27.0 runtime",
+            "at": ".github/workflows/run_unit_tests.yml:19"
+          },
+          {
+            "name": "iPhone 17 simulator",
+            "at": ".github/workflows/run_unit_tests.yml:20"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "XCODE_VERSION",
+      "units": [
+        "Wikipedia",
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/actions/prepare-simulator/action.yml:43"
+      ],
+      "default_in": ".github/workflows/run_unit_tests.yml:18",
+      "what": "CI selects Xcode 27.1."
+    },
+    {
+      "name": "IOS_VERSION",
+      "units": [
+        "Wikipedia",
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/actions/prepare-simulator/action.yml:66"
+      ],
+      "default_in": ".github/workflows/run_unit_tests.yml:19",
+      "what": "CI uses the iOS 27.0 simulator runtime."
+    },
+    {
+      "name": "SIMULATOR_NAME",
+      "units": [
+        "Wikipedia",
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/actions/prepare-simulator/action.yml:68"
+      ],
+      "default_in": ".github/workflows/run_unit_tests.yml:20",
+      "what": "The pinned device name is iPhone 17."
+    },
+    {
+      "name": "SCHEME",
+      "units": [
+        "Wikipedia",
+        "WMFData",
+        "WMFComponents"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/unit-test-scheme/action.yml:72",
+        ".github/actions/unit-test-scheme/action.yml:100"
+      ],
+      "default_in": null,
+      "what": "The unit wrapper takes the scheme from its input."
+    },
+    {
+      "name": "DESTINATION",
+      "units": [
+        "WikipediaUnitTests",
+        "WMFData",
+        "WMFComponents"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/unit-test-scheme/action.yml:103"
+      ],
+      "default_in": null,
+      "what": "Destination output supplied by the simulator setup action."
+    },
+    {
+      "name": "SIMULATOR_UDID",
+      "units": [
+        "WikipediaUnitTests",
+        "WMFData",
+        "WMFComponents"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        ".github/actions/unit-test-scheme/action.yml:92"
+      ],
+      "default_in": null,
+      "what": "Optional device identifier used to boot after unit compilation."
+    },
+    {
+      "name": "UI_TEST_CONFIGURATION",
+      "units": [
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/run_ui_tests.yml:55",
+        ".github/workflows/run_e2e_ui_tests.yml:82",
+        ".github/workflows/run_saved_ui_tests.yml:75",
+        ".github/workflows/run_full_ui_test_plan.yml:116"
+      ],
+      "default_in": ".github/workflows/run_ui_tests.yml:17",
+      "what": "The workflow or matrix supplies the test-plan configuration for the fixture or live lane."
+    },
+    {
+      "name": "UI_TEST_CLASS",
+      "units": [
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/run_saved_ui_tests.yml:76"
+      ],
+      "default_in": ".github/workflows/run_saved_ui_tests.yml:28",
+      "what": "The Saved workflow selects the SavedUITests class."
+    },
+    {
+      "name": "RESULT_BUNDLE_PATH",
+      "units": [
+        "WikipediaUITests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/run_full_ui_test_plan.yml:119"
+      ],
+      "default_in": ".github/workflows/run_full_ui_test_plan.yml:86",
+      "what": "The full UI matrix suffixes result bundles by configuration ID."
+    },
+    {
+      "name": "BUILD_SCHEME",
+      "units": [
+        "WMFComponents"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/strict_concurrency_check.yml:73"
+      ],
+      "default_in": ".github/workflows/strict_concurrency_check.yml:36",
+      "what": "The strict-concurrency build selects WMFComponents."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "Wikipedia",
+      "what": "Public article reading account",
+      "why": "The mapped mobile HTML route serves public articles. Signed-in editing and other account features are outside this flow."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Wikipedia",
+      "what": "macOS toolchain and simulator",
+      "why": "Xcode and the simulated iOS runtime are required. The Windows export was used for static evidence."
+    },
+    {
+      "class": "other_kind",
+      "what": "Static unused-code and fixture checks.",
+      "why": "README.md:27 invokes Periphery and .github/workflows/run_unit_tests.yml:149 checks fixture conventions. The Xcode test invocations are recorded separately."
+    }
+  ]
+}

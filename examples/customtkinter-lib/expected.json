@@ -1,0 +1,208 @@
+{
+  "languages": [
+    {
+      "path": "customtkinter/__init__.py",
+      "language": "Python"
+    },
+    {
+      "path": "examples/simple_example.py",
+      "language": "Python"
+    },
+    {
+      "path": "test/unit_tests/test_ctk.py",
+      "language": "Python"
+    },
+    {
+      "path": "setup.cfg",
+      "language": "INI"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "customtkinter/assets/themes/blue.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "Readme.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "Readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "dev-proces.md",
+      "why": "documentation"
+    },
+    {
+      "path": "documentation_images",
+      "why": "documentation"
+    },
+    {
+      "path": "customtkinter/assets/fonts/Roboto/Roboto-Regular.ttf",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "customtkinter",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "customtkinter",
+        "examples",
+        "test"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "customtkinter",
+          "customtkinter.windows",
+          "customtkinter.windows.widgets",
+          "customtkinter.windows.widgets.appearance_mode",
+          "customtkinter.windows.widgets.core_rendering",
+          "customtkinter.windows.widgets.core_widget_classes",
+          "customtkinter.windows.widgets.font",
+          "customtkinter.windows.widgets.image",
+          "customtkinter.windows.widgets.scaling",
+          "customtkinter.windows.widgets.theme",
+          "customtkinter.windows.widgets.utility"
+        ],
+        "entry_files": [
+          "customtkinter/__init__.py",
+          "examples/simple_example.py",
+          "examples/complex_example.py",
+          "examples/example_background_image.py",
+          "examples/image_example.py",
+          "examples/scrollable_frame_example.py",
+          "test/unit_tests/test_all.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.7",
+      "declared_in": "setup.cfg#options.python_requires"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "customtkinter",
+      "name": "darkdetect",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "typing_extensions",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "packaging",
+      "declared": "*",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "setup.cfg"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "setuptools",
+      "declared": ">=42",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "wheel",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "darkdetect",
+      "declared": "~=0.7.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "typing-extensions",
+      "declared": "~=4.4.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "packaging",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "customtkinter",
+      "name": "setuptools",
+      "declared": "*",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Tkinter",
+      "unit": "customtkinter",
+      "evidence": "customtkinter/windows/ctk_tk.py#L1"
+    },
+    {
+      "name": "setuptools",
+      "unit": "customtkinter",
+      "evidence": "pyproject.toml#L3"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The unit is a library with a local desktop display dependency and no managed network services."
+  },
+  "traps": [
+    "pyproject.toml declares the setuptools build backend but setup.cfg names the project, lists packages and runtime dependencies, and sets Python >=3.7.",
+    "requirements.txt provides separate constraints. The setup.cfg runtime typing_extensions requirement applies only to Python 3.7 or earlier.",
+    "CTkImage and three examples import Pillow, which is not an install_requires dependency.",
+    "There is no standalone console script or __main__.py. The package exports run_showroom and Python example scripts supply desktop entry points.",
+    "The automated harness is a Tk event-loop script. The CTkEntry script is separate and opens its own window.",
+    "The MIT LICENSE and MIT classifier conflict with the Creative Commons Zero value in setup.cfg's license field; the bundled Roboto fonts carry Apache License 2.0 metadata."
+  ],
+  "cases": [
+    "dot-folder-facts",
+    "documentation-tree",
+    "binary-file"
+  ]
+}

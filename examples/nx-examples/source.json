@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/nrwl/nx-examples",
+  "commit": "5be502c280a451cf73b790da688442cf755cd372",
+  "licence": "MIT",
+  "why": "Official Nx monorepo showcase combining an Angular products storefront, a React + Rsbuild shopping cart micro-frontend, an ASP.NET Core 10 Minimal API emitting build-time OpenAPI for TypeScript codegen, 13 shared workspace libraries (NgRx/React state, Web Components, assets, styles), Cypress E2E suites, CircleCI with Nx Cloud distributed task execution, and Netlify deployment."
+}

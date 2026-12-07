@@ -1,0 +1,143 @@
+"""Unit tests for upgraded Nx (`premap.nx`) and native Lerna (`premap.lerna`, `lerna_major`, `npm_tests`) support."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from daodan.core import build_units, premap, preparation, snapshot
+from daodan.core.dynamic import javascript as dynamic_js
+from daodan.core.indexers import typescript as ts_indexer
+from daodan.core.snapshot_store import open_snapshot
+
+
+def _context(tmp_path: Path, files: dict[str, str]):
+    project = tmp_path / "project"
+    for rel, text in files.items():
+        target = project / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    store = open_snapshot(manifest)
+    return premap.Context(manifest, store)
+
+
+def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
+    project_json = json.dumps({
+        "name": "web",
+        "projectType": "application",
+        "targets": {
+            "build": {"executor": "@nx/vite:build", "configurations": {"production": {}}},
+            "serve": {"executor": "@nx/vite:dev-server", "options": {"port": 4200}},
+            "test": {"executor": "@nx/vite:test"},
+        },
+    }, indent=2)
+    ctx = _context(tmp_path, {
+        "nx.json": "{}\n",
+        "apps/web/project.json": project_json,
+        "libs/ui/package.json": json.dumps({"name": "@org/ui", "scripts": {"build": "tsc"}}, indent=2),
+    })
+    cmds = premap.nx.commands(ctx)
+    payload = {
+        "projects": [
+            {
+                "name": "web",
+                "root": "apps/web",
+                "projectType": "application",
+                "dependsOn": ["@org/ui"],
+                "targets": {
+                    "build": {"executor": "@nx/vite:build", "configurations": ["production"], "dependsOn": ["^build"]},
+                    "serve": {"executor": "@nx/vite:dev-server", "options": {"port": 4200}},
+                    "test": {"executor": "@nx/vite:test"},
+                    "vite:preview": {"executor": "nx:run-commands", "options": {"command": "vite preview"}},
+                },
+            },
+            {
+                "name": "@org/ui",
+                "root": "libs/ui",
+                "projectType": "library",
+                "dependsOn": [],
+                "targets": {"build": {"executor": "nx:run-script", "options": {"script": "build"}}},
+            },
+        ],
+        "gaps": [],
+    }
+    out = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
+    facts = out["facts"]
+    assert facts["workspace"] == [{"root": ".", "tool": "nx", "members": ["apps/web", "libs/ui"]}]
+
+    units = {u["name"]: u for u in facts["units"]}
+    assert units["web"]["kind"] == "nx-project" and units["web"]["depends_on"] == ["@org/ui"]
+    assert units["@org/ui"]["kind"] == "npm-package"
+
+    assert [s["argv"] for s in facts["starts"]] == [["npx", "--no", "nx", "run", "web:serve"]]
+    assert facts["starts"][0]["port"] == 4200 and facts["starts"][0]["root"] == "apps/web"
+    assert sorted(b["argv"][-1] for b in facts["builds"]) == ["@org/ui:build", "web:build"]
+    assert facts["tests"] == [{"root": "apps/web", "runner": "nx", "argv": ["npx", "--no", "nx", "run", "web:test"],
+                               "declared_in": "apps/web/project.json#targets.test", "args": []}]
+
+    by_path = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in facts["command_files"]}
+    web_nodes = by_path["apps/web/project.json"]
+    assert web_nodes["web:build"]["line"] is not None
+    assert web_nodes["web:build"]["needs"] == ["^build"]
+    assert web_nodes["web:build:production"]["call"] == ["npx", "--no", "nx", "run", "web:build:production"]
+    assert web_nodes["web:vite:preview"]["line"] is None
+    assert "nx-project" in ts_indexer.UNIT_KINDS and "nx" in ts_indexer.WORKSPACES
+
+
+def test_lerna_model_emits_workspace_units_graph_and_command_files(tmp_path):
+    ctx = _context(tmp_path, {
+        "lerna.json": json.dumps({"version": "1.0.0"}),
+        "packages/a/package.json": json.dumps({"name": "pkg-a", "scripts": {"build": "tsc", "test": "jest"}}),
+        "packages/b/package.json": json.dumps({"name": "pkg-b", "scripts": {"test": "jest"}}),
+    })
+    # Static reader defaults to packages/* when `packages` is omitted in lerna.json.
+    [static_unit] = build_units._lerna(ctx.inventory, "lerna.json", json.dumps({"version": "1.0.0"}))
+    assert static_unit["members"] == ["packages/*"]
+
+    cmds = premap.lerna.commands(ctx)
+    assert len(cmds) == 2 and all(c["tool"] == "lerna" for c in cmds)
+    list_json = json.dumps([
+        {"name": "pkg-a", "version": "1.0.0", "private": False, "location": "/work/packages/a"},
+        {"name": "pkg-b", "version": "1.0.0", "private": True, "location": "/work/packages/b"},
+    ])
+    graph_json = json.dumps({"pkg-a": ["jest"], "pkg-b": ["pkg-a", "jest"]})
+    out = premap.lerna.read(ctx, cmds, [
+        {"returncode": 0, "stdout": list_json, "stderr": ""},
+        {"returncode": 0, "stdout": graph_json, "stderr": ""},
+    ])
+    facts = out["facts"]
+    assert facts["workspace"] == [{"root": ".", "tool": "lerna", "members": ["packages/a", "packages/b"]}]
+    units = {u["name"]: u for u in facts["units"]}
+    assert "depends_on" not in units["pkg-a"]
+    assert units["pkg-b"]["depends_on"] == ["pkg-a"]
+    [listing] = facts["command_files"]
+    assert listing["path"] == "lerna.json"
+    assert [n["call"] for n in listing["nodes"]] == [["npx", "--no", "lerna", "run", "build"],
+                                                     ["npx", "--no", "lerna", "run", "test"]]
+
+
+def test_lerna_major_reads_yarn_and_pnpm_lockfiles():
+    yarn_lock = '# yarn lockfile v1\n\nlerna@^5.1.0:\n  version "5.6.2"\n  resolved "https://registry.yarnpkg.com/lerna/-/lerna-5.6.2.tgz"\n'
+    assert preparation.lerna_major({}, yarn_lock, "yarn.lock") == 5
+    pnpm_lock = "lockfileVersion: '9.0'\nimporters:\n  .:\n    devDependencies:\n      lerna:\n        specifier: ^8.0.0\n        version: 8.1.9\n"
+    assert preparation.lerna_major({}, pnpm_lock, "pnpm-lock.yaml") == 8
+
+
+def test_npm_tests_detects_lerna_and_javascript_scripts_sets_nx_env(tmp_path):
+    ctx = _context(tmp_path, {
+        "package.json": json.dumps({"scripts": {"test": "lerna run test"}}),
+    })
+    out = premap.npm_tests.run(ctx)
+    assert out["facts"]["tests"][0]["runner"] == "lerna"
+
+    planned = {
+        "runs": [
+            {"root": "apps/web", "runner": "nx", "declared_in": "apps/web/project.json#targets.test",
+             "argv": ["npx", "--no", "nx", "run", "web:test"], "script": True},
+        ],
+        "toolchains": [],
+    }
+    _, execute, _ = dynamic_js.scripts(planned, [])
+    assert "NX_DAEMON=false" in execute and "NX_NO_CLOUD=true" in execute and "NX_SKIP_NX_CACHE=true" in execute
+    assert "CI=true exec npx --no nx run web:test" in execute

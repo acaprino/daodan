@@ -1,0 +1,41 @@
+{
+  "args": "tests/test_ant_command_nodes.py::test_ant_model_reports_why_a_build_xml_could_not_load tests/test_real_jvm_build_tools.py::test_real_jvm_build_tool[ant] -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "ant",
+      "repository": "apache/ant",
+      "commit": "4cf0cdeecacdc2c4e7c33a38ed999f299b886a61",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "java",
+        "-Dant.home=/daodan/state/tools/ant",
+        "-Dant.library.dir=/daodan/state/tools/ant/lib",
+        "--class-path",
+        "/daodan/state/tools/ant/lib/*",
+        "/daodan/state/in/AntModel.java",
+        "build.xml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ant@1.10.18; module apache-ant at build.xml",
+      "gap": "src/etc/testcases/core/include/included_file_parse_error/build.xml: ant listing exited with status 1: Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 | src/etc/testcases/core/include/included_file_task_error/build.xml: ant listing exited with status 1: Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 | src/etc/testcases/core/include/including_file_parse_error/build.xml: ant listing exited with status 1: Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 | src/etc/testcases/core/include/including_file_task_error/build.xml: ant listing exited with status 1: Picked up JAVA_TOOL_OPTIONS:  -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128"
+    },
+    {
+      "tool": "ant",
+      "repository": "apache/ant",
+      "commit": "4cf0cdeecacdc2c4e7c33a38ed999f299b886a61",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "ant",
+        "jars"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Building jar: /work/build/lib/ant.jar",
+      "gap": ""
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k \"meson or bazel or autotools\" -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && meson setup --wrap-mode nodownload \"$b\" >&2 && meson introspect \"$b\" --targets --projectinfo"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "The Meson build system\nVersion: 1.12.1\nSource dir: /work\nBuild dir: /tmp/tmp.Dxi5rFMLtm\nBuild type: native build\n\nmeson.build:2:11: ERROR: Command `/work/meson/get-version.py --package-version` failed with status 1.\n\nA full log can be found at /tmp/tmp.Dxi5rFMLtm/meson-logs/meson-log.txt",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "introspect",
+        "meson.build",
+        "--targets",
+        "--projectinfo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson-target opus: src/meson.build",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "setup",
+        "--wrap-mode",
+        "nodownload",
+        "/daodan/state/coverage-build"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "The Meson build system\nVersion: 1.12.1\nSource dir: /work\nBuild dir: /daodan/state/coverage-build\nBuild type: native build\n\nmeson.build:2:11: ERROR: Command `/work/meson/get-version.py --package-version` failed with status 1.\n\nA full log can be found at /daodan/state/coverage-build/meson-logs/meson-log.txt",
+      "gap": "[]"
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "test",
+        "-C",
+        "/daodan/state/coverage-build",
+        "--print-errorlogs",
+        "test_opus_api"
+      ],
+      "returncode": 1,
+      "status": "failed",
+      "evidence": "ERROR: No such build data file as '/daodan/state/coverage-build/meson-private/build.dat'.",
+      "gap": "[]"
+    },
+    {
+      "tool": "bazel",
+      "repository": "bazelbuild/examples",
+      "commit": "c511c5d8659148c4d6ef715f24864c90cc25a6ab",
+      "phase": "discovery",
+      "cwd": "cpp-tutorial/stage3",
+      "argv": [],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "[{\"cause\": \"the step did not start: it needs hosts the user has not approved: github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443, codeload.github.com:443; answer in the app, then analyze again\", \"detail\": \"2 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443, codeload.github.com:443; answer in the app, then analyze again\", \"kind\": \"model_not_run\", \"remedy\": \"answer in the app, then analyze again\", \"source\": \"bazel@9.3.1\"}, {\"detail\": \"the step did not start: it needs hosts the user has not approved: github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443, codeload.github.com:443; answer in the app, then analyze again\", \"hosts\": [\"github.com\", \"objects.githubusercontent.com\", \"release-assets.githubusercontent.com\", \"codeload.github.com\"], \"kind\": \"approval_required\", \"source\": \"bazel@9.3.1\"}, {\"detail\": \"1 C files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 1, \"kind\": \"code_outside_units\", \"language\": \"C\", \"path\": \"cpp-tutorial/stage3/lib\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"1 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 1, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"cpp-tutorial/stage3/lib\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"3 C++ files that no unit of kind autotools-project, bazel-target, cmake-target, go-module, make-target, meson-target, msbuild-project holds\", \"files\": 3, \"kind\": \"code_outside_units\", \"language\": \"C++\", \"path\": \"cpp-tutorial/stage3/main\", \"source\": \"premap@daodan/premap/v1\"}, {\"detail\": \"3 Starlark files and no analyzer lists the language: their code is in no graph\", \"files\": 3, \"kind\": \"no_analyzer\", \"language\": \"Starlark\", \"source\": \"premap@daodan/premap/v1\"}]"
+    },
+    {
+      "tool": "bazel",
+      "repository": "bazelbuild/examples",
+      "commit": "c511c5d8659148c4d6ef715f24864c90cc25a6ab",
+      "phase": "restore",
+      "cwd": "cpp-tutorial/stage3",
+      "argv": [
+        "bazel",
+        "--batch",
+        "fetch",
+        "//main:hello-world"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "the step did not start: it needs hosts the user has not approved: github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443, codeload.github.com:443; answer in the app, then analyze again"
+    },
+    {
+      "tool": "bazel",
+      "repository": "bazelbuild/examples",
+      "commit": "c511c5d8659148c4d6ef715f24864c90cc25a6ab",
+      "phase": "launch",
+      "cwd": "cpp-tutorial/stage3",
+      "argv": [
+        "bazel",
+        "--batch",
+        "run",
+        "//main:hello-world"
+      ],
+      "returncode": null,
+      "status": "blocked",
+      "evidence": "",
+      "gap": "the step did not start: it needs hosts the user has not approved: github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443, codeload.github.com:443; answer in the app, then analyze again"
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "autotools-project libogg: configure.ac",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "autoreconf",
+        "-fi"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "libtoolize: putting auxiliary files in '.'.\nlibtoolize: copying file './ltmain.sh'\nlibtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.\nlibtoolize: copying file 'm4/libtool.m4'\nlibtoolize: copying file 'm4/ltoptions.m4'\nlibtoolize: copying file 'm4/ltsugar.m4'\nlibtoolize: copying file 'm4/ltversion.m4'\nlibtoolize: copying file 'm4/lt~obsolete.m4'\naclocal: warning: couldn't open directory 'm4': No such file or directory\nconfigure.ac:5: installing './compile'\nconfigure.ac:5: installing './config.guess'\nconfigure.ac:5: installing './config.sub'\nconfigure.ac:9: installing './install-sh'\nconfigure.ac:9: installing './missing'\nsrc/Makefile.am: installing './depcomp'\nparallel-tests: installing './test-driver'",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "mkdir -p \"/daodan/state/coverage-build\" && source=\"$PWD\" && cd \"/daodan/state/coverage-build\" && exec \"$source/configure\""
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "size of int16_t... 2\nchecking size of uint16_t... 2\nchecking size of u_int16_t... 2\nchecking size of int32_t... 4\nchecking size of uint32_t... 4\nchecking size of u_int32_t... 4\nchecking size of int64_t... 8\nchecking size of uint64_t... 8\nchecking size of short... 2\nchecking size of int... 4\nchecking size of long... 8\nchecking size of long long... 8\nchecking for working memcmp... yes\nchecking that generated files are newer than configure... done\nconfigure: creating ./config.status\nconfig.status: creating Makefile\nconfig.status: creating src/Makefile\nconfig.status: creating doc/Makefile\nconfig.status: creating doc/libogg/Makefile\nconfig.status: creating include/Makefile\nconfig.status: creating include/ogg/Makefile\nconfig.status: creating include/ogg/config_types.h\nconfig.status: creating libogg.spec\nconfig.status: creating ogg.pc\nconfig.status: creating ogg-uninstalled.pc\nconfig.status: creating config.h\nconfig.status: executing libtool commands\nconfig.status: executing depfiles commands",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "make",
+        "-C",
+        "/daodan/state/coverage-build",
+        "-j2",
+        "check"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ake[2]: Leaving directory '/daodan/state/coverage-build/include/ogg'\nmake[2]: Entering directory '/daodan/state/coverage-build/include'\nmake[2]: Nothing to be done for 'check-am'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/include'\nmake[1]: Leaving directory '/daodan/state/coverage-build/include'\nMaking check in doc\nmake[1]: Entering directory '/daodan/state/coverage-build/doc'\nMaking check in libogg\nmake[2]: Entering directory '/daodan/state/coverage-build/doc/libogg'\nmake[2]: Nothing to be done for 'check'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/doc/libogg'\nmake[2]: Entering directory '/daodan/state/coverage-build/doc'\nmake[2]: Nothing to be done for 'check-am'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/doc'\nmake[1]: Leaving directory '/daodan/state/coverage-build/doc'\nmake[1]: Entering directory '/daodan/state/coverage-build'\nmake[1]: Leaving directory '/daodan/state/coverage-build'\nmake: Leaving directory '/daodan/state/coverage-build'",
+      "gap": ""
+    }
+  ]
+}

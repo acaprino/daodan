@@ -1,0 +1,696 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "customtkinter-lib",
+  "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:22",
+      "has": "python -m pip install --upgrade build",
+      "what": "Installs the build frontend used by the release guide.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "customtkinter"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Readme.md:55",
+      "has": "pip3 install customtkinter",
+      "what": "Installs the published package from the package index for host applications.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "customtkinter",
+        "--upgrade"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Readme.md:57",
+      "has": "pip3 install customtkinter --upgrade",
+      "what": "Upgrades a published CustomTkinter installation.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "."
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "pyproject.toml:3",
+        "setup.cfg:35"
+      ],
+      "why": "The checkout declares a PEP 517 backend and runtime dependencies, while the README's installation command names the published package.",
+      "what": "Installs the pinned checkout and its runtime requirements into the active environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-proces.md:24",
+      "has": "python -m build",
+      "what": "Builds the source distribution and wheel using the declared setuptools backend.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "--upgrade",
+            "build"
+          ],
+          "declared_in": "dev-proces.md:22"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-c",
+        "import customtkinter as ctk; ctk.run_showroom()"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "Readme.md:97",
+        "Readme.md:98",
+        "customtkinter/__init__.py:92"
+      ],
+      "why": "The README invokes the showroom in a Python snippet. This command uses that snippet via the Python interpreter.",
+      "what": "Opens the desktop showroom.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/simple_example.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/simple_example.py:72"
+      ],
+      "why": "This example instantiates the desktop app and enters its Tk main loop. It has no separate shell script.",
+      "what": "Simple widget showcase.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/complex_example.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/complex_example.py:164"
+      ],
+      "why": "This example instantiates the desktop app and enters its Tk main loop. It has no separate shell script.",
+      "what": "Complex desktop demo with appearance and scaling controls.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/example_background_image.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/example_background_image.py:61"
+      ],
+      "why": "This example instantiates the desktop app and enters its Tk main loop. It has no separate shell script.",
+      "what": "Background-image desktop example.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow",
+            "at": "examples/image_example.py:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/image_example.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/image_example.py:117"
+      ],
+      "why": "This example instantiates the desktop app and enters its Tk main loop. It has no separate shell script.",
+      "what": "Light and dark image asset example.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow",
+            "at": "examples/image_example.py:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "examples/scrollable_frame_example.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/scrollable_frame_example.py:133"
+      ],
+      "why": "This example instantiates the desktop app and enters its Tk main loop. It has no separate shell script.",
+      "what": "Scrollable checkboxes, radiobuttons and image rows.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          },
+          {
+            "name": "Pillow",
+            "at": "examples/image_example.py:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/unit_tests/test_all.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "test/unit_tests/test_all.py:5"
+      ],
+      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
+      "what": "Runs the CTk, CTkToplevel and CTkButton test harnesses sequentially.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "runner": "python",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/unit_tests/test_ctk.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "test/unit_tests/test_ctk.py:107"
+      ],
+      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
+      "what": "Exercises CTk geometry, scaling, appearance mode and iconification.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "runner": "python",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/unit_tests/test_ctk_button.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "test/unit_tests/test_ctk_button.py:38"
+      ],
+      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
+      "what": "Exercises window iconification with a button.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "runner": "python",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/unit_tests/test_ctk_entry.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "test/unit_tests/test_ctk_entry.py:55"
+      ],
+      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
+      "what": "Checks CTkEntry configuration and StringVar binding in a window that needs closing.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "runner": "python",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "test/manual_integration_tests/test_theme_colors.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "test/manual_integration_tests/test_theme_colors.py:85"
+      ],
+      "why": "The file directly starts a local Tk test window when invoked as a Python script.",
+      "what": "Opens a visual integration check for widget colors and appearance mode.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "runner": "python",
+      "scope": "ui",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "customtkinter",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pdb",
+        "examples/simple_example.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "examples/simple_example.py:6",
+        "examples/simple_example.py:72"
+      ],
+      "why": "The source demo is an ordinary Python script with a Tk main loop. pdb can pause before the loop or in a widget callback.",
+      "what": "Starts the simple desktop demo under the standard Python debugger.",
+      "in_daodan": "not measured",
+      "interface": "Desktop examples and showroom",
+      "surface": "desktop",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python >=3.7 with Tkinter and a graphical display",
+            "at": "customtkinter/windows/ctk_tk.py:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "."
+          ],
+          "rests_on": [
+            "pyproject.toml:3",
+            "setup.cfg:35"
+          ]
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "customtkinter",
+      "what": "No root CLI or desktop executable",
+      "why": "setup.cfg declares packages with no console-script entry point. Desktop startup is via Python examples or the documented run_showroom function."
+    },
+    {
+      "class": "no_debug",
+      "unit": "customtkinter",
+      "what": "No debugger workflow is declared",
+      "why": "Examples are regular Python scripts. The debug command is a local proposal."
+    },
+    {
+      "class": "no_login",
+      "unit": "customtkinter",
+      "what": "No application login",
+      "why": "The library controls local desktop widgets and does not provide sign-in."
+    },
+    {
+      "class": "other_kind",
+      "unit": "customtkinter",
+      "what": "Release publishing and version bump",
+      "why": "dev-proces.md documents tbump and twine upload as maintainer release steps."
+    },
+    {
+      "class": "not_established",
+      "unit": "customtkinter",
+      "what": "No exhaustive GUI test command",
+      "why": "test_all.py invokes three test classes. The CTkEntry script and many manual integration scripts run separately and can require a human to close the window."
+    }
+  ]
+}

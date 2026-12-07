@@ -1,0 +1,35 @@
+{
+  "app": "Daodan",
+  "tagPrefix": "v",
+  "files": [
+    "pyproject.toml"
+  ],
+  "locks": [
+    "uv.lock"
+  ],
+  "crates": [
+    "daodan"
+  ],
+  "runner": "ubuntu-latest",
+  "cache": [
+    "~/.cache/ms-playwright"
+  ],
+  "prepare": [
+    "python -m pip install -q uv==0.11.28 pytest",
+    "cd viewer && npm ci",
+    "cd viewer && npm run build",
+    "git diff --exit-code -- daodan/assets docs/pipeline && test -z \"$(git status --porcelain -- daodan/assets docs/pipeline)\"",
+    "cd viewer && npx playwright install --with-deps chromium",
+    "cd viewer && npm run test:ui"
+  ],
+  "build": [
+    "uv build --wheel --out-dir release"
+  ],
+  "checks": [
+    "set -eu; set -- release/daodan-*.whl; test \"$#\" -eq 1; test -f \"$1\"; DAODAN_WHEEL=\"$1\" python -m pytest -q --noconftest tests/test_daodan_package.py",
+    "uv venv \"$RUNNER_TEMP/daodan-wheel\"",
+    "uv pip install --python \"$RUNNER_TEMP/daodan-wheel/bin/python\" release/daodan-*.whl",
+    "cd \"$RUNNER_TEMP\" && \"$RUNNER_TEMP/daodan-wheel/bin/daodan\" snapshot --help"
+  ],
+  "assets": "files"
+}

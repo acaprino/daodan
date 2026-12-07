@@ -1,0 +1,182 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "package.json:14",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 4000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:85",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "node_modules"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:172",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "confirmed",
+     "modules": {
+      "node_modules": [
+       "webview"
+      ],
+      "project": [
+       "webview"
+      ],
+      "simplenote @.": [
+       "webview"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:16",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "node_modules"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:172",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "node_modules": [
+       null
+      ],
+      "project": [
+       null
+      ],
+      "simplenote @.": [
+       null
+      ],
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: npm@bundled with Node: 7 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "simplenote @vip: prepare: 'vip/package.json:2' does not hold 'npm install'"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "node_modules",
+  "project",
+  "simplenote @.",
+  "simplenote @vip"
+ ],
+ "cost": {
+  "calls": 4,
+  "sent": 62239,
+  "repeated": 10008,
+  "received": 6289,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs make dev: webpack dev server on port 4000 plus Electron via wait-on. The README says local login needs an existing test account or production credentials, which `make decrypt_conf` provides.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs dependencies with npm install --legacy-peer-deps, as the README and .npmrc require. The build runs inside the dev-server node.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"package.json test script runs make test, which runs npx jest with jest.config.js. The README confirms unit tests run with npm test.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs dependencies before jest runs.\"}}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:14\",\"Makefile:70\",\"Makefile:73\"],\"why\":\"README's documented start. npm run dev runs make dev, which starts the webpack dev server on port 4000 (Makefile PORT default, line 43) and then launches Electron against it. The dev server's build step runs first.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":{\"node\":\"Makefile:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:85\",\"Makefile:73\"],\"why\":\"dev-server needs build, which runs build-app (webpack) before serving. make dev-server runs it anyway, so it is listed here for completeness.\"},\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:172\",\"Makefile:174\"],\"why\":\"Installs dependencies with npm install --legacy-peer-deps (also set in .npmrc). The README's make decrypt_conf step (Makefile:221) is not a node dependency of dev, so it is not listed here.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:16\",\"Makefile:79\"],\"why\":\"npm test runs make test, which runs jest with ./jest.config.js. The README says unit tests run with npm test.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:172\",\"Makefile:174\"],\"why\":\"Installs dependencies, which jest needs before it can run.\"}}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"vip/package.json:start\",\"args\":[],\"root\":\"vip\",\"argv\":[\"npm\",\"run\",\"start\"],\"source\":\"project\",\"declared_in\":\"vip/package.json:7\",\"has\":\"node ./webapp/index.js\",\"rests_on\":[\"vip/package.json:7\"],\"why\":\"Runs the express webapp entry directly. The surface it serves is not declared in the text, and no port is declared, so surface and port are left null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"vip\",\"argv\":[\"npm\",\"install\"],\"source\":\"convention\",\"declared_in\":\"vip/package.json:2\",\"has\":\"npm install\",\"rests_on\":[\"vip/package.json:2\"],\"why\":\"The module's manifest declares express and @automattic/vip-go, which the start needs installed. No node in the module declares this install.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":\".\",\"argv\":[\"npm\",\"test\"],\"source\":\"project\",\"declared_in\":\"package.json:16\",\"has\":\"make test\",\"rests_on\":[\"package.json:16\",\"Makefile:79\"],\"why\":\"The module has no test script of its own. This is the root project's test, which runs the whole project's jest suite.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":\".\",\"argv\":[\"make\",\"node_modules\"],\"source\":\"project\",\"declared_in\":\"Makefile:172\",\"has\":\"npm prune --legacy-peer-deps\",\"rests_on\":[\"Makefile:172\",\"Makefile:79\"],\"why\":\"The root jest run needs the root node_modules, which this Makefile target prepares.\"}}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:14\",\"Makefile:70\",\"Makefile:73\",\"Makefile:76\"],\"why\":\"npm run dev runs make dev: concurrently starts dev-server (which runs make build, then webpack serve on port 4000 with --hot), and once localhost:4000 answers, make start launches npx electron . . The dev server builds the app itself, so no separate build is listed. The README (step 4) also says to run make decrypt_conf first, which needs a password and is not included in prepare. The README warns that local dev only works with an existing account or production credentials.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:173\",\"Makefile:174\"],\"why\":\"Installs the dependencies (npm install --legacy-peer-deps) that npx needs for webpack and electron.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:16\",\"Makefile:80\"],\"why\":\"npm test runs make test, which runs npx jest --config=./jest.config.js.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:173\",\"Makefile:174\"],\"why\":\"Installs the dependencies (npm install --legacy-peer-deps) that npx needs to run jest.\"}}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

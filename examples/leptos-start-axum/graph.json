@@ -1,0 +1,124 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "leptos-start-axum",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": null,
+      "languages": ["rust", "scss", "toml"],
+      "toolchains": [
+        {"tool": "rust", "version": "nightly", "declared_in": "rust-toolchain.toml"}
+      ],
+      "technologies": ["rust", "cargo", "cargo-leptos", "cargo-generate", "leptos", "leptos_router", "leptos_meta", "leptos_axum", "axum", "tokio", "wasm-bindgen", "webassembly", "console_error_panic_hook", "sass", "lightningcss"],
+      "start": {"command": "cargo leptos watch", "declared_in": "README.md:36", "port": 3000},
+      "build": {"command": "cargo leptos build --release", "declared_in": "README.md:51"},
+      "test": {"command": "cargo leptos end-to-end", "declared_in": "README.md:58", "runner": "playwright", "source": "docs"},
+      "note": "Cargo.toml:2 names the package {{project-name}}, a cargo-generate placeholder Cargo does not accept as a name: the module is named by its root. One crate builds twice: the ssr bin (Cargo.toml:82) and the hydrate cdylib for WASM (Cargo.toml:7, :92)."
+    },
+    {
+      "name": "end2end",
+      "root": "end2end",
+      "tool": "npm",
+      "manifest": "end2end/package.json",
+      "lockfile": "end2end/package-lock.json",
+      "languages": ["typescript", "json"],
+      "toolchains": [],
+      "technologies": ["typescript", "playwright", "npm", "nodejs"],
+      "start": null,
+      "test": {"command": "npx playwright test", "declared_in": "Cargo.toml:70", "runner": "playwright", "source": "project"}
+    }
+  ],
+  "module_edges": [
+    {"from": "end2end", "to": ".", "kind": "test", "declared_in": "Cargo.toml:71", "via": "cargo-leptos end2end-dir; the test opens http://localhost:3000/ (end2end/tests/example.spec.ts:4)"}
+  ],
+  "externals": [],
+  "entry_points": {
+    "route": [
+      {"module": ".", "method": "GET", "path": "/", "literal": "StaticSegment(\"\")", "handler": "src/app.rs::HomePage", "at": "src/app.rs:43", "kind": "Leptos router route, server-rendered through leptos_routes (src/main.rs:18) and hydrated in the browser"},
+      {"module": ".", "method": "GET", "path": "/*", "literal": "file_and_error_handler", "handler": "src/main.rs::main", "at": "src/main.rs:22", "kind": "Axum fallback serving site-root files (/pkg JS, WASM, CSS and public/ assets) or a rendered error page"}
+    ],
+    "page": [
+      {"module": ".", "template": "src/app.rs", "title": "Welcome to Leptos", "rendered_by": "src/app.rs::HomePage", "at": "src/app.rs:52", "route": "/"},
+      {"module": ".", "template": "src/app.rs", "title": "Page not found.", "rendered_by": "src/app.rs::App", "at": "src/app.rs:42", "route": "*", "kind": "router fallback for unmatched paths"}
+    ],
+    "layout": [
+      {"module": ".", "template": "src/app.rs", "symbol": "src/app.rs::shell", "at": "src/app.rs:8", "used_by": ["src/main.rs:20", "src/main.rs:22"], "kind": "HTML document shell with AutoReload, HydrationScripts and MetaTags"}
+    ],
+    "action": [
+      {"label": "Click Me: {count}", "in": "src/app.rs", "at": "src/app.rs:59", "does": "increments the count signal"}
+    ],
+    "main": [
+      {"module": ".", "symbol": "src/main.rs::main", "at": "src/main.rs:4", "how": "tokio main of the Axum server, compiled only with the ssr feature (bin-features, Cargo.toml:82)"},
+      {"module": ".", "symbol": "src/lib.rs::hydrate", "at": "src/lib.rs:5", "how": "wasm_bindgen export run by the hydration scripts, compiled only with the hydrate feature (lib-features, Cargo.toml:92)"},
+      {"module": ".", "symbol": "src/main.rs::main", "at": "src/main.rs:35", "how": "empty main when the ssr feature is off: no client-side main, hydration lives in src/lib.rs (src/main.rs:36-38)"}
+    ],
+    "test": [
+      {"module": "end2end", "symbol": "end2end/tests/example.spec.ts", "at": "end2end/tests/example.spec.ts:3", "name": "homepage has title and heading text", "runner": "playwright"}
+    ]
+  },
+  "routes": [
+    {"caller": "end2end/tests/example.spec.ts:4", "module": ".", "method": "GET", "path": "/", "handler": "src/app.rs::HomePage", "kind": "Playwright page.goto of http://localhost:3000/"},
+    {"caller": "src/app.rs:16", "module": ".", "method": "GET", "path": "/*", "handler": "src/main.rs:22", "kind": "JS and WASM bundle under /pkg loaded by HydrationScripts"},
+    {"caller": "src/app.rs:34", "module": ".", "method": "GET", "path": "/*", "handler": "src/main.rs:22", "kind": "stylesheet /pkg/{{project-name}}.css"}
+  ],
+  "external_calls": [],
+  "stores": {
+    "signal/count": {
+      "node_type": "entità",
+      "kind": "in-memory Leptos RwSignal in the browser",
+      "declared_in": ["src/app.rs:54"],
+      "writes": ["src/app.rs::HomePage"],
+      "reads": ["src/app.rs::HomePage"]
+    },
+    "files/target-site": {
+      "node_type": "filesystem",
+      "kind": "cargo-leptos site root directory, generated and untracked",
+      "declared_in": ["Cargo.toml:47", "Cargo.toml:51", "Cargo.toml:59"],
+      "writes": [],
+      "reads": ["src/main.rs:22"],
+      "note": "written by cargo-leptos (not in the checkout) from style/main.scss, the compiled lib target and the public/ assets"
+    }
+  },
+  "config": [
+    {"key": "package.metadata.leptos.output-name", "kind": "cargo-leptos setting", "value": "{{project-name}}", "declared_in": ["Cargo.toml:44"], "reads": ["src/main.rs:11"]},
+    {"key": "package.metadata.leptos.site-root", "kind": "cargo-leptos setting", "value": "target/site", "declared_in": ["Cargo.toml:47"], "reads": ["src/main.rs:11"]},
+    {"key": "package.metadata.leptos.site-pkg-dir", "kind": "cargo-leptos setting", "value": "pkg", "declared_in": ["Cargo.toml:51"], "reads": ["src/main.rs:11"]},
+    {"key": "package.metadata.leptos.style-file", "kind": "cargo-leptos setting", "value": "style/main.scss", "declared_in": ["Cargo.toml:54"], "reads": []},
+    {"key": "package.metadata.leptos.assets-dir", "kind": "cargo-leptos setting (env LEPTOS_ASSETS_DIR)", "value": "public", "declared_in": ["Cargo.toml:59"], "reads": []},
+    {"key": "package.metadata.leptos.site-addr", "kind": "cargo-leptos setting", "value": "127.0.0.1:3000", "declared_in": ["Cargo.toml:62"], "reads": ["src/main.rs:11", "src/main.rs:12"]},
+    {"key": "package.metadata.leptos.reload-port", "kind": "cargo-leptos setting", "value": "3001", "declared_in": ["Cargo.toml:65"], "reads": ["src/main.rs:11", "src/app.rs:15"]},
+    {"key": "package.metadata.leptos.end2end-cmd", "kind": "cargo-leptos setting", "value": "npx playwright test", "declared_in": ["Cargo.toml:70"], "reads": []},
+    {"key": "package.metadata.leptos.end2end-dir", "kind": "cargo-leptos setting", "value": "end2end", "declared_in": ["Cargo.toml:71"], "reads": []},
+    {"key": "package.metadata.leptos.browserquery", "kind": "cargo-leptos setting", "value": "defaults", "declared_in": ["Cargo.toml:74"], "reads": []},
+    {"key": "package.metadata.leptos.env", "kind": "cargo-leptos setting", "value": "DEV", "declared_in": ["Cargo.toml:77"], "reads": []},
+    {"key": "package.metadata.leptos.bin-features", "kind": "cargo-leptos setting", "value": "[\"ssr\"]", "declared_in": ["Cargo.toml:82"], "reads": []},
+    {"key": "package.metadata.leptos.bin-default-features", "kind": "cargo-leptos setting", "value": "false", "declared_in": ["Cargo.toml:87"], "reads": []},
+    {"key": "package.metadata.leptos.lib-features", "kind": "cargo-leptos setting", "value": "[\"hydrate\"]", "declared_in": ["Cargo.toml:92"], "reads": []},
+    {"key": "package.metadata.leptos.lib-default-features", "kind": "cargo-leptos setting", "value": "false", "declared_in": ["Cargo.toml:97"], "reads": []},
+    {"key": "package.metadata.leptos.lib-profile-release", "kind": "cargo-leptos setting", "value": "wasm-release", "declared_in": ["Cargo.toml:102"], "reads": [], "note": "names the [profile.wasm-release] of Cargo.toml:35"},
+    {"key": "features.ssr", "kind": "Cargo feature", "declared_in": ["Cargo.toml:25"], "reads": ["Cargo.toml:82", "src/main.rs:2", "src/main.rs:34"]},
+    {"key": "features.hydrate", "kind": "Cargo feature", "declared_in": ["Cargo.toml:20"], "reads": ["Cargo.toml:92", "src/lib.rs:3"]},
+    {"key": "LEPTOS_OUTPUT_NAME", "kind": "environment variable documented for running the server binary", "declared_in": ["README.md:81"], "reads": ["src/main.rs:11"]},
+    {"key": "LEPTOS_SITE_ROOT", "kind": "environment variable documented for running the server binary", "declared_in": ["README.md:82"], "reads": ["src/main.rs:11"]},
+    {"key": "LEPTOS_SITE_PKG_DIR", "kind": "environment variable documented for running the server binary", "declared_in": ["README.md:83"], "reads": ["src/main.rs:11"]},
+    {"key": "LEPTOS_SITE_ADDR", "kind": "environment variable documented for running the server binary", "declared_in": ["README.md:84"], "reads": ["src/main.rs:11"]},
+    {"key": "LEPTOS_RELOAD_PORT", "kind": "environment variable documented for running the server binary", "declared_in": ["README.md:85"], "reads": ["src/main.rs:11"]},
+    {"key": "LEPTOS_ASSETS_DIR", "kind": "environment variable overriding assets-dir for cargo-leptos", "declared_in": ["Cargo.toml:58"], "reads": []},
+    {"key": "CI", "kind": "environment variable read by the Playwright configuration", "declared_in": ["end2end/playwright.config.ts:27"], "reads": ["end2end/playwright.config.ts:27", "end2end/playwright.config.ts:29", "end2end/playwright.config.ts:31"]},
+    {"key": "nightly", "kind": "cargo-generate placeholder (prompt, default No)", "declared_in": ["cargo-generate.toml:2"], "reads": ["cargo-generate.toml:4", "Cargo.toml:10", "Cargo.toml:11"]},
+    {"key": "project-name", "kind": "cargo-generate built-in placeholder", "declared_in": ["Cargo.toml:2"], "reads": ["Cargo.toml:44", "src/app.rs:34"]},
+    {"key": "crate_name", "kind": "cargo-generate built-in placeholder", "declared_in": ["src/main.rs:9"], "reads": ["src/main.rs:9"]}
+  ],
+  "gaps": [
+    {"what": "Leptos routes are written inside the view! macro (src/app.rs:42-44) and become Axum routes only at start, through generate_route_list (src/main.rs:15) and leptos_routes (src/main.rs:18)", "class": "framework_routing"},
+    {"what": "the tracked sources are a cargo-generate template: Cargo.toml:10-11 carry Liquid {% if %} tags (not valid TOML), Cargo.toml:2 and :44 and src/app.rs:34 carry {{project-name}}, src/main.rs:9 imports {{crate_name}} (not valid Rust); no tool reads the manifest or compiles the crate before cargo leptos new / cargo generate substitutes them", "class": "templated_source"},
+    {"what": "the /pkg file names of the JS, WASM and CSS bundle come from output-name (Cargo.toml:44) inside HydrationScripts and cargo-leptos; no line of the checkout writes the JS or WASM path", "class": "generated_route"},
+    {"what": "the live-reload server on reload-port 3001 (Cargo.toml:65) that AutoReload (src/app.rs:15) connects to is part of cargo-leptos, outside the checkout; its path and protocol are not listed", "class": "outside_repository"},
+    {"what": "no Cargo.lock: .gitignore:8 ignores it, so no Rust dependency has a resolved version", "class": "no_lockfile"},
+    {"what": "end2end/playwright.config.ts:39 comments out baseURL and :101-104 comment out webServer: the test hard-codes http://localhost:3000/ and expects the server to be running (cargo leptos end-to-end starts it)", "class": "note"},
+    {"what": "the repository has no CI workflow, Dockerfile, compose file, debug configuration or Rust unit test", "class": "note"}
+  ]
+}

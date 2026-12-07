@@ -96,3 +96,22 @@ def test_dangling_edges_leave_a_gap_without_discarding_the_workspace_model():
     assert "package_graphs" not in result["facts"]
     assert result["facts"]["units"]
     assert [g["kind"] for g in result["gaps"]] == ["model_partial"]
+
+
+def test_a_workspace_s_tests_are_cargo_test_in_its_root_with_workspace_for_several_members():
+    """Cargo's own answers for a three-member workspace and a crate it excludes: one `cargo test --workspace` from the
+    workspace root, whatever folder answered; a package alone has `cargo test` in its folder, declared by its manifest."""
+    result = read(workspace_answers())
+    assert result["facts"]["tests"] == [
+        {"root": ".", "runner": "cargo test", "declared_in": "Cargo.toml", "args": ["--workspace"]},
+        # a crate outside the workspace (its `exclude`) is a workspace of its own
+        {"root": "crates/experimental", "runner": "cargo test", "declared_in": "crates/experimental/Cargo.toml",
+         "args": []}]
+    alone = {"packages": [{"id": "tool 0.1.0", "name": "tool", "manifest_path": "/work/tool/Cargo.toml",
+                           "targets": [{"kind": ["bin"], "name": "tool", "src_path": "/work/tool/src/main.rs"}],
+                           "dependencies": []}],
+             "workspace_members": ["tool 0.1.0"], "workspace_root": "/work/tool", "resolve": None}
+    answer = {"returncode": 0, "stdout": json.dumps(alone), "stderr": "", "root": "/work"}
+    command = {"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", "--no-deps"], "cwd": "tool"}
+    facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(headers={})), [command], [answer])["facts"]
+    assert facts["tests"] == [{"root": "tool", "runner": "cargo test", "declared_in": "tool/Cargo.toml", "args": []}]

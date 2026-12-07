@@ -1,0 +1,126 @@
+{
+  "languages": [
+    { "path": "src/main.rs", "language": "Rust" },
+    { "path": "build.rs", "language": "Rust" },
+    { "path": "Cargo.toml", "language": "TOML" },
+    { "path": "Cross.toml", "language": "TOML" },
+    { "path": "rustfmt.toml", "language": "TOML" },
+    { "path": ".github/workflows/ci.yaml", "language": "YAML" },
+    { "path": ".github/workflows/require-changelog-for-PRs.yml", "language": "YAML" },
+    { "path": ".github/dependabot.yml", "language": "YAML" },
+    { "path": "res/bandwhich.svg", "language": "SVG" },
+    { "path": "README.md", "language": "Markdown" }
+  ],
+  "excluded": [
+    { "path": "README.md", "why": "documentation" },
+    { "path": "INSTALL.md", "why": "documentation" },
+    { "path": "CONTRIBUTING.md", "why": "documentation" },
+    { "path": "CHANGELOG.md", "why": "documentation" },
+    { "path": "CODE_OF_CONDUCT.md", "why": "documentation" },
+    { "path": "LICENSE.md", "why": "documentation" },
+    { "path": "res/demo.gif", "why": "binary" },
+    { "path": "src/display/components/snapshots/", "why": "generated" },
+    { "path": "src/tests/cases/snapshots/", "why": "generated" }
+  ],
+  "units": [
+    {
+      "name": "bandwhich",
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": ["src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["src/main.rs"],
+        "build_tags": ["default", "ui_test"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    { "tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml#package.rust-version" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yaml#jobs.check-fmt.strategy.matrix" },
+    { "tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yaml#jobs.check-fmt.strategy.matrix" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "nightly", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yaml#jobs.build-release.steps.Install Rust" },
+    { "tool": "rust", "version": "stable", "declared_in": ".github/workflows/publish-crate.yaml#jobs.publish-to-crates-io.steps.Install Rust" }
+  ],
+  "dependencies": [
+    { "unit": "bandwhich", "name": "chrono", "declared": "0.4", "resolved": "0.4.44", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap-verbosity-flag", "declared": "3.0.4", "resolved": "3.0.4", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap", "declared": "4.5.61", "resolved": "4.6.1", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "crossterm", "declared": "0.29.0", "resolved": "0.29.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "ctrlc", "declared": "3.5", "resolved": "3.5.2", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "derive_more", "declared": "2.1.1", "resolved": "2.1.1", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "eyre", "declared": "0.6.12", "resolved": "0.6.12", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "itertools", "declared": "0.14.0", "resolved": "0.14.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "log", "declared": "0.4.29", "resolved": "0.4.29", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "once_cell", "declared": "1.21.4", "resolved": "1.21.4", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "pnet", "declared": "0.35.0", "resolved": "0.35.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "pnet_macros_support", "declared": "0.35.0", "resolved": "0.35.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "ratatui", "declared": "0.30.0", "resolved": "0.30.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "resolv-conf", "declared": "0.7.6", "resolved": "0.7.6", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "simplelog", "declared": "0.12.2", "resolved": "0.12.2", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "thiserror", "declared": "2.0.18", "resolved": "2.0.18", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "tokio", "declared": "1.52", "resolved": "1.52.3", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "hickory-resolver", "declared": "0.26.1", "resolved": "0.26.1", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "unicode-width", "declared": "0.2.2", "resolved": "0.2.2", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "strum", "declared": "0.28.0", "resolved": "0.28.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "procfs", "declared": "0.18.0", "resolved": "0.18.0", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "regex", "declared": "1.12.3", "resolved": "1.12.3", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "netstat2", "declared": "0.11.2", "resolved": "0.11.2", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "sysinfo", "declared": "0.39.1", "resolved": "0.39.1", "scope": "runtime", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "insta", "declared": "1.47.2", "resolved": "1.47.2", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "packet-builder", "declared": "0.7.0", "resolved": "0.7.0", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "pnet_base", "declared": "0.35.0", "resolved": "0.35.0", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "regex", "declared": "1.12.3", "resolved": "1.12.3", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "rstest", "declared": "0.26.1", "resolved": "0.26.1", "scope": "dev", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap", "declared": "4.5.61", "resolved": "4.6.1", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap-verbosity-flag", "declared": "3.0.4", "resolved": "3.0.4", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap_complete", "declared": "4.6.5", "resolved": "4.6.5", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "clap_mangen", "declared": "0.3.0", "resolved": "0.3.0", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "derive_more", "declared": "2.1.1", "resolved": "2.1.1", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "eyre", "declared": "0.6.12", "resolved": "0.6.12", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "strum", "declared": "0.28.0", "resolved": "0.28.0", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "http_req", "declared": "0.14.5", "resolved": "0.14.5", "scope": "build", "declared_in": "Cargo.toml" },
+    { "unit": "bandwhich", "name": "zip", "declared": "8.6.0", "resolved": "8.6.0", "scope": "build", "declared_in": "Cargo.toml" }
+  ],
+  "frameworks": [
+    { "name": "Ratatui", "unit": "bandwhich", "evidence": "Cargo.toml#L41" },
+    { "name": "Crossterm", "unit": "bandwhich", "evidence": "Cargo.toml#L32" },
+    { "name": "clap", "unit": "bandwhich", "evidence": "Cargo.toml#L31" },
+    { "name": "Tokio", "unit": "bandwhich", "evidence": "Cargo.toml#L45" },
+    { "name": "libpnet", "unit": "bandwhich", "evidence": "Cargo.toml#L39" }
+  ],
+  "services": [
+    { "name": "DNS", "kind": "dns", "evidence": "src/network/dns/resolver.rs#L41" },
+    { "name": "GitHub", "kind": "api", "evidence": ".github/workflows/release.yaml#L33" },
+    { "name": "crates.io", "kind": "registry", "evidence": ".github/workflows/publish-crate.yaml#L28" }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "build.rs compiles src/cli.rs via include!() at build time to generate shell completions and a man page, and on Windows downloads npcap-sdk-1.13.zip over HTTPS to extract and link Packet.lib; running tests on Windows also requires Npcap."
+  },
+  "traps": [
+    "build.rs uses include!(\"src/cli.rs\") to reuse the clap Opt definition at build time, duplicating 5 crates (clap, clap-verbosity-flag, derive_more, eyre, strum) across [dependencies] and [build-dependencies], and on Windows downloads https://npcap.com/dist/npcap-sdk-1.13.zip into target/ to extract Packet.lib.",
+    "Cargo.toml defines an opt-in ui_test feature (default = []) that gates all 30 ratatui UI snapshot tests in src/tests/cases/ui.rs via #[cfg(feature = \"ui_test\")] in src/tests/cases/mod.rs:3.",
+    "[dev-dependencies] fetches packet-builder 0.7.0 from a git branch (https://github.com/cyqsimon/packet_builder.git, branch patch-pnet-0.35, locked to 9911566055bba746a4d9b8189e3657ac818beb4d in Cargo.lock).",
+    "OS socket-to-process resolution uses platform-gated dependencies (procfs on Linux/Android, regex + lsof subprocess on macOS/FreeBSD, netstat2 + sysinfo on Windows), and regex is declared both as a macOS/FreeBSD runtime dependency and as a cross-platform dev-dependency.",
+    "resolv-conf 0.7.6 is declared in [dependencies] (Cargo.toml:42) even though reverse DNS lookups are implemented via hickory-resolver.",
+    "src/display/components/snapshots/ and src/tests/cases/snapshots/ contain 73 generated insta .snap snapshot baselines, and rustfmt.toml is an empty tracked file.",
+    "Cross.toml passes BANDWHICH_GEN_DIR into cross containers so cross-compiled release builds write generated completions and man pages to the workflow's assets directory."
+  ],
+  "cases": [
+    "locked-versions",
+    "transitive-not-direct",
+    "build-variants",
+    "scope-from-groups",
+    "build-only-dependency",
+    "needs-build",
+    "documentation-tree",
+    "binary-file",
+    "generated-file",
+    "dot-folder-facts"
+  ]
+}

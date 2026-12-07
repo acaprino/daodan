@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/obytes/react-native-template-obytes",
+  "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+  "licence": "MIT",
+  "why": "Production Expo React Native (iOS/Android/Web) starter template with pnpm, Expo Router, TanStack Query and Form, Zustand + MMKV local storage, Uniwind/Tailwind v4, Jest + Maestro E2E, EAS Build and GitHub Actions CI, plus independent create-obytes-app scaffolding CLI and Astro Starlight docs units."
+}

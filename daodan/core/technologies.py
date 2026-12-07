@@ -34,6 +34,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core.build_units import _family  # noqa: E402
 from daodan.core import confinement  # noqa: E402
+from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import premap  # noqa: E402
@@ -144,20 +145,14 @@ def _resolved_libraries(graph: dict, member: int) -> list[dict]:
     """The external packages reachable from a workspace member, including that member's own dev dependencies."""
     nodes = graph["nodes"]
     direct = {edge["to"] for edge in nodes[member]["dependencies"]}
-    pending = list(direct)
-    seen = {member}
-    result = []
-    while pending:
-        index = pending.pop()
-        if index in seen:
-            continue
-        seen.add(index)
-        node = nodes[index]
-        if "manifest" not in node and not node.get("local"):
-            result.append({"ecosystem": graph["ecosystem"], "name": node["name"], "version": node["version"],
-                           "direct": index in direct, "path": graph["path"]})
-        # Cargo builds a dependency without that dependency's own development requirements.
-        pending.extend(edge["to"] for edge in node["dependencies"] if edge.get("kind") != "dev")
+
+    def needs(index: int) -> list[int]:  # Cargo builds a dependency without that dependency's own development requirements
+        return [edge["to"] for edge in nodes[index]["dependencies"] if edge.get("kind") != "dev"]
+
+    result = [{"ecosystem": graph["ecosystem"], "name": nodes[index]["name"], "version": nodes[index]["version"],
+               "direct": index in direct, "path": graph["path"]}
+              for index in graph_algorithms.reachable(direct, needs) - {member}
+              if "manifest" not in nodes[index] and not nodes[index].get("local")]
     return sorted(result, key=lambda row: (not row["direct"], row["name"], row["version"]))
 
 

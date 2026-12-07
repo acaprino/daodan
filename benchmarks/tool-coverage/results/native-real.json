@@ -1,0 +1,243 @@
+{
+  "args": "tests/test_real_native_task_tools.py tests/test_codebase_map_container.py::FakeEngineTest::test_long_phase_scripts_are_copied_with_the_callers_lazy_inputs tests/test_codebase_map_container.py::FakeEngineTest::test_commands_run_by_network_with_their_streams_apart_and_in_order tests/test_codebase_map_container_runner.py::test_an_offline_tool_runs_preparation_when_its_command_needs_a_toolchain -q --tb=short",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "make",
+      "repository": "antirez/kilo",
+      "commit": "323d93b29bd89a2cb446de90c4ed4fea1764176e",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "make",
+        "-pnk",
+        "--no-print-directory"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Makefile:3 \u2192 make kilo",
+      "gap": ""
+    },
+    {
+      "tool": "make",
+      "repository": "antirez/kilo",
+      "commit": "323d93b29bd89a2cb446de90c4ed4fea1764176e",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "make",
+        "kilo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cc -o kilo kilo.c -Wall -W -pedantic -std=c99\nVerified: test -x kilo",
+      "gap": ""
+    },
+    {
+      "tool": "just",
+      "repository": "casey/just",
+      "commit": "2638e9c0941edb1f409da7426fa7842887656973",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "just",
+        "--justfile",
+        "justfile",
+        "--dump",
+        "--dump-format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "justfile:140 \u2192 just quine",
+      "gap": ""
+    },
+    {
+      "tool": "just",
+      "repository": "casey/just",
+      "commit": "2638e9c0941edb1f409da7426fa7842887656973",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "just",
+        "quine"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "It was a quine!\nmkdir -p tmp\ncc tmp/gen0.c -o tmp/gen0\n./tmp/gen0 > tmp/gen1.c\ncc tmp/gen1.c -o tmp/gen1\n./tmp/gen1 > tmp/gen2.c\ndiff tmp/gen1.c tmp/gen2.c\nrm -r tmp\n",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "go-task/task",
+      "commit": "19bf8757e1f557c36fe074eb947b44d443af3016",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "--taskfile",
+        "Taskfile.yml",
+        "--list-all",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Taskfile.yml:126 \u2192 task sleepit:run",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "go-task/task",
+      "commit": "19bf8757e1f557c36fe074eb947b44d443af3016",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "sleepit:run",
+        "--",
+        "version"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "sleepit version unknown\ntask: [sleepit:build] go build -o /work/bin/sleepit ./cmd/sleepit\n",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "CircleCI-Public/chunk-cli",
+      "commit": "c2df69bfa0e81b05ea75bff29421d859d2315983",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "--taskfile",
+        "Taskfile.yml",
+        "--list-all",
+        "--json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Taskfile.yml:9 \u2192 task build",
+      "gap": ""
+    },
+    {
+      "tool": "task",
+      "repository": "CircleCI-Public/chunk-cli",
+      "commit": "c2df69bfa0e81b05ea75bff29421d859d2315983",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "task",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "g v0.4.7\ngo: downloading github.com/charmbracelet/colorprofile v0.4.3\ngo: downloading github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4\ngo: downloading github.com/charmbracelet/x/term v0.2.2\ngo: downloading github.com/clipperhouse/displaywidth v0.11.0\ngo: downloading github.com/lucasb-eyer/go-colorful v1.4.1\ngo: downloading github.com/clipperhouse/uax29/v2 v2.7.0\ngo: downloading github.com/russross/blackfriday/v2 v2.1.0\ngo: downloading github.com/xo/terminfo v1.0.0\ngo: downloading github.com/muesli/cancelreader v0.2.2\ngo: downloading github.com/charmbracelet/x/termios v0.1.1\ngo: downloading github.com/charmbracelet/x/windows v0.2.2\ngo: downloading github.com/yuin/goldmark v1.8.6\ngo: downloading github.com/yuin/goldmark-emoji v1.0.5\ngo: downloading github.com/alecthomas/chroma/v2 v2.27.0\ngo: downloading github.com/microcosm-cc/bluemonday v1.0.27\ngo: downloading github.com/charmbracelet/x/exp/slice v0.0.0-20250327172914-2fdc97757edf\ngo: downloading golang.org/x/text v0.43.0\ngo: downloading golang.org/x/net v0.61.0\ngo: downloading github.com/aymerick/douceur v0.2.0\ngo: downloading github.com/gorilla/css v1.0.1\ngo: downloading github.com/dlclark/regexp2/v2 v2.2.1\nVerified: test -x dist/chunk",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "alexrios/uuid",
+      "commit": "ac4752a42b01a798e87a4e21c7feb32c2f425dc0",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "tasks",
+        "ls",
+        "--json",
+        "--hidden"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": ".mise.toml:9 \u2192 mise run test",
+      "gap": ""
+    },
+    {
+      "tool": "mise",
+      "repository": "alexrios/uuid",
+      "commit": "ac4752a42b01a798e87a4e21c7feb32c2f425dc0",
+      "phase": "target",
+      "cwd": ".",
+      "argv": [
+        "mise",
+        "run",
+        "test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[test] $ zig build test\n",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "docker-compose",
+        "-f",
+        "compose.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 command_files entries",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "discovery",
+      "cwd": "flask",
+      "argv": [
+        "sh",
+        "-c",
+        "cd . && exec daodan-dockerfile --compose compose.yaml",
+        "compose.yaml"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "1 docker_builds entries",
+      "gap": ""
+    },
+    {
+      "tool": "buildkit",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "image",
+      "cwd": "flask",
+      "argv": [
+        "buildctl",
+        "build",
+        "--opt",
+        "target=builder"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Build and image import; on this temporary checkout only: registry-1.docker.io, auth.docker.io, production.cloudfront.docker.com",
+      "gap": ""
+    },
+    {
+      "tool": "compose",
+      "repository": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "phase": "service",
+      "cwd": "flask",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "web"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Daodan checks web readiness on port 8000",
+      "gap": ""
+    }
+  ]
+}

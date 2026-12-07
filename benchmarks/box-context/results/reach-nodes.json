@@ -1,0 +1,1808 @@
+[
+ {
+  "case": "actual",
+  "nodes": 141,
+  "uncovered_by_premap": [
+   {
+    "unit": "@actual-app/cli",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "packages/cli",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "node dist/cli.js --version",
+      "declared_in": "packages/cli/package.json:12",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no node of packages/cli/package.json at packages/cli/package.json:12",
+      "in_prose": false,
+      "shown": "no",
+      "build": {
+       "argv": "yarn build:cli",
+       "build_in_node": true,
+       "node": "package.json:build:cli"
+      }
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "@actual-app/core",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/loot-core",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "declared_in": "package.json:25",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "package.json:start:desktop",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "@actual-app/sync-server",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": "packages/sync-server",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "yarn start:server-dev",
+      "declared_in": "package.json:24",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "package.json:start:server-dev",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "@actual-app/web",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/desktop-client",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "declared_in": "package.json:25",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "package.json:start:desktop",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "desktop-electron",
+    "kind": "starts",
+    "surface": "webview",
+    "unit_root": "packages/desktop-electron",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "yarn start:desktop",
+      "declared_in": "package.json:25",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "package.json:start:desktop",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "biff",
+  "nodes": 0,
+  "uncovered_by_premap": [
+   {
+    "unit": "project",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "clj -M:demo",
+      "declared_in": "libs/authenticate/deps.edn:14",
+      "root": "below",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for libs/authenticate/deps.edn",
+      "in_prose": false,
+      "shown": "no"
+     },
+     {
+      "need": 1,
+      "argv": "clj -M:demo",
+      "declared_in": "libs/datastar/deps.edn:15",
+      "root": "below",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for libs/datastar/deps.edn",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "project",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "clojure -M:run test",
+      "declared_in": "deps.edn:2",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for deps.edn",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   }
+  ]
+ },
+ {
+  "case": "czkawka",
+  "nodes": 74,
+  "uncovered_by_premap": [
+   {
+    "unit": "cedinia @cedinia",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "cedinia",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "cargo run -p cedinia",
+      "declared_in": "cedinia/TMP_INSTALL.md:40",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for cedinia/TMP_INSTALL.md",
+      "in_prose": false,
+      "shown": "no"
+     },
+     {
+      "need": 5,
+      "argv": "cargo run --bin cedinia",
+      "declared_in": "justfile:43",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:run",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "cedinia @cedinia",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "cedinia",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "declared_in": "justfile:333",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "declared_in": "justfile:334",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "czkawka_cli",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "czkawka_cli",
+    "ways": [
+     {
+      "need": 6,
+      "argv": "cargo run --bin czkawka_cli -- --version",
+      "declared_in": "czkawka_cli/Cargo.toml:1",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for czkawka_cli/Cargo.toml",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "czkawka_cli",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "czkawka_cli",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "declared_in": "justfile:333",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "declared_in": "justfile:334",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "czkawka_gui",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "czkawka_gui",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "cargo run --bin czkawka_gui",
+      "declared_in": "justfile:43",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:run",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 3,
+      "argv": "cargo run --release --bin czkawka_gui",
+      "declared_in": "czkawka_gui/README.md:104",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for czkawka_gui/README.md",
+      "in_prose": true,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": true,
+    "shown": "full"
+   },
+   {
+    "unit": "czkawka_gui",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "czkawka_gui",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "declared_in": "justfile:333",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "declared_in": "justfile:334",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "krokiet",
+    "kind": "starts",
+    "surface": "desktop",
+    "unit_root": "krokiet",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "just run krokiet",
+      "declared_in": "AGENTS.md:365",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for AGENTS.md",
+      "in_prose": false,
+      "shown": "no"
+     },
+     {
+      "need": 1,
+      "argv": "cargo run --bin krokiet",
+      "declared_in": "justfile:43",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:run",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "krokiet",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "krokiet",
+    "ways": [
+     {
+      "need": 7,
+      "argv": "just test",
+      "declared_in": "justfile:333",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 8,
+      "argv": "cargo test --workspace",
+      "declared_in": "justfile:334",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "justfile:test",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "fiber-go-template",
+  "nodes": 20,
+  "uncovered_by_premap": [
+   {
+    "unit": "github.com/create-go-app/fiber-go-template",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make run",
+      "declared_in": "Makefile:27",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:build",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 1,
+      "argv": "go run .",
+      "declared_in": "go.mod:1",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for go.mod",
+      "in_prose": false,
+      "shown": "no"
+     },
+     {
+      "need": 2,
+      "argv": "make docker.run",
+      "declared_in": "Makefile:39",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:migrate.force",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "github.com/create-go-app/fiber-go-template",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 3,
+      "argv": "make test",
+      "declared_in": "Makefile:20",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:lint",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 4,
+      "argv": "go test -v -timeout 30s -coverprofile=cover.out -cover ./...",
+      "declared_in": "Makefile:21",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:lint",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "healthchecks",
+  "nodes": 2,
+  "uncovered_by_premap": [
+   {
+    "unit": "project",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "./manage.py runserver",
+      "declared_in": "README.md:132",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for README.md",
+      "in_prose": true,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": true,
+    "shown": "no"
+   },
+   {
+    "unit": "project",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "./manage.py test",
+      "declared_in": "README.md:126",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for README.md",
+      "in_prose": true,
+      "shown": "no"
+     },
+     {
+      "need": 2,
+      "argv": "python manage.py test",
+      "declared_in": ".github/workflows/tests.yml:59",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for .github/workflows/tests.yml",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": true,
+    "shown": "no"
+   }
+  ]
+ },
+ {
+  "case": "javapoet",
+  "nodes": 0,
+  "uncovered_by_premap": []
+ },
+ {
+  "case": "linkding",
+  "nodes": 25,
+  "uncovered_by_premap": [
+   {
+    "unit": "linkding @.",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make serve",
+      "declared_in": "Makefile:11",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:init",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 1,
+      "argv": "uv run manage.py runserver 127.0.0.1:8000",
+      "declared_in": "Makefile:12",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:init",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "linkding @.",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "make test",
+      "declared_in": "Makefile:17",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:tasks",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 3,
+      "argv": "uv run pytest -n auto",
+      "declared_in": "Makefile:18",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:tasks",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "mealie",
+  "nodes": 54,
+  "uncovered_by_premap": [
+   {
+    "unit": "mealie @.",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "mise run py",
+      "declared_in": "mise.toml:86",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "mise.toml:docs",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "mealie @.",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 4,
+      "argv": "mise run py:test",
+      "declared_in": "mise.toml:102",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "mise.toml:py:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 5,
+      "argv": "uv run pytest -n auto --dist loadfile",
+      "declared_in": "mise.toml:105",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "mise.toml:py:test",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 6,
+      "argv": "uv run pytest tests/",
+      "declared_in": "AGENTS.md:109",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for AGENTS.md",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "otel-demo",
+  "nodes": 96,
+  "uncovered_by_premap": [
+   {
+    "unit": "Accounting",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/accounting",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "Accounting",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/accounting",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "cart @src/cart/src",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/cart/src",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "cart @src/cart/src",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/cart/src",
+    "ways": [
+     {
+      "need": 10,
+      "argv": "dotnet test",
+      "declared_in": "src/cart/cart.slnx:8",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/cart/cart.slnx",
+      "in_prose": false,
+      "shown": "no"
+     },
+     {
+      "need": 11,
+      "argv": "dotnet test ./tests/cart.tests.csproj",
+      "declared_in": "src/cart/src/Dockerfile:30",
+      "root": "above",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/cart/src/Dockerfile",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "currency",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/currency",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 4,
+      "argv": "docker compose up currency",
+      "declared_in": "src/currency/README.md:20",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "compose.yaml:currency",
+      "in_prose": true,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": true,
+    "shown": "full"
+   },
+   {
+    "unit": "currency",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/currency",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "email",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/email",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "email",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/email",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "flagd_ui",
+    "kind": "starts",
+    "surface": "web",
+    "unit_root": "src/flagd-ui",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 5,
+      "argv": "mix phx.server",
+      "declared_in": "src/flagd-ui/README.md:19",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/flagd-ui/README.md",
+      "in_prose": true,
+      "shown": "no"
+     },
+     {
+      "need": 6,
+      "argv": "iex -S mix phx.server",
+      "declared_in": "src/flagd-ui/README.md:19",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/flagd-ui/README.md",
+      "in_prose": true,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": true,
+    "shown": "full"
+   },
+   {
+    "unit": "flagd_ui",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/flagd-ui",
+    "ways": [
+     {
+      "need": 13,
+      "argv": "mix test",
+      "declared_in": "src/flagd-ui/Dockerfile:45",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/flagd-ui/Dockerfile",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "fraud-detection",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/fraud-detection",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "fraud-detection",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/fraud-detection",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "frontend",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/frontend",
+    "ways": [
+     {
+      "need": 14,
+      "argv": "make run-frontend-tests",
+      "declared_in": "Makefile:230",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/checkout",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/checkout",
+    "ways": [
+     {
+      "need": 12,
+      "argv": "go test ./...",
+      "declared_in": "src/checkout/go.mod:1",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/checkout/go.mod",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/product-catalog",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/product-catalog",
+    "ways": [
+     {
+      "need": 15,
+      "argv": "go test ./...",
+      "declared_in": "src/product-catalog/go.mod:1",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/product-catalog/go.mod",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "opentelemetry-demo-ad",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/ad",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "opentelemetry-demo-ad",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/ad",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "opentelemetry-demo-recommendation",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/recommendation",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 9,
+      "argv": "./gradlew bootRun",
+      "declared_in": "src/recommendation/build.gradle:8",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/recommendation/build.gradle",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "opentelemetry-demo-recommendation",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/recommendation",
+    "ways": [
+     {
+      "need": 16,
+      "argv": "./gradlew test",
+      "declared_in": "src/recommendation/build.gradle:110",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/recommendation/build.gradle",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "openteletry-demo/quote",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/quote",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 8,
+      "argv": "docker compose up quote",
+      "declared_in": "src/quote/README.md:22",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "compose.yaml:quote",
+      "in_prose": true,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": true,
+    "shown": "full"
+   },
+   {
+    "unit": "openteletry-demo/quote",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/quote",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "payment",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/payment",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "payment",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/payment",
+    "ways": [
+     {
+      "need": 18,
+      "argv": "make run-telemetry-tests",
+      "declared_in": "Makefile:234",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:run-frontend-tests",
+      "in_prose": false,
+      "shown": "full"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "shipping",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": "src/shipping",
+    "ways": [
+     {
+      "need": 1,
+      "argv": "make start",
+      "declared_in": "Makefile:313",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     },
+     {
+      "need": 3,
+      "argv": "make start-minimal",
+      "declared_in": "Makefile:325",
+      "root": "above",
+      "found": false,
+      "in_node": true,
+      "node": "Makefile:start",
+      "in_prose": false,
+      "shown": "full",
+      "build": {
+       "argv": "make build",
+       "build_in_node": true,
+       "node": "Makefile:build"
+      }
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "shipping",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": "src/shipping",
+    "ways": [
+     {
+      "need": 17,
+      "argv": "cargo test",
+      "declared_in": "src/shipping/README.md:22",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/shipping/README.md",
+      "in_prose": true,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": true,
+    "shown": "no"
+   }
+  ]
+ },
+ {
+  "case": "python-semver",
+  "nodes": 11,
+  "uncovered_by_premap": [
+   {
+    "unit": "semver",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "pysemver --version",
+      "declared_in": "pyproject.toml:62",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "pyproject.toml:pysemver",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 1,
+      "argv": "python3 -m semver --version",
+      "declared_in": "src/semver/__main__.py:5",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for src/semver/__main__.py",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   },
+   {
+    "unit": "semver",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "tox",
+      "declared_in": "docs/contribute/run-test-suite.rst:17",
+      "root": "same",
+      "found": false,
+      "in_node": true,
+      "node": "tox.ini:testenv",
+      "in_prose": false,
+      "shown": "full"
+     },
+     {
+      "need": 3,
+      "argv": "pytest",
+      "declared_in": "tox.ini:21",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no node of tox.ini at tox.ini:21",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": true,
+    "in_prose": false,
+    "shown": "full"
+   }
+  ]
+ },
+ {
+  "case": "simplenote-electron",
+  "nodes": 38,
+  "uncovered_by_premap": []
+ },
+ {
+  "case": "tududi",
+  "nodes": 61,
+  "uncovered_by_premap": []
+ },
+ {
+  "case": "zls",
+  "nodes": 0,
+  "uncovered_by_premap": [
+   {
+    "unit": "zls",
+    "kind": "starts",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 0,
+      "argv": "zig-out/bin/zls",
+      "declared_in": "build.zig:211",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for build.zig",
+      "in_prose": false,
+      "shown": "no",
+      "build": {
+       "argv": "zig build",
+       "build_in_node": false,
+       "node": null
+      }
+     },
+     {
+      "need": 1,
+      "argv": "zig-out/bin/zls --version",
+      "declared_in": "build.zig:211",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for build.zig",
+      "in_prose": false,
+      "shown": "no",
+      "build": {
+       "argv": "zig build",
+       "build_in_node": false,
+       "node": null
+      }
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   },
+   {
+    "unit": "zls",
+    "kind": "tests",
+    "surface": null,
+    "unit_root": ".",
+    "ways": [
+     {
+      "need": 2,
+      "argv": "zig build test",
+      "declared_in": "build.zig:256",
+      "root": "same",
+      "found": false,
+      "in_node": false,
+      "node": null,
+      "why": "no reader for build.zig",
+      "in_prose": false,
+      "shown": "no"
+     }
+    ],
+    "in_node": false,
+    "in_prose": false,
+    "shown": "no"
+   }
+  ]
+ }
+]

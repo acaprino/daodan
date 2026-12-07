@@ -1,7 +1,7 @@
 """Daodan's standalone file-format register, Linguist base catalogue, and content language detection (`daodan.formats`).
 
 Owns:
-- `data/file-formats.json` (`register`): accepted languages, extensions, manifests, excluded directories, forbidden names.
+- `data/file-formats.json` (`register`): accepted languages, extensions, manifests, excluded directories.
 - `data/linguist-catalog.json` (`catalog`): static base extracted from `github-linguist` YAML (`languages.yml`,
   `vendor.yml`, `documentation.yml`); no Linguist code or grammar is installed or executed.
 - `data/language-rules.toml` + `rules/` (`detection`): content disambiguation for shared extensions (`.ts`, `.sql`, `.h`).
@@ -18,7 +18,6 @@ from .register import (
     DATA_DIR,
     DEPENDENCY_DIRECTORIES,
     DOCUMENTS,
-    FORBIDDEN,
     LINGUIST_NAMES,
     MAKEFILES,
     MANIFESTS,
@@ -26,7 +25,6 @@ from .register import (
     PRESENTATION,
     READ_DOT_DIRECTORIES,
     SCHEMA,
-    SECRET_NAMES,
     SOURCES,
     STACK_SOURCES,
 )
@@ -48,7 +46,6 @@ __all__ = [
     "DEPENDENCY_DIRECTORIES",
     "DOCUMENTS",
     "Detection",
-    "FORBIDDEN",
     "LINGUIST_NAMES",
     "MAKEFILES",
     "MANIFESTS",
@@ -57,7 +54,6 @@ __all__ = [
     "READ_DOT_DIRECTORIES",
     "RULES_PATH",
     "SCHEMA",
-    "SECRET_NAMES",
     "SOURCES",
     "STACK_SOURCES",
     "detect",

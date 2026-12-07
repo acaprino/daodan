@@ -1,0 +1,981 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "subtitleedit",
+  "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "SubtitleEdit.sln"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Restore NuGet dependencies for the whole solution using its declared framework targets.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "declared_in": ".github/workflows/tests.yml:70",
+      "has": "dotnet restore",
+      "also_in": [
+        ".github/workflows/tests.yml:41",
+        ".github/workflows/build-ui.yml:397"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "SubtitleEdit.sln",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Compile the restored solution, including desktop, CLI, library and test projects.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "declared_in": ".github/workflows/tests.yml:73",
+      "has": "dotnet build",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "SubtitleEdit.sln"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/tests.yml:41",
+        ".github/workflows/build-ui.yml:400"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "src/seconv/SeConv.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Build the stand-alone subtitle converter from source.",
+      "in_daodan": "not measured",
+      "declared_in": "src/seconv/README.md:22",
+      "has": "dotnet build src/seconv/SeConv.csproj",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "src/ui/UI.csproj"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Run the editor from source on a supported desktop.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "src/ui/UI.csproj:3",
+        "src/ui/UI.csproj:4",
+        "src/ui/Program.cs:55",
+        "src/ui/Program.cs:337"
+      ],
+      "why": "The app is an executable Avalonia project with a defined entry point. This maps that source launch to dotnet run.",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive desktop session",
+            "at": "src/ui/Program.cs:337"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Avalonia subtitle editor"
+    },
+    {
+      "kind": "starts",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "run",
+        "dk.nikse.subtitleedit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the desktop application after its documented Flatpak package has been installed.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:45",
+      "has": "flatpak run dk.nikse.subtitleedit",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "flatpak",
+            "install",
+            "SubtitleEdit-linux-x64.flatpak"
+          ],
+          "root": ".",
+          "declared_in": "README.md:44"
+        }
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive desktop session",
+            "at": "src/ui/Program.cs:337"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Flatpak",
+            "at": "README.md:44"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Avalonia subtitle editor"
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "formats"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "List subtitle formats understood by the installed command-line converter.",
+      "in_daodan": "not measured",
+      "declared_in": "src/seconv/README.md:48",
+      "has": "seconv formats",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "seconv",
+        "*.srt",
+        "webvtt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Invoke the documented local batch conversion from SubRip to WebVTT.",
+      "in_daodan": "not measured",
+      "declared_in": "src/seconv/README.md:33",
+      "has": "seconv *.srt webvtt",
+      "from_docs": true
+    },
+    {
+      "kind": "tests",
+      "unit": "LibSETests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/libse/LibSETests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the selected xUnit project from the CI library and converter test shard.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "runner": "dotnet test / xUnit v3",
+      "also_in": [
+        ".github/workflows/tests.yml:42"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "SubtitleEdit.sln"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "SubtitleEdit.sln",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "LibUiLogicTests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/libuilogic/LibUiLogicTests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the selected xUnit project from the CI library and converter test shard.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "runner": "dotnet test / xUnit v3",
+      "also_in": [
+        ".github/workflows/tests.yml:42"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "SubtitleEdit.sln"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "SubtitleEdit.sln",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "SeConvTests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/seconv/SeConvTests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the selected xUnit project from the CI library and converter test shard.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "runner": "dotnet test / xUnit v3",
+      "also_in": [
+        ".github/workflows/tests.yml:42"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "SubtitleEdit.sln"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "SubtitleEdit.sln",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/UI/UITests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx",
+        "--filter",
+        "FullyQualifiedName~UITests.Features.Main."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the ui-main namespace selection in an Avalonia Headless test process.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "scope": "ui",
+      "runner": "dotnet test / xUnit v3 with Avalonia Headless",
+      "also_in": [
+        ".github/workflows/tests.yml:47"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "tests/UI/UITests.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "tests/UI/UITests.csproj",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/UI/UITests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx",
+        "--filter",
+        "FullyQualifiedName~UITests.Features.&FullyQualifiedName!~UITests.Features.Main.&FullyQualifiedName!~UITests.Features.Video"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the ui-features namespace selection in an Avalonia Headless test process.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "scope": "ui",
+      "runner": "dotnet test / xUnit v3 with Avalonia Headless",
+      "also_in": [
+        ".github/workflows/tests.yml:51"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "tests/UI/UITests.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "tests/UI/UITests.csproj",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "UITests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/UI/UITests.csproj",
+        "--no-build",
+        "--logger",
+        "trx;LogFileName=tests.trx",
+        "--filter",
+        "(FullyQualifiedName!~UITests.Features.)|(FullyQualifiedName~UITests.Features.Video)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the ui-other namespace selection in an Avalonia Headless test process.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/tests.yml:82",
+      "has": "dotnet test \"$p\" --no-build",
+      "scope": "ui",
+      "runner": "dotnet test / xUnit v3 with Avalonia Headless",
+      "also_in": [
+        ".github/workflows/tests.yml:55"
+      ],
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "restore",
+            "tests/UI/UITests.csproj"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:70"
+        },
+        {
+          "argv": [
+            "dotnet",
+            "build",
+            "tests/UI/UITests.csproj",
+            "--no-restore"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:73"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$env:APP_VER_FULL",
+        "-p:FileVersion=$env:APP_VER_FULL",
+        "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+        "-o",
+        "./publish/windows-x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:414",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "win-arm64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$env:APP_VER_FULL",
+        "-p:FileVersion=$env:APP_VER_FULL",
+        "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+        "-o",
+        "./publish/windows-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:433",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "${{ matrix.runtime }}",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/macos-${{ matrix.arch }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:704",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "linux-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/linux-x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:889",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "UI",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/ui/UI.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "linux-arm64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:DebugSymbols=false",
+        "-p:DebugType=none",
+        "-p:Version=$APP_VER_FULL",
+        "-p:FileVersion=$APP_VER_FULL",
+        "-p:InformationalVersion=$APP_VER_DISPLAY",
+        "-o",
+        "./publish/linux-arm64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Avalonia app for the selected release architecture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-ui.yml:904",
+      "has": "dotnet publish src/ui/UI.csproj",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_VER_FULL",
+            "at": ".github/workflows/build-ui.yml:392"
+          },
+          {
+            "name": "APP_VER_DISPLAY",
+            "at": ".github/workflows/build-ui.yml:391"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "LibSE",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "src/libse/LibSE.csproj",
+        "-c",
+        "Release",
+        "-p:Version=${{ inputs.version }}",
+        "-p:ContinuousIntegrationBuild=true",
+        "-o",
+        "nupkg"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Create a LibSE NuGet package after the library test step in the packaging workflow.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/publish-nuget.yml:47",
+      "has": "dotnet pack src/libse/LibSE.csproj",
+      "before": [
+        {
+          "argv": [
+            "dotnet",
+            "test",
+            "tests/libse/LibSETests.csproj",
+            "-c",
+            "Release"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/publish-nuget.yml:43"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "SeConv",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "src/seconv/SeConv.csproj",
+        "-c",
+        "${{ inputs.build_configuration }}",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "true",
+        "-p:PublishSingleFile=true",
+        "-p:Version=$env:APP_VER_FULL",
+        "-p:FileVersion=$env:APP_VER_FULL",
+        "-p:InformationalVersion=$env:APP_VER_DISPLAY",
+        "-o",
+        "./publish/windows-x64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Publish the self-contained Windows x64 converter. Parallel release jobs also produce Windows ARM64, macOS and Linux outputs.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build-seconv.yml:92",
+      "has": "dotnet publish src/seconv/SeConv.csproj",
+      "also_in": [
+        ".github/workflows/build-seconv.yml:101",
+        ".github/workflows/build-seconv.yml:166",
+        ".github/workflows/build-seconv.yml:176",
+        ".github/workflows/build-seconv.yml:242",
+        ".github/workflows/build-seconv.yml:251"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10 SDK",
+            "at": ".github/workflows/tests.yml:67"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "APP_VER_FULL",
+      "what": "Computed numeric assembly and file version used by release publishing.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:418",
+        ".github/workflows/build-seconv.yml:94"
+      ],
+      "default_in": null,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:392"
+        }
+      ]
+    },
+    {
+      "name": "APP_VER_DISPLAY",
+      "what": "Computed informational version used in release output.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build-ui.yml:420",
+        ".github/workflows/build-seconv.yml:96"
+      ],
+      "default_in": null,
+      "units": [
+        "UI",
+        "SeConv"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build-ui.yml:391"
+        }
+      ]
+    },
+    {
+      "name": "PROJECTS",
+      "what": "Whitespace-separated test project paths selected by the CI matrix.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/tests.yml:81"
+      ],
+      "default_in": null,
+      "units": [
+        "LibSETests",
+        "LibUiLogicTests",
+        "SeConvTests",
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:58"
+        }
+      ]
+    },
+    {
+      "name": "FILTER",
+      "what": "Optional xUnit namespace filter passed to dotnet test for each configured UI shard.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/tests.yml:82"
+      ],
+      "default_in": ".github/workflows/tests.yml:43",
+      "units": [
+        "UITests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/tests.yml:59"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "what": "Account requirement for the standard local subtitle workflows",
+      "why": "Opening, editing and saving local subtitle files and performing local SeConv conversions use local files."
+    },
+    {
+      "class": "no_debug",
+      "what": "Standalone debugger CLI command",
+      "why": "The app enables developer tools in DEBUG builds. The pinned project does not declare a separate debugger launch command."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/jesseduffield/lazygit",
+  "commit": "509975043a0ac3965d1e72235a569063033e5703",
+  "licence": "MIT",
+  "why": "Terminal Git client in one Go module with an interactive staging workflow, local Git subprocesses, a headless integration suite and a test browser."
+}

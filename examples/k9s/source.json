@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/derailed/k9s",
+  "commit": "a54dd89573168e82e0746048ffbce06221941f49",
+  "licence": "Apache-2.0",
+  "why": "Go terminal interface for viewing Kubernetes resources, with an informer-backed table, context-aware settings and separate native, CI and release build paths."
+}

@@ -42,6 +42,24 @@ Misura su container Docker reale (`docker 29.10.0` dentro una VM Sandbox di Moda
 - **Copertura lato server su Vite ESM SSR:** il registratore risponde ai segnali `SIGUSR2` (nessuna lacuna `call_tree_not_recorded`), ma `server_sites` resta `0` sotto Vite ESM SSR (limite già misurato in `T3.B.18`).
 - **API esterna (`api.realworld.show`):** su Node 20 `undici` fallisce la connessione al DNS bloccato dal container (`TypeError: fetch failed` in `app-0.log`, `src/lib/api.js:17`), mentre le risorse HTTP del browser su `code.ionicframework.com`, `fonts.googleapis.com` e `demo.productionready.io` producono la lacuna strutturata `approval_required`.
 
+## Electron su un workspace: `actual` (`T3.B.16.1`, 5 dicembre 2026)
+
+```powershell
+modal run benchmarks/project-model/modal_engine.py --fixture examples/actual --pilot electron \
+    --out benchmarks/project-model/results/explore/engine-electron-actual.json
+```
+
+Corsa `ap-PZJYM78YGb6i2VjulvhNxk`, 426,3 s, [`results/explore/engine-electron-actual.json`](results/explore/engine-electron-actual.json): l'app di `packages/desktop-electron` resta `not_started`, con `build_failed`. `yarn run build` in quella cartella esce con 1: `index.ts(15,38): error TS6305`, i tipi di `packages/loot-core` non sono costruiti. L'esplorazione costruisce la sola cartella dell'avvio (`dynamic/app.py`, `builds.get(root)`), non i pacchetti del workspace da cui dipende. Nessuna correzione è scritta: è un caso solo, e la misura sul banco qui sotto dice quanti progetti hanno la stessa causa.
+
+## L'avvio di ogni progetto del banco (non ancora misurato)
+
+```powershell
+modal run benchmarks/project-model/modal_engine.py --corpus --parallel 8 \
+    --out benchmarks/project-model/results/explore/corpus-starts.json
+```
+
+Ogni progetto di `examples/` passa dal prodotto come con `--case`, in una VM sua (4 CPU, 16 GB, al più 60 minuti); `--only a,b` ne sceglie alcuni. Parametri da provare: `--parallel`. La regola di decisione su che cosa conta come «parte» fuori da `web` e `webview` è del proprietario e non è ancora scritta; nessuna corsa è stata fatta.
+
 ## Meccanismi di profilo sul corpus (`T2.F.1`, 1 dicembre 2026)
 
 Scansione parallela su Modal (`ap-I7IPyTk0p7CxQWExfBYyTs`, driver [`modal_profiles.py`](modal_profiles.py) `--mode corpus`) di tutti i **66** repository pubblici in `examples/*/source.json` (al commit pinnato) e delle **45** fixture sintetiche in `tests/fixtures/benchmarks/project-model/fixtures/`, usando `daodan.core.premap.compose.file_services` e parser dati (`PyYAML SafeLoader`, `xml.etree.ElementTree`, `tomllib`, `json`; nessuna regex sui manifest).
@@ -51,7 +69,7 @@ Scansione parallela su Modal (`ap-I7IPyTk0p7CxQWExfBYyTs`, driver [`modal_profil
   modal run benchmarks/project-model/modal_profiles.py --mode corpus \
       --out benchmarks/project-model/results/profile-mechanisms.json
   ```
-- **Regola di decisione (`T1.C.14` + `docs/specs/architettura.md:160`):**
+- **Regola di decisione (`T1.C.14` + `docs/specs/architettura.md`, «Seguire un flusso attraverso i gruppi»):**
   - Entrano sempre (caso di accettazione Bank of Anthos): **Kubernetes/Kustomize** e **Skaffold**.
   - Ogni altro meccanismo di installazione/avvio del sistema entra se dichiarato da almeno **3** progetti reali del corpus (`examples/`); gli altri restano lacune dichiarate con il conteggio.
 
@@ -95,3 +113,24 @@ Tutte le 24 prove girano in container Docker reale (`buildpack-deps:noble`, `--n
 - **Artefatto completo:** [`results/profile-tools-probe.json`](results/profile-tools-probe.json) (prodotto da [`profile_tools_driver.py`](profile_tools_driver.py)).
 
 
+
+## Profili Kubernetes a 5/5 (7 dicembre 2026)
+
+### Parametri e regola di decisione (scritta prima della misura)
+
+- **Parametri:** Helm `4.3.2`, Kustomize `5.8.3`, Skaffold `2.25.0` nel container di Daodan (`TOOLS["profiles"]`), offline; i moduli sono quelli di `module_derive.derive` sullo stesso snapshot.
+- **Passa** se: Skaffold renderizza la base senza `-p` e ogni profilo, e lega ad almeno i moduli `contacts`, `frontend`, `userservice` di `bank-of-anthos` gli artefatti con Dockerfile e i workload che li eseguono (`production` e `staging`); un `skaffold.yaml` senza `profiles:` dà il profilo `default` col suo artefatto; Kustomize dà su `bank-of-anthos` almeno 10 overlay con i workload scelti dai Service e almeno 3 con le porte dei container; Helm costruisce offline i subchart `file://` e renderizza i file values, con porte di container e Service.
+- **Comando:** `modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_k8s_profiles.py -q" --report benchmarks/tool-coverage/results/k8s-profiles.json`.
+
+### Risultati misurati (corsa Modal `ap-S9JXb71ExKwoFKS7ScbHeX`, 5/5 prove)
+
+| Strumento | Progetto | Esito |
+| --- | --- | --- |
+| Skaffold | `bank-of-anthos` `db35fea9` | base e 7 profili; in `production`/`staging` gli artefatti e i workload `contacts`, `frontend`, `userservice` legati ai moduli omonimi, 6 Service con i workload scelti. `development` è `model_failed`: chiede `iac/.../jwt-secret.yaml`, che lo snapshot trattiene come segreto (in `T2.F.2`, col repository montato intero, rendeva 59 doc). Gli artefatti Jib con contesto alla radice (`balancereader`, `ledgerwriter`, `transactionhistory`) non si legano a un modulo. |
+| Skaffold | `GoogleContainerTools/skaffold` `v2.25.0`, `examples/getting-started` | senza `profiles:`: base renderizzata (Pod `getting-started`), artefatto `skaffold-example` legato al modulo del Dockerfile. |
+| Kustomize | `bank-of-anthos` `db35fea9` | 27 overlay renderizzati (tetto 30 su 52), 19 con i workload scelti dai Service, 6 anche con le porte dei container (es. `accounts-db`: `5432`). |
+| Helm | `linkerd/linkerd2` `stable-2.14.10` (`charts/`, `viz/charts/`) | subchart `file://../partials` costruiti offline (`Chart.yaml` e `requirements.yaml`); `linkerd-viz` col default e con `values-ha.yaml`; `linkerd-control-plane` resta `model_failed` per il certificato che il chart pretende. |
+| Helm | `elastic/cloud-on-k8s` `v2.16.0` (`deploy/`) | `eck-operator`: porta `9443`, Service `elastic-operator-webhook` `443 → 9443` che sceglie `elastic-operator`. |
+
+- **Valutato, non adottato:** `helm dependency build` per i repository di chart remoti (ogni host andrebbe approvato; il render non sarebbe più offline). Le dipendenze remote restano `model_failed`.
+- **Artefatto:** [`../tool-coverage/results/k8s-profiles.json`](../tool-coverage/results/k8s-profiles.json), prova [`tests/test_real_k8s_profiles.py`](../../tests/test_real_k8s_profiles.py).

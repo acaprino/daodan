@@ -1,0 +1,2689 @@
+{
+ "case": "pake",
+ "root": "pake",
+ "scope": "sistema",
+ "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Pake",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "The whole system: a command-line tool that turns a website into a small desktop app by configuring and compiling a Rust Tauri 2 shell, with its GitHub Action, Docker image, tests and CI that builds, notarizes and publishes apps.",
+   "proof": [
+    {
+     "at": "package.json:4",
+     "has": "Turn any website into a lightweight desktop app with one command"
+    },
+    {
+     "at": "src-tauri/Cargo.toml:2",
+     "has": "name = \"pake\""
+    }
+   ]
+  },
+  {
+   "name": "CLI",
+   "type": "applicazione",
+   "inside": "Pake",
+   "members": [
+    "bin",
+    "package.json",
+    "pnpm-lock.yaml",
+    "rollup.config.js",
+    "tsconfig.json",
+    "dist/cli.js",
+    "schema/pake.schema.json",
+    ".npmrc",
+    ".npmignore"
+   ],
+   "what": "The pake command (npm package pake-cli): reads a URL or local folder and options, resolves an icon, writes the app configuration, installs what the build needs and runs tauri build to produce an installer.",
+   "proof": [
+    {
+     "at": "package.json:11",
+     "has": "\"pake\": \"dist/cli.js\""
+    },
+    {
+     "at": "bin/cli.ts:90",
+     "has": "program.action("
+    }
+   ],
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ]
+  },
+  {
+   "name": "Desktop app shell",
+   "type": "applicazione",
+   "inside": "Pake",
+   "members": [
+    "src-tauri/src/main.rs",
+    "src-tauri/src/lib.rs",
+    "src-tauri/src/app/mod.rs",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock",
+    "src-tauri/build.rs",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/tauri.linux.conf.json",
+    "src-tauri/tauri.macos.conf.json",
+    "src-tauri/tauri.windows.conf.json",
+    "src-tauri/capabilities",
+    "src-tauri/icons",
+    "src-tauri/png",
+    "src-tauri/assets",
+    "src-tauri/Info.plist",
+    "src-tauri/entitlements.plist",
+    "src-tauri/rust_proxy.toml",
+    "rust-toolchain.toml"
+   ],
+   "what": "The Rust Tauri 2 template (crate pake, library app_lib) that every packaged app is compiled from: it opens the configured website in a webview window, injects bridge scripts, and offers tray, shortcuts, downloads, notifications, passkeys and content blocking.",
+   "proof": [
+    {
+     "at": "src-tauri/src/main.rs:7",
+     "has": "app_lib::run()"
+    },
+    {
+     "at": "src-tauri/src/lib.rs:290",
+     "has": "pub fn run_app()"
+    }
+   ],
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ]
+  },
+  {
+   "name": "GitHub Action",
+   "type": "altro",
+   "inside": "Pake",
+   "members": [
+    "action.yml"
+   ],
+   "what": "The composite GitHub Action (uses: tw93/Pake) that installs the dependencies, builds the CLI, installs Rust when missing and packages a URL inside another repository's workflow.",
+   "proof": [
+    {
+     "at": "action.yml:1",
+     "has": "Pake Web App Builder"
+    },
+    {
+     "at": "action.yml:129",
+     "has": "node dist/cli.js"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Docker image",
+   "type": "altro",
+   "inside": "Pake",
+   "members": [
+    "Dockerfile",
+    ".dockerignore"
+   ],
+   "what": "The Linux container image that precompiles the Rust shell, builds the CLI and runs it as its entrypoint to produce deb and AppImage packages into /output.",
+   "proof": [
+    {
+     "at": "Dockerfile:77",
+     "has": "ENTRYPOINT [\"node\", \"/pake/dist/cli.js\"]"
+    }
+   ]
+  },
+  {
+   "name": "CI and release workflows",
+   "type": "altro",
+   "inside": "Pake",
+   "members": [
+    ".github/workflows",
+    ".github/actions/setup-env/action.yml",
+    "default_app_list.json"
+   ],
+   "what": "The GitHub Actions workflows and the shared setup action: quality checks and tests, releases of popular apps, the npm package and the Docker image, on-demand app builds and the contributors update.",
+   "proof": [
+    {
+     "at": ".github/workflows/quality-and-test.yml:1",
+     "has": "name: Quality & Testing"
+    },
+    {
+     "at": ".github/actions/setup-env/action.yml:1",
+     "has": "name: Setup Development Environment"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Test suites",
+   "type": "altro",
+   "inside": "Pake",
+   "members": [
+    "tests",
+    "vitest.config.ts"
+   ],
+   "what": "The Vitest unit tests, the Node test runner that drives the built CLI and real builds, and the native WebView, browser and blocking checks run by hand.",
+   "proof": [
+    {
+     "at": "vitest.config.ts:9",
+     "has": "tests/unit/**/*.{test,spec}.{ts,js}"
+    },
+    {
+     "at": "tests/index.js:4",
+     "has": "Unified Test Runner for Pake CLI"
+    }
+   ]
+  },
+  {
+   "name": "Maintenance scripts",
+   "type": "altro",
+   "inside": "Pake",
+   "members": [
+    "scripts",
+    "icns2png.py"
+   ],
+   "what": "Node scripts for releases and reviews (version check, incident ledger check, risk tier, filter list download) and a Python script that converts the bundled .icns icons to PNG.",
+   "proof": [
+    {
+     "at": "scripts/update-filter-lists.mjs:42",
+     "has": "await fetch(url)"
+    },
+    {
+     "at": "icns2png.py:3",
+     "has": "Batch convert ICNS files to PNG files"
+    }
+   ]
+  },
+  {
+   "name": "Command-line options",
+   "type": "funzionalità",
+   "inside": "CLI",
+   "members": [
+    "bin/cli.ts",
+    "bin/dev.ts",
+    "bin/helpers/cli-program.ts",
+    "bin/helpers/config-file.ts",
+    "bin/options/index.ts",
+    "bin/options/logger.ts",
+    "bin/utils/validate.ts",
+    "bin/utils/url.ts",
+    "bin/utils/name.ts",
+    "bin/utils/error.ts",
+    "bin/utils/output.ts",
+    "bin/utils/info.ts",
+    "bin/utils/combine.ts",
+    "bin/defaults.ts",
+    "bin/types.ts",
+    "schema/pake.schema.json"
+   ],
+   "what": "The command's arguments and options, the JSON config file, input validation, the app name prompt and the human or --json result.",
+   "proof": [
+    {
+     "at": "bin/helpers/cli-program.ts:21",
+     "has": ".argument('[url]'"
+    },
+    {
+     "at": "bin/options/index.ts:46",
+     "has": "export default async function handleOptions("
+    }
+   ]
+  },
+  {
+   "name": "Icon resolver",
+   "type": "funzionalità",
+   "inside": "CLI",
+   "members": [
+    "bin/options/icon.ts",
+    "bin/helpers/icon-composer.ts",
+    "bin/utils/ico.ts",
+    "bin/utils/icon-source.ts"
+   ],
+   "what": "Finds the app icon: a given file or URL, else logo and favicon services or the site itself, else a dashboard icon or the default, converted to the platform's format.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:737",
+     "has": "await fetch(iconUrl"
+    }
+   ]
+  },
+  {
+   "name": "Config writer",
+   "type": "funzionalità",
+   "inside": "CLI",
+   "members": [
+    "bin/helpers/merge.ts",
+    "bin/helpers/tauriConfig.ts"
+   ],
+   "what": "Merges the options into the template's pake.json and Tauri configuration and writes them, with the platform bundle settings, into src-tauri/.pake.",
+   "proof": [
+    {
+     "at": "bin/helpers/merge.ts:592",
+     "has": "outputJSON(pakeConfigPath"
+    }
+   ]
+  },
+  {
+   "name": "Platform builders",
+   "type": "funzionalità",
+   "inside": "CLI",
+   "members": [
+    "bin/builders",
+    "bin/helpers/rust.ts",
+    "bin/utils/shell.ts",
+    "bin/utils/build-workspace.ts",
+    "bin/utils/tauri-cli.ts",
+    "bin/utils/targets.ts",
+    "bin/utils/platform.ts",
+    "bin/utils/mirror.ts",
+    "bin/utils/dir.ts"
+   ],
+   "what": "The macOS, Windows and Linux builders: they install Rust and the npm dependencies when missing, run tauri build with the cli-build feature, and copy the installer next to the user.",
+   "proof": [
+    {
+     "at": "bin/builders/BaseBuilder.ts:509",
+     "has": "const features = ['cli-build'];"
+    }
+   ]
+  },
+  {
+   "name": "Generated app configuration",
+   "type": "filesystem",
+   "inside": "CLI",
+   "members": [
+    "bin/utils/dir.ts",
+    "bin/helpers/merge.ts::mergeConfig"
+   ],
+   "what": "src-tauri/.pake/: the pake.json, tauri.conf.json and platform bundle file the CLI writes for one app and the cli-build feature compiles in.",
+   "proof": [
+    {
+     "at": "bin/utils/dir.ts:14",
+     "has": "'src-tauri', '.pake'"
+    }
+   ]
+  },
+  {
+   "name": "Packaged installers",
+   "type": "filesystem",
+   "inside": "CLI",
+   "members": [
+    "bin/builders/BaseBuilder.ts::copyBuildArtifacts"
+   ],
+   "what": "The installers (.dmg or .app, .msi, .deb, .AppImage, .rpm) the CLI copies into the current folder as <name>.<ext>.",
+   "proof": [
+    {
+     "at": "bin/builders/BaseBuilder.ts:367",
+     "has": "fsExtra.copy(appPath, distPath)"
+    }
+   ]
+  },
+  {
+   "name": "App window",
+   "type": "schermata",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/inject"
+   ],
+   "what": "The window a person uses: the wrapped website with Pake's injected scripts (native bridge, shortcuts, find bar, toast, title bar, styles, notification and badge shims, passkey bridge).",
+   "proof": [
+    {
+     "at": "src-tauri/src/inject/toast.js:9",
+     "has": "function pakeToast(msg, action)"
+    },
+    {
+     "at": "src-tauri/src/inject/bridge.js:17",
+     "has": "function invoke(command, args, options)"
+    }
+   ],
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ]
+  },
+  {
+   "name": "Window manager",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/window.rs",
+    "src-tauri/src/app/navigation.rs",
+    "src-tauri/src/app/popup_close.rs",
+    "src-tauri/src/app/nav_buttons.rs",
+    "src-tauri/src/app/tab_bar.rs",
+    "src-tauri/src/app/header_bar.rs",
+    "src-tauri/src/app/recovery.rs",
+    "src-tauri/src/app/script_dialogs.rs",
+    "src-tauri/src/app/media_permission.rs",
+    "src-tauri/src/app/color_scheme.rs",
+    "src-tauri/src/app/auth.rs",
+    "src-tauri/src/app/local_site.rs"
+   ],
+   "what": "Builds the main, extra and popup webview windows with the configured URL, user agent, proxy and data folder, injects the scripts, and handles navigation, sign-in popups, dialogs and recovery.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/window.rs:219",
+     "has": "pub fn set_window("
+    },
+    {
+     "at": "src-tauri/src/app/window.rs:930",
+     "has": "WebviewWindowBuilder::new(app, label, url)"
+    }
+   ]
+  },
+  {
+   "name": "IPC commands",
+   "type": "servizio o API",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/build.rs",
+    "src-tauri/capabilities/default.json"
+   ],
+   "what": "The thirteen Tauri commands the injected scripts may call, with their permission manifest and capability.",
+   "proof": [
+    {
+     "at": "src-tauri/src/lib.rs:434",
+     "has": "tauri::generate_handler!["
+    },
+    {
+     "at": "src-tauri/build.rs:5",
+     "has": "AppManifest::new().commands"
+    }
+   ],
+   "routes": [
+    "INVOKE download_file",
+    "INVOKE send_notification",
+    "INVOKE close_notification",
+    "INVOKE increment_dock_badge",
+    "INVOKE set_dock_badge",
+    "INVOKE set_dock_badge_label",
+    "INVOKE clear_dock_badge",
+    "INVOKE update_theme_mode",
+    "INVOKE set_zoom",
+    "INVOKE webview_navigate",
+    "INVOKE set_title_bar_color",
+    "INVOKE quit_app",
+    "INVOKE reveal_download"
+   ]
+  },
+  {
+   "name": "App configuration",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/config.rs",
+    "src-tauri/src/util.rs",
+    "src-tauri/pake.json",
+    "src-tauri/tauri.conf.json"
+   ],
+   "what": "Reads the compiled pake.json and Tauri configuration (the template's own, the generated one with cli-build, or a pake-runtime folder for the runtime template).",
+   "proof": [
+    {
+     "at": "src-tauri/src/util.rs:7",
+     "has": "pub fn get_pake_config()"
+    }
+   ]
+  },
+  {
+   "name": "Tray, menu and shortcuts",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/setup.rs",
+    "src-tauri/src/app/menu.rs"
+   ],
+   "what": "The system tray icon and menu, the macOS app menu and the global activation shortcut that show or hide the windows.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/setup.rs:186",
+     "has": "pub fn set_system_tray("
+    },
+    {
+     "at": "src-tauri/src/app/setup.rs:431",
+     "has": "global_shortcut().register"
+    }
+   ]
+  },
+  {
+   "name": "Windows native downloads",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/download.rs",
+    "src-tauri/src/app/native_download_smoke.rs"
+   ],
+   "what": "On Windows, redirects WebView2's own downloads into the configured downloads folder.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/download.rs:23",
+     "has": "add_DownloadStarting"
+    }
+   ]
+  },
+  {
+   "name": "Notifications",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/notification.rs"
+   ],
+   "what": "Shows the page's web notifications as native notifications and routes their clicks back to the window.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/notification.rs:146",
+     "has": "pub fn send("
+    }
+   ]
+  },
+  {
+   "name": "Content blocking",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/content_blocking.rs",
+    "filters"
+   ],
+   "what": "Blocks ads, trackers and cookie notices with filter lists compiled into the runtime template (content-blocking feature).",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/content_blocking.rs:16",
+     "has": "/../filters/"
+    }
+   ]
+  },
+  {
+   "name": "Passkeys",
+   "type": "autenticazione",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/passkey"
+   ],
+   "what": "On macOS answers the page's WebAuthn passkey requests itself, since WKWebView refuses them in this app, and keeps the passkeys in a local store.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/passkey/macos.rs:896",
+     "has": "pub fn install("
+    }
+   ]
+  },
+  {
+   "name": "Browser extensions",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/extensions"
+   ],
+   "what": "Loads web extensions of a runtime app on macOS and Windows and keeps their settings.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/extensions/settings.rs:395",
+     "has": "std::fs::write(&partial, text)"
+    }
+   ]
+  },
+  {
+   "name": "Launch at login",
+   "type": "funzionalità",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/autostart.rs"
+   ],
+   "what": "Keeps a runtime app's login item in line with its setting.",
+   "proof": [
+    {
+     "at": "src-tauri/src/lib.rs:307",
+     "has": "app::autostart::reconcile("
+    }
+   ]
+  },
+  {
+   "name": "Last URL file",
+   "type": "filesystem",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/window.rs::save_last_url",
+    "src-tauri/src/util.rs::write_last_url",
+    "src-tauri/src/util.rs::read_last_url"
+   ],
+   "what": "last-url.txt in the app data folder: the page the main window showed when it closed, reopened at the next launch.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/window.rs:1723",
+     "has": "join(\"last-url.txt\")"
+    }
+   ]
+  },
+  {
+   "name": "Passkey store",
+   "type": "filesystem",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/app/passkey/macos.rs::save",
+    "src-tauri/src/app/passkey/macos.rs::load"
+   ],
+   "what": "passkeys.json in the app data folder (mode 0600): every passkey the app created and its key token.",
+   "proof": [
+    {
+     "at": "src-tauri/src/app/passkey/mod.rs:37",
+     "has": "STORE_FILE: &str = \"passkeys.json\""
+    }
+   ]
+  },
+  {
+   "name": "Downloads folder",
+   "type": "filesystem",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/util.rs::get_download_dir"
+   ],
+   "what": "The folder downloads are saved to: the configured download_dir or the system downloads folder.",
+   "proof": [
+    {
+     "at": "src-tauri/src/util.rs:298",
+     "has": "pub fn get_download_dir("
+    }
+   ]
+  },
+  {
+   "name": "Runtime folder",
+   "type": "filesystem",
+   "inside": "Desktop app shell",
+   "members": [
+    "src-tauri/src/util.rs::runtime_dir_for_exe"
+   ],
+   "what": "The pake-runtime folder beside the executable (Contents/Resources on macOS) whose pake.json and identity a prebuilt runtime-template app reads at launch.",
+   "proof": [
+    {
+     "at": "src-tauri/src/util.rs:41",
+     "has": "const RUNTIME_DIR: &str = \"pake-runtime\""
+    }
+   ]
+  },
+  {
+   "name": "Quality and test workflow",
+   "type": "altro",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/quality-and-test.yml"
+   ],
+   "what": "Runs Rust format, clippy and unit tests, the CLI fast suite on three systems, full real builds and the Docker packaging check.",
+   "proof": [
+    {
+     "at": ".github/workflows/quality-and-test.yml:144",
+     "has": "node tests/index.js --no-build"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/release.yml"
+   ],
+   "what": "On a V* tag: creates the GitHub release, builds the CLI, builds every app of default_app_list.json and publishes the Docker image.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:1",
+     "has": "name: Release & Publish"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Popular app build workflow",
+   "type": "altro",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/single-app.yaml"
+   ],
+   "what": "Builds one app with the CLI on Linux, macOS and Windows, signs and notarizes the macOS DMG, and uploads the installers to the release.",
+   "proof": [
+    {
+     "at": ".github/workflows/single-app.yaml:1",
+     "has": "name: Build Single Popular App"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "On-demand app build workflow",
+   "type": "altro",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/pake-cli.yaml"
+   ],
+   "what": "A manually dispatched build of any URL with the CLI on a chosen platform, uploading the installer as an artifact.",
+   "proof": [
+    {
+     "at": ".github/workflows/pake-cli.yaml:1",
+     "has": "name: Build App With Pake CLI"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "npm publish workflow",
+   "type": "altro",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/npm-publish.yml"
+   ],
+   "what": "Checks the release version and formatting, runs the unit tests, builds the CLI and publishes pake-cli to npm.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:1",
+     "has": "name: Publish npm Package"
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Contributors update job",
+   "type": "lavoro a orario",
+   "inside": "CI and release workflows",
+   "members": [
+    ".github/workflows/update-contributors.yml"
+   ],
+   "what": "Every Sunday and on each push: regenerates CONTRIBUTORS.svg, applies Prettier and cargo fmt and commits the result.",
+   "proof": [
+    {
+     "at": ".github/workflows/update-contributors.yml:8",
+     "has": "cron: \"0 0 * * 0\""
+    }
+   ],
+   "on": [
+    "Github Actions"
+   ]
+  },
+  {
+   "name": "Unit tests",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": [
+    "tests/unit",
+    "tests/integration/workflow-paths.test.js",
+    "vitest.config.ts"
+   ],
+   "what": "The Vitest suites of the CLI, the injected scripts, the workflows and the scripts.",
+   "proof": [
+    {
+     "at": "vitest.config.ts:9",
+     "has": "tests/unit/**/*.{test,spec}.{ts,js}"
+    }
+   ]
+  },
+  {
+   "name": "CLI test runner",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": [
+    "tests/index.js",
+    "tests/config.js",
+    "tests/helpers",
+    "tests/release.js"
+   ],
+   "what": "The Node runner that runs Vitest, checks the built CLI's behaviour and, unless --no-build, packages real apps.",
+   "proof": [
+    {
+     "at": "tests/index.js:63",
+     "has": "execSync(\"npx vitest run\""
+    }
+   ]
+  },
+  {
+   "name": "Native WebView checks",
+   "type": "altro",
+   "inside": "Test suites",
+   "members": [
+    "tests/integration/build-workspace.mjs",
+    "tests/integration/ipc-security.mjs",
+    "tests/integration/last-url.mjs",
+    "tests/integration/signin-popup-server.mjs",
+    "tests/integration/windows-native-download.mjs",
+    "tests/browser",
+    "tests/blocking"
+   ],
+   "what": "Scripts run by hand on a real WebView, a Playwright browser or an offscreen WKWebView: IPC origin checks, URL restoration, sign-in popups, downloads, style injection and content blocking.",
+   "proof": [
+    {
+     "at": "tests/blocking/run.mjs:9",
+     "has": "node tests/blocking/run.mjs"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "bin/helpers/cli-program.ts:21",
+    "action.yml:6"
+   ],
+   "what": "A person who packages a website or local page into a desktop app with the pake command, the GitHub Action, the Docker image or the on-demand workflow.",
+   "proof": [
+    {
+     "at": "bin/helpers/cli-program.ts:21",
+     "has": "The web URL you want to package"
+    }
+   ]
+  },
+  {
+   "name": "App user",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "src-tauri/src/lib.rs:554",
+    "src-tauri/src/app/setup.rs:431"
+   ],
+   "what": "A person using a packaged app: browsing the site, downloading, receiving notifications, using the tray and the shortcut.",
+   "proof": [
+    {
+     "at": "src-tauri/src/lib.rs:554",
+     "has": "CloseRequested"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release.yml:6",
+    ".github/workflows/npm-publish.yml:11"
+   ],
+   "what": "A maintainer who pushes V* tags, dispatches the release and publish workflows and refreshes the filter lists.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:6",
+     "has": "\"V*\""
+    }
+   ]
+  },
+  {
+   "name": "Mac",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.macos.conf.json:5",
+    "src-tauri/Info.plist"
+   ],
+   "what": "A macOS computer running the CLI or a packaged app (.app or .dmg).",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.macos.conf.json:5",
+     "has": "\"targets\": [\"dmg\"]"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.windows.conf.json:6"
+   ],
+   "what": "A Windows computer running the CLI or a packaged app (.msi, WebView2).",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.windows.conf.json:6",
+     "has": "\"targets\": [\"msi\"]"
+    }
+   ]
+  },
+  {
+   "name": "Linux PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.linux.conf.json:10"
+   ],
+   "what": "A Linux computer running the CLI or a packaged app (.deb, .AppImage, WebKitGTK).",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.linux.conf.json:10",
+     "has": "\"targets\": [\"deb\", \"appimage\"]"
+    }
+   ]
+  },
+  {
+   "name": "Wrapped website",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "src-tauri/pake.json:4",
+    "src-tauri/src/app/window.rs:930"
+   ],
+   "what": "The website the developer packages; the app window loads it and the shell fetches its downloads.",
+   "proof": [
+    {
+     "at": "src-tauri/pake.json:4",
+     "has": "\"url\": \"https://weekly.tw93.fun/en\""
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "the website the app shows",
+   "mode": "loaded in the webview; downloads fetched over HTTP with the page's cookies"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/cli.ts:85",
+    "bin/builders/BaseBuilder.ts:222",
+    ".github/workflows/npm-publish.yml:109"
+   ],
+   "what": "The npm registry the CLI checks for updates and installs dependencies from, and to which pake-cli is published.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:109",
+     "has": "npm publish"
+    }
+   ],
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry of the CLI and its dependencies",
+   "mode": "update check, package installs and publication"
+  },
+  {
+   "name": "Logo.dev",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:524"
+   ],
+   "what": "Logo API the icon resolver tries first.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:524",
+     "has": "img.logo.dev"
+    }
+   ],
+   "family": "provider",
+   "role": "source of app icons",
+   "mode": "HTTP image request with an API key"
+  },
+  {
+   "name": "Brandfetch",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:529"
+   ],
+   "what": "Brand logo CDN the icon resolver tries.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:529",
+     "has": "cdn.brandfetch.io"
+    }
+   ],
+   "family": "provider",
+   "role": "source of app icons",
+   "mode": "HTTP image request with a client id"
+  },
+  {
+   "name": "Clearbit",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:534"
+   ],
+   "what": "Clearbit's logo service, tried for an icon.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:534",
+     "has": "logo.clearbit.com"
+    }
+   ],
+   "family": "provider",
+   "role": "source of app icons",
+   "mode": "HTTP image request"
+  },
+  {
+   "name": "Google favicon service",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:535"
+   ],
+   "what": "Google's s2 favicon service, tried for an icon.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:535",
+     "has": "www.google.com/s2/favicons"
+    }
+   ],
+   "registry": "google",
+   "family": "provider",
+   "role": "source of app icons",
+   "mode": "HTTP image request"
+  },
+  {
+   "name": "favicon.is",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:536"
+   ],
+   "what": "Favicon service tried for an icon.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:536",
+     "has": "favicon.is/"
+    }
+   ],
+   "family": "provider",
+   "role": "source of app icons",
+   "mode": "HTTP image request"
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/options/icon.ts:548"
+   ],
+   "what": "CDN serving the walkxcode dashboard-icons, the last fallback for self-hosted apps.",
+   "proof": [
+    {
+     "at": "bin/options/icon.ts:548",
+     "has": "cdn.jsdelivr.net/gh/walkxcode/dashboard-icons"
+    }
+   ],
+   "family": "provider",
+   "role": "source of dashboard icons",
+   "mode": "HTTP image request"
+  },
+  {
+   "name": "rustup",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "bin/helpers/rust.ts:97",
+    "action.yml:64"
+   ],
+   "what": "The Rust installer script the CLI and the GitHub Action download when cargo is missing.",
+   "proof": [
+    {
+     "at": "bin/helpers/rust.ts:97",
+     "has": "https://sh.rustup.rs"
+    }
+   ],
+   "family": "provider",
+   "role": "Rust toolchain installer",
+   "mode": "downloads and runs rustup-init.sh"
+  },
+  {
+   "name": "crates.io",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "src-tauri/Cargo.lock:8",
+    "Dockerfile:38"
+   ],
+   "what": "The Rust package registry the shell's crates come from.",
+   "proof": [
+    {
+     "at": "Dockerfile:38",
+     "has": "cargo fetch"
+    }
+   ],
+   "registry": "crates-io",
+   "family": "provider",
+   "role": "Rust package registry",
+   "mode": "cargo fetch and build"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/single-app.yaml:433",
+    ".github/workflows/release.yml:21",
+    ".github/workflows/update-contributors.yml:27"
+   ],
+   "what": "Hosts the releases the app installers are uploaded to, the container registry ghcr.io and the contributor list.",
+   "proof": [
+    {
+     "at": ".github/workflows/single-app.yaml:433",
+     "has": "ncipollo/release-action"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "release hosting and container registry",
+   "mode": "release uploads, image push and API reads from workflows"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/quality-and-test.yml:3",
+    "action.yml:47"
+   ],
+   "what": "The CI service that runs the workflows and, for other repositories, the Pake action.",
+   "proof": [
+    {
+     "at": ".github/workflows/quality-and-test.yml:3",
+     "has": "on:"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration runner",
+   "mode": "workflow files triggered by pushes, tags, schedules and dispatches"
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/single-app.yaml:341"
+   ],
+   "what": "Apple's notarization service for the macOS DMGs of the popular apps.",
+   "proof": [
+    {
+     "at": ".github/workflows/single-app.yaml:341",
+     "has": "xcrun notarytool submit"
+    }
+   ],
+   "registry": "apple",
+   "family": "provider",
+   "role": "macOS notarization",
+   "mode": "xcrun notarytool from CI"
+  },
+  {
+   "name": "EasyList",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "scripts/update-filter-lists.mjs:15",
+    "scripts/update-filter-lists.mjs:23"
+   ],
+   "what": "Source of the ads, trackers and China filter lists.",
+   "proof": [
+    {
+     "at": "scripts/update-filter-lists.mjs:15",
+     "has": "easylist.to/easylist/easylist.txt"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "source of ad and tracker filter lists",
+   "mode": "download by a maintenance script"
+  },
+  {
+   "name": "AdGuard",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "scripts/update-filter-lists.mjs:19"
+   ],
+   "what": "Source of the cookie-notice filter list.",
+   "proof": [
+    {
+     "at": "scripts/update-filter-lists.mjs:19",
+     "has": "filters.adtidy.org"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "source of the cookie-notice filter list",
+   "mode": "download by a maintenance script"
+  },
+  {
+   "name": "uBlock Origin",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "scripts/update-filter-lists.mjs:28"
+   ],
+   "what": "Source of the unbreak list that fixes sites the other lists break.",
+   "proof": [
+    {
+     "at": "scripts/update-filter-lists.mjs:28",
+     "has": "ublockorigin.github.io"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "source of the unbreak filter list",
+   "mode": "download by a maintenance script"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Website packaging into a desktop app",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Command-line options",
+    "Platform builders",
+    "Config writer",
+    "Generated app configuration",
+    "Desktop app shell",
+    "App configuration",
+    "Packaged installers"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Command-line options",
+     "data": "URL or local path and options",
+     "kind": "attiva",
+     "cite": "bin/cli.ts:90",
+     "has": "program.action("
+    },
+    {
+     "from": "Command-line options",
+     "to": "Platform builders",
+     "data": "validated app options",
+     "kind": "chiama",
+     "cite": "bin/cli.ts:167",
+     "has": "BuilderProvider.create(appOptions)"
+    },
+    {
+     "from": "Platform builders",
+     "to": "Config writer",
+     "data": "URL and app options",
+     "kind": "chiama",
+     "cite": "bin/builders/BaseBuilder.ts:279",
+     "has": "mergeConfig(url"
+    },
+    {
+     "from": "Config writer",
+     "to": "Generated app configuration",
+     "data": "pake.json of the app",
+     "kind": "scrive",
+     "cite": "bin/helpers/merge.ts:592",
+     "has": "outputJSON(pakeConfigPath"
+    },
+    {
+     "from": "Config writer",
+     "to": "Generated app configuration",
+     "data": "Tauri configuration of the app",
+     "kind": "scrive",
+     "cite": "bin/helpers/merge.ts:600",
+     "has": "outputJSON(configJsonPath"
+    },
+    {
+     "from": "Platform builders",
+     "to": "Desktop app shell",
+     "data": "tauri build with the cli-build feature",
+     "kind": "chiama",
+     "cite": "bin/builders/BaseBuilder.ts:317",
+     "has": "shellExec(buildCommand"
+    },
+    {
+     "from": "Generated app configuration",
+     "to": "App configuration",
+     "data": "pake.json compiled into the app",
+     "kind": "legge",
+     "cite": "src-tauri/src/util.rs:9",
+     "has": "include_str!(\"../.pake/pake.json\")"
+    },
+    {
+     "from": "Platform builders",
+     "to": "Packaged installers",
+     "data": "the installer of the app",
+     "kind": "scrive",
+     "cite": "bin/builders/BaseBuilder.ts:367",
+     "has": "fsExtra.copy(appPath, distPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "pake <url> --name <name> [options]"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Packaged installers",
+     "kind": "",
+     "what": "an installer <name>.<ext> in the current folder"
+    },
+    {
+     "node": "App configuration",
+     "kind": "",
+     "what": "the app's settings compiled into the binary"
+    },
+    {
+     "node": "Desktop app shell",
+     "kind": "",
+     "what": "the shell compiled for the app"
+    }
+   ]
+  },
+  {
+   "name": "Build prerequisites installation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Platform builders",
+    "rustup",
+    "npm registry"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Platform builders",
+     "data": "first build on this machine",
+     "kind": "attiva",
+     "cite": "bin/cli.ts:169",
+     "has": "await builder.prepare()"
+    },
+    {
+     "from": "Platform builders",
+     "to": "rustup",
+     "data": "rustup-init.sh download",
+     "kind": "chiama",
+     "cite": "bin/helpers/rust.ts:87",
+     "has": "executable: 'curl'"
+    },
+    {
+     "from": "Platform builders",
+     "to": "npm registry",
+     "data": "install of the template's npm dependencies",
+     "kind": "chiama",
+     "cite": "bin/builders/BaseBuilder.ts:222",
+     "has": "getInstallCommand(packageManager, useCnMirror)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "the first pake run, or one without Rust"
+    }
+   ],
+   "effects": [
+    {
+     "node": "rustup",
+     "kind": "",
+     "what": "Rust installed"
+    },
+    {
+     "node": "npm registry",
+     "kind": "",
+     "what": "dependencies installed"
+    }
+   ]
+  },
+  {
+   "name": "App icon lookup",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Command-line options",
+    "Icon resolver",
+    "Logo.dev",
+    "Brandfetch",
+    "Clearbit",
+    "Google favicon service",
+    "favicon.is",
+    "Wrapped website",
+    "jsDelivr"
+   ],
+   "arrows": [
+    {
+     "from": "Command-line options",
+     "to": "Icon resolver",
+     "data": "app options and URL",
+     "kind": "chiama",
+     "cite": "bin/options/index.ts:105",
+     "has": "handleIcon(appOptions, url)"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "Logo.dev",
+     "data": "domain of the site",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:524",
+     "has": "img.logo.dev"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "Brandfetch",
+     "data": "domain of the site",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:529",
+     "has": "cdn.brandfetch.io"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "Clearbit",
+     "data": "domain of the site",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:534",
+     "has": "logo.clearbit.com"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "Google favicon service",
+     "data": "domain of the site",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:535",
+     "has": "s2/favicons"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "favicon.is",
+     "data": "domain of the site",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:536",
+     "has": "favicon.is"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "Wrapped website",
+     "data": "request for /favicon.ico",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:537",
+     "has": "/favicon.ico"
+    },
+    {
+     "from": "Icon resolver",
+     "to": "jsDelivr",
+     "data": "dashboard icon slug of the app name",
+     "kind": "chiama",
+     "cite": "bin/options/icon.ts:548",
+     "has": "cdn.jsdelivr.net"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command-line options",
+     "kind": "comando",
+     "what": "pake <url> without --icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Icon resolver",
+     "kind": "",
+     "what": "an icon file for the platform"
+    },
+    {
+     "node": "Logo.dev",
+     "kind": "",
+     "what": "logo requested"
+    },
+    {
+     "node": "Brandfetch",
+     "kind": "",
+     "what": "logo requested"
+    },
+    {
+     "node": "Clearbit",
+     "kind": "",
+     "what": "logo requested"
+    },
+    {
+     "node": "Google favicon service",
+     "kind": "",
+     "what": "favicon requested"
+    },
+    {
+     "node": "favicon.is",
+     "kind": "",
+     "what": "favicon requested"
+    },
+    {
+     "node": "Wrapped website",
+     "kind": "",
+     "what": "favicon requested"
+    },
+    {
+     "node": "jsDelivr",
+     "kind": "",
+     "what": "dashboard icon requested"
+    }
+   ]
+  },
+  {
+   "name": "CLI update check",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Command-line options",
+    "npm registry"
+   ],
+   "arrows": [
+    {
+     "from": "Command-line options",
+     "to": "npm registry",
+     "data": "installed pake-cli version",
+     "kind": "chiama",
+     "cite": "bin/cli.ts:85",
+     "has": "updateNotifier("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command-line options",
+     "kind": "comando",
+     "what": "any pake run without --json"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command-line options",
+     "kind": "",
+     "what": "a notice when a newer pake-cli exists"
+    }
+   ]
+  },
+  {
+   "name": "Website window opening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "App user",
+    "Window manager",
+    "App configuration",
+    "Wrapped website",
+    "App window"
+   ],
+   "arrows": [
+    {
+     "from": "App user",
+     "to": "Window manager",
+     "data": "app launch",
+     "kind": "attiva",
+     "cite": "src-tauri/src/lib.rs:501",
+     "has": "set_window(app.app_handle()"
+    },
+    {
+     "from": "App configuration",
+     "to": "Window manager",
+     "data": "window settings and URL",
+     "kind": "legge",
+     "cite": "src-tauri/src/lib.rs:297",
+     "has": "get_pake_config()"
+    },
+    {
+     "from": "Window manager",
+     "to": "Wrapped website",
+     "data": "page request with the configured user agent",
+     "kind": "chiama",
+     "cite": "src-tauri/src/app/window.rs:930",
+     "has": "WebviewWindowBuilder::new(app, label, url)"
+    },
+    {
+     "from": "Window manager",
+     "to": "App window",
+     "data": "injected bridge and event scripts",
+     "kind": "scrive",
+     "cite": "src-tauri/src/app/window.rs:1072",
+     "has": "include_str!(\"../inject/event.js\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App user",
+     "kind": "avvio di un processo",
+     "what": "opens the packaged app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App window",
+     "kind": "",
+     "what": "the website shown in the app window"
+    },
+    {
+     "node": "Wrapped website",
+     "kind": "",
+     "what": "page served"
+    }
+   ]
+  },
+  {
+   "name": "File download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "App user",
+    "App window",
+    "IPC commands",
+    "Wrapped website",
+    "Downloads folder",
+    "Windows native downloads"
+   ],
+   "arrows": [
+    {
+     "from": "App user",
+     "to": "App window",
+     "data": "click on a download link",
+     "kind": "attiva",
+     "cite": "src-tauri/src/inject/event.js:885",
+     "has": "function downloadFile(url, filename)"
+    },
+    {
+     "from": "App window",
+     "to": "IPC commands",
+     "data": "download_file with URL, file name and page URL",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/event.js:898",
+     "has": "invoke(\"download_file\""
+    },
+    {
+     "from": "IPC commands",
+     "to": "Wrapped website",
+     "data": "HTTP request with the page's cookies",
+     "kind": "chiama",
+     "cite": "src-tauri/src/app/invoke.rs:1207",
+     "has": "download_response("
+    },
+    {
+     "from": "IPC commands",
+     "to": "Downloads folder",
+     "data": "the downloaded file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/app/invoke.rs:1247",
+     "has": "create_unique_file(path_str)"
+    },
+    {
+     "from": "App window",
+     "to": "Windows native downloads",
+     "data": "WebView2 download start",
+     "kind": "attiva",
+     "cite": "src-tauri/src/app/download.rs:23",
+     "has": "add_DownloadStarting"
+    },
+    {
+     "from": "Windows native downloads",
+     "to": "Downloads folder",
+     "data": "destination of the download",
+     "kind": "scrive",
+     "cite": "src-tauri/src/app/download.rs:37",
+     "has": "get_download_dir("
+    }
+   ],
+   "entries": [
+    {
+     "node": "App user",
+     "kind": "controllo dell'interfaccia",
+     "what": "clicks a download link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Downloads folder",
+     "kind": "",
+     "what": "the file saved"
+    },
+    {
+     "node": "Wrapped website",
+     "kind": "",
+     "what": "file served"
+    }
+   ]
+  },
+  {
+   "name": "Web notification delivery",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Wrapped website",
+    "App window",
+    "IPC commands",
+    "Notifications"
+   ],
+   "arrows": [
+    {
+     "from": "Wrapped website",
+     "to": "App window",
+     "data": "new Notification(title, body)",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/event.js:1580",
+     "has": "value: PakeNotification"
+    },
+    {
+     "from": "App window",
+     "to": "IPC commands",
+     "data": "send_notification with title and body",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/event.js:1489",
+     "has": "invoke(\"send_notification\""
+    },
+    {
+     "from": "IPC commands",
+     "to": "Notifications",
+     "data": "notification parameters",
+     "kind": "chiama",
+     "cite": "src-tauri/src/app/invoke.rs:1321",
+     "has": "notification::send(&app, &window, &params)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wrapped website",
+     "kind": "rotta",
+     "what": "the page raises a web notification"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notifications",
+     "kind": "",
+     "what": "a native notification shown by the system"
+    }
+   ]
+  },
+  {
+   "name": "Dock badge update",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Wrapped website",
+    "App window",
+    "IPC commands"
+   ],
+   "arrows": [
+    {
+     "from": "Wrapped website",
+     "to": "App window",
+     "data": "navigator.setAppBadge(count)",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/event.js:1595",
+     "has": "const setAppBadge = (count)"
+    },
+    {
+     "from": "App window",
+     "to": "IPC commands",
+     "data": "set_dock_badge with the count",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/event.js:1368",
+     "has": "invoke(\"set_dock_badge\", { count })"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wrapped website",
+     "kind": "rotta",
+     "what": "the page calls the Badging API"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IPC commands",
+     "kind": "",
+     "what": "the dock or taskbar badge set"
+    }
+   ]
+  },
+  {
+   "name": "Last page restoration",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "App user",
+    "Window manager",
+    "Last URL file"
+   ],
+   "arrows": [
+    {
+     "from": "App user",
+     "to": "Window manager",
+     "data": "closing the main window",
+     "kind": "attiva",
+     "cite": "src-tauri/src/lib.rs:556",
+     "has": "save_last_url(_window.app_handle())"
+    },
+    {
+     "from": "Window manager",
+     "to": "Last URL file",
+     "data": "URL of the current page",
+     "kind": "scrive",
+     "cite": "src-tauri/src/app/window.rs:1724",
+     "has": "write_last_url(&path, &url)"
+    },
+    {
+     "from": "Last URL file",
+     "to": "Window manager",
+     "data": "URL to reopen",
+     "kind": "legge",
+     "cite": "src-tauri/src/app/window.rs:794",
+     "has": "read_last_url("
+    }
+   ],
+   "entries": [
+    {
+     "node": "App user",
+     "kind": "controllo dell'interfaccia",
+     "what": "closes the window or quits"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Window manager",
+     "kind": "",
+     "what": "the next launch reopens the last page"
+    }
+   ]
+  },
+  {
+   "name": "Passkey sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Wrapped website",
+    "App window",
+    "Passkeys",
+    "Passkey store"
+   ],
+   "arrows": [
+    {
+     "from": "Wrapped website",
+     "to": "App window",
+     "data": "navigator.credentials.create or get",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/passkey.js:20",
+     "has": "window.CredentialsContainer.prototype"
+    },
+    {
+     "from": "App window",
+     "to": "Passkeys",
+     "data": "WebAuthn request as JSON",
+     "kind": "chiama",
+     "cite": "src-tauri/src/inject/passkey.js:116",
+     "has": "target.postMessage(JSON.stringify(request))"
+    },
+    {
+     "from": "Passkeys",
+     "to": "Passkey store",
+     "data": "new passkey and key token",
+     "kind": "scrive",
+     "cite": "src-tauri/src/app/passkey/macos.rs:308",
+     "has": "store.to_json()"
+    },
+    {
+     "from": "Passkey store",
+     "to": "Passkeys",
+     "data": "saved passkeys",
+     "kind": "legge",
+     "cite": "src-tauri/src/app/passkey/macos.rs:283",
+     "has": "std::fs::read_to_string(path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Wrapped website",
+     "kind": "controllo dell'interfaccia",
+     "what": "the site asks to create or use a passkey"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Passkeys",
+     "kind": "",
+     "what": "the credential returned to the page"
+    },
+    {
+     "node": "Passkey store",
+     "kind": "",
+     "what": "passkey saved"
+    }
+   ]
+  },
+  {
+   "name": "Ad and tracker blocking",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Window manager",
+    "Content blocking"
+   ],
+   "arrows": [
+    {
+     "from": "Window manager",
+     "to": "Content blocking",
+     "data": "webview and selected filter groups",
+     "kind": "chiama",
+     "cite": "src-tauri/src/app/window.rs:1460",
+     "has": "content_blocking::install(&webview, groups)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Window manager",
+     "kind": "avvio di un processo",
+     "what": "a window of a runtime app with content_blocking is built"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Content blocking",
+     "kind": "",
+     "what": "rule lists attached to the webview"
+    }
+   ]
+  },
+  {
+   "name": "Window toggling from tray and shortcut",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "App user",
+    "Tray, menu and shortcuts",
+    "Window manager"
+   ],
+   "arrows": [
+    {
+     "from": "App user",
+     "to": "Tray, menu and shortcuts",
+     "data": "tray click or activation shortcut",
+     "kind": "attiva",
+     "cite": "src-tauri/src/app/setup.rs:431",
+     "has": "global_shortcut().register"
+    },
+    {
+     "from": "Tray, menu and shortcuts",
+     "to": "Window manager",
+     "data": "show or hide all windows",
+     "kind": "chiama",
+     "cite": "src-tauri/src/app/setup.rs:358",
+     "has": "toggle_all_app_windows("
+    }
+   ],
+   "entries": [
+    {
+     "node": "App user",
+     "kind": "controllo dell'interfaccia",
+     "what": "clicks the tray icon or presses the shortcut"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Window manager",
+     "kind": "",
+     "what": "windows shown or hidden"
+    }
+   ]
+  },
+  {
+   "name": "Runtime app configuration",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Runtime folder",
+    "App configuration"
+   ],
+   "arrows": [
+    {
+     "from": "Runtime folder",
+     "to": "App configuration",
+     "data": "pake.json and app identity",
+     "kind": "legge",
+     "cite": "src-tauri/src/util.rs:27",
+     "has": "env::current_exe()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Runtime folder",
+     "kind": "avvio di un processo",
+     "what": "a runtime-template app starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App configuration",
+     "kind": "",
+     "what": "the app runs with the folder's configuration"
+    }
+   ]
+  },
+  {
+   "name": "Filter list refresh",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Maintenance scripts",
+    "EasyList",
+    "AdGuard",
+    "uBlock Origin",
+    "Content blocking"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Maintenance scripts",
+     "data": "run before a runtime release",
+     "kind": "attiva",
+     "cite": "scripts/update-filter-lists.mjs:4",
+     "has": "Run it before a runtime release"
+    },
+    {
+     "from": "Maintenance scripts",
+     "to": "EasyList",
+     "data": "list download",
+     "kind": "chiama",
+     "cite": "scripts/update-filter-lists.mjs:15",
+     "has": "easylist.to"
+    },
+    {
+     "from": "Maintenance scripts",
+     "to": "AdGuard",
+     "data": "list download",
+     "kind": "chiama",
+     "cite": "scripts/update-filter-lists.mjs:19",
+     "has": "filters.adtidy.org"
+    },
+    {
+     "from": "Maintenance scripts",
+     "to": "uBlock Origin",
+     "data": "list download",
+     "kind": "chiama",
+     "cite": "scripts/update-filter-lists.mjs:28",
+     "has": "ublockorigin.github.io"
+    },
+    {
+     "from": "Maintenance scripts",
+     "to": "Content blocking",
+     "data": "gzipped filter lists in filters/",
+     "kind": "scrive",
+     "cite": "scripts/update-filter-lists.mjs:49",
+     "has": "writeFileSync(join(out"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "node scripts/update-filter-lists.mjs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Content blocking",
+     "kind": "",
+     "what": "filters/*.txt.gz refreshed"
+    },
+    {
+     "node": "EasyList",
+     "kind": "",
+     "what": "list served"
+    },
+    {
+     "node": "AdGuard",
+     "kind": "",
+     "what": "list served"
+    },
+    {
+     "node": "uBlock Origin",
+     "kind": "",
+     "what": "list served"
+    }
+   ]
+  },
+  {
+   "name": "Continuous quality checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Quality and test workflow",
+    "Desktop app shell",
+    "CLI test runner",
+    "Unit tests",
+    "CLI",
+    "Docker image"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Quality and test workflow",
+     "data": "push or pull request to main or dev",
+     "kind": "attiva",
+     "cite": ".github/workflows/quality-and-test.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Quality and test workflow",
+     "to": "Desktop app shell",
+     "data": "cargo test --lib",
+     "kind": "chiama",
+     "cite": ".github/workflows/quality-and-test.yml:68",
+     "has": "cargo test --lib"
+    },
+    {
+     "from": "Quality and test workflow",
+     "to": "CLI test runner",
+     "data": "fast suite without a real build",
+     "kind": "chiama",
+     "cite": ".github/workflows/quality-and-test.yml:144",
+     "has": "node tests/index.js --no-build"
+    },
+    {
+     "from": "CLI test runner",
+     "to": "Unit tests",
+     "data": "npx vitest run",
+     "kind": "chiama",
+     "cite": "tests/index.js:63",
+     "has": "npx vitest run"
+    },
+    {
+     "from": "CLI test runner",
+     "to": "CLI",
+     "data": "built CLI runs",
+     "kind": "chiama",
+     "cite": "tests/index.js:148",
+     "has": "--version"
+    },
+    {
+     "from": "Quality and test workflow",
+     "to": "Docker image",
+     "data": "image build and a packaging run",
+     "kind": "chiama",
+     "cite": ".github/workflows/quality-and-test.yml:200",
+     "has": "docker run --rm pake-validation:local --version"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "push or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop app shell",
+     "kind": "",
+     "what": "Rust tests pass"
+    },
+    {
+     "node": "Unit tests",
+     "kind": "",
+     "what": "Vitest passes"
+    },
+    {
+     "node": "CLI",
+     "kind": "",
+     "what": "CLI behaves"
+    },
+    {
+     "node": "Docker image",
+     "kind": "",
+     "what": "deb and AppImage produced"
+    }
+   ]
+  },
+  {
+   "name": "Popular app release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release workflow",
+    "Popular app build workflow",
+    "CLI",
+    "Apple notary service",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release workflow",
+     "data": "V* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "\"V*\""
+    },
+    {
+     "from": "Release workflow",
+     "to": "Popular app build workflow",
+     "data": "one app of default_app_list.json",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:148",
+     "has": "uses: ./.github/workflows/single-app.yaml"
+    },
+    {
+     "from": "Popular app build workflow",
+     "to": "CLI",
+     "data": "URL, name, icon and size of the app",
+     "kind": "chiama",
+     "cite": ".github/workflows/single-app.yaml:236",
+     "has": "node dist/cli.js"
+    },
+    {
+     "from": "Popular app build workflow",
+     "to": "Apple notary service",
+     "data": "macOS DMG",
+     "kind": "chiama",
+     "cite": ".github/workflows/single-app.yaml:341",
+     "has": "xcrun notarytool submit"
+    },
+    {
+     "from": "Popular app build workflow",
+     "to": "GitHub",
+     "data": "installers uploaded to the release",
+     "kind": "scrive",
+     "cite": ".github/workflows/single-app.yaml:433",
+     "has": "ncipollo/release-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "pushes a V* tag or dispatches with release_apps"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "",
+     "what": "installers attached to the release"
+    },
+    {
+     "node": "Apple notary service",
+     "kind": "",
+     "what": "DMG notarized"
+    },
+    {
+     "node": "CLI",
+     "kind": "",
+     "what": "apps built"
+    }
+   ]
+  },
+  {
+   "name": "npm package publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "npm publish workflow",
+    "Unit tests",
+    "CLI",
+    "npm registry"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "npm publish workflow",
+     "data": "V* tag or a dispatch with the checked commit",
+     "kind": "attiva",
+     "cite": ".github/workflows/npm-publish.yml:6",
+     "has": "\"V*\""
+    },
+    {
+     "from": "npm publish workflow",
+     "to": "Unit tests",
+     "data": "npx vitest run",
+     "kind": "chiama",
+     "cite": ".github/workflows/npm-publish.yml:100",
+     "has": "npx vitest run"
+    },
+    {
+     "from": "npm publish workflow",
+     "to": "CLI",
+     "data": "pnpm run cli:build",
+     "kind": "chiama",
+     "cite": ".github/workflows/npm-publish.yml:103",
+     "has": "pnpm run cli:build"
+    },
+    {
+     "from": "npm publish workflow",
+     "to": "npm registry",
+     "data": "the pake-cli package",
+     "kind": "scrive",
+     "cite": ".github/workflows/npm-publish.yml:109",
+     "has": "npm publish"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "pushes a V* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "kind": "",
+     "what": "pake-cli published"
+    },
+    {
+     "node": "Unit tests",
+     "kind": "",
+     "what": "tests pass"
+    },
+    {
+     "node": "CLI",
+     "kind": "",
+     "what": "dist/cli.js built"
+    }
+   ]
+  },
+  {
+   "name": "Docker image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release workflow",
+    "Docker image",
+    "crates.io",
+    "npm registry",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release workflow",
+     "data": "V* tag or a dispatch with publish_docker",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:171",
+     "has": "inputs.publish_docker"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Docker image",
+     "data": "image build",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:203",
+     "has": "docker/build-push-action"
+    },
+    {
+     "from": "Docker image",
+     "to": "crates.io",
+     "data": "crates of the shell",
+     "kind": "chiama",
+     "cite": "Dockerfile:38",
+     "has": "cargo fetch"
+    },
+    {
+     "from": "Docker image",
+     "to": "npm registry",
+     "data": "npm dependencies",
+     "kind": "chiama",
+     "cite": "Dockerfile:61",
+     "has": "pnpm install --frozen-lockfile"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "data": "image pushed to ghcr.io",
+     "kind": "scrive",
+     "cite": ".github/workflows/release.yml:206",
+     "has": "push: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "pushes a V* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "",
+     "what": "image in ghcr.io"
+    },
+    {
+     "node": "crates.io",
+     "kind": "",
+     "what": "crates fetched"
+    },
+    {
+     "node": "npm registry",
+     "kind": "",
+     "what": "dependencies fetched"
+    }
+   ]
+  },
+  {
+   "name": "On-demand app build",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "On-demand app build workflow",
+    "CLI"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "On-demand app build workflow",
+     "data": "URL, name and options",
+     "kind": "attiva",
+     "cite": ".github/workflows/pake-cli.yaml:8",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "On-demand app build workflow",
+     "to": "CLI",
+     "data": "arguments built from the inputs",
+     "kind": "chiama",
+     "cite": ".github/workflows/pake-cli.yaml:168",
+     "has": "node dist/cli.js"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "dispatches the workflow"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CLI",
+     "kind": "",
+     "what": "an installer uploaded as an artifact"
+    }
+   ]
+  },
+  {
+   "name": "App build with the GitHub Action",
+   "area": "integrazioni esterne",
+   "types": [
+    "devops",
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "GitHub Action",
+    "rustup",
+    "CLI"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub Action",
+     "data": "url, name, icon, size inputs",
+     "kind": "attiva",
+     "cite": "action.yml:8",
+     "has": "inputs:"
+    },
+    {
+     "from": "GitHub Action",
+     "to": "rustup",
+     "data": "rustup-init.sh when cargo is missing",
+     "kind": "chiama",
+     "cite": "action.yml:64",
+     "has": "https://sh.rustup.rs"
+    },
+    {
+     "from": "GitHub Action",
+     "to": "CLI",
+     "data": "arguments built from the inputs",
+     "kind": "chiama",
+     "cite": "action.yml:129",
+     "has": "node dist/cli.js"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "a workflow of another repository uses the action"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CLI",
+     "kind": "",
+     "what": "the package path set as the action output"
+    },
+    {
+     "node": "rustup",
+     "kind": "",
+     "what": "Rust installed"
+    }
+   ]
+  },
+  {
+   "name": "Contributors list refresh",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Contributors update job",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Contributors update job",
+     "to": "GitHub",
+     "data": "contributors read and CONTRIBUTORS.svg committed",
+     "kind": "chiama",
+     "cite": ".github/workflows/update-contributors.yml:27",
+     "has": "tw93/contributors-list"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Contributors update job",
+     "kind": "orario",
+     "what": "every Sunday at 00:00 UTC and each push"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "",
+     "what": "CONTRIBUTORS.svg and formatting committed"
+    }
+   ]
+  },
+  {
+   "name": "Release version",
+   "area": "esercizio",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "CLI",
+    "Desktop app shell",
+    "App configuration",
+    "Maintenance scripts"
+   ],
+   "arrows": [
+    {
+     "from": "CLI",
+     "to": "Desktop app shell",
+     "data": "the release version",
+     "kind": "stessa informazione",
+     "cite": "src-tauri/Cargo.toml:3",
+     "has": "version = \"3.21.0\""
+    },
+    {
+     "from": "CLI",
+     "to": "App configuration",
+     "data": "the release version",
+     "kind": "stessa informazione",
+     "cite": "src-tauri/tauri.conf.json:4",
+     "has": "\"version\": \"3.21.0\""
+    },
+    {
+     "from": "CLI",
+     "to": "Maintenance scripts",
+     "data": "package.json version",
+     "kind": "legge",
+     "cite": "scripts/check-release-version.mjs:50",
+     "has": "readJson(\"package.json\")"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CLI",
+     "kind": "comando",
+     "what": "a release changes package.json version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop app shell",
+     "kind": "",
+     "what": "Cargo version kept equal"
+    },
+    {
+     "node": "App configuration",
+     "kind": "",
+     "what": "tauri.conf.json version kept equal"
+    },
+    {
+     "node": "Maintenance scripts",
+     "kind": "",
+     "what": "mismatch reported"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "src-tauri",
+   "manifest": "src-tauri/Cargo.toml",
+   "kind": "cargo-crate"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "gallery/",
+   "why": "data: site recipes (URL, icon, injected CSS or JS) shown by the Pake apps for Mac and Windows, which live outside this repository; here only tests/unit/gallery.test.ts reads them"
+  },
+  {
+   "what": "who writes the pake-runtime folder",
+   "why": "the runtime template reads it (src-tauri/src/util.rs:41) but the builder that fills it is not in this repository"
+  },
+  {
+   "what": "docs/, README*.md, llms.txt, CONTRIBUTING.md, CODE_OF_CONDUCT.md, TRADEMARK.md, LICENSE, LICENSE-EXCEPTION",
+   "why": "documentation"
+  },
+  {
+   "what": ".claude/, .agents/, .claude-plugin/, plugins/, AGENTS.md, .github/copilot-instructions.md, .github/ISSUE_TEMPLATE/, .github/FUNDING.yml",
+   "why": "AI agent rules and skills, issue templates and funding: documentation and tooling, no running code"
+  },
+  {
+   "what": "assets/, CONTRIBUTORS.svg, .editorconfig, .prettierignore, .gitattributes, .gitignore",
+   "why": "images (CONTRIBUTORS.svg is generated by the contributors job) and editor or formatter settings"
+  },
+  {
+   "what": "Chinese mirrors rsproxy.cn and registry.npmmirror.com",
+   "why": "used instead of rustup, crates.io and npm when PAKE_USE_CN_MIRROR is set (bin/utils/mirror.ts:3, bin/builders/env.ts:189, bin/helpers/rust.ts:96); not drawn as separate nodes"
+  },
+  {
+   "what": "sign-in popups, basic auth and certificate handling of the wrapped site",
+   "why": "src-tauri/src/app/auth.rs and window.rs route them inside the window; the site's own login is outside the system, so no login flow is drawn"
+  },
+  {
+   "what": "the remaining IPC commands (close_notification, increment_dock_badge, set_dock_badge_label, clear_dock_badge, update_theme_mode, set_zoom, webview_navigate, set_title_bar_color, quit_app, reveal_download)",
+   "why": "listed as routes of IPC commands and joined to callers in graph.json; not drawn as separate flows"
+  },
+  {
+   "what": "Browser extensions and Launch at login",
+   "why": "nodes of the runtime template with no flow drawn: who installs the extensions and the login setting is the unseen builder"
+  }
+ ]
+}

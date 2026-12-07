@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/GUI-for-Cores/GUI.for.SingBox",
+  "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
+  "licence": "GPL-3.0-only AND MIT (generated Wails runtime package)",
+  "why": "Desktop companion application with Go/Wails hosting Vue 3/Vite assets, a native system tray, local UI settings and Wails lifecycle events. CI builds Windows, macOS and Linux packages from common frontend artifacts and separately bundles rolling-release UI assets."
+}

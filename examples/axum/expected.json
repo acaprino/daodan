@@ -1,0 +1,2586 @@
+{
+  "languages": [
+    {
+      "path": "axum/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "axum-core/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "axum-extra/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "axum-macros/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "tower-serve/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "deny.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/CI.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "axum/src/docs/extract.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "contrib/ide/vscode/settings.json",
+      "language": "JSON with Comments"
+    },
+    {
+      "path": "examples/compression/data/products.json",
+      "language": "JSON"
+    },
+    {
+      "path": "axum-extra/test_files/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "axum-extra/test_files/script.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "examples/diesel-postgres/migrations/2023-03-14-180127_add_users/up.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "examples/templates-minijinja/templates/layout.jinja",
+      "language": "Jinja"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".github/DISCUSSION_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum/CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "axum/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-core/CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-core/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-core/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-extra/CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-extra/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-extra/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-macros/CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-macros/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "axum-macros/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tower-serve/CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tower-serve/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/async-graphql/",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/auto-reload/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/compression/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/customize-extractor-error/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "examples/compression/data/products.json.gz",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "axum",
+      "kind": "cargo-crate",
+      "root": "axum",
+      "manifest": "axum/Cargo.toml",
+      "source_roots": [
+        "axum/src",
+        "axum/tests",
+        "axum/benches"
+      ],
+      "depends_on": [
+        "axum-core",
+        "axum-extra",
+        "axum-macros",
+        "tower-serve"
+      ],
+      "config": {
+        "entry_files": [
+          "axum/src/lib.rs",
+          "axum/benches/benches.rs"
+        ],
+        "build_tags": [
+          "default",
+          "form",
+          "http1",
+          "http2",
+          "json",
+          "macros",
+          "matched-path",
+          "multipart",
+          "original-uri",
+          "query",
+          "tokio",
+          "tower-log",
+          "tracing",
+          "ws",
+          "__private_docs",
+          "__private"
+        ]
+      }
+    },
+    {
+      "name": "axum-core",
+      "kind": "cargo-crate",
+      "root": "axum-core",
+      "manifest": "axum-core/Cargo.toml",
+      "source_roots": [
+        "axum-core/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra",
+        "axum-macros"
+      ],
+      "config": {
+        "entry_files": [
+          "axum-core/src/lib.rs"
+        ],
+        "build_tags": [
+          "tracing",
+          "__private_docs"
+        ]
+      }
+    },
+    {
+      "name": "axum-extra",
+      "kind": "cargo-crate",
+      "root": "axum-extra",
+      "manifest": "axum-extra/Cargo.toml",
+      "source_roots": [
+        "axum-extra/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-core",
+        "axum-macros"
+      ],
+      "config": {
+        "entry_files": [
+          "axum-extra/src/lib.rs"
+        ],
+        "build_tags": [
+          "default",
+          "async-read-body",
+          "cached",
+          "file-stream",
+          "attachment",
+          "error-response",
+          "cookie",
+          "cookie-private",
+          "cookie-signed",
+          "cookie-key-expansion",
+          "erased-json",
+          "form",
+          "handler",
+          "json-deserializer",
+          "json-lines",
+          "middleware",
+          "multipart",
+          "protobuf",
+          "routing",
+          "query",
+          "tracing",
+          "typed-header",
+          "typed-routing",
+          "with-rejection",
+          "__private_docs"
+        ]
+      }
+    },
+    {
+      "name": "axum-macros",
+      "kind": "cargo-crate",
+      "root": "axum-macros",
+      "manifest": "axum-macros/Cargo.toml",
+      "source_roots": [
+        "axum-macros/src",
+        "axum-macros/tests"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "axum-macros/src/lib.rs"
+        ],
+        "build_tags": [
+          "default",
+          "__private"
+        ]
+      }
+    },
+    {
+      "name": "tower-serve",
+      "kind": "cargo-crate",
+      "root": "tower-serve",
+      "manifest": "tower-serve/Cargo.toml",
+      "source_roots": [
+        "tower-serve/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-core"
+      ],
+      "config": {
+        "entry_files": [
+          "tower-serve/src/lib.rs"
+        ],
+        "build_tags": [
+          "default",
+          "http1",
+          "http2",
+          "tokio",
+          "tracing"
+        ]
+      }
+    },
+    {
+      "name": "example-anyhow-error-response",
+      "kind": "cargo-crate",
+      "root": "examples/anyhow-error-response",
+      "manifest": "examples/anyhow-error-response/Cargo.toml",
+      "source_roots": [
+        "examples/anyhow-error-response/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/anyhow-error-response/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "auto-reload",
+      "kind": "cargo-crate",
+      "root": "examples/auto-reload",
+      "manifest": "examples/auto-reload/Cargo.toml",
+      "source_roots": [
+        "examples/auto-reload/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/auto-reload/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-chat",
+      "kind": "cargo-crate",
+      "root": "examples/chat",
+      "manifest": "examples/chat/Cargo.toml",
+      "source_roots": [
+        "examples/chat/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/chat/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-compression",
+      "kind": "cargo-crate",
+      "root": "examples/compression",
+      "manifest": "examples/compression/Cargo.toml",
+      "source_roots": [
+        "examples/compression/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/compression/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-consume-body-in-extractor-or-middleware",
+      "kind": "cargo-crate",
+      "root": "examples/consume-body-in-extractor-or-middleware",
+      "manifest": "examples/consume-body-in-extractor-or-middleware/Cargo.toml",
+      "source_roots": [
+        "examples/consume-body-in-extractor-or-middleware/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/consume-body-in-extractor-or-middleware/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-cors",
+      "kind": "cargo-crate",
+      "root": "examples/cors",
+      "manifest": "examples/cors/Cargo.toml",
+      "source_roots": [
+        "examples/cors/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/cors/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-customize-extractor-error",
+      "kind": "cargo-crate",
+      "root": "examples/customize-extractor-error",
+      "manifest": "examples/customize-extractor-error/Cargo.toml",
+      "source_roots": [
+        "examples/customize-extractor-error/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/customize-extractor-error/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-customize-path-rejection",
+      "kind": "cargo-crate",
+      "root": "examples/customize-path-rejection",
+      "manifest": "examples/customize-path-rejection/Cargo.toml",
+      "source_roots": [
+        "examples/customize-path-rejection/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/customize-path-rejection/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-dependency-injection",
+      "kind": "cargo-crate",
+      "root": "examples/dependency-injection",
+      "manifest": "examples/dependency-injection/Cargo.toml",
+      "source_roots": [
+        "examples/dependency-injection/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/dependency-injection/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-diesel-async-postgres",
+      "kind": "cargo-crate",
+      "root": "examples/diesel-async-postgres",
+      "manifest": "examples/diesel-async-postgres/Cargo.toml",
+      "source_roots": [
+        "examples/diesel-async-postgres/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/diesel-async-postgres/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-diesel-postgres",
+      "kind": "cargo-crate",
+      "root": "examples/diesel-postgres",
+      "manifest": "examples/diesel-postgres/Cargo.toml",
+      "source_roots": [
+        "examples/diesel-postgres/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/diesel-postgres/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-error-handling",
+      "kind": "cargo-crate",
+      "root": "examples/error-handling",
+      "manifest": "examples/error-handling/Cargo.toml",
+      "source_roots": [
+        "examples/error-handling/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/error-handling/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-form",
+      "kind": "cargo-crate",
+      "root": "examples/form",
+      "manifest": "examples/form/Cargo.toml",
+      "source_roots": [
+        "examples/form/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/form/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-global-404-handler",
+      "kind": "cargo-crate",
+      "root": "examples/global-404-handler",
+      "manifest": "examples/global-404-handler/Cargo.toml",
+      "source_roots": [
+        "examples/global-404-handler/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/global-404-handler/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-graceful-shutdown",
+      "kind": "cargo-crate",
+      "root": "examples/graceful-shutdown",
+      "manifest": "examples/graceful-shutdown/Cargo.toml",
+      "source_roots": [
+        "examples/graceful-shutdown/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/graceful-shutdown/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-handle-head-request",
+      "kind": "cargo-crate",
+      "root": "examples/handle-head-request",
+      "manifest": "examples/handle-head-request/Cargo.toml",
+      "source_roots": [
+        "examples/handle-head-request/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/handle-head-request/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-hello-world",
+      "kind": "cargo-crate",
+      "root": "examples/hello-world",
+      "manifest": "examples/hello-world/Cargo.toml",
+      "source_roots": [
+        "examples/hello-world/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/hello-world/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-http-proxy",
+      "kind": "cargo-crate",
+      "root": "examples/http-proxy",
+      "manifest": "examples/http-proxy/Cargo.toml",
+      "source_roots": [
+        "examples/http-proxy/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/http-proxy/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-jwt",
+      "kind": "cargo-crate",
+      "root": "examples/jwt",
+      "manifest": "examples/jwt/Cargo.toml",
+      "source_roots": [
+        "examples/jwt/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/jwt/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-key-value-store",
+      "kind": "cargo-crate",
+      "root": "examples/key-value-store",
+      "manifest": "examples/key-value-store/Cargo.toml",
+      "source_roots": [
+        "examples/key-value-store/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/key-value-store/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-low-level-native-tls",
+      "kind": "cargo-crate",
+      "root": "examples/low-level-native-tls",
+      "manifest": "examples/low-level-native-tls/Cargo.toml",
+      "source_roots": [
+        "examples/low-level-native-tls/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/low-level-native-tls/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-low-level-openssl",
+      "kind": "cargo-crate",
+      "root": "examples/low-level-openssl",
+      "manifest": "examples/low-level-openssl/Cargo.toml",
+      "source_roots": [
+        "examples/low-level-openssl/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/low-level-openssl/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-low-level-rustls",
+      "kind": "cargo-crate",
+      "root": "examples/low-level-rustls",
+      "manifest": "examples/low-level-rustls/Cargo.toml",
+      "source_roots": [
+        "examples/low-level-rustls/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/low-level-rustls/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-mongodb",
+      "kind": "cargo-crate",
+      "root": "examples/mongodb",
+      "manifest": "examples/mongodb/Cargo.toml",
+      "source_roots": [
+        "examples/mongodb/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/mongodb/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-multipart-form",
+      "kind": "cargo-crate",
+      "root": "examples/multipart-form",
+      "manifest": "examples/multipart-form/Cargo.toml",
+      "source_roots": [
+        "examples/multipart-form/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/multipart-form/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-oauth",
+      "kind": "cargo-crate",
+      "root": "examples/oauth",
+      "manifest": "examples/oauth/Cargo.toml",
+      "source_roots": [
+        "examples/oauth/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/oauth/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-parse-body-based-on-content-type",
+      "kind": "cargo-crate",
+      "root": "examples/parse-body-based-on-content-type",
+      "manifest": "examples/parse-body-based-on-content-type/Cargo.toml",
+      "source_roots": [
+        "examples/parse-body-based-on-content-type/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/parse-body-based-on-content-type/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-print-request-response",
+      "kind": "cargo-crate",
+      "root": "examples/print-request-response",
+      "manifest": "examples/print-request-response/Cargo.toml",
+      "source_roots": [
+        "examples/print-request-response/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/print-request-response/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-prometheus-metrics",
+      "kind": "cargo-crate",
+      "root": "examples/prometheus-metrics",
+      "manifest": "examples/prometheus-metrics/Cargo.toml",
+      "source_roots": [
+        "examples/prometheus-metrics/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/prometheus-metrics/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-readme",
+      "kind": "cargo-crate",
+      "root": "examples/readme",
+      "manifest": "examples/readme/Cargo.toml",
+      "source_roots": [
+        "examples/readme/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/readme/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-request-id",
+      "kind": "cargo-crate",
+      "root": "examples/request-id",
+      "manifest": "examples/request-id/Cargo.toml",
+      "source_roots": [
+        "examples/request-id/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/request-id/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-reqwest-response",
+      "kind": "cargo-crate",
+      "root": "examples/reqwest-response",
+      "manifest": "examples/reqwest-response/Cargo.toml",
+      "source_roots": [
+        "examples/reqwest-response/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/reqwest-response/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-reverse-proxy",
+      "kind": "cargo-crate",
+      "root": "examples/reverse-proxy",
+      "manifest": "examples/reverse-proxy/Cargo.toml",
+      "source_roots": [
+        "examples/reverse-proxy/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/reverse-proxy/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-routes-and-handlers-close-together",
+      "kind": "cargo-crate",
+      "root": "examples/routes-and-handlers-close-together",
+      "manifest": "examples/routes-and-handlers-close-together/Cargo.toml",
+      "source_roots": [
+        "examples/routes-and-handlers-close-together/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/routes-and-handlers-close-together/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-serve-with-hyper",
+      "kind": "cargo-crate",
+      "root": "examples/serve-with-hyper",
+      "manifest": "examples/serve-with-hyper/Cargo.toml",
+      "source_roots": [
+        "examples/serve-with-hyper/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/serve-with-hyper/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-simple-router-wasm",
+      "kind": "cargo-crate",
+      "root": "examples/simple-router-wasm",
+      "manifest": "examples/simple-router-wasm/Cargo.toml",
+      "source_roots": [
+        "examples/simple-router-wasm/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/simple-router-wasm/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-sqlx-postgres",
+      "kind": "cargo-crate",
+      "root": "examples/sqlx-postgres",
+      "manifest": "examples/sqlx-postgres/Cargo.toml",
+      "source_roots": [
+        "examples/sqlx-postgres/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/sqlx-postgres/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-sse",
+      "kind": "cargo-crate",
+      "root": "examples/sse",
+      "manifest": "examples/sse/Cargo.toml",
+      "source_roots": [
+        "examples/sse/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/sse/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-static-file-server",
+      "kind": "cargo-crate",
+      "root": "examples/static-file-server",
+      "manifest": "examples/static-file-server/Cargo.toml",
+      "source_roots": [
+        "examples/static-file-server/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/static-file-server/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-stream-to-file",
+      "kind": "cargo-crate",
+      "root": "examples/stream-to-file",
+      "manifest": "examples/stream-to-file/Cargo.toml",
+      "source_roots": [
+        "examples/stream-to-file/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/stream-to-file/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-templates-minijinja",
+      "kind": "cargo-crate",
+      "root": "examples/templates-minijinja",
+      "manifest": "examples/templates-minijinja/Cargo.toml",
+      "source_roots": [
+        "examples/templates-minijinja/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/templates-minijinja/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-templates",
+      "kind": "cargo-crate",
+      "root": "examples/templates",
+      "manifest": "examples/templates/Cargo.toml",
+      "source_roots": [
+        "examples/templates/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/templates/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-testing-websockets",
+      "kind": "cargo-crate",
+      "root": "examples/testing-websockets",
+      "manifest": "examples/testing-websockets/Cargo.toml",
+      "source_roots": [
+        "examples/testing-websockets/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/testing-websockets/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-testing",
+      "kind": "cargo-crate",
+      "root": "examples/testing",
+      "manifest": "examples/testing/Cargo.toml",
+      "source_roots": [
+        "examples/testing/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/testing/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-tls-graceful-shutdown",
+      "kind": "cargo-crate",
+      "root": "examples/tls-graceful-shutdown",
+      "manifest": "examples/tls-graceful-shutdown/Cargo.toml",
+      "source_roots": [
+        "examples/tls-graceful-shutdown/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/tls-graceful-shutdown/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-tls-rustls",
+      "kind": "cargo-crate",
+      "root": "examples/tls-rustls",
+      "manifest": "examples/tls-rustls/Cargo.toml",
+      "source_roots": [
+        "examples/tls-rustls/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/tls-rustls/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-todos",
+      "kind": "cargo-crate",
+      "root": "examples/todos",
+      "manifest": "examples/todos/Cargo.toml",
+      "source_roots": [
+        "examples/todos/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/todos/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-tokio-postgres",
+      "kind": "cargo-crate",
+      "root": "examples/tokio-postgres",
+      "manifest": "examples/tokio-postgres/Cargo.toml",
+      "source_roots": [
+        "examples/tokio-postgres/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/tokio-postgres/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-tokio-redis",
+      "kind": "cargo-crate",
+      "root": "examples/tokio-redis",
+      "manifest": "examples/tokio-redis/Cargo.toml",
+      "source_roots": [
+        "examples/tokio-redis/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/tokio-redis/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-tracing-aka-logging",
+      "kind": "cargo-crate",
+      "root": "examples/tracing-aka-logging",
+      "manifest": "examples/tracing-aka-logging/Cargo.toml",
+      "source_roots": [
+        "examples/tracing-aka-logging/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/tracing-aka-logging/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-unix-domain-socket",
+      "kind": "cargo-crate",
+      "root": "examples/unix-domain-socket",
+      "manifest": "examples/unix-domain-socket/Cargo.toml",
+      "source_roots": [
+        "examples/unix-domain-socket/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/unix-domain-socket/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-validator",
+      "kind": "cargo-crate",
+      "root": "examples/validator",
+      "manifest": "examples/validator/Cargo.toml",
+      "source_roots": [
+        "examples/validator/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/validator/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-versioning",
+      "kind": "cargo-crate",
+      "root": "examples/versioning",
+      "manifest": "examples/versioning/Cargo.toml",
+      "source_roots": [
+        "examples/versioning/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/versioning/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-websockets-http2",
+      "kind": "cargo-crate",
+      "root": "examples/websockets-http2",
+      "manifest": "examples/websockets-http2/Cargo.toml",
+      "source_roots": [
+        "examples/websockets-http2/src"
+      ],
+      "depends_on": [
+        "axum"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/websockets-http2/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "example-websockets",
+      "kind": "cargo-crate",
+      "root": "examples/websockets",
+      "manifest": "examples/websockets/Cargo.toml",
+      "source_roots": [
+        "examples/websockets/src"
+      ],
+      "depends_on": [
+        "axum",
+        "axum-extra"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/websockets/src/main.rs",
+          "examples/websockets/src/client.rs"
+        ]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "cargo",
+      "root": ".",
+      "members": [
+        "axum",
+        "axum-core",
+        "axum-extra",
+        "axum-macros",
+        "tower-serve"
+      ]
+    },
+    {
+      "tool": "cargo",
+      "root": "examples",
+      "members": [
+        "examples/anyhow-error-response",
+        "examples/auto-reload",
+        "examples/chat",
+        "examples/compression",
+        "examples/consume-body-in-extractor-or-middleware",
+        "examples/cors",
+        "examples/customize-extractor-error",
+        "examples/customize-path-rejection",
+        "examples/dependency-injection",
+        "examples/diesel-async-postgres",
+        "examples/diesel-postgres",
+        "examples/error-handling",
+        "examples/form",
+        "examples/global-404-handler",
+        "examples/graceful-shutdown",
+        "examples/handle-head-request",
+        "examples/hello-world",
+        "examples/http-proxy",
+        "examples/jwt",
+        "examples/key-value-store",
+        "examples/low-level-native-tls",
+        "examples/low-level-openssl",
+        "examples/low-level-rustls",
+        "examples/mongodb",
+        "examples/multipart-form",
+        "examples/oauth",
+        "examples/parse-body-based-on-content-type",
+        "examples/print-request-response",
+        "examples/prometheus-metrics",
+        "examples/readme",
+        "examples/request-id",
+        "examples/reqwest-response",
+        "examples/reverse-proxy",
+        "examples/routes-and-handlers-close-together",
+        "examples/serve-with-hyper",
+        "examples/simple-router-wasm",
+        "examples/sqlx-postgres",
+        "examples/sse",
+        "examples/static-file-server",
+        "examples/stream-to-file",
+        "examples/templates-minijinja",
+        "examples/templates",
+        "examples/testing-websockets",
+        "examples/testing",
+        "examples/tls-graceful-shutdown",
+        "examples/tls-rustls",
+        "examples/todos",
+        "examples/tokio-postgres",
+        "examples/tokio-redis",
+        "examples/tracing-aka-logging",
+        "examples/unix-domain-socket",
+        "examples/validator",
+        "examples/versioning",
+        "examples/websockets-http2",
+        "examples/websockets"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.85",
+      "declared_in": "Cargo.toml#workspace.package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.75",
+      "declared_in": "examples/Cargo.toml#workspace.package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly-2026-05-04",
+      "declared_in": "axum-macros/rust-toolchain"
+    },
+    {
+      "tool": "rust",
+      "version": "1.85",
+      "declared_in": ".github/workflows/CI.yml#env.MSRV"
+    },
+    {
+      "tool": "rust",
+      "version": "beta",
+      "declared_in": ".github/workflows/CI.yml#jobs.check"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/CI.yml#jobs.check-docs"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly-2026-03-20",
+      "declared_in": ".github/workflows/CI.yml#jobs.external-types"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/CI.yml#jobs.test-versions.strategy.matrix"
+    },
+    {
+      "tool": "rust",
+      "version": "beta",
+      "declared_in": ".github/workflows/CI.yml#jobs.test-versions.strategy.matrix"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly",
+      "declared_in": ".github/workflows/CI.yml#jobs.test-msrv"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/release-plz.yml#jobs.release-plz-release"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "axum",
+      "name": "bytes",
+      "declared": "1.7",
+      "resolved": "1.11.1",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "futures-core",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "futures-util",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "http",
+      "declared": "1.5.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "http-body",
+      "declared": "1.0.0",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "http-body-util",
+      "declared": "0.1.0",
+      "resolved": "0.1.3",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "itoa",
+      "declared": "1.0.5",
+      "resolved": "1.0.17",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "matchit",
+      "declared": "=0.9.2",
+      "resolved": "0.9.2",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "memchr",
+      "declared": "2.4.1",
+      "resolved": "2.7.6",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "mime",
+      "declared": "0.3.16",
+      "resolved": "0.3.17",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "percent-encoding",
+      "declared": "2.1",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "pin-project-lite",
+      "declared": "0.2.7",
+      "resolved": "0.2.16",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde_core",
+      "declared": "1.0.221",
+      "resolved": "1.0.228",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "sync_wrapper",
+      "declared": "1.0.0",
+      "resolved": "1.0.2",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower-layer",
+      "declared": "0.3.2",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower-service",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "base64",
+      "declared": "0.22.1",
+      "resolved": "0.22.1",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "form_urlencoded",
+      "declared": "1.1.0",
+      "resolved": "1.2.3",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "futures-sink",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "hyper",
+      "declared": "1.4.0",
+      "resolved": "1.8.1",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "hyper-util",
+      "declared": "0.1.4",
+      "resolved": "0.1.20",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "multer",
+      "declared": "3.0.0",
+      "resolved": "3.1.0",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "reqwest",
+      "declared": "0.12",
+      "resolved": "0.12.24",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde_html_form",
+      "declared": "0.4.0",
+      "resolved": "0.4.0",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde_json",
+      "declared": "1.0.29",
+      "resolved": "1.0.149",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde_path_to_error",
+      "declared": "0.1.8",
+      "resolved": "0.1.20",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "sha1",
+      "declared": "0.11",
+      "resolved": "0.11.0",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tokio-tungstenite",
+      "declared": "0.30.0",
+      "resolved": "0.30.0",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tracing",
+      "declared": "0.1",
+      "resolved": "0.1.44",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde",
+      "declared": "1.0.211",
+      "resolved": "1.0.228",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower-http",
+      "declared": "0.6.8",
+      "resolved": "0.6.8",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "anyhow",
+      "declared": "1.0",
+      "resolved": "1.0.103",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "hyper",
+      "declared": "1.1.0",
+      "resolved": "1.8.1",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "quickcheck",
+      "declared": "1.0",
+      "resolved": "1.0.3",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "quickcheck_macros",
+      "declared": "1.0",
+      "resolved": "1.1.0",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "reqwest",
+      "declared": "0.12",
+      "resolved": "0.12.24",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde",
+      "declared": "1.0.221",
+      "resolved": "1.0.228",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "serde_json",
+      "declared": "1.0.29",
+      "resolved": "1.0.149",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "time",
+      "declared": "0.3",
+      "resolved": "0.3.47",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tokio",
+      "declared": "1.44.2",
+      "resolved": "1.53.3",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tokio-stream",
+      "declared": "0.1",
+      "resolved": "0.1.18",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tokio-tungstenite",
+      "declared": "0.30.0",
+      "resolved": "0.30.0",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tracing",
+      "declared": "0.1",
+      "resolved": "0.1.44",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tracing-subscriber",
+      "declared": "0.3.20",
+      "resolved": "0.3.22",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "uuid",
+      "declared": "1.0",
+      "resolved": "1.20.0",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tower-http",
+      "declared": "0.6.8",
+      "resolved": "0.6.8",
+      "scope": "dev",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum",
+      "name": "tokio",
+      "declared": "1.44",
+      "resolved": "1.53.3",
+      "scope": "optional",
+      "declared_in": "axum/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "bytes",
+      "declared": "1.2",
+      "resolved": "1.11.1",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "futures-core",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "http",
+      "declared": "1.0.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "http-body",
+      "declared": "1.0.0",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "http-body-util",
+      "declared": "0.1.0",
+      "resolved": "0.1.3",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "mime",
+      "declared": "0.3.16",
+      "resolved": "0.3.17",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "pin-project-lite",
+      "declared": "0.2.7",
+      "resolved": "0.2.16",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "sync_wrapper",
+      "declared": "1.0.0",
+      "resolved": "1.0.2",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tower-layer",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tower-service",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tower-http",
+      "declared": "0.6.0",
+      "resolved": "0.6.8",
+      "scope": "optional",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tracing",
+      "declared": "0.1.37",
+      "resolved": "0.1.44",
+      "scope": "optional",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "hyper",
+      "declared": "1.0.0",
+      "resolved": "1.8.1",
+      "scope": "dev",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "serde",
+      "declared": "1.0.200",
+      "resolved": "1.0.228",
+      "scope": "dev",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tokio",
+      "declared": "1.25.0",
+      "resolved": "1.53.3",
+      "scope": "dev",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-core",
+      "name": "tower-http",
+      "declared": "0.6.0",
+      "resolved": "0.6.8",
+      "scope": "dev",
+      "declared_in": "axum-core/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "bytes",
+      "declared": "1.1.0",
+      "resolved": "1.11.1",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "futures-core",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "futures-util",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "http",
+      "declared": "1.0.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "http-body",
+      "declared": "1.0.0",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "http-body-util",
+      "declared": "0.1.0",
+      "resolved": "0.1.3",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "mime",
+      "declared": "0.3",
+      "resolved": "0.3.17",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "pin-project-lite",
+      "declared": "0.2",
+      "resolved": "0.2.16",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tower-layer",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tower-service",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "runtime",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "cookie",
+      "declared": "0.18.0",
+      "resolved": "0.18.3",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "fastrand",
+      "declared": "2.1.0",
+      "resolved": "2.3.0",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "form_urlencoded",
+      "declared": "1.1.0",
+      "resolved": "1.2.3",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "headers",
+      "declared": "0.4.0",
+      "resolved": "0.4.1",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "memchr",
+      "declared": "2.4.1",
+      "resolved": "2.7.6",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "multer",
+      "declared": "3.0.0",
+      "resolved": "3.1.0",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "percent-encoding",
+      "declared": "2.1",
+      "resolved": "2.3.2",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "prost",
+      "declared": "0.14",
+      "resolved": "0.14.3",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "rustversion",
+      "declared": "1.0.9",
+      "resolved": "1.0.22",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde_core",
+      "declared": "1.0.221",
+      "resolved": "1.0.228",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde_html_form",
+      "declared": "0.2.0",
+      "resolved": "0.2.8",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde_json",
+      "declared": "1.0.71",
+      "resolved": "1.0.149",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde_path_to_error",
+      "declared": "0.1.8",
+      "resolved": "0.1.20",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tokio",
+      "declared": "1.19",
+      "resolved": "1.53.3",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tokio-stream",
+      "declared": "0.1.9",
+      "resolved": "0.1.18",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tokio-util",
+      "declared": "0.7",
+      "resolved": "0.7.18",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tracing",
+      "declared": "0.1.37",
+      "resolved": "0.1.44",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "typed-json",
+      "declared": "0.1.1",
+      "resolved": "0.1.1",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde",
+      "declared": "1.0.221",
+      "resolved": "1.0.228",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "optional",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "hyper",
+      "declared": "1.0.0",
+      "resolved": "1.8.1",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "reqwest",
+      "declared": "0.12",
+      "resolved": "0.12.24",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde",
+      "declared": "1.0.221",
+      "resolved": "1.0.228",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "serde_json",
+      "declared": "1.0.71",
+      "resolved": "1.0.149",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tempfile",
+      "declared": "3.23.0",
+      "resolved": "3.24.0",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tokio",
+      "declared": "1.14",
+      "resolved": "1.53.3",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tower-http",
+      "declared": "0.6.0",
+      "resolved": "0.6.8",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-extra",
+      "name": "tracing-subscriber",
+      "declared": "0.3.20",
+      "resolved": "0.3.22",
+      "scope": "dev",
+      "declared_in": "axum-extra/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "proc-macro2",
+      "declared": "1.0",
+      "resolved": "1.0.106",
+      "scope": "runtime",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "quote",
+      "declared": "1.0",
+      "resolved": "1.0.44",
+      "scope": "runtime",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "syn",
+      "declared": "2.0",
+      "resolved": "2.0.114",
+      "scope": "runtime",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "rustversion",
+      "declared": "1.0",
+      "resolved": "1.0.22",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "serde",
+      "declared": "1.0",
+      "resolved": "1.0.228",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "serde_json",
+      "declared": "1.0",
+      "resolved": "1.0.149",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "syn",
+      "declared": "2.0",
+      "resolved": "2.0.114",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "tokio",
+      "declared": "1.25.0",
+      "resolved": "1.53.3",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "axum-macros",
+      "name": "trybuild",
+      "declared": "1.0.63",
+      "resolved": "1.0.115",
+      "scope": "dev",
+      "declared_in": "axum-macros/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "futures-core",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "futures-util",
+      "declared": "0.3",
+      "resolved": "0.3.31",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "http",
+      "declared": "1.0.0",
+      "resolved": "1.5.0",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "http-body",
+      "declared": "1.0.0",
+      "resolved": "1.0.1",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "hyper",
+      "declared": "1.4.0",
+      "resolved": "1.8.1",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "hyper-util",
+      "declared": "0.1.4",
+      "resolved": "0.1.20",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "pin-project-lite",
+      "declared": "0.2.7",
+      "resolved": "0.2.16",
+      "scope": "runtime",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tower-service",
+      "declared": "0.3",
+      "resolved": "0.3.3",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tracing",
+      "declared": "0.1",
+      "resolved": "0.1.44",
+      "scope": "optional",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "bytes",
+      "declared": "1.7",
+      "resolved": "1.11.1",
+      "scope": "dev",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "http-body-util",
+      "declared": "0.1.0",
+      "resolved": "0.1.3",
+      "scope": "dev",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "hyper",
+      "declared": "1.4.0",
+      "resolved": "1.8.1",
+      "scope": "dev",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tokio",
+      "declared": "1.44",
+      "resolved": "1.53.3",
+      "scope": "dev",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tower",
+      "declared": "0.5.2",
+      "resolved": "0.5.3",
+      "scope": "dev",
+      "declared_in": "tower-serve/Cargo.toml"
+    },
+    {
+      "unit": "tower-serve",
+      "name": "tokio",
+      "declared": "1.44",
+      "resolved": "1.53.3",
+      "scope": "runtime",
+      "declared_in": "tower-serve/Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Tower",
+      "unit": "axum",
+      "evidence": "axum/Cargo.toml#L126"
+    },
+    {
+      "name": "Hyper",
+      "unit": "axum",
+      "evidence": "axum/Cargo.toml#L135"
+    },
+    {
+      "name": "Tokio",
+      "unit": "axum",
+      "evidence": "axum/Cargo.toml#L105"
+    },
+    {
+      "name": "Serde",
+      "unit": "axum",
+      "evidence": "axum/Cargo.toml#L124"
+    },
+    {
+      "name": "Tracing",
+      "unit": "axum",
+      "evidence": "axum/Cargo.toml#L145"
+    },
+    {
+      "name": "Tower",
+      "unit": "axum-core",
+      "evidence": "axum-core/Cargo.toml#L47"
+    },
+    {
+      "name": "Tracing",
+      "unit": "axum-core",
+      "evidence": "axum-core/Cargo.toml#L51"
+    },
+    {
+      "name": "Tower",
+      "unit": "axum-extra",
+      "evidence": "axum-extra/Cargo.toml#L110"
+    },
+    {
+      "name": "Tokio",
+      "unit": "axum-extra",
+      "evidence": "axum-extra/Cargo.toml#L134"
+    },
+    {
+      "name": "Serde",
+      "unit": "axum-extra",
+      "evidence": "axum-extra/Cargo.toml#L125"
+    },
+    {
+      "name": "Tracing",
+      "unit": "axum-extra",
+      "evidence": "axum-extra/Cargo.toml#L137"
+    },
+    {
+      "name": "Prost",
+      "unit": "axum-extra",
+      "evidence": "axum-extra/Cargo.toml#L123"
+    },
+    {
+      "name": "trybuild",
+      "unit": "axum-macros",
+      "evidence": "axum-macros/Cargo.toml#L42"
+    },
+    {
+      "name": "Tower",
+      "unit": "tower-serve",
+      "evidence": "tower-serve/Cargo.toml#L57"
+    },
+    {
+      "name": "Hyper",
+      "unit": "tower-serve",
+      "evidence": "tower-serve/Cargo.toml#L54"
+    },
+    {
+      "name": "Tokio",
+      "unit": "tower-serve",
+      "evidence": "tower-serve/Cargo.toml#L62"
+    },
+    {
+      "name": "Tracing",
+      "unit": "tower-serve",
+      "evidence": "tower-serve/Cargo.toml#L59"
+    }
+  ],
+  "services": [],
+  "unknown": [
+    {
+      "facet": "dependencies",
+      "known": [
+        "axum",
+        "axum-core",
+        "axum-extra",
+        "axum-macros",
+        "tower-serve"
+      ]
+    },
+    {
+      "facet": "frameworks",
+      "known": [
+        "axum",
+        "axum-core",
+        "axum-extra",
+        "axum-macros",
+        "tower-serve"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Root Cargo.toml is a virtual Cargo workspace (no [package]) with 5 member crates (axum, axum-core, axum-extra, axum-macros, tower-serve), while examples/Cargo.toml is a separate nested virtual workspace with its own examples/Cargo.lock, lower MSRV (1.75 vs 1.85), and 55 member crates.",
+    "examples/async-graphql/ is listed in examples/Cargo.toml exclude = ['async-graphql', 'target'] and contains only a README.md after the example was deleted.",
+    "README.md at the repository root is a git symlink pointing to axum/README.md, and axum/LICENSE, axum-core/LICENSE, axum-extra/LICENSE, and axum-macros/LICENSE are git symlinks pointing to ../LICENSE.",
+    "axum/src/docs/*.md are not standalone documentation files to exclude: they are embedded into compiled Rust doc attributes via #![doc = include_str!(...)] and #[doc = include_str!(...)].",
+    "axum and axum-extra intentionally resolve two different major-compatible versions of serde_html_form in Cargo.lock (0.4.0 for axum, 0.2.8 for axum-extra, explicitly skipped in deny.toml).",
+    "axum and tower-serve declare target-gated tokio dependencies for cfg(not(target_arch = 'wasm32')) versus cfg(target_arch = 'wasm32') (omitting tokio's net feature on wasm32).",
+    "Core workspace crates form mutual dev-dependency cycles (axum-core dev-depends on axum, axum-extra, axum-macros; axum-macros dev-depends on axum and axum-extra; tower-serve dev-depends on axum).",
+    "axum-macros/rust-toolchain pins nightly-2026-05-04 for trybuild UI compiler-diagnostic snapshot tests under axum-macros/tests/.",
+    "Individual standalone example crates under examples/ demonstrate optional PostgreSQL, Redis, MongoDB, and Discord OAuth integrations when run manually, but neither the axum library crates nor CI require external services."
+  ],
+  "cases": [
+    "nested-module",
+    "inherited-settings",
+    "build-variants",
+    "version-disagree",
+    "version-matrix",
+    "locked-versions",
+    "transitive-not-direct",
+    "internal-link",
+    "scope-from-groups",
+    "documentation-tree",
+    "binary-file",
+    "symlinks",
+    "dot-folder-facts",
+    "framework-per-unit"
+  ]
+}

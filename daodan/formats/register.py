@@ -1,5 +1,6 @@
 """Daodan's register of file formats, read from `data/file-formats.json`: the one place that says which files the
-snapshot records, with which language, and which names it never descends into or opens.
+snapshot records, with which language, and which directories it descends into. Secret and environment file rules live in
+`daodan.secrets`.
 
 The register is data, kept by hand: what Daodan accepts is Daodan's choice. What Linguist calls each accepted
 extension and file name is beside it, in `data/linguist-catalog.json`, written by `catalog.py` from Linguist's
@@ -38,7 +39,7 @@ BUILD_FOLDERS = frozenset(_register["build_folders"])
 DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
 # The dot directories the walk enters: the ones whose files stack-analyser reads (its `IGNORED_DIVE_PATHS` keeps
 # `.github` "to detect github actions"; its `githubActions` and `maestro` readers open `.github/workflows/*.yml` and
-# `.maestro/**/*.yml`). Every other dot directory (`.git`, caches, environments, tools' output) stays out.
+# `.maestro/**/*.yml`), `.config`, the project configuration folder tools read (mise's `.config/mise/config.toml`,
+# `premap.task_commands`), and `.mise`, mise's own (`.mise/config.toml`, `command_nodes.MISEFILES`). Every other dot
+# directory (`.git`, caches, environments, tools' output) stays out.
 READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
-FORBIDDEN = tuple(_register["forbidden"])
-SECRET_NAMES = tuple(_register["secret_names"])

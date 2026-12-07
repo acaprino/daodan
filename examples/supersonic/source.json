@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/dweymouth/supersonic",
+ "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
+ "licence": "GPL-3.0-or-later",
+ "why": "Supersonic is a cross-platform Go and Fyne desktop music player for Subsonic-compatible and Jellyfin servers, with libmpv playback, DLNA casting, an IPC control server over a local socket and OS media integrations; the case proves a single cgo module with platform build tags, a desktop GUI that is also its own command-line remote, and packaging done only by Makefile targets in CI."
+}

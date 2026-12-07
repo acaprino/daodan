@@ -1,0 +1,1246 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "radicale",
+  "commit": "72332c3028691934ac87d23e5db6222349854dea",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "-c", "pyproject.toml", "-e", "py"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:56",
+      "has": "run: tox -c pyproject.toml -e py",
+      "also_in": [
+        ".github/workflows/test.yml:86",
+        ".github/workflows/test.yml:182",
+        ".github/workflows/test.yml:200",
+        ".github/workflows/test.yml:218",
+        ".github/workflows/test.yml:243"
+      ],
+      "configured_in": "pyproject.toml:100",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:54"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:50"},
+          {"name": "tox", "at": ".github/workflows/test.yml:54"}
+        ]
+      },
+      "what": "Runs the main pytest suite across Python 3.9-3.15 and PyPy via tox in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "--fail-fast", "-c", "pyproject.toml", "-e", "py_radicale_loglevel_info,py_radicale_loglevel_info,py_radicale_loglevel_trace"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:70",
+      "has": "run: tox --fail-fast -c pyproject.toml -e py_radicale_loglevel_info,py_radicale_loglevel_info,py_radicale_loglevel_trace",
+      "configured_in": "pyproject.toml:116",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:68"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:64"},
+          {"name": "tox", "at": ".github/workflows/test.yml:68"}
+        ]
+      },
+      "what": "Runs pytest with Radicale log level set to info and trace in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "-c", "pyproject.toml", "-e", "py_filesystem_vfat"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:100",
+      "has": "run: tox -c pyproject.toml -e py_filesystem_vfat",
+      "configured_in": "pyproject.toml:134",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:98"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:94"},
+          {"name": "tox", "at": ".github/workflows/test.yml:98"}
+        ]
+      },
+      "what": "Runs pytest against a loopback-mounted VFAT filesystem image in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "-c", "pyproject.toml", "-e", "py_filesystem_vfat_utf8"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:114",
+      "has": "run: tox -c pyproject.toml -e py_filesystem_vfat_utf8",
+      "configured_in": "pyproject.toml:164",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:112"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:108"},
+          {"name": "tox", "at": ".github/workflows/test.yml:112"}
+        ]
+      },
+      "what": "Runs pytest against a loopback-mounted VFAT UTF-8 filesystem image in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "-c", "pyproject.toml", "-e", "py_filesystem_ntfs"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:128",
+      "has": "run: tox -c pyproject.toml -e py_filesystem_ntfs",
+      "configured_in": "pyproject.toml:223",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:126"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:122"},
+          {"name": "tox", "at": ".github/workflows/test.yml:126"}
+        ]
+      },
+      "what": "Runs pytest against a loopback-mounted NTFS filesystem image in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["tox", "-c", "pyproject.toml", "-e", "py_coverage"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:263",
+      "has": "run: tox -c pyproject.toml -e py_coverage",
+      "also_in": [".github/workflows/test.yml:284"],
+      "configured_in": "pyproject.toml:89",
+      "before": [
+        {"root": ".", "argv": ["sudo", "apt-get", "update"], "declared_in": ".github/workflows/test.yml:256"},
+        {"root": ".", "argv": ["sudo", "apt-get", "install", "-y", "libldap-dev", "libsasl2-dev"], "declared_in": ".github/workflows/test.yml:259"},
+        {"root": ".", "argv": ["pip", "install", "tox"], "declared_in": ".github/workflows/test.yml:261"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:251"},
+          {"name": "tox", "at": ".github/workflows/test.yml:261"}
+        ]
+      },
+      "what": "Runs pytest with branch coverage and python-ldap in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "port": null,
+      "root": ".",
+      "argv": ["uv", "run", "--extra", "dev", "pytest", "integ_tests/", "-v"],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:364",
+      "has": "run: uv run --extra dev pytest integ_tests/ -v",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".github/workflows/test.yml:360"},
+        {"root": ".", "argv": ["uv", "run", "--extra", "dev", "playwright", "install", "--with-deps"], "declared_in": ".github/workflows/test.yml:362"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:356"},
+          {"name": "uv", "at": ".github/workflows/test.yml:360"},
+          {"name": "playwright", "at": ".github/workflows/test.yml:362"}
+        ]
+      },
+      "what": "Runs Playwright end-to-end Web UI integration tests against live Radicale server subprocesses in CI.",
+      "note": "Each test spawns Radicale on an ephemeral free localhost port via integ_tests/common.py:115.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["uv", "run", "--extra", "caldav_test", "pytest", "caldav_compat_tests/", "-v"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:382",
+      "has": "run: uv run --extra caldav_test pytest caldav_compat_tests/ -v",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".github/workflows/test.yml:377"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:373"},
+          {"name": "uv", "at": ".github/workflows/test.yml:377"}
+        ]
+      },
+      "what": "Runs the CalDAV interoperability suite (caldav-server-tester) against a live Radicale server subprocess in CI.",
+      "note": "Spawns Radicale on an ephemeral free localhost port via caldav_compat_tests/common.py:51.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "."],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:106",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \".\"]]",
+      "configured_in": "pyproject.toml:301",
+      "needs": {
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:104"}
+        ]
+      },
+      "what": "Runs the core pytest suite under radicale/tests/ (excluding integ_tests and caldav_compat_tests via norecursedirs).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--log-level", "5", "--cov", "--cov-report=term", "--cov-report=xml", "."],
+      "env": {"PYTEST_RADICALE_LOGLEVEL": "trace"},
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:98",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--log-level\", \"5\", \"--cov\", \"--cov-report=term\", \"--cov-report=xml\", \".\"]]",
+      "configured_in": "pyproject.toml:339",
+      "needs": {
+        "env": [
+          {"name": "PYTEST_RADICALE_LOGLEVEL", "at": "pyproject.toml:92"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:94"}
+        ]
+      },
+      "what": "Runs the core pytest suite with trace logging and terminal/XML branch coverage reports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--log-level", "INFO", "."],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:114",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--log-level\", \"INFO\", \".\"]]",
+      "also_in": ["pyproject.toml:123"],
+      "configured_in": "pyproject.toml:108",
+      "needs": {
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:112"}
+        ]
+      },
+      "what": "Runs the core pytest suite with INFO log level (and optionally PYTEST_RADICALE_LOGLEVEL=info).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--log-level", "5", "."],
+      "env": {"PYTEST_RADICALE_LOGLEVEL": "trace"},
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:132",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--log-level\", \"5\", \".\"]]",
+      "configured_in": "pyproject.toml:125",
+      "needs": {
+        "env": [
+          {"name": "PYTEST_RADICALE_LOGLEVEL", "at": "pyproject.toml:128"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:130"}
+        ]
+      },
+      "what": "Runs the core pytest suite with Radicale TRACE logging enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--basetemp=/tmp/pytest-basetemp-vfat", "."],
+      "env": {"TEMP": "/tmp/vfat"},
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:154",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--basetemp=/tmp/pytest-basetemp-vfat\", \".\"]]",
+      "configured_in": "pyproject.toml:134",
+      "needs": {
+        "env": [
+          {"name": "TEMP", "at": "pyproject.toml:151"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:139"}
+        ]
+      },
+      "what": "Runs pytest with storage pointed at a Linux loopback VFAT mount (requires tox commands_pre mount setup).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--basetemp=/tmp/pytest-basetemp-vfat-utf8", "."],
+      "env": {"TEMP": "/tmp/vfat-utf8"},
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:184",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--basetemp=/tmp/pytest-basetemp-vfat-utf8\", \".\"]]",
+      "configured_in": "pyproject.toml:164",
+      "needs": {
+        "env": [
+          {"name": "TEMP", "at": "pyproject.toml:181"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:169"}
+        ]
+      },
+      "what": "Runs pytest with storage pointed at a Linux loopback VFAT UTF-8 mount.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "."],
+      "env": {"TEMP": "/tmp/hfsp"},
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:213",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \".\"]]",
+      "configured_in": "pyproject.toml:194",
+      "needs": {
+        "env": [
+          {"name": "TEMP", "at": "pyproject.toml:212"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:200"}
+        ]
+      },
+      "what": "Runs pytest with storage pointed at a Linux loopback HFS+ mount.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "-r", "s", "--basetemp=/tmp/pytest-basetemp-ntfs", "."],
+      "env": {"TEMP": "/tmp/ntfs"},
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:243",
+      "has": "commands = [[\"pytest\", \"-r\", \"s\", \"--basetemp=/tmp/pytest-basetemp-ntfs\", \".\"]]",
+      "configured_in": "pyproject.toml:223",
+      "needs": {
+        "env": [
+          {"name": "TEMP", "at": "pyproject.toml:240"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:228"}
+        ]
+      },
+      "what": "Runs pytest with storage pointed at a Linux loopback NTFS mount.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "port": null,
+      "root": ".",
+      "argv": ["pytest", "integ_tests"],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:277",
+      "has": "commands = [[\"pytest\", \"integ_tests\"]]",
+      "configured_in": "pyproject.toml:271",
+      "before": [
+        {"root": ".", "argv": ["playwright", "install", "chromium"], "declared_in": "pyproject.toml:276"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "PLAYWRIGHT_BROWSERS_PATH", "at": "pyproject.toml:275"}
+        ],
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:273"},
+          {"name": "playwright", "at": "pyproject.toml:276"}
+        ]
+      },
+      "what": "Runs Playwright Chromium Web UI integration tests declared in tox env integ_test.",
+      "note": "Each test spawns Radicale on an ephemeral free localhost port via integ_tests/common.py:115.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pytest", "caldav_compat_tests"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:285",
+      "has": "commands = [[\"pytest\", \"caldav_compat_tests\"]]",
+      "configured_in": "pyproject.toml:279",
+      "needs": {
+        "tools": [
+          {"name": "pytest", "at": "pyproject.toml:284"}
+        ]
+      },
+      "what": "Runs the CalDAV server compatibility test suite declared in tox env caldav_compat_test.",
+      "note": "Spawns Radicale on an ephemeral free localhost port via caldav_compat_tests/common.py:51.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pip", "install", "tox"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:54",
+      "has": "run: pip install tox",
+      "also_in": [
+        ".github/workflows/test.yml:68",
+        ".github/workflows/test.yml:82",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:112",
+        ".github/workflows/test.yml:126",
+        ".github/workflows/test.yml:180",
+        ".github/workflows/test.yml:198",
+        ".github/workflows/test.yml:216",
+        ".github/workflows/test.yml:241",
+        ".github/workflows/test.yml:261",
+        ".github/workflows/test.yml:282",
+        ".github/workflows/test.yml:331"
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:50"}
+        ]
+      },
+      "what": "Installs tox in CI before running Python test and lint environments.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pip", "install", "uv"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:360",
+      "has": "run: pip install uv",
+      "also_in": [".github/workflows/test.yml:377"],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:356"}
+        ]
+      },
+      "what": "Installs uv in CI to provision virtualenvs for Playwright and CalDAV compatibility tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["uv", "run", "--extra", "dev", "playwright", "install", "--with-deps"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:362",
+      "has": "run: uv run --extra dev playwright install --with-deps",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "uv"], "declared_in": ".github/workflows/test.yml:360"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/test.yml:360"}
+        ]
+      },
+      "what": "Installs Playwright browsers and OS libraries required for Web UI integration tests in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["playwright", "install", "chromium"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:276",
+      "has": "commands_pre = [[\"playwright\", \"install\", \"chromium\"]]",
+      "needs": {
+        "env": [
+          {"name": "PLAYWRIGHT_BROWSERS_PATH", "at": "pyproject.toml:275"}
+        ]
+      },
+      "what": "Downloads the Chromium browser binary for Playwright Web UI tests in tox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pip", "install", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pypi-publish.yml:17",
+      "has": "run: pip install build",
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/pypi-publish.yml:13"}
+        ]
+      },
+      "what": "Installs pypa/build before creating source and wheel distributions in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["python", "-m", "venv", "/app/venv", "&&", "/app/venv/bin/pip", "install", "--no-cache-dir", ".[${DEPENDENCIES}]"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.dev:11",
+      "has": "&& python -m venv /app/venv \\",
+      "needs": {
+        "files": [
+          {"name": "pyproject.toml", "at": "pyproject.toml"}
+        ],
+        "tools": [
+          {"name": "python", "at": "Dockerfile.dev:1"}
+        ]
+      },
+      "what": "Creates /app/venv and installs Radicale with optional extras from the local checkout in Dockerfile.dev.",
+      "note": "Image WORKDIR is /app (Dockerfile.dev:8); DEPENDENCIES ARG defaults to bcrypt,h2,oauth2,rabbitmq (Dockerfile.dev:4).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["python", "-m", "venv", "/app/venv", "&&", "/app/venv/bin/pip", "install", "--no-cache-dir", "Radicale[${DEPENDENCIES}] @ https://github.com/Kozea/Radicale/archive/${VERSION}.tar.gz"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:12",
+      "has": "&& python -m venv /app/venv \\",
+      "needs": {
+        "tools": [
+          {"name": "python", "at": "Dockerfile:3"}
+        ]
+      },
+      "what": "Creates /app/venv and installs Radicale with optional extras from the GitHub release archive in Dockerfile.",
+      "note": "Image WORKDIR is /app (Dockerfile:18); VERSION defaults to master (Dockerfile:6) and DEPENDENCIES defaults to bcrypt,h2,oauth2,rabbitmq (Dockerfile:9).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["pip", "install", "-e", ".[caldav_test]"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "caldav_compat_tests/README.md:34",
+      "has": "pip install -e \".[caldav_test]\"",
+      "needs": {
+        "files": [
+          {"name": "pyproject.toml", "at": "pyproject.toml"}
+        ]
+      },
+      "what": "Installs Radicale in editable mode with pinned CalDAV compatibility test dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Radicale",
+      "root": ".",
+      "argv": ["python", "-m", "build", "--sdist", "--wheel"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pypi-publish.yml:19",
+      "has": "run: python -m build --sdist --wheel",
+      "before": [
+        {"root": ".", "argv": ["pip", "install", "build"], "declared_in": ".github/workflows/pypi-publish.yml:17"}
+      ],
+      "needs": {
+        "files": [
+          {"name": "pyproject.toml", "at": "pyproject.toml"}
+        ],
+        "tools": [
+          {"name": "python", "at": ".github/workflows/pypi-publish.yml:13"}
+        ]
+      },
+      "what": "Builds the Radicale source distribution (.tar.gz) and wheel (.whl) using setuptools.build_meta.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["python", "-m", "radicale"],
+      "port": 5232,
+      "port_in": "radicale/config.py:275",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "radicale/__main__.py:22",
+      "has": "This module can be executed from a command line with ``$python -m radicale``.",
+      "needs": {
+        "tools": [
+          {"name": "python", "at": "pyproject.toml:31"}
+        ]
+      },
+      "what": "Starts the standalone Radicale CalDAV/CardDAV server and built-in Web UI (/.web) on localhost:5232.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["radicale"],
+      "port": 5232,
+      "port_in": "radicale/config.py:275",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:66",
+      "has": "radicale = \"radicale.__main__:run\"",
+      "what": "Starts Radicale via its installed console script entry point, serving DAV endpoints and the Web UI on localhost:5232.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["/app/bin/python", "/app/bin/radicale", "--hosts", "0.0.0.0:5232,[::]:5232"],
+      "port": 5232,
+      "port_in": "Dockerfile:30",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:29",
+      "has": "ENTRYPOINT [ \"/app/bin/python\", \"/app/bin/radicale\"]",
+      "what": "Starts the production container image serving CalDAV/CardDAV and the built-in Web UI on IPv4 and IPv6 port 5232.",
+      "note": "Image WORKDIR is /app (Dockerfile:18); combines ENTRYPOINT (Dockerfile:29) with CMD (Dockerfile:30).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["/app/bin/python", "/app/bin/radicale", "--hosts", "0.0.0.0:5232"],
+      "port": 5232,
+      "port_in": "Dockerfile.dev:27",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.dev:29",
+      "has": "ENTRYPOINT [ \"/app/bin/python\", \"/app/bin/radicale\"]",
+      "what": "Starts the development container image built from the local checkout on 0.0.0.0:5232.",
+      "note": "Image WORKDIR is /app (Dockerfile.dev:16); combines ENTRYPOINT (Dockerfile.dev:29) with CMD (Dockerfile.dev:30).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "-d"],
+      "port": 5232,
+      "port_in": "compose.yaml:6",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "DOCUMENTATION.md:3540",
+      "has": "$ docker compose up -d",
+      "configured_in": "compose.yaml:3",
+      "needs": {
+        "tools": [
+          {"name": "docker", "at": "compose.yaml:4"}
+        ]
+      },
+      "what": "Starts the Radicale Docker Compose stack publishing port 5232 with bind-mounted config and data volumes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["/usr/libexec/radicale/radicale"],
+      "port": 5232,
+      "port_in": "radicale/config.py:275",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/systemd/radicale.service:9",
+      "has": "ExecStart=/usr/libexec/radicale/radicale",
+      "what": "Starts Radicale as a hardened systemd daemon serving CalDAV/CardDAV and the built-in Web UI.",
+      "note": "Systemd unit WorkingDirectory is /var/lib/radicale (contrib/systemd/radicale.service:15).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["python3", "-m", "radicale", "--storage-filesystem-folder=~/.var/lib/radicale/collections", "--auth-type", "none"],
+      "port": 5232,
+      "port_in": "radicale/config.py:275",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "DOCUMENTATION.md:95",
+      "has": "python3 -m radicale --storage-filesystem-folder=~/.var/lib/radicale/collections --auth-type none",
+      "what": "Quick-start command running Radicale locally without authentication and with a local collections folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["gunicorn", "--bind", "127.0.0.1:5232", "--env", "RADICALE_CONFIG=/etc/radicale/config", "--workers", "8", "radicale"],
+      "port": 5232,
+      "port_in": "DOCUMENTATION.md:651",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "DOCUMENTATION.md:651",
+      "has": "gunicorn --bind '127.0.0.1:5232' --env 'RADICALE_CONFIG=/etc/radicale/config' \\",
+      "needs": {
+        "env": [
+          {"name": "RADICALE_CONFIG", "at": "DOCUMENTATION.md:651"}
+        ]
+      },
+      "what": "Serves Radicale's WSGI application via Gunicorn bound to 127.0.0.1:5232.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "Radicale",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": ["python", "-m", "debugpy", "--listen", "5678", "-m", "radicale", "--debug"],
+      "port": 5232,
+      "port_in": "radicale/config.py:275",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "radicale/__main__.py:22",
+        "radicale/__main__.py:75",
+        "radicale/config.py:275"
+      ],
+      "why": "No IDE debugger configuration is declared; debugpy is the standard Python DAP attachment convention wrapping `python -m radicale` with Radicale's declared `--debug` logging flag.",
+      "what": "Starts Radicale under debugpy on DAP port 5678 with debug logging enabled, serving DAV and Web UI on port 5232.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "RADICALE_CONFIG",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts", "debug", "tests"],
+      "read_in": ["radicale/__init__.py:78", "radicale/__main__.py:163"],
+      "required": false,
+      "feature": "custom configuration file path(s)",
+      "default_in": "radicale/config.py:47",
+      "set_in": [
+        {"where": "docs", "at": "DOCUMENTATION.md:651", "how": "literal"}
+      ],
+      "what": "Path (or os.pathsep-separated list of paths) to Radicale INI configuration files overriding defaults."
+    },
+    {
+      "name": "RADICALE_LOG_FORMAT",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts", "debug"],
+      "read_in": "radicale/log.py:297",
+      "required": false,
+      "feature": "custom log formatter selection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Overrides the log output format used by Radicale's logger."
+    },
+    {
+      "name": "SERVER_GATEWAY_INTERFACE",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts"],
+      "read_in": "radicale/auth/__init__.py:87",
+      "required": false,
+      "feature": "external WSGI server detection for loopback auth warning",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "radicale.wsgi:10", "how": "literal"}
+      ],
+      "what": "Signals that Radicale is hosted behind an external WSGI server (mod_wsgi/uWSGI) when checking remote_user auth safety."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts", "tests"],
+      "read_in": "radicale/app/__init__.py:113",
+      "required": false,
+      "feature": "temporary directory override (used by filesystem test mounts)",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "pyproject.toml:151", "how": "literal"},
+        {"where": "script", "at": "pyproject.toml:181", "how": "literal"},
+        {"where": "script", "at": "pyproject.toml:212", "how": "literal"},
+        {"where": "script", "at": "pyproject.toml:240", "how": "literal"}
+      ],
+      "what": "Validated on startup if set; tox filesystem test envs point it at loopback VFAT/HFS+/NTFS mounts."
+    },
+    {
+      "name": "JOURNAL_STREAM",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts"],
+      "read_in": "radicale/log.py:186",
+      "required": false,
+      "feature": "systemd journal log formatting detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Standard systemd variable checked to detect whether stderr is connected to journald."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["starts", "tests"],
+      "read_in": ["radicale/server.py:421", "radicale/tests/__init__.py:67"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "integ_tests/common.py:176", "how": "reference"},
+        {"where": "script", "at": "caldav_compat_tests/common.py:78", "how": "reference"}
+      ],
+      "what": "Python module search path logged at startup and set when spawning Radicale test subprocesses."
+    },
+    {
+      "name": "PYTEST_VERSION",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["tests"],
+      "read_in": ["radicale/app/__init__.py:367", "radicale/app/__init__.py:602", "radicale/app/options.py:37"],
+      "required": false,
+      "feature": "deterministic auth error delay under pytest",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set automatically by pytest; disables random jitter on failed-auth sleep delays during tests."
+    },
+    {
+      "name": "PYTEST_RADICALE_LOGLEVEL",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["tests"],
+      "read_in": ["radicale/tests/__init__.py:48", "radicale/tests/test_server.py:597"],
+      "required": false,
+      "feature": "Radicale log level override during pytest",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "pyproject.toml:92", "how": "literal"},
+        {"where": "script", "at": "pyproject.toml:119", "how": "literal"},
+        {"where": "script", "at": "pyproject.toml:128", "how": "literal"}
+      ],
+      "what": "Overrides Radicale's internal log level (e.g., info or trace) during pytest runs."
+    },
+    {
+      "name": "PYTEST_RADICALE_RAISE_GENERIC_ERROR",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["tests"],
+      "read_in": "radicale/app/options.py:37",
+      "required": false,
+      "feature": "synthetic 500 error injection in tests",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "radicale/tests/test_base.py:1197", "how": "literal"}
+      ],
+      "what": "Test-only hook causing OPTIONS handler to raise a generic error to exercise 500 handling."
+    },
+    {
+      "name": "PLAYWRIGHT_BROWSERS_PATH",
+      "secret": false,
+      "units": ["Radicale"],
+      "used_for": ["prepares", "tests"],
+      "read_in": "pyproject.toml:275",
+      "required": false,
+      "feature": "cached Playwright Chromium directory inside .tox",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "pyproject.toml:275", "how": "literal"}
+      ],
+      "what": "Directory where tox caches downloaded Playwright Chromium binaries for integ_tests."
+    },
+    {
+      "name": "COVERALLS_PARALLEL",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": ".github/workflows/test.yml:289",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/test.yml:289", "how": "literal"}
+      ],
+      "what": "Enables parallel Coveralls build reporting in the test CI workflow."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["tests", "release"],
+      "read_in": [
+        ".github/workflows/test.yml:290",
+        ".github/workflows/test.yml:306",
+        ".github/workflows/docker-publish.yml:36",
+        ".github/workflows/generate-documentation.yml:20"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/test.yml:290", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/test.yml:306", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/docker-publish.yml:36", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/generate-documentation.yml:20", "how": "secret"}
+      ],
+      "what": "GitHub Actions token used to upload coverage to Coveralls, push images to GHCR, and publish gh-pages documentation."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/docker-nightly-cleanup.yml:18",
+        ".github/workflows/docker-nightly-cleanup.yml:24"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/docker-nightly-cleanup.yml:18", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/docker-nightly-cleanup.yml:24", "how": "secret"}
+      ],
+      "what": "GitHub CLI token used by docker-nightly-cleanup workflow to prune old nightly container package versions."
+    },
+    {
+      "name": "GHCR_REGISTRY",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:34",
+        ".github/workflows/docker-publish.yml:49"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/docker-publish.yml:11",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/docker-publish.yml:11", "how": "literal"}
+      ],
+      "what": "GitHub Container Registry hostname (ghcr.io) for published Docker images."
+    },
+    {
+      "name": "IMAGE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:49",
+        ".github/workflows/docker-publish.yml:50"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/docker-publish.yml:12",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/docker-publish.yml:12", "how": "reference"}
+      ],
+      "what": "Container image name derived from github.repository for GHCR and Docker Hub publishing."
+    },
+    {
+      "name": "DOCKERHUB_ORGNAME",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/docker-publish.yml:22",
+        ".github/workflows/docker-publish.yml:41"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/docker-publish.yml:41", "how": "variable"}
+      ],
+      "what": "Docker Hub username/organization variable used when logging in to push container images."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/docker-publish.yml:42",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/docker-publish.yml:42", "how": "secret"}
+      ],
+      "what": "Docker Hub access token used by docker-publish workflow to push multi-arch images."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web interface",
+      "unit": "Radicale",
+      "method": "form",
+      "at": "radicale/web/internal_data/index.html:49",
+      "has": "<form data-name=\"form\">",
+      "checked_at": "radicale/app/__init__.py:575",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "integ_tests/common.py:168",
+        "user": "admin"
+      },
+      "needed_for": [
+        "tests of Radicale (integ_tests)",
+        "Web interface sign-in and principal bootstrap",
+        "Collection sharing by map or token"
+      ],
+      "what": "Web UI form login sending HTTP Basic credentials to PROPFIND / using the Playwright integration test admin fixture account."
+    },
+    {
+      "interface": "Web interface",
+      "unit": "Radicale",
+      "method": "form",
+      "at": "radicale/web/internal_data/index.html:49",
+      "has": "<form data-name=\"form\">",
+      "checked_at": "radicale/app/__init__.py:575",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "integ_tests/common.py:168",
+        "user": "max"
+      },
+      "needed_for": [
+        "tests of Radicale (integ_tests)",
+        "Shared collection access via token or mapped path"
+      ],
+      "what": "Web UI form login for the secondary recipient fixture user (max) created by Playwright integration tests."
+    },
+    {
+      "interface": "Web interface",
+      "unit": "Radicale",
+      "method": "form",
+      "at": "radicale/web/internal_data/index.html:49",
+      "has": "<form data-name=\"form\">",
+      "checked_at": "radicale/auth/htpasswd.py:314",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "radicale/auth/htpasswd.py:246"
+      },
+      "needed_for": [
+        "Web interface sign-in and principal bootstrap",
+        "Calendar and address book creation",
+        "Collection ICS or VCF export download"
+      ],
+      "what": "Production Web UI login verified against an administrator-provisioned htpasswd file (or bypassed when --auth-type none is configured)."
+    },
+    {
+      "interface": null,
+      "unit": "Radicale",
+      "method": "basic",
+      "at": "radicale/app/__init__.py:563",
+      "has": "elif authorization.startswith(\"Basic\"):",
+      "checked_at": "radicale/app/__init__.py:575",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "caldav_compat_tests/common.py:56",
+        "user": "tester",
+        "documented_in": "caldav_compat_tests/README.md:66"
+      },
+      "needed_for": [
+        "tests of Radicale (caldav_compat_tests)",
+        "Calendar event and contact item upload and update",
+        "CalDAV and CardDAV filtered query and sync report"
+      ],
+      "what": "CalDAV/CardDAV API HTTP Basic authentication using the tester htpasswd fixture created by caldav_compat_tests."
+    },
+    {
+      "interface": null,
+      "unit": "Radicale",
+      "method": "external provider",
+      "external": "OAuth2 identity provider",
+      "at": "radicale/auth/oauth2.py:50",
+      "has": "def _login(self, login: str, password: str) -> str:",
+      "checked_at": "radicale/auth/oauth2.py:73",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "radicale/auth/oauth2.py:42"
+      },
+      "needed_for": [
+        "External directory and mail credential authentication"
+      ],
+      "what": "Optional OAuth2 resource-owner password grant authentication against an external OAuth2 token endpoint."
+    },
+    {
+      "interface": null,
+      "unit": "Radicale",
+      "method": "external provider",
+      "external": "OpenLDAP directory",
+      "at": "radicale/auth/ldap.py:420",
+      "has": "def _login_ext_with_groups(",
+      "checked_at": "radicale/auth/ldap.py:272",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "radicale/auth/ldap.py:90"
+      },
+      "needed_for": [
+        "External directory and mail credential authentication"
+      ],
+      "what": "Optional LDAP/OpenLDAP bind authentication (similar external backends also exist for IMAP, Dovecot, and host PAM)."
+    },
+    {
+      "interface": null,
+      "unit": "Radicale",
+      "method": "token",
+      "at": "radicale/app/get.py:284",
+      "has": "share = self._sharing.sharing_collection_resolver(path, user, user_groups)",
+      "checked_at": "radicale/sharing/__init__.py:640",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "radicale/sharing/__init__.py:795"
+      },
+      "needed_for": [
+        "Shared collection access via token or mapped path"
+      ],
+      "what": "Unauthenticated secret-token URL access (/.token/v1/<token>) resolved against the sharing database."
+    },
+    {
+      "interface": null,
+      "unit": "Radicale",
+      "method": "certificate",
+      "at": "radicale/server.py:217",
+      "has": "context.verify_mode = ssl.CERT_REQUIRED",
+      "checked_at": "radicale/server.py:270",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "radicale/server.py:216"
+      },
+      "needed_for": [
+        "External directory and mail credential authentication"
+      ],
+      "what": "Optional mutual TLS client certificate verification when [server] ssl=True and certificate_authority is configured."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "Radicale",
+      "what": "Lint, static typing, validation, CLI verification, and release commands are declared outside the five command kinds: flake8 (pyproject.toml:256), isort --check --diff . (pyproject.toml:262), mypy (pyproject.toml:268), tox -e flake8,isort,mypy (.github/workflows/test.yml:333), npx -y -p typescript@7.0.2 tsc -p radicale/web/jsconfig.json (.github/workflows/test.yml:320, pyproject.toml:292), html5validator (pyproject.toml:298, .github/workflows/test.yml:344), coveralls (.github/workflows/test.yml:291, 307), radicale --verify-storage/--verify-item/--verify-sharing (radicale/__main__.py:67-72), docker/build-push-action (.github/workflows/docker-publish.yml:69), pypa/gh-action-pypi-publish (.github/workflows/pypi-publish.yml:21), and gh api nightly cleanup (.github/workflows/docker-nightly-cleanup.yml:20).",
+      "why": "Linters, type checkers, HTML/CSS validators, coverage uploaders, offline verification utilities, and release publishers are not start/prepare/build/test/debug commands."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "Radicale",
+      "what": "Hardcoded test fixture passwords exist in integ_tests/common.py:169, integ_tests/common.py:170, caldav_compat_tests/common.py:44, and documentation example CLI flag in caldav_compat_tests/README.md:67 (plus test TLS private keys under radicale/tests/static/*.pem).",
+      "why": "Test suites write temporary plaintext htpasswd files and use static test certificates for local test fixtures; no secret values were copied."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "Radicale",
+      "what": "No default seeded user account exists for standalone local runs with [auth] type=htpasswd.",
+      "why": "Local quick-start runs use --auth-type none (DOCUMENTATION.md:95) or require an administrator to create an htpasswd file; fixture accounts are only generated inside pytest tmp_path."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "Radicale",
+      "what": "Optional external auth backends (LDAP, IMAP, OAuth2, Dovecot, PAM), notification hooks (SMTP, RabbitMQ), and CI release jobs (Coveralls, Docker Hub, GHCR, PyPI) require external accounts or servers.",
+      "why": "Credentials and endpoints for optional external backends are supplied via INI configuration or CI secrets outside the repository."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "Radicale",
+      "what": "Playwright UI tests (integ_tests/) and CalDAV compatibility tests (caldav_compat_tests/) do not listen on a fixed port.",
+      "why": "Both harnesses bind an ephemeral free localhost port via get_free_port() (integ_tests/common.py:115, caldav_compat_tests/common.py:51)."
+    }
+  ]
+}

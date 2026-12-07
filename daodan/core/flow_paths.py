@@ -19,6 +19,7 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.edge_view import uncertainty as _uncertain
 from daodan.core import flows
+from daodan.core import graph_algorithms
 from daodan.core import semantic_store
 from daodan.core import snapshot
 from daodan.core import system_brief
@@ -103,7 +104,7 @@ def _deck(manifest, rules):
 
 def _detail(manifest, links, card, revision):
     def build():
-        return _steps(_graph(links, revision), card)
+        return _bfs_steps(_graph(links, revision), card)
     return _saved(manifest, revision + ":" + card["card_id"], build) if revision else build()
 
 
@@ -144,12 +145,13 @@ class _PathGraph:
             for rows in index.values():
                 rows.sort(key=_digest)
 
-        components = semantic_store._scc_components(nodes, calls)
+        components = semantic_store._tarjan_scc(nodes, calls)
         self.owner = {node: i for i, group in enumerate(components) for node in group["symbols"]}
         downstream = [set() for group in components]
         for src, destinations in calls.items():
             i = self.owner[src]
             downstream[i].update(self.owner[dst] for dst in destinations if self.owner[dst] != i)
+        # Topological order of the condensation (the DAG of components), by graphlib.
         order = tuple(TopologicalSorter(dict(enumerate(downstream))).static_order())
         masks = [0] * len(components)
         for i, entry in enumerate(entries):
@@ -201,8 +203,11 @@ def _graph(links, revision):
     return built
 
 
-def _steps(graph, card):
-    """Walk only the reachable, indexed edges of this handler in distance order."""
+def _bfs_steps(graph, card):
+    """Walk only the reachable, indexed edges of this handler in distance order.
+
+    Breadth-first search (BFS) from the handler; a gap or an effect ends its path.
+    """
     start = card["handler"]
     seen, seen_files, steps = {start}, set(), []
     queue = deque([(start, None, card["site"])])
@@ -488,7 +493,7 @@ def _legacy_reviews(manifest, links, cards, revision, missing):
             old = json.loads(raw)
             for card in candidates[old["site"], old["handler"]]:
                 entry = links["entries"][card["row"]]
-                if _digest([old_key, entry]) == ident and json.loads(detail) == _steps(_graph(links, revision), card):
+                if _digest([old_key, entry]) == ident and json.loads(detail) == _bfs_steps(_graph(links, revision), card):
                     matched[ident] = card["card_id"]
     return matched
 
@@ -546,14 +551,11 @@ def _write_coverage(links):
             writes.add((edge["from"], edge["site"], edge["to"]))
 
     # Explain an orphan downstream of an uncertain call, without counting its call chain as proved.
-    todo = deque(sorted(stopped))
-    while todo:
-        caller = todo.popleft()
-        for edge in outgoing[caller]:
-            target = edge["to"]
-            if target not in reached and target not in stopped:
-                stopped[target] = stopped[caller]
-                todo.append(target)
+    below = graph_algorithms.breadth_first_search(sorted(stopped), lambda caller: [
+        edge["to"] for edge in outgoing[caller] if edge["to"] not in reached])
+    for target, (_, caller) in below.items():  # a parent comes before its children
+        if caller is not None:
+            stopped[target] = stopped[caller]
 
     orphaned = []
     for writer, site, effect in sorted(writes):

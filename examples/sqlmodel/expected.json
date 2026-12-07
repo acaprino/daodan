@@ -1,0 +1,361 @@
+{
+  "languages": [
+    {
+      "path": "sqlmodel/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "docs_src/tutorial/insert/tutorial002.py",
+      "language": "Python"
+    },
+    {
+      "path": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py",
+      "language": "Python"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "sqlmodel",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "sqlmodel",
+        "docs_src",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.11",
+      "declared_in": "pyproject.toml#project.requires-python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "sqlmodel",
+      "name": "SQLAlchemy",
+      "declared": "<2.2.0,>=2.0.14",
+      "resolved": "2.1.6",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pydantic",
+      "declared": ">=2.11.0",
+      "resolved": "2.14.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "typing-extensions",
+      "declared": ">=4.5.0",
+      "resolved": "4.16.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pdm-backend",
+      "declared": "*",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "SQLAlchemy",
+      "declared": "*",
+      "resolved": "2.1.6",
+      "scope": "test",
+      "declared_in": "pyproject.toml",
+      "extras": [
+        "asyncio"
+      ]
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "aiosqlite",
+      "declared": ">=0.17.0",
+      "resolved": "0.22.1",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "alembic",
+      "declared": ">=1.12.0",
+      "resolved": "1.20.1",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "black",
+      "declared": ">=24.1.0",
+      "resolved": "26.10.1",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "coverage",
+      "declared": ">=7.9.0",
+      "resolved": "7.17.2",
+      "scope": "test",
+      "declared_in": "pyproject.toml",
+      "extras": [
+        "toml"
+      ]
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "dirty-equals",
+      "declared": ">=0.11",
+      "resolved": "0.11",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "fastapi",
+      "declared": ">=0.128.0",
+      "resolved": "0.162.0",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "httpx",
+      "declared": ">=0.28.1",
+      "resolved": "0.28.1",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "jinja2",
+      "declared": ">=3.1.6",
+      "resolved": "3.1.6",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pymysql",
+      "declared": ">=1.1.1",
+      "resolved": "1.2.3",
+      "scope": "test",
+      "declared_in": "pyproject.toml",
+      "extras": [
+        "rsa"
+      ]
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pytest",
+      "declared": ">=7.0.1",
+      "resolved": "9.1.1",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pyyaml",
+      "declared": ">=5.3.1",
+      "resolved": "6.0.3",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "ruff",
+      "declared": ">=0.16.0",
+      "resolved": "0.17.2",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "ty",
+      "declared": ">=0.0.25",
+      "resolved": "0.0.81",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "typer",
+      "declared": ">=0.26.1",
+      "resolved": "0.27.3",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "typing-extensions",
+      "declared": ">=4.15.0",
+      "resolved": "4.16.0",
+      "scope": "test",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "psycopg",
+      "declared": ">=3.2.10",
+      "resolved": "3.3.6",
+      "scope": "test",
+      "declared_in": "pyproject.toml",
+      "extras": [
+        "binary"
+      ]
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "black",
+      "declared": ">=24.1.0",
+      "resolved": "26.10.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "cairosvg",
+      "declared": ">=2.9.0",
+      "resolved": "2.9.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "griffe-typingdoc",
+      "declared": ">=0.3.0",
+      "resolved": "0.3.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "griffe-warnings-deprecated",
+      "declared": ">=1.1.0",
+      "resolved": "1.1.1",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "markdown-include-variants",
+      "declared": ">=0.0.10",
+      "resolved": "0.0.10",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "mdx-include",
+      "declared": ">=1.4.1",
+      "resolved": "1.4.2",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "mkdocstrings",
+      "declared": ">=1.0.3",
+      "resolved": "1.0.3",
+      "scope": "dev",
+      "declared_in": "pyproject.toml",
+      "extras": [
+        "python"
+      ]
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pillow",
+      "declared": ">=12.1.1",
+      "resolved": "12.3.0",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "pyyaml",
+      "declared": ">=5.3.1",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "typer",
+      "declared": ">=0.26.1",
+      "resolved": "0.27.3",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    },
+    {
+      "unit": "sqlmodel",
+      "name": "zensical",
+      "declared": ">=0.0.42",
+      "resolved": "0.0.73",
+      "scope": "dev",
+      "declared_in": "pyproject.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "SQLAlchemy",
+      "unit": "sqlmodel",
+      "evidence": "pyproject.toml#L36"
+    },
+    {
+      "name": "Pydantic",
+      "unit": "sqlmodel",
+      "evidence": "pyproject.toml#L37"
+    },
+    {
+      "name": "FastAPI (tutorials)",
+      "unit": "sqlmodel",
+      "evidence": "docs_src/tutorial/fastapi/simple_hero_api/tutorial001.py#L23"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The library and SQLite examples run without a server. Optional CI matrix entries explicitly start Compose database fixtures."
+  },
+  "traps": [
+    "The project is a Python library. The FastAPI routes and files are tutorial examples.",
+    "CI starts database containers only for non-SQLite database matrix jobs.",
+    "The documentation preview uses port 8008. The FastAPI tutorial defaults to port 8000."
+  ]
+}

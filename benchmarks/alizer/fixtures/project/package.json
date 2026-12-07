@@ -1,0 +1,8 @@
+{
+  "name": "alizer-gate-library",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "prepare": "touch /tmp/alizer-project-executed"
+  }
+}

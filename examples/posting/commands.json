@@ -1,0 +1,1588 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "posting",
+ "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    ".agents/setup"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "curl",
+      "at": ".agents/setup:33"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".agents/setup:2",
+   "has": "Prepares an Amp orb for Posting 3",
+   "what": "Prepares an agent sandbox: installs the Go version of go.mod, downloads modules, builds and warms the test build cache.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "mod",
+    "download"
+   ],
+   "inside": ".agents/setup",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".agents/setup:49"
+     }
+    ]
+   },
+   "note": "Run through the script's step function, after the script exports GOTOOLCHAIN=local at line 47.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".agents/setup:50",
+   "has": "step \"Download Go modules\" go mod download",
+   "what": "Downloads the Go modules of go.mod.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "-count=1",
+    "-run",
+    "'^$'",
+    "./..."
+   ],
+   "inside": ".agents/setup",
+   "shell": true,
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".agents/setup:49"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".agents/setup:53",
+   "has": "go test -count=1 -run '^$' ./...",
+   "what": "Compiles every test binary without running a test, so the first go test is fast.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "./..."
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".github/workflows/test.yml:21"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:28",
+   "has": "go build ./...",
+   "what": "Builds every package of the Go module on Ubuntu and macOS.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "./..."
+   ],
+   "inside": ".agents/setup",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".agents/setup:49"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".agents/setup:51",
+   "has": "step \"Build\" go build ./...",
+   "what": "Builds every package in the agent setup.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "goreleaser",
+    "build",
+    "--snapshot",
+    "--clean"
+   ],
+   "configured_in": ".goreleaser.yaml:5",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".github/workflows/test.yml:21"
+     },
+     {
+      "name": "goreleaser",
+      "at": ".github/workflows/test.yml:45"
+     }
+    ]
+   },
+   "note": "Run by goreleaser/goreleaser-action@v6 with version ~> v2; the builds section of .goreleaser.yaml sets CGO_ENABLED=0 and -X main.version.",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:48",
+   "has": "args: build --snapshot --clean",
+   "what": "Cross-compiles the posting binary for Linux, macOS and Windows on amd64 and arm64 without publishing.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "-o",
+    "posting",
+    "./cmd/posting"
+   ],
+   "from_docs": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:39",
+   "has": "go build -o posting ./cmd/posting",
+   "what": "Builds the posting binary at the repository root.",
+   "in_daodan": "not measured",
+   "also_in": [
+    "docs/guide/index.md:46"
+   ]
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "-ldflags",
+    "\"-X main.version=${version:-3.0.0-beta.0}\"",
+    "-o",
+    "\"$DEMO_HOME/bin/posting\"",
+    "./cmd/posting"
+   ],
+   "inside": "demo/record.sh",
+   "shell": true,
+   "needs": {
+    "env": [
+     {
+      "name": "DEMO_HOME",
+      "at": "demo/record.sh:10"
+     }
+    ],
+    "tools": [
+     {
+      "name": "git",
+      "at": "demo/record.sh:14"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "demo/record.sh:15",
+   "has": "go build -ldflags",
+   "what": "Builds the binary used for the README recording, stamped with the latest v3 tag.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "gofmt",
+      "-l",
+      "cmd",
+      "internal"
+     ],
+     "declared_in": ".github/workflows/test.yml:26"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "go",
+      "build",
+      "./..."
+     ],
+     "declared_in": ".github/workflows/test.yml:28"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "go",
+      "vet",
+      "./..."
+     ],
+     "declared_in": ".github/workflows/test.yml:29"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": ".github/workflows/test.yml:21"
+     }
+    ]
+   },
+   "note": "CONTRIBUTING.md:58 documents the same command; the matrix runs it on ubuntu-latest and macos-latest.",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:30",
+   "has": "go test ./...",
+   "what": "Runs the Go tests of every package, including the Terma SVG snapshot tests of internal/ui and the gRPC demo test.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "./internal/ui"
+   ],
+   "runner": "go test",
+   "scope": "ui",
+   "interface": "Request editor",
+   "surface": "tui",
+   "evidence": "internal/ui/commands_test.go:182",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "go.mod:1",
+   "has": "module github.com/darrenburns/posting/v3",
+   "what": "Runs the UI tests of Posting 3, which drive the app headlessly through Terma and compare SVG snapshots in internal/ui/testdata.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "./examples/grpc",
+    "-v"
+   ],
+   "runner": "go test",
+   "scope": "integration",
+   "evidence": "examples/grpc/main_test.go:23",
+   "from_docs": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/grpc/README.md:92",
+   "has": "go test ./examples/grpc -v",
+   "what": "Starts the gRPC playground on a free local port and runs the example collection against it.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./cmd/posting"
+   ],
+   "from_docs": true,
+   "interface": "Posting 3",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "note": "A TUI that listens on no TCP port; the remote control socket is <socket dir>/<pid>.sock.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:33",
+   "has": "go run ./cmd/posting",
+   "what": "Starts the Posting 3 TUI with the default collection; it also opens its remote control socket.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./cmd/posting",
+    "--collection",
+    "tests/sample-collections/",
+    "--env",
+    "tests/sample-envs/sample_base.env",
+    "--env",
+    "tests/sample-envs/sample_extra.env"
+   ],
+   "from_docs": true,
+   "configured_in": "tests/sample-envs/sample_base.env",
+   "interface": "Posting 3",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "note": "The sample requests target jsonplaceholder.typicode.com and other public hosts.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:46",
+   "has": "go run ./cmd/posting --collection tests/sample-collections/",
+   "what": "Starts the Posting 3 TUI on the repository's sample collection with two layered environment files.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./cmd/posting"
+   ],
+   "interface": "Remote control server",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "note": "The server is not a separate process: run() listens on the Unix socket when remote_control.enabled, true by default (cmd/posting/main.go:113, internal/config/config.go:156, docs/guide/remote_control.md:129); socket in $XDG_RUNTIME_DIR/posting or $TMPDIR/posting-<uid>, no TCP port.",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Starts the remote control server, which is part of every Posting 3 TUI started with remote_control enabled (the default).",
+   "in_daodan": "not measured",
+   "from_docs": true,
+   "declared_in": "CONTRIBUTING.md:33",
+   "has": "go run ./cmd/posting"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "posting",
+    "run",
+    "api/health.posting.yaml",
+    "--json"
+   ],
+   "from_docs": true,
+   "interface": "Run command",
+   "note": "api/health.posting.yaml is an example path of the guide, not a file of the repository; posting is the installed or built binary.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docs/guide/running.md:8",
+   "has": "posting run api/health.posting.yaml --json",
+   "what": "Sends one saved request without the UI and prints the JSON report.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "posting",
+    "import",
+    "api.yaml",
+    "-o",
+    "./my-api"
+   ],
+   "from_docs": true,
+   "interface": "Import command",
+   "note": "api.yaml is an example path; internal/importing/openapi/testdata/petstore.yaml is a document of the repository that fits.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docs/guide/importing.md:8",
+   "has": "posting import api.yaml -o ./my-api",
+   "what": "Imports an OpenAPI document into a new collection folder.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "posting",
+    "remote",
+    "requests"
+   ],
+   "from_docs": true,
+   "interface": "Remote command",
+   "needs": {
+    "services": [
+     {
+      "name": "a running Posting 3 TUI (go run ./cmd/posting)",
+      "at": "cmd/posting/main.go:113"
+     }
+    ],
+    "env": [
+     {
+      "name": "POSTING_INSTANCE",
+      "at": "cmd/posting/remote.go:225"
+     }
+    ]
+   },
+   "note": "POSTING_INSTANCE is optional and only picks one of several running instances.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docs/guide/remote_control.md:14",
+   "has": "posting remote requests",
+   "what": "Lists the saved requests of the running instance's collection through its socket.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./examples/grpc"
+   ],
+   "from_docs": true,
+   "interface": "gRPC demo server",
+   "port": 50051,
+   "port_in": "examples/grpc/main.go:34",
+   "also_in": [
+    "examples/grpc/main.go:2"
+   ],
+   "note": "-addr changes the address (examples/grpc/README.md:30).",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/grpc/README.md:16",
+   "has": "go run ./examples/grpc",
+   "what": "Starts the local gRPC playground with reflection on 127.0.0.1:50051.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./cmd/posting",
+    "--collection",
+    "examples/grpc/collection"
+   ],
+   "from_docs": true,
+   "configured_in": "examples/grpc/collection/01-unary.posting.yaml",
+   "interface": "Posting 3",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "needs": {
+    "services": [
+     {
+      "name": "gRPC demo server (go run ./examples/grpc)",
+      "at": "examples/grpc/README.md:16"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/grpc/README.md:22",
+   "has": "go run ./cmd/posting --collection examples/grpc/collection",
+   "what": "Starts Posting 3 on the collection that calls the gRPC playground.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "dlv",
+    "debug",
+    "--headless",
+    "--listen=:2345",
+    "./cmd/posting"
+   ],
+   "interface": "Posting 3",
+   "interactive": true,
+   "surface": "tui",
+   "note": "dlv is not declared by the project; the port is the proposal's choice.",
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "CONTRIBUTING.md:33",
+    "cmd/posting/main.go:35"
+   ],
+   "why": "Delve is Go's debugger convention; headless mode keeps the terminal for the TUI, which a plain dlv debug would share with the debugger prompt.",
+   "what": "Starts the Posting 3 TUI under Delve in headless mode for a debugger to attach on port 2345.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./cmd/posting",
+    "-c",
+    "demo/sample-api",
+    "-e",
+    "local"
+   ],
+   "whole_system": true,
+   "interface": "Posting 3",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "needs": {
+    "services": [
+     {
+      "name": "Sample API demo (python3 demo/server.py)",
+      "at": "demo/readme.tape:17"
+     }
+    ]
+   },
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "demo/readme.tape:17",
+    "demo/readme.tape:19",
+    "demo/server.py:93",
+    "CONTRIBUTING.md:33"
+   ],
+   "why": "No file starts every part together; the README recording runs exactly this pair (the server, then posting -c demo/sample-api -e local), here with go run instead of the built binary.",
+   "what": "Starts the whole local demo: the sample API in the background and Posting 3 on its collection with the local environment.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "python",
+    "install"
+   ],
+   "needs": {
+    "files": [
+     {
+      "name": ".python-version",
+      "at": ".github/workflows/test.yml:62"
+     }
+    ],
+    "tools": [
+     {
+      "name": "uv",
+      "at": ".github/workflows/test.yml:58"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:62",
+   "has": "uv python install",
+   "what": "Installs the Python version of .python-version.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync",
+    "--all-extras",
+    "--dev"
+   ],
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "python",
+      "install"
+     ],
+     "declared_in": ".github/workflows/test.yml:62"
+    }
+   ],
+   "needs": {
+    "files": [
+     {
+      "name": "uv.lock",
+      "at": ".github/workflows/test.yml:64"
+     }
+    ],
+    "tools": [
+     {
+      "name": "uv",
+      "at": ".github/workflows/test.yml:58"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:64",
+   "has": "uv sync --all-extras --dev",
+   "what": "Installs the locked dependencies with every extra and the dev group (which includes test and docs).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync"
+   ],
+   "from_docs": true,
+   "configured_in": "uv.lock",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:83",
+   "has": "uv sync",
+   "what": "Installs Posting 2 and its default dependency groups.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "sync",
+    "--group",
+    "docs"
+   ],
+   "from_docs": true,
+   "configured_in": "pyproject.toml:67",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:65",
+   "has": "uv sync --group docs",
+   "what": "Installs the MkDocs Material dependencies of the website.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "pip",
+    "install",
+    "mkdocs-material"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "python",
+      "at": ".github/workflows/docs.yml:19"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/docs.yml:27",
+   "has": "pip install mkdocs-material",
+   "what": "Installs MkDocs Material for the docs deployment.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "source",
+    ".venv/bin/activate.fish"
+   ],
+   "shell": true,
+   "note": ".venv is created by uv sync and is not in the repository (.gitignore).",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".codex/environments/environment.toml:6",
+   "has": "source .venv/bin/activate.fish",
+   "what": "Activates the uv virtual environment in the Codex environment's fish shell.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "make",
+    "test-ci"
+   ],
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "python",
+      "install"
+     ],
+     "declared_in": ".github/workflows/test.yml:62"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "sync",
+      "--all-extras",
+      "--dev"
+     ],
+     "declared_in": ".github/workflows/test.yml:64"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "uv",
+      "at": ".github/workflows/test.yml:58"
+     },
+     {
+      "name": "make",
+      "at": "Makefile:14"
+     }
+    ],
+    "env": [
+     {
+      "name": "PYTEST_ADDOPTS",
+      "at": ".github/workflows/test.yml:10"
+     }
+    ]
+   },
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/test.yml:67",
+   "has": "uv run make test-ci",
+   "what": "Runs the Posting 2 pytest suite, Textual snapshot tests included, with coverage.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "$(run)",
+    "pytest",
+    "--cov=posting",
+    "tests/",
+    "--cov-report",
+    "term-missing",
+    "$(ARGS)"
+   ],
+   "inside": "Makefile",
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "note": "$(run) and $(ARGS) are defined by no file; under uv run make they expand to nothing.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:15",
+   "has": "pytest --cov=posting tests/ --cov-report term-missing",
+   "what": "The pytest line of make test-ci.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "make",
+      "at": "Makefile:3"
+     }
+    ]
+   },
+   "note": "CONTRIBUTING.md:97 runs it as uv run make test.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:3",
+   "has": "test:",
+   "what": "Runs the parallel tests with 24 xdist workers, then the tests marked serial, with combined coverage.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "$(run)",
+    "pytest",
+    "--cov=posting",
+    "tests/",
+    "-n",
+    "24",
+    "-m",
+    "\"not serial\"",
+    "$(ARGS)"
+   ],
+   "inside": "Makefile",
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:4",
+   "has": "-n 24 -m \"not serial\"",
+   "what": "Parallel part of make test.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "$(run)",
+    "pytest",
+    "--cov-report",
+    "term-missing",
+    "--cov-append",
+    "--cov=posting",
+    "tests/",
+    "-m",
+    "serial",
+    "$(ARGS)"
+   ],
+   "inside": "Makefile",
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:5",
+   "has": "-m serial $(ARGS)",
+   "what": "Serial part of make test.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "make",
+    "test-snapshot-update"
+   ],
+   "runner": "pytest",
+   "scope": "ui",
+   "interface": "Posting 2",
+   "surface": "tui",
+   "note": "It accepts new snapshots; CONTRIBUTING.md:104 asks to inspect the report first.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:8",
+   "has": "test-snapshot-update:",
+   "what": "Runs the same tests and rewrites the SVG snapshots that changed.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "posting"
+   ],
+   "from_docs": true,
+   "interface": "Posting 2",
+   "interactive": true,
+   "port": null,
+   "surface": "tui",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "sync"
+     ],
+     "declared_in": "CONTRIBUTING.md:83"
+    }
+   ],
+   "note": "This is the default command of the Posting 2 command line; a TUI with no port.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:84",
+   "has": "uv run posting",
+   "what": "Starts the Posting 2 TUI from source.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "posting",
+    "locate",
+    "config"
+   ],
+   "interface": "Posting 2 command line",
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "pyproject.toml:50",
+    "src/posting/__main__.py:76",
+    "src/posting/__main__.py:81"
+   ],
+   "why": "The Posting 2 Click group has no documented subcommand run besides the default TUI; locate config only prints the config path.",
+   "what": "Runs a non-interactive subcommand of the Posting 2 command line.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "posting"
+   ],
+   "from_docs": true,
+   "env": {
+    "TEXTUAL": "devtools,debug"
+   },
+   "interface": "Posting 2",
+   "interactive": true,
+   "surface": "tui",
+   "needs": {
+    "services": [
+     {
+      "name": "Textual devtools console (textual console from textual-dev)",
+      "at": "pyproject.toml:54"
+     }
+    ]
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:90",
+   "has": "TEXTUAL=devtools,debug uv run posting",
+   "what": "Starts Posting 2 connected to the Textual development console, in debug mode.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "mkdocs",
+    "serve"
+   ],
+   "from_docs": true,
+   "configured_in": "mkdocs.yml:1",
+   "interface": "Documentation site",
+   "port": null,
+   "surface": "web",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "sync",
+      "--group",
+      "docs"
+     ],
+     "declared_in": "CONTRIBUTING.md:65"
+    }
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:66",
+   "has": "uv run mkdocs serve",
+   "what": "Serves the documentation site locally with live reload.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "uv",
+    "run",
+    "mkdocs",
+    "build",
+    "--strict"
+   ],
+   "from_docs": true,
+   "configured_in": "mkdocs.yml:1",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "uv",
+      "sync",
+      "--group",
+      "docs"
+     ],
+     "declared_in": "CONTRIBUTING.md:65"
+    }
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "CONTRIBUTING.md:72",
+   "has": "uv run mkdocs build --strict",
+   "what": "Builds the documentation site and fails on warnings.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "posting",
+   "root": ".",
+   "argv": [
+    "python3",
+    "demo/server.py"
+   ],
+   "interface": "Sample API demo",
+   "port": 8765,
+   "port_in": "demo/server.py:93",
+   "shell": false,
+   "note": "The tape starts it in the background with &; the port can be given as the first argument (demo/server.py:3). demo/server.py belongs to no package of either module; it lies under the Python project's root.",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "demo/readme.tape:17",
+   "has": "python3 demo/server.py &",
+   "what": "Starts the fake sample API on 127.0.0.1:8765 for the sample-api collection.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "POSTING_CONFIG_FILE",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": [
+    "internal/paths/paths.go:27",
+    "src/posting/config.py:235"
+   ],
+   "required": false,
+   "feature": "config file elsewhere",
+   "default_in": "internal/paths/paths.go:33",
+   "set_in": [],
+   "what": "Path of the config file instead of config.yaml in the XDG config directory."
+  },
+  {
+   "name": "XDG_CONFIG_HOME",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": [
+    "internal/paths/paths.go:13",
+    "src/posting/locations.py:31"
+   ],
+   "required": false,
+   "feature": "config directory elsewhere",
+   "default_in": "internal/paths/paths.go:13",
+   "set_in": [
+    {
+     "where": "script",
+     "at": "demo/readme.tape:17",
+     "how": "reference"
+    }
+   ],
+   "what": "Root of the config directory."
+  },
+  {
+   "name": "XDG_DATA_HOME",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": [
+    "internal/paths/paths.go:16",
+    "src/posting/locations.py:14"
+   ],
+   "required": false,
+   "feature": "data directory elsewhere",
+   "default_in": "internal/paths/paths.go:16",
+   "set_in": [
+    {
+     "where": "script",
+     "at": "demo/readme.tape:17",
+     "how": "reference"
+    }
+   ],
+   "what": "Root of the default collection, themes, history and environment memory."
+  },
+  {
+   "name": "XDG_RUNTIME_DIR",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "internal/paths/paths.go:52",
+   "required": false,
+   "feature": "sockets outside the temporary directory",
+   "default_in": "internal/paths/paths.go:59",
+   "set_in": [],
+   "what": "Directory of the remote control sockets."
+  },
+  {
+   "name": "POSTING_INSTANCE",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "cmd/posting/remote.go:225",
+   "required": false,
+   "feature": "choosing among several running instances",
+   "default_in": null,
+   "set_in": [],
+   "what": "Chooses which running instance posting remote talks to."
+  },
+  {
+   "name": "EDITOR",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "internal/config/config.go:153",
+    "src/posting/config.py:205"
+   ],
+   "required": false,
+   "feature": "editing in an external editor",
+   "default_in": null,
+   "set_in": [],
+   "what": "Default external editor for request bodies."
+  },
+  {
+   "name": "PAGER",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "internal/config/config.go:152",
+    "src/posting/config.py:190"
+   ],
+   "required": false,
+   "feature": "paging responses",
+   "default_in": null,
+   "set_in": [],
+   "what": "Default pager for responses."
+  },
+  {
+   "name": "TERM_PROGRAM",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3",
+    "posting"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "internal/config/config.go:305",
+    "src/posting/app.py:1624"
+   ],
+   "required": false,
+   "feature": "terminal-specific rendering",
+   "default_in": null,
+   "set_in": [],
+   "what": "Terminal detection: Nerd Font glyphs on Ghostty, Apple Terminal workarounds in Posting 2."
+  },
+  {
+   "name": "TERM",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "internal/config/config.go:305",
+   "required": false,
+   "feature": "Nerd Font icons",
+   "default_in": null,
+   "set_in": [],
+   "what": "Detects Ghostty for Nerd Font glyphs."
+  },
+  {
+   "name": "GHOSTTY_RESOURCES_DIR",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "internal/config/config.go:310",
+   "required": false,
+   "feature": "Nerd Font icons",
+   "default_in": null,
+   "set_in": [],
+   "what": "Detects Ghostty for Nerd Font glyphs."
+  },
+  {
+   "name": "TEXTUAL",
+   "secret": false,
+   "units": [
+    "posting"
+   ],
+   "used_for": [
+    "debug"
+   ],
+   "read_in": "CONTRIBUTING.md:90",
+   "required": false,
+   "feature": "Textual devtools",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "docs",
+     "at": "CONTRIBUTING.md:90",
+     "how": "literal"
+    }
+   ],
+   "what": "Read by Textual: devtools,debug connects Posting 2 to the development console."
+  },
+  {
+   "name": "HOMEPAGE_OUT",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "internal/ui/homepage_scenes_test.go:120",
+   "required": false,
+   "feature": "docs screen capture",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "Makefile:20",
+     "how": "literal"
+    }
+   ],
+   "what": "Folder where TestGenerateHomepageScenes writes the docs screen captures; without it the test is skipped."
+  },
+  {
+   "name": "POSTING_UI_FOCUS_SVG",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "internal/ui/send_focus_test.go:82",
+   "required": false,
+   "feature": "test SVG dump",
+   "default_in": null,
+   "set_in": [],
+   "what": "Optional path where a UI test writes an SVG for inspection."
+  },
+  {
+   "name": "DEMO_HOME",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": [
+    "demo/record.sh:15",
+    "demo/readme.tape:17"
+   ],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "demo/record.sh:10",
+     "how": "literal"
+    }
+   ],
+   "what": "Temporary home of the README recording, holding the built binary, its config and data."
+  },
+  {
+   "name": "GOTOOLCHAIN",
+   "secret": false,
+   "units": [
+    "github.com/darrenburns/posting/v3"
+   ],
+   "used_for": [
+    "prepares"
+   ],
+   "read_in": ".agents/setup:47",
+   "required": false,
+   "feature": "no toolchain download",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": ".agents/setup:47",
+     "how": "literal"
+    }
+   ],
+   "what": "Set to local so Go uses the toolchain the setup installed."
+  },
+  {
+   "name": "PYTEST_ADDOPTS",
+   "secret": false,
+   "units": [
+    "posting"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/test.yml:10",
+   "required": false,
+   "feature": "coloured test output",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/test.yml:10",
+     "how": "literal"
+    }
+   ],
+   "what": "Adds --color=yes to pytest in CI."
+  },
+  {
+   "name": "GITHUB_TOKEN",
+   "secret": true,
+   "units": [],
+   "used_for": [
+    "tests",
+    "release"
+   ],
+   "read_in": [
+    ".github/workflows/test.yml:71",
+    ".github/workflows/coverage.yml:26",
+    ".github/workflows/release.yml:30"
+   ],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/test.yml:71",
+     "how": "secret"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/coverage.yml:26",
+     "how": "secret"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yml:30",
+     "how": "secret"
+    }
+   ],
+   "what": "Actions token for the coverage comment and the GitHub release."
+  },
+  {
+   "name": "HOMEBREW_TAP_GITHUB_TOKEN",
+   "secret": true,
+   "units": [],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".goreleaser.yaml:41",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yml:31",
+     "how": "secret"
+    }
+   ],
+   "what": "Token GoReleaser uses to push the posting@beta cask to the tap repository."
+  },
+  {
+   "name": "HOMEBREW_NO_AUTO_UPDATE",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/release.yml:46",
+   "required": false,
+   "feature": "faster cask check",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yml:46",
+     "how": "literal"
+    }
+   ],
+   "what": "Stops brew from updating itself before installing the cask."
+  },
+  {
+   "name": "RELEASE_TAG",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/release.yml:51",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yml:47",
+     "how": "variable"
+    }
+   ],
+   "what": "Tag the installed cask's version is compared with."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "other_kind",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "gofmt check (test.yml:24-27), go vet ./... (test.yml:29), goreleaser check (test.yml:44), goreleaser release --clean (release.yml:28), the Homebrew cask install check (release.yml:49-52), goreleaser release --snapshot --clean (documented at CONTRIBUTING.md:130), make docs-screens (Makefile:19-20) and make readme-demo (Makefile:24-25)",
+   "why": "lint, release and documentation-media commands are none of the five kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "posting",
+   "what": "mkdocs gh-deploy --force (docs.yml:28) and the python-coverage-comment-action steps (test.yml:69, coverage.yml:24)",
+   "why": "deployment and reporting, none of the five kinds"
+  },
+  {
+   "class": "environment_file",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "demo/sample-api/local.env and staging.env (BASE_URL, API_TOKEN, PASSWORD); tests/sample-envs/sample_base.env (POST_ID, USER_ID, TODO_ID, FILE, ONLY_BASE) and sample_extra.env (FILE, POST_ID, ONLY_EXTRA)",
+   "why": "tracked Posting environment files of request variables passed with --env; only their names were read, not their values"
+  },
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "Posting has no sign-in of its own",
+   "why": "it is a local client; OAuth 2 and the other auth settings sign requests in to the user's target APIs, and the remote control socket is protected by a private 0700 directory and 0600 socket, not by a login; the Sample API demo's POST /auth/login returns a canned token and no route checks it (demo/server.py:78)"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "Run command, Import command, Remote command, Remote control server, gRPC demo server",
+   "why": "they are not driven as interfaces; cmd/posting/run_test.go, import_test.go, remote_test.go and examples/grpc/main_test.go call their functions directly inside go test ./..."
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "posting",
+   "what": "Documentation site and Sample API demo",
+   "why": "no test opens the site or calls demo/server.py; Makefile docs-screens only regenerates screen captures"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "posting",
+   "what": "uv run mkdocs serve",
+   "why": "no file of the project names the port; MkDocs' default applies"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "the names of the POSTING_* settings variables",
+   "why": "every key of config.yaml can be set as POSTING_<KEY> (internal/config/config.go:199, src/posting/config.py:125); the set is open, so environment lists only the fixed names"
+  },
+  {
+   "class": "not_established",
+   "unit": "posting",
+   "what": "$(run) and $(ARGS) in the Makefile test targets",
+   "why": "no file defines them; CI calls make through uv run, so they expand to nothing, and a person may pass them on the make command line"
+  },
+  {
+   "class": "external_account_required",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "the release workflow",
+   "why": "it needs HOMEBREW_TAP_GITHUB_TOKEN for the darrenburns/homebrew-homebrew tap and the goreleaser environment of the repository"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "github.com/darrenburns/posting/v3",
+   "what": "the Homebrew tap repository darrenburns/homebrew-homebrew and the 2.x branch where Posting 2 is maintained",
+   "why": "GoReleaser writes the cask to another repository (.goreleaser.yaml:38-40) and CONTRIBUTING.md:79 sends Python fixes to another branch"
+  }
+ ]
+}

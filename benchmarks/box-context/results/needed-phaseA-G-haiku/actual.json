@@ -1,0 +1,991 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "tests",
+     "root": "packages/api",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/api/package.json:53",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/api": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:1": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/ci-actions",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/ci-actions/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/ci-actions": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:3": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "node",
+      "packages/cli/dist/cli.js",
+      "accounts",
+      "list"
+     ],
+     "source": "project",
+     "declared_in": "packages/cli/README.md:211",
+     "has": "node packages/cli/dist/cli.js accounts list",
+     "rests_on": [
+      "packages/cli/README.md:198",
+      "packages/cli/README.md:202",
+      "packages/cli/README.md:208-211"
+     ],
+     "why": "The CLI has no dev server of its own. This README line runs the built CLI from dist/cli.js. It needs a running sync server (root start:server-dev, package.json:24) and the ACTUAL_SERVER_URL, ACTUAL_PASSWORD and ACTUAL_SYNC_ID variables set as in README lines 208-210.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build:cli"
+      ],
+      "source": "project",
+      "declared_in": "package.json:45",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "@actual-app/cli": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "packages/cli",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/cli/package.json:31",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/cli": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:4": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "packages/component-library",
+     "argv": [
+      "yarn",
+      "run",
+      "start:storybook"
+     ],
+     "source": "project",
+     "declared_in": "packages/component-library/package.json:57",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 6006,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "@actual-app/components": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "packages/component-library",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/component-library/package.json:56",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/components": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:5": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/loot-core",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/loot-core/package.json:190",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/core": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:12": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/crdt",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/crdt/package.json:38",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/crdt": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:6": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:server"
+     ],
+     "source": "project",
+     "declared_in": "package.json:22",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "packages/sync-server",
+      "argv": [
+       "yarn",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "packages/sync-server/package.json:79",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/sync-server": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:5": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/sync-server",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/sync-server/package.json:81",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/sync-server": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:14": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:52",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "lage",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/vite-plugin-peggy": [
+       null
+      ],
+      "actual": [
+       null
+      ],
+      "android": [
+       null
+      ],
+      "docs": [
+       null
+      ],
+      "mobile-client": [
+       null
+      ],
+      "plugins-service": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "packages/desktop-client",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "packages/desktop-client/package.json:138",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3001,
+     "runner": "vite",
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "@actual-app/web": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:2": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/desktop-client",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/desktop-client/package.json:145",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "@actual-app/web": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:7": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "package.json:21",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "actual": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:desktop"
+     ],
+     "source": "project",
+     "declared_in": "package.json:25",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "package.json:36",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "desktop-dependencies"
+      ],
+      "source": "project",
+      "declared_in": "package.json:27",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "actual": [
+       "desktop"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:ios"
+     ],
+     "source": "project",
+     "declared_in": "package.json:37",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build:browser"
+      ],
+      "source": "project",
+      "declared_in": "package.json:40",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "actual": [
+       "ios"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:android"
+     ],
+     "source": "project",
+     "declared_in": "package.json:38",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "yarn",
+       "run",
+       "build:browser"
+      ],
+      "source": "project",
+      "declared_in": "package.json:40",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "actual": [
+       "android"
+      ],
+      "android": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "packages/mobile-client",
+     "argv": [
+      "yarn",
+      "run",
+      "start:android"
+     ],
+     "source": "project",
+     "declared_in": "packages/mobile-client/package.json:18",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 3001,
+     "runner": null,
+     "build": {
+      "root": "packages/mobile-client",
+      "argv": [
+       "yarn",
+       "run",
+       "build:android"
+      ],
+      "source": "project",
+      "declared_in": "packages/mobile-client/package.json:13",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "app": [
+       "android"
+      ],
+      "mobile-client": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:desktop-electron"
+     ],
+     "source": "project",
+     "declared_in": "package.json:31",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "desktop-electron": [
+       "desktop"
+      ]
+     },
+     "premap": {
+      "starts:3": "corrected"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/desktop-electron",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/desktop-electron/package.json:12",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "desktop-electron": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:9": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "packages/docs",
+     "argv": [
+      "yarn",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "packages/docs/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "docs": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:4": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": "packages/eslint-plugin-actual",
+     "argv": [
+      "yarn",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "packages/eslint-plugin-actual/package.json:8",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "vitest",
+     "build": null,
+     "prepare": null,
+     "status": "corrected",
+     "modules": {
+      "eslint-plugin-actual": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:11": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "yarn",
+      "run",
+      "start:service-plugins"
+     ],
+     "source": "project",
+     "declared_in": "package.json:33",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": "packages/plugins-service",
+      "argv": [
+       "yarn",
+       "run",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "packages/plugins-service/package.json:9",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "plugins-service": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "@actual-app/api is an npm library with no start script of its own, and FOUND lists no starts for this module. The root start:* scripts serve other packages (the browser frontend, sync-server, docs, desktop, mobile), so none of them is this module's start.",
+     "unit": "@actual-app/api"
+    },
+    {
+     "kind": "starts",
+     "why": "@actual-app/ci-actions is a set of CI helper scripts under bin/ (update-bundle-stats-comment, check-migrations, generate-news-feed, get-next-package-version, release-notes-check, release-notes-generate). It serves no interface and has no dev server, so there is no development start. Its only package-level scripts are tsx, test and typecheck.",
+     "unit": "@actual-app/ci-actions"
+    },
+    {
+     "kind": "starts",
+     "why": "@actual-app/core is a shared library package (used by @actual-app/api, @actual-app/web and desktop-electron) and has no interface of its own. Its only dev-time node is watch:node, a build watcher for the desktop bundle, not a start. The development starts for the served interfaces belong to the web, desktop and server modules.",
+     "unit": "@actual-app/core"
+    },
+    {
+     "kind": "starts",
+     "why": "@actual-app/crdt is a library package shared by @actual-app/core, @actual-app/api and @actual-app/sync-server. It has no dev server, UI or process of its own, and its package.json declares no start node.",
+     "unit": "@actual-app/crdt"
+    },
+    {
+     "kind": "starts",
+     "why": "@actual-app/vite-plugin-peggy is a Vite plugin library (npm-package) with no entry, no interface of its own, and no start script in its manifest. The root `start:*` nodes start the apps that use it, not this package.",
+     "unit": "@actual-app/vite-plugin-peggy"
+    },
+    {
+     "kind": "starts",
+     "why": "eslint-plugin-actual is an ESLint/oxlint plugin package (kind npm-package, no entry process). Its only declared nodes are `test`, so nothing in this module starts a development process or interface.",
+     "unit": "eslint-plugin-actual"
+    },
+    {
+     "kind": "starts",
+     "why": "The web surface has no development start of its own in packages/mobile-client. Its web assets come from the root build:browser --mobile step, and the browser dev server is the root start:browser node, which belongs to the whole project, not this module.",
+     "unit": "mobile-client"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: packages/sync-server/docker-compose.yml: packages/sync-server/docker-compose.yml: docker compose config: validating /work/packages/sync-server/docker-compose.yml: services.actual_server.environment must be a mapping; npm@bundled with Node: 46 model commands not run: the"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "app: 'packages/mobile-client/android/app/build.gradle:39' does not hold './gradlew :app:test'"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "@actual-app/api",
+  "@actual-app/ci-actions",
+  "@actual-app/cli",
+  "@actual-app/components",
+  "@actual-app/core",
+  "@actual-app/crdt",
+  "@actual-app/sync-server",
+  "@actual-app/vite-plugin-peggy",
+  "@actual-app/web",
+  "actual",
+  "android",
+  "app",
+  "desktop-electron",
+  "docs",
+  "eslint-plugin-actual",
+  "mobile-client",
+  "plugins-service"
+ ],
+ "cost": {
+  "calls": 18,
+  "sent": 340945,
+  "repeated": 86510,
+  "received": 20956,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"packages/ci-actions/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The module's own test script runs vitest in packages/ci-actions. The root `test` node (`lage test --continue`) reaches it only through the workspace runner.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:3\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"@actual-app/ci-actions is a set of CI helper scripts under bin/ (update-bundle-stats-comment, check-migrations, generate-news-feed, get-next-package-version, release-notes-check, release-notes-generate). It serves no interface and has no dev server, so there is no development start. Its only package-level scripts are tsx, test and typecheck.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/component-library/package.json:start:storybook\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Storybook dev server for the component library, the module's only interface, served on port 6006.\",\"surface\":\"web\",\"port\":6006,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/component-library/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The module's own test script runs vitest with the web config (ENV=web vitest --run -c vitest.web.config.ts).\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:5\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/api/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"packages/api/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the module's vitest suite once (vitest --run), without watch mode.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:1\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"@actual-app/api is an npm library with no start script of its own, and FOUND lists no starts for this module. The root start:* scripts serve other packages (the browser frontend, sync-server, docs, desktop, mobile), so none of them is this module's start.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"packages/loot-core/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/loot-core/package.json:190\",\"packages/loot-core/package.json:191\",\"packages/loot-core/package.json:192\"],\"why\":\"Runs the package's test script, which runs test:node (vitest with ENV=node) and test:web (vitest with vitest.web.config.ts) in parallel via npm-run-all.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:12\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"@actual-app/core is a shared library package (used by @actual-app/api, @actual-app/web and desktop-electron) and has no interface of its own. Its only dev-time node is watch:node, a build watcher for the desktop bundle, not a start. The development starts for the served interfaces belong to the web, desktop and server modules.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/crdt/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"packages/crdt/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/crdt/package.json:38\"],\"why\":\"The module's own test script runs vitest once in non-watch mode.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:6\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"@actual-app/crdt is a library package shared by @actual-app/core, @actual-app/api and @actual-app/sync-server. It has no dev server, UI or process of its own, and its package.json declares no start node.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/cli/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"node\",\"packages/cli/dist/cli.js\",\"accounts\",\"list\"],\"source\":\"project\",\"declared_in\":\"packages/cli/README.md:211\",\"has\":\"node packages/cli/dist/cli.js accounts list\",\"rests_on\":[\"packages/cli/README.md:198\",\"packages/cli/README.md:202\",\"packages/cli/README.md:208-211\"],\"why\":\"The CLI has no dev server of its own. This README line runs the built CLI from dist/cli.js. It needs a running sync server (root start:server-dev, package.json:24) and the ACTUAL_SERVER_URL, ACTUAL_PASSWORD and ACTUAL_SYNC_ID variables set as in README lines 208-210.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:cli\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/cli/README.md:198\"],\"why\":\"Builds @actual-app/cli into packages/cli/dist, which the start runs.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/cli/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/cli/package.json:31\"],\"why\":\"The module's own test script runs vitest once (vitest --run) over its test files, such as connection.test.ts and commands/categories.test.ts. This matches the 4 vitest tests found under packages/cli.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:4\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/sync-server/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:server\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:22\"],\"why\":\"Root start:server runs `yarn workspace @actual-app/sync-server start`, which is the module's own start node at packages/sync-server/package.json:77 (`yarn build && node build/app.js`). It needs the module build first. The module serves no UI of its own (express backend on port 5006 per docker-compose), so surface and port are null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:5\",\"build\":{\"node\":\"packages/sync-server/package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/sync-server/package.json:79\"],\"why\":\"start needs build; the build node runs `vite build`.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/sync-server/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/sync-server/package.json:81\"],\"why\":\"The module has its own test script, which runs vitest with NODE_ENV=test. The root `test` (lage) is the whole project's test, so it is not used here.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:14\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The module has no test script of its own (its manifest declares no NODES). The root `test` node runs `lage test --continue` across all workspaces, which includes this package.\",\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"@actual-app/vite-plugin-peggy is a Vite plugin library (npm-package) with no entry, no interface of its own, and no start script in its manifest. The root `start:*` nodes start the apps that use it, not this package.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/desktop-client/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/desktop-client/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Module's own dev server: `cross-env PORT=3001 vite`, serving the web client on localhost:3001 (README: 'Start the development server' with `yarn start`). Needs no build step.\",\"surface\":\"web\",\"port\":3001,\"runner\":\"vite\",\"premap_id\":\"starts:2\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/desktop-client/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Module's unit tests run with `vitest --run`; FOUND tests:7 identifies vitest rooted at packages/desktop-client. The Playwright e2e and VRT suites also exist but need a running server and are not the module's primary test command.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:7\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:21\",\"package.json:32\",\"package.json:34\",\"package.json:33\"],\"why\":\"Root start runs start:browser, which runs the web frontend (@actual-app/web start:browser) and the service plugins in parallel. The sync server is a separate start:server, so it is not part of this start.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"starts\",\"node\":\"package.json:start:desktop\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:25\",\"package.json:27\",\"package.json:28\",\"package.json:29\",\"package.json:30\",\"package.json:31\"],\"why\":\"Runs the desktop-dependencies setup, then in parallel the desktop client watch, core node watch, web browser build, desktop-server-client and electron watch.\",\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:36\",\"package.json:42\"],\"why\":\"desktop-dependencies needs build:plugins-service, which needs the root build (lage build) first.\"},\"prepare\":{\"node\":\"package.json:desktop-dependencies\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:27\",\"package.json:59\"],\"why\":\"Rebuilds electron native modules and builds the plugins service before the desktop processes start.\"}},{\"kind\":\"starts\",\"node\":\"package.json:start:ios\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:37\"],\"why\":\"Builds the browser bundle in mobile mode, then starts the mobile-client iOS workspace. Requires iOS tooling, which is not confirmed from this text.\",\"surface\":\"ios\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:browser\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:40\"],\"why\":\"start:ios needs the browser bundle built first.\"},\"prepare\":null},{\"kind\":\"starts\",\"node\":\"package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:38\"],\"why\":\"Builds the browser bundle in mobile mode, then starts the mobile-client Android workspace. Requires Android tooling, which is not confirmed from this text.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:browser\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:40\"],\"why\":\"start:android needs the browser bundle built first.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:52\"],\"why\":\"Runs the test script through lage across workspaces with --continue. The runner is vitest, from the module's declared technologies; lage orchestrates the per-package test scripts.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Root start:android runs build:browser --mobile, then the mobile-client start:android node: build:android (sync:android, stage:www, gradlew assembleDebug) and `cap run android --live-reload --port 3001`. Running it needs an Android device or emulator that Capacitor can reach, plus the Android SDK and Java.\",\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"package.json:build:browser\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"start:android needs build:browser, which builds the browser bundle that stage:www copies into the Android app.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The android module declares no test node of its own, so this is the root test of the whole project (lage test --continue). It may not run the Gradle/JUnit tests in packages/mobile-client/android, since no declared node runs gradle test.\",\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:desktop-electron\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:31\",\"packages/desktop-electron/package.json:15\"],\"why\":\"The root script runs the module's watch node, which builds the dist (tsgo and static assets) and then launches electron.\",\"surface\":\"desktop\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"packages/desktop-electron/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/desktop-electron/package.json:12\"],\"why\":\"Runs vitest once (vitest --run) in the module.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:9\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/mobile-client/package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/mobile-client/package.json:18\"],\"why\":\"The android surface is started by the parent folder's start:android node, which runs build:android and then cap run android --live-reload --port 3001. The module's own build.gradle has no start node of its own.\",\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"packages/mobile-client/package.json:build:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/mobile-client/package.json:13\"],\"why\":\"start:android needs build:android, which runs sync:android (stage:www, then cap sync android) and then ./gradlew assembleDebug in android/.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"packages/mobile-client/android\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"convention\",\"declared_in\":null,\"has\":\"./gradlew test\",\"rests_on\":[\"packages/mobile-client/android/app/build.gradle\"],\"why\":\"Provisional. The module declares junit:junit and espresso-core in its build.gradle, and the Gradle wrapper exists in android/ (build:android calls it). The standard Gradle test task runs JUnit unit tests. The exact testImplementation lines and the manifest line are not in this text, so the read below is needed to confirm the command and set declared_in.\",\"surface\":null,\"port\":null,\"runner\":\"junit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[{\"path\":\"packages/mobile-client/android/app/build.gradle\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":\"packages/eslint-plugin-actual/package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/eslint-plugin-actual/package.json:8\"],\"why\":\"The module's own package.json declares `test` as `vitest --run`, which runs its vitest suite once. FOUND tests:11 (vitest, root packages/eslint-plugin-actual) is confirmed by this node.\",\"surface\":null,\"port\":null,\"runner\":\"vitest\",\"premap_id\":\"tests:11\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"eslint-plugin-actual is an ESLint/oxlint plugin package (kind npm-package, no entry process). Its only declared nodes are `test`, so nothing in this module starts a development process or interface.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/docs/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/docs/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The docs package's own start node runs release-note generation and then `docusaurus start` (packages/docs/package.json:7). The README's `yarn start` (packages/docs/README.md:55) runs it.\",\"surface\":\"web\",\"port\":null,\"runner\":null,\"premap_id\":\"starts:4\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The docs package declares no test script. The root test node (package.json:52) runs `lage test --continue` across the workspace, which is the parent-level test of the whole project.\",\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/mobile-client/package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs build:android, then `cap run android --live-reload --port 3001`. Needs an Android emulator or device attached.\",\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"packages/mobile-client/package.json:build:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"start:android needs build:android first, which runs sync:android (and so stage:www) and then gradlew assembleDebug.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"mobile-client has no test script of its own (FOUND tests:0 is the root package.json test script). The root test runs `lage test --continue` across the workspace, so it is the module's test command.\",\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The web surface has no development start of its own in packages/mobile-client. Its web assets come from the root build:browser --mobile step, and the browser dev server is the root start:browser node, which belongs to the whole project, not this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "packages/mobile-client/android/app/build.gradle"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"packages/mobile-client/package.json:start:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Serves the android surface. The node runs build:android, then `cap run android --live-reload --port 3001`, and lives in the parent mobile-client package that builds this Gradle module.\",\"surface\":\"android\",\"port\":3001,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"packages/mobile-client/package.json:build:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"start:android needs build:android, which stages www, syncs Capacitor, and runs ./gradlew assembleDebug in android/.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"packages/mobile-client/android\",\"argv\":[\"./gradlew\",\":app:test\"],\"source\":\"convention\",\"declared_in\":\"packages/mobile-client/android/app/build.gradle:39\",\"has\":\"./gradlew :app:test\",\"rests_on\":[\"packages/mobile-client/package.json:13\"],\"why\":\"Gradle's standard test task runs the JVM unit tests (junit declared as testImplementation). The gradlew wrapper is run from android/, as build:android does. The root `test` script runs lage across the whole project, so it does not count as this module's test. The module has no test sources among the files read, so this may pass with zero tests.\",\"surface\":null,\"port\":null,\"runner\":\"junit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:start:service-plugins\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:33\"],\"why\":\"Runs the module's watch build through `yarn workspace plugins-service watch`. The module is a service worker with no interface, so it has no surface or port.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"packages/plugins-service/package.json:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"packages/plugins-service/package.json:9\"],\"why\":\"The module's watch node needs build to run first.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:52\"],\"why\":\"The module has no test node of its own, so this is the root test of the whole project, run by lage across the workspaces.\",\"surface\":null,\"port\":null,\"runner\":\"lage\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

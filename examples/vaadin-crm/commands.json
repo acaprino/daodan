@@ -1,0 +1,532 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "vaadin-crm",
+  "commit": "801f66514e12a946219b0b9de158166a0f74b307",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "TB_LICENSE=${{secrets.TB_LICENSE}} && mkdir -p ~/.vaadin/ && echo '{\"username\":\"'`echo $TB_LICENSE | cut -d / -f1`'\",\"proKey\":\"'`echo $TB_LICENSE | cut -d / -f2`'\"}' > ~/.vaadin/proKey"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validation.yml:38",
+      "has": "mkdir -p ~/.vaadin/",
+      "needs": {
+        "env": [
+          {
+            "name": "TB_LICENSE",
+            "at": ".github/workflows/validation.yml:37"
+          }
+        ]
+      },
+      "what": "Creates ~/.vaadin/proKey from the TB_LICENSE CI secret so Vaadin TestBench can run headless E2E tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "com.example.application:flowcrmtutorial",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "-B",
+        "-ntp",
+        "verify",
+        "-Pit",
+        "-Dcom.vaadin.testbench.Parameters.maxAttempts=2",
+        "-Dcom.vaadin.testbench.Parameters.headless=true",
+        "-Dheadless=true"
+      ],
+      "runner": "maven-failsafe",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/validation.yml:41",
+      "has": "mvn -B -ntp verify -Pit",
+      "configured_in": "pom.xml:193",
+      "port": 8080,
+      "port_in": "src/main/resources/application.properties:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sh",
+            "-c",
+            "TB_LICENSE=${{secrets.TB_LICENSE}} && mkdir -p ~/.vaadin/ && echo '{\"username\":\"'`echo $TB_LICENSE | cut -d / -f1`'\",\"proKey\":\"'`echo $TB_LICENSE | cut -d / -f2`'\"}' > ~/.vaadin/proKey"
+          ],
+          "declared_in": ".github/workflows/validation.yml:38"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TB_LICENSE",
+            "at": ".github/workflows/validation.yml:37"
+          },
+          {
+            "name": "JAVA_VERSION",
+            "at": ".github/workflows/validation.yml:26"
+          },
+          {
+            "name": "MAVEN_VERSION",
+            "at": ".github/workflows/validation.yml:31"
+          },
+          {
+            "name": "NODE_VERSION",
+            "at": ".github/workflows/validation.yml:34"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/validation.yml:24"
+          },
+          {
+            "name": "maven",
+            "at": ".github/workflows/validation.yml:29"
+          },
+          {
+            "name": "node",
+            "at": ".github/workflows/validation.yml:32"
+          }
+        ]
+      },
+      "what": "Runs the full CI Maven verification: Surefire unit and Browserless UI tests, Spring Boot server startup, and headless TestBench E2E browser tests.",
+      "note": "The it profile starts Spring Boot on ${PORT:8080} via spring-boot-maven-plugin before Failsafe; LoginE2ETest also binds SpringBootTest.WebEnvironment.RANDOM_PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "com.example.application:flowcrmtutorial",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "verify",
+        "-Pit"
+      ],
+      "runner": "maven-failsafe",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:193",
+      "has": "<id>it</id>",
+      "configured_in": "pom.xml:220",
+      "port": 8080,
+      "port_in": "src/main/resources/application.properties:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:193"
+          }
+        ]
+      },
+      "what": "Runs Maven verification with the it profile, executing Surefire tests plus Failsafe TestBench E2E browser tests under src/test/java/com/example/application/it/.",
+      "note": "Requires a Vaadin TestBench Pro license (~/.vaadin/proKey) and a local browser/WebDriver; pass -Dheadless=true -Dcom.vaadin.testbench.Parameters.headless=true for headless runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "test"
+      ],
+      "runner": "junit-jupiter",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:156",
+      "has": "<artifactId>maven-surefire-plugin</artifactId>",
+      "evidence": "src/test/java/com/example/application/views/list/ContactFormTest.java:50",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:156"
+          }
+        ]
+      },
+      "what": "Runs JUnit Jupiter unit and Spring Boot Browserless UI unit tests (ContactFormTest, ListViewTest, CrmUIUnitTest), excluding **/it/**.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.example.application:flowcrmtutorial",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:152",
+      "has": "<defaultGoal>spring-boot:run</defaultGoal>",
+      "also_in": [
+        "README.md:8"
+      ],
+      "port": 8080,
+      "port_in": "src/main/resources/application.properties:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:152"
+          }
+        ]
+      },
+      "what": "Starts the Spring Boot and Vaadin Flow web application in development mode on port 8080 (or $PORT) with embedded H2 seeded from data.sql.",
+      "note": "pom.xml sets defaultGoal to spring-boot:run so plain `mvn` invokes the same goal; application.properties sets vaadin.launch-browser=true and spring-boot-maven-plugin opens JDWP on port 5895.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "java",
+        "-jar",
+        "/app.jar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:4",
+      "has": "ENTRYPOINT [\"java\", \"-jar\", \"/app.jar\"]",
+      "port": 8080,
+      "port_in": "Dockerfile:3",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mvn",
+            "package"
+          ],
+          "declared_in": "pom.xml:181"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Starts the packaged Vaadin CRM fat JAR with its embedded H2 database as the whole-system container entrypoint on port 8080.",
+      "note": "Declared in Dockerfile (folder '.'); no WORKDIR set (image defaults to /), copies target/*.jar to /app.jar in eclipse-temurin:17-jre (note version mismatch with pom.xml Java 21).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "package"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:181",
+      "has": "<id>package-for-production</id>",
+      "configured_in": "pom.xml:177",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:177"
+          }
+        ]
+      },
+      "what": "Compiles Java sources, runs Surefire unit tests, invokes vaadin-maven-plugin build-frontend, and packages target/*.jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "vaadin:build-frontend"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:183",
+      "has": "<goal>build-frontend</goal>",
+      "configured_in": "pom.xml:177",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:177"
+          }
+        ]
+      },
+      "what": "Generates and bundles the Vaadin Flow production frontend assets via vaadin-maven-plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "com.example.application:flowcrmtutorial",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mvn",
+        "spring-boot:run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:169",
+      "has": "transport=dt_socket,server=y,suspend=n,address=5895",
+      "port": 8080,
+      "port_in": "src/main/resources/application.properties:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          },
+          {
+            "name": "maven",
+            "at": "pom.xml:165"
+          }
+        ]
+      },
+      "what": "Runs the Vaadin CRM application with a JDWP socket debugger listening on port 5895 (suspend=n) configured in spring-boot-maven-plugin.",
+      "note": "Attach a JVM debugger to localhost:5895 while the Vaadin Web UI is served on port 8080.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "tests"
+      ],
+      "read_in": "src/main/resources/application.properties:1",
+      "required": false,
+      "default_in": "src/main/resources/application.properties:1",
+      "set_in": [],
+      "what": "HTTP port that Spring Boot binds for the Vaadin CRM web server (defaults to 8080)."
+    },
+    {
+      "name": "TB_LICENSE",
+      "secret": true,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/validation.yml:37",
+        ".github/workflows/validation.yml:39"
+      ],
+      "required": true,
+      "feature": "Vaadin TestBench Pro E2E browser tests",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/validation.yml:37",
+          "how": "secret"
+        }
+      ],
+      "what": "Vaadin Pro license pair (username/proKey) written to ~/.vaadin/proKey by CI before running TestBench E2E tests."
+    },
+    {
+      "name": "JAVA_VERSION",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/validation.yml:26",
+      "required": false,
+      "default_in": ".github/workflows/validation.yml:12",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/validation.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "JDK major version installed by actions/setup-java in the CI validation workflow (21)."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/validation.yml:34",
+      "required": false,
+      "default_in": ".github/workflows/validation.yml:13",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/validation.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Node.js major version installed by actions/setup-node in CI for Vaadin frontend bundling (24)."
+    },
+    {
+      "name": "MAVEN_VERSION",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/validation.yml:31",
+      "required": false,
+      "default_in": ".github/workflows/validation.yml:14",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/validation.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Apache Maven version installed by stCarolas/setup-maven in the CI validation workflow (3.8.7)."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web application",
+      "unit": "com.example.application:flowcrmtutorial",
+      "method": "form",
+      "at": "src/main/java/com/example/application/views/LoginView.java:26",
+      "has": "login.setAction(\"login\");",
+      "checked_at": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/main/java/com/example/application/security/SecurityConfig.java:35",
+        "user": "user",
+        "documented_in": "src/main/java/com/example/application/views/LoginView.java:29"
+      },
+      "needed_for": [
+        "Credential sign-in",
+        "User sign-out",
+        "Contact listing and name filtering",
+        "Contact creation",
+        "Contact editing",
+        "Contact deletion",
+        "Dashboard analytics display",
+        "tests of com.example.application:flowcrmtutorial"
+      ],
+      "what": "Form login at /login for the seeded in-memory USER account 'user' (used by LoginE2ETest and documented on LoginView)."
+    },
+    {
+      "interface": "Web application",
+      "unit": "com.example.application:flowcrmtutorial",
+      "method": "form",
+      "at": "src/main/java/com/example/application/views/LoginView.java:26",
+      "has": "login.setAction(\"login\");",
+      "checked_at": "src/main/java/com/example/application/security/SecurityConfig.java:28",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "src/main/java/com/example/application/security/SecurityConfig.java:41",
+        "user": "admin",
+        "documented_in": "src/main/java/com/example/application/views/LoginView.java:30"
+      },
+      "needed_for": [
+        "Credential sign-in",
+        "User sign-out",
+        "Contact listing and name filtering",
+        "Contact creation",
+        "Contact editing",
+        "Contact deletion",
+        "Dashboard analytics display"
+      ],
+      "what": "Form login at /login for the seeded in-memory USER/ADMIN account 'admin' (documented on LoginView)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "secret_in_source",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Hardcoded bcrypt hashes and plaintext password comment in SecurityConfig.java:36, :37, and :42",
+      "why": "Seeded demo accounts 'user' and 'admin' embed bcrypt password hashes directly in Java source instead of reading credentials from environment variables."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Literal demo passwords displayed in LoginView.java:29 and :30",
+      "why": "Tutorial login screen prints the demo usernames and literal passwords directly inside UI Span components."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Literal demo password passed to LoginViewElement.login in LoginE2ETest.java:37",
+      "why": "Browser E2E login test hardcodes the demo password literal in Java source instead of reading an environment variable."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Vaadin Pro license required for TestBench E2E tests (mvn verify -Pit) and Vaadin Charts",
+      "why": "CI provisions ~/.vaadin/proKey from secrets.TB_LICENSE (.github/workflows/validation.yml:37-39); unit and Browserless tests via mvn test do not require this secret."
+    },
+    {
+      "class": "not_established",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Dockerfile runtime image (eclipse-temurin:17-jre at Dockerfile:1) conflicts with Java 21 compilation target (pom.xml:13)",
+      "why": "A JAR compiled for Java 21 will not run on a Java 17 JRE without updating the Dockerfile base image or downgrading java.version."
+    }
+  ]
+}

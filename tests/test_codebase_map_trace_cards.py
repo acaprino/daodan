@@ -165,7 +165,7 @@ class RecordedPathTests(unittest.TestCase):
         decision = {"card_id": card["card_id"], "steps": numbers, "data": ["stato"] * len(numbers),
                     "name": "Pagamento della spesa", "area": "pagamenti e abbonamenti", "types": ["funzionale"]}
         with mock.patch.object(traces, "_inventory", side_effect=AssertionError("repeat inventory")), \
-             mock.patch.object(traces, "_steps", side_effect=AssertionError("repeat walk")):
+             mock.patch.object(traces, "_bfs_steps", side_effect=AssertionError("repeat walk")):
             self.assertEqual(traces.record(self.manifest, self.rules, decision)["status"], "accepted")
             self.assertEqual(traces.record(self.manifest, self.rules, decision)["status"], "accepted")
             self.assertEqual(traces.next_question(self.manifest, self.rules)["reviewed"]["accepted"], 1)

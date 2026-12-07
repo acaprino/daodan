@@ -44,7 +44,7 @@
       "type": "applicazione",
       "inside": "Linkwarden",
       "members": ["apps/mobile"],
-      "on": ["iOS and Android devices"],
+      "on": ["iOS device", "Android device"],
       "what": "Expo and React Native mobile client with share-sheet capture, offline SQLite and file caching, native social sign-in, and store subscriptions.",
       "proof": [
         {"at": "apps/mobile/package.json:2", "has": "\"name\": \"@linkwarden/mobile\""},
@@ -526,7 +526,7 @@
       "type": "schermata",
       "inside": "Mobile app",
       "members": ["apps/mobile/app/index.tsx", "apps/mobile/app/verify-email.tsx", "apps/mobile/app/subscribe.tsx", "apps/mobile/store/auth.ts", "apps/mobile/lib/iap.ts"],
-      "on": ["iOS and Android devices"],
+      "on": ["iOS device", "Android device"],
       "what": "Mobile sign-in, self-hosted server selection, Apple/Google native authentication, email verification, and App Store/Google Play subscription purchase screens.",
       "proof": [
         {"at": "apps/mobile/app/index.tsx:32", "has": "export default function HomeScreen"},
@@ -538,7 +538,7 @@
       "type": "schermata",
       "inside": "Mobile app",
       "members": ["apps/mobile/app/(tabs)", "apps/mobile/app/links/[id].tsx", "apps/mobile/app/incoming.tsx", "apps/mobile/app/_layout.tsx", "apps/mobile/components", "apps/mobile/lib/analytics.ts"],
-      "on": ["iOS and Android devices"],
+      "on": ["iOS device", "Android device"],
       "what": "Tabbed mobile UI for dashboard, links, collections, tags, settings, incoming OS share intents, and native archive viewing.",
       "proof": [
         {"at": "apps/mobile/app/_layout.tsx:36", "has": "export default function RootLayout"},
@@ -550,7 +550,7 @@
       "type": "database",
       "inside": "Mobile app",
       "members": ["apps/mobile/lib/queryPersister.ts", "apps/mobile/lib/cache.ts", "apps/mobile/lib/offlineSync.ts", "store:mobile-sqlite/react-query.db", "store:mobile-fs/cache"],
-      "on": ["iOS and Android devices"],
+      "on": ["iOS device", "Android device"],
       "what": "On-device SQLite TanStack Query cache (react-query.db) and Expo FileSystem cache for offline access to preserved link files.",
       "proof": [
         {"at": "apps/mobile/lib/queryPersister.ts:9", "has": "react-query.db"},
@@ -562,7 +562,7 @@
       "type": "entità",
       "inside": "Mobile app",
       "members": ["apps/mobile/store/auth.ts", "store:expo-secure-store/TOKEN", "store:expo-secure-store/INSTANCE"],
-      "on": ["iOS and Android devices"],
+      "on": ["iOS device", "Android device"],
       "what": "Encrypted device keychain/keystore entries storing the bearer session TOKEN and Linkwarden INSTANCE URL.",
       "proof": [
         {"at": "apps/mobile/store/auth.ts:205", "has": "getItemAsync(\"TOKEN\")"},
@@ -747,13 +747,22 @@
       "proof": [{"at": "apps/extension/manifest.config.ts:31", "has": "minimumChromeVersion"}]
     },
     {
-      "name": "iOS and Android devices",
+      "name": "iOS device",
       "type": "dispositivo",
       "position": "external",
-      "evidence": ["apps/mobile/app.config.ts:11", "apps/mobile/app.config.ts:24"],
-      "what": "iOS and Android phones and tablets running the Expo React Native mobile app.",
+      "evidence": ["apps/mobile/app.config.ts:11"],
+      "what": "iPhone or iPad (supportsTablet) running the Expo React Native mobile app.",
       "proof": [
-        {"at": "apps/mobile/app.config.ts:13", "has": "bundleIdentifier: \"app.linkwarden\""},
+        {"at": "apps/mobile/app.config.ts:13", "has": "bundleIdentifier: \"app.linkwarden\""}
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["apps/mobile/app.config.ts:24"],
+      "what": "Android phone or tablet running the Expo React Native mobile app.",
+      "proof": [
         {"at": "apps/mobile/app.config.ts:29", "has": "package: \"app.linkwarden\""}
       ]
     },
@@ -1054,11 +1063,11 @@
       "position": "external",
       "registry": "expodev",
       "family": "provider",
-      "role": "mobile build and store submission platform (EAS)",
-      "mode": "EAS CLI build and submit commands in mobile-release.yml",
-      "evidence": ["apps/mobile/eas.json:1", ".github/workflows/mobile-release.yml:69"],
-      "what": "Expo Application Services used to build and submit iOS IPA and Android AAB/APK releases.",
-      "proof": [{"at": ".github/workflows/mobile-release.yml:69", "has": "eas build"}]
+      "role": "mobile build tooling and store submission (EAS)",
+      "mode": "EAS CLI in mobile-release.yml: eas build --local on the runner, then eas submit",
+      "evidence": ["apps/mobile/eas.json:1", ".github/workflows/mobile-release.yml:69", ".github/workflows/mobile-release.yml:86"],
+      "what": "Expo Application Services: the EAS CLI builds the iOS and Android releases locally in CI and submits them to the stores.",
+      "proof": [{"at": ".github/workflows/mobile-release.yml:69", "has": "eas build"}, {"at": ".github/workflows/mobile-release.yml:86", "has": "eas submit"}]
     },
     {
       "name": "Crowdin",
@@ -1067,9 +1076,9 @@
       "registry": "crowdin",
       "family": "provider",
       "role": "community localization sync",
-      "mode": "crowdin.yml translation file mapping and i18n pull requests",
-      "evidence": ["crowdin.yml:1", ".github/workflows/locale-action.yml:13"],
-      "what": "Translates apps/web/public/locales/en/common.json into 15+ target locales via automated pull requests.",
+      "mode": "crowdin.yml source and translation file mapping",
+      "evidence": ["crowdin.yml:1"],
+      "what": "Translation service configured by crowdin.yml to translate apps/web/public/locales/en/common.json into the other locale folders.",
       "proof": [{"at": "crowdin.yml:2", "has": "/apps/web/public/locales/en/common.json"}]
     },
     {
@@ -1173,11 +1182,11 @@
       "nodes": ["Member user", "Links and Search", "Shared query hooks", "Links, collections and tags API", "Link", "Link preservation loop", "Target websites and RSS feeds", "Archive file store", "AWS S3", "Internet Archive"],
       "arrows": [
         {"from": "Member user", "to": "Links and Search", "data": "new bookmark URL, title, collection, and tags", "kind": "attiva", "cite": "apps/web/components/ModalContent/NewLinkModal.tsx:98", "has": "addLink.mutateAsync(link)"},
-        {"from": "Links and Search", "to": "Shared query hooks", "data": "create link mutation", "kind": "chiama", "cite": "packages/router/links.tsx:474", "has": "\"/api/v1/links\""},
+        {"from": "Links and Search", "to": "Shared query hooks", "data": "create link mutation", "kind": "chiama", "cite": "apps/web/components/ModalContent/NewLinkModal.tsx:37", "has": "useAddLink("},
         {"from": "Shared query hooks", "to": "Links, collections and tags API", "data": "POST /api/v1/links", "kind": "chiama", "cite": "apps/web/pages/api/v1/links/index.ts:11", "has": "export default async function links"},
         {"from": "Links, collections and tags API", "to": "Link", "data": "new unpreserved Link record", "kind": "scrive", "cite": "apps/web/lib/api/controllers/links/postLink.ts:107", "has": "prisma.link.create("},
         {"from": "Link", "to": "Link preservation loop", "data": "batch of unpreserved links claimed fairly across users", "kind": "legge", "cite": "apps/worker/workers/linkProcessing.ts:94", "has": "getLinkBatchFairly("},
-        {"from": "Link preservation loop", "to": "Target websites and RSS feeds", "data": "SSRF-checked Playwright Chromium navigation and monolith asset fetch", "kind": "chiama", "cite": "apps/worker/lib/archiveHandler.ts:38", "has": "assertUrlIsSafeForServerSideFetch"},
+        {"from": "Link preservation loop", "to": "Target websites and RSS feeds", "data": "SSRF-checked Playwright Chromium navigation and monolith asset fetch", "kind": "chiama", "cite": "apps/worker/lib/archiveHandler.ts:133", "has": "page.goto(link.url"},
         {"from": "Link preservation loop", "to": "Archive file store", "data": "preserved screenshot JPEG, PDF, readability JSON, preview, and monolith HTML", "kind": "scrive", "cite": "apps/worker/lib/preservationScheme/handleMonolith.ts:114", "has": "await createFile("},
         {"from": "Archive file store", "to": "AWS S3", "data": "PutObject upload when S3-compatible storage is configured", "kind": "scrive", "cite": "packages/filesystem/createFile.ts:43", "has": "PutObjectCommand"},
         {"from": "Link preservation loop", "to": "Internet Archive", "data": "optional Wayback Machine snapshot request", "kind": "chiama", "cite": "apps/worker/lib/preservationScheme/sendToWayback.ts:14", "has": "https://web.archive.org/save/"},
@@ -1246,8 +1255,10 @@
         {"from": "Extension popup and options", "to": "Extension browser storage", "data": "saved baseUrl, apiKey, and defaultCollection", "kind": "scrive", "cite": "apps/extension/src/@/components/OptionsForm.tsx:198", "has": "await saveConfig("},
         {"from": "Extension browser storage", "to": "Extension background worker", "data": "stored instance URL and bearer API token", "kind": "legge", "cite": "apps/extension/src/@/lib/config.ts:13", "has": "export async function getConfig"},
         {"from": "Member user", "to": "Extension background worker", "data": "context-menu save click or lw omnibox query", "kind": "attiva", "cite": "apps/extension/src/pages/Background/index.ts:197", "has": "contextMenus.onClicked"},
-        {"from": "Extension background worker", "to": "Links, collections and tags API", "data": "POST /api/v1/links and GET /api/v1/search", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:125", "has": "/api/v1/search?sort=0"},
-        {"from": "Extension background worker", "to": "Archives and media API", "data": "optional client-side tab screenshot upload to POST /api/v1/archives/[linkId]", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:27", "has": "/api/v1/archives/"}
+        {"from": "Extension popup and options", "to": "Links, collections and tags API", "data": "POST /api/v1/links with the bookmark form values", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:13", "has": "/api/v1/links"},
+        {"from": "Extension popup and options", "to": "Links, collections and tags API", "data": "GET /api/v1/search duplicate-link check", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:125", "has": "/api/v1/search?sort=0"},
+        {"from": "Extension popup and options", "to": "Archives and media API", "data": "optional client-side tab screenshot upload to POST /api/v1/archives/[linkId]", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:27", "has": "/api/v1/archives/"},
+        {"from": "Extension background worker", "to": "Links, collections and tags API", "data": "POST /api/v1/links for context-menu saves", "kind": "chiama", "cite": "apps/extension/src/pages/Background/index.ts:226", "has": "await postLinkFetch("}
       ],
       "entries": [
         {"node": "Extension popup and options", "kind": "controllo dell'interfaccia", "what": "Popup bookmark form"},
@@ -1266,7 +1277,7 @@
       "arrows": [
         {"from": "Member user", "to": "Mobile workspace and reader screens", "data": "browse bookmarks, trigger offline sync, or share URL via OS share sheet", "kind": "attiva", "cite": "apps/mobile/app/_layout.tsx:38", "has": "useShareIntent()"},
         {"from": "Mobile secure credentials store", "to": "Mobile workspace and reader screens", "data": "bearer session TOKEN and INSTANCE URL", "kind": "legge", "cite": "apps/mobile/store/auth.ts:205", "has": "getItemAsync(\"TOKEN\")"},
-        {"from": "Mobile workspace and reader screens", "to": "Shared query hooks", "data": "links, collections, and tags queries", "kind": "chiama", "cite": "apps/mobile/app/(tabs)/links/index.tsx:8", "has": "export default function LinksScreen"},
+        {"from": "Mobile workspace and reader screens", "to": "Shared query hooks", "data": "links, collections, and tags queries", "kind": "chiama", "cite": "apps/mobile/app/(tabs)/links/index.tsx:12", "has": "useLinks("},
         {"from": "Shared query hooks", "to": "Links, collections and tags API", "data": "authenticated REST API requests", "kind": "chiama", "cite": "packages/router/links.tsx:474", "has": "\"/api/v1/links\""},
         {"from": "Archives and media API", "to": "Mobile offline cache", "data": "downloaded preserved PDF, image, readable JSON, and webpage files", "kind": "legge", "cite": "apps/mobile/lib/cache.ts:317", "has": "/api/v1/archives/"},
         {"from": "Mobile workspace and reader screens", "to": "Mobile offline cache", "data": "persisted TanStack Query JSON state in SQLite react-query.db", "kind": "scrive", "cite": "apps/mobile/lib/queryPersister.ts:22", "has": "openDatabaseAsync(DATABASE_NAME)"}
@@ -1282,8 +1293,11 @@
       "arrows": [
         {"from": "Public visitor", "to": "Public shared pages", "data": "open public collection URL, public link URL, or collection RSS feed", "kind": "attiva", "cite": "apps/web/pages/public/collections/[id]/index.tsx:35", "has": "export default function PublicCollections"},
         {"from": "Public shared pages", "to": "Links, collections and tags API", "data": "GET /api/v1/public/collections/[id], links, and tags", "kind": "chiama", "cite": "apps/web/lib/client/getPublicCollectionData.ts:2", "has": "/api/v1/public/collections/"},
-        {"from": "Collection", "to": "Links, collections and tags API", "data": "public collection metadata (isPublic: true)", "kind": "legge", "cite": "apps/web/pages/api/v1/public/collections/[id].ts:4", "has": "export default async function collection"},
-        {"from": "Link", "to": "Links, collections and tags API", "data": "links belonging to the public collection", "kind": "legge", "cite": "apps/web/lib/api/controllers/public/links/linkId/getLinkById.ts:10", "has": "prisma.link.findFirst("},
+        {"from": "Collection", "to": "Links, collections and tags API", "data": "public collection metadata (isPublic: true)", "kind": "legge", "cite": "apps/web/lib/api/controllers/public/collections/getPublicCollection.ts:4", "has": "prisma.collection.findFirst("},
+        {"from": "Link", "to": "Links, collections and tags API", "data": "links belonging to the public collection", "kind": "legge", "cite": "apps/web/lib/api/controllers/search/searchLinks.ts:209", "has": "prisma.link.findMany("},
+        {"from": "Public shared pages", "to": "Links, collections and tags API", "data": "GET /api/v1/public/links/[id] for the public link page", "kind": "chiama", "cite": "apps/web/pages/public/links/[id].tsx:16", "has": "useGetLink("},
+        {"from": "Link", "to": "Links, collections and tags API", "data": "single public link record", "kind": "legge", "cite": "apps/web/lib/api/controllers/public/links/linkId/getLinkById.ts:10", "has": "prisma.link.findFirst("},
+        {"from": "Collection", "to": "Public shared pages", "data": "public collection with its 20 newest links for the RSS feed", "kind": "legge", "cite": "apps/web/pages/public/collections/[id]/rss.tsx:22", "has": "prisma.collection.findUnique("},
         {"from": "Public shared pages", "to": "Archives and media API", "data": "GET /api/v1/getFavicon for bookmark origin icon", "kind": "chiama", "cite": "apps/web/components/LinkViews/LinkComponents/LinkIcon.tsx:32", "has": "/api/v1/getFavicon"},
         {"from": "Archives and media API", "to": "Google Favicon service", "data": "primary favicon fetch", "kind": "chiama", "cite": "apps/web/pages/api/v1/getFavicon/index.ts:64", "has": "t2.gstatic.com/faviconV2"},
         {"from": "Archives and media API", "to": "DuckDuckGo Icons", "data": "fallback favicon fetch", "kind": "chiama", "cite": "apps/web/pages/api/v1/getFavicon/index.ts:67", "has": "icons.duckduckgo.com"}
@@ -1438,14 +1452,13 @@
       "name": "Container startup, migrations and CI test pipeline",
       "area": "esercizio",
       "types": ["devops", "tecnico"],
-      "nodes": ["Developer", "Repository automation", "Github Actions", "Container and workspace runtime", "Docker Hub", "GitHub Container Registry", "Expo.dev", "Crowdin", "Primary database", "Web application", "Background worker"],
+      "nodes": ["Developer", "Repository automation", "Github Actions", "Container and workspace runtime", "Docker Hub", "GitHub Container Registry", "Expo.dev", "Primary database", "Web application", "Background worker"],
       "arrows": [
         {"from": "Developer", "to": "Repository automation", "data": "git push, pull request, tag, or manual release dispatch", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
         {"from": "Repository automation", "to": "Github Actions", "data": "CI build, Vitest unit/integration, Playwright E2E, container, extension, and mobile release jobs", "kind": "chiama", "cite": ".github/workflows/ci.yml:24", "has": "uses: ./.github/workflows/build.yml"},
         {"from": "Docker Hub", "to": "Container and workspace runtime", "data": "rust, node, postgres, and meilisearch base images", "kind": "legge", "cite": "Dockerfile:11", "has": "FROM node:22.23.4-bookworm-slim"},
         {"from": "Repository automation", "to": "GitHub Container Registry", "data": "multi-arch container image push to ghcr.io/linkwarden/linkwarden", "kind": "scrive", "cite": ".github/workflows/release-container.yml:55", "has": "docker/build-push-action"},
-        {"from": "Repository automation", "to": "Expo.dev", "data": "EAS iOS/Android production build and store submission", "kind": "chiama", "cite": ".github/workflows/mobile-release.yml:69", "has": "eas build"},
-        {"from": "Crowdin", "to": "Repository automation", "data": "i18n translation pull requests rewritten by locale-action.yml", "kind": "chiama", "cite": ".github/workflows/locale-action.yml:13", "has": "head.ref == 'i18n'"},
+        {"from": "Repository automation", "to": "Expo.dev", "data": "EAS store submission of the iOS and Android builds made locally in CI", "kind": "chiama", "cite": ".github/workflows/mobile-release.yml:86", "has": "eas submit"},
         {"from": "Container and workspace runtime", "to": "Primary database", "data": "prisma migrate deploy on container startup", "kind": "scrive", "cite": "Dockerfile:99", "has": "prisma migrate deploy"},
         {"from": "Container and workspace runtime", "to": "Web application", "data": "concurrently launch of next start on port 3000", "kind": "attiva", "cite": "Dockerfile:99", "has": "exec next start"},
         {"from": "Container and workspace runtime", "to": "Background worker", "data": "concurrently launch of tsx worker.ts", "kind": "attiva", "cite": "Dockerfile:99", "has": "exec tsx worker.ts"}
@@ -1488,6 +1501,7 @@
     {"what": "Sibling repositories docs.linkwarden.app (linkwarden/docs) and linkwarden.app (linkwarden/website)", "why": "Referenced in AGENTS.md and README.md but hosted outside this checkout."},
     {"what": "58 individual optional OAuth/OIDC SSO providers in apps/web/lib/api/authProviders.ts", "why": "Grouped under the single external node 'OAuth and OIDC identity providers' (except Apple and Google which have dedicated mobile auth endpoints) rather than 58 separate nodes."},
     {"what": "Trial-end email worker execution", "why": "apps/worker/workers/trialEndEmailWorker.ts is implemented but its invocation is commented out at apps/worker/worker.ts:19."},
-    {"what": "Non-source repository folders assets/ and patches/", "why": "Static README media assets and patch-package diffs applied at install time; not runtime architectural components."}
+    {"what": "Non-source repository folders assets/ and patches/", "why": "Static README media assets and patch-package diffs applied at install time; not runtime architectural components."},
+    {"what": "Crowdin opening the i18n pull requests that .github/workflows/locale-action.yml rewrites", "why": "crowdin.yml:2 maps the locale files and locale-action.yml:13 handles pull requests from the i18n branch, but no file of the checkout ties that branch to Crowdin; the integration is configured outside the repository."}
   ]
 }

@@ -378,6 +378,24 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(observed["skipped"], [{"class": "fx/Big", "why": "java.lang.IllegalArgumentException: "
                                                                          "Unsupported class file"}])
 
+    def test_what_a_project_process_forged_in_a_recording_is_left_out(self):
+        """The project's processes write in the output folder: a line there is not always the agent's."""
+        util = loaded("fx/Util", "Util.java", [[1, "pi", "()D", 0x8, 7], [2, "use", "()V", 0x9, 9]],
+                      [[1, 2, 10, "fx/Util", "pi", "()D"], [2, 2, 11, "fx/Util", "tau", "()D"],
+                       [3, 99, 12, "fx/Util", "pi", "()D"]])  # the last one in a method no class declares
+        forged = [{"call": [2, 99]}, {"call": [3, 1]}, {"call": [1]}, {"call": ["1", 1]}, {"call": {"1": 1}},
+                  {"outside": [1]}, {"outside": "1"}, {"skipped": ["fx/Big"], "why": "?"}, {"skipped": "fx/Big"},
+                  {**util, "class": 7}, {**util, "methods": [[5, "pi", "()D", "8", 7]]}, {**util, "sites": [[9, 2]]},
+                  {**util, "methods": {"5": []}}, {**util, "smap": "SMAP\n*F\n+ 1\nUtil.java\n*L\n"}, [1, 2], "call", 3,
+                  None, "[" * 100000]
+        recording(self.folder, "1-1.jsonl", util, {"call": [1, 1]}, *forged)
+        observed = jvm.read(self.folder)
+        self.assertEqual([(site["name"], [callee["name"] for callee in site["callees"]])
+                          for site in observed["sites"]], [("pi", ["pi"]), ("tau", [])])
+        self.assertEqual((observed["classes"], observed["skipped"], observed["jvms"]), (["fx/Util"], [], 1))
+        with mock.patch.object(dynamic, "RECORD_BYTES", 64):  # a file above the cap is not read
+            self.assertEqual(jvm.read(self.folder)["sites"], [])
+
     def test_the_lines_of_an_inlined_body_map_back_to_where_it_is_written(self):
         smap = "SMAP\nUse.kt\nKotlin\n*S Kotlin\n*F\n+ 1 Use.kt\nfx/UseKt\n+ 2 Lib.kt\nfx/lib/LibKt\n*L\n1#1,10:1\n" \
                "3#2,2:11\n*E\n"
@@ -491,7 +509,7 @@ class PlanTest(unittest.TestCase):
             {"root": "", "tool": "gradle", "runner": "gradlew", "argv": gradlew["argv"],
              "declared_in": gradlew["declared_in"]},
             {"root": "api", "tool": "maven", "runner": "mvn", "argv": mvn["argv"], "declared_in": mvn["declared_in"]}])
-        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw"})
+        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw", "ant", "sbt"})
         alternatives = dynamic.offered(jvm, record, sorted(files), files.get)
         self.assertEqual(sorted((one["root"], one["runner"], one["source"]) for one in alternatives), [
             (".", "gradlew", "ci"), (".", "gradlew", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
@@ -537,6 +555,44 @@ class PlanTest(unittest.TestCase):
         [gap] = planned["gaps"]
         self.assertEqual(gap["kind"], "no_tests")
         self.assertIn("sbt", gap["detail"])
+
+    def test_an_ant_target_that_runs_junit_runs_as_written_with_ant_and_the_agent(self):
+        """`premap/ant.py` names the target that runs Ant's `junit` task: the run is `ant <target>` as written, Ant
+        unpacked by the preparation, which compiles nothing; an Ant build with no such target is a gap."""
+        test = {"root": ".", "runner": "ant", "argv": ["ant", "test"], "declared_in": "build.xml", "line": 12}
+        planned = jvm.plan({"units": [{"kind": "ant-project", "root": ".", "name": "fx"}], "tests": [test]},
+                           sorted(self.FILES), self.FILES.get)
+        [run] = planned["runs"]
+        self.assertEqual((run["root"], run["tool"], run["runner"], run["argv"]), ("", "ant", "ant", ["ant", "test"]))
+        self.assertEqual(planned["gaps"], [])
+        prepare, execute = jvm.scripts(run)
+        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.ANT[2]}", prepare)
+        self.assertNotIn("step compile", prepare)
+        self.assertIn(f'PATH="{jvm.preparation.ANT_HOME}/bin:$PATH"', execute)
+        self.assertIn(f"timeout -k 30 {jvm.LIMIT} ant test > $OUT/tests.log 2>&1", execute)
+        self.assertLess(execute.index("-javaagent:"), execute.index("ant test >"))
+        planned = self.plan([{"kind": "ant-project", "root": "lib", "name": "lib"}])
+        self.assertEqual(planned["runs"], [])
+        self.assertEqual([(gap["kind"], gap["path"]) for gap in planned["gaps"]], [("no_tests", "lib")])
+        self.assertIn("junit", planned["gaps"][0]["detail"])
+
+    def test_an_sbt_build_with_declared_test_prepares_and_runs_under_the_agent(self):
+        test = {"root": ".", "runner": "sbt", "argv": ["sbt", "-batch", "-no-colors", "test"], "declared_in": "build.sbt"}
+        planned = jvm.plan({"units": [{"kind": "sbt-project", "root": ".", "name": "fx"}], "tests": [test]},
+                           sorted(self.FILES), self.FILES.get)
+        [run] = planned["runs"]
+        self.assertEqual((run["root"], run["tool"], run["runner"], run["argv"]),
+                         ("", "sbt", "sbt", ["sbt", "-batch", "-no-colors", "test"]))
+        self.assertEqual(planned["gaps"], [])
+        self.assertEqual(jvm.executed(run), ["sbt", "-Dsbt.server.forcestart=false", "-Dsbt.supershell=false",
+                                             "-batch", "-no-colors", "test"])
+        prepare, execute = jvm.scripts(run)
+        self.assertIn(f"tar -xzf {jvm.preparation.IN}/{jvm.preparation.SBT[2]}", prepare)
+        self.assertIn("update Test/compile", prepare)
+        self.assertIn(f'PATH="{jvm.preparation.SBT_HOME}/bin:$PATH"', execute)
+        self.assertLess(execute.index("-javaagent:"), execute.index("sbt -Dsbt.server.forcestart=false"))
+        entry, gaps = jvm._outcome(run, "0", "[info] Passed: Total 25, Failed 0, Errors 0, Passed 25\n", "", "ran")
+        self.assertEqual((entry["state"], entry["tests"], entry["failures"], gaps), ("ran", 25, 0, []))
 
     def test_a_maven_build_beside_a_gradle_one_does_not_run_on_the_jdk_of_the_gradle_daemon_file(self):
         """`gradle-daemon-jvm.properties` is the JDK Gradle's daemon runs on: no other tool's build takes it."""

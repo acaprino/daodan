@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/darrenburns/elia",
+ "commit": "3236532d20370317819d7023b832e9064c0e6eb0",
+ "licence": "Apache-2.0",
+ "why": "Elia is a single-package Python Textual terminal chat client for large language models (OpenAI, Anthropic, Gemini and any LiteLLM provider) that keeps conversations in a local SQLite database; the case proves a TUI with no tests and no CI, a uv path source outside the repository, a stale lockfile and LLM providers reached only through a library."
+}

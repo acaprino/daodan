@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/resend/react-email",
+  "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
+  "licence": "MIT",
+  "why": "React email component and renderer workspace. The email CLI previews and exports local templates, while the repository provides a website, documentation and example preview packages."
+}

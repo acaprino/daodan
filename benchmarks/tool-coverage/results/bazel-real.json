@@ -1,0 +1,90 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k bazel -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "query",
+        "kind(\".*_(library|binary|test) rule\", //...)",
+        "--output=streamed_jsonproto",
+        "--keep_going"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "mod",
+        "graph",
+        "--output=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel-target //googletest/test:gtest_unittest: googletest/test/BUILD.bazel",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "restore",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "fetch",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ions -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nComputing main repo mapping: \nWARNING: /work/MODULE.bazel:33:7: The attribute 'compatibility_level' in module() is a no-op and will be removed in a future Bazel release. Please remove it from your MODULE.bazel file.\nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nLoading: 0 packages loaded\n    currently loading: googletest/test\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 6 targets configured)\nAnalyzing: target //googletest/test:gtest_unittest (82 packages loaded, 619 targets configured)\nINFO: Analyzed target //googletest/test:gtest_unittest (97 packages loaded, 1260 targets configured).\nINFO: Found 1 target...\nINFO: Elapsed time: 6.145s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\nINFO: All external dependencies for the requested targets fetched successfully.",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "test",
+        "--test_output=errors",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "//googletest/test:gtest_unittest                                         PASSED in 0.0s\n  Stats over 2 runs: max = 0.0s, min = 0.0s, avg = 0.0s, dev = 0.0s\n\nExecuted 1 out of 1 test: 1 test passes.\n. Please remove it from your MODULE.bazel file.\nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 6 targets configured)\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 7 targets configured)\n\nINFO: Analyzed target //googletest/test:gtest_unittest (97 packages loaded, 1260 targets configured).\n[5 / 26] Compiling googletest/src/gtest-death-test.cc; 0s processwrapper-sandbox ... (15 actions, 8 running)\n[18 / 26] Compiling googletest/src/gtest.cc; 1s processwrapper-sandbox ... (4 actions running)\n[23 / 26] Compiling googletest/test/gtest_unittest.cc; 2s processwrapper-sandbox\n[24 / 26] [Prepa] Linking googletest/test/gtest_unittest\nINFO: Found 1 test target...\nTarget //googletest/test:gtest_unittest up-to-date:\n  bazel-bin/googletest/test/gtest_unittest\nINFO: Elapsed time: 8.531s, Critical Path: 6.84s\nINFO: 28 processes: 7 internal, 21 processwrapper-sandbox.\nINFO: Build completed successfully, 28 total actions",
+      "gap": ""
+    }
+  ]
+}

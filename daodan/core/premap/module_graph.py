@@ -68,7 +68,8 @@ KIND = {"npm-package": "npm-package", "python-package": "python-project", "cargo
         "nx-project": "nx-project", "sbt-project": "sbt-project", "cabal-package": "cabal-package",
         "dune-project": "dune-project", "zig-package": "zig-package", "julia-package": "julia-package",
         "terraform-root": "terraform-module", "angular-project": "angular-project",
-        "msbuild-project": "msbuild-project", "buf-module": "buf-module"}
+        "msbuild-project": "msbuild-project", "buf-module": "buf-module",
+        "clojure-project": "clojure-project"}
 ROOT_PACKAGE = {"uv-workspace": "python-project", "cargo-workspace": "cargo-crate"}  # a unit only when a file names it
 WORKSPACE = {"pnpm-workspace": "pnpm", "lerna-workspace": "lerna", "npm-workspace": "npm", "go-workspace": "go",
              "melos-workspace": "melos", "stack-workspace": "stack", "dotnet-solution": "dotnet",
@@ -80,7 +81,8 @@ MANIFEST = {"npm-package": ("package.json",), "python-project": ("pyproject.toml
             "composer-package": ("composer.json",), "pub-package": ("pubspec.yaml",),
             "swift-package": ("Package.swift",), "mix-project": ("mix.exs",), "cmake-target": ("CMakeLists.txt",),
             "bundler-project": ("Gemfile",), "gem": ("Gemfile",), "deno-project": ("deno.json", "deno.jsonc"),
-            "nx-project": ("project.json",), "angular-project": ("angular.json",)}
+            "nx-project": ("project.json",), "angular-project": ("angular.json",),
+            "clojure-project": ("deps.edn",)}
 
 
 def _manifest(module: dict, kind: str) -> str | None:

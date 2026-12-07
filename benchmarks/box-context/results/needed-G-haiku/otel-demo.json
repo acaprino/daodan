@@ -1,0 +1,1078 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "compose.full.yaml",
+      "up",
+      "accounting"
+     ],
+     "source": "project",
+     "declared_in": "compose.full.yaml:12",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build",
+       "service=accounting"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:177",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "Accounting": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "cart"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:80",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "cart @src/cart": [
+       null
+      ],
+      "cart @src/cart/src": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "currency"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:180",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 7000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "currency"
+      ],
+      "source": "project",
+      "declared_in": "src/currency/README.md:12",
+      "has": "docker compose build currency",
+      "rests_on": [],
+      "why": "The module README says to build the currency image from the repository root before running it."
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "currency": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "email"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:218",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "email": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/flagd-ui",
+     "argv": [
+      "mix",
+      "phx.server"
+     ],
+     "source": "project",
+     "declared_in": "src/flagd-ui/README.md:19",
+     "has": "* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`",
+     "rests_on": [],
+     "why": "Local development start for the Phoenix web UI, which the README says is reachable at localhost:4000. The README's first local step, `mix setup`, is a dependency install and is not listed here. The data file from prepare must exist before the server starts.",
+     "port": 4000,
+     "runner": "phoenix",
+     "build": null,
+     "prepare": {
+      "root": "src/flagd-ui",
+      "argv": [
+       "cp",
+       "../flagd/demo.flagd.json",
+       "./data/demo.flagd.json"
+      ],
+      "source": "project",
+      "declared_in": "src/flagd-ui/README.md:18",
+      "has": "  * `cp ../flagd/demo.flagd.json ./data/demo.flagd.json`",
+      "rests_on": [],
+      "why": "Copies the demo flag file the dev server reads. The README's preceding step, `mkdir data` (README.md:16), must run first so the target folder exists. `mix setup` (README.md:15) is a dependency install and is left out."
+     },
+     "status": "added",
+     "modules": {
+      "flagd_ui": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/flagd-ui",
+     "argv": [
+      "mix",
+      "test"
+     ],
+     "source": "convention",
+     "declared_in": "src/flagd-ui/mix.exs:9",
+     "has": "app: :flagd_ui,",
+     "rests_on": [],
+     "why": "The module is a Mix project and its manifest lists exunit among its frameworks, so `mix test` runs its ExUnit suite. No test node is declared in the files read.",
+     "port": null,
+     "runner": "exunit",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "flagd_ui": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "compose.full.yaml",
+      "up",
+      "fraud-detection"
+     ],
+     "source": "project",
+     "declared_in": "compose.full.yaml:47",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build",
+       "SERVICE=fraud-detection"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:177",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "fraud-detection": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/fraud-detection",
+     "argv": [
+      "./gradlew",
+      "test"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "src/fraud-detection/README.md:11",
+      "src/fraud-detection/README.md:12",
+      "src/fraud-detection/settings.gradle.kts:7"
+     ],
+     "why": "The module is a Gradle project (settings.gradle.kts names it fraud-detection) with junit-jupiter and kotlin-test detected in its build. README.md:12 runs ./gradlew from the module folder, so the wrapper is assumed. The standard Gradle test task is proposed, but no test node or manifest line confirms it, so build.gradle.kts should be read.",
+     "port": null,
+     "runner": "gradle",
+     "build": null,
+     "prepare": {
+      "root": "src/fraud-detection",
+      "argv": [
+       "cp",
+       "-r",
+       "../../pb/",
+       "src/main/proto/"
+      ],
+      "source": "project",
+      "declared_in": "src/fraud-detection/README.md:11",
+      "has": "cp -r ../../pb/ src/main/proto/",
+      "rests_on": [],
+      "why": "README.md:11 copies the shared protos into src/main/proto before the Gradle build. The README says to run it from the repo root, but ../../pb only resolves from the module folder, so the module folder is used here."
+     },
+     "status": "added",
+     "modules": {
+      "fraud-detection": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/frontend",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "src/frontend/package.json:6",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "frontend": [
+       "web"
+      ]
+     },
+     "premap": {
+      "starts:0": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "run-frontend-tests"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:230",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "cypress",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "frontend": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "checkout"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:118",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "checkout"
+      ],
+      "source": "project",
+      "declared_in": "src/checkout/README.md:18",
+      "has": "docker compose build checkout",
+      "rests_on": [],
+      "why": "The README says to build the checkout image from the repository root before starting it."
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/open-telemetry/opentelemetry-demo/src/checkout": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/checkout",
+     "argv": [
+      "go",
+      "test",
+      "./..."
+     ],
+     "source": "convention",
+     "declared_in": "src/checkout/go.mod:1",
+     "has": "module github.com/open-telemetry/opentelemetry-demo/src/checkout",
+     "rests_on": [
+      "src/checkout/go.mod:1"
+     ],
+     "why": "The module is a Go module, so the standard test command runs from the module root. No *_test.go file is visible in the given text, so whether any tests exist is unconfirmed.",
+     "port": null,
+     "runner": "go",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/open-telemetry/opentelemetry-demo/src/checkout": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "product-catalog"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:520",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": "src/product-catalog",
+     "argv": [
+      "go",
+      "test",
+      "./..."
+     ],
+     "source": "convention",
+     "declared_in": "src/product-catalog/go.mod:1",
+     "has": "module github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+     "rests_on": [],
+     "why": "The module is a Go module, so the Go tool's test command applies. No test files are shown in the text (the module has 6 files, and the skeleton lists only generated code and flags), so the command is the convention and not a declared node. The module's dependencies are not installed here, and the module's generated code is already in the tree, so no prepare step is listed.",
+     "port": null,
+     "runner": "go test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "github.com/opentelemetry/opentelemetry-demo/src/product-catalog": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "make",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:313",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "touch",
+       ".env.override"
+      ],
+      "source": "proposal",
+      "declared_in": null,
+      "has": null,
+      "rests_on": [
+       "Makefile:17",
+       "Makefile:236"
+      ],
+      "why": "DOCKER_COMPOSE_ENV passes --env-file .env.override, and the run-telemetry-tests target touches that file before running. Creating it first is probably needed, but start itself does not touch it, so this is inferred."
+     },
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "make",
+      "run-telemetry-tests"
+     ],
+     "source": "project",
+     "declared_in": "Makefile:234",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "docker",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "ad",
+      "ad"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:32",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build",
+       "SERVICE=ad"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:177",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-ad": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "recommendation"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:607",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "recommendation"
+      ],
+      "source": "project",
+      "declared_in": "src/recommendation/README.md:36",
+      "has": "docker compose build recommendation",
+      "rests_on": [
+       "src/recommendation/README.md:36"
+      ],
+      "why": "The module README gives this command for the Docker build, run from the repository root. The compose node builds the image from ./ using RECOMMENDATION_DOCKERFILE."
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "opentelemetry-demo-recommendation": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "up",
+      "quote"
+     ],
+     "source": "project",
+     "declared_in": "compose.yaml:570",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 8999,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "docker",
+       "compose",
+       "build",
+       "quote"
+      ],
+      "source": "project",
+      "declared_in": "src/quote/README.md:14",
+      "has": "docker compose build quote",
+      "rests_on": [],
+      "why": "README line 14 builds the quote image from the repository root. The compose node also builds it when the image is missing, so this step is needed only for a fresh image."
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "openteletry-demo/quote": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "starts",
+     "root": "src/payment",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "src/payment/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": "src/payment",
+      "argv": [
+       "npm",
+       "ci"
+      ],
+      "source": "project",
+      "declared_in": "src/payment/README.md:8",
+      "has": "Copy the `demo.proto` file to this directory and run `npm ci`",
+      "rests_on": [],
+      "why": "README local build step. Copy demo.proto into src/payment, then install dependencies so the start node can run."
+     },
+     "status": "confirmed",
+     "modules": {
+      "payment": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:2": "confirmed"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "src/react-native-app",
+     "argv": [
+      "npm",
+      "run",
+      "android"
+     ],
+     "source": "project",
+     "declared_in": "src/react-native-app/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "react-native-app @src/react-native-app": [
+       "android"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "cargo",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "src/shipping/README.md:22",
+     "has": "cargo test",
+     "rests_on": [],
+     "why": "The module's README declares cargo test as its test command. The unit tests are in src/shipping/src/shipping_service/quote.rs.",
+     "port": null,
+     "runner": "cargo",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "shipping": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "No test command for src/accounting. The text shows no test project or test node for this module. The only test targets in the Makefile (run-frontend-tests, run-telemetry-tests) cover the frontend and the whole system, and no shown node runs accounting's own tests.",
+     "unit": "Accounting"
+    },
+    {
+     "kind": "tests",
+     "why": "The cart solution (src/cart/cart.slnx:7) declares only src/cart.csproj and no test project, and no node in the text runs cart tests. The Makefile test nodes (run-frontend-tests, run-telemetry-tests) cover the whole demo and are not declared against this module.",
+     "unit": "cart @src/cart"
+    },
+    {
+     "kind": "tests",
+     "why": "No test project or test node in the text covers the cart module. cart.slnx lists only src/cart.csproj, and the SKELETON shows no test files. The Makefile test nodes (run-telemetry-tests, run-frontend-tests) exercise the whole demo stack, not this module, so they are not given as its test command.",
+     "unit": "cart @src/cart/src"
+    },
+    {
+     "kind": "starts",
+     "why": "cart.tests is a test project and serves no interface or process of its own. The cart service it exercises is a separate module, under src/cart, and it is started with docker compose through the root Makefile.",
+     "unit": "cart.tests"
+    },
+    {
+     "kind": "tests",
+     "why": "The module text shows no test target, test runner or test node for src/currency. The CMake manifest shows only project(currency) at line 5, and no test files or test-related nodes appear in the NODES or SKELETON sections. The Makefile test targets (run-telemetry-tests, run-frontend-tests) exercise the whole stack or the frontend, not this module.",
+     "unit": "currency"
+    },
+    {
+     "kind": "starts",
+     "why": "currency-proto is a CMake project that generates protobuf code for the currency service. It is a library with no process, interface or command line, so it has no start command. The service that uses it starts through the root compose.yaml node `currency` (`docker compose up currency`), which belongs to the currency service, not this module.",
+     "unit": "currency-proto"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command is declared for this module. The manifest src/currency/genproto/CMakeLists.txt shows only its project line in this text, and no README in the module's folders names a test target.",
+     "unit": "currency-proto"
+    },
+    {
+     "kind": "tests",
+     "why": "No test command for src/email appears in the given text. The module's manifest (Gemfile) declares no test runner, and no NODES entry or Makefile target names an email test. The Makefile test targets (run-telemetry-tests, run-frontend-tests) cover the whole system or the frontend, not this module.",
+     "unit": "email"
+    },
+    {
+     "kind": "starts",
+     "why": "internal/tools is a Go tools module (go.mod, with tool dependencies misspell and addlicense) plus two Python scripts (check_collector_pipelines.py, sanitycheck.py). None of the given text declares a process or service it starts. The Makefile start targets (start, start-minimal and so on) belong to the demo at the repository root, not to this module.",
+     "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+    },
+    {
+     "kind": "tests",
+     "why": "No test files or test runner for internal/tools appear in the given text. check_collector_pipelines.py and sanitycheck.py are lint-style checks, and the Makefile check target runs misspell, markdownlint and others from the root. None of those is this module's test command.",
+     "unit": "github.com/open-telemetry/opentelemetry-specification/internal/tools"
+    },
+    {
+     "kind": "tests",
+     "why": "The module has no test sources: its four files are the README, build.gradle, settings.gradle and AdService.java, and none is a test. The Makefile test targets cover the frontend and telemetry, not this module.",
+     "unit": "opentelemetry-demo-ad"
+    },
+    {
+     "kind": "tests",
+     "why": "No test node or test script is declared in the text read. The scripts in src/quote/composer.json are not shown, and no README names a test runner for this module. The root Makefile test targets (run-frontend-tests, run-telemetry-tests) cover the whole demo, not this module.",
+     "unit": "openteletry-demo/quote"
+    },
+    {
+     "kind": "tests",
+     "why": "src/payment/package.json declares only a start script, and no test node or test files are listed for this module. The root test targets (run-telemetry-tests, run-frontend-tests) cover the whole stack, not this module.",
+     "unit": "payment"
+    },
+    {
+     "kind": "tests",
+     "why": "No test script exists for this module. src/react-native-app/package.json declares only start, android, ios, web and lint (lines 6-10), and lint runs expo lint, which checks code rather than running tests. The Makefile test targets run-frontend-tests and run-telemetry-tests cover src/frontend and test/telemetry, not this module.",
+     "unit": "react-native-app @src/react-native-app"
+    }
+   ]
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": ".env, .env.override, src/react-native-app/.env not read: its values are read in Daodan's container alone, their variable names not known"
+   },
+   {
+    "kind": "box_read_dropped",
+    "detail": "fraud-detection: 'src/fraud-detection/build.gradle.kts' is no file this module's text offers to read"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "cart.tests: 'src/cart/cart.slnx:8' does not hold 'dotnet test'"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "opentelemetry-demo-recommendation: 'src/recommendation/build.gradle' does not hold './gradlew test'"
+   },
+   {
+    "kind": "box_commands_dropped",
+    "detail": "shipping: build: root '../..' is not a folder of the project"
+   },
+   {
+    "kind": "box_prerequisite_conflict",
+    "detail": "starts docker compose up cart: different build commands"
+   }
+  ]
+ },
+ "runnable": null,
+ "units": [
+  "Accounting",
+  "cart @src/cart",
+  "cart @src/cart/src",
+  "cart.tests",
+  "currency",
+  "currency-proto",
+  "email",
+  "flagd_ui",
+  "fraud-detection",
+  "frontend",
+  "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+  "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+  "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+  "opentelemetry-demo",
+  "opentelemetry-demo-ad",
+  "opentelemetry-demo-recommendation",
+  "openteletry-demo/quote",
+  "payment",
+  "react-native-app @src/react-native-app",
+  "shipping"
+ ],
+ "cost": {
+  "calls": 22,
+  "sent": 685305,
+  "repeated": 276778,
+  "received": 25726,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/cart/tests\",\"argv\":[\"dotnet\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/cart/cart.slnx:8\",\"has\":\"dotnet test\",\"rests_on\":[],\"why\":\"cart.tests is an xunit dotnet-project (cart.tests.csproj with Microsoft.NET.Test.Sdk and xunit), and dotnet test runs its tests.\",\"surface\":null,\"port\":null,\"runner\":\"xunit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"starts\",\"why\":\"cart.tests is a test project and serves no interface or process of its own. The cart service it exercises is a separate module, under src/cart, and it is started with docker compose through the root Makefile.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:cart\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"service=cart\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Builds the cart image with the demo's compose files before the start.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test project or test node in the text covers the cart module. cart.slnx lists only src/cart.csproj, and the SKELETON shows no test files. The Makefile test nodes (run-telemetry-tests, run-frontend-tests) exercise the whole demo stack, not this module, so they are not given as its test command.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/accounting/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.full.yaml:accounting\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Compose service `accounting` in compose.full.yaml. It consumes orders from Kafka and serves no interface, so it has no development surface. Its needs (kafka, otel-collector) are started by the node first.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"service=accounting\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The start needs the accounting image built first. The Makefile `build` node takes the service name through `service`.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command for src/accounting. The text shows no test project or test node for this module. The only test targets in the Makefile (run-frontend-tests, run-telemetry-tests) cover the frontend and the whole system, and no shown node runs accounting's own tests.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/cart/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:cart\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Compose service `cart` starts the cart service with its declared dependencies (flagd, otel-collector, valkey-cart). It is a gRPC API with no UI, so there is no surface. The port comes from CART_PORT, which is not set in the text read.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"SERVICE=cart\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:39\"],\"why\":\"The Makefile `build` target runs `docker compose build` for the service named by SERVICE, which builds the cart image before `up`.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The cart solution (src/cart/cart.slnx:7) declares only src/cart.csproj and no test project, and no node in the text runs cart tests. The Makefile test nodes (run-frontend-tests, run-telemetry-tests) cover the whole demo and are not declared against this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/currency/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"currency-proto is a CMake project that generates protobuf code for the currency service. It is a library with no process, interface or command line, so it has no start command. The service that uses it starts through the root compose.yaml node `currency` (`docker compose up currency`), which belongs to the currency service, not this module.\"},{\"kind\":\"tests\",\"why\":\"No test command is declared for this module. The manifest src/currency/genproto/CMakeLists.txt shows only its project line in this text, and no README in the module's folders names a test target.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/email/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:email\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The email service is an HTTP API (Sinatra on Puma), so it has no interface surface. Its compose service `email` in compose.yaml builds from src/email and needs otel-collector, which compose starts first. Start it with `docker compose up email` using the project's env files. compose builds the image itself if it is missing. The env files are not read here, so the exact port is unknown.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command for src/email appears in the given text. The module's manifest (Gemfile) declares no test runner, and no NODES entry or Makefile target names an email test. The Makefile test targets (run-telemetry-tests, run-frontend-tests) cover the whole system or the frontend, not this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/currency/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:currency\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"compose.yaml:180\"],\"why\":\"The compose.yaml currency node runs the module's gRPC service. Its needs list includes otel-collector, which compose starts first. The service has no UI, so surface is null. Port 7000 is taken from src/currency/README.md:32.\",\"surface\":null,\"port\":7000,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"currency\"],\"source\":\"project\",\"declared_in\":\"src/currency/README.md:12\",\"has\":\"docker compose build currency\",\"rests_on\":[],\"why\":\"The module README says to build the currency image from the repository root before running it.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module text shows no test target, test runner or test node for src/currency. The CMake manifest shows only project(currency) at line 5, and no test files or test-related nodes appear in the NODES or SKELETON sections. The Makefile test targets (run-telemetry-tests, run-frontend-tests) exercise the whole stack or the frontend, not this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/flagd-ui/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"mix\",\"phx.server\"],\"source\":\"project\",\"declared_in\":\"src/flagd-ui/README.md:19\",\"has\":\"* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`\",\"rests_on\":[],\"why\":\"Local development start for the Phoenix web UI, which the README says is reachable at localhost:4000. The README's first local step, `mix setup`, is a dependency install and is not listed here. The data file from prepare must exist before the server starts.\",\"surface\":\"web\",\"port\":4000,\"runner\":\"phoenix\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"cp\",\"../flagd/demo.flagd.json\",\"./data/demo.flagd.json\"],\"source\":\"project\",\"declared_in\":\"src/flagd-ui/README.md:18\",\"has\":\"  * `cp ../flagd/demo.flagd.json ./data/demo.flagd.json`\",\"rests_on\":[],\"why\":\"Copies the demo flag file the dev server reads. The README's preceding step, `mkdir data` (README.md:16), must run first so the target folder exists. `mix setup` (README.md:15) is a dependency install and is left out.\"}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/flagd-ui\",\"argv\":[\"mix\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/flagd-ui/mix.exs:9\",\"has\":\"app: :flagd_ui,\",\"rests_on\":[],\"why\":\"The module is a Mix project and its manifest lists exunit among its frameworks, so `mix test` runs its ExUnit suite. No test node is declared in the files read.\",\"surface\":null,\"port\":null,\"runner\":\"exunit\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/frontend/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/frontend/package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"src/frontend/README.md:19\",\"src/frontend/README.md:25\"],\"why\":\"The package.json dev script runs the Next.js dev server. The README says the backend services must be running first, which it starts with `docker compose run --service-ports` from the repo root, and then `npm run dev` inside that container. The README gives the frontend URL as localhost:8080.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"Makefile:run-frontend-tests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:230\"],\"why\":\"The root Makefile target runs the frontendTests service from compose.tests.yaml through docker compose. The `cy:open` script in package.json only opens the interactive Cypress runner, so it is not used as the test command here.\",\"surface\":null,\"port\":null,\"runner\":\"cypress\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"internal/tools is a Go tools module (go.mod, tool dependencies misspell and addlicense) with Python helper scripts. It declares no ENTRY process, no surface, and no node that starts it, so there is no development start.\"},{\"kind\":\"tests\",\"why\":\"No test runner or test node is declared for this module in the text shown. The root Makefile's check target runs misspell, markdownlint, checklicense and similar linters, which are repository checks rather than this module's tests. Whether check_collector_pipelines.py and sanitycheck.py are run as tests by any CI workflow is not shown in this text.\"}],\"read\":[{\"path\":\"internal/tools/check_collector_pipelines.py\",\"from\":null,\"to\":null},{\"path\":\"internal/tools/sanitycheck.py\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/checkout/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:checkout\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The checkout gRPC service is the compose.yaml `checkout` service, started as `docker compose up checkout`. Compose also starts its declared dependencies (cart, currency, email, flagd, otel-collector, payment, product-catalog, shipping). The Makefile's `start` brings up the whole stack instead.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"checkout\"],\"source\":\"project\",\"declared_in\":\"src/checkout/README.md:18\",\"has\":\"docker compose build checkout\",\"rests_on\":[],\"why\":\"The README says to build the checkout image from the repository root before starting it.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/checkout\",\"argv\":[\"go\",\"test\",\"./...\"],\"source\":\"convention\",\"declared_in\":\"src/checkout/go.mod:1\",\"has\":\"module github.com/open-telemetry/opentelemetry-demo/src/checkout\",\"rests_on\":[\"src/checkout/go.mod:1\"],\"why\":\"The module is a Go module, so the standard test command runs from the module root. No *_test.go file is visible in the given text, so whether any tests exist is unconfirmed.\",\"surface\":null,\"port\":null,\"runner\":\"go\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/fraud-detection/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.full.yaml:fraud-detection\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"fraud-detection is a Kafka consumer with no interface, so it starts as a worker. compose.full.yaml declares the service with needs kafka and otel-collector, which must be up too. Run this from the repo root. The Makefile passes --env-file .env --env-file .env.override, and plain compose reads only .env, so the Makefile's start target is the closer match to the project's own flow.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"SERVICE=fraud-detection\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Build the service image first when it is absent, since the compose node references the image built from the fraud-detection Dockerfile.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/fraud-detection\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"src/fraud-detection/README.md:11\",\"src/fraud-detection/README.md:12\",\"src/fraud-detection/settings.gradle.kts:7\"],\"why\":\"The module is a Gradle project (settings.gradle.kts names it fraud-detection) with junit-jupiter and kotlin-test detected in its build. README.md:12 runs ./gradlew from the module folder, so the wrapper is assumed. The standard Gradle test task is proposed, but no test node or manifest line confirms it, so build.gradle.kts should be read.\",\"surface\":null,\"port\":null,\"runner\":\"gradle\",\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"src/fraud-detection\",\"argv\":[\"cp\",\"-r\",\"../../pb/\",\"src/main/proto/\"],\"source\":\"project\",\"declared_in\":\"src/fraud-detection/README.md:11\",\"has\":\"cp -r ../../pb/ src/main/proto/\",\"rests_on\":[],\"why\":\"README.md:11 copies the shared protos into src/main/proto before the Gradle build. The README says to run it from the repo root, but ../../pb only resolves from the module folder, so the module folder is used here.\"}}],\"gaps\":[],\"read\":[{\"path\":\"src/fraud-detection/build.gradle.kts\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "internal/tools/check_collector_pipelines.py",
+    "internal/tools/sanitycheck.py"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"internal/tools is a Go tools module (go.mod, with tool dependencies misspell and addlicense) plus two Python scripts (check_collector_pipelines.py, sanitycheck.py). None of the given text declares a process or service it starts. The Makefile start targets (start, start-minimal and so on) belong to the demo at the repository root, not to this module.\"},{\"kind\":\"tests\",\"why\":\"No test files or test runner for internal/tools appear in the given text. check_collector_pipelines.py and sanitycheck.py are lint-style checks, and the Makefile check target runs misspell, markdownlint and others from the root. None of those is this module's test command.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/product-catalog/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:product-catalog\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the product-catalog gRPC service through its compose service, which starts its dependencies (astronomy-db, flagd, otel-collector) with it. The compose env files (.env, .env.override) are not read here, and the host port comes from PRODUCT_CATALOG_PORT, so the port is not stated. The module serves gRPC, which is not one of the listed surfaces, so surface is null. The compose build section is not run as a separate step because `up` builds the image itself.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/product-catalog\",\"argv\":[\"go\",\"test\",\"./...\"],\"source\":\"convention\",\"declared_in\":\"src/product-catalog/go.mod:1\",\"has\":\"module github.com/opentelemetry/opentelemetry-demo/src/product-catalog\",\"rests_on\":[],\"why\":\"The module is a Go module, so the Go tool's test command applies. No test files are shown in the text (the module has 6 files, and the skeleton lists only generated code and flags), so the command is the convention and not a declared node. The module's dependencies are not installed here, and the module's generated code is already in the tree, so no prepare step is listed.\",\"surface\":null,\"port\":null,\"runner\":\"go test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"Makefile:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the full demo stack detached with the compose files in DOCKER_COMPOSE_FILES. The UI is served at http://localhost:8080.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"touch\",\".env.override\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:17\",\"Makefile:236\"],\"why\":\"DOCKER_COMPOSE_ENV passes --env-file .env.override, and the run-telemetry-tests target touches that file before running. Creating it first is probably needed, but start itself does not touch it, so this is inferred.\"}},{\"kind\":\"tests\",\"node\":\"Makefile:run-telemetry-tests\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Builds the telemetry test image from test/telemetry and runs the full-scope checks (traces, metrics, logs, collector, agentic) against the running stack. It needs start, then runs make stop afterwards. The check files are test/telemetry/test_*.py.\",\"surface\":null,\"port\":null,\"runner\":\"docker\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/recommendation/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:recommendation\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"compose.yaml:607\",\"compose.yaml:608\",\"compose.yaml:610\"],\"why\":\"Root compose.yaml runs this module as the recommendation service and needs flagd, otel-collector and product-catalog, which compose starts with it. The gRPC API has no UI, so surface is null. Port comes from RECOMMENDATION_PORT in .env / .env.override, which are not read here, so port is null. Build the image first (see build).\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"recommendation\"],\"source\":\"project\",\"declared_in\":\"src/recommendation/README.md:36\",\"has\":\"docker compose build recommendation\",\"rests_on\":[\"src/recommendation/README.md:36\"],\"why\":\"The module README gives this command for the Docker build, run from the repository root. The compose node builds the image from ./ using RECOMMENDATION_DOCKERFILE.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\"src/recommendation\",\"argv\":[\"./gradlew\",\"test\"],\"source\":\"convention\",\"declared_in\":\"src/recommendation/build.gradle\",\"has\":\"./gradlew test\",\"rests_on\":[],\"why\":\"Gradle's standard test task for the Java module, using the Gradle wrapper that the README uses for ./gradlew build. The module's manifest lists JUnit Jupiter, Mockito and the JUnit platform launcher. The manifest line is not shown in this text, so declared_in names the file without a line number. Test sources were not confirmed from this text.\",\"surface\":null,\"port\":null,\"runner\":\"junit-jupiter (gradle test)\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/ad/README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:ad\",\"args\":[\"ad\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Starts the ad container from the root compose.yaml. Its needs (flagd, otel-collector) come up with it. Surface is null because the Ad service is a gRPC API with no UI. AD_PORT and AD_PROMETHEUS_PORT are read from the .env files, which were not read here, so the ports are not known from this text.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":\"Makefile:build\",\"args\":[\"SERVICE=ad\"],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The Makefile build target runs compose build for the service named by SERVICE, so SERVICE=ad builds only the ad image. Compose builds the image on up if it is missing, so this step is only needed for a fresh or rebuilt image.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"The module has no test sources: its four files are the README, build.gradle, settings.gradle and AdService.java, and none is a test. The Makefile test targets cover the frontend and telemetry, not this module.\"}],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/payment/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/payment/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the payment gRPC service locally from its own package.json. Needs demo.proto copied into src/payment and dependencies installed first (see prepare).\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\"src/payment\",\"argv\":[\"npm\",\"ci\"],\"source\":\"project\",\"declared_in\":\"src/payment/README.md:8\",\"has\":\"Copy the `demo.proto` file to this directory and run `npm ci`\",\"rests_on\":[],\"why\":\"README local build step. Copy demo.proto into src/payment, then install dependencies so the start node can run.\"}}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"src/payment/package.json declares only a start script, and no test node or test files are listed for this module. The root test targets (run-telemetry-tests, run-frontend-tests) cover the whole stack, not this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/react-native-app/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"src/react-native-app/package.json:android\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs the Android dev build: expo run:android compiles and installs the app on a running Android emulator or connected device and starts the JS bundle server (package.json:7; README.md:38-46). Run npm install in src/react-native-app first (README.md:31-36). The start works without the backend, but the app reads its APIs from localhost EXPO_PUBLIC_FRONTEND_PROXY_PORT, so run make start from the repo root (Makefile:start) to have data to show.\",\"surface\":\"android\",\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test script exists for this module. src/react-native-app/package.json declares only start, android, ios, web and lint (lines 6-10), and lint runs expo lint, which checks code rather than running tests. The Makefile test targets run-frontend-tests and run-telemetry-tests cover src/frontend and test/telemetry, not this module.\"}],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/quote/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:quote\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The quote service's compose node, run from the repo root by the parent compose.yaml. It needs otel-collector first. Its port is QUOTE_PORT, which src/quote/README.md:37 sets to 8999. The README's local `docker run` (src/quote/README.md:37) is an alternative, but this node is the one the parent folder declares for this module.\",\"surface\":null,\"port\":8999,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"quote\"],\"source\":\"project\",\"declared_in\":\"src/quote/README.md:14\",\"has\":\"docker compose build quote\",\"rests_on\":[],\"why\":\"The README says to build the quote service from the repo root before running it with compose.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node is declared for src/quote in the text shown. The root Makefile test targets (run-frontend-tests, run-telemetry-tests) run the whole demo's containers, not this module, and composer.json's scripts are not shown.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/shipping/README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:shipping\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The shipping service is an HTTP API with no UI surface, so surface is null. compose.yaml declares it as a service and it needs flagd and otel-collector, which compose starts first. The port comes from ${SHIPPING_PORT}, whose value is not in the text, so port is null.\",\"surface\":null,\"port\":null,\"runner\":\"docker compose\",\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\"../..\",\"argv\":[\"docker\",\"compose\",\"build\",\"shipping\"],\"source\":\"project\",\"declared_in\":\"src/shipping/README.md:16\",\"has\":\"docker compose build shipping\",\"rests_on\":[],\"why\":\"The README says to run this from the repo root before starting, and compose.yaml's shipping service has a build section, so the image is built first.\"},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"cargo\",\"test\"],\"source\":\"project\",\"declared_in\":\"src/shipping/README.md:22\",\"has\":\"cargo test\",\"rests_on\":[],\"why\":\"The module's README declares cargo test as its test command. The unit tests are in src/shipping/src/shipping_service/quote.rs.\",\"surface\":null,\"port\":null,\"runner\":\"cargo\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "src/quote/README.md",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"compose.yaml:quote\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Compose service quote (compose.yaml:570): builds the quote image and runs it, and starts its dependency otel-collector first. Port 8999 is the QUOTE_PORT value in the README's development run (src/quote/README.md:37); compose reads QUOTE_PORT from .env, which is not read here. The local docker run in src/quote/README.md:35-37 is an alternative that skips compose.\",\"surface\":null,\"port\":8999,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"docker\",\"compose\",\"build\",\"quote\"],\"source\":\"project\",\"declared_in\":\"src/quote/README.md:14\",\"has\":\"docker compose build quote\",\"rests_on\":[],\"why\":\"README line 14 builds the quote image from the repository root. The compose node also builds it when the image is missing, so this step is needed only for a fresh image.\"},\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test node or test script is declared in the text read. The scripts in src/quote/composer.json are not shown, and no README names a test runner for this module. The root Makefile test targets (run-frontend-tests, run-telemetry-tests) cover the whole demo, not this module.\"}],\"read\":[{\"path\":\"CONTRIBUTING.md\",\"from\":1,\"to\":200}]}\n"
+  }
+ ]
+}

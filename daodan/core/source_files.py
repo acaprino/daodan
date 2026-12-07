@@ -2,17 +2,13 @@
 reads, the walk of the perimeter, and the identity of the tree that holds it."""
 from __future__ import annotations
 
-from collections import Counter
-import fnmatch
-import functools
 import hashlib
-import math
 import os
-import re
 import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
+from daodan import secrets
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 from daodan.formats import register as file_formats
@@ -61,50 +57,11 @@ PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name befor
 # File-level sources whose explicit module references are read by the stack checker.
 STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
-# What the Codebase Map never reads; such a file never enters the manifest, not even as a hash: the snapshot's header
-# names it in `excluded` by its path alone (`file_inventory.excluded`). The obvious credential files, by name alone.
-FORBIDDEN_GLOBS = file_formats.FORBIDDEN
-# Any other name that speaks of secrets is read unless its content holds a generated value: a
-# run of at least 20 characters with an entropy of at least 4.5 bits per character, or 3 when
-# hexadecimal. secretCipher.js holds the code that encrypts, not a key.
-SECRET_NAME_GLOBS = file_formats.SECRET_NAMES
-_RUN = re.compile(r"[A-Za-z0-9+/_.!@#$%^&*~?|-]{20,}")
-_HEX = re.compile(r"[0-9a-fA-F]+")
-_SCAN_BYTES = 2 * 1024 * 1024
-
-
-def _generated(run: str) -> bool:
-    entropy = -sum(n / len(run) * math.log2(n / len(run)) for n in Counter(run).values())
-    return not run.isdigit() and entropy >= (3.0 if _HEX.fullmatch(run) else 4.5)
-
-
-@functools.lru_cache(maxsize=4096)
-def _holds_generated_value(path: str, mtime_ns: int, size: int) -> bool:
-    try:
-        with open(path, "rb") as stream:
-            text = stream.read(_SCAN_BYTES).decode("utf-8", "ignore")
-    except OSError:
-        return True
-    return any(_generated(run) for run in _RUN.findall(text))
-
-
-def is_forbidden(name: str, path: Path | None = None) -> bool:
-    """
-    True for a file the Codebase Map must never read. Case-insensitive.
-
-    A name that speaks of secrets without being an obvious credential file is judged by the
-    content read through `path`; without a path such a file is not forbidden.
-    """
-    lowered = name.lower()
-    if any(fnmatch.fnmatchcase(lowered, glob) for glob in FORBIDDEN_GLOBS):
-        return True
-    if path is None or not any(fnmatch.fnmatchcase(lowered, glob) for glob in SECRET_NAME_GLOBS):
-        return False
-    try:
-        stat = path.stat()
-    except OSError:
-        return False
-    return _holds_generated_value(str(path), stat.st_mtime_ns, stat.st_size)
+# Secret and environment file identification lives in one standalone module (`daodan.secrets`).
+# Kept as thin aliases here so existing `source_files` / `snapshot` callers use that single source of truth.
+FORBIDDEN_GLOBS = secrets.FORBIDDEN_PATTERNS
+SECRET_NAME_GLOBS = secrets.SUSPECT_PATTERNS
+is_forbidden = secrets.is_forbidden
 
 
 def is_inventory_path(path: PurePath) -> bool:
@@ -195,14 +152,14 @@ def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[
     declared = any(PurePath(rel).name == ".gitattributes" for rel in paths)
     if top is None:
         return {}, NO_ATTRIBUTES if declared else None
-    said = _git(git, root, "check-attr", "--stdin", "-z", *names, given=b"".join(p.encode() + b"\0" for p in paths))
+    said = _git(git, root, "check-attr", "--stdin", "-z", *names, given=b"".join(os.fsencode(p) + b"\0" for p in paths))
     if said is None:
         return {}, "git check-attr did not answer" if declared else None
     found: dict[str, dict[str, str]] = {}
     fields = said.split(b"\0")
     for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3]):
         if value != b"unspecified":
-            found.setdefault(path.decode("utf-8", "replace"), {})[
+            found.setdefault(path.decode("utf-8", errors="surrogateescape"), {})[
                 name.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
     return found, None
 
@@ -263,6 +220,28 @@ def git_binary(root: Path, paths: list[str]) -> tuple[set[str], str | None]:
             continue
     return binary, None
 
+
+
+def git_tracked(root: Path) -> tuple[list[str], str | None]:
+    """
+    The files Git tracks below `root` (relative to it), and why Git did not
+    say, if it did not. `git ls-files` reads the index and opens no file of
+    the work tree; `GIT_OPTIONS` leaves every program of the checkout unrun.
+    A name that is not UTF-8 is left out.
+    """
+    git = git_executable()
+    if git is None or work_tree(root) is None:
+        return [], "no Git work tree holds the project: the files it tracks are not known"
+    said = _git(git, root, "ls-files", "-z")
+    if said is None:
+        return [], "git ls-files did not answer: the files Git tracks are not known"
+    names = []
+    for raw in said.split(b"\0"):
+        try:
+            names += [raw.decode("utf-8")] if raw else []
+        except UnicodeDecodeError:
+            continue
+    return names, None
 
 FILTERED = "the checkout declares a Git filter, which Daodan does not run on the host"
 UNASKED = "Git did not say which filters the checkout declares"

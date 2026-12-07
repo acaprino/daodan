@@ -13,44 +13,44 @@ Parse every source file listed by Step 1 into concrete syntax trees without exec
 |---|---|
 | **Step ID** | `read_code` |
 | **Inputs** | Step 1 inventory (`reading: "not-started"`) and optional `previous` snapshot for incremental reuse |
-| **Outputs** | Atomic `manifest.sqlite` (the `inventory` table with corrected rows, files, symbols, imports, references, `sem_*` semantic tables, `sem_coverage`, `meta_changesets`). The callers then build `retrieval.sqlite` (FTS5 BM25 index) beside it with `retrieval.ensure_index`: it is not written by `read_project` |
+| **Outputs** | Atomic `manifest.sqlite` (files, symbols, imports, references, `sem_*` semantic tables, `sem_coverage`, `meta_changesets`) and `retrieval.sqlite` (FTS5 BM25 index) |
 | **Executes project code** | Never (host only; syntax parsing only) |
-| **Failure policy** | A failed read is fatal: it stops the run, and the atomic `os.replace` preserves any previous snapshot. One file's failure is not: a parser exception or non-UTF-8 bytes give that file `parse-error` with the cause in `parser_notes`. A failed search index leaves the snapshot usable and is reported (`index_failed`) |
-| **Downstream fingerprint** | `snapshot_store.logical_digest`, stored as `sem_meta.manifest_digest` (changes whenever the read store is rewritten: it hashes `created_at` and `metrics` too) |
+| **Failure policy** | Fatal: stops the run; atomic `os.replace` preserves any previous snapshot on error |
+| **Downstream fingerprint** | `snapshot_store.logical_digest` (changes whenever the read store is rewritten) |
 
 ## Source modules
 
 | File | Role | Status |
 |---|---|---|
 | [`daodan/core/snapshot.py`](../../daodan/core/snapshot.py) | Two-write entry point (`read_project`), reading pass (`write_reading`), incremental file reuse, atomic publication | In `daodan/core/` |
-| [`daodan/core/languages/`](../../daodan/core/languages/__init__.py) | Readers for 17 languages (`SUPPORTED_LANGUAGES`) in 14 adapter modules: `python.py` (`ast`), tree-sitter readers (`javascript.py`, `typescript.py`, `java.py`, `kotlin.py`, `go.py`, `rust.py`, `csharp.py`, `cfamily.py`), SFC (`sfc.py` for Vue/Svelte/Astro), `stylesheet.py`, `markup.py`, and the regex readers `sql.py`, `plsql.py`; helpers `python_newer.py` (isolated `uv` parse-only interpreter), `_treesitter.py`, `semantic.py`, `reading.py` | Package in `daodan/core/` |
-| [`daodan/core/resolution.py`](../../daodan/core/resolution.py) | Unique-binding lexical resolver (`builtin-lexical`): direct local imports, single-candidate calls, a method of the receiver's own class or project bases, a module attribute, a C/C++ function with one external definition; no rule infers a type | In `daodan/core/` |
+| [`daodan/core/languages/`](../../daodan/core/languages/__init__.py) | 17 language readers: `python.py` (`ast`), `python_newer.py` (isolated `uv` parse-only interpreter), tree-sitter readers (`javascript.py`, `typescript.py`, `java.py`, `kotlin.py`, `go.py`, `rust.py`, `csharp.py`, `cfamily.py`), SFC (`sfc.py` for Vue/Svelte/Astro), `stylesheet.py`, `markup.py`, `sql.py`, `plsql.py`, `semantic.py`; `_treesitter.py` holds the parsers, the one walk of a syntax tree (`descendants`) and the pick of nodes by type through a tree-sitter query (`nodes_of_types`): see [Syntax tree walks](README.md#syntax-tree-walks) | Package in `daodan/core/` |
+| [`daodan/core/resolution.py`](../../daodan/core/resolution.py) | Unique-binding lexical resolver (`builtin-lexical`) for direct local imports and single-candidate calls | In `daodan/core/` |
 | [`daodan/core/snapshot_store.py`](../../daodan/core/snapshot_store.py) | SQLite storage (`SnapshotWriter`, `open_snapshot`), `inventory_digest`, `logical_digest` | In `daodan/core/` |
-| [`daodan/core/semantic_store.py`](../../daodan/core/semantic_store.py) | Semantic tables (`sem_coverage`, `sem_bindings`, `sem_modules`), symbol digests (`body_hash`, `interface_hash`, `effects_hash`), `meta_changesets` | In `daodan/core/` |
-| [`daodan/core/retrieval.py`](../../daodan/core/retrieval.py) | FTS5 BM25 lexical search index (`retrieval.sqlite`, weights 0/10/5/3/1 on id/name/path/signature/body) | In `daodan/core/` |
+| [`daodan/core/semantic_store.py`](../../daodan/core/semantic_store.py) | Semantic tables (`sem_coverage`, `sem_bindings`, `sem_modules`), symbol digests (`body_hash`, `interface_hash`, `effects_hash`), `meta_changesets`; change impact analysis in `build_stale_callers` (a breadth-first search over reversed call edges) and the recursion groups among the impacted symbols (strongly connected components, Tarjan) | In `daodan/core/` |
+| [`daodan/core/retrieval.py`](../../daodan/core/retrieval.py) | FTS5 BM25 lexical search index (`retrieval.sqlite`, weights 0/10/5/3/1 on id/name/path/signature/body); with the optional embeddings, Reciprocal Rank Fusion of the two ranks (`exact-rrf75-25-k60-v1`) | In `daodan/core/` |
+| [`daodan/core/graph_algorithms.py`](../../daodan/core/graph_algorithms.py) | The graph algorithms every module shares, each under its name (graph search, breadth-first search, Tarjan's strongly connected components, PageRank): see [Graph algorithms](README.md#graph-algorithms) | In `daodan/core/` |
 | [`daodan/core/parser_identity.py`](../../daodan/core/parser_identity.py) | Parser backend table (`BACKENDS`) and parser fingerprint for cache/reuse validity | In `daodan/core/` |
 
 ## Mechanics
 
 1. `snapshot.read_project` stages the Step 1 inventory in a temporary file beside `out`, runs `write_reading` into a second temporary file, seals the semantic store (`build_semantic_store`), and publishes `out` once via `os.replace`. On failure, any prior published snapshot stays intact.
-2. `write_reading` never re-walks the tree or re-detects languages; it reads the exact file list and language tags from Step 1 and updates a row only if a file changed on disk mid-read. It refuses a store whose header is not `reading: "not-started"`. The published header is rebuilt (`schema`, `target`, `root`, `created_at`, `git`, `scope`, `unread`, `excluded`, `excluded_unknown`, `parser_fingerprint`, `metrics`): it carries neither `reading` nor the inventory's `gaps` ([01 · File Inventory](01-file-inventory.md), «Known defects»).
-3. When given a `previous` snapshot with the same schema, root, target and parser fingerprint (`parser_fingerprint()`), a file with the same bytes, language and parser profile reuses its record unless it was a `parse-error`, and `meta_changesets` records symbol deltas (`added`, `removed`, `body_only`, `effects_changed`, `interface_changed`).
+2. `write_reading` never re-walks the tree or re-detects languages; it reads the exact file list and language tags from Step 1 and updates a row only if a file changed on disk mid-read.
+3. When given a `previous` snapshot with the same parser fingerprint (`parser_fingerprint()`), unchanged files reuse their parsed records directly, and `meta_changesets` records symbol deltas (`added`, `removed`, `body_only`, `effects_changed`, `interface_changed`).
 4. Parsing across 17 languages:
    - Python: stdlib `ast`. If a file fails to parse under Daodan's Python 3.12+ grammar and its folder declares a newer Python (`.python-version` or `requires-python`), `languages/python_newer.py` invokes a `uv`-managed interpreter outside the project, with no packages, for syntax parsing only.
-   - Tree-sitter languages (JS, TS/TSX, Java, Kotlin, Go, Rust, C#, C, C++): parsed via `tree-sitter`. Files with syntax errors keep all facts outside `ERROR` nodes: the file entry records `status = "parse-error"`, and its `sem_coverage` row records `partial` (`reason = "syntax-error"`) with the unread line ranges.
-   - Single-file components (`.vue`, `.svelte`, `.astro`): `sfc.py` passes `<script>` and frontmatter blocks to the JS/TS readers and parses Vue and Svelte templates with the framework's grammar; an Astro template is not read, and the file's notes say so.
-   - Stylesheets and markup: `stylesheet.py` reads CSS, SCSS, Sass, LESS and PostCSS from the tree-sitter tree and expands Tailwind's layout utilities under `@apply`; `snapshot.py` keeps a stylesheet with a line over `MAX_STYLESHEET_LINE = 10,000` characters as `file-level`; `markup.py` extracts `<style>` blocks.
-   - SQL and PL/SQL: regex readers (`sql.py`, `plsql.py`), the one exception to «syntax tree only»; `sqlglot`, when installed, adds the tables and CTEs a SQL statement references.
-   - A file over `MAX_PARSE_BYTES` (2,000,000 bytes) is hashed and not parsed (`parse-skipped`). The file `status` values are `parsed`, `file-level`, `parse-error`, `parse-skipped`.
-5. `resolution.py` resolves a reference only when a single unambiguous binding exists in scope, via direct internal import, or through one of its other lexical rules (see the table above). Dynamic receivers, computed properties, and type-only imports stay unresolved with an explicit reason for Step 6.
-6. `snapshot_store.py` derives two fingerprints:
-   - `inventory_digest`: the header's `schema`, `root` and `target` and each file's path, `raw_hash` and `language`. It is not stored in the snapshot: Steps 3 to 5 compute it and bind their records to it.
-   - `logical_digest`: every header field and every file entry (header, symbols, per-file semantic facts); the derived `sem_*` tables are not hashed.
+   - Tree-sitter languages (JS, TS/TSX, Java, Kotlin, Go, Rust, C#, C, C++): parsed via `tree-sitter`. Files with syntax errors keep all facts outside `ERROR` nodes and record `status = "partial"` with the broken line ranges.
+   - Single-file components (`.vue`, `.svelte`, `.astro`): `sfc.py` passes `<script>` and frontmatter blocks to the JS/TS readers and parses templates with their framework grammars.
+   - Stylesheets and markup: `stylesheet.py` tokenizes CSS, SCSS, Sass, LESS, and PostCSS, expands Tailwind `@apply`, and caps minified lines at `MAX_STYLESHEET_LINE = 10,000` chars to file-level; `markup.py` extracts `<style>` blocks.
+   - SQL and PL/SQL: dedicated readers (`sql.py`, `plsql.py`), with optional `sqlglot` for SQL DDL.
+5. `resolution.py` resolves a reference only when a single unambiguous binding exists in scope or via direct internal import. Dynamic receivers, computed properties, and type-only imports stay unresolved with an explicit reason for Step 6.
+6. `snapshot_store.py` computes two fingerprints:
+   - `inventory_digest`: depends only on perimeter, paths, `raw_hash`, and `language`.
+   - `logical_digest`: depends on symbols, semantic tables, and header metadata.
 
 ## Explicit gaps and edge cases
 
-- If optional `tree-sitter` packages are missing, affected files are `parse-skipped` (note `grammar unavailable: …`, header `metrics.grammars_unavailable`) and `lexical` in `sem_coverage`. `pipeline.plan` and `engine_pass.unparsed` then block dependent Step 6 analyzers with an install remedy instead of producing empty graphs.
-- A Python syntax error gives `parse-error`: the definitions closed before the error are kept as symbols (prefix salvage) and no semantic fact is kept (`sem_coverage` `lexical`); tree-sitter languages recover around `ERROR` nodes (`sem_coverage` `partial`).
+- If optional `tree-sitter` packages are missing, affected files are recorded as unparsed (`sem_coverage`). `pipeline.plan` and `engine_pass.unparsed` then block dependent Step 6 analyzers with an install remedy instead of producing empty graphs.
+- Syntax errors in Python (`ast`) leave the file lexical-only (no partial AST recovery); tree-sitter languages recover around `ERROR` nodes (`partial`).
 - A call with zero lexical callers never proves dead code; Step 6 and Step 7 supply compiler and runtime evidence.
 
 ## Handoffs

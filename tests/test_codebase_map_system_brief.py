@@ -98,7 +98,10 @@ class BriefTests(unittest.TestCase):
                                                "M2 card payment provider (component, 0 files)",
                                                "M3 payment (feature, 4 files)"])
         self.assertEqual(sections["Directories"][1], "D2 admin (3 files)")
-        self.assertEqual(sections["Externals"], ["X1 card payment provider [altro] from modules: server/gateway.py"])
+        self.assertEqual(sections["Externals"], [
+            "X1 card payment provider [altro] from modules: server/gateway.py",
+            "X2 Python id python [altro] from registry: admin/__init__.py, server/__init__.py",
+            "X3 Typescript id typescript [altro] from registry: web/api.ts"])
         self.assertEqual(sections["Entry points"], [
             "E1 admin/orders.py::list_all_orders [rotta] at admin/orders.py:6, alone",
             "E2 server/jobs.py::retry_declined [lavoro pianificato] at server/jobs.py:5",

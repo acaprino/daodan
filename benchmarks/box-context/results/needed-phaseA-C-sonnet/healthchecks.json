@@ -1,0 +1,130 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "runserver"
+     ],
+     "source": "project",
+     "declared_in": "README.md:132",
+     "has": "./manage.py runserver",
+     "rests_on": [],
+     "why": null,
+     "port": 8000,
+     "runner": null,
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "./manage.py",
+       "migrate"
+      ],
+      "source": "project",
+      "declared_in": "README.md:116",
+      "has": "./manage.py migrate",
+      "rests_on": [],
+      "why": null
+     },
+     "status": "added",
+     "modules": {
+      "project": [
+       "web"
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "./manage.py",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "README.md:126",
+     "has": "./manage.py test",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "django",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: docker/docker-compose.yml: docker/docker-compose.yml: docker compose config: time=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_NAME\\\" variable is not set. Defaulting to a blank string.\"\ntime=\"2026-12-06T17:42:48Z\" level=warning msg=\"The \\\"DB_PASSWORD\\\" variable is"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "project",
+     "unit": "project",
+     "runnable": true,
+     "type": "web",
+     "description": "A Django web project with commands for a database and web service, containerized with Docker, with CI workflows for tests, coverage, mypy and Docker image publishing."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 39954,
+  "repeated": 0,
+  "received": 991,
+  "selection_calls": 1,
+  "selection_sent": 2584,
+  "selection_received": 245
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"project\",\"runnable\":true,\"type\":\"web\",\"description\":\"A Django web project with commands for a database and web service, containerized with Docker, with CI workflows for tests, coverage, mypy and Docker image publishing.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"runserver\"],\"source\":\"project\",\"declared_in\":\"README.md:132\",\"has\":\"./manage.py runserver\",\"rests_on\":[],\"why\":null,\"surface\":\"web\",\"port\":8000,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"migrate\"],\"source\":\"project\",\"declared_in\":\"README.md:116\",\"has\":\"./manage.py migrate\",\"rests_on\":[],\"why\":null}},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"./manage.py\",\"test\"],\"source\":\"project\",\"declared_in\":\"README.md:126\",\"has\":\"./manage.py test\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"django\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

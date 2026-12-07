@@ -1,0 +1,101 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "lazygit",
+  "modules": [
+    {
+      "name": "github.com/jesseduffield/lazygit",
+      "root": ".",
+      "manifest": "go.mod",
+      "tool": "go",
+      "lockfile": null,
+      "languages": [
+        "go",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "1.26.x",
+          "declared_in": ".github/workflows/ci.yml:4"
+        }
+      ],
+      "technologies": [
+        "Go",
+        "tcell",
+        "Git",
+        "just"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Git CLI",
+      "type": "servizio o API",
+      "declared_in": "pkg/app/entry_point.go:337"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/ci.yml:38",
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "cli": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "main.go::main",
+        "at": "main.go:15"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "pkg/integration/clients/go_test.go::TestIntegration",
+        "at": "pkg/integration/clients/go_test.go:25"
+      },
+      {
+        "module": "github.com/jesseduffield/lazygit",
+        "symbol": "cmd/integration_test/main.go::main",
+        "at": "cmd/integration_test/main.go:52"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "pkg/commands/git_commands/working_tree.go:46",
+      "at": "pkg/commands/oscommands/cmd_obj_builder.go:48",
+      "to": "Git CLI",
+      "kind": "local subprocess",
+      "what": "Dispatches built Git commands such as git add for staging."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "pkg/config/app_config.go:791",
+      "what": "CONFIG_DIR optionally overrides the configuration directory."
+    },
+    {
+      "at": "go.mod:1",
+      "what": "Go module uses go.sum checksums for dependency verification."
+    },
+    {
+      "at": ".vscode/launch.json:5",
+      "what": "Go debugger launch with a dedicated configuration file."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative local Git staging flow",
+      "why": "Other actions, integrations and platform packaging are outside this map."
+    }
+  ]
+}

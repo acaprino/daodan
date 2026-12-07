@@ -1,0 +1,3539 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "dex",
+ "commit": "5bd1b03ab2efb3ec20607df2b0541d7344ec86fe",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "testall"
+   ],
+   "runner": "go test",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yaml:131",
+   "has": "make testall",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "deps"
+     ],
+     "declared_in": ".github/workflows/ci.yaml:113"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "verify"
+     ],
+     "declared_in": ".github/workflows/ci.yaml:119"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "docker",
+      "compose",
+      "-f",
+      "docker-compose.test.yaml",
+      "up",
+      "-d"
+     ],
+     "declared_in": ".github/workflows/ci.yaml:122"
+    }
+   ],
+   "needs": {
+    "services": [
+     {
+      "name": "mysql:5.7 and mysql:8.0",
+      "at": ".github/workflows/ci.yaml:34"
+     },
+     {
+      "name": "postgres:10.8",
+      "at": ".github/workflows/ci.yaml:18"
+     },
+     {
+      "name": "etcd v3.5.0",
+      "at": ".github/workflows/ci.yaml:70"
+     },
+     {
+      "name": "openstack-keystone:rocky",
+      "at": ".github/workflows/ci.yaml:79"
+     },
+     {
+      "name": "hashicorp/vault:1.21",
+      "at": ".github/workflows/ci.yaml:86"
+     },
+     {
+      "name": "openbao:2.5",
+      "at": ".github/workflows/ci.yaml:95"
+     },
+     {
+      "name": "osixia/openldap:1.4.0",
+      "at": "docker-compose.test.yaml:5"
+     },
+     {
+      "name": "kind cluster",
+      "at": ".github/workflows/ci.yaml:125"
+     }
+    ],
+    "env": [
+     {
+      "name": "DEX_POSTGRES_HOST",
+      "at": ".github/workflows/ci.yaml:160"
+     },
+     {
+      "name": "DEX_MYSQL_HOST",
+      "at": ".github/workflows/ci.yaml:136"
+     },
+     {
+      "name": "DEX_ETCD_ENDPOINTS",
+      "at": ".github/workflows/ci.yaml:169"
+     },
+     {
+      "name": "DEX_LDAP_HOST",
+      "at": ".github/workflows/ci.yaml:171"
+     },
+     {
+      "name": "DEX_KEYSTONE_URL",
+      "at": ".github/workflows/ci.yaml:175"
+     },
+     {
+      "name": "DEX_VAULT_ADDR",
+      "at": ".github/workflows/ci.yaml:180"
+     },
+     {
+      "name": "DEX_OPENBAO_ADDR",
+      "at": ".github/workflows/ci.yaml:182"
+     },
+     {
+      "name": "DEX_KUBERNETES_CONFIG_PATH",
+      "at": ".github/workflows/ci.yaml:185"
+     }
+    ],
+    "tools": [
+     {
+      "name": "go 1.27",
+      "at": ".github/workflows/ci.yaml:110"
+     },
+     {
+      "name": "gotestsum",
+      "at": "Makefile:135"
+     },
+     {
+      "name": "docker",
+      "at": ".github/workflows/ci.yaml:122"
+     }
+    ]
+   },
+   "what": "Runs every Go test of the root module with the race detector, against the database, LDAP, Keystone, Vault, OpenBao and kind services of the job.",
+   "note": "Each integration test skips itself when its host variable is not set (storage/etcd/etcd_test.go:62, connector/ldap/ldap_test.go:691, storage/kubernetes/storage_test.go:28).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "testall"
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:149",
+   "has": "testall: testrace",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     },
+     {
+      "name": "gotestsum",
+      "at": "Makefile:142"
+     }
+    ]
+   },
+   "what": "Runs make testrace.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "testrace"
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:142",
+   "has": "testrace: bin/gotestsum",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     },
+     {
+      "name": "gotestsum",
+      "at": "Makefile:142"
+     }
+    ]
+   },
+   "what": "Runs every Go test of the root module with the race detector; the integration tests skip themselves without their services.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "gotestsum",
+    "--format",
+    "$(GOTESTSUM_FORMAT)",
+    "--",
+    "-v",
+    "--race",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:146",
+   "has": "-- -v --race ./...",
+   "inside": "Makefile:142",
+   "needs": {
+    "tools": [
+     {
+      "name": "gotestsum",
+      "at": "Makefile:142"
+     }
+    ]
+   },
+   "what": "gotestsum around go test -v --race ./...",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:135",
+   "has": "test: bin/gotestsum",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     },
+     {
+      "name": "gotestsum",
+      "at": "Makefile:135"
+     }
+    ]
+   },
+   "what": "Runs every Go test of the root module without the race detector.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "gotestsum",
+    "--format",
+    "$(GOTESTSUM_FORMAT)",
+    "--",
+    "-v",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:139",
+   "has": "-- -v ./...",
+   "inside": "Makefile:135",
+   "needs": {
+    "tools": [
+     {
+      "name": "gotestsum",
+      "at": "Makefile:135"
+     }
+    ]
+   },
+   "what": "gotestsum around go test -v ./...",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "kind-tests"
+   ],
+   "runner": "go test",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:179",
+   "has": "kind-tests: testall",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "kind-up"
+     ],
+     "declared_in": "Makefile:174"
+    }
+   ],
+   "needs": {
+    "env": [
+     {
+      "name": "DEX_KUBERNETES_CONFIG_PATH",
+      "at": "Makefile:178"
+     }
+    ],
+    "tools": [
+     {
+      "name": "kind",
+      "at": "Makefile:176"
+     },
+     {
+      "name": "docker",
+      "at": "Makefile:176"
+     }
+    ]
+   },
+   "what": "Runs make testall with DEX_KUBERNETES_CONFIG_PATH pointing at the kind cluster, so the Kubernetes storage tests run.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": "examples",
+   "argv": [
+    "go",
+    "test",
+    "./..."
+   ],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "convention",
+   "grade": "dichiarato",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "examples/go.mod:3"
+     }
+    ]
+   },
+   "what": "Runs the tests of the example app.",
+   "in_daodan": "not measured",
+   "declared_in": "examples/go.mod:1",
+   "has": "module github.com/dexidp/dex/examples",
+   "evidence": "examples/example-app/server/subject_test.go:8",
+   "note": "No Makefile target or CI step tests this module; go test ./... from the root does not enter it."
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "deps"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:124",
+   "has": "deps: bin/gotestsum bin/golangci-lint",
+   "also_in": [
+    ".github/workflows/ci.yaml:113"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     }
+    ]
+   },
+   "what": "Installs gotestsum, golangci-lint, protoc, protoc-gen-go, protoc-gen-go-grpc and kind under bin.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "generate"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:60",
+   "has": "generate: generate-proto generate-proto-internal generate-ent go-mod-tidy",
+   "needs": {
+    "tools": [
+     {
+      "name": "protoc",
+      "at": "Makefile:124"
+     }
+    ]
+   },
+   "what": "Regenerates the gRPC and internal protobuf code and the ent ORM code, then tidies go.mod.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "verify"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:103",
+   "has": "verify: generate",
+   "also_in": [
+    ".github/workflows/ci.yaml:119"
+   ],
+   "what": "Runs make generate and fails when the generated code differs from the committed one.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "go",
+    "mod",
+    "download"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:30",
+   "has": "RUN go mod download",
+   "note": "builder stage of the image, WORKDIR /usr/local/src/dex (Dockerfile:22)",
+   "what": "Downloads the Go modules of the root module in the image build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "docker",
+    "compose",
+    "-f",
+    "docker-compose.test.yaml",
+    "up",
+    "-d"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yaml:122",
+   "has": "docker compose -f docker-compose.test.yaml up -d",
+   "needs": {
+    "tools": [
+     {
+      "name": "docker",
+      "at": ".github/workflows/ci.yaml:122"
+     }
+    ]
+   },
+   "what": "Starts the LDAP server the tests use.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "make",
+    "up"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:165",
+   "has": "up: docker-compose.override.yaml",
+   "needs": {
+    "tools": [
+     {
+      "name": "docker-compose",
+      "at": "Makefile:167"
+     }
+    ]
+   },
+   "what": "Copies docker-compose.override.yaml.dist when missing and starts the development services of docker-compose.yaml (MySQL, Postgres, etcd, OpenLDAP, Vault, OpenBao).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "make",
+    "kind-up"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:174",
+   "has": "kind-up:",
+   "needs": {
+    "tools": [
+     {
+      "name": "kind",
+      "at": "Makefile:176"
+     }
+    ]
+   },
+   "what": "Creates the dex-tests kind cluster.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "build"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:34",
+   "has": "build: bin/dex",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "go.mod:3"
+     }
+    ]
+   },
+   "what": "Builds the dex binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "go",
+    "install",
+    "-v",
+    "-ldflags",
+    "$(LD_FLAGS)",
+    "$(REPO_PATH)/cmd/dex"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:46",
+   "has": "go install -v -ldflags $(LD_FLAGS) $(REPO_PATH)/cmd/dex",
+   "inside": "Makefile:44",
+   "what": "go install of cmd/dex.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "release-binary"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:40",
+   "has": "release-binary:",
+   "also_in": [
+    "Dockerfile:36"
+   ],
+   "what": "Builds static dex and docker-entrypoint binaries into /go/bin for the container image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": ".",
+   "argv": [
+    "make",
+    "examples"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:36",
+   "has": "examples: bin/grpc-client bin/example-app",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "examples/go.mod:3"
+     }
+    ]
+   },
+   "what": "Builds the grpc-client and example-app binaries.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": "examples",
+   "argv": [
+    "go",
+    "install",
+    "-v",
+    "-ldflags",
+    "$(LD_FLAGS)",
+    "$(REPO_PATH)/examples/example-app"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:54",
+   "has": "go install -v -ldflags $(LD_FLAGS) $(REPO_PATH)/examples/example-app",
+   "inside": "Makefile:52",
+   "what": "go install of the example app from the examples module.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "-o",
+    "/go/bin/dex",
+    "-v",
+    "-ldflags",
+    "$(LD_FLAGS)",
+    "$(REPO_PATH)/cmd/dex"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:41",
+   "has": "go build -o /go/bin/dex",
+   "inside": "Makefile:40",
+   "what": "Static build of dex for the image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "go",
+    "build",
+    "-o",
+    "/go/bin/docker-entrypoint",
+    "-v",
+    "-ldflags",
+    "$(LD_FLAGS)",
+    "$(REPO_PATH)/cmd/docker-entrypoint"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:42",
+   "has": "go build -o /go/bin/docker-entrypoint",
+   "inside": "Makefile:40",
+   "what": "Static build of the container entrypoint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "release-binary"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:36",
+   "has": "RUN make release-binary",
+   "env": {
+    "CGO_ENABLED": "1"
+   },
+   "needs": {
+    "env": [
+     {
+      "name": "CGO_ENABLED",
+      "at": "Dockerfile:26"
+     },
+     {
+      "name": "VERSION",
+      "at": "Dockerfile:35"
+     }
+    ]
+   },
+   "what": "The image build step that compiles dex and docker-entrypoint.",
+   "note": "The builder stage's WORKDIR is /usr/local/src/dex (Dockerfile:22).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": "examples",
+   "argv": [
+    "go",
+    "install",
+    "-v",
+    "-ldflags",
+    "$(LD_FLAGS)",
+    "$(REPO_PATH)/examples/grpc-client"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:50",
+   "has": "go install -v -ldflags $(LD_FLAGS) $(REPO_PATH)/examples/grpc-client",
+   "inside": "Makefile:48",
+   "what": "go install of the gRPC client example from the examples module.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "docker-compose",
+    "up",
+    "-d"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:167",
+   "has": "docker-compose up -d",
+   "inside": "Makefile:165",
+   "what": "Starts the services of docker-compose.yaml with the override file.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "kind",
+    "create",
+    "cluster",
+    "--image",
+    "${KIND_NODE_IMAGE}",
+    "--kubeconfig",
+    "${KIND_TMP_DIR}",
+    "--name",
+    "dex-tests"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:176",
+   "has": "kind create cluster",
+   "inside": "Makefile:174",
+   "what": "Creates the kind cluster of the Kubernetes storage tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "go-mod-tidy"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:75",
+   "has": "go-mod-tidy:",
+   "what": "Runs go mod tidy in the root, examples and api/v2 modules.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "bin/golangci-lint"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yaml:201",
+   "has": "make bin/golangci-lint",
+   "what": "Downloads golangci-lint for the Lint job.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": [
+    "make",
+    "bin/golangci-lint"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:185",
+   "has": "bin/golangci-lint:",
+   "what": "Installs golangci-lint with its install script.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex",
+   "interface": "Identity server",
+   "root": ".",
+   "argv": [
+    "/usr/local/bin/docker-entrypoint",
+    "dex",
+    "serve",
+    "/etc/dex/config.docker.yaml"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:84",
+   "has": "ENTRYPOINT [\"/usr/local/bin/docker-entrypoint\"]",
+   "also_in": [
+    "Dockerfile:85"
+   ],
+   "surface": "web",
+   "port": 5556,
+   "port_in": "config.docker.yaml:16",
+   "ports": [
+    {
+     "service": "HTTP issuer",
+     "port": 5556,
+     "port_in": "config.docker.yaml:16"
+    }
+   ],
+   "what": "The container image: the entrypoint renders config.docker.yaml with gomplate from the DEX_* variables, then runs dex serve.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex",
+   "interface": "Identity server",
+   "root": ".",
+   "argv": [
+    "./bin/dex",
+    "serve",
+    "config.dev.yaml"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "CONTRIBUTING.md:74",
+   "has": "./bin/dex serve config.dev.yaml",
+   "configured_in": "config.dev.yaml:1",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "build"
+     ],
+     "declared_in": "CONTRIBUTING.md:73"
+    }
+   ],
+   "surface": "web",
+   "port": 5556,
+   "port_in": "config.dev.yaml:9",
+   "ports": [
+    {
+     "service": "HTTP issuer",
+     "port": 5556,
+     "port_in": "config.dev.yaml:9"
+    },
+    {
+     "service": "telemetry",
+     "port": 5558,
+     "port_in": "config.dev.yaml:12"
+    },
+    {
+     "service": "gRPC API",
+     "port": 5557,
+     "port_in": "config.dev.yaml:15"
+    }
+   ],
+   "needs": {
+    "files": [
+     {
+      "name": "var/sqlite/dex.db",
+      "at": "config.dev.yaml:6"
+     }
+    ]
+   },
+   "what": "Starts dex with the development configuration (SQLite storage, a static client, the local password database and a mock connector), after make build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex/examples",
+   "interface": "Example client app",
+   "root": ".",
+   "argv": [
+    "./bin/example-app"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "CONTRIBUTING.md:81",
+   "has": "./bin/example-app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "examples"
+     ],
+     "declared_in": "CONTRIBUTING.md:80"
+    }
+   ],
+   "surface": "web",
+   "port": 5555,
+   "port_in": "examples/example-app/main.go:68",
+   "needs": {
+    "commands": [
+     {
+      "name": "dex serve config.dev.yaml",
+      "at": "examples/example-app/main.go:56"
+     }
+    ]
+   },
+   "what": "Starts the example OIDC client against the development issuer, after make examples (CONTRIBUTING.md:77-82).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex/examples",
+   "interface": "Example client app",
+   "root": ".",
+   "argv": [
+    "go",
+    "run",
+    "./examples/example-app"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "examples/example-app/README.md:7",
+   "has": "go run ./examples/example-app",
+   "note": "examples/ is its own Go module (examples/go.mod:1) and the repository has no go.work",
+   "surface": "web",
+   "port": 5555,
+   "port_in": "examples/example-app/main.go:68",
+   "needs": {
+    "tools": [
+     {
+      "name": "go",
+      "at": "examples/go.mod:3"
+     }
+    ]
+   },
+   "what": "The example app's README start; it expects dex at http://127.0.0.1:5556/dex (examples/example-app/README.md:10).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "github.com/dexidp/dex",
+   "interface": "Identity server",
+   "root": ".",
+   "argv": [
+    "dlv",
+    "debug",
+    "./cmd/dex",
+    "--",
+    "serve",
+    "config.dev.yaml"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "cmd/dex/main.go:23",
+    "config.dev.yaml:1",
+    "go.mod:3"
+   ],
+   "why": "The development start is dex serve config.dev.yaml, and Delve builds and debugs the same main package with the same arguments; the project declares no debugger.",
+   "surface": "web",
+   "port": 5556,
+   "port_in": "config.dev.yaml:9",
+   "what": "Debugs dex with Delve.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["gotestsum", "--format", "$(GOTESTSUM_FORMAT)", "--format-icons", "$(GOTESTSUM_FORMAT_ICONS)", "--", "-v", "./..."],
+   "source": "project",
+   "grade": "dichiarato",
+   "runner": "go test",
+   "scope": "unit",
+   "declared_in": "Makefile:137",
+   "has": "@gotestsum --format $(GOTESTSUM_FORMAT) --format-icons $(GOTESTSUM_FORMAT_ICONS) -- -v ./...",
+   "inside": "Makefile:135",
+   "needs": {"tools": [{"name": "gotestsum", "at": "Makefile:135"}]},
+   "what": "The body of make test outside GitHub Actions, where GOTESTSUM_FORMAT_ICONS is set (Makefile:131).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["gotestsum", "--format", "$(GOTESTSUM_FORMAT)", "--format-icons", "$(GOTESTSUM_FORMAT_ICONS)", "--", "-v", "--race", "./..."],
+   "source": "project",
+   "grade": "dichiarato",
+   "runner": "go test",
+   "scope": "unit",
+   "declared_in": "Makefile:144",
+   "has": "@gotestsum --format $(GOTESTSUM_FORMAT) --format-icons $(GOTESTSUM_FORMAT_ICONS) -- -v --race ./...",
+   "inside": "Makefile:142",
+   "needs": {"tools": [{"name": "gotestsum", "at": "Makefile:142"}]},
+   "what": "The body of make testrace outside GitHub Actions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["go", "generate", "$(REPO_PATH)/storage/ent/"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:64",
+   "has": "@go generate $(REPO_PATH)/storage/ent/",
+   "inside": "Makefile:63",
+   "what": "Generates the ent ORM code (make generate-ent, part of make generate).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex/api/v2",
+   "root": ".",
+   "argv": ["protoc", "--go_out=paths=source_relative:.", "--go-grpc_out=paths=source_relative:.", "api/v2/*.proto"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:68",
+   "has": "--go-grpc_out=paths=source_relative:. api/v2/*.proto",
+   "inside": "Makefile:67",
+   "what": "Generates the Go code of the gRPC API from api/v2/api.proto (make generate-proto).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["protoc", "--go_out=paths=source_relative:.", "--go-grpc_out=paths=source_relative:.", "api/*.proto"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:69",
+   "has": "--go-grpc_out=paths=source_relative:. api/*.proto",
+   "inside": "Makefile:67",
+   "what": "Second line of make generate-proto, for the .proto files directly under api/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["protoc", "--go_out=paths=source_relative:.", "server/internal/*.proto"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:73",
+   "has": "@protoc --go_out=paths=source_relative:. server/internal/*.proto",
+   "inside": "Makefile:72",
+   "what": "Generates the protobuf code of the internal token encoding (make generate-proto-internal).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["go", "mod", "tidy"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:76",
+   "has": "@go mod tidy",
+   "inside": "Makefile:75",
+   "what": "Tidies the root module (make go-mod-tidy).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": "examples",
+   "argv": ["go", "mod", "tidy"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:77",
+   "has": "@cd examples/ && go mod tidy",
+   "inside": "Makefile:75",
+   "what": "Tidies the examples module.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex/api/v2",
+   "root": "api/v2",
+   "argv": ["go", "mod", "tidy"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:78",
+   "has": "@cd api/v2/ && go mod tidy",
+   "inside": "Makefile:75",
+   "what": "Tidies the api/v2 module.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["apk", "add", "--update", "--upgrade", "alpine-sdk", "ca-certificates", "openssl", "clang", "lld"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:11",
+   "has": "RUN apk add --update --upgrade alpine-sdk ca-certificates openssl clang lld",
+   "note": "builder stage of the image, before its WORKDIR /usr/local/src/dex (Dockerfile:22)",
+   "what": "Installs the build tools of the image's builder stage.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["xx-apk", "--update", "add", "musl-dev", "gcc"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:15",
+   "has": "RUN xx-apk --update add musl-dev gcc",
+   "note": "builder stage of the image, before its WORKDIR /usr/local/src/dex (Dockerfile:22)",
+   "what": "Installs the C toolchain of the target platform for the cgo build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex",
+   "root": ".",
+   "argv": ["xx-go", "--wrap"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:20",
+   "has": "RUN xx-go --wrap",
+   "note": "builder stage of the image, before its WORKDIR /usr/local/src/dex (Dockerfile:22)",
+   "what": "Wraps go for cross-compilation to the target platform.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/dexidp/dex/examples",
+   "root": ".",
+   "argv": ["./examples/grpc-client/cert-gen"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "examples/grpc-client/README.md:14",
+   "has": "./examples/grpc-client/cert-gen",
+   "configured_in": "examples/grpc-client/cert-gen:18",
+   "needs": {
+    "env": [
+     {
+      "name": "SAN",
+      "at": "examples/grpc-client/cert-gen:3"
+     }
+    ],
+    "tools": [
+     {
+      "name": "openssl",
+      "at": "examples/grpc-client/cert-gen:16"
+     }
+    ]
+   },
+   "what": "Creates the CA, the server certificate and the client certificate of the gRPC example in the current folder.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex",
+   "interface": "gRPC management API",
+   "root": ".",
+   "argv": ["./bin/dex", "serve", "examples/grpc-client/config.yaml"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "examples/grpc-client/README.md:38",
+   "has": "./bin/dex serve examples/grpc-client/config.yaml",
+   "configured_in": "examples/grpc-client/config.yaml:12",
+   "port": 5557,
+   "port_in": "examples/grpc-client/config.yaml:13",
+   "ports": [
+    {
+     "service": "HTTP issuer",
+     "port": 5556,
+     "port_in": "examples/grpc-client/config.yaml:10"
+    },
+    {
+     "service": "gRPC API",
+     "port": 5557,
+     "port_in": "examples/grpc-client/config.yaml:13"
+    }
+   ],
+   "before": [
+    {
+     "root": ".",
+     "argv": ["./examples/grpc-client/cert-gen"],
+     "declared_in": "examples/grpc-client/README.md:14"
+    }
+   ],
+   "what": "Starts dex with the gRPC API over mutual TLS (server.crt, server.key and ca.crt of cert-gen).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex/examples",
+   "interface": "gRPC client example",
+   "root": ".",
+   "argv": ["./bin/grpc-client", "-ca-crt=ca.crt", "-client-crt=client.crt", "-client-key=client.key"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "examples/grpc-client/README.md:46",
+   "has": "./bin/grpc-client -ca-crt=ca.crt -client-crt=client.crt -client-key=client.key",
+   "before": [
+    {
+     "root": ".",
+     "argv": ["./bin/dex", "serve", "examples/grpc-client/config.yaml"],
+     "declared_in": "examples/grpc-client/README.md:38"
+    }
+   ],
+   "what": "Runs the example client's calls against the gRPC API at 127.0.0.1:5557 (examples/grpc-client/client.go:186).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex",
+   "interface": "Identity server",
+   "root": "examples/oidc-conformance",
+   "argv": ["./run.sh"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/oidc-conformance/run.sh:9",
+   "has": "./run.sh",
+   "also_in": [
+    "examples/oidc-conformance/run.sh:115"
+   ],
+   "surface": "web",
+   "port": 5556,
+   "port_in": "examples/oidc-conformance/run.sh:22",
+   "what": "Starts a built dex binary with a configuration rendered from config.yaml.tmpl and exposes it through a public tunnel (cloudflared by default, ngrok with --tunnel) for the OpenID certification suite.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/dexidp/dex",
+   "interface": "Identity server",
+   "root": "examples/k8s",
+   "argv": ["/usr/local/bin/dex", "serve", "/etc/dex/cfg/config.yaml"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/k8s/dex.yaml:28",
+   "has": "command: [\"/usr/local/bin/dex\", \"serve\", \"/etc/dex/cfg/config.yaml\"]",
+   "surface": "web",
+   "port": 5556,
+   "port_in": "examples/k8s/dex.yaml:32",
+   "needs": {
+    "env": [
+     {
+      "name": "GITHUB_CLIENT_ID",
+      "at": "examples/k8s/dex.yaml:41"
+     },
+     {
+      "name": "GITHUB_CLIENT_SECRET",
+      "at": "examples/k8s/dex.yaml:46"
+     }
+    ]
+   },
+   "note": "the container of the example Kubernetes Deployment, image ghcr.io/dexidp/dex:v2.32.0 (examples/k8s/dex.yaml:26)",
+   "what": "The example Kubernetes deployment: dex over HTTPS with Kubernetes storage and a GitHub connector.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": ["./bin/example-app"],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "CONTRIBUTING.md:68",
+    "CONTRIBUTING.md:74",
+    "CONTRIBUTING.md:81"
+   ],
+   "why": "No file starts dex and the example client together; CONTRIBUTING.md runs dex with config.dev.yaml in one terminal and the example app in another.",
+   "before": [
+    {
+     "root": ".",
+     "argv": ["make", "build"],
+     "declared_in": "CONTRIBUTING.md:73"
+    },
+    {
+     "root": ".",
+     "argv": ["./bin/dex", "serve", "config.dev.yaml"],
+     "declared_in": "CONTRIBUTING.md:74"
+    },
+    {
+     "root": ".",
+     "argv": ["make", "examples"],
+     "declared_in": "CONTRIBUTING.md:80"
+    }
+   ],
+   "surface": "web",
+   "port": 5555,
+   "port_in": "examples/example-app/main.go:68",
+   "what": "The identity server with the example client: sign in at http://127.0.0.1:5555 through dex at 5556.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "DEX_ISSUER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:3",
+   "required": false,
+   "default_in": "config.docker.yaml:3",
+   "set_in": [],
+   "what": "Issuer URL of the container configuration, http://127.0.0.1:5556/dex by default."
+  },
+  {
+   "name": "DEX_STORAGE_SQLITE3_CONFIG_FILE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:8",
+   "required": false,
+   "default_in": "config.docker.yaml:8",
+   "set_in": [],
+   "what": "Path of the SQLite database of the container, /var/dex/dex.db by default."
+  },
+  {
+   "name": "DEX_WEB_HTTPS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:11",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "HTTPS listener; when set, DEX_WEB_TLS_CERT and DEX_WEB_TLS_KEY are required",
+   "what": "Address of the HTTPS listener; its template default is empty, so without it there is none."
+  },
+  {
+   "name": "DEX_WEB_TLS_CERT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:14",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "HTTPS listener",
+   "what": "Certificate of the HTTPS listener, required when DEX_WEB_HTTPS is set."
+  },
+  {
+   "name": "DEX_WEB_TLS_KEY",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:13",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "HTTPS listener",
+   "what": "Private key of the HTTPS listener; the template fails without it when DEX_WEB_HTTPS is set."
+  },
+  {
+   "name": "DEX_WEB_HTTP",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:16",
+   "required": false,
+   "default_in": "config.docker.yaml:16",
+   "set_in": [],
+   "what": "Address of the HTTP listener, 0.0.0.0:5556 by default."
+  },
+  {
+   "name": "DEX_TELEMETRY_HTTP",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:18",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "telemetry listener with /metrics and /healthz",
+   "what": "Address of the telemetry listener; without it the container has none."
+  },
+  {
+   "name": "DEX_EXPIRY_DEVICE_REQUESTS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:24",
+   "required": false,
+   "default_in": "config.docker.yaml:24",
+   "set_in": [],
+   "what": "Lifetime of the device requests, 5m by default."
+  },
+  {
+   "name": "DEX_EXPIRY_ID_TOKENS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:25",
+   "required": false,
+   "default_in": "config.docker.yaml:25",
+   "set_in": [],
+   "what": "Lifetime of the ID tokens (expiry.idTokens), 24h by default."
+  },
+  {
+   "name": "DEX_EXPIRY_AUTH_REQUESTS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:26",
+   "required": false,
+   "default_in": "config.docker.yaml:26",
+   "set_in": [],
+   "what": "Lifetime of the auth requests (expiry.authRequests), 24h by default."
+  },
+  {
+   "name": "DEX_EXPIRY_SIGNING_KEYS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:31",
+   "required": false,
+   "default_in": "config.docker.yaml:31",
+   "set_in": [],
+   "what": "Rotation period of the local signer's keys (keysRotationPeriod), 6h by default."
+  },
+  {
+   "name": "DEX_SIGNER_LOCAL_ALGORITHM",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:32",
+   "required": false,
+   "default_in": "config.docker.yaml:32",
+   "set_in": [],
+   "what": "Signing algorithm of the local signer, RS256 by default."
+  },
+  {
+   "name": "DEX_LOG_LEVEL",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:35",
+   "required": false,
+   "default_in": "config.docker.yaml:35",
+   "set_in": [],
+   "what": "Log level, info by default."
+  },
+  {
+   "name": "DEX_LOG_FORMAT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:36",
+   "required": false,
+   "default_in": "config.docker.yaml:36",
+   "set_in": [],
+   "what": "Log format, text by default."
+  },
+  {
+   "name": "DEX_OAUTH2_RESPONSE_TYPES",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:39",
+   "required": false,
+   "default_in": "config.docker.yaml:39",
+   "set_in": [],
+   "what": "OAuth2 response types allowed (oauth2.responseTypes), [code] by default."
+  },
+  {
+   "name": "DEX_OAUTH2_SKIP_APPROVAL_SCREEN",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:40",
+   "required": false,
+   "default_in": "config.docker.yaml:40",
+   "set_in": [],
+   "what": "Skips the consent page (oauth2.skipApprovalScreen), false by default."
+  },
+  {
+   "name": "DEX_OAUTH2_ALWAYS_SHOW_LOGIN_SCREEN",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:41",
+   "required": false,
+   "default_in": "config.docker.yaml:41",
+   "set_in": [],
+   "what": "Shows the login method page even with one connector (oauth2.alwaysShowLoginScreen), false by default."
+  },
+  {
+   "name": "DEX_OAUTH2_PASSWORD_CONNECTOR",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:42",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Connector of the resource owner password grant (oauth2.passwordConnector, config.docker.yaml:43); unset, the template leaves it out."
+  },
+  {
+   "name": "DEX_ENABLE_PASSWORD_DB",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:46",
+   "required": false,
+   "default_in": "config.docker.yaml:46",
+   "set_in": [],
+   "what": "Turns on the local password database (enablePasswordDB), true by default."
+  },
+  {
+   "name": "DEX_CONNECTORS_ENABLE_MOCK",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "config.docker.yaml:49",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "the Example mock connector in the container configuration",
+   "what": "When set, the template adds the mockCallback connector."
+  },
+  {
+   "name": "DEX_FRONTEND_DIR",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "cmd/dex/serve.go:749",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Directory of the web templates and static files."
+  },
+  {
+   "name": "DEX_ENT_ENABLED",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:6",
+   "set_in": [],
+   "feature": "the ent storage backend in place of the SQL one",
+   "what": "Feature flag ent_enabled, false by default."
+  },
+  {
+   "name": "DEX_EXPAND_ENV",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:10",
+   "what": "Feature flag expand_env, true by default.",
+   "set_in": []
+  },
+  {
+   "name": "DEX_API_CONNECTORS_CRUD",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:13",
+   "set_in": [],
+   "feature": "the connector methods of the gRPC API",
+   "what": "Feature flag api_connectors_crud, false by default."
+  },
+  {
+   "name": "DEX_CONTINUE_ON_CONNECTOR_FAILURE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:16",
+   "set_in": [],
+   "what": "Feature flag continue_on_connector_failure, true by default."
+  },
+  {
+   "name": "DEX_CONFIG_DISALLOW_UNKNOWN_FIELDS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:19",
+   "set_in": [],
+   "what": "Feature flag config_disallow_unknown_fields, false by default."
+  },
+  {
+   "name": "DEX_CLIENT_CREDENTIAL_GRANT_ENABLED_BY_DEFAULT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:23",
+   "set_in": [],
+   "feature": "the client_credentials grant without listing it",
+   "what": "Feature flag client_credential_grant_enabled_by_default, false by default."
+  },
+  {
+   "name": "DEX_SESSIONS_ENABLED",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:26",
+   "set_in": [],
+   "feature": "browser auth sessions",
+   "what": "Feature flag sessions_enabled, false by default."
+  },
+  {
+   "name": "DEX_API_SESSIONS_IDENTITIES_CRUD",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "pkg/featureflags/flag.go:19",
+   "required": false,
+   "default_in": "pkg/featureflags/set.go:29",
+   "set_in": [],
+   "feature": "the session and identity methods of the gRPC API",
+   "what": "Feature flag api_sessions_identities_crud, false by default."
+  },
+  {
+   "name": "VAULT_ADDR",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "server/signer/vault.go:48",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "the Vault signer",
+   "what": "Address of Vault, used when the signer configuration gives none."
+  },
+  {
+   "name": "VAULT_TOKEN",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "server/signer/vault.go:54",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "the Vault signer",
+   "what": "Vault token, used when the signer configuration gives none."
+  },
+  {
+   "name": "KUBERNETES_SERVICE_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "storage/kubernetes/client.go:560",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "Kubernetes storage in cluster",
+   "what": "API server host given to pods by Kubernetes."
+  },
+  {
+   "name": "KUBERNETES_SERVICE_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "storage/kubernetes/client.go:560",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "Kubernetes storage in cluster",
+   "what": "API server port given to pods by Kubernetes."
+  },
+  {
+   "name": "DEX_KUBERNETES_CONFIG_PATH",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/kubernetes/storage_test.go:27",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:185",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "Makefile:178",
+     "how": "variable"
+    }
+   ],
+   "what": "Kubeconfig of the test cluster; without it the Kubernetes storage tests skip."
+  },
+  {
+   "name": "DEX_ETCD_ENDPOINTS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/etcd/etcd_test.go:60",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:169",
+     "how": "reference"
+    }
+   ],
+   "what": "Comma-separated etcd endpoints; without them the etcd tests skip."
+  },
+  {
+   "name": "DEX_LDAP_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/ldap/ldap_test.go:689",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:171",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test LDAP server; without it the LDAP tests skip."
+  },
+  {
+   "name": "DEX_LDAP_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/ldap/ldap_test.go:701",
+   "required": false,
+   "default_in": "connector/ldap/ldap_test.go:701",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:172",
+     "how": "literal"
+    }
+   ],
+   "what": "LDAP port of the test server, 389 by default."
+  },
+  {
+   "name": "DEX_LDAP_TLS_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/ldap/ldap_test.go:705",
+   "required": false,
+   "default_in": "connector/ldap/ldap_test.go:705",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:173",
+     "how": "literal"
+    }
+   ],
+   "what": "LDAPS port of the test server, 636 by default."
+  },
+  {
+   "name": "DEX_KEYSTONE_URL",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/keystone/keystone_test.go:603",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:175",
+     "how": "reference"
+    }
+   ],
+   "what": "URL of the test Keystone."
+  },
+  {
+   "name": "DEX_KEYSTONE_ADMIN_URL",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/keystone/keystone_test.go:604",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:176",
+     "how": "reference"
+    }
+   ],
+   "what": "Admin URL of the test Keystone."
+  },
+  {
+   "name": "DEX_KEYSTONE_ADMIN_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/keystone/keystone_test.go:605",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:177",
+     "how": "literal"
+    }
+   ],
+   "what": "Admin user of the test Keystone."
+  },
+  {
+   "name": "DEX_KEYSTONE_ADMIN_PASS",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "connector/keystone/keystone_test.go:606",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:178",
+     "how": "literal"
+    }
+   ],
+   "what": "Admin password of the test Keystone."
+  },
+  {
+   "name": "DEX_VAULT_ADDR",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "server/signer/vault_integration_test.go:45",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:180",
+     "how": "reference"
+    }
+   ],
+   "what": "Address of the test Vault; without it the Vault signer tests do not run on Vault."
+  },
+  {
+   "name": "DEX_VAULT_TOKEN",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "server/signer/vault_integration_test.go:46",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:181",
+     "how": "literal"
+    }
+   ],
+   "what": "Token of the test Vault."
+  },
+  {
+   "name": "DEX_OPENBAO_ADDR",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "server/signer/vault_integration_test.go:56",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:182",
+     "how": "reference"
+    }
+   ],
+   "what": "Address of the test OpenBao."
+  },
+  {
+   "name": "DEX_OPENBAO_TOKEN",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "server/signer/vault_integration_test.go:57",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:183",
+     "how": "literal"
+    }
+   ],
+   "what": "Token of the test OpenBao."
+  },
+  {
+   "name": "DEX_POSTGRES_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:95",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:160",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test Postgres; without it the Postgres tests skip (storage/sql/config_test.go:220)."
+  },
+  {
+   "name": "DEX_POSTGRES_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:224",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:223",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:161",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the test Postgres, 5432 by default."
+  },
+  {
+   "name": "DEX_POSTGRES_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:235",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:235",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:157",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the Postgres tests, postgres by default."
+  },
+  {
+   "name": "DEX_POSTGRES_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:236",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:236",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:158",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the Postgres tests, postgres by default."
+  },
+  {
+   "name": "DEX_POSTGRES_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:237",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:237",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:159",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the Postgres test user."
+  },
+  {
+   "name": "DOCKER_USERNAME",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/artifacts.yaml:122",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yaml:17",
+     "how": "secret"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:212",
+     "how": "secret"
+    }
+   ],
+   "feature": "pushing the image to Docker Hub",
+   "what": "Docker Hub user of the image push, passed to the Artifacts workflow."
+  },
+  {
+   "name": "DOCKER_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/artifacts.yaml:123",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/release.yaml:18",
+     "how": "secret"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:213",
+     "how": "secret"
+    }
+   ],
+   "feature": "pushing the image to Docker Hub",
+   "what": "Docker Hub password of the image push, passed to the Artifacts workflow."
+  },
+  {
+   "name": "DEX_MYSQL_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:249",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:136",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test MySQL 5.7 of the SQL backend."
+  },
+  {
+   "name": "DEX_MYSQL_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:258",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:257",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:137",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the test MySQL 5.7."
+  },
+  {
+   "name": "DEX_MYSQL_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:269",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:269",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:133",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the MySQL 5.7 tests."
+  },
+  {
+   "name": "DEX_MYSQL_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:270",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:270",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:134",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the MySQL 5.7 tests."
+  },
+  {
+   "name": "DEX_MYSQL_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:271",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:271",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:135",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the MySQL 5.7 test user."
+  },
+  {
+   "name": "DEX_MYSQL8_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:286",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:148",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test MySQL 8.0 of the SQL backend."
+  },
+  {
+   "name": "DEX_MYSQL8_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:295",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:294",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:149",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the test MySQL 8.0."
+  },
+  {
+   "name": "DEX_MYSQL8_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:306",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:306",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:145",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the MySQL 8.0 tests."
+  },
+  {
+   "name": "DEX_MYSQL8_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:307",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:307",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:146",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the MySQL 8.0 tests."
+  },
+  {
+   "name": "DEX_MYSQL8_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/sql/config_test.go:308",
+   "required": false,
+   "default_in": "storage/sql/config_test.go:308",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:147",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the MySQL 8.0 test user."
+  },
+  {
+   "name": "DEX_MYSQL_ENT_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:16",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:142",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test MySQL 5.7 of the ent backend."
+  },
+  {
+   "name": "DEX_MYSQL_ENT_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:17",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:95",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:143",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the ent MySQL 5.7."
+  },
+  {
+   "name": "DEX_MYSQL_ENT_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:18",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:32",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:139",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the ent MySQL 5.7 tests."
+  },
+  {
+   "name": "DEX_MYSQL_ENT_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:19",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:33",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:140",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the ent MySQL 5.7 tests."
+  },
+  {
+   "name": "DEX_MYSQL_ENT_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:20",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:34",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:141",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the ent MySQL 5.7 test user."
+  },
+  {
+   "name": "DEX_MYSQL8_ENT_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:22",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:154",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test MySQL 8.0 of the ent backend."
+  },
+  {
+   "name": "DEX_MYSQL8_ENT_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:23",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:121",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:155",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the ent MySQL 8.0."
+  },
+  {
+   "name": "DEX_MYSQL8_ENT_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:24",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:52",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:151",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the ent MySQL 8.0 tests."
+  },
+  {
+   "name": "DEX_MYSQL8_ENT_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:25",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:53",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:152",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the ent MySQL 8.0 tests."
+  },
+  {
+   "name": "DEX_MYSQL8_ENT_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/mysql_test.go:26",
+   "required": false,
+   "default_in": "storage/ent/mysql_test.go:54",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:153",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the ent MySQL 8.0 test user."
+  },
+  {
+   "name": "DEX_POSTGRES_ENT_HOST",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/postgres_test.go:16",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:166",
+     "how": "literal"
+    }
+   ],
+   "what": "Host of the test Postgres of the ent backend."
+  },
+  {
+   "name": "DEX_POSTGRES_ENT_PORT",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/postgres_test.go:17",
+   "required": false,
+   "default_in": "storage/ent/postgres_test.go:55",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:167",
+     "how": "reference"
+    }
+   ],
+   "what": "Port of the ent Postgres."
+  },
+  {
+   "name": "DEX_POSTGRES_ENT_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/postgres_test.go:18",
+   "required": false,
+   "default_in": "storage/ent/postgres_test.go:26",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:163",
+     "how": "literal"
+    }
+   ],
+   "what": "Database of the ent Postgres tests."
+  },
+  {
+   "name": "DEX_POSTGRES_ENT_USER",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/postgres_test.go:19",
+   "required": false,
+   "default_in": "storage/ent/postgres_test.go:27",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:164",
+     "how": "literal"
+    }
+   ],
+   "what": "User of the ent Postgres tests."
+  },
+  {
+   "name": "DEX_POSTGRES_ENT_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "storage/ent/postgres_test.go:20",
+   "required": false,
+   "default_in": "storage/ent/postgres_test.go:28",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:165",
+     "how": "literal"
+    }
+   ],
+   "what": "Password of the ent Postgres test user."
+  },
+  {
+   "name": "KUBERNETES_POD_NAMESPACE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "storage/kubernetes/client.go:524",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "feature": "Kubernetes storage in cluster",
+   "what": "Namespace of the dex pod, read when the in-cluster configuration is used (storage/kubernetes/client.go:572)."
+  },
+  {
+   "name": "CGO_ENABLED",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "Dockerfile:36",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:26",
+     "how": "literal"
+    }
+   ],
+   "what": "Turns on cgo for the image build (go-sqlite3 needs it)."
+  },
+  {
+   "name": "GOPROXY",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "Dockerfile:30",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:24",
+     "how": "variable"
+    }
+   ],
+   "what": "Build argument passed to go mod download."
+  },
+  {
+   "name": "VERSION",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "Makefile:13",
+   "required": false,
+   "default_in": "Makefile:13",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:35",
+     "how": "variable"
+    }
+   ],
+   "what": "Version written into the binary; scripts/git-version gives it when unset."
+  },
+  {
+   "name": "BASE_IMAGE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "Dockerfile:56",
+   "required": false,
+   "default_in": "Dockerfile:1",
+   "set_in": [],
+   "what": "Base of the final image stage, alpine by default."
+  },
+  {
+   "name": "TZ",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:20",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:20",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:28",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the postgres and postgres-ent service containers of the CI test job"
+  },
+  {
+   "name": "MYSQL_ROOT_PASSWORD",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:36",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:36",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:45",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:54",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:63",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:18",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:27",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the four MySQL service containers of the CI test job and of the development MySQL services"
+  },
+  {
+   "name": "MYSQL_DATABASE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:37",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:37",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:46",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:55",
+     "how": "literal"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:64",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:15",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:24",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the four MySQL service containers of the CI test job (dex) and of the development MySQL services"
+  },
+  {
+   "name": "ETCD_LISTEN_CLIENT_URLS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:74",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:74",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:39",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the etcd service container of the CI test job and of the development etcd service"
+  },
+  {
+   "name": "ETCD_ADVERTISE_CLIENT_URLS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:75",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:75",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:40",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the etcd service container of the CI test job and of the development etcd service"
+  },
+  {
+   "name": "VAULT_DEV_ROOT_TOKEN_ID",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:90",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:90",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:61",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the vault service container of the CI test job and of the development Vault service"
+  },
+  {
+   "name": "VAULT_DEV_LISTEN_ADDRESS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:91",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:91",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:62",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the vault service container of the CI test job and of the development Vault service"
+  },
+  {
+   "name": "BAO_DEV_ROOT_TOKEN_ID",
+   "secret": true,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:99",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:99",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:71",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+  },
+  {
+   "name": "BAO_DEV_LISTEN_ADDRESS",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": ".github/workflows/ci.yaml:100",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yaml:100",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yaml:72",
+     "how": "literal"
+    }
+   ],
+   "what": "set on the openbao service container of the CI test job and of the development OpenBao service"
+  },
+  {
+   "name": "TRIVY_SKIP_DB_UPDATE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/artifacts.yaml:246",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/artifacts.yaml:246",
+     "how": "variable"
+    }
+   ],
+   "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+  },
+  {
+   "name": "TRIVY_SKIP_JAVA_DB_UPDATE",
+   "secret": false,
+   "units": [
+    "github.com/dexidp/dex"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/artifacts.yaml:247",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/artifacts.yaml:247",
+     "how": "variable"
+    }
+   ],
+   "what": "set on the Trivy scan step of the image job to the cache-hit output of the Trivy cache step"
+  },
+  {
+   "name": "SAN",
+   "secret": false,
+   "units": ["github.com/dexidp/dex/examples"],
+   "used_for": ["prepares"],
+   "read_in": "examples/grpc-client/cert-gen:3",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Subject alternative names of the example certificates, e.g. IP.1:127.0.0.1 (examples/grpc-client/README.md:11); cert-gen exits without it."
+  },
+  {
+   "name": "GITHUB_ACTIONS",
+   "secret": false,
+   "units": ["github.com/dexidp/dex"],
+   "used_for": ["tests"],
+   "read_in": "Makefile:127",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Set by the GitHub Actions runner; when defined, make test and make testrace use the github-actions gotestsum format (Makefile:128)."
+  },
+  {
+   "name": "GITHUB_CLIENT_ID",
+   "secret": false,
+   "units": ["github.com/dexidp/dex"],
+   "used_for": ["starts"],
+   "read_in": "examples/k8s/dex.yaml:89",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "deployment", "at": "examples/k8s/dex.yaml:41", "how": "reference"}],
+   "feature": "GitHub connector of the Kubernetes example",
+   "what": "Client ID of the GitHub OAuth app, from the github-client Kubernetes secret, expanded into the connector configuration."
+  },
+  {
+   "name": "GITHUB_CLIENT_SECRET",
+   "secret": true,
+   "units": ["github.com/dexidp/dex"],
+   "used_for": ["starts"],
+   "read_in": "examples/k8s/dex.yaml:90",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "deployment", "at": "examples/k8s/dex.yaml:46", "how": "reference"}],
+   "feature": "GitHub connector of the Kubernetes example",
+   "what": "Client secret of the GitHub OAuth app, from the github-client Kubernetes secret."
+  },
+  {
+   "name": "MYSQL_USER",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": "docker-compose.yaml:16",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.yaml:16", "how": "literal"}, {"where": "compose", "at": "docker-compose.yaml:25", "how": "literal"}],
+   "what": "set on the mysql and mysql8 development containers (make up)"
+  },
+  {
+   "name": "MYSQL_PASSWORD",
+   "secret": true,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": "docker-compose.yaml:17",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.yaml:17", "how": "literal"}, {"where": "compose", "at": "docker-compose.yaml:26", "how": "literal"}],
+   "what": "set on the mysql and mysql8 development containers (make up)"
+  },
+  {
+   "name": "POSTGRES_DB",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": "docker-compose.yaml:32",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.yaml:32", "how": "literal"}],
+   "what": "set on the postgres development container (make up)"
+  },
+  {
+   "name": "POSTGRES_USER",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": "docker-compose.yaml:33",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.yaml:33", "how": "literal"}],
+   "what": "set on the postgres development container (make up)"
+  },
+  {
+   "name": "POSTGRES_PASSWORD",
+   "secret": true,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": "docker-compose.yaml:34",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.yaml:34", "how": "literal"}],
+   "what": "set on the postgres development container (make up)"
+  },
+  {
+   "name": "LDAP_BASE_DN",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares", "tests"],
+   "read_in": "docker-compose.test.yaml:10",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.test.yaml:10", "how": "literal"}, {"where": "compose", "at": "docker-compose.yaml:51", "how": "literal"}],
+   "what": "set on the OpenLDAP container that the CI test job starts with docker-compose.test.yaml (.github/workflows/ci.yaml:122) and on the development one"
+  },
+  {
+   "name": "LDAP_TLS",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares", "tests"],
+   "read_in": "docker-compose.test.yaml:11",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.test.yaml:11", "how": "literal"}, {"where": "compose", "at": "docker-compose.yaml:52", "how": "literal"}],
+   "what": "set on the OpenLDAP test and development containers"
+  },
+  {
+   "name": "LDAP_TLS_VERIFY_CLIENT",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares", "tests"],
+   "read_in": "docker-compose.test.yaml:12",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "compose", "at": "docker-compose.test.yaml:12", "how": "literal"}, {"where": "compose", "at": "docker-compose.yaml:53", "how": "literal"}, {"where": "compose", "at": "examples/ldap/docker-compose.yaml:17", "how": "literal"}],
+   "what": "set on the OpenLDAP containers; the LDAP example downgrades it to try because dex sends no client certificate (examples/ldap/docker-compose.yaml:16)"
+  }
+ ],
+ "logins": [
+  {
+   "interface": "Password login page",
+   "unit": "github.com/dexidp/dex",
+   "method": "form",
+   "at": "web/templates/password.html:5",
+   "has": "action=\"{{ .PostURL }}\"",
+   "checked_at": "server/connectors/password.go:55",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "config.dev.yaml:32",
+    "user": "admin@example.com"
+   },
+   "needed_for": [
+    "Password sign-in",
+    "Resource owner password grant"
+   ],
+   "what": "Email and password of a static password of the configuration, or of one created over the gRPC API; config.dev.yaml seeds admin@example.com, whose hash is on a line not read."
+  },
+  {
+   "interface": "Login method page",
+   "unit": "github.com/dexidp/dex",
+   "method": "external provider",
+   "at": "config.dev.yaml:25",
+   "has": "type: mockCallback",
+   "checked_at": "connector/mock/connectortest.go:61",
+   "account": {
+    "from": "none",
+    "env": [],
+    "at": "connector/mock/connectortest.go:22",
+    "user": "kilgore@kilgore.trout"
+   },
+   "needed_for": [
+    "Upstream OAuth2 and OpenID Connect sign-in",
+    "Authorization response to the client"
+   ],
+   "what": "The Example connector of the development configuration answers the callback with a fixed identity, without credentials."
+  },
+  {
+   "interface": "Login method page",
+   "unit": "github.com/dexidp/dex",
+   "method": "external provider",
+   "at": "server/authflow/handler.go:58",
+   "has": "\"/auth/{connector}\"",
+   "checked_at": "server/authflow/callback.go:75",
+   "account": {
+    "from": "external",
+    "env": [],
+    "at": "server/connector.go:26",
+    "user": null
+   },
+   "needed_for": [
+    "Upstream OAuth2 and OpenID Connect sign-in",
+    "SAML sign-in",
+    "Refresh token grant"
+   ],
+   "what": "An account at the upstream provider of a configured connector (GitHub, GitLab, Google, Microsoft, LinkedIn, Bitbucket, Gitea, OpenShift, OIDC, OAuth2, SAML)."
+  },
+  {
+   "interface": "Token endpoint",
+   "unit": "github.com/dexidp/dex",
+   "method": "basic",
+   "at": "server/grants/grants.go:230",
+   "has": "authenticateClient",
+   "checked_at": "server/grants/clientauth.go:36",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "config.dev.yaml:18",
+    "user": "example-app"
+   },
+   "needed_for": [
+    "Authorization code exchange",
+    "Client credentials grant",
+    "Token introspection"
+   ],
+   "what": "Client id and secret of a registered client; config.dev.yaml seeds example-app, whose secret is a literal on line 22."
+  },
+  {
+   "interface": "gRPC management API",
+   "unit": "github.com/dexidp/dex",
+   "method": "certificate",
+   "at": "examples/grpc-client/client.go:39",
+   "has": "grpc.Dial(hostAndPort, grpc.WithTransportCredentials(creds))",
+   "checked_at": "cmd/dex/serve.go:879",
+   "account": {
+    "from": "seed",
+    "env": [],
+    "at": "examples/grpc-client/cert-gen:32",
+    "user": null
+   },
+   "needed_for": [
+    "Client and password administration over gRPC",
+    "Connector administration over gRPC",
+    "Session, identity and consent administration over gRPC"
+   ],
+   "what": "A client certificate signed by the CA the gRPC server trusts, required only when grpc.tlsClientCA is set (cmd/dex/serve.go:627); examples/grpc-client/cert-gen creates the CA, server and client certificates."
+  }
+ ],
+ "gaps": [
+  {
+   "class": "no_tests",
+   "unit": "github.com/dexidp/dex/api/v2",
+   "what": "the api/v2 module has no test",
+   "why": "no _test.go file under api/v2; it holds the generated gRPC client and messages"
+  },
+  {
+   "class": "other_kind",
+   "unit": "github.com/dexidp/dex",
+   "what": "lint: make lint runs golangci-lint (Makefile:152), and the CI Lint job runs it (.github/workflows/ci.yaml:204); make fix formats with golangci-lint fmt (Makefile:159); make kind-down deletes the test cluster (Makefile:182) and make clean deletes bin/ (Makefile:201)",
+   "why": "lint, formatting and teardown are not command kinds"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/dexidp/dex/examples",
+   "what": "whether go run ./examples/example-app (examples/example-app/README.md:7) runs from the repository root",
+   "why": "examples/ is a module of its own (examples/go.mod:1) and no go.work exists; the command was not run"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "github.com/dexidp/dex",
+   "what": "the login, consent, device, MFA and logout pages of web/templates, and the example app's pages",
+   "why": "no browser test runner or UI test file is in the repository; the Go tests call the handlers directly"
+  },
+  {
+   "class": "no_debug",
+   "unit": "github.com/dexidp/dex/examples",
+   "what": "the example app and the gRPC client",
+   "why": "no debug configuration is declared for the examples module"
+  },
+  {
+   "class": "not_started",
+   "unit": "github.com/dexidp/dex/api/v2",
+   "what": "the api/v2 module",
+   "why": "a library of generated gRPC client code, imported by the root and examples modules; it has no main package"
+  },
+  {
+   "class": "environment_file",
+   "unit": null,
+   "what": "devenv.nix turns on dotenv (devenv.nix:7)",
+   "why": "no .env file is in the repository; its variables are not known"
+  },
+  {
+   "class": "external_account_required",
+   "unit": "github.com/dexidp/dex",
+   "what": "the GitHub, GitLab, Google, Microsoft, LinkedIn, Bitbucket, Gitea, OpenShift, Crowd, Keystone, LDAP, OIDC, OAuth2 and SAML connectors",
+   "why": "each needs an application registered at the provider and a user account there"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/dexidp/dex",
+   "what": "config.dev.yaml:22 (secret of the static client example-app) and config.dev.yaml:33 (a line of the static password admin@example.com, filtered as a hash line)",
+   "why": "literal values in the development configuration; not read, not copied"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/dexidp/dex",
+   "what": ".github/workflows/ci.yaml lines 36, 45, 54, 63 (MYSQL_ROOT_PASSWORD), 40, 49, 58, 67 (the root password inline in the MySQL health command), 90 (VAULT_DEV_ROOT_TOKEN_ID), 99 (BAO_DEV_ROOT_TOKEN_ID), 135, 141, 147, 153, 159, 165 (DEX_*_PASSWORD), 178 (DEX_KEYSTONE_ADMIN_PASS), 181 (DEX_VAULT_TOKEN), 183 (DEX_OPENBAO_TOKEN)",
+   "why": "literal values of the CI test services; neither a secrets reference nor empty"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/dexidp/dex",
+   "what": "storage/ent/mysql_test.go:34 and 54, storage/ent/postgres_test.go:28, storage/sql/config_test.go:237, 271 and 308, storage/sql/postgres_test.go:30",
+   "why": "literal default passwords of the SQL and ent storage tests, used when the DEX_*_PASSWORD variable is unset"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": null,
+   "what": "examples/config-dev.yaml:227 and 295, examples/config-ad-kubelogin.yaml:25 and 58, examples/ldap/config-ldap.yaml:34 and 80, examples/k8s/dex.yaml:101 and 107",
+   "why": "literal values of secret or password keys and password hashes in the example configurations; neither a reference nor empty"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/dexidp/dex/examples",
+   "what": "examples/grpc-client/client.go:50",
+   "why": "a literal bcrypt hash of the example password the client creates"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/dexidp/dex",
+   "what": "client IDs, client secrets and password hashes read from variables whose names the configuration picks (cmd/dex/serve.go:240, 249; cmd/dex/config.go:260)",
+   "why": "the variable names are data of each deployment's configuration"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": null,
+   "what": "docker-compose.yaml lines 7 (a password inline in a commented mysql command), 17, 18, 26, 27 (MySQL passwords), 34 (POSTGRES_PASSWORD), 61 (VAULT_DEV_ROOT_TOKEN_ID), 71 (BAO_DEV_ROOT_TOKEN_ID)",
+   "why": "literal values of the development services; neither a reference nor empty"
+  },
+  {
+   "class": "other_kind",
+   "unit": null,
+   "what": "the release image is built and pushed by the docker/build-push-action step (.github/workflows/artifacts.yaml:128), and make down (Makefile:170) tears the development services down",
+   "why": "an action step without command words, and a teardown, are not command kinds"
+  }
+ ]
+}

@@ -164,7 +164,7 @@ class FlowFixtureTests(unittest.TestCase):
         asked = service.flows("flows")
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
-                         [(["app/web"], ["express", "nodejs"])])
+                         [(["."], ["python"]), (["app/web"], ["express", "nodejs", "typescript"])])
         from daodan.core import technologies
         with mock.patch.object(technologies, "ensure", side_effect=OSError("disk full")):
             failed = service.flows("flows")
@@ -697,11 +697,15 @@ class RestSchemaTests(unittest.TestCase):
             self.assertNotIn(side["handler"], {e["to"] for e in self.links["edges"] if e.get("route")})
             self.assertNotIn(side["handler"], {g.get("symbol") for g in self.links["gaps"]})
 
-    def test_a_path_key_keeps_the_schema_and_drops_base_url_and_query(self):
+    def test_a_path_key_keeps_the_schema_and_drops_a_local_base_url_and_query(self):
         key = flows.REST.key
         for path in ("/api/dogs/${dogId}", "/api/dogs/<int:id>", "/api/dogs/<id>", "/api/dogs/:id",
                      "/api/dogs/{id}", "api/dogs/{id:int}/", "${BASE}/api/dogs/${id}?full=1#top",
-                     "https://example.org:5000/api/dogs/${id}", "${A}${B}/api/dogs/${x ? '?' : y}"):
+                     "http://localhost:5000/api/dogs/${id}", "http://api:5000/api/dogs/${id}",
+                     "http://127.0.0.1/api/dogs/${id}", "http://10.0.2.2:8000/api/dogs/${id}",
+                     "http://[::1]:5000/api/dogs/${id}", "https://${HOST}.example.org/api/dogs/${id}",
+                     "http://host.docker.internal/api/dogs/${id}",
+                     "${A}${B}/api/dogs/${x ? '?' : y}"):
             with self.subTest(path=path):
                 self.assertEqual(key("api", "get", path), ("api", "GET", "/api/dogs/{}"))
         self.assertEqual(key("api", "GET", "/<lang>/about"), ("api", "GET", "/{}/about"))  # declared, not computed
@@ -710,7 +714,12 @@ class RestSchemaTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNone(key("api", "GET", path))
         self.assertIsNone(key(None, "GET", "/a"))
-        self.assertEqual(key("api", "GET", "//cdn.example.com/v1/items"), ("api", "GET", "/v1/items"))  # the host is no segment
+        # a public host is no segment and stays: the call asks that system
+        self.assertEqual(key("api", "GET", "//cdn.example.com/v1/items"), ("api", "GET", "//cdn.example.com/v1/items"))
+        self.assertEqual(key("api", "GET", "https://API.github.com:443/users/${u}?x=1"),
+                         ("api", "GET", "//api.github.com/users/{}"))
+        self.assertEqual(key("api", "GET", "http://8.8.8.8/v1"), ("api", "GET", "//8.8.8.8/v1"))
+        self.assertEqual(flows.path_schema("https://shop.example.com/v1/items"), "/v1/items")  # a declared route's base
         self.assertEqual(key("api", "GET", "file:///etc/x?y"), ("api", "GET", "/etc/x"))
         self.assertEqual(key("api", "GET", "items:batch?x=1"), ("api", "GET", "/items:batch"))  # a scheme with no host stays
         self.assertIsNone(key("api", "GET", "//[x/api"))  # a host in brackets that never closes: no reader accepts it
@@ -731,6 +740,19 @@ class RestSchemaTests(unittest.TestCase):
         self.assertEqual(len(met("/api/${kind}/${id}")), 4)  # holes meet literals loosely: every candidate stays
         self.assertEqual(met("/api/dogs/7", "POST"), [])
         self.assertEqual(met("/api/dogs/7/x"), [])
+
+    def test_a_call_to_a_public_host_meets_no_route_of_the_project(self):
+        """`fetch("https://api.github.com/users/${u}")` is no call of the project's own `GET /users/{id}`, under
+        the asked service or under the one no rule names; the same path on a local host is."""
+        routes = [{"id": service, "key": flows.REST.key(service, method, "/users/<id>")}
+                  for service, method in (("api", "GET"), (flows.ANY_SERVICE, "GET"), (flows.ANY_SERVICE, flows.ANY_METHOD))]
+        routes.append({"id": "wide", "key": flows.REST.key(flows.ANY_SERVICE, "GET", "/<host>/users/<id>")})
+
+        def met(path):
+            [(_, found)] = flows.join(flows.REST, [{"key": flows.REST.key("api", "GET", path)}], routes)
+            return [r["id"] for r in found]
+        self.assertEqual(met("https://api.github.com/users/${u}"), [])
+        self.assertEqual(met("http://localhost:8000/users/${u}"), ["api"])
 
 
 class StoreReadTests(unittest.TestCase):

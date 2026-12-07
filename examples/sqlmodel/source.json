@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/fastapi/sqlmodel",
+  "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+  "licence": "MIT",
+  "why": "Typed Python SQL models with SQLAlchemy and Pydantic, SQLite and FastAPI tutorials, and optional CI database fixtures."
+}

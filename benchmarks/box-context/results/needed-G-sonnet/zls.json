@@ -1,0 +1,114 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "zig-out/bin/zls",
+      "--help"
+     ],
+     "source": "proposal",
+     "declared_in": null,
+     "has": null,
+     "rests_on": [
+      "CONTRIBUTING.md:13",
+      "CONTRIBUTING.md:31"
+     ],
+     "why": "ZLS is a language server on stdio with no interface of its own. `zig build` installs the binary at zig-out/bin/zls, which the contributing guide points editors to. It is started with its help flag to show it runs.",
+     "port": null,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "zig",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "CONTRIBUTING.md:13",
+      "has": "- `zig build`: compile and install zls executable to `zig-out/bin/zls`",
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "zig",
+      "build",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "CONTRIBUTING.md:21",
+     "has": "Use `zig build test` to run the ZLS test suite. This includes the following kinds of tests:",
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "zig build test",
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "zls": [
+       null
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "zls"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 20692,
+  "repeated": 2955,
+  "received": 1199,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[],\"read\":[{\"path\":\"CONTRIBUTING.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "CONTRIBUTING.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig-out/bin/zls\",\"--help\"],\"source\":\"proposal\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"CONTRIBUTING.md:13\",\"CONTRIBUTING.md:31\"],\"why\":\"ZLS is a language server on stdio with no interface of its own. `zig build` installs the binary at zig-out/bin/zls, which the contributing guide points editors to. It is started with its help flag to show it runs.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":null,\"build\":{\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\"],\"source\":\"project\",\"declared_in\":\"CONTRIBUTING.md:13\",\"has\":\"- `zig build`: compile and install zls executable to `zig-out/bin/zls`\",\"rests_on\":[],\"why\":null},\"prepare\":null},{\"kind\":\"tests\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"zig\",\"build\",\"test\"],\"source\":\"project\",\"declared_in\":\"CONTRIBUTING.md:21\",\"has\":\"Use `zig build test` to run the ZLS test suite. This includes the following kinds of tests:\",\"rests_on\":[],\"why\":null,\"surface\":null,\"port\":null,\"runner\":\"zig build test\",\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  }
+ ]
+}

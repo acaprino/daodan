@@ -87,6 +87,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.languages._treesitter import descendants
 
 VERSION = "0.2.16"  # scip-dotnet's release, published 2026-10-21, at the commit its tag names
 COMMIT = "fadd98aebb1ede2c55801636360c002679b54112"
@@ -212,11 +213,7 @@ def _node(index, rel: str, occurrence):
 
 def _nodes(index, rel: str):
     tree = index.tree(rel, "csharp") if rel.endswith(".cs") else None
-    stack = [tree.root_node] if tree is not None else []
-    while stack:
-        node = stack.pop()
-        stack.extend(node.children)
-        yield node
+    return descendants(tree.root_node, mirrored=True) if tree is not None else iter(())
 
 
 def _positional(index, rel: str, occurrence) -> bool:

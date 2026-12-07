@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/wikimedia/wikipedia-ios",
+  "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
+  "licence": "MIT",
+  "why": "Native Wikipedia iOS client. The public article uses mobile HTML inside WKWebView, with shared Swift packages and Xcode unit and UI-test schemes."
+}

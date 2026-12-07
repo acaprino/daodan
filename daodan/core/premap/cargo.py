@@ -10,6 +10,8 @@ also yields Cargo's package graph, including development, build and target-speci
 member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
 its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
 wait for its port is no compile); no port, no surface: the printed address and the module's technologies say them.
+Each workspace's tests are `cargo test` in its root, declared by its manifest, with `--workspace` where it has more
+than one member: Cargo's own command for the tests of every member, the binaries' included.
 """
 from __future__ import annotations
 
@@ -17,6 +19,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 import tomllib
+
+from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
@@ -67,7 +71,7 @@ def read(context, commands, results):
         by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     root = next((r["root"] for r in results if r.get("root")), "/")
     gaps, units, workspaces, toolchains, seen = [], [], [], [], set()
-    starts, builds = [], []
+    starts, builds, tests = [], [], {}
     graphs = {}
 
     def rel(path: str) -> str:
@@ -150,9 +154,12 @@ def read(context, commands, results):
                                  "declared_in": ws_manifest if isinstance(written, dict) else manifest}
                     if toolchain not in toolchains:
                         toolchains.append(toolchain)
+        tests.setdefault(ws_root, {"root": ws_root, "runner": RUST_RUNNER, "declared_in": ws_manifest,
+                                   "args": ["--workspace"] if len(members) > 1 else []})
         if (len(member_dirs) > 1 or member_dirs != [ws_root]) and not any(w["root"] == ws_root for w in workspaces):
             workspaces.append({"tool": "cargo", "root": ws_root, "members": member_dirs})
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
                       **({"package_graphs": list(graphs.values())} if graphs else {}),
                       **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
-                         if starts else {})}, "gaps": gaps}
+                         if starts else {}),
+                      **({"tests": sorted(tests.values(), key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dani-garcia/vaultwarden",
+  "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
+  "licence": "AGPL-3.0-only",
+  "why": "Rust Rocket server implementing the Bitwarden client API (about 317 routes mounted from a handful of files), Diesel over SQLite/MySQL/PostgreSQL chosen by Cargo features, one big configuration macro, an admin panel, scheduled jobs, and a Web Vault that is a downloaded external build."
+}

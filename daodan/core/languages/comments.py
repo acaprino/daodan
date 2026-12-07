@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ._treesitter import _COMMENT_NODE_TYPES
+from ._treesitter import _COMMENT_NODE_TYPES, descendants
 
 __all__ = [
     "COMMENT_NODES",
@@ -85,11 +85,8 @@ def tree_comments(root: Any, source: bytes) -> list[CommentToken]:
     the lines of the file are, not the bytes the tree counts.
     """
     out: list[CommentToken] = []
-    stack = [root]
-    while stack:
-        node = stack.pop()
+    for node in descendants(root, descend=lambda node: node.type not in COMMENT_NODES):
         if node.type not in COMMENT_NODES:
-            stack.extend(reversed(node.children))
             continue
         raw = source[node.start_byte : node.end_byte].decode("utf-8", errors="replace").rstrip("\r\n")
         before = source[node.start_byte - node.start_point[1] : node.start_byte].decode("utf-8", errors="replace")

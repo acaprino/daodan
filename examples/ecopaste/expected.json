@@ -1,0 +1,903 @@
+{
+  "languages": [
+    {
+      "path": "src/main.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "src/styles/global.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "src-tauri/migrations/0001_init.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "language": "JSON"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/pr-check.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "src-tauri/assets/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "src-tauri/assets/sounds/copy.mp3",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "eco-paste",
+      "root": ".",
+      "kind": "npm-package",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "index.html",
+          "src/main.tsx"
+        ],
+        "tsconfig": "tsconfig.json"
+      }
+    },
+    {
+      "name": "EcoPaste",
+      "root": "src-tauri",
+      "kind": "cargo-crate",
+      "manifest": "src-tauri/Cargo.toml",
+      "source_roots": [
+        "src-tauri/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src-tauri/src/main.rs",
+          "src-tauri/src/lib.rs",
+          "src-tauri/build.rs"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": ">=20",
+      "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/pr-check.yml#jobs.frontend.steps.node-version"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.33.1",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "rust",
+      "version": "1.96.0",
+      "declared_in": "rust-toolchain.toml#toolchain.channel"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "eco-paste",
+      "name": "@tauri-apps/api",
+      "scope": "runtime",
+      "declared": "^2.11.1",
+      "resolved": "2.11.1",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@tauri-apps/plugin-dialog",
+      "scope": "runtime",
+      "declared": "^2.7.2",
+      "resolved": "2.7.2",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@tauri-apps/plugin-log",
+      "scope": "runtime",
+      "declared": "^2.9.0",
+      "resolved": "2.9.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@tauri-apps/plugin-os",
+      "scope": "runtime",
+      "declared": "^2.3.2",
+      "resolved": "2.3.2",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "ahooks",
+      "scope": "runtime",
+      "declared": "^3.9.7",
+      "resolved": "3.9.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "antd",
+      "scope": "runtime",
+      "declared": "^6.6.0",
+      "resolved": "6.6.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "clsx",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "dompurify",
+      "scope": "runtime",
+      "declared": "^3.4.13",
+      "resolved": "3.4.13",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "i18next",
+      "scope": "runtime",
+      "declared": "^26.3.6",
+      "resolved": "26.3.6(typescript@5.8.3)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "motion",
+      "scope": "runtime",
+      "declared": "^12.43.0",
+      "resolved": "12.43.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "overlayscrollbars",
+      "scope": "runtime",
+      "declared": "^2.16.0",
+      "resolved": "2.16.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "overlayscrollbars-react",
+      "scope": "runtime",
+      "declared": "^0.5.6",
+      "resolved": "0.5.6(overlayscrollbars@2.16.0)(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.8",
+      "resolved": "19.2.8(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "react-i18next",
+      "scope": "runtime",
+      "declared": "^17.0.11",
+      "resolved": "17.0.11(i18next@26.3.6(typescript@5.8.3))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.8.3)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "react-router",
+      "scope": "runtime",
+      "declared": "^7.18.2",
+      "resolved": "7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "react-virtuoso",
+      "scope": "runtime",
+      "declared": "^4.18.11",
+      "resolved": "4.18.11(react-dom@19.2.8(react@19.2.8))(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "tailwind-merge",
+      "scope": "runtime",
+      "declared": "^3.6.0",
+      "resolved": "3.6.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "tauri-plugin-macos-permissions-api",
+      "scope": "runtime",
+      "declared": "2.3.0",
+      "resolved": "2.3.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "valtio",
+      "scope": "runtime",
+      "declared": "^2.3.2",
+      "resolved": "2.3.2(@types/react@19.2.18)(react@19.2.8)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@biomejs/biome",
+      "scope": "dev",
+      "declared": "^2.5.8",
+      "resolved": "2.5.8",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@commitlint/cli",
+      "scope": "dev",
+      "declared": "^21.2.1",
+      "resolved": "21.2.1(@types/node@25.9.5)(conventional-commits-filter@5.0.0)(conventional-commits-parser@6.4.0)(typescript@5.8.3)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@commitlint/config-conventional",
+      "scope": "dev",
+      "declared": "^21.2.0",
+      "resolved": "21.2.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@iconify-json/lets-icons",
+      "scope": "dev",
+      "declared": "^1.2.2",
+      "resolved": "1.2.2",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@iconify-json/lucide",
+      "scope": "dev",
+      "declared": "^1.2.123",
+      "resolved": "1.2.123",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@iconify-json/ph",
+      "scope": "dev",
+      "declared": "^1.2.2",
+      "resolved": "1.2.2",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@release-it/bumper",
+      "scope": "dev",
+      "declared": "^7.0.6",
+      "resolved": "7.0.6(release-it@20.2.1(@types/node@25.9.5))",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@release-it/conventional-changelog",
+      "scope": "dev",
+      "declared": "^11.0.1",
+      "resolved": "11.0.1(conventional-commits-filter@5.0.0)(conventional-commits-parser@6.4.0)(release-it@20.2.1(@types/node@25.9.5))",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@tauri-apps/cli",
+      "scope": "dev",
+      "declared": "^2.11.4",
+      "resolved": "2.11.4",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^25.9.5",
+      "resolved": "25.9.5",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "^19.2.18",
+      "resolved": "19.2.18",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "^19.2.4",
+      "resolved": "19.2.4(@types/react@19.2.18)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "@vitejs/plugin-react",
+      "scope": "dev",
+      "declared": "^4.7.0",
+      "resolved": "4.7.0(vite@7.3.6(@types/node@25.9.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.102.0)(tsx@4.23.12)(yaml@2.9.0))",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "lint-staged",
+      "scope": "dev",
+      "declared": "^17.3.0",
+      "resolved": "17.3.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "npm-run-all",
+      "scope": "dev",
+      "declared": "^4.1.5",
+      "resolved": "4.1.5",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "release-it",
+      "scope": "dev",
+      "declared": "^20.2.1",
+      "resolved": "20.2.1(@types/node@25.9.5)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "sass",
+      "scope": "dev",
+      "declared": "^1.102.0",
+      "resolved": "1.102.0",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "simple-git-hooks",
+      "scope": "dev",
+      "declared": "^2.13.1",
+      "resolved": "2.13.1",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "tsx",
+      "scope": "dev",
+      "declared": "^4.23.12",
+      "resolved": "4.23.12",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "~5.8.3",
+      "resolved": "5.8.3",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "unocss",
+      "scope": "dev",
+      "declared": "^66.7.5",
+      "resolved": "66.7.5(vite@7.3.6(@types/node@25.9.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.102.0)(tsx@4.23.12)(yaml@2.9.0))",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "eco-paste",
+      "name": "vite",
+      "scope": "dev",
+      "declared": "^7.3.6",
+      "resolved": "7.3.6(@types/node@25.9.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.102.0)(tsx@4.23.12)(yaml@2.9.0)",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.11.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "serde",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.0.229",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "serde_json",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.0.151",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "thiserror",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.0.20",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "anyhow",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.0.104",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-log",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.9.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "log",
+      "scope": "runtime",
+      "declared": "0.4",
+      "resolved": "0.4.33",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "sqlx",
+      "scope": "runtime",
+      "declared": "0.9",
+      "resolved": "0.9.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "chrono",
+      "scope": "runtime",
+      "declared": "0.4",
+      "resolved": "0.4.45",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "blake3",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.8.6",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "clipboard-rs",
+      "scope": "runtime",
+      "declared": "0.3",
+      "resolved": "0.3.5",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "uuid",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.24.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "regex",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.13.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tokio",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.53.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-global-shortcut",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.3.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-single-instance",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.4.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-opener",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.5.4",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-dialog",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.7.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-prevent-default",
+      "scope": "runtime",
+      "declared": "5",
+      "resolved": "5.0.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "auto-launch",
+      "scope": "runtime",
+      "declared": "0.6",
+      "resolved": "0.6.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "rodio",
+      "scope": "runtime",
+      "declared": "0.20",
+      "resolved": "0.20.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "file_icon_provider",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.0.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "image",
+      "scope": "runtime",
+      "declared": "0.25",
+      "resolved": "0.25.10",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-os",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.3.2",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-updater",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.10.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "time",
+      "scope": "runtime",
+      "declared": "0.3",
+      "resolved": "0.3.55",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "drag",
+      "scope": "runtime",
+      "declared": "2.1",
+      "resolved": "2.1.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "zip",
+      "scope": "runtime",
+      "declared": "4.6",
+      "resolved": "4.6.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "walkdir",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.5.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tempfile",
+      "scope": "runtime",
+      "declared": "3",
+      "resolved": "3.27.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "argon2",
+      "scope": "runtime",
+      "declared": "0.5",
+      "resolved": "0.5.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "chacha20poly1305",
+      "scope": "runtime",
+      "declared": "0.10",
+      "resolved": "0.10.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "rand",
+      "scope": "runtime",
+      "declared": "0.8",
+      "resolved": "0.8.7",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "zeroize",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.9.0",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "url",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.5.8",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-build",
+      "scope": "build",
+      "declared": "2",
+      "resolved": "2.6.3",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tokio",
+      "scope": "dev",
+      "declared": "1",
+      "resolved": "1.53.1",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "core-graphics",
+      "scope": "runtime",
+      "declared": "0.25",
+      "resolved": "0.25.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "objc2",
+      "scope": "runtime",
+      "declared": "0.6",
+      "resolved": "0.6.4",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "objc2-foundation",
+      "scope": "runtime",
+      "declared": "0.3",
+      "resolved": "0.3.2",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "objc2-app-kit",
+      "scope": "runtime",
+      "declared": "0.3",
+      "resolved": "0.3.2",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-nspanel",
+      "scope": "runtime",
+      "declared": "https://github.com/ahkohd/tauri-nspanel",
+      "resolved": "2.1.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "plist",
+      "scope": "runtime",
+      "declared": "1",
+      "resolved": "1.10.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "tauri-plugin-macos-permissions",
+      "scope": "runtime",
+      "declared": "2",
+      "resolved": "2.3.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "winapi",
+      "scope": "runtime",
+      "declared": "0.3",
+      "resolved": "0.3.9",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"windows\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "windows-registry",
+      "scope": "runtime",
+      "declared": "0.6",
+      "resolved": "0.6.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"windows\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "windows-result",
+      "scope": "runtime",
+      "declared": "0.4",
+      "resolved": "0.4.1",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"windows\").dependencies"
+    },
+    {
+      "unit": "EcoPaste",
+      "name": "windows",
+      "scope": "runtime",
+      "declared": "0.52",
+      "resolved": "0.52.0",
+      "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"windows\").dependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "eco-paste",
+      "evidence": "src/main.tsx#L10"
+    },
+    {
+      "name": "Ant Design",
+      "unit": "eco-paste",
+      "evidence": "package.json"
+    },
+    {
+      "name": "Valtio",
+      "unit": "eco-paste",
+      "evidence": "package.json"
+    },
+    {
+      "name": "UnoCSS",
+      "unit": "eco-paste",
+      "evidence": "vite.config.ts#L3"
+    },
+    {
+      "name": "Vite",
+      "unit": "eco-paste",
+      "evidence": "vite.config.ts#L9"
+    },
+    {
+      "name": "Tauri",
+      "unit": "EcoPaste",
+      "evidence": "src-tauri/Cargo.toml#L23"
+    },
+    {
+      "name": "SQLx",
+      "unit": "EcoPaste",
+      "evidence": "src-tauri/src/db/init.rs#L2"
+    }
+  ],
+  "services": [
+    {
+      "name": "EcoPaste release feed",
+      "kind": "http",
+      "evidence": "src-tauri/src/update.rs#L16"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": "The two manifests and source contracts admit static reading; native execution requires macOS or Windows and platform prerequisites."
+  },
+  "traps": [
+    "The root pnpm package eco-paste and the src-tauri crate EcoPaste are separate build units with separate lockfiles.",
+    "Tauri dev invokes pnpm dev, which generates icons and starts Vite on port 1420; that web server by itself lacks the native clipboard IPC host.",
+    "Icons under src-tauri/icons are generated, not tracked, and native test CI runs pnpm build:icon first.",
+    "Clipboard history is stored in a local SQLite database. The application opens or creates it and runs bundled migrations at startup.",
+    "Release CI uses a Tauri action with platform target and server-side signing references; it is separate from the local build script."
+  ]
+}

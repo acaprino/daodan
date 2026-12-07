@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/go-gorm/gorm",
+  "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+  "licence": "MIT",
+  "why": "Go ORM library with explicit dialect plugins, chainable query APIs, statement callbacks, transactions and migrations. A separate nested Go test module replaces gorm.io/gorm with the local checkout and tests SQLite, MySQL, MariaDB, PostgreSQL, SQL Server, TiDB and openGauss through a declared CI matrix."
+}

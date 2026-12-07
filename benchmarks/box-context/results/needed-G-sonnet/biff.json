@@ -1,0 +1,61 @@
+{
+ "mode": "G",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [],
+   "gaps": [
+    {
+     "kind": "starts",
+     "why": "The root unit is a source tree of 5 files with no manifest, entry process, node or FOUND command. The only start in the README (`clj -M:run dev`, line 32) belongs to the separate biff-starter repo that the README tells the reader to clone, not to this tree. The libraries under libs/ are separate modules.",
+     "unit": "project"
+    },
+    {
+     "kind": "tests",
+     "why": "No test tool, manifest line, node or FOUND command is given for this unit. Neither the README nor AGENTS.md mentions a test command, so any command would be invented.",
+     "unit": "project"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 24728,
+  "repeated": 6076,
+  "received": 1031,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The root unit is a source tree of 5 files with no manifest, entry, or nodes. The README's `clj -M:run dev` belongs to the separate biff-starter project, not to this repository.\"},{\"kind\":\"tests\",\"why\":\"No test command or test tool is shown in the README, manifest, or nodes. AGENTS.md (150 bytes, not shown) may say how tests run, so I am reading it first.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The root unit is a source tree of 5 files with no manifest, entry process, node or FOUND command. The only start in the README (`clj -M:run dev`, line 32) belongs to the separate biff-starter repo that the README tells the reader to clone, not to this tree. The libraries under libs/ are separate modules.\"},{\"kind\":\"tests\",\"why\":\"No test tool, manifest line, node or FOUND command is given for this unit. Neither the README nor AGENTS.md mentions a test command, so any command would be invented.\"}],\"read\":[]}\n"
+  }
+ ]
+}

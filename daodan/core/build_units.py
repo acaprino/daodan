@@ -165,8 +165,11 @@ def _pnpm_workspace(inv, rel, text):
 
 def _lerna(inv, rel, text):
     data = json.loads(text)
-    packages = data.get("packages") if isinstance(data, dict) else None
-    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages or [] if isinstance(p, str)])]
+    if not isinstance(data, dict):
+        return [_unit(rel, "lerna-workspace", None, members=[])]
+    packages = data.get("packages", ["packages/*"])  # Lerna defaults to `packages/*` when omitted
+    return [_unit(rel, "lerna-workspace", None, members=[p for p in packages if isinstance(p, str)]
+                  if isinstance(packages, list) else [])]
 
 
 def _deno(inv, rel, text):
@@ -666,6 +669,12 @@ def _buf(inv, rel, text):
             for m in modules or [{"path": ".", "name": data.get("name")}]]
 
 
+def _clojure(inv, rel, text):
+    """Static unit registration for `deps.edn` without a hand-written EDN parser: `premap/clojure.py` runs
+    `clojure.tools.deps.edn/create-edn-maps` in Daodan's container for alias details."""
+    return [_unit(rel, "clojure-project", None)]
+
+
 def _daodan_plugin(inv, rel, text):
     data = tomllib.loads(text)
     if data.get("schema") != "daodan/v1":
@@ -688,7 +697,8 @@ READERS: dict[str, tuple[str, object]] = {
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _gemfile),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _melos), "Package.swift": ("swiftpm", _package_swift),
     "mix.exs": ("mix", _mix), "CMakeLists.txt": ("cmake", _cmake), "stack.yaml": ("stack", _stack),
-    "build.sbt": ("sbt", _sbt), "build.zig.zon": ("zig", _zig), "Project.toml": ("julia", _julia),
+    "build.sbt": ("sbt", _sbt), "build.zig.zon": ("zig", _zig), "deps.edn": ("clojure", _clojure),
+    "Project.toml": ("julia", _julia),
     "dune-project": ("dune", _dune), "buf.yaml": ("buf", _buf), "plugin.toml": ("daodan", _daodan_plugin),
 }
 

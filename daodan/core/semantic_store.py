@@ -981,8 +981,8 @@ def build_semantic_store(
                 INSERT INTO main.sem_graph_meta SELECT * FROM prev_snap.sem_graph_meta;
             """)
         else:
-            from daodan.core.store_graph_metrics import build_metrics
-            build_metrics(db, prefix="sem", temporary=False,
+            from daodan.core.store_graph_metrics import build_pagerank_and_cycles
+            build_pagerank_and_cycles(db, prefix="sem", temporary=False,
                           nodes="SELECT file FROM sem_coverage WHERE verified=1",
                           edges="SELECT source,target FROM sem_edges")
 
@@ -2118,6 +2118,8 @@ def build_stale_callers(base, candidate, *, limit=100,
 
         from collections import deque
 
+        # Change impact analysis: breadth-first search (BFS) over reversed call edges,
+        # from each changed symbol to its callers, with the depth of the first arrival.
         edit_queue = deque()
         for item in changed:
             if item["change_kind"] in {"interface_changed", "effects_changed", "added", "removed"}:
@@ -2196,7 +2198,7 @@ def build_stale_callers(base, candidate, *, limit=100,
 
         nodes = ({item["symbol_id"] for item in changed if new.get(item["symbol_id"]) is not None}
                  | set(edit) | set(validation) | set(green))
-        components = _scc_components(nodes, forward)
+        components = _tarjan_scc(nodes, forward)
         component_of = {}
         for position, component in enumerate(components):
             for symbol_id in component["symbols"]:
@@ -2229,62 +2231,14 @@ def build_stale_callers(base, candidate, *, limit=100,
         }
 
 
-def _scc_components(nodes, forward):
-    """Tarjan SCCs over the candidate graph induced by the impacted nodes."""
-    index_counter = [0]
-    indices: dict[str, int] = {}
-    lowlink: dict[str, int] = {}
-    stack: list[str] = []
-    on_stack: set[str] = set()
-    components = []
-
-    def neighbors(node):
-        return sorted(item for item in forward.get(node, ()) if item in nodes)
-
-    for root in sorted(nodes):
-        if root in indices:
-            continue
-        work = [(root, 0)]
-        while work:
-            node, child_pos = work[-1]
-            if child_pos == 0:
-                indices[node] = lowlink[node] = index_counter[0]
-                index_counter[0] += 1
-                stack.append(node)
-                on_stack.add(node)
-            recurse = False
-            children = neighbors(node)
-            for position in range(child_pos, len(children)):
-                child = children[position]
-                if child not in indices:
-                    work[-1] = (node, position + 1)
-                    work.append((child, 0))
-                    recurse = True
-                    break
-                if child in on_stack:
-                    lowlink[node] = min(lowlink[node], indices[child])
-            if recurse:
-                continue
-            if lowlink[node] == indices[node]:
-                component = []
-                while True:
-                    item = stack.pop()
-                    on_stack.remove(item)
-                    component.append(item)
-                    if item == node:
-                        break
-                component.sort()
-                components.append({
-                    "symbols": component,
-                    "cyclic": len(component) > 1 or component[0] in forward.get(component[0], ()),
-                    "atomic": True,
-                })
-            work.pop()
-            if work:
-                parent = work[-1][0]
-                lowlink[parent] = min(lowlink[parent], lowlink[node])
-    components.sort(key=lambda item: item["symbols"])
-    return components
+def _tarjan_scc(nodes, forward):
+    """Strongly connected components of the graph induced by `nodes`, as component records."""
+    from daodan.core import graph_algorithms
+    return [{"symbols": component,
+             "cyclic": len(component) > 1 or component[0] in forward.get(component[0], ()),
+             "atomic": True}
+            for component in sorted(graph_algorithms.strongly_connected_components(
+                nodes, lambda node: forward.get(node, ())))]
 
 
 def _component_order(components, forward, component_of):

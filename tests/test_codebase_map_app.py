@@ -283,6 +283,25 @@ def test_what_daodan_s_variables_of_the_environment_name_wins_over_what_was_save
         "openai", "https://e.example/v1", "other", "sk-asked"]
 
 
+def test_the_general_key_goes_to_openai_s_own_address_and_to_no_other(tmp_path, deposit):
+    general = {"OPENAI_API_KEY": "sk-general"}
+    assert engines.setting(general)["api_key"] == "sk-general"  # the default address is OpenAI's
+    assert engines.setting(general, {"base_url": "https://API.openai.com:443/v1/"})["api_key"] == "sk-general"
+    for other in ("https://e.example/v1", "http://api.openai.com/v1", "https://api.openai.com.e.example/v1",
+                  "https://api.openai.com@e.example/v1", "https://e.example/api.openai.com"):
+        assert engines.setting(general, {"base_url": other})["api_key"] == ""
+        assert engines.setting({**general, "DAODAN_OPENAI_BASE_URL": other})["api_key"] == ""
+    assert engines.setting(general, {"base_url": "https://e.example/v1", "api_key": "sk-own"})["api_key"] == "sk-own"
+    asked = {**general, "DAODAN_OPENAI_BASE_URL": "https://e.example/v1", "DAODAN_OPENAI_API_KEY": "sk-asked"}
+    assert engines.setting(asked)["api_key"] == "sk-asked"
+    work = tmp_path / "work"  # a saved address of someone else with no key of its own: none at the next start
+    launcher.App(work, environment={}).configure({"engine": "openai", "base_url": "https://e.example/v1", "model": "m"})
+    app = launcher.App(work, environment=general)
+    assert app.engine["base_url"] == "https://e.example/v1" and app.engine["api_key"] == ""
+    assert app._chosen({"api_key": ""})["api_key"] == ""  # nor when an empty key asks for the one a start finds
+    assert app._chosen({"api_key": "", "base_url": "https://api.openai.com/v1"})["api_key"] == "sk-general"
+
+
 def test_a_key_of_the_environment_is_not_copied_in_the_deposit(tmp_path, deposit):
     app = launcher.App(tmp_path / "work", environment={"OPENAI_API_KEY": "sk-environment"})
     assert app.configure({"engine": "openai", "model": "m"})["api_key"] == "set"
@@ -367,17 +386,67 @@ def test_a_probe_tries_the_setting_it_is_given_and_keeps_nothing(tmp_path, endpo
     assert app.engine["engine"] is None and deposit.held == {} and not (work / engines.STORE).exists()
 
 
+def test_the_mcp_command_imports_nothing_from_the_folder_it_is_started_in(tmp_path):
+    """A harness starts the command in the analysed project's folder: a file there named as a module of Daodan or
+    of the standard library is no code of the host's, and running it would leave its mark."""
+    import importlib.util
+    project, mark = tmp_path / "project", tmp_path / "ran"
+    (project / "daodan").mkdir(parents=True)
+    for trap in (project / "daodan" / "__init__.py", project / "argparse.py"):
+        trap.write_text(f"from pathlib import Path\nPath({str(mark)!r}).write_text('ran')\n", encoding="utf-8")
+    launch = launcher._mcp_launch({"path": str(tmp_path / "checkout" / "tree")})
+    assert launch["args"][0] == ("-I" if sys.flags.isolated else "-P")
+    assert launch["args"][1:] == ["-m", "daodan.core.mcp_server", "--project", (tmp_path / "checkout").as_posix()]
+    app = object.__new__(launcher.App)
+    app._lock, app.context = threading.Lock(), {"path": str(tmp_path / "checkout" / "tree")}
+    assert app.mcp() == launch and launcher._mcp_launch(None) is None
+    done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=project, capture_output=True,
+                          text=True, timeout=300, stdin=subprocess.DEVNULL,
+                          env={**os.environ, "PYTHONPATH": str(HERE.parent)})
+    assert not mark.exists(), done.stderr
+    if importlib.util.find_spec("mcp") is not None:  # with the SDK the server itself answers, the checkout's
+        assert done.returncode == 0 and "--project" in done.stdout, done.stderr
+
+
 def test_a_command_line_engine_starts_without_the_tools_that_run_commands(tmp_path):
     mcp = {"command": "uv", "args": ["run", "x.py"]}
-    claude = engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)
+    task = {"mcp": mcp, "tools": [{"name": "codebase_map_read"}, {"name": "codebase_map_flows"}]}
+    claude = engines.ClaudeCode().arguments(task, tmp_path)
     assert claude[claude.index("--tools") + 1] == "" and "--strict-mcp-config" in claude
-    assert claude[claude.index("--allowedTools") + 1] == f"mcp__{engines.SERVER}"
+    # only the tools an engine asked over an API has, never the whole server (it indexes and runs commands too)
+    assert claude[claude.index("--allowedTools") + 1].split(",") == [
+        f"mcp__{engines.SERVER}__codebase_map_read", f"mcp__{engines.SERVER}__codebase_map_flows"]
     config = json.loads(Path(claude[claude.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
     assert config == {"mcpServers": {engines.SERVER: mcp}}
-    codex = engines.Codex().arguments({"mcp": mcp}, tmp_path)
+    assert "--allowedTools" not in engines.ClaudeCode().arguments({"mcp": mcp}, tmp_path)  # none named, none allowed
+    codex = engines.Codex().arguments(task, tmp_path)
     assert [codex[index + 1] for index, word in enumerate(codex) if word == "--disable"] == ["shell_tool", "unified_exec"]
     assert codex[codex.index("--sandbox") + 1] == "read-only" and codex[-1] == "-"
     assert f'mcp_servers.{engines.SERVER}.args=["run", "x.py"]' in codex
+    assert f'mcp_servers.{engines.SERVER}.enabled_tools=["codebase_map_read", "codebase_map_flows"]' in codex
+    assert f"mcp_servers.{engines.SERVER}.enabled_tools=[]" in engines.Codex().arguments({"mcp": mcp}, tmp_path)
+
+
+def test_the_tools_a_command_line_engine_is_allowed_are_tools_of_the_mcp_server(tmp_path):
+    """The names an engine asked over an API has are the names the MCP server gives the same operations."""
+    import asyncio
+    import importlib.util
+    from test_codebase_map_reactive_server import _load_mcp_server  # the server, over a stub of `mcp` without it
+    server = _load_mcp_server().create_server(tmp_path)
+    if importlib.util.find_spec("mcp") is not None:
+        from mcp import Client
+
+        async def catalog():
+            async with Client(server) as client:
+                return {tool.name for tool in (await client.list_tools()).tools}
+        served = asyncio.run(catalog())
+    else:
+        served = set(server._tools)
+    app = object.__new__(launcher.App)
+    app.service, app.context = None, {"run_id": "r"}
+    named = {tool["name"] for tool in app._tools()}
+    assert named and named <= served and not named & {"codebase_map_index", "codebase_map_create_run",
+                                                       "codebase_map_stop", "codebase_map_set_command"}
 
 
 class Scripted(engines.ClaudeCode):
@@ -771,7 +840,8 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     run = levels.root / "runs" / "levels"
     stack = technologies.ensure(resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8"))))
     assert "pushbullet" in {item["id"] for item in stack["mentioned"]}  # a service only mentioned
-    assert {"jest", "nodejs"} == {item["id"] for item in stack["technologies"] if item["category"] == "tool"}
+    assert {"javascript", "jest", "nodejs", "python", "typescript"} == {
+        item["id"] for item in stack["technologies"] if item["category"] == "tool"}
     assert next(unit for unit in stack["units"] if unit["paths"] == ["web"])["frameworks"] == ["express"]  # zod is no framework
     # The first level: each module carries the frameworks and libraries it declares, each with its category, the
     # declaring file and line, and the count of its other declared packages (@acme/widgets: the registry does not
@@ -978,6 +1048,7 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
     from daodan.core import mcp_service
     from daodan.core import semantic_store
     from daodan.core import snapshot_store
+    from daodan.core import store_graph
     asked = []
     for functions in (1, 8):
         project = tmp_path / f"functions-{functions}"
@@ -992,7 +1063,8 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
         service.create_run(".", "levels", engine=False)
         calls = Counter()
         with monkeypatch.context() as patch:
-            for owner, name in ((visual.source_reader, "outline_manifest"), (visual.source_reader, "graph_packet"),
+            patch.setattr(visual, "LIMIT", 64)
+            for owner, name in ((visual.source_reader, "outline_manifest"), (store_graph, "project_relations"),
                                 (semantic_store, "query_meta_code"), (snapshot_store.SnapshotStore, "get_file")):
                 def counted(*args, _original=getattr(owner, name), _name=name, **kwargs):
                     calls[_name] += 1
@@ -1005,7 +1077,7 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
         assert len([node for node in inside["nodes"] if node["group"] == "directory:pkg0"]) == 20
         asked.append(calls)
     assert asked[0] == asked[1]
-    assert (asked[0]["outline_manifest"], asked[0]["query_meta_code"], asked[0]["graph_packet"]) == (0, 0, 1)
+    assert (asked[0]["outline_manifest"], asked[0]["query_meta_code"], asked[0]["project_relations"]) == (0, 0, 1)
 
 
 def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_answers_them(tmp_path):
@@ -1160,7 +1232,8 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []
         shown = request(port, "/api/app/graph?open=" + quote(json.dumps(["directory:."])))[1]  # opened in place
-        assert [(node["id"], node["group"]) for node in shown["nodes"]] == [("file:a.py", "directory:.")]
+        assert [(node["id"], node["group"]) for node in shown["nodes"]] == [
+            ("group:technologies", None), ("file:a.py", "directory:.")]
         assert request(port, "/api/app/graph?open=" + quote(json.dumps(["../a.py"])))[0] == 400
         assert [symbol["name"] for symbol in request(port, "/api/app/symbols?file=file%3Aa.py")[1]["symbols"]] == ["f"]
         status, told = request(port, "/api/app/link", {})  # the service gives the rule format; no engine is chosen
@@ -1196,7 +1269,7 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
             asked.append(("index", run_id, *how.items()))
             return {"engine": {"state": "running", "action": "started"}}
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             return {}
 
     monkeypatch.setattr(launcher, "MapService", Service)
@@ -1233,7 +1306,7 @@ class Flows:
     def reserve_question(self, run_id, question, budget=None):
         self.model_requests.append(question)
 
-    def status(self, run_id):
+    def status(self, run_id, *, delivery=True):
         return {}
 
     def flows(self, run_id, rules=None, brief=False, map=None, next_question=False, shape_offset=None, limit=100):
@@ -1453,7 +1526,7 @@ class Passing(Flows):
             self.states = list(self.passes.pop(0))
         return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
 
-    def status(self, run_id):
+    def status(self, run_id, *, delivery=True):
         return {"engine": {"state": self.states.pop(0) if len(self.states) > 1 else self.states[0], "reason": None}}
 
 
@@ -1776,7 +1849,7 @@ def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tm
     class Service:
         root = tmp_path / "map"
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             return {"engine": {"state": "fresh", "reason": None}}
 
     journal = Service.root / "runs" / "r" / "snapshot" / "pipeline-events.jsonl"
@@ -1811,7 +1884,7 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
     class Service:
         asked, root = 0, tmp_path / "map"
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             Service.asked += 1
             if Service.asked == 1:
                 raise busy()
@@ -2336,8 +2409,13 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
             assert project_file.head(db) == 3
             project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
                               author="bob", base_rev=3)
-        # a file received from someone takes the place of the repository's it names; its history comes with it
-        assert request(port, "/api/app/project/open", {"path": str(saved)})[0] == 200
+        # A received file opens as a separate document with its own history.
+        original = Path(app.context["project"])
+        before = original.read_bytes()
+        status, received = request(port, "/api/app/project/open", {"path": str(saved)})
+        assert status == 200 and received["state"]["run"] is None
+        assert Path(received["project"]) != original
+        assert original.read_bytes() == before
         assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
         assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
@@ -2458,6 +2536,10 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
     """A `.daodan` file opened from the GUI (uploaded or by path) is shown directly without starting an analysis."""
     sample = _sample_project_file(tmp_path / "shop.daodan")
     local_only = _sample_project_file(tmp_path / "local.daodan", repo_uri=None)
+    from daodan.core import egress
+    with closing(project_file.open_project(sample, write=True)) as db:
+        project_file.keep_answer(db, "example.com", "always", egress.person())
+        project_file.keep_choice(db, [], egress.person())
     app = launcher.App(tmp_path / "work")
     server = app.serve(token="t")
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -2472,6 +2554,11 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         status, opened = _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes())
         assert status == 200 and opened["state"]["context"]["opened_file"] == "shop.daodan"
         assert opened["state"]["run"] is None and opened["state"]["project"] == {"state": "done", "rev": 1, "cause": None}
+        assert [row["host"] for row in request(port, "/api/app/project/network")[1]["answers"]] == ["example.com"]
+        with closing(project_file.open_project(opened["project"])) as db:
+            assert project_file.answers(db, egress.person())[0] == []
+            assert project_file.choice_kept(db) is None
+        assert request(port, "/api/app/project/network", {"hosts": ["example.com"]}) == (200, {"answers": []})
 
         g_status, graph = request(port, "/api/app/graph")
         assert g_status == 200 and graph["grouping"] == "modules"

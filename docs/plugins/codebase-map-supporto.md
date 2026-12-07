@@ -60,7 +60,7 @@ Nel giro senza analizzatore: plsql (1 caso, 1 file), sql (7 casi, 51 file).
 
 ## Build tool e toolchain
 
-La pre-mappa ha 30 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
+La pre-mappa ha 44 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 43 manifest di 31 ecosistemi (`scripts/build_units.py`); un modulo riceve 53 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 22 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
 
 ### Fonti della pre-mappa e dei punti d'ingresso
 
@@ -79,21 +79,35 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`tests/fixtures/benc
 | `project-files` | daodan/premap/v2 | lettore: legge i file | `premap/project_files.py` | not_needed 115, ran 7 |
 | `gitmodules` | daodan/premap/v1 | lettore: legge i file | `premap/gitmodules.py` | not_needed 120, ran 2 |
 | `autotools` | daodan/premap/v1 | lettore: legge i file | `premap/autotools.py` | non misurato: non era nel giro |
+| `vcpkg` | daodan/premap/v1 | lettore: legge i file | `premap/vcpkg.py` | non misurato: non era nel giro |
 | `profiles-files` | daodan/premap/v1 | lettore: legge i file | `premap/profiles.py` | non misurato: non era nel giro |
 | `renovate` | 44.239.1 | lettore: legge i file | `premap/renovate.py` | ran 122 |
 | `compose` | 5.6.1 | modello: il comando del build tool, nel container | `premap/compose.py` | non misurato: non era nel giro |
 | `profiles` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/profiles.py` | non misurato: non era nel giro |
-| `buildkit` | v0.34.2 | modello: il comando del build tool, nel container | `premap/dockerfile.py` | non misurato: non era nel giro |
+| `buildkit` | v0.35.1 | modello: il comando del build tool, nel container | `premap/dockerfile.py` | non misurato: non era nel giro |
 | `go` | 1.27.3 | modello: il comando del build tool, nel container | `premap/go.py` | not_needed 108, ran 14 |
 | `cargo` | 1.99.1 | modello: il comando del build tool, nel container | `premap/cargo.py` | not_needed 109, ran 13 |
 | `uv` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv.py` | not_needed 118, ran 4 |
+| `poetry` | 2.5.0 | modello: il comando del build tool, nel container | `premap/poetry.py` | non misurato: non era nel giro |
+| `uv-pip` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv_pip.py` | non misurato: non era nel giro |
+| `tox` | 4.67.21 | modello: il comando del build tool, nel container | `premap/tox.py` | non misurato: non era nel giro |
 | `tsc` | 6.0.3 | modello: il comando del build tool, nel container | `premap/tsc.py` | not_needed 105, ran 17 |
-| `angular-workspace` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
+| `angular-workspace` | daodan/premap/v2 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
 | `npm` | bundled with Node | modello: il comando del build tool, nel container | `premap/npm.py` | not_needed 86, ran 36 |
+| `nx` | daodan/premap/v2 | modello: il comando del build tool, nel container | `premap/nx.py` | non misurato: non era nel giro |
+| `lerna` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/lerna.py` | non misurato: non era nel giro |
+| `turbo` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/turbo.py` | non misurato: non era nel giro |
 | `cmake` | 4.4.5 | modello: il comando del build tool, nel container | `premap/cmake.py` | not_needed 113, ran 9 |
 | `meson` | 1.12.1 | modello: il comando del build tool, nel container | `premap/meson.py` | not_needed 120, ran 2 |
 | `bazel` | 9.3.1 | modello: il comando del build tool, nel container | `premap/bazel.py` | not_needed 121, ran 1 |
 | `make` | 4.3 | modello: il comando del build tool, nel container | `premap/make.py` | not_needed 115, ran 7 |
+| `autotools-model` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/autotools.py` | non misurato: non era nel giro |
+| `just` | 1.59.0 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `mise` | 2026.11.8 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `task` | 3.55.0 | modello: il comando del build tool, nel container | `premap/task_commands.py` | non misurato: non era nel giro |
+| `zig` | 0.16.0 | modello: il comando del build tool, nel container | `premap/zig.py` | non misurato: non era nel giro |
+| `clojure` | 1.12.8.1686 | modello: il comando del build tool, nel container | `premap/clojure.py` | non misurato: non era nel giro |
+| `ant` | 1.10.18 | modello: il comando del build tool, nel container | `premap/ant.py` | non misurato: non era nel giro |
 | `gradle` | 9.9.1 | modello: il comando del build tool, nel container | `premap/gradle.py` | not_needed 108, ran 14 |
 | `maven` | 3.10.0 | modello: il comando del build tool, nel container | `premap/maven.py` | not_needed 113, ran 9 |
 | `sbt` | 1.13.1 | modello: il comando del build tool, nel container | `premap/sbt.py` | not_needed 121, ran 1 |
@@ -134,6 +148,7 @@ Riconoscimento per ecosistema: non misurato (il giro misura le unità tutte insi
 | bundler | `Gemfile` |
 | cabal | `*.cabal` |
 | cargo | `Cargo.toml` |
+| clojure | `deps.edn` |
 | cmake | `CMakeLists.txt` |
 | composer | `composer.json` |
 | daodan | `plugin.toml` |
@@ -162,21 +177,32 @@ Riconoscimento per ecosistema: non misurato (il giro misura le unità tutte insi
 
 ### Toolchain
 
-Riconosciute: `android-build-tools` `android-sdk` `autotools` `bazel` `buf` `bun` `bundler` `c` `c#` `c++` `cabal` `cargo` `cmake` `composer` `dart` `deno` `dotnet` `dotnet-target` `dune` `elixir` `ghc` `go` `gradle` `java` `julia` `kotlin` `make` `maven` `melos` `meson` `mix` `msbuild` `node` `npm` `nx` `ocaml` `php` `pnpm` `pub` `python` `ruby` `rubygems` `rust` `sbt` `scala` `stack` `swift` `terraform` `typescript` `uv` `yarn` `zig`.
+Riconosciute: `android-build-tools` `android-sdk` `ant` `autotools` `bazel` `buf` `bun` `bundler` `c` `c#` `c++` `cabal` `cargo` `cmake` `composer` `dart` `deno` `dotnet` `dotnet-target` `dune` `elixir` `ghc` `go` `gradle` `java` `julia` `kotlin` `make` `maven` `melos` `meson` `mix` `msbuild` `node` `npm` `nx` `ocaml` `php` `pnpm` `pub` `python` `ruby` `rubygems` `rust` `sbt` `scala` `stack` `swift` `terraform` `typescript` `uv` `yarn` `zig`.
 
 | Toolchain della preparazione | Versione |
 | --- | --- |
+| ant | 1.10.18 |
 | arm-none-eabi | 15.2.rel1 |
+| bazel | 9.3.1 |
+| clojure | 1.12.8.1686 |
+| cmake | 3.28.3 |
 | cmdline-tools | 15859902 |
 | conan | 2.34.0 |
 | dotnet | 10.0.404 |
 | git | debian |
 | go | 1.27.3 |
+| just | 1.59.0 |
+| meson | 1.12.1 |
+| mise | 2026.11.8 |
 | node | 24.22.3 |
-| poetry | 2.1.3 |
+| poetry | 2.5.0 |
 | rust | 1.99.1 |
+| sbt | 1.13.1 |
+| task | 3.55.0 |
+| tox | 4.67.21 |
 | uv | 0.11.28 |
 | vcpkg | 2026-10-29 |
+| zig | 0.16.0 |
 
 ## Framework, librerie e strumenti
 
@@ -184,12 +210,12 @@ Lo step `stack` (`scripts/technologies.py`) dà a ogni unità `frameworks`, `lib
 
 | Classe | Voci con una regola del fork | Voci con la categoria scritta, fra tutte |
 | --- | --- | --- |
-| framework | 178 | 179 |
+| framework | 187 | 188 |
 | library | 217 | 217 |
 | tool | 181 | 181 |
 | service | 719 | 719 |
 
-Ognuna delle 576 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
+Ognuna delle 585 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
 
 Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`tests/fixtures/benchmarks/project-model/results/daodan_stack.json`), 186 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
 
@@ -206,7 +232,7 @@ Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`tests/fixture
 
 Che cosa vuol dire «supportata» per una voce della tabella che segue, a livelli. Riconosciuta: il fork di stack-analyser ha una regola per la voce (la colonna «Regola del fork»: `sì` se la voce viene dal catalogo del suo rilascio, `no` se il registro la nomina e il fork non la riconosce) e la riconosce da ciò che il progetto mostra (un pacchetto, un'immagine, un file, un sorgente). Lettura propria: ciò che Daodan legge del framework oltre al suo linguaggio, e vale solo per 4 voci (Vue.js, Svelte, Astro, Tailwind). Rotte e collegamenti fra le parti vengono dalle regole di collegamento che un modello scrive per ogni progetto e che `scripts/flows.py` applica a chiamate, decoratori e attributi, per qualunque framework. Le rotte lette dallo strumento del framework, nel container, sono quelle di Next.js (`next typegen`), React Router e Remix (`routes --json`), le rotte del server e le pagine di Nuxt (`nuxt prepare`, `loadNuxt`) e i moduli delle rotte di SvelteKit (`svelte-kit sync`). Gli eventi dei template li legge il compilatore del framework: con il metodo che chiamano per Angular (`parseTemplate`), con la riga e la colonna ma senza la funzione per Astro (`parse`: il gestore è una stringa di JavaScript). Non sono lette le pagine di Astro (`sync()` dell'API le elenca con l'hook `astro:routes:resolved` senza avviare l'app: misurato, non scritto) né le pagine di SvelteKit che sono solo un componente: per queste la rotta dal posto di un file è un buco dichiarato.
 
-<details><summary>Framework, librerie e strumenti: 577 voci</summary>
+<details><summary>Framework, librerie e strumenti: 586 voci</summary>
 
 | Voce | Id | Classe | Regola del fork | Lettura propria | Fixture in cui lo step la trova (29 novembre 2026) |
 | --- | --- | --- | --- | --- | --- |
@@ -238,6 +264,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Connect | `connectrpc` | framework | sì | — | 1 |
 | Connect (Node.js) | `connect-node` | framework | sì | — | 0 |
 | Cordova | `apacheCordova` | framework | sì | — | 0 |
+| CustomTkinter | `customtkinter` | framework | sì | — | 0 |
 | Dash | `dash` | framework | sì | — | 0 |
 | Dioxus | `dioxus` | framework | sì | — | 0 |
 | Django | `django` | framework | sì | — | 7 |
@@ -308,7 +335,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | NestJS | `nestjs` | framework | sì | — | 2 |
 | Netty | `netty` | framework | sì | — | 0 |
 | Next.js | `nextjs` | framework | sì | — | 7 |
+| NiceGUI | `nicegui` | framework | sì | — | 0 |
 | Nuxt.js | `nuxtjs` | framework | sì | — | 3 |
+| Panel | `panel` | framework | sì | — | 0 |
 | Phaser | `phaserjs` | framework | sì | — | 0 |
 | Phoenix | `phoenix` | framework | sì | — | 3 |
 | Phoenix LiveView | `phoenix-liveview` | framework | sì | — | 3 |
@@ -317,6 +346,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | proptest | `proptest` | framework | sì | — | 1 |
 | PyQt | `pyqt` | framework | sì | — | 0 |
 | PySide | `pyside` | framework | sì | — | 0 |
+| pywebview | `pywebview` | framework | sì | — | 0 |
 | Quarkus | `quarkus` | framework | sì | — | 1 |
 | Quarkus REST | `quarkus-rest` | framework | sì | — | 1 |
 | Quarkus WebSockets Next | `quarkus-websockets-next` | framework | sì | — | 1 |
@@ -325,6 +355,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | React Native | `react-native` | framework | sì | — | 4 |
 | RedwoodJs | `redwoodjs` | framework | sì | — | 0 |
 | Refine | `refinedev` | framework | sì | — | 0 |
+| Reflex | `reflex` | framework | sì | — | 0 |
 | Remix | `remixrun` | framework | sì | — | 0 |
 | reveal.js | `revealjs` | framework | sì | — | 0 |
 | Rocket | `rocket` | framework | sì | — | 0 |
@@ -333,6 +364,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Ruby on Rails | `rails` | framework | sì | — | 3 |
 | Scrapy | `scrapy` | framework | sì | — | 0 |
 | Shelf | `shelf` | framework | sì | — | 0 |
+| Shiny | `shiny` | framework | sì | — | 0 |
 | Shopify Hydrogen | `shopify.hydrogen` | framework | sì | — | 0 |
 | Silex | `silex` | framework | sì | — | 0 |
 | Sinatra | `sinatra` | framework | sì | — | 1 |
@@ -367,7 +399,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Tanstack Start | `tanstackstart` | framework | sì | — | 1 |
 | Tauri | `tauri` | framework | sì | — | 3 |
 | test | `dart-test` | framework | sì | — | 1 |
+| Textual | `textual` | framework | sì | — | 0 |
 | Tkinter | `tkinter` | framework | no | — | 0 |
+| Toga | `toga` | framework | sì | — | 0 |
 | Tornado | `tornado` | framework | sì | — | 0 |
 | tui-rs | `tui-rs` | framework | sì | — | 0 |
 | Twisted | `twisted` | framework | sì | — | 0 |
@@ -386,6 +420,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Windows Forms | `winforms` | framework | sì | — | 0 |
 | WinUI | `winui` | framework | sì | — | 1 |
 | WPF | `wpf` | framework | sì | — | 0 |
+| wxPython | `wxpython` | framework | sì | — | 0 |
 | Yew | `yew` | framework | sì | — | 1 |
 | Yii2 | `yii2` | framework | sì | — | 0 |
 | Zend Framework | `zend-framework` | framework | sì | — | 0 |

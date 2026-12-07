@@ -1,0 +1,3033 @@
+{
+  "case": "flower",
+  "root": "flower",
+  "scope": "sistema",
+  "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Flower",
+      "type": "altro",
+      "members": [
+        "flower",
+        "setup.py",
+        "setup.cfg",
+        "MANIFEST.in",
+        "requirements",
+        "Dockerfile",
+        "docker-compose.yml",
+        "prometheus.yml",
+        "grafana",
+        "examples",
+        "scss",
+        "tox.ini",
+        "tests",
+        ".github",
+        ".pylintrc",
+        ".readthedocs.yaml"
+      ],
+      "what": "Open-source web application and HTTP API for real-time monitoring and remote administration of Celery clusters.",
+      "proof": [
+        {
+          "at": "setup.py:48",
+          "has": "name='flower'"
+        },
+        {
+          "at": "flower/command.py:37",
+          "has": "Web based tool for monitoring and administrating Celery clusters."
+        }
+      ]
+    },
+    {
+      "name": "CLI entrypoint and configuration",
+      "type": "funzionalità",
+      "inside": "Flower",
+      "members": [
+        "flower/__init__.py",
+        "flower/__main__.py",
+        "flower/command.py",
+        "flower/options.py",
+        "setup.py"
+      ],
+      "what": "Celery Click subcommand parsing FLOWER_* environment variables, flowerconfig.py, CLI flags, SSL options, and starting the Tornado HTTP server.",
+      "proof": [
+        {
+          "at": "setup.py:66",
+          "has": "'flower = flower.command:flower'"
+        },
+        {
+          "at": "flower/command.py:36",
+          "has": "def flower(ctx, tornado_argv):"
+        }
+      ]
+    },
+    {
+      "name": "Configuration file",
+      "type": "filesystem",
+      "inside": "CLI entrypoint and configuration",
+      "members": [
+        "flower/command.py::apply_options",
+        "flower/options.py"
+      ],
+      "what": "Optional Python configuration file (default flowerconfig.py) and TLS certificate/key files read at startup.",
+      "proof": [
+        {
+          "at": "flower/options.py:7",
+          "has": "DEFAULT_CONFIG_FILE = 'flowerconfig.py'"
+        },
+        {
+          "at": "flower/command.py:87",
+          "has": "parse_config_file(os.path.abspath(options.conf), final=False)"
+        }
+      ]
+    },
+    {
+      "name": "Web application",
+      "type": "applicazione",
+      "inside": "Flower",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/app.py",
+        "flower/urls.py",
+        "flower/views",
+        "flower/api",
+        "flower/templates",
+        "flower/static",
+        "flower/utils/__init__.py",
+        "flower/utils/authentication.py",
+        "flower/utils/blocking.py",
+        "flower/utils/broker.py",
+        "flower/utils/tasks.py",
+        "flower/utils/template.py"
+      ],
+      "what": "Tornado web server hosting the Flower monitoring UI, REST management API, OAuth2/Basic auth guard, Prometheus exporter, and static assets.",
+      "proof": [
+        {
+          "at": "flower/app.py:36",
+          "has": "class Flower(tornado.web.Application):"
+        },
+        {
+          "at": "flower/urls.py:23",
+          "has": "handlers = ["
+        }
+      ]
+    },
+    {
+      "name": "Workers overview",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/workers.html",
+        "flower/views/workers.py::WorkersView",
+        "flower/static/js/flower.js"
+      ],
+      "routes": [
+        "GET /",
+        "GET /workers"
+      ],
+      "what": "Cluster overview screen displaying online workers, active/succeeded/failed task totals, and an auto-refreshing DataTable polling /workers?json=1.",
+      "proof": [
+        {
+          "at": "flower/urls.py:25",
+          "has": "url(r\"/\", WorkersView, name='main')"
+        },
+        {
+          "at": "flower/views/workers.py:91",
+          "has": "self.render(\"workers.html\","
+        }
+      ]
+    },
+    {
+      "name": "Worker details",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/worker.html",
+        "flower/views/workers.py::WorkerView",
+        "flower/static/js/flower.js"
+      ],
+      "routes": [
+        "GET /worker/(.+)"
+      ],
+      "what": "Single-worker screen with Pool, Broker, Queues, Tasks, Limits, Config, System, and Other tabs plus remote-control actions for shutdown, pool scaling, queue consumers, and task limits.",
+      "proof": [
+        {
+          "at": "flower/urls.py:27",
+          "has": "url(r\"/worker/(.+)\", WorkerView, name='worker')"
+        },
+        {
+          "at": "flower/views/workers.py:42",
+          "has": "\"worker.html\","
+        }
+      ]
+    },
+    {
+      "name": "Tasks history",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/tasks.html",
+        "flower/views/tasks.py::TasksView",
+        "flower/views/tasks.py::TasksDataTable",
+        "flower/static/js/flower.js"
+      ],
+      "routes": [
+        "GET /tasks",
+        "GET /tasks/datatable",
+        "POST /tasks/datatable"
+      ],
+      "what": "Server-side paginated and searchable task history screen with state filter buttons backed by /tasks/datatable.",
+      "proof": [
+        {
+          "at": "flower/urls.py:29",
+          "has": "url(r\"/tasks\", TasksView, name='tasks')"
+        },
+        {
+          "at": "flower/urls.py:30",
+          "has": "url(r\"/tasks/datatable\", TasksDataTable)"
+        }
+      ]
+    },
+    {
+      "name": "Task details",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/task.html",
+        "flower/views/tasks.py::TaskView",
+        "flower/static/js/flower.js"
+      ],
+      "routes": [
+        "GET /task/(.+)"
+      ],
+      "what": "Single-task detail screen showing arguments, result, timestamps, traceback, worker link, and Revoke or Terminate controls.",
+      "proof": [
+        {
+          "at": "flower/urls.py:28",
+          "has": "url(r\"/task/(.+)\", TaskView, name='task')"
+        },
+        {
+          "at": "flower/views/tasks.py:22",
+          "has": "\"task.html\","
+        }
+      ]
+    },
+    {
+      "name": "Broker queues",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/broker.html",
+        "flower/views/broker.py::BrokerView"
+      ],
+      "routes": [
+        "GET /broker"
+      ],
+      "what": "Broker inspection screen displaying the active broker URL and queue message counts, ready counts, unacked counts, and consumers.",
+      "proof": [
+        {
+          "at": "flower/urls.py:31",
+          "has": "url(r\"/broker\", BrokerView, name='broker')"
+        },
+        {
+          "at": "flower/views/broker.py:20",
+          "has": "self.render(\"broker.html\","
+        }
+      ]
+    },
+    {
+      "name": "Shell, logout, and error screens",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/templates/base.html",
+        "flower/templates/navbar.html",
+        "flower/templates/logout.html",
+        "flower/templates/404.html",
+        "flower/templates/error.html",
+        "flower/views/error.py",
+        "flower/static/js/theme.js",
+        "flower/static/css/flower.css"
+      ],
+      "routes": [
+        "GET /logout",
+        "GET /.*",
+        "POST /.*"
+      ],
+      "what": "Shared layout, navigation bar with theme switcher, logout confirmation screen, and 403/404/500 error pages.",
+      "proof": [
+        {
+          "at": "flower/templates/navbar.html:1",
+          "has": "aria-label=\"Primary navigation\""
+        },
+        {
+          "at": "flower/templates/logout.html:10",
+          "has": "You have been logged out"
+        }
+      ]
+    },
+    {
+      "name": "Browser local storage",
+      "type": "filesystem",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "flower/static/js/theme.js",
+        "store:localStorage/flower-theme"
+      ],
+      "what": "Browser localStorage holding the user's selected UI theme (flower-theme) alongside DataTables state.",
+      "proof": [
+        {
+          "at": "flower/static/js/theme.js:4",
+          "has": "var storageKey = \"flower-theme\";"
+        },
+        {
+          "at": "flower/static/js/theme.js:26",
+          "has": "window.localStorage.setItem(storageKey, theme);"
+        }
+      ]
+    },
+    {
+      "name": "Authentication and XSRF guard",
+      "type": "autenticazione",
+      "inside": "Web application",
+      "members": [
+        "flower/views/__init__.py::BaseHandler",
+        "flower/api/__init__.py::BaseApiHandler",
+        "flower/utils/authentication.py",
+        "store:cookie/user",
+        "store:cookie/_xsrf"
+      ],
+      "what": "Request handler base enforcing HTTP Basic Auth, OAuth2 signed user cookies, FLOWER_UNAUTHENTICATED_API gating, CORS headers, and XSRF/Fetch-Metadata CSRF protection.",
+      "proof": [
+        {
+          "at": "flower/views/__init__.py:127",
+          "has": "def get_current_user(self):"
+        },
+        {
+          "at": "flower/api/__init__.py:19",
+          "has": "if not (self.application.options.basic_auth or self.application.options.auth) and not self.unauthenticated_api:"
+        }
+      ]
+    },
+    {
+      "name": "OAuth2 login handlers",
+      "type": "autenticazione",
+      "inside": "Web application",
+      "members": [
+        "flower/views/auth.py",
+        "store:cookie/oauth_state"
+      ],
+      "routes": [
+        "GET /login/?",
+        "GET /logout"
+      ],
+      "what": "Pluggable OAuth2 authorization-code login and logout handlers for Google, GitHub, GitLab, and Okta with CSRF state-cookie verification.",
+      "proof": [
+        {
+          "at": "flower/urls.py:62",
+          "has": "(r\"/login/?\", auth.LoginHandler)"
+        },
+        {
+          "at": "flower/views/auth.py:100",
+          "has": "return instantiate(options.auth_provider or NotFoundErrorHandler, *args, **kwargs)"
+        }
+      ]
+    },
+    {
+      "name": "Worker control API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "flower/api/workers.py",
+        "flower/api/control.py",
+        "flower/utils/blocking.py"
+      ],
+      "routes": [
+        "GET /api/workers",
+        "POST /api/worker/shutdown/(.+)",
+        "POST /api/worker/pool/restart/(.+)",
+        "POST /api/worker/pool/grow/(.+)",
+        "POST /api/worker/pool/shrink/(.+)",
+        "POST /api/worker/pool/autoscale/(.+)",
+        "POST /api/worker/queue/add-consumer/(.+)",
+        "POST /api/worker/queue/cancel-consumer/(.+)"
+      ],
+      "what": "REST API endpoints listing worker metadata and broadcasting shutdown, pool restart/grow/shrink/autoscale, and queue consumer commands to Celery workers.",
+      "proof": [
+        {
+          "at": "flower/urls.py:33",
+          "has": "(r\"/api/workers\", workers.ListWorkers)"
+        },
+        {
+          "at": "flower/api/control.py:64",
+          "has": "await self.run_blocking("
+        }
+      ]
+    },
+    {
+      "name": "Task execution and query API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "flower/api/tasks.py",
+        "flower/api/control.py::TaskRevoke",
+        "flower/api/control.py::TaskTimout",
+        "flower/api/control.py::TaskRateLimit",
+        "flower/utils/tasks.py",
+        "flower/utils/blocking.py"
+      ],
+      "routes": [
+        "GET /api/tasks",
+        "GET /api/task/types",
+        "GET /api/task/info/(.*)",
+        "POST /api/task/apply/(.+)",
+        "POST /api/task/async-apply/(.+)",
+        "POST /api/task/send-task/(.+)",
+        "GET /api/task/result/(.+)",
+        "POST /api/task/abort/(.+)",
+        "POST /api/task/revoke/(.+)",
+        "POST /api/task/timeout/(.+)",
+        "POST /api/task/rate-limit/(.+)"
+      ],
+      "what": "REST API endpoints querying task history/info/types, publishing or executing tasks, reading results, and aborting, revoking, or limiting tasks.",
+      "proof": [
+        {
+          "at": "flower/urls.py:43",
+          "has": "(r\"/api/tasks\", tasks.ListTasks)"
+        },
+        {
+          "at": "flower/api/tasks.py:155",
+          "has": "result = await self.run_blocking("
+        }
+      ]
+    },
+    {
+      "name": "Broker inspection service",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "flower/utils/broker.py",
+        "flower/api/tasks.py::GetQueueLengths"
+      ],
+      "routes": [
+        "GET /api/queues/length"
+      ],
+      "what": "Asynchronous broker adapter querying queue statistics from RabbitMQ's HTTP Management API or Redis/Sentinel/SSL/Unix-socket LLEN pipelines.",
+      "proof": [
+        {
+          "at": "flower/urls.py:45",
+          "has": "(r\"/api/queues/length\", tasks.GetQueueLengths)"
+        },
+        {
+          "at": "flower/utils/broker.py:262",
+          "has": "class Broker:"
+        }
+      ]
+    },
+    {
+      "name": "Metrics and healthcheck endpoints",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "flower/views/monitor.py"
+      ],
+      "routes": [
+        "GET /metrics",
+        "GET /healthcheck"
+      ],
+      "what": "Unauthenticated HTTP endpoints exposing Prometheus text exposition metrics and a plain-text OK healthcheck.",
+      "proof": [
+        {
+          "at": "flower/urls.py:56",
+          "has": "(r\"/metrics\", monitor.Metrics)"
+        },
+        {
+          "at": "flower/urls.py:57",
+          "has": "(r\"/healthcheck\", monitor.Healthcheck)"
+        }
+      ]
+    },
+    {
+      "name": "Static assets handler",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "flower/urls.py",
+        "flower/static"
+      ],
+      "routes": [
+        "GET /static/(.*)"
+      ],
+      "what": "Tornado StaticFileHandler serving compiled Bootstrap CSS/JS, jQuery, DataTables, Moment, Flower scripts/styles, and favicon.",
+      "proof": [
+        {
+          "at": "flower/urls.py:59",
+          "has": "(r\"/static/(.*)\", StaticFileHandler,"
+        }
+      ]
+    },
+    {
+      "name": "Worker inspector",
+      "type": "servizio o API",
+      "inside": "Flower",
+      "members": [
+        "flower/inspector.py"
+      ],
+      "what": "Asynchronous Celery remote-control inspector polling stats, active_queues, registered, conf, and per-worker task lists into an in-memory cache.",
+      "proof": [
+        {
+          "at": "flower/inspector.py:12",
+          "has": "class Inspector:"
+        },
+        {
+          "at": "flower/inspector.py:80",
+          "has": "inspect = self.capp.control.inspect(timeout=self.timeout, destination=destination)"
+        }
+      ]
+    },
+    {
+      "name": "Event collector and metrics engine",
+      "type": "coda",
+      "inside": "Flower",
+      "members": [
+        "flower/events.py",
+        "flower/utils/search.py"
+      ],
+      "what": "Background event-capture subsystem streaming Celery worker and task events, indexing tasks for search, updating Prometheus metrics, and persisting state.",
+      "proof": [
+        {
+          "at": "flower/events.py:152",
+          "has": "class Events(threading.Thread):"
+        },
+        {
+          "at": "flower/app.py:60",
+          "has": "self.events = events or Events("
+        }
+      ]
+    },
+    {
+      "name": "Celery event receiver",
+      "type": "coda",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/events.py::Events"
+      ],
+      "what": "Daemon thread running Kombu/Celery EventReceiver with exponential backoff and marshalling every event onto Tornado's IOLoop thread.",
+      "proof": [
+        {
+          "at": "flower/events.py:218",
+          "has": "recv = EventReceiver(conn,"
+        },
+        {
+          "at": "flower/events.py:282",
+          "has": "self.io_loop.add_callback(partial(self.state.event, event))"
+        }
+      ]
+    },
+    {
+      "name": "Periodic events enabler",
+      "type": "lavoro a orario",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/events.py::Events.on_enable_events"
+      ],
+      "what": "Tornado PeriodicCallback running every 5 seconds to call capp.control.enable_events for newly started workers.",
+      "proof": [
+        {
+          "at": "flower/events.py:186",
+          "has": "self.timer = PeriodicCallback(self.on_enable_events,"
+        },
+        {
+          "at": "flower/events.py:276",
+          "has": "None, self.capp.control.enable_events)"
+        }
+      ]
+    },
+    {
+      "name": "Periodic state saver",
+      "type": "lavoro a orario",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/events.py::Events.save_state"
+      ],
+      "what": "Optional Tornado PeriodicCallback atomically saving EventsState and counters to the shelve DBM file every state_save_interval milliseconds.",
+      "proof": [
+        {
+          "at": "flower/events.py:180",
+          "has": "self.state_save_timer = PeriodicCallback(self.save_state,"
+        },
+        {
+          "at": "flower/events.py:257",
+          "has": "with shelve.open(tmp, flag='n') as state:"
+        }
+      ]
+    },
+    {
+      "name": "Task search index",
+      "type": "funzionalità",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/utils/search.py"
+      ],
+      "what": "In-memory inverted index and boolean query parser evaluating field-scoped search queries across received tasks.",
+      "proof": [
+        {
+          "at": "flower/events.py:116",
+          "has": "self.search_engine = TaskSearchEngine()"
+        },
+        {
+          "at": "flower/utils/search.py:9",
+          "has": "SEARCH_FIELDS = frozenset({'name', 'state', 'worker', 'args', 'kwargs', 'result'})"
+        }
+      ]
+    },
+    {
+      "name": "Prometheus metrics collector",
+      "type": "funzionalità",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/events.py::PrometheusMetrics",
+        "flower/app.py::Flower.purge_offline_worker_metrics"
+      ],
+      "what": "Prometheus client metrics recorder tracking event counts, task runtimes, prefetch latency, prefetched counts, worker online status, and active task counts.",
+      "proof": [
+        {
+          "at": "flower/events.py:34",
+          "has": "class PrometheusMetrics:"
+        },
+        {
+          "at": "flower/app.py:129",
+          "has": "def purge_offline_worker_metrics(self):"
+        }
+      ]
+    },
+    {
+      "name": "Persistent state store",
+      "type": "filesystem",
+      "inside": "Event collector and metrics engine",
+      "members": [
+        "flower/events.py::Events.load_state",
+        "flower/events.py::Events.save_state",
+        "store:shelve/events",
+        "store:shelve/counter"
+      ],
+      "what": "Local Python shelve (DBM) database file on disk (--db, default flower, under $FLOWER_DATA_DIR in Docker) storing serialized EventsState and worker event counters.",
+      "proof": [
+        {
+          "at": "flower/events.py:237",
+          "has": "with shelve.open(self.db) as state:"
+        },
+        {
+          "at": "Dockerfile:34",
+          "has": "VOLUME $FLOWER_DATA_DIR"
+        }
+      ]
+    },
+    {
+      "name": "In-memory cluster state",
+      "type": "database",
+      "inside": "Flower",
+      "members": [
+        "flower/events.py::EventsState",
+        "flower/inspector.py::Inspector"
+      ],
+      "what": "In-process state holding Celery worker snapshots, bounded task history, search index, event counters, and Prometheus metric series.",
+      "proof": [
+        {
+          "at": "flower/events.py:109",
+          "has": "class EventsState(State):"
+        },
+        {
+          "at": "flower/inspector.py:23",
+          "has": "self.workers = collections.defaultdict(dict)"
+        }
+      ]
+    },
+    {
+      "name": "Worker state",
+      "type": "entità",
+      "inside": "In-memory cluster state",
+      "on": [
+        "In-memory cluster state"
+      ],
+      "members": [
+        "flower/events.py::EventsState",
+        "flower/inspector.py::Inspector",
+        "store:memory/workers",
+        "store:memory/worker_counters",
+        "store:memory/inspector_workers"
+      ],
+      "what": "Per-worker liveness, heartbeats, load averages, task event counters, and remote-control inspection snapshots (stats, queues, registered tasks, conf).",
+      "proof": [
+        {
+          "at": "flower/events.py:114",
+          "has": "self.counter = collections.defaultdict(Counter)"
+        },
+        {
+          "at": "flower/inspector.py:74",
+          "has": "info = self.workers[workername]"
+        }
+      ]
+    },
+    {
+      "name": "Task record",
+      "type": "entità",
+      "inside": "In-memory cluster state",
+      "on": [
+        "In-memory cluster state"
+      ],
+      "members": [
+        "flower/events.py::EventsState",
+        "flower/utils/search.py::TaskSearchEngine",
+        "store:memory/tasks",
+        "store:memory/task_search_index"
+      ],
+      "what": "Bounded LRU task history keyed by UUID with state, arguments, result, timestamps, worker assignment, and search index entries.",
+      "proof": [
+        {
+          "at": "flower/events.py:145",
+          "has": "task = self.tasks[event['uuid']]"
+        },
+        {
+          "at": "flower/utils/tasks.py:55",
+          "has": "return events.state.tasks.get(task_id)"
+        }
+      ]
+    },
+    {
+      "name": "Prometheus metric series",
+      "type": "entità",
+      "inside": "In-memory cluster state",
+      "on": [
+        "In-memory cluster state"
+      ],
+      "members": [
+        "flower/events.py::PrometheusMetrics",
+        "store:prometheus/metrics"
+      ],
+      "what": "In-memory Prometheus counters, gauges, and histograms exported on /metrics.",
+      "proof": [
+        {
+          "at": "flower/events.py:36",
+          "has": "self.events = PrometheusCounter('flower_events_total', \"Number of events\", ['worker', 'type', 'task'])"
+        },
+        {
+          "at": "flower/views/monitor.py:9",
+          "has": "self.write(prometheus_client.generate_latest())"
+        }
+      ]
+    },
+    {
+      "name": "Docker and observability stack",
+      "type": "altro",
+      "inside": "Flower",
+      "members": [
+        "Dockerfile",
+        "docker-compose.yml",
+        ".dockerignore",
+        "prometheus.yml",
+        "grafana",
+        "examples"
+      ],
+      "what": "Container build definition, local Docker Compose stack (Redis, example Celery worker, Flower, Prometheus, Grafana), Grafana provisioning, alert rules, Nginx reverse-proxy sample, and PyCharm Docker run configurations.",
+      "proof": [
+        {
+          "at": "Dockerfile:36",
+          "has": "CMD [\"celery\", \"flower\"]"
+        },
+        {
+          "at": "docker-compose.yml:41",
+          "has": "command: celery -A tasks flower"
+        }
+      ]
+    },
+    {
+      "name": "Frontend asset builder",
+      "type": "altro",
+      "inside": "Flower",
+      "members": [
+        "scss"
+      ],
+      "what": "Shell build script and custom SCSS palette compiling Bootstrap CSS and JS bundles into flower/static/.",
+      "proof": [
+        {
+          "at": "scss/build.sh:27",
+          "has": "npx --no-install sass scss/flower.scss dist/css/bootstrap.min.css --style=compressed"
+        },
+        {
+          "at": "scss/flower.scss:24",
+          "has": "@import \"bootstrap\";"
+        }
+      ]
+    },
+    {
+      "name": "CI and test suite",
+      "type": "altro",
+      "inside": "Flower",
+      "members": [
+        ".github",
+        "tox.ini",
+        "tests",
+        ".pylintrc",
+        "requirements",
+        "setup.cfg",
+        "MANIFEST.in",
+        ".readthedocs.yaml"
+      ],
+      "what": "GitHub Actions workflows, Tox matrix, Tornado unittest suite, load scripts, Pylint configuration, pip requirement lists, and Read the Docs configuration.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:60",
+          "has": "python -m tests.unit"
+        },
+        {
+          "at": "tox.ini:25",
+          "has": "python -m tests.unit"
+        }
+      ]
+    },
+    {
+      "name": "Cluster operator",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "flower/templates/workers.html:13",
+        "flower/templates/worker.html:25"
+      ],
+      "what": "Human operator monitoring Celery cluster health, browsing tasks and broker queues, and invoking worker/task administration actions in a web browser.",
+      "proof": [
+        {
+          "at": "flower/templates/workers.html:13",
+          "has": "Cluster overview"
+        },
+        {
+          "at": "flower/templates/worker.html:25",
+          "has": "Actions"
+        }
+      ]
+    },
+    {
+      "name": "API client",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "flower/api/tasks.py:86",
+        "flower/api/control.py:26"
+      ],
+      "what": "External script or service invoking Flower's HTTP REST API to query cluster state, submit tasks, or control workers.",
+      "proof": [
+        {
+          "at": "flower/api/tasks.py:95",
+          "has": "POST /api/task/apply/tasks.add HTTP/1.1"
+        },
+        {
+          "at": "README.rst:83",
+          "has": "The Flower API lets you manage the cluster over HTTP."
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "tox.ini:1",
+        "scss/build.sh:1"
+      ],
+      "what": "Maintainer running tests, linting, building frontend Bootstrap assets, or pushing releases.",
+      "proof": [
+        {
+          "at": "tests/run-unit-tests.sh:4",
+          "has": "python -m tests.unit"
+        },
+        {
+          "at": "scss/build.sh:27",
+          "has": "npx --no-install sass scss/flower.scss"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "flower/templates/base.html:3",
+        "flower/static/js/flower.js:1"
+      ],
+      "what": "Web browser rendering Flower HTML templates and executing jQuery, Bootstrap, DataTables, Moment, and theme scripts.",
+      "proof": [
+        {
+          "at": "flower/templates/base.html:3",
+          "has": "<html lang=\"en\">"
+        },
+        {
+          "at": "flower/static/js/flower.js:1",
+          "has": "/*jslint browser: true */"
+        }
+      ]
+    },
+    {
+      "name": "Celery worker cluster",
+      "type": "coda",
+      "position": "external",
+      "registry": "celery",
+      "family": "piattaforma di integrazione",
+      "role": "distributed Celery worker processes monitored and remotely controlled by Flower",
+      "mode": "Celery event stream and remote-control inspection/broadcast commands over the broker",
+      "evidence": [
+        "flower/events.py:218",
+        "flower/inspector.py:80",
+        "flower/api/control.py:65"
+      ],
+      "what": "Distributed Celery workers emitting task and worker events and responding to inspect, broadcast, revoke, rate-limit, and time-limit control commands.",
+      "proof": [
+        {
+          "at": "flower/inspector.py:80",
+          "has": "self.capp.control.inspect(timeout=self.timeout, destination=destination)"
+        },
+        {
+          "at": "flower/api/control.py:65",
+          "has": "self.capp.control.broadcast"
+        }
+      ]
+    },
+    {
+      "name": "RabbitMQ",
+      "type": "coda",
+      "position": "external",
+      "registry": "rabbitmq",
+      "family": "provider",
+      "role": "AMQP message broker and HTTP Management API for queue inspection",
+      "mode": "AMQP broker transport via Kombu/Celery and HTTP GET to /api/{vhost}/queues/{vhost}",
+      "evidence": [
+        "flower/utils/broker.py:47",
+        "flower/utils/broker.py:71"
+      ],
+      "what": "RabbitMQ AMQP broker carrying Celery events, tasks, and control commands, plus its Management HTTP API queried for queue depths.",
+      "proof": [
+        {
+          "at": "flower/utils/broker.py:47",
+          "has": "class RabbitMQ(BrokerBase):"
+        },
+        {
+          "at": "flower/utils/broker.py:64",
+          "has": "url = urljoin(self.http_api, 'queues/' + self.vhost)"
+        }
+      ]
+    },
+    {
+      "name": "Redis",
+      "type": "database",
+      "position": "external",
+      "registry": "redis",
+      "family": "provider",
+      "role": "Celery message broker, result backend, and queue-depth inspection store",
+      "mode": "Redis protocol via Celery/Kombu and async redis-py pipeline LLEN calls (standalone, SSL, Unix socket, Sentinel)",
+      "evidence": [
+        "flower/utils/broker.py:98",
+        "docker-compose.yml:3",
+        "examples/tasks.py:9"
+      ],
+      "what": "Redis server (standalone, TLS, Unix socket, or Sentinel) used as Celery broker and result backend and queried directly for queue lengths.",
+      "proof": [
+        {
+          "at": "flower/utils/broker.py:146",
+          "has": "pipeline.llen(queue)"
+        },
+        {
+          "at": "docker-compose.yml:3",
+          "has": "image: redis:alpine"
+        }
+      ]
+    },
+    {
+      "name": "Google OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "google.oauth",
+      "family": "provider",
+      "role": "OAuth2 identity provider for operator sign-in",
+      "mode": "OAuth2 authorization-code redirect and HTTPS GET to googleapis.com/userinfo/v2/me",
+      "evidence": [
+        "flower/views/auth.py:53",
+        "flower/views/auth.py:83"
+      ],
+      "what": "Google OAuth2 identity service authenticating operators by verified email against the --auth pattern.",
+      "proof": [
+        {
+          "at": "flower/views/auth.py:53",
+          "has": "class GoogleAuth2LoginHandler(BaseHandler, OAuth2StateMixin,"
+        },
+        {
+          "at": "flower/views/auth.py:83",
+          "has": "'https://www.googleapis.com/userinfo/v2/me'"
+        }
+      ]
+    },
+    {
+      "name": "GitHub OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "github.oauth",
+      "family": "provider",
+      "role": "OAuth2 identity provider for operator sign-in (GitHub.com or Enterprise)",
+      "mode": "OAuth2 authorization-code flow and HTTPS GET to /user/emails",
+      "evidence": [
+        "flower/views/auth.py:110",
+        "flower/views/auth.py:161"
+      ],
+      "what": "GitHub OAuth2 identity service authenticating operators by verified email against the --auth pattern.",
+      "proof": [
+        {
+          "at": "flower/views/auth.py:110",
+          "has": "class GithubLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):"
+        },
+        {
+          "at": "flower/views/auth.py:161",
+          "has": "return 'https://api.github.com/user/emails'"
+        }
+      ]
+    },
+    {
+      "name": "GitLab OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "gitlab.oauth",
+      "family": "provider",
+      "role": "OAuth2 identity provider with optional group membership enforcement",
+      "mode": "OAuth2 authorization-code flow and HTTPS GET to /api/v4/user and /api/v4/groups",
+      "evidence": [
+        "flower/views/auth.py:198",
+        "flower/views/auth.py:254"
+      ],
+      "what": "GitLab OAuth2 identity service authenticating operators by email and optional allowed groups.",
+      "proof": [
+        {
+          "at": "flower/views/auth.py:198",
+          "has": "class GitLabLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):"
+        },
+        {
+          "at": "flower/views/auth.py:254",
+          "has": "f'https://{self._OAUTH_GITLAB_DOMAIN}/api/v4/user'"
+        }
+      ]
+    },
+    {
+      "name": "Okta OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "okta.oauth",
+      "family": "provider",
+      "role": "OAuth2/OIDC identity provider for operator sign-in",
+      "mode": "OAuth2 authorization-code flow and HTTPS GET to /v1/userinfo",
+      "evidence": [
+        "flower/views/auth.py:289",
+        "flower/views/auth.py:307"
+      ],
+      "what": "Okta OAuth2/OIDC identity service authenticating operators with verified email against the --auth pattern.",
+      "proof": [
+        {
+          "at": "flower/views/auth.py:289",
+          "has": "class OktaLoginHandler(BaseHandler, OAuth2StateMixin, tornado.auth.OAuth2Mixin):"
+        },
+        {
+          "at": "flower/views/auth.py:307",
+          "has": "return f\"{self.base_url}/v1/userinfo\""
+        }
+      ]
+    },
+    {
+      "name": "Prometheus",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "prometheus",
+      "family": "piattaforma di integrazione",
+      "role": "metrics scraper and alert evaluator for Celery cluster telemetry",
+      "mode": "HTTP scrape of GET /metrics on port 5555 every 15 seconds",
+      "evidence": [
+        "prometheus.yml:6",
+        "docker-compose.yml:7",
+        "examples/prometheus-alerts.yaml:1"
+      ],
+      "what": "Prometheus monitoring server scraping Flower's /metrics endpoint and evaluating Celery worker/task alerts.",
+      "proof": [
+        {
+          "at": "prometheus.yml:8",
+          "has": "- targets: ['flower:5555']"
+        },
+        {
+          "at": "docker-compose.yml:7",
+          "has": "image: prom/prometheus"
+        }
+      ]
+    },
+    {
+      "name": "Grafana",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "grafana",
+      "family": "piattaforma di integrazione",
+      "role": "dashboarding service visualizing Flower Prometheus metrics",
+      "mode": "PromQL queries against Prometheus datasource with provisioned dashboard JSON",
+      "evidence": [
+        "docker-compose.yml:13",
+        "grafana/provisioning/datasources/prometheus.yml:4",
+        "grafana/provisioning/dashboards/flower.yml:4"
+      ],
+      "what": "Grafana server provisioned with the Prometheus datasource and Celery monitoring dashboard.",
+      "proof": [
+        {
+          "at": "docker-compose.yml:13",
+          "has": "image: grafana/grafana"
+        },
+        {
+          "at": "grafana/provisioning/datasources/prometheus.yml:8",
+          "has": "url: http://prometheus:9090"
+        }
+      ]
+    },
+    {
+      "name": "Nginx",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "nginx",
+      "family": "provider",
+      "role": "optional HTTP reverse proxy forwarding prefixed requests to Flower",
+      "mode": "HTTP proxy_pass to localhost:5555 with url_prefix",
+      "evidence": [
+        "examples/nginx.conf:5",
+        "docs/reverse-proxy.rst:25"
+      ],
+      "what": "Optional Nginx reverse proxy sitting in front of Flower when deployed behind a URL prefix.",
+      "proof": [
+        {
+          "at": "examples/nginx.conf:6",
+          "has": "proxy_pass http://localhost:5555;"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD platform running the Python/Celery test matrix, Pylint, and Docker builds",
+      "mode": "GitHub Actions workflows in .github/workflows/",
+      "evidence": [
+        ".github/workflows/build.yml:1",
+        ".github/workflows/docker.yml:1"
+      ],
+      "what": "GitHub Actions CI/CD runner executing build.yml and docker.yml.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:6",
+          "has": "build:"
+        },
+        {
+          "at": ".github/workflows/docker.yml:25",
+          "has": "docker:"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container registry hosting official mher/flower multi-arch images",
+      "mode": "Docker Buildx push from GitHub Actions using Docker Hub credentials",
+      "evidence": [
+        ".github/workflows/docker.yml:38",
+        ".github/workflows/docker.yml:96"
+      ],
+      "what": "Docker Hub registry publishing linux/amd64 and linux/arm64 mher/flower images.",
+      "proof": [
+        {
+          "at": ".github/workflows/docker.yml:38",
+          "has": "images: mher/flower"
+        },
+        {
+          "at": ".github/workflows/docker.yml:96",
+          "has": "mher/flower:latest"
+        }
+      ]
+    },
+    {
+      "name": "Read The Docs",
+      "type": "schermata",
+      "position": "external",
+      "registry": "readthedocs",
+      "family": "provider",
+      "role": "hosted Sphinx documentation build and publication platform",
+      "mode": "Automated Sphinx HTML builds configured by .readthedocs.yaml",
+      "evidence": [
+        ".readthedocs.yaml:12",
+        "flower/templates/navbar.html:83"
+      ],
+      "what": "Read the Docs service building and hosting Flower's Sphinx documentation.",
+      "proof": [
+        {
+          "at": ".readthedocs.yaml:12",
+          "has": "configuration: docs/conf.py"
+        },
+        {
+          "at": "flower/templates/navbar.html:83",
+          "has": "https://flower.readthedocs.io/"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "HTTP Basic authentication on web and API requests",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "API client",
+        "Authentication and XSRF guard",
+        "Workers overview",
+        "Worker control API"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Authentication and XSRF guard",
+          "data": "HTTP request with Basic Authorization header",
+          "kind": "attiva",
+          "cite": "flower/views/__init__.py:131",
+          "has": "auth_header = self.request.headers.get(\"Authorization\", \"\")"
+        },
+        {
+          "from": "API client",
+          "to": "Authentication and XSRF guard",
+          "data": "HTTP API request with Basic Authorization header",
+          "kind": "attiva",
+          "cite": "flower/api/__init__.py:19",
+          "has": "if not (self.application.options.basic_auth or self.application.options.auth)"
+        },
+        {
+          "from": "Authentication and XSRF guard",
+          "to": "Workers overview",
+          "data": "authenticated browser request after constant-time credential match",
+          "kind": "chiama",
+          "cite": "flower/views/__init__.py:138",
+          "has": "if hmac.compare_digest(stored_credential, credentials):"
+        },
+        {
+          "from": "Authentication and XSRF guard",
+          "to": "Worker control API",
+          "data": "authenticated API request passing origin/fetch-site CSRF check",
+          "kind": "chiama",
+          "cite": "flower/views/__init__.py:60",
+          "has": "if site and site != 'same-origin':"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "rotta",
+          "what": "Any @web.authenticated web view or /api/* route with --basic_auth enabled"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Protected web page rendered or HTTP 401 Basic realm challenge returned"
+        },
+        {
+          "node": "Worker control API",
+          "kind": "shown value",
+          "what": "Protected API handler executes or returns HTTP 401/403"
+        }
+      ]
+    },
+    {
+      "name": "Google OAuth2 sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Authentication and XSRF guard",
+        "OAuth2 login handlers",
+        "Google OAuth",
+        "Workers overview"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Authentication and XSRF guard",
+          "data": "unauthenticated request redirected to /login",
+          "kind": "attiva",
+          "cite": "flower/urls.py:18",
+          "has": "\"login_url\": '/login',"
+        },
+        {
+          "from": "Authentication and XSRF guard",
+          "to": "OAuth2 login handlers",
+          "data": "GET /login dispatch to GoogleAuth2LoginHandler",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:100",
+          "has": "return instantiate(options.auth_provider or NotFoundErrorHandler, *args, **kwargs)"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Google OAuth",
+          "data": "OAuth2 authorization redirect with signed oauth_state cookie and code exchange",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:67",
+          "has": "self.authorize_redirect("
+        },
+        {
+          "from": "Google OAuth",
+          "to": "OAuth2 login handlers",
+          "data": "access token and userinfo email profile",
+          "kind": "legge",
+          "cite": "flower/views/auth.py:83",
+          "has": "'https://www.googleapis.com/userinfo/v2/me'"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Authentication and XSRF guard",
+          "data": "verified email checked against --auth and stored in HttpOnly signed user cookie",
+          "kind": "scrive",
+          "cite": "flower/views/auth.py:93",
+          "has": "self.set_secure_cookie(\"user\", str(email))"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Workers overview",
+          "data": "redirect to safe next URL",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:95",
+          "has": "self.redirect(get_next_url(self))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "OAuth2 login handlers",
+          "kind": "rotta",
+          "what": "GET /login and OAuth2 callback GET /login?code=...&state=..."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "state change",
+          "what": "Signed HttpOnly user cookie issued and oauth_state cookie cleared"
+        },
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Authenticated operator redirected to Workers overview"
+        }
+      ]
+    },
+    {
+      "name": "GitHub OAuth2 sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "OAuth2 login handlers",
+        "GitHub OAuth",
+        "Authentication and XSRF guard",
+        "Workers overview"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "OAuth2 login handlers",
+          "data": "GET /login request with GithubLoginHandler auth_provider",
+          "kind": "attiva",
+          "cite": "flower/views/auth.py:139",
+          "has": "async def get(self):"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "GitHub OAuth",
+          "data": "OAuth2 authorization code exchange at /login/oauth/access_token",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:128",
+          "has": "response = await self.get_auth_http_client().fetch("
+        },
+        {
+          "from": "GitHub OAuth",
+          "to": "OAuth2 login handlers",
+          "data": "verified user email list from GitHub /user/emails API",
+          "kind": "legge",
+          "cite": "flower/views/auth.py:172",
+          "has": "self._email_api_url(),"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Authentication and XSRF guard",
+          "data": "matching verified email written to signed user cookie",
+          "kind": "scrive",
+          "cite": "flower/views/auth.py:193",
+          "has": "self.set_secure_cookie(\"user\", str(emails.pop()))"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Workers overview",
+          "data": "redirect to safe next URL",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:195",
+          "has": "self.redirect(get_next_url(self))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "OAuth2 login handlers",
+          "kind": "rotta",
+          "what": "GET /login with auth_provider=flower.views.auth.GithubLoginHandler"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "state change",
+          "what": "Signed user session cookie set for verified GitHub email"
+        },
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Operator redirected into Flower UI"
+        }
+      ]
+    },
+    {
+      "name": "GitLab OAuth2 sign-in with group authorization",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "OAuth2 login handlers",
+        "GitLab OAuth",
+        "Authentication and XSRF guard",
+        "Workers overview"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "OAuth2 login handlers",
+          "data": "GET /login request with GitLabLoginHandler auth_provider",
+          "kind": "attiva",
+          "cite": "flower/views/auth.py:225",
+          "has": "async def get(self):"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "GitLab OAuth",
+          "data": "OAuth2 token request to /oauth/token",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:214",
+          "has": "response = await self.get_auth_http_client().fetch("
+        },
+        {
+          "from": "GitLab OAuth",
+          "to": "OAuth2 login handlers",
+          "data": "user profile email and group memberships from /api/v4/user and /api/v4/groups",
+          "kind": "legge",
+          "cite": "flower/views/auth.py:269",
+          "has": "f'https://{self._OAUTH_GITLAB_DOMAIN}/api/v4/groups?min_access_level={min_access_level}'"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Authentication and XSRF guard",
+          "data": "authorized email persisted in signed user cookie",
+          "kind": "scrive",
+          "cite": "flower/views/auth.py:285",
+          "has": "self.set_secure_cookie('user', str(user_email))"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Workers overview",
+          "data": "redirect to safe next URL",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:286",
+          "has": "self.redirect(get_next_url(self))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "OAuth2 login handlers",
+          "kind": "rotta",
+          "what": "GET /login with auth_provider=flower.views.auth.GitLabLoginHandler"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "state change",
+          "what": "Signed user cookie set after email and optional GitLab group check"
+        },
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Operator redirected into Flower UI"
+        }
+      ]
+    },
+    {
+      "name": "Okta OAuth2 sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "OAuth2 login handlers",
+        "Okta OAuth",
+        "Authentication and XSRF guard",
+        "Workers overview"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "OAuth2 login handlers",
+          "data": "GET /login request with OktaLoginHandler auth_provider",
+          "kind": "attiva",
+          "cite": "flower/views/auth.py:329",
+          "has": "async def get(self):"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Okta OAuth",
+          "data": "OAuth2 code exchange at /v1/token",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:318",
+          "has": "response = await self.get_auth_http_client().fetch("
+        },
+        {
+          "from": "Okta OAuth",
+          "to": "OAuth2 login handlers",
+          "data": "verified email claim from /v1/userinfo",
+          "kind": "legge",
+          "cite": "flower/views/auth.py:352",
+          "has": "response = await self.get_auth_http_client().fetch("
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Authentication and XSRF guard",
+          "data": "verified email written to signed user cookie",
+          "kind": "scrive",
+          "cite": "flower/views/auth.py:371",
+          "has": "self.set_secure_cookie(\"user\", str(email))"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Workers overview",
+          "data": "redirect to safe next URL",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:373",
+          "has": "self.redirect(get_next_url(self))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "OAuth2 login handlers",
+          "kind": "rotta",
+          "what": "GET /login with auth_provider=flower.views.auth.OktaLoginHandler"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "state change",
+          "what": "Signed user session cookie issued"
+        },
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Operator redirected into Flower UI"
+        }
+      ]
+    },
+    {
+      "name": "Session logout",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Shell, logout, and error screens",
+        "OAuth2 login handlers",
+        "Authentication and XSRF guard"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Shell, logout, and error screens",
+          "data": "click on Log out icon in navigation bar",
+          "kind": "attiva",
+          "cite": "flower/templates/navbar.html:105",
+          "has": "href=\"{{ reverse_url('logout') }}\""
+        },
+        {
+          "from": "Shell, logout, and error screens",
+          "to": "OAuth2 login handlers",
+          "data": "GET /logout request",
+          "kind": "chiama",
+          "cite": "flower/urls.py:63",
+          "has": "url(r\"/logout\", auth.LogoutHandler, name='logout')"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Authentication and XSRF guard",
+          "data": "clear signed user cookie",
+          "kind": "scrive",
+          "cite": "flower/views/auth.py:105",
+          "has": "self.clear_cookie('user')"
+        },
+        {
+          "from": "OAuth2 login handlers",
+          "to": "Shell, logout, and error screens",
+          "data": "render logout.html confirmation page",
+          "kind": "chiama",
+          "cite": "flower/views/auth.py:107",
+          "has": "self.render('logout.html')"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shell, logout, and error screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Log out link in navbar calling GET /logout"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Authentication and XSRF guard",
+          "kind": "state change",
+          "what": "Signed user cookie cleared"
+        },
+        {
+          "node": "Shell, logout, and error screens",
+          "kind": "shown value",
+          "what": "Logged out confirmation page rendered with Log in again link"
+        }
+      ]
+    },
+    {
+      "name": "Live workers overview and auto-refresh",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Workers overview",
+        "Worker state",
+        "Worker inspector"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Workers overview",
+          "data": "GET / or /workers navigation and periodic /workers?json=1 AJAX polling",
+          "kind": "attiva",
+          "cite": "flower/static/js/flower.js:786",
+          "has": "url: url_prefix() + '/workers?json=1'"
+        },
+        {
+          "from": "Worker state",
+          "to": "Workers overview",
+          "data": "worker liveness, load average, active count, and event counters from EventsState",
+          "kind": "legge",
+          "cite": "flower/views/workers.py:63",
+          "has": "for name, values in events.counter.items():"
+        },
+        {
+          "from": "Workers overview",
+          "to": "Worker inspector",
+          "data": "optional background worker inspection when refresh=1",
+          "kind": "chiama",
+          "cite": "flower/views/workers.py:58",
+          "has": "self.application.update_workers()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Workers overview",
+          "kind": "rotta",
+          "what": "GET / and GET /workers (plus AJAX GET /workers?json=1)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workers overview",
+          "kind": "shown value",
+          "what": "Live summary metric cards and DataTable updated with per-worker status and task counts"
+        }
+      ]
+    },
+    {
+      "name": "Worker detail inspection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Worker details",
+        "Worker inspector",
+        "Celery worker cluster",
+        "Worker state"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Worker details",
+          "data": "GET /worker/<name> request from workers table link",
+          "kind": "attiva",
+          "cite": "flower/static/js/flower.js:142",
+          "has": "url_prefix() + '/worker/'"
+        },
+        {
+          "from": "Worker details",
+          "to": "Worker inspector",
+          "data": "inspect request for all 8 methods on target worker",
+          "kind": "chiama",
+          "cite": "flower/views/workers.py:18",
+          "has": "update = self.application.update_workers(workername=name)"
+        },
+        {
+          "from": "Worker inspector",
+          "to": "Celery worker cluster",
+          "data": "Celery remote-control inspect RPCs (stats, active_queues, registered, scheduled, active, reserved, revoked, conf)",
+          "kind": "chiama",
+          "cite": "flower/inspector.py:80",
+          "has": "inspect = self.capp.control.inspect(timeout=self.timeout, destination=destination)"
+        },
+        {
+          "from": "Worker inspector",
+          "to": "Worker state",
+          "data": "sanitized inspection snapshots cached in Inspector.workers",
+          "kind": "scrive",
+          "cite": "flower/inspector.py:75",
+          "has": "info[method] = response"
+        },
+        {
+          "from": "Worker state",
+          "to": "Worker details",
+          "data": "cached worker stats, queues, tasks, limits, and config for rendering",
+          "kind": "legge",
+          "cite": "flower/views/workers.py:27",
+          "has": "worker = self.application.workers.get(name)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Worker details",
+          "kind": "rotta",
+          "what": "GET /worker/<name>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Worker state",
+          "kind": "state change",
+          "what": "Worker inspection cache populated or refreshed in background"
+        },
+        {
+          "node": "Worker details",
+          "kind": "shown value",
+          "what": "Tabbed worker detail page rendered with Pool, Broker, Queues, Tasks, Limits, Config, and System stats"
+        }
+      ]
+    },
+    {
+      "name": "Task history search and filtering",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Tasks history",
+        "Task search index",
+        "Task record"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Tasks history",
+          "data": "state filter button click or search query input triggering POST /tasks/datatable",
+          "kind": "attiva",
+          "cite": "flower/static/js/flower.js:954",
+          "has": "url: url_prefix() + '/tasks/datatable'"
+        },
+        {
+          "from": "Tasks history",
+          "to": "Task search index",
+          "data": "parsed boolean query, sort column, offset, and page length",
+          "kind": "chiama",
+          "cite": "flower/views/tasks.py:43",
+          "has": "page = search_tasks("
+        },
+        {
+          "from": "Task record",
+          "to": "Task search index",
+          "data": "indexed task metadata matched against query AST",
+          "kind": "legge",
+          "cite": "flower/utils/tasks.py:30",
+          "has": "return events.state.search_engine.search("
+        },
+        {
+          "from": "Task record",
+          "to": "Tasks history",
+          "data": "formatted page of matching Task objects serialized to DataTables JSON",
+          "kind": "legge",
+          "cite": "flower/views/tasks.py:63",
+          "has": "task = task_map.get(task_id)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Tasks history",
+          "kind": "rotta",
+          "what": "GET /tasks and server-side POST /tasks/datatable"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tasks history",
+          "kind": "shown value",
+          "what": "Filtered, sorted page of tasks or inline query syntax error displayed"
+        }
+      ]
+    },
+    {
+      "name": "Task detail view and revocation from UI",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Task details",
+        "Task record",
+        "Task execution and query API",
+        "Celery worker cluster"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Task details",
+          "data": "GET /task/<uuid> view and Revoke or Terminate button click",
+          "kind": "attiva",
+          "cite": "flower/templates/task.html:18",
+          "has": "<button class=\"btn btn-danger\" id=\"task-terminate\">Terminate</button>"
+        },
+        {
+          "from": "Task record",
+          "to": "Task details",
+          "data": "task arguments, state, result, traceback, and timestamps",
+          "kind": "legge",
+          "cite": "flower/views/tasks.py:16",
+          "has": "task = get_task_by_id(self.application.events, task_id)"
+        },
+        {
+          "from": "Task details",
+          "to": "Task execution and query API",
+          "data": "AJAX POST /api/task/revoke/<uuid> with X-XSRFToken and terminate flag",
+          "kind": "chiama",
+          "cite": "flower/static/js/flower.js:462",
+          "has": "url: url_prefix() + '/api/task/revoke/' + taskid"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "Celery worker cluster",
+          "data": "capp.control.revoke broadcast with terminate and signal parameters",
+          "kind": "chiama",
+          "cite": "flower/api/control.py:450",
+          "has": "'task.revoke', taskid, self.capp.control.revoke,"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task details",
+          "kind": "controllo dell'interfaccia",
+          "what": "Revoke (#task-revoke) and Terminate (#task-terminate) buttons on /task/<uuid>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Celery worker cluster",
+          "kind": "state change",
+          "what": "Target task revoked or terminated on workers"
+        },
+        {
+          "node": "Task details",
+          "kind": "shown value",
+          "what": "Success toast displayed and page scheduled for reload"
+        }
+      ]
+    },
+    {
+      "name": "Broker queue depth inspection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "API client",
+        "Broker queues",
+        "Broker inspection service",
+        "Worker state",
+        "RabbitMQ",
+        "Redis"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Broker queues",
+          "data": "GET /broker page navigation",
+          "kind": "attiva",
+          "cite": "flower/views/broker.py:12",
+          "has": "async def get(self):"
+        },
+        {
+          "from": "API client",
+          "to": "Broker inspection service",
+          "data": "GET /api/queues/length API call",
+          "kind": "attiva",
+          "cite": "flower/api/tasks.py:424",
+          "has": "async def get(self):"
+        },
+        {
+          "from": "Worker state",
+          "to": "Broker queues",
+          "data": "active queue names from inspected workers or Celery config",
+          "kind": "legge",
+          "cite": "flower/views/__init__.py:208",
+          "has": "for info in self.application.workers.values():"
+        },
+        {
+          "from": "Broker queues",
+          "to": "Broker inspection service",
+          "data": "broker.queues(active_queue_names) lookup",
+          "kind": "chiama",
+          "cite": "flower/views/broker.py:15",
+          "has": "queues = await broker.queues(self.get_active_queue_names())"
+        },
+        {
+          "from": "RabbitMQ",
+          "to": "Broker inspection service",
+          "data": "queue message, ready, unacked, and consumer stats from Management HTTP API",
+          "kind": "legge",
+          "cite": "flower/utils/broker.py:71",
+          "has": "response = await http_client.fetch("
+        },
+        {
+          "from": "Redis",
+          "to": "Broker inspection service",
+          "data": "summed queue lengths across priority steps via async pipeline LLEN",
+          "kind": "legge",
+          "cite": "flower/utils/broker.py:146",
+          "has": "pipeline.llen(queue)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Broker queues",
+          "kind": "rotta",
+          "what": "GET /broker"
+        },
+        {
+          "node": "Broker inspection service",
+          "kind": "rotta",
+          "what": "GET /api/queues/length"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Broker queues",
+          "kind": "shown value",
+          "what": "Broker URL and per-queue metrics table rendered"
+        },
+        {
+          "node": "Broker inspection service",
+          "kind": "shown value",
+          "what": "JSON active_queues array returned to API client"
+        }
+      ]
+    },
+    {
+      "name": "Remote worker pool and queue administration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Worker details",
+        "Worker control API",
+        "Task execution and query API",
+        "Celery worker cluster"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Worker details",
+          "data": "pool grow/shrink/autoscale, queue add/cancel consumer, or task rate/timeout form actions",
+          "kind": "attiva",
+          "cite": "flower/templates/worker.html:118",
+          "has": "<button id=\"worker-pool-grow\""
+        },
+        {
+          "from": "Worker details",
+          "to": "Worker control API",
+          "data": "AJAX POST to /api/worker/pool/* and /api/worker/queue/*",
+          "kind": "chiama",
+          "cite": "flower/static/js/flower.js:285",
+          "has": "url: url_prefix() + '/api/worker/pool/grow/' + workername"
+        },
+        {
+          "from": "Worker details",
+          "to": "Task execution and query API",
+          "data": "AJAX POST to /api/task/timeout/<name> and /api/task/rate-limit/<name>",
+          "kind": "chiama",
+          "cite": "flower/static/js/flower.js:419",
+          "has": "url: url_prefix() + '/api/task/timeout/' + taskname"
+        },
+        {
+          "from": "Worker control API",
+          "to": "Celery worker cluster",
+          "data": "pool_grow, pool_shrink, autoscale, add_consumer, and cancel_consumer control commands",
+          "kind": "chiama",
+          "cite": "flower/api/control.py:166",
+          "has": "'worker.pool_grow', workername, self.capp.control.pool_grow,"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "Celery worker cluster",
+          "data": "time_limit and rate_limit remote-control commands",
+          "kind": "chiama",
+          "cite": "flower/api/control.py:571",
+          "has": "'task.rate_limit', taskname, self.capp.control.rate_limit,"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Worker details",
+          "kind": "controllo dell'interfaccia",
+          "what": "Pool, Queues, and Limits controls on /worker/<name>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Celery worker cluster",
+          "kind": "state change",
+          "what": "Worker concurrency, autoscaling, queue subscriptions, or task limits updated"
+        },
+        {
+          "node": "Worker details",
+          "kind": "shown value",
+          "what": "Toast confirmation or error returned to operator"
+        }
+      ]
+    },
+    {
+      "name": "Remote task execution and result retrieval via REST API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "API client",
+        "Task execution and query API",
+        "RabbitMQ",
+        "Redis",
+        "Celery worker cluster"
+      ],
+      "arrows": [
+        {
+          "from": "API client",
+          "to": "Task execution and query API",
+          "data": "POST /api/task/apply, /async-apply, /send-task or GET /api/task/result/<id>",
+          "kind": "attiva",
+          "cite": "flower/api/tasks.py:87",
+          "has": "async def post(self, taskname):"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "RabbitMQ",
+          "data": "published task message via task.apply_async or capp.send_task on AMQP broker",
+          "kind": "scrive",
+          "cite": "flower/api/tasks.py:156",
+          "has": "'task.publish', taskname, task.apply_async,"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "Redis",
+          "data": "published task message on Redis broker or abort state on result backend",
+          "kind": "scrive",
+          "cite": "flower/api/tasks.py:306",
+          "has": "'task.publish', taskname, self.capp.send_task,"
+        },
+        {
+          "from": "RabbitMQ",
+          "to": "Celery worker cluster",
+          "data": "queued task message dispatched to worker",
+          "kind": "trasferisce",
+          "cite": "flower/api/tasks.py:244",
+          "has": "'task.publish', taskname, task.apply_async,"
+        },
+        {
+          "from": "Redis",
+          "to": "Task execution and query API",
+          "data": "task AsyncResult state, return value, or failure traceback",
+          "kind": "legge",
+          "cite": "flower/api/tasks.py:358",
+          "has": "'task.result', taskid, self.read_result, result, timeout,"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task execution and query API",
+          "kind": "rotta",
+          "what": "POST /api/task/apply/(.+), /async-apply/(.+), /send-task/(.+), GET /api/task/result/(.+)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Celery worker cluster",
+          "kind": "state change",
+          "what": "Task enqueued and executed by workers"
+        },
+        {
+          "node": "Task execution and query API",
+          "kind": "shown value",
+          "what": "JSON task-id, state, and optional result/traceback returned"
+        }
+      ]
+    },
+    {
+      "name": "Task query and abort via REST API",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "API client",
+        "Task execution and query API",
+        "Task search index",
+        "Task record",
+        "Redis"
+      ],
+      "arrows": [
+        {
+          "from": "API client",
+          "to": "Task execution and query API",
+          "data": "GET /api/tasks, /api/task/types, /api/task/info/<id>, or POST /api/task/abort/<id>",
+          "kind": "attiva",
+          "cite": "flower/api/tasks.py:463",
+          "has": "def get(self):"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "Task search index",
+          "data": "task list filter, sort, limit, offset, and search query",
+          "kind": "chiama",
+          "cite": "flower/api/tasks.py:580",
+          "has": "task_iterator = tasks.iter_tasks("
+        },
+        {
+          "from": "Task record",
+          "to": "Task execution and query API",
+          "data": "matching task records, single task info, or seen task types",
+          "kind": "legge",
+          "cite": "flower/api/tasks.py:701",
+          "has": "task = tasks.get_task_by_id(self.application.events, taskid)"
+        },
+        {
+          "from": "Task execution and query API",
+          "to": "Redis",
+          "data": "AbortableAsyncResult.abort signal persisted to Celery result backend",
+          "kind": "scrive",
+          "cite": "flower/api/tasks.py:416",
+          "has": "'task.abort', taskid, result.abort,"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Task execution and query API",
+          "kind": "rotta",
+          "what": "GET /api/tasks, GET /api/task/types, GET /api/task/info/(.*), POST /api/task/abort/(.+)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Task execution and query API",
+          "kind": "shown value",
+          "what": "Filtered JSON task metadata or abort confirmation returned"
+        },
+        {
+          "node": "Redis",
+          "kind": "state change",
+          "what": "Abortable task marked aborted in result backend"
+        }
+      ]
+    },
+    {
+      "name": "Worker shutdown and pool restart",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "API client",
+        "Worker details",
+        "Worker control API",
+        "Celery worker cluster"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Worker details",
+          "data": "Shut Down, Restart Pool, Refresh, or Refresh All menu selection",
+          "kind": "attiva",
+          "cite": "flower/templates/worker.html:29",
+          "has": "<button id=\"worker-shutdown\""
+        },
+        {
+          "from": "API client",
+          "to": "Worker control API",
+          "data": "POST /api/worker/shutdown/<name>, /pool/restart/<name>, or GET /api/workers",
+          "kind": "attiva",
+          "cite": "flower/api/control.py:27",
+          "has": "async def post(self, workername):"
+        },
+        {
+          "from": "Worker details",
+          "to": "Worker control API",
+          "data": "AJAX POST /api/worker/shutdown/<name> or /pool/restart/<name>",
+          "kind": "chiama",
+          "cite": "flower/static/js/flower.js:262",
+          "has": "url: url_prefix() + '/api/worker/shutdown/' + workername"
+        },
+        {
+          "from": "Worker control API",
+          "to": "Celery worker cluster",
+          "data": "broadcast shutdown or pool_restart command (blocked when read_only is enabled)",
+          "kind": "chiama",
+          "cite": "flower/api/control.py:110",
+          "has": "'worker.pool_restart', workername, self.capp.control.broadcast,"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Worker details",
+          "kind": "controllo dell'interfaccia",
+          "what": "Actions dropdown (#worker-shutdown, #worker-pool-restart) on /worker/<name>"
+        },
+        {
+          "node": "Worker control API",
+          "kind": "rotta",
+          "what": "POST /api/worker/shutdown/(.+) and POST /api/worker/pool/restart/(.+)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Celery worker cluster",
+          "kind": "state change",
+          "what": "Worker process shut down or worker pool restarted"
+        }
+      ]
+    },
+    {
+      "name": "UI theme preference persistence",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Shell, logout, and error screens",
+        "Browser local storage"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Shell, logout, and error screens",
+          "data": "selection of System, Light, or Dark theme in navbar dropdown",
+          "kind": "attiva",
+          "cite": "flower/templates/navbar.html:57",
+          "has": "data-bs-theme-value=\"system\""
+        },
+        {
+          "from": "Shell, logout, and error screens",
+          "to": "Browser local storage",
+          "data": "stored or removed flower-theme preference key",
+          "kind": "scrive",
+          "cite": "flower/static/js/theme.js:26",
+          "has": "window.localStorage.setItem(storageKey, theme);"
+        },
+        {
+          "from": "Browser local storage",
+          "to": "Shell, logout, and error screens",
+          "data": "persisted flower-theme value applied to document data-bs-theme on load",
+          "kind": "legge",
+          "cite": "flower/static/js/theme.js:13",
+          "has": "theme = window.localStorage.getItem(storageKey);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Shell, logout, and error screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Theme selector dropdown (#theme-toggle) in navbar"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser local storage",
+          "kind": "state change",
+          "what": "flower-theme localStorage entry updated or cleared"
+        },
+        {
+          "node": "Shell, logout, and error screens",
+          "kind": "shown value",
+          "what": "Bootstrap data-bs-theme attribute switched between light and dark"
+        }
+      ]
+    },
+    {
+      "name": "Real-time Celery event ingestion",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Celery worker cluster",
+        "RabbitMQ",
+        "Redis",
+        "Celery event receiver",
+        "Worker state",
+        "Task record",
+        "Task search index",
+        "Prometheus metrics collector",
+        "Prometheus metric series"
+      ],
+      "arrows": [
+        {
+          "from": "Celery worker cluster",
+          "to": "RabbitMQ",
+          "data": "worker-* and task-* Celery events published over AMQP",
+          "kind": "scrive",
+          "cite": "flower/events.py:218",
+          "has": "recv = EventReceiver(conn,"
+        },
+        {
+          "from": "Celery worker cluster",
+          "to": "Redis",
+          "data": "worker-* and task-* Celery events published over Redis",
+          "kind": "scrive",
+          "cite": "examples/tasks.py:12",
+          "has": "app.conf.worker_send_task_events = True"
+        },
+        {
+          "from": "RabbitMQ",
+          "to": "Celery event receiver",
+          "data": "streamed Celery events captured by EventReceiver",
+          "kind": "legge",
+          "cite": "flower/events.py:223",
+          "has": "recv.capture(limit=None, timeout=None, wakeup=True)"
+        },
+        {
+          "from": "Redis",
+          "to": "Celery event receiver",
+          "data": "streamed Celery events captured by EventReceiver",
+          "kind": "legge",
+          "cite": "flower/events.py:217",
+          "has": "with self.capp.connection() as conn:"
+        },
+        {
+          "from": "Celery event receiver",
+          "to": "Worker state",
+          "data": "worker heartbeat, online/offline status, and per-worker event counters",
+          "kind": "scrive",
+          "cite": "flower/events.py:142",
+          "has": "self.counter[worker][event_type] += 1"
+        },
+        {
+          "from": "Celery event receiver",
+          "to": "Task record",
+          "data": "upserted task event state in bounded LRU task dictionary",
+          "kind": "scrive",
+          "cite": "flower/events.py:141",
+          "has": "super().event(event)"
+        },
+        {
+          "from": "Celery event receiver",
+          "to": "Task search index",
+          "data": "task upsert and LRU eviction removal in TaskSearchEngine",
+          "kind": "chiama",
+          "cite": "flower/events.py:146",
+          "has": "self._index_task(task, evicted)"
+        },
+        {
+          "from": "Celery event receiver",
+          "to": "Prometheus metrics collector",
+          "data": "observe_task and observe_worker metric updates",
+          "kind": "chiama",
+          "cite": "flower/events.py:147",
+          "has": "self.metrics.observe_task(worker, event, task)"
+        },
+        {
+          "from": "Prometheus metrics collector",
+          "to": "Prometheus metric series",
+          "data": "updated event counters, task runtime histograms, prefetch gauges, and worker online gauges",
+          "kind": "scrive",
+          "cite": "flower/events.py:64",
+          "has": "self.events.labels(worker, event_type, name).inc()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Celery event receiver",
+          "kind": "messaggio",
+          "what": "Celery worker-* and task-* event messages received via EventReceiver"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Worker state",
+          "kind": "state change",
+          "what": "Worker status and counters updated in EventsState"
+        },
+        {
+          "node": "Task record",
+          "kind": "state change",
+          "what": "Task stored and indexed in TaskSearchEngine"
+        },
+        {
+          "node": "Prometheus metric series",
+          "kind": "state change",
+          "what": "Prometheus counters, gauges, and histograms incremented"
+        }
+      ]
+    },
+    {
+      "name": "Prometheus metrics scraping and Grafana visualization",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Prometheus",
+        "Metrics and healthcheck endpoints",
+        "Prometheus metrics collector",
+        "Prometheus metric series",
+        "Grafana"
+      ],
+      "arrows": [
+        {
+          "from": "Prometheus",
+          "to": "Metrics and healthcheck endpoints",
+          "data": "HTTP GET /metrics scrape every 15 seconds",
+          "kind": "chiama",
+          "cite": "prometheus.yml:8",
+          "has": "- targets: ['flower:5555']"
+        },
+        {
+          "from": "Metrics and healthcheck endpoints",
+          "to": "Prometheus metrics collector",
+          "data": "purge stale offline worker labels before export",
+          "kind": "chiama",
+          "cite": "flower/views/monitor.py:8",
+          "has": "self.application.purge_offline_worker_metrics()"
+        },
+        {
+          "from": "Prometheus metric series",
+          "to": "Metrics and healthcheck endpoints",
+          "data": "Prometheus text exposition snapshot from prometheus_client.generate_latest()",
+          "kind": "legge",
+          "cite": "flower/views/monitor.py:9",
+          "has": "self.write(prometheus_client.generate_latest())"
+        },
+        {
+          "from": "Prometheus",
+          "to": "Grafana",
+          "data": "PromQL time-series query results for Celery monitoring dashboard",
+          "kind": "legge",
+          "cite": "grafana/provisioning/datasources/prometheus.yml:8",
+          "has": "url: http://prometheus:9090"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Metrics and healthcheck endpoints",
+          "kind": "rotta",
+          "what": "GET /metrics scraped by Prometheus"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Prometheus",
+          "kind": "state change",
+          "what": "Flower Celery metrics ingested and alert rules evaluated"
+        },
+        {
+          "node": "Grafana",
+          "kind": "shown value",
+          "what": "Celery monitoring dashboard panels populated from Prometheus"
+        }
+      ]
+    },
+    {
+      "name": "Reverse proxy traffic forwarding",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "Nginx",
+        "Web application",
+        "Static assets handler"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "Nginx",
+          "data": "HTTP request under /flower/ path prefix",
+          "kind": "attiva",
+          "cite": "examples/nginx.conf:5",
+          "has": "location /flower/ {"
+        },
+        {
+          "from": "Nginx",
+          "to": "Web application",
+          "data": "proxied request forwarded to localhost:5555 with url_prefix routing and optional xheaders",
+          "kind": "chiama",
+          "cite": "examples/nginx.conf:6",
+          "has": "proxy_pass http://localhost:5555;"
+        },
+        {
+          "from": "Web application",
+          "to": "Static assets handler",
+          "data": "rewritten /<url_prefix>/static/* asset requests",
+          "kind": "chiama",
+          "cite": "flower/app.py:44",
+          "has": "handlers = [rewrite_handler(h, options.url_prefix) for h in handlers]"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Web application",
+          "kind": "rotta",
+          "what": "Proxied HTTP requests matching url_prefix"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web application",
+          "kind": "shown value",
+          "what": "Prefixed HTML views, API JSON, and static files served behind Nginx"
+        }
+      ]
+    },
+    {
+      "name": "Flower server startup and configuration loading",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Cluster operator",
+        "CLI entrypoint and configuration",
+        "Configuration file",
+        "Web application",
+        "Celery event receiver",
+        "Worker inspector"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster operator",
+          "to": "CLI entrypoint and configuration",
+          "data": "celery flower CLI invocation with flags and FLOWER_* environment variables",
+          "kind": "attiva",
+          "cite": "flower/command.py:39",
+          "has": "apply_env_options()"
+        },
+        {
+          "from": "Configuration file",
+          "to": "CLI entrypoint and configuration",
+          "data": "parsed flowerconfig.py options and optional TLS certfile/keyfile/ca_certs",
+          "kind": "legge",
+          "cite": "flower/command.py:87",
+          "has": "parse_config_file(os.path.abspath(options.conf), final=False)"
+        },
+        {
+          "from": "CLI entrypoint and configuration",
+          "to": "Web application",
+          "data": "Tornado Flower app instantiation and HTTPServer binding on port 5555 or Unix socket",
+          "kind": "chiama",
+          "cite": "flower/command.py:51",
+          "has": "port = flower_app.start_http_server()"
+        },
+        {
+          "from": "Web application",
+          "to": "Celery event receiver",
+          "data": "start daemon event receiver thread and periodic timers",
+          "kind": "chiama",
+          "cite": "flower/app.py:92",
+          "has": "self.events.start()"
+        },
+        {
+          "from": "Web application",
+          "to": "Worker inspector",
+          "data": "initial background cluster worker inspection before entering IOLoop",
+          "kind": "chiama",
+          "cite": "flower/app.py:95",
+          "has": "self.update_workers()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CLI entrypoint and configuration",
+          "kind": "comando",
+          "what": "celery flower or python -m flower startup command"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web application",
+          "kind": "state change",
+          "what": "Tornado HTTP/HTTPS server listening on port 5555 or Unix socket"
+        },
+        {
+          "node": "Celery event receiver",
+          "kind": "state change",
+          "what": "Background event thread and periodic callbacks active"
+        }
+      ]
+    },
+    {
+      "name": "Periodic enabling of Celery worker events",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Periodic events enabler",
+        "Celery worker cluster"
+      ],
+      "arrows": [
+        {
+          "from": "Periodic events enabler",
+          "to": "Celery worker cluster",
+          "data": "capp.control.enable_events broadcast every 5 seconds",
+          "kind": "chiama",
+          "cite": "flower/events.py:276",
+          "has": "None, self.capp.control.enable_events)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Periodic events enabler",
+          "kind": "orario",
+          "what": "Tornado PeriodicCallback every 5000 ms (Events.events_enable_interval)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Celery worker cluster",
+          "kind": "state change",
+          "what": "Newly joined workers begin emitting Celery task and worker events"
+        }
+      ]
+    },
+    {
+      "name": "Persistent state save and restore",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "tecnico",
+        "dati"
+      ],
+      "nodes": [
+        "Periodic state saver",
+        "Celery event receiver",
+        "In-memory cluster state",
+        "Persistent state store"
+      ],
+      "arrows": [
+        {
+          "from": "Persistent state store",
+          "to": "Celery event receiver",
+          "data": "restored pickled EventsState and worker counters loaded at startup (corrupt DB moved aside)",
+          "kind": "legge",
+          "cite": "flower/events.py:237",
+          "has": "with shelve.open(self.db) as state:"
+        },
+        {
+          "from": "Celery event receiver",
+          "to": "In-memory cluster state",
+          "data": "restored EventsState with current max_tasks_in_memory limit",
+          "kind": "scrive",
+          "cite": "flower/events.py:173",
+          "has": "self.state = self.load_state()"
+        },
+        {
+          "from": "In-memory cluster state",
+          "to": "Periodic state saver",
+          "data": "current EventsState and event counter snapshot",
+          "kind": "legge",
+          "cite": "flower/events.py:258",
+          "has": "state['events'] = self.state"
+        },
+        {
+          "from": "Periodic state saver",
+          "to": "Persistent state store",
+          "data": "atomic shelve write to <db>.tmp followed by os.replace onto <db>",
+          "kind": "scrive",
+          "cite": "flower/events.py:262",
+          "has": "os.replace(name, self.db + name[len(tmp):])"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Celery event receiver",
+          "kind": "avvio di un processo",
+          "what": "Events.__init__ loading state when --persistent is true"
+        },
+        {
+          "node": "Periodic state saver",
+          "kind": "orario",
+          "what": "PeriodicCallback every state_save_interval ms and shutdown hook in Events.stop()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "In-memory cluster state",
+          "kind": "state change",
+          "what": "Historical tasks and counters restored after restart"
+        },
+        {
+          "node": "Persistent state store",
+          "kind": "state change",
+          "what": "Local DBM/shelve state files atomically persisted on disk"
+        }
+      ]
+    },
+    {
+      "name": "Healthcheck probing",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "API client",
+        "Metrics and healthcheck endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "API client",
+          "to": "Metrics and healthcheck endpoints",
+          "data": "unauthenticated HTTP GET /healthcheck liveness probe",
+          "kind": "attiva",
+          "cite": "flower/views/monitor.py:14",
+          "has": "async def get(self):"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Metrics and healthcheck endpoints",
+          "kind": "rotta",
+          "what": "GET /healthcheck"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Metrics and healthcheck endpoints",
+          "kind": "shown value",
+          "what": "Plain-text OK response returned"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration test and lint pipeline",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI and test suite"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "git push or pull request triggering build.yml matrix",
+          "kind": "attiva",
+          "cite": ".github/workflows/build.yml:3",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CI and test suite",
+          "data": "installs celery/tornado/dev requirements, runs python -m tests.unit and pylint",
+          "kind": "chiama",
+          "cite": ".github/workflows/build.yml:60",
+          "has": "python -m tests.unit"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI and test suite",
+          "kind": "evento del repository",
+          "what": "push and pull_request events on .github/workflows/build.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "CI and test suite",
+          "kind": "shown value",
+          "what": "Unit test suite and Pylint checks pass across Python 3.10-3.15 and Celery 5.2-5.6"
+        }
+      ]
+    },
+    {
+      "name": "Multi-architecture Docker image build and release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Docker and observability stack",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "push to master, version tag, manual dispatch, or scheduled rebuild triggering docker.yml",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker.yml:4",
+          "has": "push:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Docker and observability stack",
+          "data": "multi-arch (linux/amd64, linux/arm64) Buildx build from Dockerfile",
+          "kind": "chiama",
+          "cite": ".github/workflows/docker.yml:54",
+          "has": "platforms: linux/amd64,linux/arm64"
+        },
+        {
+          "from": "Docker and observability stack",
+          "to": "Docker Hub",
+          "data": "pushed mher/flower tagged container images",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker.yml:38",
+          "has": "images: mher/flower"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Docker and observability stack",
+          "kind": "evento del repository",
+          "what": "push, tag, PR, schedule, and workflow_dispatch on .github/workflows/docker.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "kind": "state change",
+          "what": "Updated mher/flower multi-arch images published to Docker Hub"
+        }
+      ]
+    },
+    {
+      "name": "Bootstrap SCSS theme build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Frontend asset builder",
+        "Static assets handler"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Frontend asset builder",
+          "data": "invocation of scss/build.sh with optional Bootstrap version argument",
+          "kind": "attiva",
+          "cite": "scss/build.sh:3",
+          "has": "BOOTSTRAP_VERSION=\"${1:-5.3.8}\""
+        },
+        {
+          "from": "Frontend asset builder",
+          "to": "Static assets handler",
+          "data": "compiled bootstrap.min.css, bootstrap.bundle.min.js, and sourcemaps copied into flower/static/",
+          "kind": "scrive",
+          "cite": "scss/build.sh:31",
+          "has": "cp \"$BOOTSTRAP_DIR/dist/css/bootstrap.min.css\" ./flower/static/css/"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Frontend asset builder",
+          "kind": "comando",
+          "what": "bash scss/build.sh [BOOTSTRAP_VERSION]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Static assets handler",
+          "kind": "state change",
+          "what": "Compiled Bootstrap CSS/JS assets and sourcemaps updated in flower/static/"
+        }
+      ]
+    },
+    {
+      "name": "Sphinx documentation build on Read the Docs",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "CI and test suite",
+        "Read The Docs"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Read The Docs",
+          "data": "repository update triggering automated Read the Docs build",
+          "kind": "attiva",
+          "cite": ".readthedocs.yaml:12",
+          "has": "configuration: docs/conf.py"
+        },
+        {
+          "from": "CI and test suite",
+          "to": "Read The Docs",
+          "data": "Python 3.11 environment and requirements/docs.txt Sphinx dependencies",
+          "kind": "legge",
+          "cite": ".readthedocs.yaml:16",
+          "has": "- requirements: requirements/docs.txt"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Read The Docs",
+          "kind": "evento del repository",
+          "what": "Git push triggering Read the Docs Sphinx build via .readthedocs.yaml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Read The Docs",
+          "kind": "shown value",
+          "what": "Updated Flower HTML documentation published to flower.readthedocs.io"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "setup.py",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level docs/ directory is not owned by a runtime node",
+      "why": "Contains Sphinx documentation sources, theme files, screenshots, and API notebooks (docs/api.ipynb) built externally by Read the Docs."
+    },
+    {
+      "what": "Top-level metadata files (README.rst, LICENSE, CONTRIBUTORS, .gitignore) are not runtime node members",
+      "why": "Repository documentation, legal notice, contributor list, and Git ignore rules rather than executable code or configuration."
+    },
+    {
+      "what": "Celery broker/result backend transport types other than RabbitMQ and Redis are not promoted to external nodes",
+      "why": "Celery supports additional transports/backends dynamically through URLs, but Flower's broker inspection module (flower/utils/broker.py) explicitly implements only RabbitMQ (amqp/amqps) and Redis (redis/rediss/redis+socket/sentinel) and raises NotImplementedError for others."
+    }
+  ]
+}

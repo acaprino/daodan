@@ -20,7 +20,7 @@ const Canvas = memo(function Canvas({ graph, selected, onSelect }: { graph: Grap
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const scene = useMemo(() => sceneOf(graph, model.markUrl), [graph]), narrow = useNarrow();  // a phone has no foot for the key
   return <>
-    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={direction}
+    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill animated nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </>;

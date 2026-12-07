@@ -1,0 +1,2535 @@
+{
+  "case": "rn-template-obytes",
+  "root": "rn-template-obytes",
+  "scope": "sistema",
+  "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Obytes Starter",
+      "type": "altro",
+      "members": [
+        "src",
+        "cli",
+        "docs",
+        "assets",
+        "scripts",
+        ".github",
+        ".maestro",
+        ".husky",
+        "__mocks__",
+        ".vscode",
+        "app.config.ts",
+        "env.ts",
+        "eas.json",
+        "package.json",
+        "babel.config.js",
+        "metro.config.js",
+        "tsconfig.json",
+        "jest.config.js",
+        "jest-setup.ts",
+        "eslint.config.mjs",
+        "commitlint.config.js",
+        "lint-staged.config.js",
+        ".npmrc"
+      ],
+      "what": "Expo React Native (iOS, Android, Web) starter template with its create-obytes-app CLI scaffolder, Astro Starlight documentation site, and GitHub Actions CI/CD workflows.",
+      "proof": [
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"obytesapp\""
+        },
+        {
+          "at": "cli/package.json:2",
+          "has": "\"name\": \"create-obytes-app\""
+        },
+        {
+          "at": "docs/package.json:2",
+          "has": "\"name\": \"ossified-orbit\""
+        }
+      ]
+    },
+    {
+      "name": "Mobile and web app",
+      "type": "applicazione",
+      "inside": "Obytes Starter",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src",
+        "assets",
+        "app.config.ts",
+        "env.ts",
+        "eas.json",
+        "babel.config.js",
+        "metro.config.js",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "what": "Cross-platform Expo Router application running on iOS, Android, and Metro Web with demo auth, posts feed, style showcase, theming, and i18n.",
+      "proof": [
+        {
+          "at": "package.json:10",
+          "has": "\"main\": \"expo-router/entry\""
+        },
+        {
+          "at": "app.config.ts:30",
+          "has": "export default ({ config }: ConfigContext): ExpoConfig => ({"
+        }
+      ]
+    },
+    {
+      "name": "Local MMKV storage",
+      "type": "database",
+      "inside": "Obytes Starter",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/lib/storage.tsx",
+        "src/lib/auth/utils.tsx",
+        "src/lib/hooks/use-is-first-time.tsx",
+        "src/lib/hooks/use-selected-theme.tsx",
+        "src/lib/i18n/utils.tsx"
+      ],
+      "what": "In-process key-value store backed by react-native-mmkv persisting auth token, first-run flag, theme, and language preference on the client device.",
+      "proof": [
+        {
+          "at": "src/lib/storage.tsx:3",
+          "has": "export const storage = createMMKV();"
+        }
+      ]
+    },
+    {
+      "name": "Project scaffolding CLI",
+      "type": "applicazione",
+      "inside": "Obytes Starter",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "cli/index.js",
+        "cli/clone-repo.js",
+        "cli/setup-project.js",
+        "cli/utils.js",
+        "cli/package.json"
+      ],
+      "what": "Standalone Node.js CLI (create-obytes-app) that downloads the latest GitHub release of the starter template, strips template files, configures project identifiers, and installs dependencies with pnpm.",
+      "proof": [
+        {
+          "at": "cli/package.json:15",
+          "has": "\"create-obytes-app\": \"index.js\""
+        },
+        {
+          "at": "cli/index.js:8",
+          "has": "const createObytesApp = async () => {"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "inside": "Obytes Starter",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "docs/astro.config.mjs",
+        "docs/package.json",
+        "docs/tsconfig.json",
+        "docs/src",
+        "docs/public"
+      ],
+      "what": "Astro Starlight documentation site (starter.obytes.com) with live source-file embedding, GitHub star counter, Giscus comments, and GA4 analytics.",
+      "proof": [
+        {
+          "at": "docs/astro.config.mjs:9",
+          "has": "site: 'https://starter.obytes.com/',"
+        },
+        {
+          "at": "docs/package.json:6",
+          "has": "\"dev\": \"astro dev\""
+        }
+      ]
+    },
+    {
+      "name": "Build, test and release workflows",
+      "type": "altro",
+      "inside": "Obytes Starter",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github",
+        ".maestro",
+        ".husky",
+        "scripts",
+        "jest.config.js",
+        "jest-setup.ts",
+        "__mocks__",
+        "eslint.config.mjs",
+        "commitlint.config.js",
+        "lint-staged.config.js"
+      ],
+      "what": "CI/CD workflows, composite GitHub Actions, Jest unit suite, Maestro E2E flows, local git hooks, and release automation scripts.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:13",
+          "has": "name: Tests (jest)"
+        },
+        {
+          "at": ".github/workflows/eas-build-prod.yml:14",
+          "has": "name: EAS Production Build (Android & IOS) (EAS)"
+        }
+      ]
+    },
+    {
+      "name": "App shell and route guard",
+      "type": "funzionalità",
+      "inside": "Mobile and web app",
+      "members": [
+        "src/app/_layout.tsx",
+        "src/app/(app)/_layout.tsx"
+      ],
+      "what": "Root Expo Router stack with providers (gesture handler, keyboard controller, navigation theme, React Query, bottom sheet, flash message) and tab layout guarding onboarding and auth state.",
+      "proof": [
+        {
+          "at": "src/app/_layout.tsx:37",
+          "has": "export default function RootLayout()"
+        },
+        {
+          "at": "src/app/(app)/_layout.tsx:13",
+          "has": "export default function TabLayout()"
+        }
+      ]
+    },
+    {
+      "name": "Onboarding screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/onboarding.tsx",
+        "src/features/onboarding"
+      ],
+      "routes": [
+        "GET /onboarding"
+      ],
+      "what": "First-launch welcome screen introducing Obytes Starter with a button that clears the first-time flag and navigates to the sign-in screen.",
+      "proof": [
+        {
+          "at": "src/app/onboarding.tsx:1",
+          "has": "OnboardingScreen as default"
+        },
+        {
+          "at": "src/features/onboarding/onboarding-screen.tsx:14",
+          "has": "export function OnboardingScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/login.tsx",
+        "src/features/auth/login-screen.tsx",
+        "src/features/auth/components/login-form.tsx"
+      ],
+      "routes": [
+        "GET /login"
+      ],
+      "what": "Demo sign-in form validated with TanStack Form and Zod (optional name, email, 6+ char password) that signs the user in locally and opens the feed.",
+      "proof": [
+        {
+          "at": "src/app/login.tsx:1",
+          "has": "LoginScreen as default"
+        },
+        {
+          "at": "src/features/auth/components/login-form.tsx:32",
+          "has": "export function LoginForm("
+        }
+      ]
+    },
+    {
+      "name": "Feed screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/(app)/index.tsx",
+        "src/features/feed/feed-screen.tsx",
+        "src/features/feed/components/post-card.tsx"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Primary tab displaying a FlashList of posts fetched from the Posts REST API with Unsplash cover photos and links to post details and post creation.",
+      "proof": [
+        {
+          "at": "src/app/(app)/index.tsx:1",
+          "has": "FeedScreen as default"
+        },
+        {
+          "at": "src/features/feed/feed-screen.tsx:9",
+          "has": "export function FeedScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Post detail screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/feed/[id].tsx",
+        "src/features/feed/post-detail-screen.tsx"
+      ],
+      "routes": [
+        "GET /feed/[id]"
+      ],
+      "what": "Detail view reading the dynamic id route parameter and loading a single post title and body from the Posts REST API.",
+      "proof": [
+        {
+          "at": "src/app/feed/[id].tsx:1",
+          "has": "PostDetailScreen as default"
+        },
+        {
+          "at": "src/features/feed/post-detail-screen.tsx:12",
+          "has": "export function PostDetailScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Add post screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/feed/add-post.tsx",
+        "src/features/feed/add-post-screen.tsx"
+      ],
+      "routes": [
+        "GET /feed/add-post"
+      ],
+      "what": "Form screen validated with TanStack Form and Zod (title >= 10 chars, body >= 120 chars) that posts a new item to the Posts REST API and displays a flash notification.",
+      "proof": [
+        {
+          "at": "src/app/feed/add-post.tsx:1",
+          "has": "AddPostScreen as default"
+        },
+        {
+          "at": "src/features/feed/add-post-screen.tsx:22",
+          "has": "export function AddPostScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Style screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/(app)/style.tsx",
+        "src/features/style-demo"
+      ],
+      "routes": [
+        "GET /style"
+      ],
+      "what": "Tab showcasing the app typography scale, color palette tokens, button variants, and form inputs.",
+      "proof": [
+        {
+          "at": "src/app/(app)/style.tsx:1",
+          "has": "StyleScreen as default"
+        },
+        {
+          "at": "src/features/style-demo/style-screen.tsx:9",
+          "has": "export function StyleScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Settings screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/(app)/settings.tsx",
+        "src/features/settings"
+      ],
+      "routes": [
+        "GET /settings"
+      ],
+      "what": "Tab offering language and theme pickers, app name and version metadata from env.ts, placeholder support/link items, and a sign-out control.",
+      "proof": [
+        {
+          "at": "src/app/(app)/settings.tsx:1",
+          "has": "SettingsScreen as default"
+        },
+        {
+          "at": "src/features/settings/settings-screen.tsx:19",
+          "has": "export function SettingsScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Not found screen",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "iOS device",
+        "Android device",
+        "Browser"
+      ],
+      "members": [
+        "src/app/[...messing].tsx"
+      ],
+      "routes": [
+        "GET /[...messing]"
+      ],
+      "what": "Catch-all fallback screen for unmatched routes with a link returning to the home screen.",
+      "proof": [
+        {
+          "at": "src/app/[...messing].tsx:5",
+          "has": "export default function NotFoundScreen()"
+        }
+      ]
+    },
+    {
+      "name": "Web HTML shell",
+      "type": "schermata",
+      "inside": "Mobile and web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/app/+html.tsx"
+      ],
+      "what": "Expo Router static web HTML document template configuring viewport, ScrollViewStyleReset, and light/dark background media rules.",
+      "proof": [
+        {
+          "at": "src/app/+html.tsx:7",
+          "has": "export default function Root({ children }: { children: React.ReactNode })"
+        }
+      ]
+    },
+    {
+      "name": "Auth state store",
+      "type": "autenticazione",
+      "inside": "Mobile and web app",
+      "members": [
+        "src/features/auth/use-auth-store.tsx",
+        "src/lib/auth/utils.tsx"
+      ],
+      "what": "Zustand authentication store managing signIn, signOut, and startup token hydration against MMKV.",
+      "proof": [
+        {
+          "at": "src/features/auth/use-auth-store.tsx:15",
+          "has": "const _useAuthStore = create<AuthState>("
+        },
+        {
+          "at": "src/lib/auth/utils.tsx:10",
+          "has": "export const getToken = () => getItem<TokenType>(TOKEN);"
+        }
+      ]
+    },
+    {
+      "name": "Posts API client",
+      "type": "funzionalità",
+      "inside": "Mobile and web app",
+      "members": [
+        "src/features/feed/api.ts",
+        "src/lib/api"
+      ],
+      "what": "Axios HTTP client configured with EXPO_PUBLIC_API_URL plus TanStack Query / react-query-kit hooks (usePosts, usePost, useAddPost) and QueryClientProvider.",
+      "proof": [
+        {
+          "at": "src/lib/api/client.tsx:4",
+          "has": "export const client = axios.create({"
+        },
+        {
+          "at": "src/features/feed/api.ts:17",
+          "has": "export const usePosts = createQuery<"
+        }
+      ]
+    },
+    {
+      "name": "Theme and localization manager",
+      "type": "funzionalità",
+      "inside": "Mobile and web app",
+      "members": [
+        "src/lib/hooks",
+        "src/lib/i18n",
+        "src/translations",
+        "src/components/ui/use-theme-config.tsx",
+        "src/global.css"
+      ],
+      "what": "Manages Uniwind dark/light/system themes, i18next English/Arabic translations, RTL layout switching, and MMKV preference persistence.",
+      "proof": [
+        {
+          "at": "src/lib/hooks/use-selected-theme.tsx:16",
+          "has": "export function useSelectedTheme()"
+        },
+        {
+          "at": "src/lib/i18n/utils.tsx:27",
+          "has": "export function changeLanguage(lang: Language)"
+        }
+      ]
+    },
+    {
+      "name": "Shared UI kit",
+      "type": "funzionalità",
+      "inside": "Mobile and web app",
+      "members": [
+        "src/components/ui",
+        "src/lib/utils.ts",
+        "assets"
+      ],
+      "what": "Reusable Uniwind/Tailwind v4 UI primitives (Button, Input, Select, Checkbox, Modal, Image, Text, Icons), FlashMessage error helpers, and static app icon/splash assets.",
+      "proof": [
+        {
+          "at": "src/components/ui/index.tsx:5",
+          "has": "export * from './button';"
+        },
+        {
+          "at": "src/components/ui/utils.tsx:13",
+          "has": "export function showError(error: AxiosError)"
+        }
+      ]
+    },
+    {
+      "name": "Environment configuration",
+      "type": "funzionalità",
+      "inside": "Mobile and web app",
+      "members": [
+        "env.ts",
+        "app.config.ts",
+        "eas.json"
+      ],
+      "what": "Zod-validated multi-environment configuration (development, preview, production) deriving bundle IDs, packages, URL schemes, Expo plugins, and EAS build profiles.",
+      "proof": [
+        {
+          "at": "env.ts:6",
+          "has": "const envSchema = z.object({"
+        },
+        {
+          "at": "app.config.ts:9",
+          "has": "import Env from './env';"
+        }
+      ]
+    },
+    {
+      "name": "Auth token",
+      "type": "entità",
+      "inside": "Local MMKV storage",
+      "on": [
+        "Local MMKV storage"
+      ],
+      "members": [
+        "store:mmkv/token",
+        "src/lib/auth/utils.tsx"
+      ],
+      "what": "JSON-serialized access and refresh token pair persisted in MMKV under the key token.",
+      "proof": [
+        {
+          "at": "src/lib/auth/utils.tsx:3",
+          "has": "const TOKEN = 'token';"
+        }
+      ]
+    },
+    {
+      "name": "Onboarding status",
+      "type": "entità",
+      "inside": "Local MMKV storage",
+      "on": [
+        "Local MMKV storage"
+      ],
+      "members": [
+        "store:mmkv/IS_FIRST_TIME",
+        "src/lib/hooks/use-is-first-time.tsx"
+      ],
+      "what": "Boolean flag stored in MMKV under IS_FIRST_TIME tracking whether the user still needs to complete onboarding.",
+      "proof": [
+        {
+          "at": "src/lib/hooks/use-is-first-time.tsx:5",
+          "has": "const IS_FIRST_TIME = 'IS_FIRST_TIME';"
+        }
+      ]
+    },
+    {
+      "name": "Selected theme",
+      "type": "entità",
+      "inside": "Local MMKV storage",
+      "on": [
+        "Local MMKV storage"
+      ],
+      "members": [
+        "store:mmkv/SELECTED_THEME",
+        "src/lib/hooks/use-selected-theme.tsx"
+      ],
+      "what": "String preference (light, dark, or system) stored in MMKV under SELECTED_THEME.",
+      "proof": [
+        {
+          "at": "src/lib/hooks/use-selected-theme.tsx:7",
+          "has": "const SELECTED_THEME = 'SELECTED_THEME';"
+        }
+      ]
+    },
+    {
+      "name": "Selected language",
+      "type": "entità",
+      "inside": "Local MMKV storage",
+      "on": [
+        "Local MMKV storage"
+      ],
+      "members": [
+        "store:mmkv/local",
+        "src/lib/i18n/utils.tsx"
+      ],
+      "what": "Locale code (en or ar) stored in MMKV under local to drive i18next language and RTL direction.",
+      "proof": [
+        {
+          "at": "src/lib/i18n/utils.tsx:16",
+          "has": "export const LOCAL = 'local';"
+        }
+      ]
+    },
+    {
+      "name": "Template release cloner",
+      "type": "funzionalità",
+      "inside": "Project scaffolding CLI",
+      "members": [
+        "cli/clone-repo.js",
+        "cli/utils.js"
+      ],
+      "what": "Fetches the latest release tag from the GitHub Releases API and shallow-clones the template repository into the target folder.",
+      "proof": [
+        {
+          "at": "cli/clone-repo.js:6",
+          "has": "const repoData = await fetch("
+        },
+        {
+          "at": "cli/clone-repo.js:25",
+          "has": "const cloneStarter = `git clone -b ${latest_release}"
+        }
+      ]
+    },
+    {
+      "name": "Project initializer",
+      "type": "funzionalità",
+      "inside": "Project scaffolding CLI",
+      "members": [
+        "cli/index.js",
+        "cli/setup-project.js"
+      ],
+      "what": "Parses the project name argument, deletes template-only folders (docs, cli, ios, android, .git, LICENSE), initializes git, updates package.json and env.ts, and runs pnpm install.",
+      "proof": [
+        {
+          "at": "cli/setup-project.js:73",
+          "has": "const setupProject = async (projectName) => {"
+        },
+        {
+          "at": "cli/setup-project.js:11",
+          "has": "await runCommand(`cd ${projectName} && pnpm install`,"
+        }
+      ]
+    },
+    {
+      "name": "Documentation landing page",
+      "type": "schermata",
+      "inside": "Documentation site",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "docs/src/content/docs/index.mdx",
+        "docs/src/components/GithubStar.astro",
+        "docs/src/components/about.astro",
+        "docs/src/components/reviews.astro"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Starlight splash home page showing feature cards, community reviews, Obytes agency section, and a client-side GitHub star counter.",
+      "proof": [
+        {
+          "at": "docs/src/content/docs/index.mdx:27",
+          "has": "<GithubStar />"
+        },
+        {
+          "at": "docs/src/components/GithubStar.astro:93",
+          "has": "fetch(\"https://api.github.com/repos/obytes/react-native-template-obytes\")"
+        }
+      ]
+    },
+    {
+      "name": "Documentation guide pages",
+      "type": "schermata",
+      "inside": "Documentation site",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "docs/src/content/docs",
+        "docs/src/content.config.ts",
+        "docs/src/components/LastUpdated.astro",
+        "docs/src/components/Comments.astro",
+        "docs/src/components/code.astro"
+      ],
+      "what": "Markdown and MDX guides for setup, theming, navigation, auth, testing, and CI/CD that embed live code from the root repository and render Giscus comments.",
+      "proof": [
+        {
+          "at": "docs/src/content.config.ts:5",
+          "has": "export const collections = {"
+        },
+        {
+          "at": "docs/src/components/code.astro:15",
+          "has": "const code = await fs.readFile(fileNamePath, 'utf-8');"
+        }
+      ]
+    },
+    {
+      "name": "Static site configuration",
+      "type": "funzionalità",
+      "inside": "Documentation site",
+      "members": [
+        "docs/astro.config.mjs",
+        "docs/src/styles/custom.css",
+        "docs/public/_redirects"
+      ],
+      "what": "Astro and Starlight configuration defining sidebar navigation, Google Fonts links, minimal GA4 analytics injection, llms.txt plugin, and /docs redirect rules.",
+      "proof": [
+        {
+          "at": "docs/astro.config.mjs:8",
+          "has": "export default defineConfig({"
+        },
+        {
+          "at": "docs/public/_redirects:3",
+          "has": "/docs/\\* /:splat 301"
+        }
+      ]
+    },
+    {
+      "name": "Unit test suite",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        "jest.config.js",
+        "jest-setup.ts",
+        "src/lib/test-utils.tsx",
+        "__mocks__",
+        ".github/workflows/test.yml",
+        "src/components/ui/button.test.tsx",
+        "src/components/ui/checkbox.test.tsx",
+        "src/components/ui/input.test.tsx",
+        "src/components/ui/select.test.tsx",
+        "src/features/auth/components/login-form.test.tsx"
+      ],
+      "what": "Jest and React Native Testing Library unit tests for UI components and LoginForm, run in CI with coverage and JUnit reporting.",
+      "proof": [
+        {
+          "at": "jest.config.js:2",
+          "has": "preset: 'jest-expo',"
+        },
+        {
+          "at": ".github/workflows/test.yml:36",
+          "has": "run: pnpm run test:ci"
+        }
+      ]
+    },
+    {
+      "name": "Android E2E test suite",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".maestro",
+        ".github/workflows/e2e-android.yml",
+        ".github/workflows/e2e-android-maestro.yml",
+        ".github/workflows/e2e-android-eas-build.yml",
+        ".github/actions/setup-jdk-generate-apk/action.yml",
+        "scripts/genrate-apk-and-install"
+      ],
+      "what": "Maestro end-to-end flows (onboarding, login validation, tabs, create post) plus GitHub Actions workflows that build an Android APK with Gradle or download an EAS APK and test it on an emulator or Maestro Cloud.",
+      "proof": [
+        {
+          "at": ".maestro/config.yaml:1",
+          "has": "flows:"
+        },
+        {
+          "at": ".github/workflows/e2e-android.yml:105",
+          "has": "$HOME/.maestro/bin/maestro test .maestro/"
+        }
+      ]
+    },
+    {
+      "name": "EAS cloud build pipeline",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".github/workflows/eas-build-preview.yml",
+        ".github/workflows/eas-build-prod.yml",
+        ".github/actions/eas-build/action.yml"
+      ],
+      "what": "GitHub Actions workflows and composite action authenticating with EXPO_TOKEN to trigger preview and production Android and iOS builds on Expo EAS.",
+      "proof": [
+        {
+          "at": ".github/actions/eas-build/action.yml:65",
+          "has": "uses: expo/expo-github-action@v8"
+        },
+        {
+          "at": ".github/actions/eas-build/action.yml:72",
+          "has": "pnpm build:${{ inputs.APP_ENV }}:android"
+        }
+      ]
+    },
+    {
+      "name": "Version and release pipeline",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".github/workflows/new-app-version.yml",
+        ".github/workflows/new-github-release.yml"
+      ],
+      "what": "Manual workflow running np (pnpm app-release) to bump package.json and push a version tag, followed by an automated tag-triggered workflow creating a GitHub Release.",
+      "proof": [
+        {
+          "at": ".github/workflows/new-app-version.yml:65",
+          "has": "pnpm app-release ${{ github.event.inputs.release-type }}"
+        },
+        {
+          "at": ".github/workflows/new-github-release.yml:31",
+          "has": "uses: ncipollo/release-action@v1"
+        }
+      ]
+    },
+    {
+      "name": "Code quality and doctor checks",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".github/workflows/lint-ts.yml",
+        ".github/workflows/type-check.yml",
+        ".github/workflows/expo-doctor.yml",
+        ".github/workflows/compress-images.yml",
+        ".github/scripts/expo-doctor.sh",
+        ".github/actions/setup-node-pnpm-install/action.yml",
+        "eslint.config.mjs",
+        "scripts/i18next-syntax-validation.js",
+        ".husky",
+        "commitlint.config.js",
+        "lint-staged.config.js"
+      ],
+      "what": "ESLint (including Tailwind and i18n JSON rules), TypeScript type-checking, Expo Doctor diagnostics, image compression, and Husky git hooks.",
+      "proof": [
+        {
+          "at": ".github/workflows/lint-ts.yml:49",
+          "has": "run: pnpm run lint"
+        },
+        {
+          "at": ".github/workflows/type-check.yml:54",
+          "has": "run: pnpm type-check"
+        },
+        {
+          "at": ".github/scripts/expo-doctor.sh:4",
+          "has": "output=$(npx expo-doctor@latest 2>&1)"
+        }
+      ]
+    },
+    {
+      "name": "Stale issue scheduler",
+      "type": "lavoro a orario",
+      "inside": "Build, test and release workflows",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/stale.yml"
+      ],
+      "what": "Daily scheduled GitHub Actions job (0 0 * * *) marking inactive issues and pull requests stale after 60 days and closing them after 14 more days.",
+      "proof": [
+        {
+          "at": ".github/workflows/stale.yml:5",
+          "has": "- cron: '0 0 * * *'"
+        },
+        {
+          "at": ".github/workflows/stale.yml:16",
+          "has": "uses: actions/stale@v1"
+        }
+      ]
+    },
+    {
+      "name": "Scaffolded project workspace",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "cli/clone-repo.js:25",
+        "cli/setup-project.js:49",
+        "cli/setup-project.js:62"
+      ],
+      "what": "Target directory on the developer workstation created and configured on disk by create-obytes-app.",
+      "proof": [
+        {
+          "at": "cli/setup-project.js:49",
+          "has": "fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });"
+        }
+      ]
+    },
+    {
+      "name": "Expo doctor report file",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        ".github/scripts/expo-doctor.sh:8",
+        ".github/workflows/expo-doctor.yml:61"
+      ],
+      "what": "Markdown report (.expo/expo-doctor.md) written by expo-doctor.sh and read by the sticky PR comment step.",
+      "proof": [
+        {
+          "at": ".github/scripts/expo-doctor.sh:8",
+          "has": "output_file=\".expo/expo-doctor.md\""
+        }
+      ]
+    },
+    {
+      "name": "Mobile user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/features/onboarding/onboarding-screen.tsx:48",
+        "src/features/auth/components/login-form.tsx:119",
+        "src/features/feed/add-post-screen.tsx:97"
+      ],
+      "what": "End user interacting with the Expo application on iOS, Android, or Web.",
+      "proof": [
+        {
+          "at": "src/features/auth/components/login-form.tsx:118",
+          "has": "label=\"Login\""
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "cli/index.js:11",
+        "package.json:12",
+        ".github/workflows/new-app-version.yml:25"
+      ],
+      "what": "Engineer scaffolding a new app with create-obytes-app, running local builds/tests, or triggering releases.",
+      "proof": [
+        {
+          "at": "cli/index.js:11",
+          "has": "const projectName = process.argv[2];"
+        }
+      ]
+    },
+    {
+      "name": "Documentation reader",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "docs/src/content/docs/index.mdx:12",
+        "docs/src/components/Comments.astro:14"
+      ],
+      "what": "Visitor reading Obytes Starter documentation guides and posting discussion comments in a browser.",
+      "proof": [
+        {
+          "at": "docs/src/content/docs/index.mdx:12",
+          "has": "- text: Get Started"
+        }
+      ]
+    },
+    {
+      "name": "iOS device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "app.config.ts:46",
+        "eas.json:11"
+      ],
+      "what": "Apple iPhone or iPad (or iOS Simulator) running the Expo native application.",
+      "proof": [
+        {
+          "at": "app.config.ts:46",
+          "has": "ios: {"
+        }
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "app.config.ts:56",
+        "eas.json:14",
+        ".github/workflows/e2e-android.yml:82"
+      ],
+      "what": "Android phone or emulator running the Expo native application and Maestro E2E tests.",
+      "proof": [
+        {
+          "at": "app.config.ts:56",
+          "has": "android: {"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "app.config.ts:63",
+        "src/app/+html.tsx:7",
+        "docs/astro.config.mjs:8"
+      ],
+      "what": "Web browser hosting both the Expo Metro Web build and the Astro Starlight documentation site.",
+      "proof": [
+        {
+          "at": "app.config.ts:65",
+          "has": "bundler: 'metro',"
+        }
+      ]
+    },
+    {
+      "name": "Developer workstation",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "cli/index.js:1",
+        "package.json:12"
+      ],
+      "what": "Local development machine running Node.js, pnpm, Expo CLI, and create-obytes-app.",
+      "proof": [
+        {
+          "at": "cli/index.js:1",
+          "has": "#!/usr/bin/env node"
+        }
+      ]
+    },
+    {
+      "name": "Posts REST API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "posts backend REST API",
+      "mode": "HTTPS JSON API calls via Axios",
+      "evidence": [
+        "src/lib/api/client.tsx:4",
+        "src/features/feed/api.ts:20",
+        "env.ts:13"
+      ],
+      "what": "Configurable external REST backend (EXPO_PUBLIC_API_URL) serving GET /posts, GET /posts/:id, and POST /posts/add.",
+      "proof": [
+        {
+          "at": "src/lib/api/client.tsx:5",
+          "has": "baseURL: Env.EXPO_PUBLIC_API_URL,"
+        },
+        {
+          "at": "src/features/feed/api.ts:20",
+          "has": "return client.get(`posts`).then(response => response.data.posts);"
+        }
+      ]
+    },
+    {
+      "name": "Unsplash",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "unsplash",
+      "family": "provider",
+      "role": "post card cover image host",
+      "mode": "HTTPS image fetches via expo-image",
+      "evidence": [
+        "src/features/feed/components/post-card.tsx:9"
+      ],
+      "what": "Remote image CDN providing hardcoded sample cover photographs rendered on PostCard items.",
+      "proof": [
+        {
+          "at": "src/features/feed/components/post-card.tsx:9",
+          "has": "'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=800&q=80',"
+        }
+      ]
+    },
+    {
+      "name": "Expo.dev EAS",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "expodev",
+      "family": "provider",
+      "role": "cloud native build and submission service",
+      "mode": "EAS CLI and expo-github-action API calls",
+      "evidence": [
+        "app.config.ts:12",
+        "eas.json:5",
+        ".github/actions/eas-build/action.yml:65"
+      ],
+      "what": "Expo Application Services cloud platform building development, preview, simulator, and production iOS and Android binaries.",
+      "proof": [
+        {
+          "at": "app.config.ts:12",
+          "has": "const EAS_PROJECT_ID = 'c3e1075b-6fe7-4686-aa49-35b46a229044';"
+        },
+        {
+          "at": ".github/actions/eas-build/action.yml:65",
+          "has": "uses: expo/expo-github-action@v8"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "source repository host, release API, and star count API",
+      "mode": "HTTPS REST API calls, git clone, and GitHub Actions API",
+      "evidence": [
+        "cli/clone-repo.js:7",
+        "cli/clone-repo.js:25",
+        "docs/src/components/GithubStar.astro:93",
+        ".github/workflows/new-github-release.yml:31"
+      ],
+      "what": "Git hosting and REST API queried by create-obytes-app for releases, by the docs site for stargazer counts, and updated by release/PR/stale workflows.",
+      "proof": [
+        {
+          "at": "cli/clone-repo.js:7",
+          "has": "'https://api.github.com/repos/obytes/react-native-template-obytes/releases/latest'"
+        },
+        {
+          "at": "docs/src/components/GithubStar.astro:93",
+          "has": "fetch(\"https://api.github.com/repos/obytes/react-native-template-obytes\")"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD workflow runner and artifact store",
+      "mode": "YAML workflow triggers on push, PR, release, schedule, and dispatch",
+      "evidence": [
+        ".github/workflows/test.yml:24",
+        ".github/workflows/e2e-android.yml:51",
+        ".github/workflows/stale.yml:5"
+      ],
+      "what": "Hosted CI/CD runners executing Jest, ESLint, TypeScript, Expo Doctor, Android APK builds, Maestro E2E, EAS triggers, and scheduled stale-issue triage.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:24",
+          "has": "runs-on: ubuntu-latest"
+        }
+      ]
+    },
+    {
+      "name": "Maestro Cloud",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "hosted Android E2E test execution service",
+      "mode": "GitHub Action APK and flow upload via API key",
+      "evidence": [
+        ".github/workflows/e2e-android-maestro.yml:47"
+      ],
+      "what": "Cloud mobile UI testing service invoked by mobile-dev-inc/action-maestro-cloud to execute .maestro flows against the release APK.",
+      "proof": [
+        {
+          "at": ".github/workflows/e2e-android-maestro.yml:47",
+          "has": "uses: mobile-dev-inc/action-maestro-cloud@v1.4.1"
+        }
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "documentation site pageview analytics",
+      "mode": "client-side GA4 beacon via @minimal-analytics/ga4 script",
+      "evidence": [
+        "docs/astro.config.mjs:60",
+        "docs/astro.config.mjs:66"
+      ],
+      "what": "GA4 analytics property (G-GQ45JJD1JC) loaded via jsDelivr minimal-analytics script in the documentation site head.",
+      "proof": [
+        {
+          "at": "docs/astro.config.mjs:60",
+          "has": "src: 'https://cdn.jsdelivr.net/npm/@minimal-analytics/ga4/dist/index.js',"
+        },
+        {
+          "at": "docs/astro.config.mjs:67",
+          "has": "trackingId: 'G-GQ45JJD1JC',"
+        }
+      ]
+    },
+    {
+      "name": "Giscus",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "GitHub Discussions comment widget on docs pages",
+      "mode": "embedded client script (giscus.app/client.js)",
+      "evidence": [
+        "docs/src/components/Comments.astro:14"
+      ],
+      "what": "Client-side commenting system linking each documentation page URL to the Docs Comments category of GitHub Discussions.",
+      "proof": [
+        {
+          "at": "docs/src/components/Comments.astro:14",
+          "has": "<script src=\"https://giscus.app/client.js\""
+        }
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "web font stylesheet host for documentation site",
+      "mode": "browser HTTPS stylesheet link",
+      "evidence": [
+        "docs/astro.config.mjs:40",
+        "docs/astro.config.mjs:54"
+      ],
+      "what": "External font CDN serving IBM Plex Mono stylesheets linked in the Starlight documentation HTML head.",
+      "proof": [
+        {
+          "at": "docs/astro.config.mjs:54",
+          "has": "href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap',"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "App launch hydration and route guard",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "App shell and route guard",
+        "Auth state store",
+        "Auth token",
+        "Onboarding status",
+        "Theme and localization manager",
+        "Selected theme",
+        "Onboarding screen",
+        "Sign-in screen",
+        "Feed screen"
+      ],
+      "arrows": [
+        {
+          "from": "App shell and route guard",
+          "to": "Auth state store",
+          "data": "startup auth hydration call",
+          "kind": "chiama",
+          "cite": "src/app/_layout.tsx:27",
+          "has": "hydrateAuth();"
+        },
+        {
+          "from": "Auth token",
+          "to": "Auth state store",
+          "data": "persisted access and refresh token pair",
+          "kind": "legge",
+          "cite": "src/features/auth/use-auth-store.tsx:28",
+          "has": "const userToken = getToken();"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Theme and localization manager",
+          "data": "startup theme load call",
+          "kind": "chiama",
+          "cite": "src/app/_layout.tsx:28",
+          "has": "loadSelectedTheme();"
+        },
+        {
+          "from": "Selected theme",
+          "to": "Theme and localization manager",
+          "data": "saved color scheme preference",
+          "kind": "legge",
+          "cite": "src/lib/hooks/use-selected-theme.tsx:33",
+          "has": "const theme = storage.getString(SELECTED_THEME);"
+        },
+        {
+          "from": "Onboarding status",
+          "to": "App shell and route guard",
+          "data": "IS_FIRST_TIME boolean flag",
+          "kind": "legge",
+          "cite": "src/app/(app)/_layout.tsx:15",
+          "has": "const [isFirstTime] = useIsFirstTime();"
+        },
+        {
+          "from": "Auth state store",
+          "to": "App shell and route guard",
+          "data": "current auth status (idle, signIn, signOut)",
+          "kind": "legge",
+          "cite": "src/app/(app)/_layout.tsx:14",
+          "has": "const status = useAuth.use.status();"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Onboarding screen",
+          "data": "redirect to /onboarding when first run",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:18",
+          "has": "return <Redirect href=\"/onboarding\" />;"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Sign-in screen",
+          "data": "redirect to /login when signed out",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:21",
+          "has": "return <Redirect href=\"/login\" />;"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Feed screen",
+          "data": "initial tab route render when signed in",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:25",
+          "has": "<Tabs.Screen"
+        }
+      ],
+      "entries": [
+        {
+          "node": "App shell and route guard",
+          "kind": "avvio di un processo",
+          "what": "RootLayout module initialization and TabLayout mount on app launch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Onboarding screen",
+          "kind": "shown value",
+          "what": "Onboarding displayed on first launch"
+        },
+        {
+          "node": "Sign-in screen",
+          "kind": "shown value",
+          "what": "Login form displayed when unauthenticated"
+        },
+        {
+          "node": "Feed screen",
+          "kind": "shown value",
+          "what": "Main tab navigator opened when authenticated"
+        }
+      ]
+    },
+    {
+      "name": "First-run onboarding completion",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Onboarding screen",
+        "Onboarding status",
+        "Sign-in screen"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Onboarding screen",
+          "data": "tap on Let's Get Started button",
+          "kind": "attiva",
+          "cite": "src/features/onboarding/onboarding-screen.tsx:47",
+          "has": "label=\"Let's Get Started \""
+        },
+        {
+          "from": "Onboarding screen",
+          "to": "Onboarding status",
+          "data": "IS_FIRST_TIME set to false",
+          "kind": "scrive",
+          "cite": "src/features/onboarding/onboarding-screen.tsx:49",
+          "has": "setIsFirstTime(false);"
+        },
+        {
+          "from": "Onboarding screen",
+          "to": "Sign-in screen",
+          "data": "router.replace navigation to /login",
+          "kind": "chiama",
+          "cite": "src/features/onboarding/onboarding-screen.tsx:50",
+          "has": "router.replace('/login');"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Onboarding screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Let's Get Started button press on /onboarding"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Onboarding status",
+          "kind": "state change",
+          "what": "IS_FIRST_TIME persisted as false in MMKV"
+        },
+        {
+          "node": "Sign-in screen",
+          "kind": "shown value",
+          "what": "Sign-in screen replaces onboarding route"
+        }
+      ]
+    },
+    {
+      "name": "Demo credential sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Sign-in screen",
+        "Auth state store",
+        "Auth token",
+        "Feed screen"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Sign-in screen",
+          "data": "optional name, email, and password form submission",
+          "kind": "attiva",
+          "cite": "src/features/auth/components/login-form.tsx:119",
+          "has": "onPress={form.handleSubmit}"
+        },
+        {
+          "from": "Sign-in screen",
+          "to": "Auth state store",
+          "data": "demo access and refresh token pair passed to signIn",
+          "kind": "chiama",
+          "cite": "src/features/auth/login-screen.tsx:11",
+          "has": "const signIn = useAuthStore.use.signIn();"
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth token",
+          "data": "serialized token JSON written to MMKV",
+          "kind": "scrive",
+          "cite": "src/features/auth/use-auth-store.tsx:19",
+          "has": "setToken(token);"
+        },
+        {
+          "from": "Sign-in screen",
+          "to": "Feed screen",
+          "data": "router.push navigation to /",
+          "kind": "chiama",
+          "cite": "src/features/auth/login-screen.tsx:16",
+          "has": "router.push('/');"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Login button press after Zod email and password validation"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Auth token",
+          "kind": "state change",
+          "what": "Demo token saved in MMKV and Zustand auth status set to signIn"
+        },
+        {
+          "node": "Feed screen",
+          "kind": "shown value",
+          "what": "User navigated to home feed tab"
+        }
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Settings screen",
+        "Auth state store",
+        "Auth token",
+        "App shell and route guard",
+        "Sign-in screen"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Settings screen",
+          "data": "tap on Logout row",
+          "kind": "attiva",
+          "cite": "src/features/settings/settings-screen.tsx:84",
+          "has": "<SettingsItem text=\"settings.logout\" onPress={signOut} />"
+        },
+        {
+          "from": "Settings screen",
+          "to": "Auth state store",
+          "data": "signOut store action call",
+          "kind": "chiama",
+          "cite": "src/features/settings/settings-screen.tsx:20",
+          "has": "const signOut = useAuth.use.signOut();"
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth token",
+          "data": "removal of persisted token key from MMKV",
+          "kind": "scrive",
+          "cite": "src/features/auth/use-auth-store.tsx:23",
+          "has": "removeToken();"
+        },
+        {
+          "from": "Auth state store",
+          "to": "App shell and route guard",
+          "data": "reactive signOut status update",
+          "kind": "legge",
+          "cite": "src/app/(app)/_layout.tsx:20",
+          "has": "if (status === 'signOut') {"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Sign-in screen",
+          "data": "redirect to /login",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:21",
+          "has": "return <Redirect href=\"/login\" />;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Logout settings item press on /settings"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Auth token",
+          "kind": "state change",
+          "what": "Token removed from MMKV and Zustand state reset to signOut"
+        },
+        {
+          "node": "Sign-in screen",
+          "kind": "shown value",
+          "what": "User redirected to /login"
+        }
+      ]
+    },
+    {
+      "name": "Posts feed browsing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Feed screen",
+        "Posts API client",
+        "Posts REST API",
+        "Unsplash"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Feed screen",
+          "data": "navigation to Feed tab",
+          "kind": "attiva",
+          "cite": "src/app/(app)/_layout.tsx:31",
+          "has": "tabBarButtonTestID: 'feed-tab',"
+        },
+        {
+          "from": "Feed screen",
+          "to": "Posts API client",
+          "data": "usePosts React Query subscription",
+          "kind": "chiama",
+          "cite": "src/features/feed/feed-screen.tsx:10",
+          "has": "const { data, isPending, isError } = usePosts();"
+        },
+        {
+          "from": "Posts API client",
+          "to": "Posts REST API",
+          "data": "GET /posts HTTP request",
+          "kind": "chiama",
+          "cite": "src/features/feed/api.ts:20",
+          "has": "return client.get(`posts`).then(response => response.data.posts);"
+        },
+        {
+          "from": "Feed screen",
+          "to": "Unsplash",
+          "data": "HTTPS cover image request for each PostCard",
+          "kind": "chiama",
+          "cite": "src/features/feed/components/post-card.tsx:28",
+          "has": "uri: images[Math.floor(Math.random() * images.length)],"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Feed screen",
+          "kind": "rotta",
+          "what": "Opening the default / Feed tab"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Feed screen",
+          "kind": "shown value",
+          "what": "FlashList of PostCard items rendered with remote images"
+        }
+      ]
+    },
+    {
+      "name": "Post detail viewing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Feed screen",
+        "Post detail screen",
+        "Posts API client",
+        "Posts REST API"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Feed screen",
+          "data": "tap on a PostCard",
+          "kind": "attiva",
+          "cite": "src/features/feed/components/post-card.tsx:20",
+          "has": "<Link href={`/feed/${id}`} asChild>"
+        },
+        {
+          "from": "Feed screen",
+          "to": "Post detail screen",
+          "data": "route navigation to /feed/[id] with post id",
+          "kind": "chiama",
+          "cite": "src/features/feed/components/post-card.tsx:20",
+          "has": "<Link href={`/feed/${id}`} asChild>"
+        },
+        {
+          "from": "Post detail screen",
+          "to": "Posts API client",
+          "data": "usePost query with id route param",
+          "kind": "chiama",
+          "cite": "src/features/feed/post-detail-screen.tsx:15",
+          "has": "const { data, isPending, isError } = usePost({"
+        },
+        {
+          "from": "Posts API client",
+          "to": "Posts REST API",
+          "data": "GET /posts/:id HTTP request",
+          "kind": "chiama",
+          "cite": "src/features/feed/api.ts:31",
+          "has": ".get(`posts/${variables.id}`)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Feed screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Pressing a PostCard link to /feed/[id]"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Post detail screen",
+          "kind": "shown value",
+          "what": "Selected post title and body displayed"
+        }
+      ]
+    },
+    {
+      "name": "Post creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "App shell and route guard",
+        "Add post screen",
+        "Posts API client",
+        "Posts REST API"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "App shell and route guard",
+          "data": "tap on Create header link",
+          "kind": "attiva",
+          "cite": "src/app/(app)/_layout.tsx:59",
+          "has": "<Link href=\"/feed/add-post\" asChild>"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Add post screen",
+          "data": "navigation to /feed/add-post",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:59",
+          "has": "<Link href=\"/feed/add-post\" asChild>"
+        },
+        {
+          "from": "Mobile user",
+          "to": "Add post screen",
+          "data": "title and body form submission",
+          "kind": "attiva",
+          "cite": "src/features/feed/add-post-screen.tsx:97",
+          "has": "onPress={form.handleSubmit}"
+        },
+        {
+          "from": "Add post screen",
+          "to": "Posts API client",
+          "data": "useAddPost mutation with title, body, and userId",
+          "kind": "chiama",
+          "cite": "src/features/feed/add-post-screen.tsx:36",
+          "has": "addPost("
+        },
+        {
+          "from": "Posts API client",
+          "to": "Posts REST API",
+          "data": "POST /posts/add JSON payload",
+          "kind": "chiama",
+          "cite": "src/features/feed/api.ts:42",
+          "has": "url: 'posts/add',"
+        }
+      ],
+      "entries": [
+        {
+          "node": "App shell and route guard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Create link in Feed tab header"
+        },
+        {
+          "node": "Add post screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add Post submit button after Zod length validation"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Posts REST API",
+          "kind": "external message",
+          "what": "POST /posts/add request dispatched"
+        },
+        {
+          "node": "Add post screen",
+          "kind": "shown value",
+          "what": "FlashMessage success or error toast shown"
+        }
+      ]
+    },
+    {
+      "name": "UI kit style preview",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "App shell and route guard",
+        "Style screen",
+        "Shared UI kit"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "App shell and route guard",
+          "data": "tap on Style tab",
+          "kind": "attiva",
+          "cite": "src/app/(app)/_layout.tsx:41",
+          "has": "tabBarButtonTestID: 'style-tab',"
+        },
+        {
+          "from": "App shell and route guard",
+          "to": "Style screen",
+          "data": "navigation to /style",
+          "kind": "chiama",
+          "cite": "src/app/(app)/_layout.tsx:36",
+          "has": "name=\"style\""
+        },
+        {
+          "from": "Style screen",
+          "to": "Shared UI kit",
+          "data": "rendering of Typography, Colors, Buttons, and Inputs demos",
+          "kind": "usa",
+          "cite": "src/features/style-demo/style-screen.tsx:15",
+          "has": "<Typography />"
+        }
+      ],
+      "entries": [
+        {
+          "node": "App shell and route guard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Style tab button press"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Style screen",
+          "kind": "shown value",
+          "what": "Design tokens and UI component catalogue rendered"
+        }
+      ]
+    },
+    {
+      "name": "Unknown route fallback",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Not found screen",
+        "App shell and route guard"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Not found screen",
+          "data": "navigation to unmatched URL and tap on home link",
+          "kind": "attiva",
+          "cite": "src/app/[...messing].tsx:14",
+          "has": "<Link href=\"/\" className=\"mt-4\">"
+        },
+        {
+          "from": "Not found screen",
+          "to": "App shell and route guard",
+          "data": "route transition back to /",
+          "kind": "chiama",
+          "cite": "src/app/[...messing].tsx:14",
+          "has": "<Link href=\"/\" className=\"mt-4\">"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Not found screen",
+          "kind": "rotta",
+          "what": "Catch-all /[...messing] route match"
+        }
+      ],
+      "effects": [
+        {
+          "node": "App shell and route guard",
+          "kind": "shown value",
+          "what": "User returned to the root app layout"
+        }
+      ]
+    },
+    {
+      "name": "Theme preference selection",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Settings screen",
+        "Theme and localization manager",
+        "Selected theme"
+      ],
+      "arrows": [
+        {
+          "from": "Mobile user",
+          "to": "Settings screen",
+          "data": "selection of dark, light, or system theme option",
+          "kind": "attiva",
+          "cite": "src/features/settings/components/theme-item.tsx:44",
+          "has": "<Options"
+        },
+        {
+          "from": "Settings screen",
+          "to": "Theme and localization manager",
+          "data": "setSelectedTheme(option.value) call",
+          "kind": "chiama",
+          "cite": "src/features/settings/components/theme-item.tsx:17",
+          "has": "setSelectedTheme(option.value as ColorSchemeType);"
+        },
+        {
+          "from": "Theme and localization manager",
+          "to": "Selected theme",
+          "data": "color scheme string written to MMKV",
+          "kind": "scrive",
+          "cite": "src/lib/hooks/use-selected-theme.tsx:23",
+          "has": "_setTheme(t);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Theme modal picker on /settings"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Selected theme",
+          "kind": "state change",
+          "what": "SELECTED_THEME persisted in MMKV and Uniwind.setTheme applied"
+        }
+      ]
+    },
+    {
+      "name": "Language and RTL preference switch",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Mobile user",
+        "Settings screen",
+        "Theme and localization manager",
+        "Selected language"
+      ],
+      "arrows": [
+        {
+          "from": "Selected language",
+          "to": "Theme and localization manager",
+          "data": "persisted locale code loaded at i18next init",
+          "kind": "legge",
+          "cite": "src/lib/i18n/index.tsx:14",
+          "has": "lng: getLanguage() || getLocales()[0]?.languageTag,"
+        },
+        {
+          "from": "Mobile user",
+          "to": "Settings screen",
+          "data": "selection of English or Arabic language option",
+          "kind": "attiva",
+          "cite": "src/features/settings/components/language-item.tsx:41",
+          "has": "<Options"
+        },
+        {
+          "from": "Settings screen",
+          "to": "Theme and localization manager",
+          "data": "setLanguage(option.value) call",
+          "kind": "chiama",
+          "cite": "src/features/settings/components/language-item.tsx:15",
+          "has": "setLanguage(option.value as Language);"
+        },
+        {
+          "from": "Theme and localization manager",
+          "to": "Selected language",
+          "data": "locale code written to MMKV local key",
+          "kind": "scrive",
+          "cite": "src/lib/i18n/utils.tsx:50",
+          "has": "setLang(lang);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screen",
+          "kind": "controllo dell'interfaccia",
+          "what": "Language modal picker on /settings"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Selected language",
+          "kind": "state change",
+          "what": "local key persisted in MMKV, I18nManager RTL updated, and app reloaded"
+        }
+      ]
+    },
+    {
+      "name": "New app scaffolding via CLI",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Project initializer",
+        "Template release cloner",
+        "GitHub",
+        "Scaffolded project workspace"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Project initializer",
+          "data": "projectName CLI argument",
+          "kind": "attiva",
+          "cite": "cli/index.js:11",
+          "has": "const projectName = process.argv[2];"
+        },
+        {
+          "from": "Project initializer",
+          "to": "Template release cloner",
+          "data": "cloneLastTemplateRelease(projectName) call",
+          "kind": "chiama",
+          "cite": "cli/index.js:20",
+          "has": "await cloneLastTemplateRelease(projectName);"
+        },
+        {
+          "from": "Template release cloner",
+          "to": "GitHub",
+          "data": "GET latest release metadata and git clone -b tag",
+          "kind": "chiama",
+          "cite": "cli/clone-repo.js:6",
+          "has": "const repoData = await fetch("
+        },
+        {
+          "from": "Template release cloner",
+          "to": "Scaffolded project workspace",
+          "data": "shallow-cloned starter repository tree",
+          "kind": "scrive",
+          "cite": "cli/clone-repo.js:25",
+          "has": "const cloneStarter = `git clone -b ${latest_release}"
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "data": "cleaned files, fresh git repo, rewritten package.json and env.ts, pnpm install",
+          "kind": "scrive",
+          "cite": "cli/setup-project.js:49",
+          "has": "fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project initializer",
+          "kind": "comando",
+          "what": "Running create-obytes-app <project-name>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Scaffolded project workspace",
+          "kind": "state change",
+          "what": "Initialized Expo project directory with installed pnpm dependencies"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site build and code embedding",
+      "area": "funzioni principali",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Static site configuration",
+        "Mobile and web app",
+        "Documentation guide pages"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Static site configuration",
+          "data": "astro dev or astro build invocation",
+          "kind": "attiva",
+          "cite": "docs/package.json:8",
+          "has": "\"build\": \"astro build\""
+        },
+        {
+          "from": "Static site configuration",
+          "to": "Documentation guide pages",
+          "data": "Starlight content collections and sidebar compilation",
+          "kind": "chiama",
+          "cite": "docs/astro.config.mjs:11",
+          "has": "starlight({"
+        },
+        {
+          "from": "Mobile and web app",
+          "to": "Documentation guide pages",
+          "data": "raw source files read from ../<file> by CodeBlock component",
+          "kind": "legge",
+          "cite": "docs/src/components/code.astro:15",
+          "has": "const code = await fs.readFile(fileNamePath, 'utf-8');"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Static site configuration",
+          "kind": "comando",
+          "what": "pnpm run build or pnpm run dev in docs/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation guide pages",
+          "kind": "shown value",
+          "what": "Static HTML guides and llms.txt rendered with live code snippets from root"
+        }
+      ]
+    },
+    {
+      "name": "Documentation analytics, stars, and comments loading",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Documentation reader",
+        "Documentation landing page",
+        "Documentation guide pages",
+        "Static site configuration",
+        "GitHub",
+        "Giscus",
+        "Google Analytics",
+        "Google Fonts"
+      ],
+      "arrows": [
+        {
+          "from": "Documentation reader",
+          "to": "Documentation landing page",
+          "data": "browser visit to starter.obytes.com",
+          "kind": "attiva",
+          "cite": "docs/src/content/docs/index.mdx:27",
+          "has": "<GithubStar />"
+        },
+        {
+          "from": "Documentation landing page",
+          "to": "GitHub",
+          "data": "GET repository stargazers_count request",
+          "kind": "chiama",
+          "cite": "docs/src/components/GithubStar.astro:93",
+          "has": "fetch(\"https://api.github.com/repos/obytes/react-native-template-obytes\")"
+        },
+        {
+          "from": "Documentation reader",
+          "to": "Documentation guide pages",
+          "data": "navigation to documentation guide and comment interaction",
+          "kind": "attiva",
+          "cite": "docs/src/components/LastUpdated.astro:15",
+          "has": "<Comments />"
+        },
+        {
+          "from": "Documentation guide pages",
+          "to": "Giscus",
+          "data": "embedded Discussions comments client script load",
+          "kind": "chiama",
+          "cite": "docs/src/components/Comments.astro:14",
+          "has": "<script src=\"https://giscus.app/client.js\""
+        },
+        {
+          "from": "Documentation guide pages",
+          "to": "Static site configuration",
+          "data": "shared HTML head tags rendered on every page",
+          "kind": "usa",
+          "cite": "docs/astro.config.mjs:29",
+          "has": "head: ["
+        },
+        {
+          "from": "Static site configuration",
+          "to": "Google Analytics",
+          "data": "GA4 tracking beacon for property G-GQ45JJD1JC",
+          "kind": "chiama",
+          "cite": "docs/astro.config.mjs:67",
+          "has": "trackingId: 'G-GQ45JJD1JC',"
+        },
+        {
+          "from": "Static site configuration",
+          "to": "Google Fonts",
+          "data": "IBM Plex Mono stylesheet request",
+          "kind": "chiama",
+          "cite": "docs/astro.config.mjs:54",
+          "has": "href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap',"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation landing page",
+          "kind": "rotta",
+          "what": "Browser page load of /"
+        },
+        {
+          "node": "Documentation guide pages",
+          "kind": "rotta",
+          "what": "Browser page load of any Starlight guide route"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "Public repository metadata fetched for star badge"
+        },
+        {
+          "node": "Giscus",
+          "kind": "external message",
+          "what": "GitHub Discussions comment thread loaded"
+        },
+        {
+          "node": "Google Analytics",
+          "kind": "external message",
+          "what": "Pageview beacon transmitted"
+        }
+      ]
+    },
+    {
+      "name": "CI unit testing and quality checks",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Unit test suite",
+        "Code quality and doctor checks",
+        "Expo doctor report file",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Unit test suite",
+          "data": "push or PR trigger running pnpm run test:ci",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:36",
+          "has": "run: pnpm run test:ci"
+        },
+        {
+          "from": "Unit test suite",
+          "to": "GitHub",
+          "data": "Jest coverage and JUnit summary PR comment",
+          "kind": "chiama",
+          "cite": ".github/workflows/test.yml:39",
+          "has": "uses: MishaKav/jest-coverage-comment@main"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Code quality and doctor checks",
+          "data": "push or PR trigger for ESLint, tsc, expo-doctor, and image compression",
+          "kind": "attiva",
+          "cite": ".github/workflows/lint-ts.yml:49",
+          "has": "run: pnpm run lint"
+        },
+        {
+          "from": "Code quality and doctor checks",
+          "to": "Expo doctor report file",
+          "data": "Markdown diagnostic output written to .expo/expo-doctor.md",
+          "kind": "scrive",
+          "cite": ".github/scripts/expo-doctor.sh:12",
+          "has": "> \"$output_file\""
+        },
+        {
+          "from": "Expo doctor report file",
+          "to": "Code quality and doctor checks",
+          "data": "diagnostic markdown body read for PR comment",
+          "kind": "legge",
+          "cite": ".github/workflows/expo-doctor.yml:61",
+          "has": "path: .expo/expo-doctor.md"
+        },
+        {
+          "from": "Code quality and doctor checks",
+          "to": "GitHub",
+          "data": "reviewdog lint/tsc annotations, sticky expo-doctor comment, and compressed image PR",
+          "kind": "chiama",
+          "cite": ".github/workflows/expo-doctor.yml:58",
+          "has": "uses: marocchino/sticky-pull-request-comment@v2"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push or pull_request targeting main/master"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Expo doctor report file",
+          "kind": "state change",
+          "what": "Diagnostic markdown generated in .expo/expo-doctor.md"
+        },
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "PR comments, reviewdog annotations, and commit checks posted"
+        }
+      ]
+    },
+    {
+      "name": "Android E2E testing on emulator and Maestro Cloud",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Android E2E test suite",
+        "Android device",
+        "Maestro Cloud"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Android E2E test suite",
+          "data": "workflow_dispatch or labeled PR trigger building release APK via Gradle",
+          "kind": "attiva",
+          "cite": ".github/actions/setup-jdk-generate-apk/action.yml:42",
+          "has": "./gradlew assembleRelease --no-daemon"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Android device",
+          "data": "adb install app-release.apk and Maestro UI flow execution on emulator",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android.yml:105",
+          "has": "$HOME/.maestro/bin/maestro test .maestro/"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Maestro Cloud",
+          "data": "release APK and .maestro flows uploaded with MAESTRO_CLOUD_API_KEY",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android-maestro.yml:47",
+          "has": "uses: mobile-dev-inc/action-maestro-cloud@v1.4.1"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Labeled pull_request (android-test-github / android-test-maestro-cloud) or workflow_dispatch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Android device",
+          "kind": "state change",
+          "what": "Maestro flows verified on Android API 29 emulator with JUnit report"
+        },
+        {
+          "node": "Maestro Cloud",
+          "kind": "external message",
+          "what": "Cloud Android E2E test run executed"
+        }
+      ]
+    },
+    {
+      "name": "Version bump, GitHub release, and EAS build",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Version and release pipeline",
+        "GitHub",
+        "EAS cloud build pipeline",
+        "Expo.dev EAS"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "manual workflow_dispatch selecting patch, minor, or major release",
+          "kind": "attiva",
+          "cite": ".github/workflows/new-app-version.yml:25",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Version and release pipeline",
+          "data": "pnpm app-release invocation and tag-triggered release job",
+          "kind": "attiva",
+          "cite": ".github/workflows/new-app-version.yml:65",
+          "has": "pnpm app-release ${{ github.event.inputs.release-type }}"
+        },
+        {
+          "from": "Version and release pipeline",
+          "to": "GitHub",
+          "data": "git version tag push and published GitHub Release with notes",
+          "kind": "chiama",
+          "cite": ".github/workflows/new-github-release.yml:31",
+          "has": "uses: ncipollo/release-action@v1"
+        },
+        {
+          "from": "GitHub",
+          "to": "EAS cloud build pipeline",
+          "data": "release published event triggering preview EAS build",
+          "kind": "attiva",
+          "cite": ".github/workflows/eas-build-preview.yml:19",
+          "has": "types: [published]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "EAS cloud build pipeline",
+          "data": "workflow_dispatch trigger for preview or production EAS build",
+          "kind": "attiva",
+          "cite": ".github/workflows/eas-build-prod.yml:40",
+          "has": "uses: ./.github/actions/eas-build"
+        },
+        {
+          "from": "EAS cloud build pipeline",
+          "to": "Expo.dev EAS",
+          "data": "authenticated EAS Android and iOS build submission",
+          "kind": "chiama",
+          "cite": ".github/actions/eas-build/action.yml:72",
+          "has": "pnpm build:${{ inputs.APP_ENV }}:android"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Manual dispatch of New App Version or EAS Production Build"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "New version tag and GitHub Release published"
+        },
+        {
+          "node": "Expo.dev EAS",
+          "kind": "external message",
+          "what": "Cloud Android/iOS build queued on EAS"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled stale issue triage",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Stale issue scheduler",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Stale issue scheduler",
+          "to": "GitHub",
+          "data": "stale label application and auto-close after inactivity threshold",
+          "kind": "chiama",
+          "cite": ".github/workflows/stale.yml:16",
+          "has": "uses: actions/stale@v1"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Stale issue scheduler",
+          "kind": "orario",
+          "what": "Daily cron schedule 0 0 * * *"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "Inactive issues and pull requests labeled stale or closed"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "cli",
+      "manifest": "cli/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "docs",
+      "manifest": "docs/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, license, lockfiles, generated type shims, and editor/git metadata files (README.md, README-project.md, claude.md, LICENSE, .gitignore, pnpm-lock.yaml, cli/pnpm-lock.yaml, cli/README.md, docs/pnpm-lock.yaml, docs/README.md, docs/.gitignore, uniwind-types.d.ts, nativewind-env.d.ts) are not runtime node members",
+      "why": "Documentation, AI instructions, legal notice, lockfiles, ignore rules, and generated or leftover type declaration shims."
+    },
+    {
+      "what": "Committed .env file is excluded from node members and citations",
+      "why": "Non-template .env file; values were never opened or cited per secret handling rules (its variable names are catalogued in commands.json)."
+    },
+    {
+      "what": "Settings screen Support Us and Links items (Share, Rate, Support, Privacy, Terms, GitHub, Website) have empty no-op onPress handlers",
+      "why": "Template placeholders in src/features/settings/settings-screen.tsx:53-78 do not trigger navigation or external URLs."
+    },
+    {
+      "what": "Native ios/ and android/ projects are absent from the repository",
+      "why": "Expo Continuous Native Generation (CNG) generates ios/ and android/ at prebuild time (ignored by .gitignore:16-17)."
+    }
+  ]
+}

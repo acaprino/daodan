@@ -59,8 +59,10 @@ _ECOSYSTEM_RUNNERS: tuple[tuple[frozenset[str], frozenset[str]], ...] = (
     (frozenset({"gemfile", "ruby", "rails"}), frozenset({"ruby", "bundle", "rails"})),
     (frozenset({"mix.exs", "elixir"}), frozenset({"mix", "iex"})),
     (frozenset({"makefile"}), frozenset({"make"})),
-    (frozenset({"justfile"}), frozenset({"just"})),
-    (frozenset({"taskfile.yml", "taskfile.yaml"}), frozenset({"task"})),
+    # the names Just and Task read (`premap/command_nodes.py`: JUSTFILES, TASKFILES), lower-cased; this module
+    # imports nothing from `daodan.core` (README)
+    (frozenset({"justfile", ".justfile"}), frozenset({"just"})),
+    (frozenset({"taskfile.yml", "taskfile.yaml", "taskfile.dist.yml", "taskfile.dist.yaml"}), frozenset({"task"})),
     (frozenset({"dockerfile", "compose.yml", "compose.yaml", "docker-compose.yml", "docker-compose.yaml", "docker"}),
      frozenset({"docker", "podman"})),
 )

@@ -1,0 +1,451 @@
+{
+ "case": "kotaemon",
+ "root": "kotaemon",
+ "scope": "sistema",
+ "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Kotaemon web app",
+   "type": "applicazione",
+   "members": [
+    "app.py",
+    "flowsettings.py",
+    "libs/ktem/ktem/main.py"
+   ],
+   "what": "Starts the Gradio application with queued requests.",
+   "proof": [
+    {
+     "at": "app.py:18",
+     "has": "demo.queue().launch"
+    }
+   ]
+  },
+  {
+   "name": "Chat and file screens",
+   "type": "schermata",
+   "members": [
+    "libs/ktem/ktem/pages/chat",
+    "libs/ktem/ktem/index/file/ui.py"
+   ],
+   "what": "Collects user questions and document uploads, and streams results.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/pages/chat/chat_panel.py:27",
+     "has": "gr.Chatbot("
+    }
+   ]
+  },
+  {
+   "name": "Document indexing",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/index",
+    "libs/kotaemon/kotaemon/indices"
+   ],
+   "what": "Builds document indexing pipelines and persists document chunks and vectors.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
+     "has": "self.vector_store.add"
+    }
+   ]
+  },
+  {
+   "name": "Retrieval and answer orchestration",
+   "type": "funzionalità",
+   "members": [
+    "libs/ktem/ktem/reasoning",
+    "libs/kotaemon/kotaemon/llms"
+   ],
+   "what": "Retrieves evidence and streams an answer through a configured model pipeline.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/reasoning/simple.py:308",
+     "has": "self.answering_pipeline.stream"
+    }
+   ]
+  },
+  {
+   "name": "LanceDB document store",
+   "type": "database",
+   "members": [
+    "libs/kotaemon/kotaemon/storages/docstores/lancedb.py"
+   ],
+   "what": "Default local store for extracted document chunks.",
+   "proof": [
+    {
+     "at": "flowsettings.py:95",
+     "has": "LanceDBDocumentStore"
+    }
+   ]
+  },
+  {
+   "name": "Chroma vector store",
+   "type": "database",
+   "members": [
+    "libs/kotaemon/kotaemon/storages/vectorstores/chroma.py"
+   ],
+   "what": "Default persistent local vector store.",
+   "proof": [
+    {
+     "at": "libs/kotaemon/kotaemon/storages/vectorstores/chroma.py:43",
+     "has": "chromadb.PersistentClient"
+    }
+   ]
+  },
+  {
+   "name": "SQLite app metadata",
+   "type": "database",
+   "members": [
+    "libs/ktem/ktem/db"
+   ],
+   "what": "Default relational database for local app records.",
+   "proof": [
+    {
+     "at": "flowsettings.py:85",
+     "has": "sqlite:///"
+    }
+   ]
+  },
+  {
+   "name": "Build and test automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "Dockerfile",
+    "launch.sh"
+   ],
+   "what": "Runs library tests and builds Docker variants.",
+   "proof": [
+    {
+     "at": ".github/workflows/unit-test.yaml:114",
+     "has": "pytest"
+    }
+   ]
+  },
+  {
+   "name": "Chat user",
+   "type": "attore",
+   "position": "external",
+   "what": "Uploads documents and chats about indexed content.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/main.py:61",
+     "has": "ChatPage(self)"
+    }
+   ]
+  },
+  {
+   "name": "Configured language model",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Model used by the selected reasoning path; runtime and source of models are installation-dependent.",
+   "proof": [
+    {
+     "at": "libs/ktem/ktem/reasoning/simple.py:308",
+     "has": "self.answering_pipeline.stream"
+    }
+   ],
+   "family": "provider",
+   "role": "Answer generation or reasoning",
+   "mode": "Configured model adapter"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs unit tests and container build workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/unit-test.yaml:1",
+     "has": "name: unit-test"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "Build and test automation",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Start the Gradio interface",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Kotaemon web app",
+    "Chat and file screens"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Kotaemon web app",
+     "kind": "attiva",
+     "data": "Launch the Gradio app with its request queue",
+     "cite": "app.py:18",
+     "has": "demo.queue().launch"
+    },
+    {
+     "from": "Kotaemon web app",
+     "to": "Chat and file screens",
+     "kind": "chiama",
+     "data": "Create the chat page",
+     "cite": "libs/ktem/ktem/main.py:61",
+     "has": "ChatPage(self)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "comando",
+     "what": "Start the local web app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Chat UI is ready"
+    }
+   ]
+  },
+  {
+   "name": "Index uploaded documents",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Document indexing",
+    "LanceDB document store",
+    "Chroma vector store"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "kind": "attiva",
+     "data": "Submit documents from the file screen",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1210",
+     "has": "def index_fn"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Document indexing",
+     "kind": "chiama",
+     "data": "Stream documents through the indexing pipeline",
+     "cite": "libs/ktem/ktem/index/file/ui.py:1248",
+     "has": "indexing_pipeline.stream"
+    },
+    {
+     "from": "Document indexing",
+     "to": "LanceDB document store",
+     "kind": "scrive",
+     "data": "Store processed chunks",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:82",
+     "has": "self.doc_store.add"
+    },
+    {
+     "from": "Document indexing",
+     "to": "Chroma vector store",
+     "kind": "scrive",
+     "data": "Store embeddings and associated chunk IDs",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:90",
+     "has": "self.vector_store.add"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Upload and index documents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chroma vector store",
+     "what": "Indexed embeddings are available for retrieval"
+    }
+   ]
+  },
+  {
+   "name": "Retrieve context and stream a chat answer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Chat user",
+    "Chat and file screens",
+    "Retrieval and answer orchestration",
+    "Chroma vector store",
+    "LanceDB document store",
+    "Configured language model"
+   ],
+   "arrows": [
+    {
+     "from": "Chat user",
+     "to": "Chat and file screens",
+     "kind": "attiva",
+     "data": "Submit a question to the chat UI",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1296",
+     "has": "def chat_fn"
+    },
+    {
+     "from": "Chat and file screens",
+     "to": "Retrieval and answer orchestration",
+     "kind": "chiama",
+     "data": "Create the reasoning pipeline and stream its output",
+     "cite": "libs/ktem/ktem/pages/chat/__init__.py:1357",
+     "has": "pipeline.stream"
+    },
+    {
+     "from": "Chroma vector store",
+     "to": "Retrieval and answer orchestration",
+     "kind": "legge",
+     "data": "Query vector matches for the retrieval path",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:170",
+     "has": "self.vector_store.query"
+    },
+    {
+     "from": "LanceDB document store",
+     "to": "Retrieval and answer orchestration",
+     "kind": "legge",
+     "data": "Fetch the matching documents",
+     "cite": "libs/kotaemon/kotaemon/indices/vectorindex.py:182",
+     "has": "self.doc_store.query"
+    },
+    {
+     "from": "Retrieval and answer orchestration",
+     "to": "Configured language model",
+     "kind": "chiama",
+     "data": "Pass question, history and retrieved evidence to the answering pipeline",
+     "cite": "libs/ktem/ktem/reasoning/simple.py:308",
+     "has": "self.answering_pipeline.stream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chat user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Ask a question about selected documents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chat and file screens",
+     "what": "Streams an answer for display"
+    }
+   ]
+  },
+  {
+   "name": "Validate the core package in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "Document indexing"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Synchronize the workspace from its lock",
+     "cite": ".github/workflows/unit-test.yaml:93",
+     "has": "uv sync --frozen --no-cache"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Document indexing",
+     "kind": "chiama",
+     "data": "Run the core library test suite",
+     "cite": ".github/workflows/unit-test.yaml:114",
+     "has": "pytest"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI on a repository event"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test automation",
+     "what": "Core test result produced"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "pyproject.toml",
+   "kind": "python-project"
+  },
+  {
+   "path": "libs/kotaemon",
+   "manifest": "libs/kotaemon/pyproject.toml",
+   "kind": "python-project"
+  },
+  {
+   "path": "libs/ktem",
+   "manifest": "libs/ktem/pyproject.toml",
+   "kind": "python-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Production account and provider configuration",
+   "why": "This case covers conventional local setup and configurable retrieval/model interfaces. Optional SSO and hosted vendor setup are outside these flows."
+  },
+  {
+   "what": "Optional indexing and deployment variants",
+   "why": "Graph retrieval, remote search, optional OCR and SSO are enabled or configured separately. The map shows the default local store topology."
+  }
+ ]
+}

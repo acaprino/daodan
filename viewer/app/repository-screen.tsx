@@ -19,7 +19,7 @@ function ProjectInUse() {
   const s = useModel();
   const { go } = useFrame();
   const c = ctx(s), opened = isOpenedFile(s);
-  return <Card as="section" variant="quiet" aria-label="Progetto attivo">
+  return <Card as="section" aria-label="Progetto attivo">
     <Section title="Progetto attivo" level={3} icon={<Icon name="branch" />} gap="lg" end={c && <Badge variant="secondary" tone="success">{opened ? 'File aperto' : 'Pronto'}</Badge>}>
       {c ? <Column data-selectable="">
         <DescriptionList aria-label="Contesto attivo" items={repositoryContext(s).map(fact => ({ ...fact, code: true }))} />
@@ -39,7 +39,7 @@ function Permissions() {
   const { ask } = useFrame();
   const policy = planOf(s)?.policy, waiting = waitingHosts(s.server?.egress);
   if (!policy) return null;
-  const box = (title: string, icon: ReactNode, children: ReactNode) => <Card key={title} as="section" variant="quiet" aria-label={title} gap="sm">
+  const box = (title: string, icon: ReactNode, children: ReactNode) => <Card key={title} as="section" aria-label={title} gap="sm">
     <Cluster wrap={false}>{icon}<Text variant="strong">{title}</Text></Cluster>
     {children}
   </Card>;

@@ -1,0 +1,220 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "tailwind-merge",
+  "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:24",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs workspace dependencies using the tracked lockfile.",
+      "in_daodan": "not measured",
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:27",
+      "has": "pnpm test",
+      "what": "Runs the Vitest suite once with coverage.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "vitest",
+      "scope": "integration",
+      "note": "Distinct from the built export and tarball checks."
+    },
+    {
+      "kind": "builds",
+      "unit": "tailwind-merge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:28",
+      "has": "pnpm --filter tailwind-merge build",
+      "what": "Builds published library bundles with Rollup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/vite",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@tailwind-merge/vite",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:36",
+      "has": "pnpm --filter @tailwind-merge/vite build",
+      "what": "Builds the plugin and bundled shared internals with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@tailwind-merge/next",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@tailwind-merge/next",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:39",
+      "has": "pnpm --filter @tailwind-merge/next build",
+      "what": "Builds the plugin and bundled shared internals with tsdown.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tailwind-merge",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "tailwind-merge",
+        "test:exports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:34",
+      "has": "pnpm --filter tailwind-merge test:exports",
+      "what": "Checks the built CommonJS, ESM and ES5 exports and type compatibility.",
+      "in_daodan": "not measured",
+      "runner": "Node and TypeScript",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:28"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/vite",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@tailwind-merge/vite",
+        "test:exports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:37",
+      "has": "pnpm --filter @tailwind-merge/vite test:exports",
+      "what": "Checks the packed Vite plugin layout, consumer imports, generated runtime and types.",
+      "in_daodan": "not measured",
+      "runner": "Node packed-package checks",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@tailwind-merge/vite",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:36"
+        }
+      ],
+      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout."
+    },
+    {
+      "kind": "tests",
+      "unit": "@tailwind-merge/next",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@tailwind-merge/next",
+        "test:exports"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:40",
+      "has": "pnpm --filter @tailwind-merge/next test:exports",
+      "what": "Checks the packed Next.js plugin layout, runtime and loader exports, a consumer next build, and types.",
+      "in_daodan": "not measured",
+      "runner": "Node packed-package checks",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "tailwind-merge",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@tailwind-merge/next",
+            "build"
+          ],
+          "declared_in": ".github/workflows/test.yml:39"
+        }
+      ],
+      "note": "The test invokes pnpm pack and extracts the artifact into a temporary consumer layout."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "tailwind-merge",
+      "what": "No standalone server or app launch.",
+      "why": "The merger is imported by applications. The Vite and Next.js integrations run in their consuming build systems."
+    }
+  ]
+}

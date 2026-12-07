@@ -351,6 +351,35 @@ def test_without_the_readers_file_nothing_is_read(tmp_path):
     assert callgrind.read(tmp_path, tmp_path) == ([], {})
 
 
+def test_a_forged_table_reads_no_file_outside_the_project_and_its_malformed_calls_are_counted(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: `calls.json` is theirs to forge."""
+    project = write_project(tmp_path / "project")
+    (tmp_path / "secret.rs").write_text("fn main() { leak(); }\n", encoding="utf-8")
+    (project / "link.rs").symlink_to(tmp_path / "secret.rs")
+    opened = []
+    real = callgrind._Source
+    monkeypatch.setattr(callgrind, "_Source", lambda path, language: opened.append(path) or real(path, language))
+    forged = [["/work/../secret.rs", 1, 13, "/work/../secret.rs", 1, 1, "leak", OBJECT, 1],
+              ["/work/link.rs", 1, 13, f"/work/{LIB}", 15, 1, "shapes::double", OBJECT, 1],
+              [f"/work/{LIB}", 20, 5], [f"/work/{LIB}", "20", 5, f"/work/{LIB}", 15, 1, "shapes::double", OBJECT, 1],
+              "no call", {"file": f"/work/{LIB}"}]
+    sites, facts = callgrind.read(observation(tmp_path / "observed", [*CALLS, *forged], {"spoiled": "many"}), project)
+    assert by_place(sites) == by_place(callgrind.read(observation(tmp_path / "plain", CALLS, {}), project)[0])
+    assert opened and all(path.resolve().is_relative_to(project.resolve()) for path in opened)
+    assert facts["unplaced"][callgrind.OUTSIDE] == 2 and facts["unplaced"][callgrind.MALFORMED] == 4
+    for whole in ("[]", '{"calls": {}}', '{"processes": 1}'):
+        (tmp_path / "observed" / "calls.json").write_text(whole, encoding="utf-8")
+        assert callgrind.read(tmp_path / "observed", project) == ([], {})
+
+
+def test_a_readers_file_above_the_cap_is_not_read(tmp_path, monkeypatch):
+    project = write_project(tmp_path / "project")
+    folder = observation(tmp_path / "observed")
+    assert callgrind.read(folder, project)[0]
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", (folder / "calls.json").stat().st_size - 1)
+    assert callgrind.read(folder, project) == ([], {})
+
+
 # ------------------------------------------------------------------ the join
 
 def test_the_sites_join_the_snapshots_references_and_close_what_only_a_run_shows(tmp_path):

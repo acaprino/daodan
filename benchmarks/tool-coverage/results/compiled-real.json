@@ -1,0 +1,507 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOPROXY"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "mod",
+        "edit",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-m",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-e",
+        "-json",
+        "./..."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go-module github.com/google/uuid: go.mod",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "test",
+        "-vet=off",
+        "./..."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"state\": \"ran\", \"packages\": {\"passed\": 1}}",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--locked"
+      ],
+      "returncode": 101,
+      "status": "failed",
+      "evidence": "Updating crates.io index\nerror: cannot create the lock file /work/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--no-deps"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo-crate byteorder: Cargo.toml",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"state\": \"ran\", \"tests\": {\"passed\": 802, \"failed\": 0}}",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && q=\"$b/.cmake/api/v1\" && mkdir -p \"$q/query\" && : > \"$q/query/codemodel-v2\" && i=\"/daodan/state/prep/$2/init.cmake\" && if [ -f \"$i\" ]; then set -- \"$1\" -C \"$i\"; else set -- \"$1\"; fi && p=\"$1\" && shift && cmake \"$@\" -S . -B \"$b\" ${p:+--preset \"$p\"} >&2 && cd \"$q/reply\" && for f in *.json; do printf \"\\036%s\\n\" \"$f\"; cat \"$f\"; done",
+        "cmake",
+        "",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake-target ogg: CMakeLists.txt",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/daodan/state/coverage-build",
+        "-G",
+        "Ninja",
+        "-DBUILD_TESTING=ON"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "oking for include file sys/types.h\n-- Looking for include file sys/types.h - found\n-- Looking for sys/types.h\n-- Looking for sys/types.h - found\n-- Looking for stdint.h\n-- Looking for stdint.h - found\n-- Looking for stddef.h\n-- Looking for stddef.h - found\n-- Check size of int16_t\n-- Check size of int16_t - done\n-- Check size of uint16_t\n-- Check size of uint16_t - done\n-- Check size of u_int16_t\n-- Check size of u_int16_t - done\n-- Check size of int32_t\n-- Check size of int32_t - done\n-- Check size of uint32_t\n-- Check size of uint32_t - done\n-- Check size of u_int32_t\n-- Check size of u_int32_t - done\n-- Check size of int64_t\n-- Check size of int64_t - done\n-- Check size of short\n-- Check size of short - done\n-- Check size of int\n-- Check size of int - done\n-- Check size of long\n-- Check size of long - done\n-- Check size of long long\n-- Check size of long long - done\n-- Configuring done (0.8s)\n-- Generating done (0.0s)\n-- Build files have been written to: /daodan/state/coverage-build\nCMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):\n  Compatibility with CMake < 3.10 will be removed from a future version of\n  CMake.\n\n  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax\n  to tell CMake that the project requires at least <min> but has been updated\n  to work with policies introduced by <max> or earlier.\nThis warning is for project developers.  Use -Wno-author or -Wno-deprecated\nto suppress it.",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/coverage-build",
+        "--parallel",
+        "2"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[1/7] Building C object CMakeFiles/ogg.dir/src/bitwise.c.o\n[2/7] Building C object CMakeFiles/ogg.dir/src/framing.c.o\n[3/7] Building C object CMakeFiles/test_bitwise.dir/src/bitwise.c.o\n[4/7] Linking C static library libogg.a\n[5/7] Linking C executable test_bitwise\n[6/7] Building C object CMakeFiles/test_framing.dir/src/framing.c.o\n[7/7] Linking C executable test_framing",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/coverage-build/test_bitwise"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Small preclipped packing (LSb): ok.\nNull bit call (LSb): ok.\nLarge preclipped packing (LSb): ok.\n32 bit preclipped packing (LSb): ok.\nSmall unclipped packing (LSb): ok.\nLarge unclipped packing (LSb): ok.\nSingle bit unclipped packing (LSb): ok.\nTesting read past end (LSb): ok.\nTesting aligned writecopies (LSb): ok.      \nTesting unaligned writecopies (LSb): ok.      \n\nSmall preclipped packing (MSb): ok.\nNull bit call (MSb): ok.\nLarge preclipped packing (MSb): ok.\n32 bit preclipped packing (MSb): ok.\nSmall unclipped packing (MSb): ok.\nLarge unclipped packing (MSb): ok.\nSingle bit unclipped packing (MSb): ok.\nTesting read past end (MSb): ok.\nTesting aligned writecopies (MSb): ok.      \nTesting unaligned writecopies (MSb): ok.",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/coverage-build/test_framing"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "nule:0 1, (1),  granule:6151 ok.\ntesting basic nil packets... 0, (0),  granule:0 1, (1),  granule:10247 ok.\ntesting initial-packet lacing > 4k... 0, (0),  granule:0 1, (1),  granule:2055 ok.\ntesting single packet page span... 0, (0),  granule:0 1, (1), 2, (2),  granule:3079 ok.\ntesting page spill expansion... 0, (0),  granule:0 1, (1),  granule:4103 2, (2),  granule:5127 ok.\ntesting max packet segments... 0, (0),  granule:0 1, (1),  granule:261127 2, (2),  granule:262151 ok.\ntesting very large packets... 0, (0),  granule:0 1, (1),  granule:1031 2, (2), 3, (3),  granule:4103 ok.\ntesting continuation resync in very large packets... 0, 1, 2, (2), 3, (3),  granule:4103 ok.\ntesting zero data page (1 nil packet)... 0, (0),  granule:0 1, (1),  granule:1031 2, (2),  granule:2055 ok.\nTesting loss of pages... ok.\nTesting loss of pages (rollback required)... ok.\nTesting sync on partial inputs... ok.\nTesting sync on 1+partial inputs... ok.\nTesting search for capture... ok.\nTesting recapture... ok.",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "release_input",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "package_version from opus-1.4.tar.gz, SHA-256 c9b32b4253be5ae63d1ff16eea06b94b5f0f2951b7a02aceef58e3a3ce49c51f, https://downloads.xiph.org/releases/opus/opus-1.4.tar.gz",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && meson setup --wrap-mode nodownload \"$b\" >&2 && meson introspect \"$b\" --targets --projectinfo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "introspect",
+        "meson.build",
+        "--targets",
+        "--projectinfo"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "meson-target opus: src/meson.build",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "setup",
+        "--wrap-mode",
+        "nodownload",
+        "/daodan/state/coverage-build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "port\n    C99 var arrays                 : YES\n    C99 lrintf                     : YES\n    Use alloca                     : NO (using C99 variable-size arrays instead)\n\n  Optimizations\n    Floating point support         : YES\n    Fast float approximations      : NO\n    Fixed point debugging          : NO\n    Inline assembly optimizations  : none\n    External assembly optimizations: none\n    Intrinsics optimizations       : SSE, SSE2, SSE4.1, AVX\n    Run-time CPU detection         : SSE4.1, AVX\n\n  General configuration\n    Custom modes                   : NO\n    Assertions                     : NO\n    Hardening                      : YES\n    Fuzzing                        : NO\n    Check ASM                      : NO\n    API documentation              : NO\n    Extra programs                 : YES\n    Tests                          : YES\n\n  User defined options\n    wrap_mode                      : nodownload\n\nFound ninja-1.13.2.git.kitware.jobserver-pipe-1 at /daodan/state/tools/bin/ninja",
+      "gap": ""
+    },
+    {
+      "tool": "meson",
+      "repository": "xiph/opus",
+      "commit": "82ac57d9f1aaf575800cf17373348e45b7ce6c0d",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "meson",
+        "test",
+        "-C",
+        "/daodan/state/coverage-build",
+        "--print-errorlogs",
+        "test_opus_api"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\n<built-in>: In function \u2018celt_encode_with_ec\u2019:\n<built-in>: note: by argument 2 of type \u2018const void *\u2019 to \u2018__builtin___memcpy_chk\u2019 declared here\nIn function \u2018memcpy\u2019,\n    inlined from \u2018dynalloc_analysis\u2019 at ../../../work/celt/celt_encoder.c:1014:7,\n    inlined from \u2018celt_encode_with_ec\u2019 at ../../../work/celt/celt_encoder.c:1885:15:\n/usr/include/x86_64-linux-gnu/bits/string_fortified.h:29:10: warning: \u2018<unknown>\u2019 may be used uninitialized [-Wmaybe-uninitialized]\n<built-in>: In function \u2018celt_encode_with_ec\u2019:\n<built-in>: note: by argument 2 of type \u2018const void *\u2019 to \u2018__builtin___memcpy_chk\u2019 declared here\n[151/154] Linking static target celt/libopus-celt.a\n[152/154] Linking target src/libopus.so.0.9.0\n[153/154] Generating symbol file src/libopus.so.0.9.0.p/libopus.so.0.9.0.symbols\n[154/154] Linking target tests/test_opus_api\n1/1 opus:test_opus_api OK              1.48s\n\nOk:                1   \nFail:              0   \n\nFull log written to /daodan/state/coverage-build/meson-logs/testlog.txt",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "query",
+        "kind(\".*_(library|binary|test) rule\", //...)",
+        "--output=streamed_jsonproto",
+        "--keep_going"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--max_idle_secs=5",
+        "mod",
+        "graph",
+        "--output=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "bazel-target //googletest/test:gtest_unittest: googletest/test/BUILD.bazel",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "restore",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "fetch",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Extracting Bazel installation...\nOpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\nComputing main repo mapping: \nWARNING: /work/MODULE.bazel:33:7: The attribute 'compatibility_level' in module() is a no-op and will be removed in a future Bazel release. Please remove it from your MODULE.bazel file.\nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //googletest/test:gtest_unittest (1 packages loaded)\nAnalyzing: target //googletest/test:gtest_unittest (5 packages loaded, 6 targets configured)\nINFO: Analyzed target //googletest/test:gtest_unittest (97 packages loaded, 1260 targets configured).\n no actions running\nINFO: Found 1 target...\nINFO: Elapsed time: 5.370s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\nINFO: All external dependencies for the requested targets fetched successfully.",
+      "gap": ""
+    },
+    {
+      "tool": "bazel",
+      "repository": "google/googletest",
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "bazel",
+        "--batch",
+        "test",
+        "--test_output=errors",
+        "//googletest/test:gtest_unittest"
+      ],
+      "returncode": 36,
+      "status": "failed",
+      "evidence": "FATAL: mkdir('/daodan/state/home/.cache/bazel/_bazel_daodan'): (error: 13): Permission denied",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "autotools-project libogg: configure.ac",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "autoreconf",
+        "-fi"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "libtoolize: putting auxiliary files in '.'.\nlibtoolize: copying file './ltmain.sh'\nlibtoolize: putting macros in AC_CONFIG_MACRO_DIRS, 'm4'.\nlibtoolize: copying file 'm4/libtool.m4'\nlibtoolize: copying file 'm4/ltoptions.m4'\nlibtoolize: copying file 'm4/ltsugar.m4'\nlibtoolize: copying file 'm4/ltversion.m4'\nlibtoolize: copying file 'm4/lt~obsolete.m4'\naclocal: warning: couldn't open directory 'm4': No such file or directory\nconfigure.ac:5: installing './compile'\nconfigure.ac:5: installing './config.guess'\nconfigure.ac:5: installing './config.sub'\nconfigure.ac:9: installing './install-sh'\nconfigure.ac:9: installing './missing'\nsrc/Makefile.am: installing './depcomp'\nparallel-tests: installing './test-driver'",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "mkdir -p \"/daodan/state/coverage-build\" && source=\"$PWD\" && cd \"/daodan/state/coverage-build\" && exec \"$source/configure\""
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "size of int16_t... 2\nchecking size of uint16_t... 2\nchecking size of u_int16_t... 2\nchecking size of int32_t... 4\nchecking size of uint32_t... 4\nchecking size of u_int32_t... 4\nchecking size of int64_t... 8\nchecking size of uint64_t... 8\nchecking size of short... 2\nchecking size of int... 4\nchecking size of long... 8\nchecking size of long long... 8\nchecking for working memcmp... yes\nchecking that generated files are newer than configure... done\nconfigure: creating ./config.status\nconfig.status: creating Makefile\nconfig.status: creating src/Makefile\nconfig.status: creating doc/Makefile\nconfig.status: creating doc/libogg/Makefile\nconfig.status: creating include/Makefile\nconfig.status: creating include/ogg/Makefile\nconfig.status: creating include/ogg/config_types.h\nconfig.status: creating libogg.spec\nconfig.status: creating ogg.pc\nconfig.status: creating ogg-uninstalled.pc\nconfig.status: creating config.h\nconfig.status: executing libtool commands\nconfig.status: executing depfiles commands",
+      "gap": ""
+    },
+    {
+      "tool": "autotools",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "make",
+        "-C",
+        "/daodan/state/coverage-build",
+        "-j2",
+        "check"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ake[2]: Leaving directory '/daodan/state/coverage-build/include/ogg'\nmake[2]: Entering directory '/daodan/state/coverage-build/include'\nmake[2]: Nothing to be done for 'check-am'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/include'\nmake[1]: Leaving directory '/daodan/state/coverage-build/include'\nMaking check in doc\nmake[1]: Entering directory '/daodan/state/coverage-build/doc'\nMaking check in libogg\nmake[2]: Entering directory '/daodan/state/coverage-build/doc/libogg'\nmake[2]: Nothing to be done for 'check'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/doc/libogg'\nmake[2]: Entering directory '/daodan/state/coverage-build/doc'\nmake[2]: Nothing to be done for 'check-am'.\nmake[2]: Leaving directory '/daodan/state/coverage-build/doc'\nmake[1]: Leaving directory '/daodan/state/coverage-build/doc'\nmake[1]: Entering directory '/daodan/state/coverage-build'\nmake[1]: Leaving directory '/daodan/state/coverage-build'\nmake: Leaving directory '/daodan/state/coverage-build'",
+      "gap": ""
+    }
+  ]
+}

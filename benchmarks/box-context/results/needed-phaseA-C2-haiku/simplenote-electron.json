@@ -1,0 +1,242 @@
+{
+ "mode": "C",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "package.json:14",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": 4000,
+     "runner": null,
+     "build": {
+      "root": ".",
+      "argv": [
+       "make",
+       "build"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:85",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "node_modules": [
+       "webview"
+      ],
+      "simplenote @.": [
+       "webview"
+      ]
+     },
+     "premap": {
+      "starts:1": "confirmed"
+     }
+    },
+    {
+     "kind": "tests",
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "test"
+     ],
+     "source": "project",
+     "declared_in": "package.json:16",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": "jest",
+     "build": null,
+     "prepare": {
+      "root": ".",
+      "argv": [
+       "make",
+       "node_modules"
+      ],
+      "source": "project",
+      "declared_in": "Makefile:172",
+      "has": null,
+      "rests_on": [],
+      "why": null
+     },
+     "status": "corrected",
+     "modules": {
+      "node_modules": [
+       null
+      ],
+      "simplenote @.": [
+       null
+      ],
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "tests:0": "corrected"
+     }
+    },
+    {
+     "kind": "starts",
+     "root": "vip",
+     "argv": [
+      "npm",
+      "run",
+      "start"
+     ],
+     "source": "project",
+     "declared_in": "vip/package.json:7",
+     "has": null,
+     "rests_on": [],
+     "why": null,
+     "port": null,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "confirmed",
+     "modules": {
+      "simplenote @vip": [
+       null
+      ]
+     },
+     "premap": {
+      "starts:3": "confirmed"
+     }
+    }
+   ],
+   "gaps": []
+  },
+  "gaps": [
+   {
+    "kind": "box_answer_malformed",
+    "detail": "the answer: Additional properties are not allowed ('additionalProperties', 'properties', 'required', 'type' were unexpected)"
+   },
+   {
+    "kind": "box_evidence_partial",
+    "detail": "command files not read whole: npm@bundled with Node: 7 model commands not run: the step did not start: it needs hosts the user has not approved: github.com:443, codeload.github.com:443, objects.githubusercontent.com:443, release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+   },
+   {
+    "kind": "box_prerequisite_conflict",
+    "detail": "starts npm run dev: different prepare commands"
+   }
+  ]
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "node-modules",
+     "unit": "node_modules",
+     "runnable": true,
+     "type": "desktop",
+     "description": null
+    },
+    {
+     "id": "project",
+     "unit": "project",
+     "runnable": true,
+     "type": "desktop",
+     "description": null
+    },
+    {
+     "id": "simplenote@.",
+     "unit": "simplenote @.",
+     "runnable": true,
+     "type": "desktop",
+     "description": "Simplenote is an easy way to keep notes, lists, ideas and more, with notes kept in sync across all your devices for free."
+    },
+    {
+     "id": "simplenote@vip",
+     "unit": "simplenote @vip",
+     "runnable": true,
+     "type": "service",
+     "description": "An Express-based service packaged as the vip module of Simplenote, started with npm run start."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [
+  "node_modules",
+  "project",
+  "simplenote @.",
+  "simplenote @vip"
+ ],
+ "cost": {
+  "calls": 5,
+  "sent": 66505,
+  "repeated": 10008,
+  "received": 8644,
+  "selection_calls": 1,
+  "selection_sent": 4266,
+  "selection_received": 528
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"node_modules\",\"runnable\":true,\"type\":\"desktop\",\"description\":null},{\"unit\":\"project\",\"runnable\":true,\"type\":\"desktop\",\"description\":null},{\"unit\":\"simplenote @.\",\"runnable\":true,\"type\":\"desktop\",\"description\":\"Simplenote is an easy way to keep notes, lists, ideas and more, with notes kept in sync across all your devices for free.\"},{\"unit\":\"simplenote @vip\",\"runnable\":true,\"type\":\"service\",\"description\":\"An Express-based service packaged as the vip module of Simplenote, started with npm run start.\"}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs make dev, which starts the webpack dev server on port 4000 and then Electron. The README's step 5 (`npm run dev`) names this command.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":{\"node\":\"Makefile:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"The dev-server node needs build, which runs build-app (webpack) before the dev server starts.\"},\"prepare\":{\"node\":\"Makefile:decrypt_conf\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"README step 4 requires decrypting the config before dev. The dev graph itself does not show where config is read, so this is taken from the README.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Runs make test, which runs jest with jest.config.js. The README's Testing section names `npm test`.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"vip/package.json:start\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Express backend (webapp/index.js) with no interface of its own declared, so surface and port are null.\",\"surface\":null,\"port\":null,\"runner\":null,\"premap_id\":\"starts:3\",\"build\":null,\"prepare\":null},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"vip has no test of its own, so this is the parent project's test, which runs jest via make test.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":null}],\"gaps\":[],\"read\":[]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "```json\n{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"commands\",\"gaps\",\"read\"],\"properties\":{\"commands\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"kind\",\"node\",\"args\",\"root\",\"argv\",\"source\",\"declared_in\",\"has\",\"rests_on\",\"why\",\"surface\",\"port\",\"runner\",\"premap_id\",\"build\",\"prepare\"],\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"starts\",\"tests\"]},\"node\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"args\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"root\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"argv\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"source\":{\"type\":\"string\",\"enum\":[\"ci\",\"project\",\"convention\",\"proposal\"]},\"declared_in\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"has\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"rests_on\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"why\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"surface\":{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"web\",\"webview\",\"desktop\",\"tui\",\"android\",\"ios\",\"windows\"]},{\"type\":\"null\"}]},\"port\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]},\"runner\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"premap_id\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"build\":{\"anyOf\":[{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"node\",\"args\",\"root\",\"argv\",\"source\",\"declared_in\",\"has\",\"rests_on\",\"why\"],\"properties\":{\"node\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"args\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"root\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"argv\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"source\":{\"type\":\"string\",\"enum\":[\"ci\",\"project\",\"convention\",\"proposal\"]},\"declared_in\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"has\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"rests_on\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"why\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]}}},{\"type\":\"null\"}]},\"prepare\":{\"anyOf\":[{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"node\",\"args\",\"root\",\"argv\",\"source\",\"declared_in\",\"has\",\"rests_on\",\"why\"],\"properties\":{\"node\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"args\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"root\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"argv\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"source\":{\"type\":\"string\",\"enum\":[\"ci\",\"project\",\"convention\",\"proposal\"]},\"declared_in\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"has\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"rests_on\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"why\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]}}},{\"type\":\"null\"}]}}}},\"gaps\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"kind\",\"why\"],\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"starts\",\"tests\"]},\"why\":{\"type\":\"string\"}}}},\"read\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"path\",\"from\",\"to\"],\"properties\":{\"path\":{\"type\":\"string\"},\"from\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]},\"to\":{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}]}}}}}},\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:14\",\"Makefile:70\",\"Makefile:73\"],\"why\":\"npm run dev runs make dev, which starts the webpack dev server on port 4000 and launches Electron once it answers. Per the README, run make decrypt_conf first so config-local.json exists.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:0\",\"build\":{\"node\":\"Makefile:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:73\",\"Makefile:85\"],\"why\":\"The dev-server node runs make build before starting webpack serve.\"},\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:172\",\"Makefile:173\"],\"why\":\"Installs dependencies with --legacy-peer-deps, which the README requires before the first run.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"package.json:16\",\"Makefile:79\"],\"why\":\"npm test runs make test, which runs jest with ./jest.config.js.\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[\"Makefile:172\",\"Makefile:173\"],\"why\":\"Installs dependencies with --legacy-peer-deps, which jest needs.\"}}],\"gaps\":[],\"read\":[]}\n```\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":\"package.json:dev\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"npm run dev runs make dev, which starts the webpack dev server on port 4000 and then launches Electron once that port answers (README steps 5-6). Config decryption (README step 4, make decrypt_conf) is also needed but is not covered by the prepare field.\",\"surface\":\"webview\",\"port\":4000,\"runner\":null,\"premap_id\":\"starts:1\",\"build\":{\"node\":\"Makefile:build\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"dev-server runs make build (build-app, webpack) before webpack serve.\"},\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs dependencies with npm install --legacy-peer-deps (README step 3); npx concurrently and the other start steps need them.\"}},{\"kind\":\"tests\",\"node\":\"package.json:test\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"npm test runs make test, which runs jest with ./jest.config.js (README Testing section).\",\"surface\":null,\"port\":null,\"runner\":\"jest\",\"premap_id\":\"tests:0\",\"build\":null,\"prepare\":{\"node\":\"Makefile:node_modules\",\"args\":[],\"root\":null,\"argv\":[],\"source\":\"project\",\"declared_in\":null,\"has\":null,\"rests_on\":[],\"why\":\"Installs dependencies with npm install --legacy-peer-deps (README step 3); jest is run through npx and needs them.\"}}],\"gaps\":[],\"read\":[]}\n"
+  }
+ ]
+}

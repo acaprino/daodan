@@ -1,0 +1,2785 @@
+{
+ "case": "supersonic",
+ "root": "supersonic",
+ "scope": "sistema",
+ "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Supersonic",
+   "type": "altro",
+   "members": [
+    ".github",
+    ".devcontainer",
+    "backend",
+    "res",
+    "scripts",
+    "sharedutil",
+    "ui",
+    "main.go",
+    "go.mod",
+    "go.sum",
+    "Makefile",
+    "FyneApp.toml",
+    "win_inno_installscript.iss",
+    ".golangci.yml",
+    "supersonic.code-workspace"
+   ],
+   "what": "Cross-platform Go and Fyne desktop client for Subsonic-compatible and Jellyfin music servers, with its CI packaging and development container.",
+   "proof": [
+    {
+     "at": "FyneApp.toml:3",
+     "has": "Name = \"Supersonic\""
+    },
+    {
+     "at": "go.mod:1",
+     "has": "module github.com/supersonic-app/supersonic"
+    }
+   ]
+  },
+  {
+   "name": "Desktop app",
+   "type": "applicazione",
+   "inside": "Supersonic",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "main.go",
+    "backend",
+    "ui",
+    "res",
+    "sharedutil",
+    "go.mod",
+    "FyneApp.toml"
+   ],
+   "what": "The Supersonic executable: Fyne main window, playback engine on libmpv or a DLNA renderer, server clients, local caches, IPC control server and OS media integrations.",
+   "proof": [
+    {
+     "at": "main.go:52",
+     "has": "backend.StartupApp("
+    },
+    {
+     "at": "main.go:112",
+     "has": "app.NewWithID(res.AppID)"
+    }
+   ]
+  },
+  {
+   "name": "Main window",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/mainwindow.go",
+    "ui/sidebar.go",
+    "ui/toolbar.go",
+    "ui/toastoverlay.go",
+    "ui/shortcuts",
+    "ui/theme",
+    "ui/layouts",
+    "ui/container",
+    "ui/widgets",
+    "ui/util",
+    "ui/visualizations",
+    "ui/controller/controller.go",
+    "ui/controller/windowtheme_darwin.go",
+    "ui/controller/windowtheme_other.go",
+    "ui/controller/windowtheme_windows.go",
+    "ui/controller/windowtheme.m",
+    "ui/cursortheme_linux.go",
+    "ui/cursortheme_other.go",
+    "ui/app_delegate_darwin.go",
+    "ui/app_delegate_darwin.m",
+    "ui/app_delegate_other.go",
+    "ui/dialogs/aboutdialog.go",
+    "ui/dialogs/whatsnewdialog.go",
+    "ui/dialogs/albuminfodialog.go",
+    "ui/dialogs/trackinfodialog.go"
+   ],
+   "what": "The master window with toolbar, sidebar, browsing pane, toasts, system tray and keyboard shortcuts that hosts every page.",
+   "proof": [
+    {
+     "at": "ui/mainwindow.go:58",
+     "has": "func NewMainWindow"
+    },
+    {
+     "at": "ui/mainwindow.go:84",
+     "has": "NewToolbar("
+    }
+   ]
+  },
+  {
+   "name": "Library browsing pages",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/browsing/albumpage.go",
+    "ui/browsing/albumspage.go",
+    "ui/browsing/artistpage.go",
+    "ui/browsing/artistspage.go",
+    "ui/browsing/browsingpane.go",
+    "ui/browsing/favoritespage.go",
+    "ui/browsing/genrepage.go",
+    "ui/browsing/genrespage.go",
+    "ui/browsing/gridviewpage.go",
+    "ui/browsing/playlistpage.go",
+    "ui/browsing/playlistspage.go",
+    "ui/browsing/radiospage.go",
+    "ui/browsing/router.go",
+    "ui/browsing/trackspage.go",
+    "ui/controller/routes.go"
+   ],
+   "what": "Albums, Album, Artists, Artist, Genres, Genre, Favorites, Playlists, Playlist, All Tracks and Internet Radio Stations pages, created by the router from a route.",
+   "proof": [
+    {
+     "at": "ui/browsing/router.go:34",
+     "has": "func (r Router) CreatePage"
+    },
+    {
+     "at": "ui/controller/routes.go:44",
+     "has": "All Tracks"
+    }
+   ]
+  },
+  {
+   "name": "Now Playing page",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/browsing/nowplayingpage.go",
+    "ui/widgets/lyricsviewer.go"
+   ],
+   "what": "The Now Playing page with large cover, play queue, related tracks and synced lyrics.",
+   "proof": [
+    {
+     "at": "ui/browsing/nowplayingpage.go:422",
+     "has": "a.lm.FetchLyricsAsync(tr"
+    }
+   ]
+  },
+  {
+   "name": "Player controls",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/bottompanel.go",
+    "ui/widgets/playercontrols.go",
+    "ui/widgets/auxcontrols.go",
+    "ui/widgets/waveformseekbar.go",
+    "ui/widgets/nowplayingcard.go",
+    "ui/controller/controller.go"
+   ],
+   "what": "The bottom panel with now-playing card, transport buttons, waveform seekbar, volume and the cast menu that picks a local or DLNA player.",
+   "proof": [
+    {
+     "at": "ui/bottompanel.go:135",
+     "has": "OnShowCastMenu(contr.ShowCastMenu)"
+    },
+    {
+     "at": "ui/controller/controller.go:148",
+     "has": "func (m *Controller) ShowCastMenu"
+    }
+   ]
+  },
+  {
+   "name": "Server connection dialogs",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/dialogs/logindialog.go",
+    "ui/dialogs/addeditserverdialog.go",
+    "ui/controller/serverconnection.go"
+   ],
+   "what": "Connect to Server, Add Server, Edit server and login dialogs, and the controller workflow that tests, stores and connects a server.",
+   "proof": [
+    {
+     "at": "ui/dialogs/logindialog.go:38",
+     "has": "func NewLoginDialog"
+    },
+    {
+     "at": "ui/controller/serverconnection.go:18",
+     "has": "func (m *Controller) PromptForFirstServer"
+    }
+   ]
+  },
+  {
+   "name": "Settings dialog",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/dialogs/settingsdialog.go",
+    "ui/controller/controller.go"
+   ],
+   "what": "The Settings dialog (general, playback, appearance, equalizer and advanced tabs) that edits the configuration and saves it when dismissed.",
+   "proof": [
+    {
+     "at": "ui/dialogs/settingsdialog.go:66",
+     "has": "func NewSettingsDialog("
+    },
+    {
+     "at": "ui/controller/controller.go:327",
+     "has": "dialogs.NewSettingsDialog(c.App.Config"
+    }
+   ]
+  },
+  {
+   "name": "Equalizer and AutoEQ browser",
+   "type": "schermata",
+   "inside": "Settings dialog",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/dialogs/graphicequalizer.go",
+    "ui/dialogs/autoeqbrowser.go",
+    "ui/controller/controller.go"
+   ],
+   "what": "The graphic equalizer tab with its presets and the AutoEQ headphone profile browser.",
+   "proof": [
+    {
+     "at": "ui/dialogs/autoeqbrowser.go:114",
+     "has": "ab.manager.FetchProfile("
+    },
+    {
+     "at": "ui/dialogs/graphicequalizer.go:428",
+     "has": "g.presetManager.SavePreset(preset)"
+    }
+   ]
+  },
+  {
+   "name": "Search dialogs",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/dialogs/quicksearch.go",
+    "ui/dialogs/searchdialog.go",
+    "ui/controller/searchdialog.go"
+   ],
+   "what": "Quick search across albums, artists, tracks and playlists, and the generic search dialog.",
+   "proof": [
+    {
+     "at": "ui/controller/searchdialog.go:16",
+     "has": "dialogs.NewQuickSearch("
+    },
+    {
+     "at": "ui/dialogs/quicksearch.go:40",
+     "has": "q.mp.SearchAll(query, 50)"
+    }
+   ]
+  },
+  {
+   "name": "Playlist dialogs",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ui/dialogs/selectplaylist.go",
+    "ui/dialogs/editplaylistdialog.go",
+    "ui/controller/playlist.go"
+   ],
+   "what": "Add to playlist, create playlist and edit playlist dialogs.",
+   "proof": [
+    {
+     "at": "ui/dialogs/selectplaylist.go:28",
+     "has": "func NewSelectPlaylistDialog"
+    },
+    {
+     "at": "ui/controller/playlist.go:48",
+     "has": "CreatePlaylistWithTracks("
+    }
+   ]
+  },
+  {
+   "name": "Application core",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/app.go",
+    "backend/config.go",
+    "backend/savedplayqueue.go",
+    "backend/nosleep_unsupported.go",
+    "backend/nosleep_windows.go",
+    "backend/util/util.go",
+    "backend/util/stopwatch.go",
+    "sharedutil"
+   ],
+   "what": "Startup and shutdown of the app: config and cache directories, portable mode, single instance, wiring of the managers, play queue save and restore.",
+   "proof": [
+    {
+     "at": "backend/app.go:88",
+     "has": "func StartupApp("
+    },
+    {
+     "at": "backend/app.go:617",
+     "has": "func (a *App) SavePlayQueueIfEnabled"
+    }
+   ]
+  },
+  {
+   "name": "Server manager",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/servermanager.go",
+    "backend/mediaprovider"
+   ],
+   "what": "Connects to the selected Subsonic-compatible or Jellyfin server and exposes it through the media provider interface used by every page.",
+   "proof": [
+    {
+     "at": "backend/servermanager.go:39",
+     "has": "func NewServerManager"
+    },
+    {
+     "at": "backend/mediaprovider/mediaprovider.go:286",
+     "has": "DownloadTrack(trackID string)"
+    }
+   ]
+  },
+  {
+   "name": "Playback manager",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/playbackmanager.go",
+    "backend/playbackengine.go",
+    "backend/playbackcommands.go",
+    "backend/player/player.go"
+   ],
+   "what": "Play queue, shuffle and repeat, track changes, scrobble decisions and the switch between the local and remote players.",
+   "proof": [
+    {
+     "at": "backend/playbackmanager.go:70",
+     "has": "func NewPlaybackManager("
+    },
+    {
+     "at": "backend/playbackengine.go:993",
+     "has": "func (p *playbackEngine) setTrack"
+    }
+   ]
+  },
+  {
+   "name": "Local mpv player",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/player/mpv"
+   ],
+   "what": "The local player on libmpv through cgo: loads stream URLs or cached files, volume, ReplayGain, equalizer and peak meter.",
+   "proof": [
+    {
+     "at": "backend/player/mpv/player.go:103",
+     "has": "func (p *Player) Init("
+    },
+    {
+     "at": "backend/player/mpv/player.go:155",
+     "has": "loadfile"
+    }
+   ]
+  },
+  {
+   "name": "DLNA cast player",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/player/dlna"
+   ],
+   "what": "Remote player that drives a UPnP/DLNA media renderer through AVTransport and serves it the stream through a local HTTP proxy.",
+   "proof": [
+    {
+     "at": "backend/player/dlna/dlnaplayer.go:98",
+     "has": "func NewDLNAPlayer("
+    },
+    {
+     "at": "backend/player/dlna/dlnaplayer.go:483",
+     "has": "net.Listen(\"tcp\", \":0\")"
+    }
+   ]
+  },
+  {
+   "name": "IPC control server",
+   "type": "servizio o API",
+   "inside": "Desktop app",
+   "members": [
+    "backend/ipc/server.go",
+    "backend/ipc/api.go",
+    "backend/ipc/conn_other.go",
+    "backend/ipc/conn_windows.go"
+   ],
+   "what": "HTTP API served over a Unix socket ($XDG_RUNTIME_DIR/supersonic.sock or /tmp) or the Windows named pipe \\\\.\\pipe\\supersonic<user name>, through which another instance controls playback and the window.",
+   "routes": [
+    "GET /ping",
+    "GET /transport/play",
+    "GET /transport/play-album",
+    "GET /transport/play-playlist",
+    "GET /transport/play-track",
+    "GET /transport/search-album",
+    "GET /transport/search-playlist",
+    "GET /transport/search-track",
+    "GET /transport/playpause",
+    "GET /transport/pause",
+    "GET /transport/stop",
+    "GET /transport/pause-after-current",
+    "GET /transport/previous",
+    "GET /transport/next",
+    "GET /transport/timepos",
+    "GET /transport/seek-by",
+    "GET /volume",
+    "GET /volume/adjust",
+    "GET /window/show",
+    "GET /window/reload-theme",
+    "GET /window/quit",
+    "GET /current_track",
+    "GET /current_track/rate"
+   ],
+   "proof": [
+    {
+     "at": "backend/ipc/server.go:77",
+     "has": "func (s *serverImpl) createHandler()"
+    },
+    {
+     "at": "backend/ipc/conn_other.go:48",
+     "has": "net.Listen(\"unix\", socketPath)"
+    }
+   ]
+  },
+  {
+   "name": "Command-line remote",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "backend/cmdlineoptions.go",
+    "backend/ipc/client.go",
+    "backend/app.go::checkFlagsAndSendIPCMsg"
+   ],
+   "what": "The same executable started with control flags (-play-pause, -next, -volume, -play-album-by-id, -current-track, ...) that sends one request to the running instance and exits.",
+   "proof": [
+    {
+     "at": "backend/cmdlineoptions.go:28",
+     "has": "\"play-pause\""
+    },
+    {
+     "at": "backend/app.go:705",
+     "has": "func (a *App) checkFlagsAndSendIPCMsg"
+    }
+   ]
+  },
+  {
+   "name": "OS media integrations",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/mpris.go",
+    "backend/mpmedia_mac.go",
+    "backend/mpmedia_other.go",
+    "backend/mpmediabridge.h",
+    "backend/mpmediabridge.m",
+    "backend/windows"
+   ],
+   "what": "Linux MPRIS over D-Bus, Windows SMTC and taskbar thumbnail buttons and notifications, and the macOS MPNowPlayingInfoCenter bridge.",
+   "proof": [
+    {
+     "at": "backend/mpris.go:58",
+     "has": "func NewMPRISHandler"
+    },
+    {
+     "at": "backend/windows/smtc.go:52",
+     "has": "windows.LoadDLL(\"smtc.dll\")"
+    }
+   ]
+  },
+  {
+   "name": "Image manager",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/imagemanager.go",
+    "backend/imagecache.go"
+   ],
+   "what": "Fetches album covers and artist images from the server, keeps them in memory with a TTL and on disk.",
+   "proof": [
+    {
+     "at": "backend/imagemanager.go:53",
+     "has": "func NewImageManager("
+    },
+    {
+     "at": "backend/imagemanager.go:269",
+     "has": "server.GetCoverArt(coverID, coverArtThumbnailSize)"
+    }
+   ]
+  },
+  {
+   "name": "Audio cache and waveform",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/audiocache.go",
+    "backend/waveformimage.go",
+    "backend/util/filestreamer.go"
+   ],
+   "what": "Downloads upcoming tracks for gapless local playback and the waveform seekbar, and serves a file being downloaded through a local HTTP streamer.",
+   "proof": [
+    {
+     "at": "backend/audiocache.go:43",
+     "has": "func NewAudioCache("
+    },
+    {
+     "at": "backend/audiocache.go:131",
+     "has": "DownloadFileWithContext("
+    }
+   ]
+  },
+  {
+   "name": "Lyrics manager",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/lyricsmanager.go",
+    "backend/lrclib.go"
+   ],
+   "what": "Gets lyrics of the playing track from the server, falling back to LRCLIB with a local cache.",
+   "proof": [
+    {
+     "at": "backend/lyricsmanager.go:30",
+     "has": "func (lm *LyricsManager) FetchLyricsAsync"
+    },
+    {
+     "at": "backend/lrclib.go:127",
+     "has": "https://lrclib.net/api/get"
+    }
+   ]
+  },
+  {
+   "name": "AutoEQ and presets manager",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "backend/autoeq.go",
+    "backend/eq_interpolate.go",
+    "backend/eqpresets.go"
+   ],
+   "what": "Downloads the AutoEq index and headphone profiles, interpolates them to equalizer bands, and loads and saves custom equalizer presets.",
+   "proof": [
+    {
+     "at": "backend/autoeq.go:79",
+     "has": "func NewAutoEQManager("
+    },
+    {
+     "at": "backend/eqpresets.go:29",
+     "has": "func NewEQPresetManager("
+    }
+   ]
+  },
+  {
+   "name": "Update checker",
+   "type": "lavoro a orario",
+   "inside": "Desktop app",
+   "members": [
+    "backend/updatechecker.go"
+   ],
+   "what": "Checks once at startup and then every 24 hours whether a newer release tag exists.",
+   "proof": [
+    {
+     "at": "backend/app.go:143",
+     "has": "a.UpdateChecker.Start(a.bgrndCtx, 24*time.Hour)"
+    },
+    {
+     "at": "backend/updatechecker.go:69",
+     "has": "http.Head(u.latestReleaseURL)"
+    }
+   ]
+  },
+  {
+   "name": "Remote player scan",
+   "type": "lavoro a orario",
+   "inside": "Desktop app",
+   "members": [
+    "backend/playbackmanager.go::ScanRemotePlayers"
+   ],
+   "what": "SSDP search for DLNA media renderers at startup and every 5 minutes.",
+   "proof": [
+    {
+     "at": "backend/app.go:190",
+     "has": "time.NewTicker(5 * time.Minute)"
+    },
+    {
+     "at": "backend/playbackmanager.go:257",
+     "has": "device.SearchMediaRenderers("
+    }
+   ]
+  },
+  {
+   "name": "Periodic configuration save",
+   "type": "lavoro a orario",
+   "inside": "Desktop app",
+   "members": [
+    "backend/app.go::startConfigWriter"
+   ],
+   "what": "Writes the configuration every 2 minutes when it changed, so that an abnormal exit keeps the settings.",
+   "proof": [
+    {
+     "at": "backend/app.go:331",
+     "has": "time.NewTicker(2 * time.Minute)"
+    },
+    {
+     "at": "backend/app.go:339",
+     "has": "a.Config.WriteConfigFile(a.configFilePath())"
+    }
+   ]
+  },
+  {
+   "name": "Configuration file",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/config.go"
+   ],
+   "what": "config.toml in the user config directory (or supersonic_portable/config next to the executable): servers, window, playback, scrobbling, transcoding and page settings.",
+   "proof": [
+    {
+     "at": "backend/app.go:32",
+     "has": "\"config.toml\""
+    },
+    {
+     "at": "backend/config.go:318",
+     "has": "toml.NewDecoder(f).Decode(c)"
+    }
+   ]
+  },
+  {
+   "name": "Saved play queue",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/savedplayqueue.go"
+   ],
+   "what": "saved_queue.json, and the shuffled and unshuffled copies, in the config directory.",
+   "proof": [
+    {
+     "at": "backend/app.go:34",
+     "has": "\"saved_queue.json\""
+    },
+    {
+     "at": "backend/savedplayqueue.go:53",
+     "has": "os.WriteFile(filepath, b, 0o644)"
+    }
+   ]
+  },
+  {
+   "name": "Cover art cache",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/imagemanager.go"
+   ],
+   "what": "Per-server covers and artistimages folders of JPEG files in the cache directory, pruned to the configured size.",
+   "proof": [
+    {
+     "at": "backend/imagemanager.go:207",
+     "has": "\"covers\""
+    },
+    {
+     "at": "backend/imagemanager.go:330",
+     "has": "os.Create(path)"
+    }
+   ]
+  },
+  {
+   "name": "Audio cache folder",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/audiocache.go"
+   ],
+   "what": "The audio subfolder of the cache directory with the downloaded upcoming tracks.",
+   "proof": [
+    {
+     "at": "backend/app.go:38",
+     "has": "\"audio\""
+    },
+    {
+     "at": "backend/audiocache.go:193",
+     "has": "filepath.Join(a.baseCacheDir, id)"
+    }
+   ]
+  },
+  {
+   "name": "Lyrics cache",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/lrclib.go"
+   ],
+   "what": "Text files of LRCLIB lyrics in the cache directory, keyed by a hash of the track.",
+   "proof": [
+    {
+     "at": "backend/lrclib.go:40",
+     "has": "\"%s.txt\""
+    },
+    {
+     "at": "backend/lrclib.go:62",
+     "has": "writeCachedLyrics(cacheFilePath, lyrics)"
+    }
+   ]
+  },
+  {
+   "name": "AutoEQ cache",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/autoeq.go"
+   ],
+   "what": "The autoeq cache folder with the index and the downloaded headphone profiles as JSON.",
+   "proof": [
+    {
+     "at": "backend/autoeq.go:103",
+     "has": "\"index.json\""
+    },
+    {
+     "at": "backend/autoeq.go:328",
+     "has": "os.WriteFile(cachePath, data, 0644)"
+    }
+   ]
+  },
+  {
+   "name": "Equalizer presets folder",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/eqpresets.go"
+   ],
+   "what": "JSON files of the user's equalizer presets in the config directory.",
+   "proof": [
+    {
+     "at": "backend/eqpresets.go:31",
+     "has": "filepath.Join(configDir, eqPresetsDir)"
+    },
+    {
+     "at": "backend/eqpresets.go:122",
+     "has": "os.WriteFile(presetPath, data, 0o644)"
+    }
+   ]
+  },
+  {
+   "name": "Themes folder",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "ui/theme/themefile.go",
+    "ui/theme/theme.go"
+   ],
+   "what": "The themes folder in the config directory with the user's TOML theme files.",
+   "proof": [
+    {
+     "at": "backend/app.go:280",
+     "has": "filepath.Join(a.configDir, themesDir)"
+    },
+    {
+     "at": "ui/theme/theme.go:131",
+     "has": "ReadThemeFile(path.Join(m.themeFileDir"
+    }
+   ]
+  },
+  {
+   "name": "Log file",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "backend/app.go"
+   ],
+   "what": "supersonic.log in the config directory, written only by the Windows GUI build where there is no console.",
+   "proof": [
+    {
+     "at": "backend/app.go:106",
+     "has": "\"supersonic.log\""
+    }
+   ]
+  },
+  {
+   "name": "Downloaded tracks",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": [
+    "ui/controller/controller.go"
+   ],
+   "what": "Track files saved where the user chooses in the save dialog.",
+   "proof": [
+    {
+     "at": "ui/controller/controller.go:491",
+     "has": "dialog.NewFileSave("
+    },
+    {
+     "at": "ui/controller/controller.go:519",
+     "has": "os.Create(filePath)"
+    }
+   ]
+  },
+  {
+   "name": "Go unit tests",
+   "type": "altro",
+   "inside": "Supersonic",
+   "members": [
+    "backend/eq_interpolate_test.go",
+    "backend/servermanager_test.go",
+    "backend/util/stopwatch_test.go",
+    "sharedutil/sharedutil_test.go",
+    "ui/util/util_test.go",
+    "ui/util/widgetpool_test.go"
+   ],
+   "what": "Standard Go tests of URL normalisation, equalizer interpolation, the stopwatch, shared helpers and UI utilities.",
+   "proof": [
+    {
+     "at": "backend/servermanager_test.go:1",
+     "has": "package backend"
+    }
+   ]
+  },
+  {
+   "name": "Packaging and CI",
+   "type": "altro",
+   "inside": "Supersonic",
+   "members": [
+    ".github",
+    "Makefile",
+    "scripts",
+    "win_inno_installscript.iss",
+    ".golangci.yml",
+    "res/bundled_gen.sh"
+   ],
+   "what": "GitHub Actions workflows, Makefile packaging targets, AppImage and macOS helper scripts, Inno Setup installer script, lint configuration and the resource bundling script.",
+   "proof": [
+    {
+     "at": "Makefile:7",
+     "has": "package_macos:"
+    },
+    {
+     "at": "win_inno_installscript.iss:4",
+     "has": "#define MyAppName \"Supersonic\""
+    }
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Packaging and CI",
+   "on": [
+    "Github Actions"
+   ],
+   "members": [
+    ".github/workflows/ci.yml"
+   ],
+   "what": "On pushes and pull requests to main: golangci-lint and packaging for Windows, macOS arm64 and x64, Ubuntu 22.04 and 24.04 and AppImage, uploaded as artifacts.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: CI"
+    },
+    {
+     "at": ".github/workflows/ci.yml:59",
+     "has": "make package_windows"
+    }
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Packaging and CI",
+   "on": [
+    "Github Actions"
+   ],
+   "members": [
+    ".github/workflows/release.yml"
+   ],
+   "what": "On a v* tag: the same packaging jobs plus macOS legacy, then a draft GitHub release with all artifacts.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:1",
+     "has": "name: Release"
+    },
+    {
+     "at": ".github/workflows/release.yml:257",
+     "has": "gh release create"
+    }
+   ]
+  },
+  {
+   "name": "Development container",
+   "type": "altro",
+   "inside": "Supersonic",
+   "members": [
+    ".devcontainer",
+    "supersonic.code-workspace"
+   ],
+   "what": "VS Code dev container on the Go 1.24 image with libmpv, a VNC desktop, the sound card and a demo configuration and keyring.",
+   "proof": [
+    {
+     "at": ".devcontainer/devcontainer.json:5",
+     "has": "\"dockerFile\": \"Dockerfile\""
+    },
+    {
+     "at": ".devcontainer/Dockerfile:1",
+     "has": "mcr.microsoft.com/devcontainers/go"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "ui/dialogs/logindialog.go:129"
+   ],
+   "what": "The person who listens to music, manages servers and controls playback from the window, the command line or the OS media keys.",
+   "proof": [
+    {
+     "at": "ui/dialogs/logindialog.go:129",
+     "has": "l.OnSubmit(l.servers"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release.yml:6"
+   ],
+   "what": "A maintainer who pushes commits and release tags and works in the dev container.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:6",
+     "has": "- 'v*'"
+    }
+   ]
+  },
+  {
+   "name": "Desktop computer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "FyneApp.toml:1",
+    "res/supersonic-desktop.desktop:2",
+    "Makefile:28"
+   ],
+   "what": "Linux, macOS or Windows computer with its sound output, on which the app and its command-line remote run.",
+   "proof": [
+    {
+     "at": "res/supersonic-desktop.desktop:2",
+     "has": "Type=Application"
+    },
+    {
+     "at": "Makefile:28",
+     "has": "fyne package -os windows"
+    }
+   ]
+  },
+  {
+   "name": "DLNA media renderer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "backend/playbackmanager.go:257"
+   ],
+   "what": "A UPnP/DLNA media renderer on the local network (smart speaker, TV, receiver) that plays the stream it is given.",
+   "proof": [
+    {
+     "at": "backend/playbackmanager.go:257",
+     "has": "services.AVTransport"
+    }
+   ]
+  },
+  {
+   "name": "Subsonic-compatible server",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "backend/servermanager.go:216",
+    "backend/mediaprovider/subsonic/subsonicserver.go:27"
+   ],
+   "what": "The user's Subsonic or OpenSubsonic server (Navidrome, Gonic, Airsonic, Funkwhale, ...) that holds the music library.",
+   "proof": [
+    {
+     "at": "backend/servermanager.go:216",
+     "has": "subsonic.Client{"
+    },
+    {
+     "at": "backend/mediaprovider/subsonic/subsonicserver.go:27",
+     "has": "s.Client.Authenticate(password)"
+    }
+   ],
+   "family": "provider",
+   "role": "music library, streaming, scrobbling and play queue server",
+   "mode": "Subsonic REST API (JSON or XML) with token or legacy password authentication"
+  },
+  {
+   "name": "Jellyfin server",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "backend/servermanager.go:192"
+   ],
+   "what": "The user's Jellyfin server used as music library.",
+   "proof": [
+    {
+     "at": "backend/servermanager.go:192",
+     "has": "jellyfin.NewClient("
+    }
+   ],
+   "registry": "jellyfin",
+   "family": "provider",
+   "role": "music library, streaming and playback reporting server",
+   "mode": "Jellyfin REST API through go-jellyfin with user login"
+  },
+  {
+   "name": "LRCLIB",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "backend/lrclib.go:127"
+   ],
+   "what": "Public synced-lyrics database.",
+   "proof": [
+    {
+     "at": "backend/lrclib.go:127",
+     "has": "https://lrclib.net/api/get"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "fallback source of synced lyrics",
+   "mode": "HTTP GET by track name, artist, album and duration"
+  },
+  {
+   "name": "GitHub releases",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "res/metadata.go:11",
+    "backend/updatechecker.go:69"
+   ],
+   "what": "The latest-release page of the project on GitHub.",
+   "proof": [
+    {
+     "at": "res/metadata.go:11",
+     "has": "/releases/latest"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "release feed for the update check and host of the draft releases",
+   "mode": "HTTP HEAD that follows the redirect to the latest tag; gh release create from CI"
+  },
+  {
+   "name": "GitHub raw content (AutoEq)",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "backend/autoeq.go:27"
+   ],
+   "what": "The jaakkopasanen/AutoEq results published as raw files on GitHub.",
+   "proof": [
+    {
+     "at": "backend/autoeq.go:27",
+     "has": "raw.githubusercontent.com/jaakkopasanen/AutoEq"
+    }
+   ],
+   "registry": "github",
+   "family": "piattaforma di integrazione",
+   "role": "source of headphone equalization profiles",
+   "mode": "HTTP GET of INDEX.md and profile files, cached on disk"
+  },
+  {
+   "name": "OS keyring",
+   "type": "autenticazione",
+   "position": "external",
+   "evidence": [
+    "backend/servermanager.go:174"
+   ],
+   "what": "The operating system credential store (Secret Service, macOS Keychain, Windows Credential Manager).",
+   "proof": [
+    {
+     "at": "backend/servermanager.go:174",
+     "has": "keyring.Set(s.appName"
+    }
+   ],
+   "family": "provider",
+   "role": "storage of the server passwords",
+   "mode": "go-keyring get, set and delete by app name and server ID"
+  },
+  {
+   "name": "OS media controls",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "backend/mpris.go:60",
+    "backend/windows/smtc.go:52",
+    "backend/mpmediabridge.m:59"
+   ],
+   "what": "The desktop's now-playing widgets and media keys: MPRIS over the D-Bus session bus, Windows System Media Transport Controls, macOS Now Playing.",
+   "proof": [
+    {
+     "at": "backend/mpris.go:60",
+     "has": "server.NewServer(playerName, m, m)"
+    },
+    {
+     "at": "backend/mpmediabridge.m:59",
+     "has": "MPNowPlayingInfoCenter"
+    }
+   ],
+   "family": "provider",
+   "role": "system media keys and now-playing display",
+   "mode": "MPRIS D-Bus server, SMTC through a downloaded smtc.dll, MediaPlayer framework through cgo"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/ci.yml:19"
+   ],
+   "what": "GitHub's CI runners (Ubuntu, Windows with MSYS2, macOS) that run the workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:19",
+     "has": "actions/checkout@v7"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI lint, build, packaging and release runner",
+   "mode": "workflows on push, pull request and tag"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Music server sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Server connection dialogs",
+    "Server manager",
+    "OS keyring",
+    "Subsonic-compatible server",
+    "Jellyfin server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Server connection dialogs",
+     "data": "server choice and password",
+     "kind": "attiva",
+     "cite": "ui/dialogs/logindialog.go:129",
+     "has": "l.OnSubmit(l.servers"
+    },
+    {
+     "from": "Server connection dialogs",
+     "to": "Server manager",
+     "data": "server connection and password to test",
+     "kind": "chiama",
+     "cite": "ui/controller/serverconnection.go:236",
+     "has": "TestConnectionAndAuth(ctx, server.ServerConnection, password)"
+    },
+    {
+     "from": "Server manager",
+     "to": "OS keyring",
+     "data": "server password",
+     "kind": "scrive",
+     "cite": "backend/servermanager.go:174",
+     "has": "keyring.Set(s.appName"
+    },
+    {
+     "from": "Server connection dialogs",
+     "to": "Server manager",
+     "data": "saved server to reconnect at startup",
+     "kind": "chiama",
+     "cite": "ui/controller/serverconnection.go:56",
+     "has": "GetServerPassword(server.ID)"
+    },
+    {
+     "from": "OS keyring",
+     "to": "Server manager",
+     "data": "stored server password",
+     "kind": "legge",
+     "cite": "backend/servermanager.go:167",
+     "has": "keyring.Get(s.appName, serverID.String())"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "ping and authentication with username and password",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicserver.go:27",
+     "has": "s.Client.Authenticate(password)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Jellyfin server",
+     "data": "username and password login",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:30",
+     "has": "j.Client.Login(user, pass)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "OK in the login or Connect to Server dialog"
+    },
+    {
+     "node": "Server connection dialogs",
+     "kind": "avvio di un processo",
+     "what": "reconnection to the default server when the app starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Server manager",
+     "what": "connected media provider for the chosen server",
+     "kind": "cambio di stato"
+    },
+    {
+     "node": "OS keyring",
+     "what": "password stored for the server",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Library browsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Library browsing pages",
+    "Server manager",
+    "Subsonic-compatible server",
+    "Jellyfin server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Library browsing pages",
+     "data": "navigation to an artist, album, genre or playlist",
+     "kind": "attiva",
+     "cite": "ui/browsing/albumpage.go:251",
+     "has": "NavigateTo(controller.ArtistRoute(id))"
+    },
+    {
+     "from": "Library browsing pages",
+     "to": "Server manager",
+     "data": "album ID",
+     "kind": "chiama",
+     "cite": "ui/browsing/albumpage.go:173",
+     "has": "a.mp.GetAlbum(a.albumID)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "getAlbum request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:131",
+     "has": "s.client.GetAlbum(albumID)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Jellyfin server",
+     "data": "album request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:124",
+     "has": "j.client.GetAlbum(albumID)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "click on a link, a grid item or a sidebar entry"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library browsing pages",
+     "what": "album with its tracks shown",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "Track playback",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "User",
+    "Library browsing pages",
+    "Playback manager",
+    "Server manager",
+    "Local mpv player",
+    "Subsonic-compatible server",
+    "Desktop computer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Library browsing pages",
+     "data": "Play button of an album",
+     "kind": "attiva",
+     "cite": "ui/browsing/albumpage.go:259",
+     "has": "lang.L(\"Play\")"
+    },
+    {
+     "from": "Library browsing pages",
+     "to": "Playback manager",
+     "data": "album ID to play from the first track",
+     "kind": "chiama",
+     "cite": "ui/browsing/albumpage.go:260",
+     "has": "a.page.pm.PlayAlbum(a.page.albumID, 0, false)"
+    },
+    {
+     "from": "Playback manager",
+     "to": "Server manager",
+     "data": "track ID and transcoding settings",
+     "kind": "chiama",
+     "cite": "backend/playbackengine.go:1064",
+     "has": "p.sm.Server.GetStreamURL(tr.ID"
+    },
+    {
+     "from": "Playback manager",
+     "to": "Local mpv player",
+     "data": "stream URL or cached file path",
+     "kind": "chiama",
+     "cite": "backend/playbackengine.go:1036",
+     "has": "urlP.PlayFile(url, meta, startTime)"
+    },
+    {
+     "from": "Subsonic-compatible server",
+     "to": "Local mpv player",
+     "data": "audio stream",
+     "kind": "trasferisce",
+     "cite": "backend/player/mpv/player.go:155",
+     "has": "loadfile"
+    },
+    {
+     "from": "Local mpv player",
+     "to": "Desktop computer",
+     "data": "decoded audio to the sound output",
+     "kind": "trasferisce",
+     "cite": "backend/player/mpv/player.go:132",
+     "has": "audio-client-name"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Play on an album, playlist or track"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "track heard on the computer's speakers",
+     "kind": "comando a un dispositivo"
+    }
+   ]
+  },
+  {
+   "name": "Audio prefetch for gapless playback",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Playback manager",
+    "Audio cache and waveform",
+    "Subsonic-compatible server",
+    "Audio cache folder"
+   ],
+   "arrows": [
+    {
+     "from": "Playback manager",
+     "to": "Audio cache and waveform",
+     "data": "track ID and stream URL to cache",
+     "kind": "chiama",
+     "cite": "backend/playbackengine.go:1002",
+     "has": "p.audiocache.CacheFile(item.Metadata().ID"
+    },
+    {
+     "from": "Audio cache and waveform",
+     "to": "Subsonic-compatible server",
+     "data": "download of the track file",
+     "kind": "chiama",
+     "cite": "backend/audiocache.go:131",
+     "has": "DownloadFileWithContext(ctx, dlURL"
+    },
+    {
+     "from": "Audio cache and waveform",
+     "to": "Audio cache folder",
+     "data": "downloaded audio file",
+     "kind": "scrive",
+     "cite": "backend/audiocache.go:131",
+     "has": "a.pathForID(id)"
+    },
+    {
+     "from": "Audio cache folder",
+     "to": "Playback manager",
+     "data": "path of the cached file used instead of the URL",
+     "kind": "legge",
+     "cite": "backend/playbackengine.go:1010",
+     "has": "PathForCachedFile(track.ID)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Playback manager",
+     "kind": "cambio di un dato",
+     "what": "a track is set as current or next"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Audio cache folder",
+     "what": "upcoming track on disk",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Scrobbling of played tracks",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Local mpv player",
+    "Playback manager",
+    "Server manager",
+    "Subsonic-compatible server",
+    "Jellyfin server"
+   ],
+   "arrows": [
+    {
+     "from": "Local mpv player",
+     "to": "Playback manager",
+     "data": "track change or stop event",
+     "kind": "attiva",
+     "cite": "backend/playbackengine.go:177",
+     "has": "pl.OnTrackChange(p.handleOnTrackChange)"
+    },
+    {
+     "from": "Playback manager",
+     "to": "Server manager",
+     "data": "played track ID, position and submission flag",
+     "kind": "chiama",
+     "cite": "backend/playbackengine.go:1100",
+     "has": "server.TrackEndedPlayback(track.ID"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "scrobble submission",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:333",
+     "has": "s.client.Scrobble(trackID"
+    },
+    {
+     "from": "Server manager",
+     "to": "Jellyfin server",
+     "data": "playback stopped report with position",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/jellyfin/jellyfinmediaprovider.go:393",
+     "has": "UpdatePlayStatus(trackID, jellyfin.Stop"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Local mpv player",
+     "kind": "cambio di un dato",
+     "what": "the playing track ends or changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subsonic-compatible server",
+     "what": "play recorded in the listening history",
+     "kind": "cambio di stato"
+    },
+    {
+     "node": "Jellyfin server",
+     "what": "playback reported",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Casting to a DLNA renderer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Remote player scan",
+    "DLNA media renderer",
+    "User",
+    "Player controls",
+    "Playback manager",
+    "DLNA cast player",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "Remote player scan",
+     "to": "DLNA media renderer",
+     "data": "SSDP search for AVTransport renderers",
+     "kind": "chiama",
+     "cite": "backend/playbackmanager.go:257",
+     "has": "device.SearchMediaRenderers("
+    },
+    {
+     "from": "User",
+     "to": "Player controls",
+     "data": "choice of a renderer in the cast menu",
+     "kind": "attiva",
+     "cite": "ui/bottompanel.go:135",
+     "has": "OnShowCastMenu(contr.ShowCastMenu)"
+    },
+    {
+     "from": "Player controls",
+     "to": "Playback manager",
+     "data": "selected remote playback device",
+     "kind": "chiama",
+     "cite": "ui/controller/controller.go:175",
+     "has": "SetRemotePlayer(&_d)"
+    },
+    {
+     "from": "Playback manager",
+     "to": "DLNA cast player",
+     "data": "renderer to drive",
+     "kind": "chiama",
+     "cite": "backend/playbackmanager.go:267",
+     "has": "dlna.NewDLNAPlayer(d, coverArtPathFn)"
+    },
+    {
+     "from": "DLNA cast player",
+     "to": "DLNA media renderer",
+     "data": "AVTransport URI of the local proxy and Play",
+     "kind": "chiama",
+     "cite": "backend/player/dlna/dlnaplayer.go:244",
+     "has": "d.avTransport.Play(ctx)"
+    },
+    {
+     "from": "DLNA media renderer",
+     "to": "DLNA cast player",
+     "data": "request for the proxied stream",
+     "kind": "chiama",
+     "cite": "backend/player/dlna/dlnaplayer.go:588",
+     "has": "func (d *DLNAPlayer) handleRequest"
+    },
+    {
+     "from": "DLNA cast player",
+     "to": "Subsonic-compatible server",
+     "data": "proxied stream request",
+     "kind": "chiama",
+     "cite": "backend/player/dlna/dlnaplayer.go:616",
+     "has": "client.Do(proxyReq)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Remote player scan",
+     "kind": "orario",
+     "what": "scan at startup and every 5 minutes"
+    },
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "renderer chosen in the cast menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "DLNA media renderer",
+     "what": "track played on the renderer",
+     "kind": "comando a un dispositivo"
+    }
+   ]
+  },
+  {
+   "name": "Command-line remote control",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Command-line remote",
+    "IPC control server",
+    "Playback manager",
+    "Main window"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Command-line remote",
+     "data": "supersonic -play-pause or another control flag",
+     "kind": "attiva",
+     "cite": "backend/cmdlineoptions.go:28",
+     "has": "\"play-pause\""
+    },
+    {
+     "from": "Command-line remote",
+     "to": "IPC control server",
+     "data": "GET /transport/playpause over the local socket",
+     "kind": "chiama",
+     "cite": "backend/ipc/client.go:146",
+     "has": "c.httpC.Get(\"http://supersonic/\" + path)"
+    },
+    {
+     "from": "IPC control server",
+     "to": "Playback manager",
+     "data": "play/pause command",
+     "kind": "chiama",
+     "cite": "backend/ipc/server.go:93",
+     "has": "s.pbHandler.PlayPause"
+    },
+    {
+     "from": "IPC control server",
+     "to": "Main window",
+     "data": "show window request",
+     "kind": "chiama",
+     "cite": "backend/ipc/server.go:84",
+     "has": "ShowPath"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command-line remote",
+     "kind": "comando",
+     "what": "supersonic with a control flag while another instance runs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Playback manager",
+     "what": "playback toggled in the running instance",
+     "kind": "cambio di stato"
+    },
+    {
+     "node": "Main window",
+     "what": "window shown again",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "OS media key control",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "OS media controls",
+    "OS media integrations",
+    "Playback manager"
+   ],
+   "arrows": [
+    {
+     "from": "OS media controls",
+     "to": "OS media integrations",
+     "data": "MPRIS PlayPause method call or media key",
+     "kind": "chiama",
+     "cite": "backend/mpris.go:123",
+     "has": "m.s.Listen()"
+    },
+    {
+     "from": "OS media integrations",
+     "to": "Playback manager",
+     "data": "play/pause command",
+     "kind": "chiama",
+     "cite": "backend/mpris.go:195",
+     "has": "m.pm.PlayPause()"
+    },
+    {
+     "from": "OS media integrations",
+     "to": "OS media controls",
+     "data": "now-playing title, artist and artwork",
+     "kind": "scrive",
+     "cite": "backend/mpmediabridge.m:59",
+     "has": "MPNowPlayingInfoCenter"
+    }
+   ],
+   "entries": [
+    {
+     "node": "OS media controls",
+     "kind": "evento del sistema operativo",
+     "what": "media key or now-playing widget button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Playback manager",
+     "what": "playback toggled",
+     "kind": "cambio di stato"
+    },
+    {
+     "node": "OS media controls",
+     "what": "now-playing information updated",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "Synced lyrics display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Now Playing page",
+    "Lyrics manager",
+    "Server manager",
+    "Subsonic-compatible server",
+    "Lyrics cache",
+    "LRCLIB"
+   ],
+   "arrows": [
+    {
+     "from": "Now Playing page",
+     "to": "Lyrics manager",
+     "data": "current track",
+     "kind": "chiama",
+     "cite": "ui/browsing/nowplayingpage.go:422",
+     "has": "a.lm.FetchLyricsAsync(tr"
+    },
+    {
+     "from": "Lyrics manager",
+     "to": "Server manager",
+     "data": "track for server lyrics",
+     "kind": "chiama",
+     "cite": "backend/lyricsmanager.go:61",
+     "has": "lp.GetLyrics(song)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "getLyricsBySongId request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:419",
+     "has": "s.client.GetLyricsBySongId(track.ID)"
+    },
+    {
+     "from": "Lyrics cache",
+     "to": "Lyrics manager",
+     "data": "cached lyrics",
+     "kind": "legge",
+     "cite": "backend/lrclib.go:44",
+     "has": "readCachedLyrics(cacheFilePath)"
+    },
+    {
+     "from": "Lyrics manager",
+     "to": "LRCLIB",
+     "data": "track name, artist, album and duration",
+     "kind": "chiama",
+     "cite": "backend/lrclib.go:106",
+     "has": "http.DefaultClient.Do(req)"
+    },
+    {
+     "from": "Lyrics manager",
+     "to": "Lyrics cache",
+     "data": "fetched lyrics",
+     "kind": "scrive",
+     "cite": "backend/lrclib.go:62",
+     "has": "writeCachedLyrics(cacheFilePath, lyrics)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Now Playing page",
+     "kind": "cambio di un dato",
+     "what": "the playing track changes while the page is shown"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Now Playing page",
+     "what": "synced lyrics shown",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "AutoEQ headphone profile",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Equalizer and AutoEQ browser",
+    "AutoEQ and presets manager",
+    "GitHub raw content (AutoEq)",
+    "AutoEQ cache",
+    "Local mpv player"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Equalizer and AutoEQ browser",
+     "data": "headphone model chosen",
+     "kind": "attiva",
+     "cite": "ui/dialogs/settingsdialog.go:611",
+     "has": "browser.SetOnProfileSelected("
+    },
+    {
+     "from": "Equalizer and AutoEQ browser",
+     "to": "AutoEQ and presets manager",
+     "data": "profile path",
+     "kind": "chiama",
+     "cite": "ui/dialogs/autoeqbrowser.go:114",
+     "has": "ab.manager.FetchProfile("
+    },
+    {
+     "from": "AutoEQ and presets manager",
+     "to": "GitHub raw content (AutoEq)",
+     "data": "GET of the profile file",
+     "kind": "chiama",
+     "cite": "backend/autoeq.go:372",
+     "has": "http.DefaultClient.Do(req)"
+    },
+    {
+     "from": "AutoEQ and presets manager",
+     "to": "AutoEQ cache",
+     "data": "parsed profile",
+     "kind": "scrive",
+     "cite": "backend/autoeq.go:328",
+     "has": "os.WriteFile(cachePath, data, 0644)"
+    },
+    {
+     "from": "Equalizer and AutoEQ browser",
+     "to": "Local mpv player",
+     "data": "equalizer bands and preamp",
+     "kind": "chiama",
+     "cite": "ui/controller/controller.go:375",
+     "has": "c.App.LocalPlayer.SetEqualizer(eq)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "profile selected in the AutoEQ browser"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local mpv player",
+     "what": "equalizer applied to playback",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Equalizer preset saving",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Equalizer and AutoEQ browser",
+    "AutoEQ and presets manager",
+    "Equalizer presets folder"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Equalizer and AutoEQ browser",
+     "data": "preset name",
+     "kind": "attiva",
+     "cite": "ui/dialogs/graphicequalizer.go:428",
+     "has": "g.presetManager.SavePreset(preset)"
+    },
+    {
+     "from": "Equalizer and AutoEQ browser",
+     "to": "AutoEQ and presets manager",
+     "data": "preset to save",
+     "kind": "chiama",
+     "cite": "ui/dialogs/graphicequalizer.go:428",
+     "has": "SavePreset(preset)"
+    },
+    {
+     "from": "AutoEQ and presets manager",
+     "to": "Equalizer presets folder",
+     "data": "preset JSON file",
+     "kind": "scrive",
+     "cite": "backend/eqpresets.go:122",
+     "has": "os.WriteFile(presetPath, data, 0o644)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save preset in the equalizer tab"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Equalizer presets folder",
+     "what": "preset stored",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Track download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Server manager",
+    "Subsonic-compatible server",
+    "Downloaded tracks"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "download command and destination file",
+     "kind": "attiva",
+     "cite": "ui/controller/controller.go:491",
+     "has": "dialog.NewFileSave("
+    },
+    {
+     "from": "Main window",
+     "to": "Server manager",
+     "data": "track ID",
+     "kind": "chiama",
+     "cite": "ui/controller/controller.go:513",
+     "has": "Server.DownloadTrack(track.ID)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "download request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:401",
+     "has": "s.client.Download(trackID)"
+    },
+    {
+     "from": "Main window",
+     "to": "Downloaded tracks",
+     "data": "original track file",
+     "kind": "scrive",
+     "cite": "ui/controller/controller.go:519",
+     "has": "os.Create(filePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Download in a track or album menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Downloaded tracks",
+     "what": "track saved on disk",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Favorites marking",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Library browsing pages",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Library browsing pages",
+     "data": "favorite toggle on an album",
+     "kind": "attiva",
+     "cite": "ui/browsing/albumpage.go:383",
+     "has": "func (a *AlbumPageHeader) toggleFavorited"
+    },
+    {
+     "from": "Library browsing pages",
+     "to": "Server manager",
+     "data": "album IDs and favorite flag",
+     "kind": "chiama",
+     "cite": "ui/browsing/albumpage.go:385",
+     "has": "a.page.mp.SetFavorite(params"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "star or unstar request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:347",
+     "has": "s.client.Star(subParams)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "heart button on an album or artist"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subsonic-compatible server",
+     "what": "item starred on the server",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Playlist editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Playlist dialogs",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Playlist dialogs",
+     "data": "playlist chosen or named",
+     "kind": "attiva",
+     "cite": "ui/controller/playlist.go:46",
+     "has": "if id == \"\""
+    },
+    {
+     "from": "Playlist dialogs",
+     "to": "Server manager",
+     "data": "playlist ID and track IDs",
+     "kind": "chiama",
+     "cite": "ui/controller/playlist.go:72",
+     "has": "AddPlaylistTracks(id, filterTrackIDs)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "updatePlaylist request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:114",
+     "has": "s.client.UpdatePlaylistTracks(id, trackIDsToAdd, nil)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Add to playlist in a track menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subsonic-compatible server",
+     "what": "tracks added to the playlist",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Quick search",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Search dialogs",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Search dialogs",
+     "data": "search text",
+     "kind": "attiva",
+     "cite": "ui/mainwindow.go:520",
+     "has": "m.Controller.ShowQuickSearch()"
+    },
+    {
+     "from": "Search dialogs",
+     "to": "Server manager",
+     "data": "query",
+     "kind": "chiama",
+     "cite": "ui/dialogs/quicksearch.go:40",
+     "has": "q.mp.SearchAll(query, 50)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "search3 request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/searchall.go:34",
+     "has": "s.client.Search3(searchQuery, params)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "quick search shortcut or toolbar button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Search dialogs",
+     "what": "matching albums, artists, tracks and playlists listed",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "Cover art caching",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Library browsing pages",
+    "Image manager",
+    "Cover art cache",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "Library browsing pages",
+     "to": "Image manager",
+     "data": "cover ID",
+     "kind": "chiama",
+     "cite": "ui/browsing/albumpage.go:359",
+     "has": "im.GetCoverThumbnail(album.CoverArtID)"
+    },
+    {
+     "from": "Cover art cache",
+     "to": "Image manager",
+     "data": "cached JPEG",
+     "kind": "legge",
+     "cite": "backend/imagemanager.go:239",
+     "has": "i.loadLocalImage(path)"
+    },
+    {
+     "from": "Image manager",
+     "to": "Server manager",
+     "data": "cover ID and size",
+     "kind": "chiama",
+     "cite": "backend/imagemanager.go:269",
+     "has": "server.GetCoverArt(coverID, coverArtThumbnailSize)"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "getCoverArt request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:197",
+     "has": "s.client.GetCoverArt(id, params)"
+    },
+    {
+     "from": "Image manager",
+     "to": "Cover art cache",
+     "data": "thumbnail JPEG",
+     "kind": "scrive",
+     "cite": "backend/imagemanager.go:273",
+     "has": "i.writeJpeg(img, i.filePathForCover(coverID))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Library browsing pages",
+     "kind": "cambio di un dato",
+     "what": "a grid or page needs a cover"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Library browsing pages",
+     "what": "cover shown",
+     "kind": "valore mostrato"
+    },
+    {
+     "node": "Cover art cache",
+     "what": "cover kept on disk",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Play queue saving and restore",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Playback manager",
+    "Application core",
+    "Saved play queue",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "Playback manager",
+     "to": "Application core",
+     "data": "queue change event",
+     "kind": "attiva",
+     "cite": "backend/app.go:212",
+     "has": "OnQueueChange(func()"
+    },
+    {
+     "from": "Application core",
+     "to": "Saved play queue",
+     "data": "server ID, track IDs, index and position",
+     "kind": "scrive",
+     "cite": "backend/savedplayqueue.go:53",
+     "has": "os.WriteFile(filepath, b, 0o644)"
+    },
+    {
+     "from": "Application core",
+     "to": "Server manager",
+     "data": "queue to save on the server",
+     "kind": "chiama",
+     "cite": "backend/savedplayqueue.go:57",
+     "has": "server.SavePlayQueue(trackIDs, trackIdx"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "savePlayQueue request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:498",
+     "has": "s.client.SavePlayQueue(trackIDs, params)"
+    },
+    {
+     "from": "Saved play queue",
+     "to": "Application core",
+     "data": "saved queue at the next start",
+     "kind": "legge",
+     "cite": "backend/savedplayqueue.go:83",
+     "has": "os.ReadFile(filepath)"
+    },
+    {
+     "from": "Application core",
+     "to": "Playback manager",
+     "data": "restored queue",
+     "kind": "chiama",
+     "cite": "backend/app.go:690",
+     "has": "a.PlaybackManager.SetQueueState(playQueue.Tracks, PlayQueue)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Playback manager",
+     "kind": "cambio di un dato",
+     "what": "the play queue or the current track changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Saved play queue",
+     "what": "queue kept on disk",
+     "kind": "cambio di stato"
+    },
+    {
+     "node": "Playback manager",
+     "what": "queue restored after restart",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Settings change",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Settings dialog",
+    "Application core",
+    "Configuration file"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Settings dialog",
+     "data": "changed preferences",
+     "kind": "attiva",
+     "cite": "ui/mainwindow.go:565",
+     "has": "m.Controller.ShowSettingsDialog("
+    },
+    {
+     "from": "Settings dialog",
+     "to": "Application core",
+     "data": "save on dismiss",
+     "kind": "chiama",
+     "cite": "ui/controller/controller.go:385",
+     "has": "c.App.SaveConfigFile()"
+    },
+    {
+     "from": "Application core",
+     "to": "Configuration file",
+     "data": "TOML of the whole configuration",
+     "kind": "scrive",
+     "cite": "backend/config.go:348",
+     "has": "os.WriteFile(filepath, b, 0o644)"
+    },
+    {
+     "from": "Configuration file",
+     "to": "Application core",
+     "data": "configuration at startup",
+     "kind": "legge",
+     "cite": "backend/config.go:318",
+     "has": "toml.NewDecoder(f).Decode(c)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Settings in the toolbar menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "what": "settings saved",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Periodic configuration save",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Periodic configuration save",
+    "Configuration file"
+   ],
+   "arrows": [
+    {
+     "from": "Periodic configuration save",
+     "to": "Configuration file",
+     "data": "changed configuration",
+     "kind": "scrive",
+     "cite": "backend/app.go:339",
+     "has": "a.Config.WriteConfigFile(a.configFilePath())"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Periodic configuration save",
+     "kind": "orario",
+     "what": "every 2 minutes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "what": "configuration on disk up to date",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Update availability check",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Update checker",
+    "GitHub releases",
+    "Main window"
+   ],
+   "arrows": [
+    {
+     "from": "Update checker",
+     "to": "GitHub releases",
+     "data": "HEAD of the latest release page",
+     "kind": "chiama",
+     "cite": "backend/updatechecker.go:69",
+     "has": "http.Head(u.latestReleaseURL)"
+    },
+    {
+     "from": "Update checker",
+     "to": "Main window",
+     "data": "newer version tag found",
+     "kind": "attiva",
+     "cite": "ui/mainwindow.go:397",
+     "has": "OnUpdatedVersionFound = func()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Update checker",
+     "kind": "orario",
+     "what": "at startup and every 24 hours"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main window",
+     "what": "new version dialog shown",
+     "kind": "valore mostrato"
+    }
+   ]
+  },
+  {
+   "name": "Library rescan request",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Server manager",
+    "Subsonic-compatible server"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Rescan Library menu item",
+     "kind": "attiva",
+     "cite": "ui/mainwindow.go:139",
+     "has": "\"Rescan Library\""
+    },
+    {
+     "from": "Main window",
+     "to": "Server manager",
+     "data": "rescan request",
+     "kind": "chiama",
+     "cite": "ui/mainwindow.go:139",
+     "has": "app.ServerManager.Server.RescanLibrary()"
+    },
+    {
+     "from": "Server manager",
+     "to": "Subsonic-compatible server",
+     "data": "startScan request",
+     "kind": "chiama",
+     "cite": "backend/mediaprovider/subsonic/subsonicmediaprovider.go:405",
+     "has": "s.client.StartScan()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "kind": "controllo dell'interfaccia",
+     "what": "Rescan Library in the settings menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subsonic-compatible server",
+     "what": "library scan started on the server",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration packaging",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "CI workflow",
+    "Desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "push or pull request to main",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:5",
+     "has": "branches: [\"main\"]"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI workflow",
+     "data": "lint and build jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:9",
+     "has": "jobs:"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Desktop app",
+     "data": "golangci-lint and make package targets",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:59",
+     "has": "make package_windows"
+    },
+    {
+     "from": "CI workflow",
+     "to": "Github Actions",
+     "data": "zip, installer, tar.xz and AppImage artifacts",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:77",
+     "has": "actions/upload-artifact@v7"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "push or pull request on main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "packages uploaded as workflow artifacts",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Draft release publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Github Actions",
+    "Release workflow",
+    "Desktop app",
+    "GitHub releases"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Github Actions",
+     "data": "v* tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:6",
+     "has": "- 'v*'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "data": "packaging and release jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:8",
+     "has": "jobs:"
+    },
+    {
+     "from": "Release workflow",
+     "to": "Desktop app",
+     "data": "make package targets for every platform",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:39",
+     "has": "make package_windows"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub releases",
+     "data": "draft release with all artifacts",
+     "kind": "scrive",
+     "cite": ".github/workflows/release.yml:257",
+     "has": "gh release create"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento del repository",
+     "what": "push of a v* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub releases",
+     "what": "draft release created",
+     "kind": "cambio di stato"
+    }
+   ]
+  },
+  {
+   "name": "Development container provisioning",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Development container",
+    "Configuration file"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Development container",
+     "data": "container build from the Dockerfile",
+     "kind": "attiva",
+     "cite": ".devcontainer/devcontainer.json:5",
+     "has": "\"dockerFile\": \"Dockerfile\""
+    },
+    {
+     "from": "Development container",
+     "to": "Configuration file",
+     "data": "demo server configuration copied to ~/.config/supersonic/config.toml",
+     "kind": "scrive",
+     "cite": ".devcontainer/devcontainer.json:29",
+     "has": "default-config.toml ~/.config/supersonic/config.toml"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Reopen in Container in VS Code"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration file",
+     "what": "app configured with the demo servers",
+     "kind": "cambio di stato"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": true
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "go.mod",
+   "kind": "go-module"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "backend/player/jukebox and backend/mediaprovider/subsonic/jukebox.go are not modelled as a player node",
+   "why": "JukeboxPlayer is never constructed: no file outside those two and the JukeboxProvider interface in backend/mediaprovider/mediaprovider.go names it, so Subsonic jukebox mode is unreachable at this commit"
+  },
+  {
+   "what": "res is not a node of its own",
+   "why": "it holds translations, icons, themes, metadata and Windows taskbar thumbnails embedded at build time (code of the Desktop app); res/libs holds macOS mpv dylibs copied into the bundle by make bundledeps_macos_highsierra, and res/bundled.go is generated by res/bundled_gen.sh"
+  },
+  {
+   "what": "the Jellyfin branches of lyrics, download, favorites, playlist, search, cover art, rescan and play-queue flows are not drawn arrow by arrow",
+   "why": "each flow cites the Subsonic provider; backend/mediaprovider/jellyfin implements the same MediaProvider interface against go-jellyfin, and Jellyfin has no saved server play queue"
+  },
+  {
+   "what": "MusicBrainz and Ko-fi are not nodes",
+   "why": "ui/dialogs/albuminfodialog.go only opens a musicbrainz.org release link and res/metadata.go a Ko-fi link in the browser; no data passes through the program"
+  },
+  {
+   "what": "the macOS and Windows OS media integrations are not drawn arrow by arrow",
+   "why": "the OS media key flow cites the MPRIS handler for commands and the macOS bridge for now-playing; Windows SMTC (backend/windows/smtc.go) follows the same path through a downloaded smtc.dll"
+  },
+  {
+   "what": "Go unit tests have no flow",
+   "why": "no workflow, Makefile target or script runs go test; .golangci.yml sets tests: true only for the linter"
+  },
+  {
+   "what": ".devcontainer/login.keyring, .devcontainer/init-keychain.sh lines 2-3 and the LegacyAuth lines of .devcontainer/default-config.toml were not read",
+   "why": "they hold or set demo credentials"
+  },
+  {
+   "what": "the hosts of artist images are not a node",
+   "why": "backend/imagemanager.go:220 loads whatever artist image URL the music server's artist info returns (fyne.LoadResourceFromURLString), so the host depends on the server and its metadata agents"
+  }
+ ]
+}

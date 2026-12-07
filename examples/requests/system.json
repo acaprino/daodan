@@ -1,0 +1,288 @@
+{
+  "case": "requests",
+  "root": "requests",
+  "scope": "sistema",
+  "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Python application",
+      "type": "attore",
+      "what": "Calls the installed Python library.",
+      "proof": [
+        {
+          "at": "docs/user/quickstart.rst:66",
+          "has": "requests.get('https://httpbin.org/get'"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Requests API",
+      "type": "funzionalità",
+      "what": "Exports convenience functions that create a temporary session.",
+      "proof": [
+        {
+          "at": "src/requests/api.py:71",
+          "has": "return session.request("
+        }
+      ],
+      "members": [
+        "src/requests/api.py",
+        "src/requests/__init__.py"
+      ]
+    },
+    {
+      "name": "Requests session",
+      "type": "funzionalità",
+      "what": "Prepares request data and dispatches to a mounted adapter.",
+      "proof": [
+        {
+          "at": "src/requests/sessions.py:635",
+          "has": "self.prepare_request(req)"
+        }
+      ],
+      "members": [
+        "src/requests/sessions.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "name": "HTTP adapter",
+      "type": "funzionalità",
+      "what": "Invokes the transport and wraps its result as a Requests response.",
+      "proof": [
+        {
+          "at": "src/requests/adapters.py:748",
+          "has": "self.build_response(request, resp)"
+        }
+      ],
+      "members": [
+        "src/requests/adapters.py"
+      ]
+    },
+    {
+      "name": "urllib3 transport",
+      "type": "servizio o API",
+      "what": "Supplies pooled HTTP connections in the same process.",
+      "proof": [
+        {
+          "at": "src/requests/adapters.py:696",
+          "has": "conn.urlopen("
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "HTTP client transport",
+      "mode": "Python library call"
+    },
+    {
+      "name": "Caller-selected HTTP server",
+      "type": "servizio o API",
+      "what": "Receives the request at the URL selected by the caller.",
+      "proof": [
+        {
+          "at": "docs/user/quickstart.rst:66",
+          "has": "requests.get('https://httpbin.org/get'"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "HTTP endpoint",
+      "mode": "HTTP or HTTPS"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the test workflow on repository events.",
+      "proof": [
+        {
+          "at": ".github/workflows/run-tests.yml:39",
+          "has": "make ci"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events"
+    },
+    {
+      "name": "Test workflow",
+      "type": "altro",
+      "what": "Defines the Python and OS test matrix and pytest JUnit command.",
+      "proof": [
+        {
+          "at": ".github/workflows/run-tests.yml:39",
+          "has": "make ci"
+        }
+      ],
+      "members": [
+        ".github/workflows/run-tests.yml",
+        "Makefile",
+        "tests"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Fetch an HTTP resource",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Python application",
+        "Requests API",
+        "Requests session",
+        "HTTP adapter",
+        "urllib3 transport",
+        "Caller-selected HTTP server"
+      ],
+      "entries": [
+        {
+          "node": "Python application",
+          "kind": "comando",
+          "what": "Calls requests.get with a URL and optional query parameters."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Python application",
+          "to": "Requests API",
+          "kind": "chiama",
+          "data": "URL and query parameters",
+          "cite": "src/requests/api.py:87",
+          "has": "return request(\"get\""
+        },
+        {
+          "from": "Requests API",
+          "to": "Requests session",
+          "kind": "chiama",
+          "data": "HTTP method and request arguments",
+          "cite": "src/requests/api.py:71",
+          "has": "return session.request("
+        },
+        {
+          "from": "Requests session",
+          "to": "HTTP adapter",
+          "kind": "chiama",
+          "data": "Prepared request",
+          "cite": "src/requests/sessions.py:784",
+          "has": "adapter.send(request"
+        },
+        {
+          "from": "HTTP adapter",
+          "to": "urllib3 transport",
+          "kind": "chiama",
+          "data": "HTTP request parameters",
+          "cite": "src/requests/adapters.py:696",
+          "has": "conn.urlopen("
+        },
+        {
+          "from": "urllib3 transport",
+          "to": "Caller-selected HTTP server",
+          "kind": "trasferisce",
+          "data": "Outbound HTTP request to the selected host",
+          "cite": "src/requests/adapters.py:696",
+          "has": "conn.urlopen("
+        },
+        {
+          "from": "HTTP adapter",
+          "to": "Python application",
+          "kind": "trasferisce",
+          "data": "Requests response returned through session and public API",
+          "cite": "src/requests/adapters.py:748",
+          "has": "self.build_response(request, resp)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Python application",
+          "what": "Receives a Requests Response object."
+        }
+      ]
+    },
+    {
+      "name": "Run the Python test matrix",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Test workflow"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "comando",
+          "what": "The test workflow starts on a repository event."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Test workflow",
+          "kind": "attiva",
+          "data": "Make CI target",
+          "cite": ".github/workflows/run-tests.yml:39",
+          "has": "make ci"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test workflow",
+          "what": "Pytest writes a JUnit report."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "requests",
+      "path": ".",
+      "manifest": "pyproject.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative ordinary HTTP GET",
+      "why": "Requests also supports other methods and session options. The library does not own the server to which the caller sends requests."
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "case": "ratatui-lib",
+  "root": "ratatui-lib",
+  "scope": "sistema",
+  "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "what": "Starts an example and can press q to leave.",
+      "proof": [
+        {
+          "at": "examples/apps/hello-world/README.md:8",
+          "has": "cargo run -p hello-world"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Hello World example",
+      "type": "applicazione",
+      "what": "Draws a greeting and checks for q.",
+      "proof": [
+        {
+          "at": "examples/apps/hello-world/src/main.rs:24",
+          "has": "ratatui::run(run)"
+        }
+      ],
+      "members": [
+        "examples/apps/hello-world"
+      ]
+    },
+    {
+      "name": "Ratatui terminal lifecycle",
+      "type": "funzionalità",
+      "what": "Initializes the default terminal and restores it after the callback.",
+      "proof": [
+        {
+          "at": "ratatui/src/init.rs:327",
+          "has": "run_terminal(init(), f, restore)"
+        }
+      ],
+      "members": [
+        "ratatui/src/init.rs"
+      ]
+    },
+    {
+      "name": "Core frame renderer",
+      "type": "funzionalità",
+      "what": "Runs frame callbacks and forwards changed cells to the backend.",
+      "proof": [
+        {
+          "at": "ratatui-core/src/terminal/buffers.rs:107",
+          "has": "self.backend.draw(updates)"
+        }
+      ],
+      "members": [
+        "ratatui-core/src/terminal"
+      ]
+    },
+    {
+      "name": "Paragraph widget",
+      "type": "funzionalità",
+      "what": "Provides the Paragraph widget drawn by the app.",
+      "proof": [
+        {
+          "at": "examples/apps/hello-world/src/main.rs:45",
+          "has": "frame.render_widget("
+        }
+      ],
+      "members": [
+        "ratatui-widgets/src"
+      ]
+    },
+    {
+      "name": "Crossterm backend",
+      "type": "funzionalità",
+      "what": "Writes changed cells using Crossterm.",
+      "proof": [
+        {
+          "at": "ratatui-crossterm/src/lib.rs:284",
+          "has": "Print(cell.symbol())"
+        }
+      ],
+      "members": [
+        "ratatui-crossterm/src"
+      ]
+    },
+    {
+      "name": "Interactive terminal",
+      "type": "dispositivo",
+      "what": "Displays output and supplies input events.",
+      "proof": [
+        {
+          "at": "ratatui-crossterm/src/lib.rs:284",
+          "has": "Print(cell.symbol())"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs workflow tasks on repository events.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:288",
+          "has": "cargo xtask test-libs"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events"
+    },
+    {
+      "name": "Workspace test tasks",
+      "type": "altro",
+      "what": "Defines test and build jobs and dispatches tests through xtask.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:288",
+          "has": "cargo xtask test-libs"
+        }
+      ],
+      "members": [
+        ".github/workflows/ci.yml",
+        "xtask"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Draw a greeting in the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Hello World example",
+        "Ratatui terminal lifecycle",
+        "Core frame renderer",
+        "Paragraph widget",
+        "Crossterm backend",
+        "Interactive terminal"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Starts the Hello World terminal example."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Hello World example",
+          "kind": "attiva",
+          "data": "Workspace example command",
+          "cite": "examples/apps/hello-world/README.md:8",
+          "has": "cargo run -p hello-world"
+        },
+        {
+          "from": "Hello World example",
+          "to": "Ratatui terminal lifecycle",
+          "kind": "chiama",
+          "data": "Initialize default terminal and run application callback",
+          "cite": "examples/apps/hello-world/src/main.rs:24",
+          "has": "ratatui::run(run)"
+        },
+        {
+          "from": "Hello World example",
+          "to": "Core frame renderer",
+          "kind": "chiama",
+          "data": "Render callback",
+          "cite": "examples/apps/hello-world/src/main.rs:33",
+          "has": "terminal.draw(render)"
+        },
+        {
+          "from": "Hello World example",
+          "to": "Paragraph widget",
+          "kind": "chiama",
+          "data": "Greeting paragraph rendered into the frame",
+          "cite": "examples/apps/hello-world/src/main.rs:45",
+          "has": "frame.render_widget("
+        },
+        {
+          "from": "Core frame renderer",
+          "to": "Crossterm backend",
+          "kind": "chiama",
+          "data": "Changed cells",
+          "cite": "ratatui-core/src/terminal/buffers.rs:107",
+          "has": "self.backend.draw(updates)"
+        },
+        {
+          "from": "Crossterm backend",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Terminal cell text and formatting",
+          "cite": "ratatui-crossterm/src/lib.rs:284",
+          "has": "Print(cell.symbol())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive terminal",
+          "what": "Shows the greeting and quit prompt."
+        }
+      ]
+    },
+    {
+      "name": "Quit and restore the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Interactive terminal",
+        "Hello World example",
+        "Ratatui terminal lifecycle"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Presses q during the example session."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Interactive terminal",
+          "kind": "attiva",
+          "data": "q key press",
+          "cite": "examples/apps/hello-world/src/main.rs:58",
+          "has": "KeyCode::Char('q')"
+        },
+        {
+          "from": "Interactive terminal",
+          "to": "Hello World example",
+          "kind": "trasferisce",
+          "data": "Terminal input events",
+          "cite": "examples/apps/hello-world/src/main.rs:54",
+          "has": "event::poll("
+        },
+        {
+          "from": "Hello World example",
+          "to": "Ratatui terminal lifecycle",
+          "kind": "trasferisce",
+          "data": "The callback returns after breaking the loop",
+          "cite": "ratatui/src/init.rs:327",
+          "has": "run_terminal(init(), f, restore)"
+        },
+        {
+          "from": "Ratatui terminal lifecycle",
+          "to": "Interactive terminal",
+          "kind": "scrive",
+          "data": "Leave the alternate screen",
+          "cite": "ratatui/src/init.rs:626",
+          "has": "LeaveAlternateScreen"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Interactive terminal",
+          "what": "Restores the terminal settings on return."
+        }
+      ]
+    },
+    {
+      "name": "Run library tests in CI",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Workspace test tasks"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "comando",
+          "what": "A repository event starts the library test job."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Workspace test tasks",
+          "kind": "attiva",
+          "data": "Cargo xtask test-libs",
+          "cite": ".github/workflows/ci.yml:288",
+          "has": "cargo xtask test-libs"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workspace test tasks",
+          "what": "Runs the stable toolchain library checks."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "hello-world",
+      "path": "examples/apps/hello-world",
+      "manifest": "examples/apps/hello-world/Cargo.toml"
+    },
+    {
+      "name": "ratatui",
+      "path": "ratatui",
+      "manifest": "ratatui/Cargo.toml"
+    },
+    {
+      "name": "ratatui-core",
+      "path": "ratatui-core",
+      "manifest": "ratatui-core/Cargo.toml"
+    },
+    {
+      "name": "ratatui-crossterm",
+      "path": "ratatui-crossterm",
+      "manifest": "ratatui-crossterm/Cargo.toml"
+    },
+    {
+      "name": "ratatui-widgets",
+      "path": "ratatui-widgets",
+      "manifest": "ratatui-widgets/Cargo.toml"
+    },
+    {
+      "name": "xtask",
+      "path": "xtask",
+      "manifest": "xtask/Cargo.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative Crossterm example",
+      "why": "Ratatui supports other backend crates and rendering examples. The map follows Hello World without imposing one application loop on library consumers."
+    }
+  ]
+}

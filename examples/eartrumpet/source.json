@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/File-New-Project/EarTrumpet",
+ "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
+ "licence": "MIT text with an exclusion for Yellow Elephant Productions, Tidal Media Inc., and Articent Group LLC (LICENSE:1–15)",
+ "why": "Native x86 Windows audio utility with .NET Framework WPF tray and mixer, Core Audio and Win32 interop, a separate WPF color inspection tool, and a Desktop Bridge package. The Visual Studio solution has local and packaged debug modes, NuGet restore, and distinct Store, AppInstaller, and Chocolatey build paths."
+}

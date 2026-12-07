@@ -16,6 +16,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
+from daodan.core import graph_algorithms
 from daodan.core import node_model
 from daodan.formats import CATALOGUE_PATH, register as file_formats
 from daodan.core.premap.suffix_table import NAMES
@@ -270,6 +271,15 @@ def _envelope_profiles(envelope: dict) -> list[str]:
     return sorted(names)
 
 
+def _deployments(envelope: dict, profile: str) -> list[dict]:
+    """What `profile` deploys, per tool that declares it (`profile_flows.deployment`): its workloads, Services and
+    built artifacts, each tied to the module that builds its image; a declaration with none of them is left out."""
+    keys = ("workloads", "services", "artifacts")
+    return [{key: item[key] for key in ("tool", "declared_in", *keys) if key in item}
+            for item in envelope.get("profiles") or ()
+            if isinstance(item, dict) and item.get("profile") == profile and any(key in item for key in keys)]
+
+
 def _check_profile(profile: str | None) -> str | None:
     if profile is None:
         return None
@@ -297,7 +307,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
 
     With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
-    without `profile`, every profile's relations remain visible, kept distinct per profile."""
+    without `profile`, every profile's relations remain visible, kept distinct per profile. With `profile`, what it
+    deploys (`_deployments`) comes too."""
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
     profile = _check_profile(profile)
@@ -320,8 +331,10 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
     profs = _envelope_profiles(envelope)
+    deployed = _deployments(envelope, profile) if profile is not None else []
     return {"levels": list(effective_shown), **filtered,
             **({"profile": profile} if profile is not None else {}),
+            **({"deployments": deployed} if deployed else {}),
             **({"profiles": profs} if profs else {}),
             "grouping": grouping, "open": opened,
             "nodes": sorted(nodes.values(), key=lambda item: item["name"]),
@@ -562,14 +575,7 @@ def _block(group: str, block: int, children: dict, rest: dict) -> dict:
 
 def _joined(inside: dict, start: str, stop: str) -> bool:
     """Whether the arcs `inside` (end to the ends it reaches) lead from `start` to `stop`."""
-    todo, met = [start], {start}
-    while todo:
-        end = todo.pop()
-        if end == stop:
-            return True
-        todo += [item for item in inside[end] if item not in met]
-        met.update(inside[end])
-    return False
+    return stop in graph_algorithms.reachable([start], inside.__getitem__)
 
 
 def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> list[dict]:

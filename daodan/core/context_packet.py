@@ -91,7 +91,7 @@ def pack_variants(variants, hard_support, *, recipient, token_counter=None, rend
     work_limited = False
     best_cost = None
 
-    def close(ids):
+    def close(ids):  # graph search over `requires`, within the evaluation cap; an id without a row ends it
         nonlocal closure_visits, work_limited
         if closure_visits + evaluations >= active_cap:
             work_limited = True
@@ -110,7 +110,7 @@ def pack_variants(variants, hard_support, *, recipient, token_counter=None, rend
         groups = [rows[i]['group'] for i in result]
         return result if len(groups) == len(set(groups)) else None
 
-    def closable(identity):
+    def closable(identity):  # the same graph search from one id, outside the cap
         result, todo = {identity}, [identity]
         while todo:
             current = todo.pop()

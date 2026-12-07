@@ -1,0 +1,582 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "iced-lib",
+  "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "tour"
+      ],
+      "declared_in": "examples/README.md:25",
+      "has": "cargo run --package tour",
+      "what": "Open the widget tour native window.",
+      "unit": "tour",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "todos"
+      ],
+      "declared_in": "examples/README.md:41",
+      "has": "cargo run --package todos",
+      "what": "Open the Todos example in a native window.",
+      "unit": "todos",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "Todos example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "game_of_life"
+      ],
+      "declared_in": "examples/README.md:59",
+      "has": "cargo run --package game_of_life",
+      "what": "Run the interactive Game of Life example.",
+      "unit": "game_of_life",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "styling"
+      ],
+      "declared_in": "examples/README.md:76",
+      "has": "cargo run --package styling",
+      "what": "Open the custom styling demonstration.",
+      "unit": "styling",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop"
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos"
+      ],
+      "declared_in": ".github/workflows/build.yml:20",
+      "has": "cargo build --verbose --profile release-opt --package todos",
+      "what": "Build the optimized Linux example binary.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Linux libxkbcommon-dev",
+            "at": ".github/workflows/build.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos"
+      ],
+      "declared_in": ".github/workflows/build.yml:49",
+      "has": "cargo build --verbose --profile release-opt --package todos",
+      "what": "Build the optimized Windows example binary.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "CI adjusts CRT linkage and the example subsystem before the build.",
+      "also_in": [
+        ".github/workflows/build.yml:43",
+        ".github/workflows/build.yml:47"
+      ]
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos"
+      ],
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "cargo build --verbose --profile release-opt --package todos",
+      "what": "Build the optimized macOS example binary.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.14"
+      }
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-deb"
+      ],
+      "declared_in": ".github/workflows/build.yml:12",
+      "has": "cargo install cargo-deb",
+      "what": "Install the Debian packaging helper for the Linux example release.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "deb",
+        "--no-build",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos"
+      ],
+      "declared_in": ".github/workflows/build.yml:27",
+      "has": "cargo deb --no-build",
+      "what": "Package the previously built Linux example as a Debian archive.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-deb"
+          ],
+          "declared_in": ".github/workflows/build.yml:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--verbose",
+            "--profile",
+            "release-opt",
+            "--package",
+            "todos"
+          ],
+          "declared_in": ".github/workflows/build.yml:20"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "cargo",
+        "install",
+        "cross"
+      ],
+      "declared_in": ".github/workflows/build.yml:79",
+      "has": "cargo install cross",
+      "what": "Install the cross-compilation adapter used in the Raspberry Pi example builds.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cross",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos",
+        "--target",
+        "aarch64-unknown-linux-gnu"
+      ],
+      "declared_in": ".github/workflows/build.yml:81",
+      "has": "cross build --verbose",
+      "what": "Cross-compile the optimized Todos binary for aarch64-unknown-linux-gnu.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cross"
+          ],
+          "declared_in": ".github/workflows/build.yml:79"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cross",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos",
+        "--target",
+        "armv7-unknown-linux-gnueabihf"
+      ],
+      "declared_in": ".github/workflows/build.yml:88",
+      "has": "cross build --verbose",
+      "what": "Cross-compile the optimized Todos binary for armv7-unknown-linux-gnueabihf.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cross"
+          ],
+          "declared_in": ".github/workflows/build.yml:79"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "check",
+        "--package",
+        "iced",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "declared_in": ".github/workflows/check.yml:13",
+      "has": "cargo check --package iced",
+      "what": "Compile-check the library for browser WebAssembly.",
+      "unit": "iced",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--package",
+        "tour",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "declared_in": ".github/workflows/check.yml:15",
+      "has": "cargo build --package tour",
+      "what": "Build the tour example for browser WebAssembly.",
+      "unit": "tour",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--package",
+        "todos",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "declared_in": ".github/workflows/check.yml:17",
+      "has": "cargo build --package todos",
+      "what": "Build the todos example for browser WebAssembly.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "check",
+        "--package",
+        "iced_widget",
+        "--features",
+        "image,svg,canvas"
+      ],
+      "declared_in": ".github/workflows/check.yml:25",
+      "has": "cargo check --package iced_widget",
+      "what": "Compile-check the standalone widget crate with image, SVG and canvas features.",
+      "unit": "iced_widget",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--verbose",
+        "--workspace"
+      ],
+      "declared_in": ".github/workflows/test.yml:26",
+      "has": "cargo test --verbose --workspace",
+      "what": "Run the standard workspace tests.",
+      "unit": null,
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "env": {
+        "RUSTFLAGS": "--deny warnings",
+        "ICED_TEST_BACKEND": "vello_cpu"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable, beta, or 1.93 on the CI matrix",
+            "at": ".github/workflows/test.yml:12"
+          },
+          {
+            "name": "Linux libxkbcommon-dev and libgtk-3-dev",
+            "at": ".github/workflows/test.yml:23"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--verbose",
+        "--workspace",
+        "--",
+        "--ignored"
+      ],
+      "declared_in": ".github/workflows/test.yml:27",
+      "has": "cargo test --verbose --workspace",
+      "what": "Run the ignored workspace tests.",
+      "unit": null,
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "env": {
+        "RUSTFLAGS": "--deny warnings",
+        "ICED_TEST_BACKEND": "vello_cpu"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable, beta, or 1.93 on the CI matrix",
+            "at": ".github/workflows/test.yml:12"
+          },
+          {
+            "name": "Linux libxkbcommon-dev and libgtk-3-dev",
+            "at": ".github/workflows/test.yml:23"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--verbose",
+        "--workspace",
+        "--all-features"
+      ],
+      "declared_in": ".github/workflows/test.yml:28",
+      "has": "cargo test --verbose --workspace",
+      "what": "Run workspace tests with all features.",
+      "unit": null,
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "cargo test",
+      "env": {
+        "RUSTFLAGS": "--deny warnings",
+        "ICED_TEST_BACKEND": "vello_cpu"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable, beta, or 1.93 on the CI matrix",
+            "at": ".github/workflows/test.yml:12"
+          },
+          {
+            "name": "Linux libxkbcommon-dev and libgtk-3-dev",
+            "at": ".github/workflows/test.yml:23"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:64"
+      ],
+      "default_in": ".github/workflows/build.yml:63",
+      "units": [
+        "todos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Minimum macOS deployment target selected by the native CI task."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:26"
+      ],
+      "default_in": ".github/workflows/test.yml:7",
+      "units": [
+        "iced"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Rust flags treating warnings as errors in the CI workspace matrix."
+    },
+    {
+      "name": "ICED_TEST_BACKEND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "test/src/simulator.rs:67"
+      ],
+      "default_in": ".github/workflows/test.yml:8",
+      "units": [
+        "iced_test"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Selects the image and snapshot renderer. CI uses vello_cpu."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "iced",
+      "what": "The root library has no executable startup.",
+      "why": "Run a workspace example package or a downstream application to exercise the library."
+    },
+    {
+      "class": "no_debug",
+      "unit": "iced",
+      "what": "No standalone debugger launcher is declared for the library.",
+      "why": "Use a concrete example or downstream app to reach GUI code. The workspace documents run and test commands."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Further example packages and automation tasks remain grouped.",
+      "why": "examples/README.md:103 gives a generic package selector; representative launches are listed. Formatting, linting and documentation are separate workflows."
+    }
+  ]
+}

@@ -316,6 +316,25 @@ def test_the_records_name_each_site_s_statement_and_the_project_methods_it_reach
     assert sites[524]["outside"] and [item["type"] for item in sites[524]["callees"]] == ["Shop.Discount"]
 
 
+def test_what_a_project_process_forged_in_the_table_or_a_recording_is_left_out(tmp_path, monkeypatch):
+    """The project's processes write in the output folder: a line there is not always the rewriter's or the
+    recorder's."""
+    plain = dotnet.read(_recorded(tmp_path / "plain"))
+    folder = _recorded(tmp_path / "forged")
+    with (folder / "table.tsv").open("a", encoding="utf-8") as table:
+        table.write("\n".join(["\t".join(["m", "one", *[""] * 11]), "\t".join(["m", "90", *[""] * 5, "x", *[""] * 5]),
+                               "\t".join(["s", "91", "two", *[""] * 9]),
+                               "\t".join(["s", "92", "1", "", "", "x", *[""] * 6]), "m", "", "s\t93"]) + "\n")
+    forged = [{"call": [1]}, {"call": ["1", 3]}, {"call": [1, [3]]}, {"call": {"1": 3}}, {"outside": [3]},
+              {"outside": "3"}, {"error": {"deep": ["x"]}}, [1, 3], "call", 3, None]
+    (folder / "calls" / "102.jsonl").write_text("".join(json.dumps(row) + "\n" for row in forged) + "[" * 100000,
+                                                encoding="utf-8")
+    assert dotnet.read(folder) == {**plain, "processes": 3}
+    monkeypatch.setattr(dynamic, "RECORD_BYTES", 64)  # a file above the cap is not read
+    capped = dotnet.read(folder)
+    assert (capped["sites"], capped["assemblies"], capped["errors"]) == ([], [], ["IOException: disk full"])
+
+
 def test_a_site_is_placed_on_the_reference_its_statement_holds_with_the_declaration_it_reached(tmp_path):
     sites, said = dotnet.place(dotnet.read(_recorded(tmp_path)), SOURCES, SHOP.get)
     placed = {(site["file"], site["line"], site["column"], site["name"]): site["callees"] for site in sites}

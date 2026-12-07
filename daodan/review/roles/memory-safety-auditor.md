@@ -11,8 +11,8 @@ tools: Read, Write, Glob, Grep, Bash
 
 # Memory Safety Auditor
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/review-quality-gates/references/reviewer-common.md`
-once per assignment and apply its conventions; reuse them if already supplied.
+Apply the conventions of `reviewer-common.md`, bound to the job as `common`: read it
+once per assignment; reuse it if already supplied.
 
 ## Mandate and input
 

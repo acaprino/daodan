@@ -27,6 +27,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, system_map  # noqa: E402
+from daodan.core.boxes.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+                                        SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from reference import Project  # noqa: E402
 
 FIXTURES = HERE.parents[1] / "examples"
@@ -40,9 +42,6 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
           "rendered_by", "symbol", "static", "reads", "writes"}
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
-COMMAND_KINDS = ("tests", "starts", "builds", "prepares", "debug")  # `commands.KINDS`, then the reference's two
-COMMAND_GRADES = {"ci": "dichiarato", "project": "dichiarato", "convention": "dichiarato", "proposal": "proposto"}
-TEST_SCOPES = ("unit", "integration", "ui")
 USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
 SET_IN_WHERE = ("ci", "compose", "dockerfile", "deployment", "template", "env file", "script", "docs")
 SET_IN_HOW = ("literal", "secret", "variable", "reference", "empty")
@@ -54,9 +53,6 @@ COMMAND_PLACES = {"declared_in", "port_in", "at", "rests_on", "configured_in", "
                   "inside", "checked_at", "documented_in"}
 LOGIN_METHODS = ("form", "external provider", "token", "basic", "api key", "certificate")
 ACCOUNTS = ("seed", "fixture", "registration", "external", "none")
-GAP_CLASSES = ("no_tests", "no_unit_tests", "no_ui_tests", "not_started", "no_debug", "no_start_outside_containers", "other_kind",
-               "port_not_declared", "environment_file", "secret_in_source", "no_login", "no_test_account",
-               "external_account_required", "outside_repository", "not_established")
 
 
 def cases() -> list[str]:

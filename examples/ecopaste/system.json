@@ -1,0 +1,835 @@
+{
+  "case": "ecopaste",
+  "root": "ecopaste",
+  "scope": "sistema",
+  "commit": "5139d30b0f4c1309356a9b308c05092f1038bc9b",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "EcoPaste",
+      "type": "applicazione",
+      "members": [
+        "."
+      ],
+      "what": "Local clipboard history manager for macOS and Windows.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:82",
+          "has": "\"productName\": \"EcoPaste\""
+        }
+      ]
+    },
+    {
+      "name": "Clipboard webview",
+      "type": "schermata",
+      "members": [
+        "src",
+        "vite.config.ts"
+      ],
+      "what": "React webview routes the clipboard window and related application screens.",
+      "proof": [
+        {
+          "at": "src/main.tsx:10",
+          "has": "ReactDOM.createRoot"
+        }
+      ],
+      "inside": "EcoPaste"
+    },
+    {
+      "name": "Native desktop application",
+      "type": "applicazione",
+      "members": [
+        "src-tauri"
+      ],
+      "what": "Rust Tauri host initializes persistent settings, SQLite, clipboard monitoring and desktop controls.",
+      "proof": [
+        {
+          "at": "src-tauri/src/main.rs:5",
+          "has": "eco_paste_lib::run()"
+        }
+      ],
+      "inside": "EcoPaste"
+    },
+    {
+      "name": "Tauri command bridge",
+      "type": "funzionalità",
+      "members": [
+        "src/commands",
+        "src-tauri/src/commands",
+        "src-tauri/src/lib.rs"
+      ],
+      "what": "Typed frontend wrappers and registered Rust Tauri handlers.",
+      "proof": [
+        {
+          "at": "src-tauri/src/lib.rs:97",
+          "has": "tauri::generate_handler!"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "Clipboard watcher",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/clipboard"
+      ],
+      "what": "Watches clipboard changes, filters and normalizes clipboard content, and prevents duplicate writes.",
+      "proof": [
+        {
+          "at": "src-tauri/src/clipboard/watcher.rs:261",
+          "has": "fn on_clipboard_change"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "History repository",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/db",
+        "src-tauri/migrations"
+      ],
+      "what": "Maintains local SQLite tables and supports history queries and deduplication.",
+      "proof": [
+        {
+          "at": "src-tauri/src/db/init.rs:26",
+          "has": "sqlx::migrate!"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "Settings store",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/settings"
+      ],
+      "what": "Reads and atomically persists JSON settings and holds the native snapshot.",
+      "proof": [
+        {
+          "at": "src-tauri/src/settings/store.rs:90",
+          "has": "write_atomic(&path, &next)"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "Backup operations",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/backup",
+        "src-tauri/src/commands/backup.rs"
+      ],
+      "what": "Exports local history and resources and supports import with merge or overwrite modes.",
+      "proof": [
+        {
+          "at": "src-tauri/src/backup/mod.rs:252",
+          "has": "pub async fn import_history_backup"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "Release updater",
+      "type": "lavoro a orario",
+      "members": [
+        "src-tauri/src/update.rs",
+        "src-tauri/src/commands/update.rs"
+      ],
+      "what": "Checks selected release channels automatically according to settings and on explicit request.",
+      "proof": [
+        {
+          "at": "src-tauri/src/update.rs:264",
+          "has": "pub fn schedule_auto_check"
+        }
+      ],
+      "inside": "Native desktop application"
+    },
+    {
+      "name": "Build and release automation",
+      "type": "funzionalità",
+      "members": [
+        ".github/workflows",
+        "scripts/buildIcon.ts",
+        "src-tauri/tauri.conf.json"
+      ],
+      "what": "Generates target icons, runs native checks and builds desktop release artifacts.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:260",
+          "has": "uses: tauri-apps/tauri-action@v1"
+        }
+      ],
+      "inside": "EcoPaste"
+    },
+    {
+      "name": "Desktop user",
+      "type": "attore",
+      "position": "external",
+      "what": "Copies text, images or files and uses the history window to retrieve an item.",
+      "proof": [
+        {
+          "at": "src/commands/index.ts:998",
+          "has": "TAURI_COMMAND.PASTE_CLIPBOARD_ITEM"
+        }
+      ]
+    },
+    {
+      "name": "OS clipboard",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Platform clipboard read and write service.",
+      "proof": [
+        {
+          "at": "src-tauri/src/clipboard/watcher.rs:301",
+          "has": "self.reader.read_with_capture"
+        }
+      ],
+      "family": "provider",
+      "role": "System clipboard",
+      "mode": "Native OS API"
+    },
+    {
+      "name": "Local history database",
+      "type": "database",
+      "position": "external",
+      "what": "SQLite file in the application data directory.",
+      "proof": [
+        {
+          "at": "src-tauri/src/db/path.rs:8",
+          "has": "\"clipboard.db\""
+        }
+      ],
+      "family": "provider",
+      "role": "Local history database",
+      "mode": "Embedded SQLite file"
+    },
+    {
+      "name": "Local settings file",
+      "type": "filesystem",
+      "position": "external",
+      "what": "JSON settings file in the app configuration directory.",
+      "proof": [
+        {
+          "at": "src-tauri/src/settings/store.rs:22",
+          "has": "\"settings.json\""
+        }
+      ]
+    },
+    {
+      "name": "Backup archive",
+      "type": "filesystem",
+      "position": "external",
+      "what": "A user-selected local EcoPaste backup archive.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:54",
+          "has": "\"name\": \"EcoPaste Backup\""
+        }
+      ]
+    },
+    {
+      "name": "EcoPaste release feed",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Hosts stable, beta and nightly release metadata.",
+      "proof": [
+        {
+          "at": "src-tauri/src/update.rs:16",
+          "has": "https://releases.ecopaste.cn/update?channel=stable"
+        }
+      ],
+      "family": "provider",
+      "role": "Update metadata",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Provides hosted PR checks and release builds.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:260",
+          "has": "uses: tauri-apps/tauri-action@v1"
+        }
+      ],
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Continuous integration",
+      "mode": "CI workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Native application initialization",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Native desktop application",
+        "Settings store",
+        "Local settings file",
+        "History repository",
+        "Clipboard watcher"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Launches the application."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Clipboard watcher",
+          "what": "The native watcher is ready."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Native desktop application",
+          "kind": "attiva",
+          "data": "Native entry point",
+          "cite": "src-tauri/src/main.rs:5",
+          "has": "eco_paste_lib::run()"
+        },
+        {
+          "from": "Native desktop application",
+          "to": "Settings store",
+          "kind": "attiva",
+          "data": "Initialize native settings",
+          "cite": "src-tauri/src/lib.rs:204",
+          "has": "settings::init(&handle)"
+        },
+        {
+          "from": "Local settings file",
+          "to": "Settings store",
+          "kind": "legge",
+          "data": "Persisted local settings",
+          "cite": "src-tauri/src/settings/store.rs:155",
+          "has": "fs::read_to_string(path)"
+        },
+        {
+          "from": "Native desktop application",
+          "to": "History repository",
+          "kind": "attiva",
+          "data": "Open and migrate database",
+          "cite": "src-tauri/src/lib.rs:211",
+          "has": "db::init(&handle_db)"
+        },
+        {
+          "from": "Native desktop application",
+          "to": "Clipboard watcher",
+          "kind": "attiva",
+          "data": "Start clipboard monitoring",
+          "cite": "src-tauri/src/lib.rs:216",
+          "has": "clipboard::init(&handle_db)"
+        }
+      ]
+    },
+    {
+      "name": "Capture clipboard history",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "OS clipboard",
+        "Clipboard watcher",
+        "Settings store",
+        "History repository",
+        "Local history database",
+        "Clipboard webview"
+      ],
+      "entries": [
+        {
+          "node": "OS clipboard",
+          "kind": "cambio di un dato",
+          "what": "The platform clipboard changes."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Clipboard webview",
+          "what": "Receives an event indicating history changed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "OS clipboard",
+          "to": "Clipboard watcher",
+          "kind": "attiva",
+          "data": "Clipboard change callback",
+          "cite": "src-tauri/src/clipboard/watcher.rs:261",
+          "has": "fn on_clipboard_change"
+        },
+        {
+          "from": "OS clipboard",
+          "to": "Clipboard watcher",
+          "kind": "legge",
+          "data": "Clipboard content",
+          "cite": "src-tauri/src/clipboard/watcher.rs:301",
+          "has": "self.reader.read_with_capture"
+        },
+        {
+          "from": "Settings store",
+          "to": "Clipboard watcher",
+          "kind": "trasferisce",
+          "data": "Current capture settings",
+          "cite": "src-tauri/src/clipboard/watcher.rs:296",
+          "has": ".map(|s| s.snapshot())"
+        },
+        {
+          "from": "Clipboard watcher",
+          "to": "History repository",
+          "kind": "chiama",
+          "data": "Normalized history entry",
+          "cite": "src-tauri/src/clipboard/watcher.rs:143",
+          "has": "upsert_item(pool, &item_to_write)"
+        },
+        {
+          "from": "History repository",
+          "to": "Local history database",
+          "kind": "scrive",
+          "data": "Clipboard record",
+          "cite": "src-tauri/src/db/items.rs:106",
+          "has": "INSERT INTO clipboard_items"
+        },
+        {
+          "from": "Clipboard watcher",
+          "to": "Clipboard webview",
+          "kind": "trasferisce",
+          "data": "Clipboard history update event",
+          "cite": "src-tauri/src/clipboard/watcher.rs:146",
+          "has": "CLIPBOARD_UPDATED_EVENT"
+        }
+      ]
+    },
+    {
+      "name": "Browse history and reuse an item",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Clipboard webview",
+        "Tauri command bridge",
+        "History repository",
+        "Local history database",
+        "OS clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the history list or chooses an item."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop user",
+          "what": "The selected item is pasted in the foreground application."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Clipboard webview",
+          "kind": "attiva",
+          "data": "Browse or select a history item",
+          "cite": "src/commands/index.ts:830",
+          "has": "export const listClipboardItems"
+        },
+        {
+          "from": "Clipboard webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "History query command",
+          "cite": "src/commands/index.ts:832",
+          "has": "TAURI_COMMAND.LIST_CLIPBOARD_ITEMS"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "History repository",
+          "kind": "chiama",
+          "data": "Filtered history page query",
+          "cite": "src-tauri/src/commands/clipboard.rs:530",
+          "has": "query_items_page"
+        },
+        {
+          "from": "Local history database",
+          "to": "History repository",
+          "kind": "legge",
+          "data": "Stored items and filtered count",
+          "cite": "src-tauri/src/db/items.rs:155",
+          "has": "fetch_items(pool, q, keyword.clone())"
+        },
+        {
+          "from": "Clipboard webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Paste item command",
+          "cite": "src/commands/index.ts:998",
+          "has": "TAURI_COMMAND.PASTE_CLIPBOARD_ITEM"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "OS clipboard",
+          "kind": "scrive",
+          "data": "History item restored to system clipboard",
+          "cite": "src-tauri/src/commands/clipboard.rs:423",
+          "has": "write_to_clipboard"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Desktop user",
+          "kind": "trasferisce",
+          "data": "Paste delivered to active application",
+          "cite": "src-tauri/src/commands/clipboard.rs:441",
+          "has": "simulate_paste()"
+        }
+      ]
+    },
+    {
+      "name": "Persist settings changes",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Clipboard webview",
+        "Tauri command bridge",
+        "Settings store",
+        "Local settings file"
+      ],
+      "entries": [
+        {
+          "node": "Clipboard webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "Edits a setting in the application."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local settings file",
+          "what": "Contains the updated settings snapshot."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Clipboard webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Settings patch",
+          "cite": "src/commands/index.ts:461",
+          "has": "TAURI_COMMAND.UPDATE_SETTINGS"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings store",
+          "kind": "chiama",
+          "data": "Validate and apply patch to snapshot",
+          "cite": "src-tauri/src/commands/settings.rs:54",
+          "has": "app.state::<SettingsStore>().update"
+        },
+        {
+          "from": "Settings store",
+          "to": "Local settings file",
+          "kind": "scrive",
+          "data": "Settings JSON",
+          "cite": "src-tauri/src/settings/store.rs:90",
+          "has": "write_atomic(&path, &next)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Clipboard webview",
+          "kind": "trasferisce",
+          "data": "Settings refresh event",
+          "cite": "src-tauri/src/commands/settings.rs:72",
+          "has": "emit_settings_updated"
+        }
+      ]
+    },
+    {
+      "name": "Export a local backup archive",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Clipboard webview",
+        "Tauri command bridge",
+        "Backup operations",
+        "Local history database",
+        "Backup archive"
+      ],
+      "entries": [
+        {
+          "node": "Clipboard webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "Selects backup options and a file destination."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Backup archive",
+          "what": "Contains the history backup."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Clipboard webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Export backup command",
+          "cite": "src/commands/index.ts:638",
+          "has": "TAURI_COMMAND.EXPORT_HISTORY_BACKUP"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Export history and resources",
+          "cite": "src-tauri/src/commands/backup.rs:49",
+          "has": "crate::backup::export_history_backup"
+        },
+        {
+          "from": "Local history database",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "History data in SQLite",
+          "cite": "src-tauri/src/backup/mod.rs:232",
+          "has": "checkpoint_database(pool)"
+        },
+        {
+          "from": "Backup operations",
+          "to": "Backup archive",
+          "kind": "scrive",
+          "data": "Persist backup archive",
+          "cite": "src-tauri/src/backup/mod.rs:741",
+          "has": "temp.persist(target)"
+        }
+      ]
+    },
+    {
+      "name": "Restore history from a backup",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Clipboard webview",
+        "Tauri command bridge",
+        "Backup operations",
+        "Backup archive",
+        "Local history database"
+      ],
+      "entries": [
+        {
+          "node": "Clipboard webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "Selects an archive and an import mode."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local history database",
+          "what": "History is merged or replaced based on the chosen mode."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Clipboard webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Import backup command",
+          "cite": "src/commands/index.ts:720",
+          "has": "TAURI_COMMAND.IMPORT_HISTORY_BACKUP"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Validate and restore local archive",
+          "cite": "src-tauri/src/commands/backup.rs:85",
+          "has": "crate::backup::import_history_backup"
+        },
+        {
+          "from": "Backup archive",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "Archive payload",
+          "cite": "src-tauri/src/backup/mod.rs:262",
+          "has": "read_backup_payload"
+        },
+        {
+          "from": "Backup operations",
+          "to": "Local history database",
+          "kind": "scrive",
+          "data": "Merge or overwrite history",
+          "cite": "src-tauri/src/backup/mod.rs:271",
+          "has": "overwrite_import(app, db, temp.path(), &options)"
+        }
+      ]
+    },
+    {
+      "name": "Check for new releases",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Settings store",
+        "Release updater",
+        "EcoPaste release feed"
+      ],
+      "entries": [
+        {
+          "node": "Release updater",
+          "kind": "orario",
+          "what": "The configured automatic update check becomes due."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Release updater",
+          "what": "Updates current release status if a release is found."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Settings store",
+          "to": "Release updater",
+          "kind": "trasferisce",
+          "data": "Update channel choices",
+          "cite": "src-tauri/src/update.rs:162",
+          "has": "app.state::<SettingsStore>().snapshot()"
+        },
+        {
+          "from": "Release updater",
+          "to": "EcoPaste release feed",
+          "kind": "chiama",
+          "data": "Request release metadata",
+          "cite": "src-tauri/src/update.rs:175",
+          "has": ".check()"
+        },
+        {
+          "from": "EcoPaste release feed",
+          "to": "Release updater",
+          "kind": "trasferisce",
+          "data": "Available release response",
+          "cite": "src-tauri/src/update.rs:180",
+          "has": "if let Some(update) = found"
+        }
+      ]
+    },
+    {
+      "name": "Package desktop releases",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and release automation",
+        "Clipboard webview",
+        "Native desktop application"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A release or nightly workflow enters its target build matrix."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Native desktop application",
+          "what": "The workflow packages a platform release bundle."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and release automation",
+          "kind": "attiva",
+          "data": "Tauri release action configured by matrix",
+          "cite": ".github/workflows/release.yml:260",
+          "has": "uses: tauri-apps/tauri-action@v1"
+        },
+        {
+          "from": "Build and release automation",
+          "to": "Clipboard webview",
+          "kind": "chiama",
+          "data": "Frontend build prerequisite",
+          "cite": "src-tauri/tauri.conf.json:36",
+          "has": "\"beforeBuildCommand\": \"pnpm build\""
+        },
+        {
+          "from": "Build and release automation",
+          "to": "Native desktop application",
+          "kind": "chiama",
+          "data": "Target-specific app packaging",
+          "cite": ".github/workflows/release.yml:268",
+          "has": "args: --target"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [],
+  "gaps": [
+    {
+      "what": "Operating-system clipboard content and application data are not measured.",
+      "why": "They depend on the user’s running applications, permissions and device."
+    },
+    {
+      "what": "Release service implementation is outside this checkout.",
+      "why": "The updater specifies endpoints and consumes release metadata; the server implementation is not present."
+    }
+  ]
+}

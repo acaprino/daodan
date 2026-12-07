@@ -1,0 +1,262 @@
+{
+ "piece": 6000,
+ "read": 24000,
+ "rows": [
+  {
+   "case": "actual",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 151,
+   "found": 16,
+   "strict": 15,
+   "placed": 109,
+   "answered": 163,
+   "right": 14,
+   "proposed": 2,
+   "calls": 66,
+   "instruction": 247338,
+   "context": 250235,
+   "received": 200801,
+   "seconds": 230,
+   "gaps": {
+    "box_commands_dropped": 1,
+    "box_environment_dropped": 1
+   }
+  },
+  {
+   "case": "biff",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 1,
+   "strict": 1,
+   "placed": 1,
+   "answered": 13,
+   "right": 1,
+   "proposed": 0,
+   "calls": 8,
+   "instruction": 36700,
+   "context": 30384,
+   "received": 17973,
+   "seconds": 77,
+   "gaps": {
+    "box_commands_dropped": 4
+   }
+  },
+  {
+   "case": "czkawka",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 54,
+   "found": 22,
+   "strict": 16,
+   "placed": 18,
+   "answered": 97,
+   "right": 15,
+   "proposed": 0,
+   "calls": 55,
+   "instruction": 221333,
+   "context": 179999,
+   "received": 106693,
+   "seconds": 154,
+   "gaps": {
+    "box_commands_dropped": 10
+   }
+  },
+  {
+   "case": "fiber-go-template",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 9,
+   "strict": 9,
+   "placed": 19,
+   "answered": 13,
+   "right": 9,
+   "proposed": 2,
+   "calls": 4,
+   "instruction": 16176,
+   "context": 15074,
+   "received": 18151,
+   "seconds": 67,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "healthchecks",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 36,
+   "found": 16,
+   "strict": 16,
+   "placed": 19,
+   "answered": 24,
+   "right": 16,
+   "proposed": 0,
+   "calls": 6,
+   "instruction": 26438,
+   "context": 27908,
+   "received": 26538,
+   "seconds": 102,
+   "gaps": {}
+  },
+  {
+   "case": "javapoet",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 4,
+   "found": 4,
+   "strict": 4,
+   "placed": 4,
+   "answered": 4,
+   "right": 2,
+   "proposed": 2,
+   "calls": 3,
+   "instruction": 11045,
+   "context": 10895,
+   "received": 7940,
+   "seconds": 28,
+   "gaps": {
+    "box_commands_dropped": 3
+   }
+  },
+  {
+   "case": "linkding",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 66,
+   "found": 39,
+   "strict": 37,
+   "placed": 48,
+   "answered": 65,
+   "right": 28,
+   "proposed": 2,
+   "calls": 17,
+   "instruction": 78531,
+   "context": 71314,
+   "received": 88528,
+   "seconds": 214,
+   "gaps": {
+    "box_commands_dropped": 3
+   }
+  },
+  {
+   "case": "mealie",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 65,
+   "found": 13,
+   "strict": 12,
+   "placed": 0,
+   "answered": 33,
+   "right": 9,
+   "proposed": 2,
+   "calls": 13,
+   "instruction": 44963,
+   "context": 58546,
+   "received": 43265,
+   "seconds": 141,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  },
+  {
+   "case": "otel-demo",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 140,
+   "found": 58,
+   "strict": 53,
+   "placed": 58,
+   "answered": 135,
+   "right": 42,
+   "proposed": 0,
+   "calls": 59,
+   "instruction": 215769,
+   "context": 186933,
+   "received": 169992,
+   "seconds": 198,
+   "gaps": {
+    "box_commands_dropped": 26
+   }
+  },
+  {
+   "case": "python-semver",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 24,
+   "found": 13,
+   "strict": 13,
+   "placed": 14,
+   "answered": 26,
+   "right": 13,
+   "proposed": 0,
+   "calls": 8,
+   "instruction": 36700,
+   "context": 32773,
+   "received": 21470,
+   "seconds": 90,
+   "gaps": {}
+  },
+  {
+   "case": "simplenote-electron",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 40,
+   "found": 22,
+   "strict": 21,
+   "placed": 26,
+   "answered": 40,
+   "right": 17,
+   "proposed": 2,
+   "calls": 10,
+   "instruction": 42614,
+   "context": 44231,
+   "received": 54583,
+   "seconds": 179,
+   "gaps": {}
+  },
+  {
+   "case": "tududi",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 49,
+   "found": 22,
+   "strict": 22,
+   "placed": 4,
+   "answered": 27,
+   "right": 20,
+   "proposed": 0,
+   "calls": 9,
+   "instruction": 37483,
+   "context": 49004,
+   "received": 40099,
+   "seconds": 143,
+   "gaps": {
+    "box_commands_dropped": 2,
+    "box_environment_dropped": 1
+   }
+  },
+  {
+   "case": "zls",
+   "way": "index",
+   "model": "sonnet",
+   "labels": 14,
+   "found": 7,
+   "strict": 7,
+   "placed": 5,
+   "answered": 11,
+   "right": 7,
+   "proposed": 0,
+   "calls": 5,
+   "instruction": 21307,
+   "context": 17328,
+   "received": 13608,
+   "seconds": 44,
+   "gaps": {
+    "box_commands_dropped": 1
+   }
+  }
+ ]
+}

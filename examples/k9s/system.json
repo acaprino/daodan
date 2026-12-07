@@ -1,0 +1,631 @@
+{
+  "case": "k9s",
+  "root": "k9s",
+  "scope": "sistema",
+  "commit": "a54dd89573168e82e0746048ffbce06221941f49",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "K9s",
+      "type": "applicazione",
+      "what": "Go terminal application for viewing Kubernetes clusters.",
+      "proof": [
+        {
+          "at": "cmd/root.go:32",
+          "has": "K9s is a CLI to view and manage your Kubernetes clusters."
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Terminal operator",
+      "type": "attore",
+      "what": "Terminal user opens a K9s session against an authorized Kubernetes context.",
+      "proof": [
+        {
+          "at": "cmd/root.go:269",
+          "has": "\"readonly\""
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Cobra startup",
+      "type": "funzionalità",
+      "what": "Root command reads options, initializes the app paths and connection, and starts the terminal session.",
+      "proof": [
+        {
+          "at": "cmd/root.go:46",
+          "has": "RunE:  run"
+        }
+      ],
+      "members": [
+        "main.go",
+        "cmd"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Terminal display",
+      "type": "dispositivo",
+      "what": "Interactive tview display and event loop.",
+      "proof": [
+        {
+          "at": "internal/ui/app.go:36",
+          "has": "tview.NewApplication()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Settings loader",
+      "type": "funzionalità",
+      "what": "Loads global and per-context view settings and validates the main config YAML against the embedded schema.",
+      "proof": [
+        {
+          "at": "internal/config/config.go:282",
+          "has": "data.JSONValidator.Validate(json.K9sSchema, bb)"
+        }
+      ],
+      "members": [
+        "internal/config"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Local K9s configuration",
+      "type": "filesystem",
+      "what": "Persistent K9s global and per-context YAML settings, independent from Kubernetes credentials.",
+      "proof": [
+        {
+          "at": "internal/config/config.go:324",
+          "has": "data.SaveYAML(path, c)"
+        }
+      ],
+      "members": [
+        "internal/config/data"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "User-provided Kubernetes configuration",
+      "type": "filesystem",
+      "what": "User-provided Kubernetes connection and identity configuration selected using client-go loader flags.",
+      "proof": [
+        {
+          "at": "internal/client/config.go:100",
+          "has": "c.flags.ToRawKubeConfigLoader()"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Context selection",
+      "type": "funzionalità",
+      "what": "Switches to an existing context, restores its namespace and view settings, and initializes resource watching for the active context.",
+      "proof": [
+        {
+          "at": "internal/view/app.go:469",
+          "has": "a.Config.ActivateContext(contextName)"
+        }
+      ],
+      "members": [
+        "internal/view/context.go",
+        "internal/view/app.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Kubernetes client",
+      "type": "funzionalità",
+      "what": "Constructs typed and dynamic clients and a cached discovery client using the active Kubernetes configuration.",
+      "proof": [
+        {
+          "at": "internal/client/client.go:530",
+          "has": "dynamic.NewForConfig(cfg)"
+        }
+      ],
+      "members": [
+        "internal/client"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Kubernetes API server",
+      "type": "servizio o API",
+      "what": "External Kubernetes API supplies discovery metadata and current resource objects.",
+      "proof": [
+        {
+          "at": "internal/client/client.go:630",
+          "has": "dial.Discovery().ServerGroups()"
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Discover, list and watch resources for the active authorized context",
+      "mode": "Kubernetes API through client-go"
+    },
+    {
+      "name": "Resource informer cache",
+      "type": "funzionalità",
+      "what": "Namespace-scoped client-go dynamic shared informers populate the local resource cache.",
+      "proof": [
+        {
+          "at": "internal/watch/factory.go:299",
+          "has": "di.NewFilteredDynamicSharedInformerFactory("
+        }
+      ],
+      "members": [
+        "internal/watch/factory.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Resource table",
+      "type": "schermata",
+      "what": "Displays namespace-filtered resource tables refreshed by the model. Read-only mode still provides resource descriptions.",
+      "proof": [
+        {
+          "at": "internal/view/browser.go:99",
+          "has": "b.SetReadOnly(b.app.Config.IsReadOnly())"
+        }
+      ],
+      "members": [
+        "internal/view/browser.go",
+        "internal/model/table.go",
+        "internal/dao/resource.go",
+        "internal/ui/table.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Resource renderers",
+      "type": "funzionalità",
+      "what": "Converts runtime objects into rows using the renderer corresponding to the resource metadata.",
+      "proof": [
+        {
+          "at": "internal/model/table.go:290",
+          "has": "t.data.Render(ctx, meta.Renderer, oo)"
+        }
+      ],
+      "members": [
+        "internal/render"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Build and release recipes",
+      "type": "funzionalità",
+      "what": "Makefile builds the local binary. Dockerfile builds the container image, and GoReleaser configures release archives.",
+      "proof": [
+        {
+          "at": "Makefile:38",
+          "has": "-o ${OUTPUT_BIN} main.go"
+        }
+      ],
+      "members": [
+        "Makefile",
+        "Dockerfile",
+        ".goreleaser.yml"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Go test suite",
+      "type": "funzionalità",
+      "what": "Go tests use fake clients, an in-process HTTP server and a generated temporary kubeconfig to cover client and context behavior.",
+      "proof": [
+        {
+          "at": "internal/client/switch_context_test.go:100",
+          "has": "writeSwitchTestKubeconfig(t, srv.URL, srv.URL)"
+        }
+      ],
+      "members": [
+        "internal/client/switch_context_test.go",
+        "internal/watch/factory_test.go",
+        "cmd/root_test.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs the pinned Go toolchain and Make test target on the Ubuntu GitHub-hosted runner.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:31",
+          "has": "run: make test"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI testing and linting",
+      "mode": "GitHub Actions workflow"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Initialize a terminal session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Cobra startup",
+        "Settings loader",
+        "Local K9s configuration",
+        "Kubernetes client",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Cobra startup",
+          "kind": "attiva",
+          "data": "Run the root command",
+          "cite": "main.go:45",
+          "has": "cmd.Execute()"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Load K9s settings",
+          "cite": "cmd/root.go:153",
+          "has": "k9sCfg.Load(config.AppConfigFile, false)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Settings loader",
+          "kind": "legge",
+          "data": "Read the configured YAML file",
+          "cite": "internal/config/config.go:277",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Initialize the Kubernetes connection",
+          "cite": "cmd/root.go:147",
+          "has": "client.InitConnection(k8sCfg, slog.Default())"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Terminal display",
+          "kind": "attiva",
+          "data": "Enter the app event loop",
+          "cite": "internal/view/app.go:569",
+          "has": "a.Application.Run()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Open K9s in an interactive terminal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the selected resource view or the context view when no valid connection is present."
+        }
+      ]
+    },
+    {
+      "name": "Resolve the Kubernetes context and reload settings",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Context selection",
+        "Settings loader",
+        "Kubernetes client",
+        "User-provided Kubernetes configuration",
+        "Resource informer cache",
+        "Local K9s configuration"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Context selection",
+          "kind": "attiva",
+          "data": "Select an existing Kubernetes context",
+          "cite": "internal/view/context.go:146",
+          "has": "func useContext(app *App, name string)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Activate selected context",
+          "cite": "internal/view/app.go:469",
+          "has": "a.Config.ActivateContext(contextName)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Kubernetes client",
+          "kind": "attiva",
+          "data": "Refresh connection state for the selected context",
+          "cite": "internal/client/client.go:572",
+          "has": "a.config.SwitchContext(name)"
+        },
+        {
+          "from": "User-provided Kubernetes configuration",
+          "to": "Kubernetes client",
+          "kind": "legge",
+          "data": "Resolve Kubernetes REST configuration and identity via the kubeconfig loader",
+          "cite": "internal/client/config.go:100",
+          "has": "c.flags.ToRawKubeConfigLoader()"
+        },
+        {
+          "from": "Context selection",
+          "to": "Resource informer cache",
+          "kind": "attiva",
+          "data": "Initialize the resource factory for the active namespace",
+          "cite": "internal/view/app.go:503",
+          "has": "a.initFactory(ns)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Local K9s configuration",
+          "kind": "scrive",
+          "data": "Save K9s context settings locally",
+          "cite": "internal/view/app.go:491",
+          "has": "a.Config.Save(true)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose an existing active context in the terminal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource informer cache",
+          "what": "Subsequent resource requests use the active context and namespace."
+        }
+      ]
+    },
+    {
+      "name": "List and refresh visible resources",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Resource table",
+        "Resource informer cache",
+        "Resource renderers",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read available Kubernetes API groups",
+          "cite": "internal/client/client.go:630",
+          "has": "dial.Discovery().ServerGroups()"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Read the selected resource type and namespace",
+          "cite": "internal/dao/resource.go:36",
+          "has": "r.getFactory().List(r.gvr, ns, false, lsel)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Kubernetes API server",
+          "kind": "usa",
+          "data": "Start the resource informer against the Kubernetes API",
+          "cite": "internal/watch/factory.go:299",
+          "has": "di.NewFilteredDynamicSharedInformerFactory("
+        },
+        {
+          "from": "Kubernetes API server",
+          "to": "Resource informer cache",
+          "kind": "trasferisce",
+          "data": "Resource snapshots and changes fill the informer cache",
+          "cite": "internal/watch/factory.go:280",
+          "has": "fact.Start(f.stopChan)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Resource table",
+          "kind": "trasferisce",
+          "data": "Provide the latest cached objects",
+          "cite": "internal/watch/factory.go:90",
+          "has": "inf.Lister().ByNamespace(ns).List(lbls)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource renderers",
+          "kind": "chiama",
+          "data": "Generate table data from updated objects",
+          "cite": "internal/model/table.go:290",
+          "has": "t.data.Render(ctx, meta.Renderer, oo)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Queue and display the updated table",
+          "cite": "internal/view/browser.go:241",
+          "has": "b.app.QueueUpdateDraw("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Resource table",
+          "kind": "cambio di un dato",
+          "what": "Refresh the active resource table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Displays current resource rows for the selected context and namespace."
+        }
+      ]
+    },
+    {
+      "name": "Compile or prepare release artifacts",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Build and release recipes",
+        "K9s"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Invoke the local binary build",
+          "cite": "Makefile:35",
+          "has": "build:"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "K9s",
+          "kind": "scrive",
+          "data": "Emit the compiled command and embed build metadata",
+          "cite": "Makefile:38",
+          "has": "-o ${OUTPUT_BIN} main.go"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Invoke the Make build target or configure a release build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "K9s",
+          "what": "Produces the local executable or the separately configured release artifacts."
+        }
+      ]
+    },
+    {
+      "name": "Run CI and synthetic client tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Go test suite",
+        "Kubernetes client",
+        "Resource informer cache"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Go test suite",
+          "kind": "attiva",
+          "data": "Invoke the Go test suite through Make",
+          "cite": "Makefile:25",
+          "has": "go test ./..."
+        },
+        {
+          "from": "Go test suite",
+          "to": "Kubernetes client",
+          "kind": "usa",
+          "data": "Exercise client context switching against the synthetic configuration",
+          "cite": "internal/client/switch_context_test.go:116",
+          "has": "func TestSwitchContextSuccess("
+        },
+        {
+          "from": "Go test suite",
+          "to": "Resource informer cache",
+          "kind": "usa",
+          "data": "Check resource lookup with an intentionally cold informer cache",
+          "cite": "internal/watch/factory_test.go:29",
+          "has": "func TestFactoryGetColdCache("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A configured push, pull request or manual workflow run starts tests."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Go test suite",
+          "what": "Go reports test results for client and resource behavior using synthetic fixtures."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "go.mod",
+      "kind": "go-module"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Live Kubernetes cluster provisioning and account enrollment",
+      "why": "K9s uses a preconfigured context. Repository tests cover selected cluster behavior with synthetic fixtures."
+    }
+  ]
+}

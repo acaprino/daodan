@@ -1,0 +1,5217 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ladle",
+  "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:37",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Install the pnpm workspace from the frozen lockfile. Package lifecycle steps may run.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:40",
+      "has": "pnpm exec playwright install --with-deps",
+      "what": "Install Playwright's browser binaries and platform dependencies.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:49",
+      "has": "pnpm build",
+      "what": "Run the available Turbo build tasks across the workspace, including the example, docs and browser fixtures.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:52",
+      "has": "pnpm test",
+      "what": "Run Turbo test tasks with concurrency one. This includes Vitest in the library and dev/prod Playwright runs in the fixture packages.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:49",
+          "root": "."
+        }
+      ],
+      "runner": "Turbo (Vitest and Playwright)"
+    },
+    {
+      "kind": "starts",
+      "unit": "example",
+      "root": "packages/example",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/example/package.json:7",
+      "has": "\"serve\": \"ladle serve\"",
+      "what": "Start the checked-in story catalogue using the workspace link to @ladle/react.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Web browser",
+            "at": "packages/website/docs/setup.mdx:81"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "builds",
+      "unit": "example",
+      "root": "packages/example",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/example/package.json:8",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build the checked-in example's static story catalogue and metadata.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ladle/package.json:33",
+      "has": "\"serve\": \"node ./lib/cli/cli.js serve\"",
+      "what": "Start the source-package CLI in this working directory. Story discovery uses cwd and requires a matching story glob.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Web browser",
+            "at": "packages/website/docs/setup.mdx:81"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "tests",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ladle/package.json:34",
+      "has": "\"test\": \"cross-env IMPORT_ROOT=\\\"./\\\" vitest run\"",
+      "what": "Run the Vitest parser, naming and metadata checks once.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "runner": "Vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ladle/package.json:35",
+      "has": "\"test:watch\": \"cross-env IMPORT_ROOT=\\\"./\\\" vitest\"",
+      "what": "Start Vitest in watch mode with the same fixture import root.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "runner": "Vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "pnpm",
+        "run",
+        "types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/ladle/package.json:36",
+      "has": "\"types\": \"tsc --project tsconfig.typesoutput.json && cp ./typings-for-build/app/exports.d.ts ./typings-for-build/app/exports.d.cts && cp -r -n ./lib/app ./typings-for-build/ || true && ./scripts/update-index-path.js\"",
+      "what": "Build and stage TypeScript declarations for the distributable package.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "pnpm",
+        "run",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:7",
+      "has": "\"start\": \"docusaurus start\"",
+      "what": "Start a Docusaurus development server for the docs workspace.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Documentation website"
+    },
+    {
+      "kind": "builds",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:8",
+      "has": "\"build\": \"docusaurus build\"",
+      "what": "Build the static docs website.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Documentation website"
+    },
+    {
+      "kind": "starts",
+      "unit": "website",
+      "root": "packages/website",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/package.json:11",
+      "has": "\"serve\": \"docusaurus serve\"",
+      "what": "Serve the existing Docusaurus build locally.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "packages/website/package.json:8",
+          "root": "packages/website"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Documentation website"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:8",
+      "has": "\"serve\": \"ladle serve -p 61100\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:10",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:9",
+      "has": "\"serve-prod\": \"ladle preview -p 61100\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/addons/package.json:10",
+          "root": "e2e/addons"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:12",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/addons/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:13",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/addons/package.json:10",
+          "root": "e2e/addons"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/addons/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-addons",
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/addons/package.json:14",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/addons/package.json:10",
+          "root": "e2e/addons"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/addons/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61109\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61109,
+      "port_in": "e2e/babel/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61109\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/babel/package.json:9",
+          "root": "e2e/babel"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61109,
+      "port_in": "e2e/babel/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/babel/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61109,
+      "port_in": "e2e/babel/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/babel/package.json:9",
+          "root": "e2e/babel"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/babel/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61109,
+      "port_in": "e2e/babel/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-babel",
+      "root": "e2e/babel",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/babel/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/babel/package.json:9",
+          "root": "e2e/babel"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/babel/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61109,
+      "port_in": "e2e/babel/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61107\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61107,
+      "port_in": "e2e/config/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61107\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config/package.json:9",
+          "root": "e2e/config"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61107,
+      "port_in": "e2e/config/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61107,
+      "port_in": "e2e/config/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config/package.json:9",
+          "root": "e2e/config"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61107,
+      "port_in": "e2e/config/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config",
+      "root": "e2e/config",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config/package.json:9",
+          "root": "e2e/config"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61107,
+      "port_in": "e2e/config/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61108\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61108,
+      "port_in": "e2e/config-ts/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61108\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config-ts/package.json:9",
+          "root": "e2e/config-ts"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61108,
+      "port_in": "e2e/config-ts/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config-ts/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61108,
+      "port_in": "e2e/config-ts/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config-ts/package.json:9",
+          "root": "e2e/config-ts"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config-ts/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61108,
+      "port_in": "e2e/config-ts/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-config-ts",
+      "root": "e2e/config-ts",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/config-ts/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/config-ts/package.json:9",
+          "root": "e2e/config-ts"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/config-ts/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61108,
+      "port_in": "e2e/config-ts/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61102\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61102,
+      "port_in": "e2e/css/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61102\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/css/package.json:9",
+          "root": "e2e/css"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61102,
+      "port_in": "e2e/css/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/css/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61102,
+      "port_in": "e2e/css/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/css/package.json:9",
+          "root": "e2e/css"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/css/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61102,
+      "port_in": "e2e/css/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-css",
+      "root": "e2e/css",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/css/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/css/package.json:9",
+          "root": "e2e/css"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/css/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61102,
+      "port_in": "e2e/css/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61103\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61103,
+      "port_in": "e2e/decorators/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61103\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/decorators/package.json:9",
+          "root": "e2e/decorators"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61103,
+      "port_in": "e2e/decorators/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/decorators/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61103,
+      "port_in": "e2e/decorators/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/decorators/package.json:9",
+          "root": "e2e/decorators"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/decorators/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61103,
+      "port_in": "e2e/decorators/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-decorators",
+      "root": "e2e/decorators",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/decorators/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/decorators/package.json:9",
+          "root": "e2e/decorators"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/decorators/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61103,
+      "port_in": "e2e/decorators/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61110\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:10",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61110\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/playwright/package.json:10",
+          "root": "e2e/playwright"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:12",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/playwright/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:13",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/playwright/package.json:10",
+          "root": "e2e/playwright"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/playwright/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:14",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/playwright/package.json:10",
+          "root": "e2e/playwright"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/playwright/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:8",
+      "has": "\"serve\": \"node serve.js\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61105,
+      "port_in": "e2e/programmatic/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:11",
+      "has": "\"build\": \"node build.js\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:9",
+      "has": "\"serve-prod\": \"node preview.js\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/programmatic/package.json:11",
+          "root": "e2e/programmatic"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61105,
+      "port_in": "e2e/programmatic/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:13",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/programmatic/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61105,
+      "port_in": "e2e/programmatic/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:14",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/programmatic/package.json:11",
+          "root": "e2e/programmatic"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/programmatic/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61105,
+      "port_in": "e2e/programmatic/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:15",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/programmatic/package.json:11",
+          "root": "e2e/programmatic"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/programmatic/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61105,
+      "port_in": "e2e/programmatic/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61106\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61106,
+      "port_in": "e2e/provider/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61106\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/provider/package.json:9",
+          "root": "e2e/provider"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61106,
+      "port_in": "e2e/provider/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/provider/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61106,
+      "port_in": "e2e/provider/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/provider/package.json:9",
+          "root": "e2e/provider"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/provider/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61106,
+      "port_in": "e2e/provider/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-provider",
+      "root": "e2e/provider",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/provider/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/provider/package.json:9",
+          "root": "e2e/provider"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/provider/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61106,
+      "port_in": "e2e/provider/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61111\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61111,
+      "port_in": "e2e/baseweb/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61111\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/baseweb/package.json:9",
+          "root": "e2e/baseweb"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61111,
+      "port_in": "e2e/baseweb/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/baseweb/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61111,
+      "port_in": "e2e/baseweb/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/baseweb/package.json:9",
+          "root": "e2e/baseweb"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/baseweb/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61111,
+      "port_in": "e2e/baseweb/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-baseweb",
+      "root": "e2e/baseweb",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/baseweb/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/baseweb/package.json:9",
+          "root": "e2e/baseweb"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/baseweb/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61111,
+      "port_in": "e2e/baseweb/playwright.config.ts:4"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:7",
+      "has": "\"serve\": \"ladle serve -p 61112\"",
+      "what": "Serve this browser fixture in development.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61112,
+      "port_in": "e2e/msw/playwright.config.ts:4"
+    },
+    {
+      "kind": "builds",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:9",
+      "has": "\"build\": \"ladle build\"",
+      "what": "Build this fixture's production story catalogue.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:8",
+      "has": "\"serve-prod\": \"ladle preview -p 61112\"",
+      "what": "Serve the fixture's previously built production assets.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/msw/package.json:9",
+          "root": "e2e/msw"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61112,
+      "port_in": "e2e/msw/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:11",
+      "has": "\"test-dev\": \"cross-env TYPE=dev pnpm exec playwright test\"",
+      "what": "Playwright manages a dev server with the fixture's serve script.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/msw/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61112,
+      "port_in": "e2e/msw/playwright.config.ts:4",
+      "env": {
+        "TYPE": "dev"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:12",
+      "has": "\"test-prod\": \"cross-env TYPE=prod pnpm exec playwright test\"",
+      "what": "Playwright manages a preview server for the existing build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/msw/package.json:9",
+          "root": "e2e/msw"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/msw/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61112,
+      "port_in": "e2e/msw/playwright.config.ts:4",
+      "env": {
+        "TYPE": "prod"
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "test-msw",
+      "root": "e2e/msw",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/msw/package.json:13",
+      "has": "\"test\": \"pnpm test-dev && pnpm test-prod\"",
+      "what": "Runs both development and production Playwright modes through the fixture scripts.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "build"
+          ],
+          "declared_in": "e2e/msw/package.json:9",
+          "root": "e2e/msw"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/msw/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61112,
+      "port_in": "e2e/msw/playwright.config.ts:4"
+    },
+    {
+      "kind": "tests",
+      "unit": "test-playwright",
+      "root": "e2e/playwright",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright/package.json:15",
+      "has": "\"test:update\": \"cross-env TYPE=update pnpm exec playwright test -u\"",
+      "what": "Build and preview the visual snapshot fixture, then update Playwright screenshot expectations.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "runner": "Playwright",
+      "scope": "ui",
+      "configured_in": "e2e/playwright/playwright.config.ts:3",
+      "env": {
+        "TYPE": "update"
+      },
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61110,
+      "port_in": "e2e/playwright/playwright.config.ts:4"
+    },
+    {
+      "kind": "prepares",
+      "unit": "test-programmatic",
+      "root": "e2e/programmatic",
+      "argv": [
+        "pnpm",
+        "run",
+        "meta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/programmatic/package.json:10",
+      "has": "\"meta\": \"node get-meta.js\"",
+      "what": "Call the programmatic metadata export for this workspace fixture.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "add",
+        "@ladle/react",
+        "react",
+        "react-dom"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:34",
+      "has": "pnpm add @ladle/react react react-dom",
+      "what": "Install the published Ladle package and React peers in a separate consumer project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:37",
+      "has": "pnpm ladle serve",
+      "what": "Start the development story browser. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:34"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:34",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "builds",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:89",
+      "has": "pnpm ladle build",
+      "what": "Build the consumer project's catalogue to its configured output directory. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:34"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:34",
+          "root": "."
+        }
+      ],
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:117",
+      "has": "pnpm ladle preview",
+      "what": "Serve the existing consumer build directory on the preview port. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:34"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:34",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "ladle",
+            "build"
+          ],
+          "declared_in": "packages/website/docs/setup.mdx:89",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 8080,
+      "port_in": "packages/ladle/lib/shared/default-config.js:15"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "add",
+        "@ladle/react",
+        "react",
+        "react-dom"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:46",
+      "has": "yarn add @ladle/react react react-dom",
+      "what": "Install the published Ladle package and React peers in a separate consumer project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "yarn",
+            "at": "README.md:46"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "ladle",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:49",
+      "has": "yarn ladle serve",
+      "what": "Start the development story browser. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "yarn",
+            "at": "README.md:46"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:46",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "builds",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "ladle",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:103",
+      "has": "yarn ladle build",
+      "what": "Build the consumer project's catalogue to its configured output directory. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "yarn",
+            "at": "README.md:46"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:46",
+          "root": "."
+        }
+      ],
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "ladle",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:131",
+      "has": "yarn ladle preview",
+      "what": "Serve the existing consumer build directory on the preview port. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "yarn",
+            "at": "README.md:46"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "yarn",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:46",
+          "root": "."
+        },
+        {
+          "argv": [
+            "yarn",
+            "ladle",
+            "build"
+          ],
+          "declared_in": "packages/website/docs/setup.mdx:103",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 8080,
+      "port_in": "packages/ladle/lib/shared/default-config.js:15"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "@ladle/react",
+        "react",
+        "react-dom"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "npm install @ladle/react react react-dom",
+      "what": "Install the published Ladle package and React peers in a separate consumer project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm",
+            "at": "README.md:58"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "ladle",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:61",
+      "has": "npx ladle serve",
+      "what": "Start the development story browser. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm",
+            "at": "README.md:58"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:58",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "builds",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "ladle",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:96",
+      "has": "npx ladle build",
+      "what": "Build the consumer project's catalogue to its configured output directory. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm",
+            "at": "README.md:58"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:58",
+          "root": "."
+        }
+      ],
+      "interface": "Ladle story browser"
+    },
+    {
+      "kind": "starts",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "npx",
+        "ladle",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/setup.mdx:124",
+      "has": "npx ladle preview",
+      "what": "Serve the existing consumer build directory on the preview port. Run in the separate consumer project with a React story under src.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm",
+            "at": "README.md:58"
+          }
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:58",
+          "root": "."
+        },
+        {
+          "argv": [
+            "npx",
+            "ladle",
+            "build"
+          ],
+          "declared_in": "packages/website/docs/setup.mdx:96",
+          "root": "."
+        }
+      ],
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 8080,
+      "port_in": "packages/ladle/lib/shared/default-config.js:15"
+    },
+    {
+      "kind": "debug",
+      "unit": "example",
+      "root": "packages/example",
+      "argv": [
+        "pnpm",
+        "run",
+        "serve"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start the workspace example with Ladle CLI and Vite plugin debug logging enabled.",
+      "why": "The serve script invokes the CLI and the relevant modules register debug namespaces.",
+      "rests_on": [
+        "packages/example/package.json:7",
+        "packages/ladle/lib/cli/debug.js:3",
+        "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:11"
+      ],
+      "env": {
+        "DEBUG": "ladle:*"
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Web browser",
+            "at": "packages/website/docs/setup.mdx:81"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61000,
+      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    }
+  ],
+  "environment": [
+    {
+      "name": "TYPE",
+      "units": [
+        "test-addons",
+        "test-babel",
+        "test-config",
+        "test-config-ts",
+        "test-css",
+        "test-decorators",
+        "test-playwright",
+        "test-programmatic",
+        "test-provider",
+        "test-baseweb",
+        "test-msw"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "e2e/playwright-config/src/index.ts:32"
+      ],
+      "default_in": null,
+      "what": "Fixture scripts choose a managed development, production preview or snapshot update server."
+    },
+    {
+      "name": "IMPORT_ROOT",
+      "units": [
+        "@ladle/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "packages/ladle/lib/cli/vite-plugin/utils.js:2"
+      ],
+      "default_in": "packages/ladle/lib/cli/vite-plugin/utils.js:2",
+      "what": "Unit tests set a relative story import root to remove machine paths from snapshots."
+    },
+    {
+      "name": "CI",
+      "units": [
+        "ladle",
+        "test-addons",
+        "test-babel",
+        "test-config",
+        "test-config-ts",
+        "test-css",
+        "test-decorators",
+        "test-playwright",
+        "test-programmatic",
+        "test-provider",
+        "test-baseweb",
+        "test-msw"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "e2e/playwright-config/src/index.ts:23",
+        "e2e/playwright-config/src/index.ts:25",
+        "e2e/playwright-config/src/index.ts:27"
+      ],
+      "default_in": null,
+      "what": "CI forbids focused tests, uses one worker and enables retries."
+    },
+    {
+      "name": "BROWSER",
+      "units": [
+        "@ladle/react",
+        "example"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/ladle/lib/cli/open-browser.js:26"
+      ],
+      "default_in": null,
+      "what": "Select a browser or disable automatic opening with none."
+    },
+    {
+      "name": "BROWSER_ARGS",
+      "units": [
+        "@ladle/react",
+        "example"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/ladle/lib/cli/open-browser.js:27"
+      ],
+      "default_in": "packages/ladle/lib/cli/open-browser.js:29",
+      "what": "Optional arguments for the automatically opened browser."
+    },
+    {
+      "name": "VITE_LADLE_APP_ID",
+      "units": [
+        "@ladle/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "packages/ladle/lib/app/src/local-storage.tsx:7"
+      ],
+      "default_in": null,
+      "what": "The CLI sets the application identifier for browser storage namespacing."
+    },
+    {
+      "name": "DEBUG",
+      "units": [
+        "@ladle/react",
+        "example"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "debug"
+      ],
+      "read_in": [
+        "packages/ladle/lib/cli/debug.js:3"
+      ],
+      "default_in": null,
+      "what": "The debug library selects Ladle logging namespaces."
+    },
+    {
+      "name": "TURBO_TOKEN",
+      "units": [
+        "ladle"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:15"
+      ],
+      "default_in": null,
+      "what": "CI can provide the remote cache token through a secret reference."
+    },
+    {
+      "name": "TURBO_TEAM",
+      "units": [
+        "ladle"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:16"
+      ],
+      "default_in": null,
+      "what": "CI can provide the remote cache team through a workflow secret reference."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "ladle",
+      "what": "Workspace root launch",
+      "why": "The root coordinates build and test. Start a package example, docs site or consumer catalogue from its own working directory."
+    },
+    {
+      "class": "no_login",
+      "unit": "@ladle/react",
+      "what": "Local story catalogue login",
+      "why": "Ladle serves local stories without an application account."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "@ladle/react",
+      "what": "Consumer project setup",
+      "why": "The documented install, serve, build and preview commands apply to the consumer project root. Its files depend on the caller."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "CI lint and type checking run separately from executable tests.",
+      "why": ".github/workflows/ci.yml:43–46 runs ESLint and TypeScript checks before the build and test commands."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+ "mode": "C",
+ "model": "sonnet",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [],
+   "gaps": []
+  },
+  "gaps": []
+ },
+ "runnable": {
+  "schema": "daodan/box/v1",
+  "box": "runnable",
+  "version": 5,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "modules": [
+    {
+     "id": "javapoet",
+     "unit": "javapoet",
+     "runnable": false,
+     "type": "library",
+     "description": "A Java library that generates Java source code through a fluent API."
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "units": [],
+ "cost": {
+  "calls": 1,
+  "sent": 2195,
+  "repeated": 0,
+  "received": 153,
+  "selection_calls": 1,
+  "selection_sent": 2195,
+  "selection_received": 153
+ },
+ "calls": [
+  {
+   "unit": "MODULES:",
+   "pick": false,
+   "read": [],
+   "last": false,
+   "answer": "{\"modules\":[{\"unit\":\"javapoet\",\"runnable\":false,\"type\":\"library\",\"description\":\"A Java library that generates Java source code through a fluent API.\"}]}\n"
+  }
+ ]
+}

@@ -676,6 +676,45 @@ test('a graph that fails is said and asked again; new links, and a step of the p
   assert.equal(times(), 4);
 });
 
+test('links that finish while a graph is being read drop that answer and ask the graph again', async () => {
+  const held: ((found: unknown) => void)[] = [];
+  const { model, sources, now, asked } = setup({ '/api/app/graph': () => new Promise(resolve => { held.push(resolve); }) },
+    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  const times = () => asked('/api/app/graph').length;
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual([times(), now().graphLoading], [1, true]);
+  sources[0].send('app', { ...ready, links: { state: 'done' } });  // the graph being read is of before the links
+  await turn();
+  assert.equal(times(), 2);
+  held[0](graph({ files: 1 }));
+  await turn();
+  assert.deepEqual([now().graph, now().graphLoading], [null, true]);
+  held[1](graph());
+  await turn();
+  assert.deepEqual([now().graph!.files, now().graphLoading, times()], [2, false, 2]);
+});
+
+test('flows that fail are said and asked again with the next state', async () => {
+  let answer: unknown = fails(500, 'flussi non letti');
+  const { model, sources, now, asked, said } = setup({ '/api/app/graph': () => graph(), '/api/app/flow': () => answer },
+    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual(now().flows, []);
+  assert.ok(said().includes('flussi non letti'));
+  sources[0].send('app', { ...ready });  // asked again, failing the same way: not said twice
+  await turn();
+  assert.equal(said().filter(text => text === 'flussi non letti').length, 1);
+  const failed = asked('/api/app/flow').length;
+  answer = { flows: [{ ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 1 }] };
+  sources[0].send('app', { ...ready });
+  await turn();
+  assert.deepEqual([now().flows.map(flow => flow.ref), asked('/api/app/flow').length > failed], [['flow:pay'], true]);
+});
+
 test('the paths are read page by page, and a page left while it was read is there on the way back', async () => {
   let effects: (found: unknown) => void = () => {}, broken = false;
   const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph(), '/api/app/paths': call => {
@@ -734,8 +773,8 @@ test('the symbols of a file are asked when it is chosen, once', async () => {
 test('a busy server is asked again for the symbols, unless the file is left or a new graph drops them', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let answer: unknown = fails(503);
-  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph() },
-    { ...DEFAULTS, screen: 'graph', runId: 'r1' });
+  const { model, sources, now, asked, said } = setup({ '/api/app/symbols': () => answer, '/api/app/graph': () => graph(),
+    '/api/app/flow': () => ({ flows: [] }) }, { ...DEFAULTS, screen: 'graph', runId: 'r1' });
   const times = () => asked('/api/app/symbols').length;
   model.start();
   sources[0].send('app', ready);

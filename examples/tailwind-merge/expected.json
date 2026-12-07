@@ -1,0 +1,869 @@
+{
+  "languages": [
+    {
+      "path": "packages/tailwind-merge/src/lib/tw-merge.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/vite/src/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/next/src/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/next/scripts/test-packed-package.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "tailwind-merge-monorepo",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "metrics-report-action",
+      "kind": "npm-package",
+      "root": ".github/actions/metrics-report",
+      "manifest": ".github/actions/metrics-report/package.json",
+      "source_roots": [
+        ".github/actions/metrics-report/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@tailwind-merge/configurator",
+      "kind": "npm-package",
+      "root": "packages/configurator",
+      "manifest": "packages/configurator/package.json",
+      "source_roots": [
+        "packages/configurator/src"
+      ],
+      "depends_on": [
+        "tailwind-merge"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@tailwind-merge/next",
+      "kind": "npm-package",
+      "root": "packages/next",
+      "manifest": "packages/next/package.json",
+      "source_roots": [
+        "packages/next/src"
+      ],
+      "depends_on": [
+        "tailwind-merge",
+        "@tailwind-merge/configurator",
+        "@tailwind-merge/plugin-core"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@tailwind-merge/plugin-core",
+      "kind": "npm-package",
+      "root": "packages/plugin-core",
+      "manifest": "packages/plugin-core/package.json",
+      "source_roots": [
+        "packages/plugin-core/src"
+      ],
+      "depends_on": [
+        "@tailwind-merge/configurator",
+        "tailwind-merge"
+      ],
+      "config": {}
+    },
+    {
+      "name": "tailwind-merge",
+      "kind": "npm-package",
+      "root": "packages/tailwind-merge",
+      "manifest": "packages/tailwind-merge/package.json",
+      "source_roots": [
+        "packages/tailwind-merge/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@tailwind-merge/vite",
+      "kind": "npm-package",
+      "root": "packages/vite",
+      "manifest": "packages/vite/package.json",
+      "source_roots": [
+        "packages/vite/src"
+      ],
+      "depends_on": [
+        "tailwind-merge",
+        "@tailwind-merge/configurator",
+        "@tailwind-merge/plugin-core"
+      ],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "manifest": "pnpm-workspace.yaml",
+    "members": [
+      ".github/actions/metrics-report",
+      "packages/configurator",
+      "packages/next",
+      "packages/plugin-core",
+      "packages/tailwind-merge",
+      "packages/vite"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "pnpm",
+      "version": "12.21.0",
+      "declared_in": "package.json#L23"
+    },
+    {
+      "tool": "node",
+      "version": ">=22.18.0",
+      "declared_in": "package.json#L27"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "@vitest/coverage-v8",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "@vitest/eslint-plugin",
+      "scope": "dev",
+      "declared": "^1.6.28",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "eslint-plugin-import",
+      "scope": "dev",
+      "declared": "^2.32.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "prettier",
+      "scope": "dev",
+      "declared": "^3.9.10",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "typescript-eslint",
+      "scope": "dev",
+      "declared": "^8.73.0",
+      "resolved": null,
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "tailwind-merge-monorepo",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "@actions/core",
+      "scope": "runtime",
+      "declared": "^3.0.1",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "@actions/exec",
+      "scope": "runtime",
+      "declared": "^3.0.0",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "@actions/github",
+      "scope": "runtime",
+      "declared": "^9.1.1",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "@octokit/webhooks-types",
+      "scope": "runtime",
+      "declared": "^7.6.1",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "esbuild",
+      "scope": "runtime",
+      "declared": "^0.28.2",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "metrics-report-action",
+      "name": "rollup",
+      "scope": "runtime",
+      "declared": "^4.68.2",
+      "resolved": null,
+      "declared_in": ".github/actions/metrics-report/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "enhanced-resolve",
+      "scope": "runtime",
+      "declared": "^5.26.1",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.32",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "@tailwindcss/node",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "@tailwindcss/oxide",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.6",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "tailwindcss",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "@tailwindcss/node",
+      "scope": "peer",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "@tailwindcss/oxide",
+      "scope": "peer",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "tailwind-merge",
+      "scope": "peer",
+      "declared": "^3.7.0",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/configurator",
+      "name": "tailwindcss",
+      "scope": "peer",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/configurator/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "@tailwindcss/node",
+      "scope": "runtime",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "@tailwindcss/oxide",
+      "scope": "runtime",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "enhanced-resolve",
+      "scope": "runtime",
+      "declared": "^5.26.1",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.32",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "@tailwindcss/postcss",
+      "scope": "dev",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.6",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "next",
+      "scope": "dev",
+      "declared": "^16.4.6",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "react",
+      "scope": "dev",
+      "declared": "^19.3.1",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "react-dom",
+      "scope": "dev",
+      "declared": "^19.3.1",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "tailwindcss",
+      "scope": "dev",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "tsdown",
+      "scope": "dev",
+      "declared": "^0.23.7",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "@tailwindcss/postcss",
+      "scope": "peer",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "next",
+      "scope": "peer",
+      "declared": "^16.4.6",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/next",
+      "name": "tailwindcss",
+      "scope": "peer",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/next/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "@tailwindcss/node",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/plugin-core/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "@tailwindcss/oxide",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/plugin-core/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.6",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "tailwindcss",
+      "scope": "dev",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/plugin-core/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/plugin-core",
+      "name": "@tailwindcss/node",
+      "scope": "peer",
+      "declared": "^4.3.5",
+      "resolved": null,
+      "declared_in": "packages/plugin-core/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@babel/core",
+      "scope": "dev",
+      "declared": "^8.1.0",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@babel/preset-env",
+      "scope": "dev",
+      "declared": "^8.0.7",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@codspeed/vitest-plugin",
+      "scope": "dev",
+      "declared": "^6.1.1",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@rollup/plugin-babel",
+      "scope": "dev",
+      "declared": "^7.1.0",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@rollup/plugin-node-resolve",
+      "scope": "dev",
+      "declared": "^16.0.3",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@rollup/plugin-typescript",
+      "scope": "dev",
+      "declared": "^12.3.1",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.6",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "babel-plugin-annotate-pure-calls",
+      "scope": "dev",
+      "declared": "^0.5.0",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "babel-plugin-polyfill-regenerator",
+      "scope": "dev",
+      "declared": "^1.0.0",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "globby",
+      "scope": "dev",
+      "declared": "^16.2.4",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "rollup",
+      "scope": "dev",
+      "declared": "^4.68.2",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "rollup-plugin-delete",
+      "scope": "dev",
+      "declared": "^3.0.2",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "rollup-plugin-dts",
+      "scope": "dev",
+      "declared": "^6.5.1",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "tslib",
+      "scope": "dev",
+      "declared": "^2.9.1",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "typescript-compat",
+      "scope": "dev",
+      "declared": "npm:typescript@3.8.3",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "tailwind-merge",
+      "name": "zx",
+      "scope": "dev",
+      "declared": "^8.8.5",
+      "resolved": null,
+      "declared_in": "packages/tailwind-merge/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "@tailwindcss/node",
+      "scope": "runtime",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "@tailwindcss/oxide",
+      "scope": "runtime",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "enhanced-resolve",
+      "scope": "runtime",
+      "declared": "^5.26.1",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.32",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "@tailwindcss/vite",
+      "scope": "dev",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.6.6",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "tailwindcss",
+      "scope": "dev",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "tsdown",
+      "scope": "dev",
+      "declared": "^0.23.7",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "vite",
+      "scope": "dev",
+      "declared": "^8.4.0",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.12",
+      "resolved": null,
+      "declared_in": "pnpm-workspace.yaml"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "@tailwindcss/vite",
+      "scope": "peer",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "tailwindcss",
+      "scope": "peer",
+      "declared": "~4.3.5",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    },
+    {
+      "unit": "@tailwind-merge/vite",
+      "name": "vite",
+      "scope": "peer",
+      "declared": "^6.0.0 || ^7.0.0 || ^8.0.0",
+      "resolved": null,
+      "declared_in": "packages/vite/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Vite",
+      "unit": "@tailwind-merge/vite",
+      "evidence": "packages/vite/src/index.ts#L12"
+    },
+    {
+      "name": "Next.js",
+      "unit": "@tailwind-merge/next",
+      "evidence": "packages/next/src/index.ts#L5"
+    },
+    {
+      "name": "Vitest",
+      "unit": "tailwind-merge-monorepo",
+      "evidence": "package.json#L9"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The merger is a JavaScript library and plugins run inside a consuming application build."
+  },
+  "traps": [
+    "The library export gate checks its built CJS, ESM, ES5 and type outputs. The two plugin export gates test packed tarballs.",
+    "Plugin runtime exports resolve to source or fallback in workspace contexts and use generated modules through their corresponding host integration.",
+    "The pnpm workspace includes the private metrics action and two private plugin support packages. Nested Next.js fixtures are excluded.",
+    "The configurator declares both a published tailwind-merge peer range and a workspace development dependency."
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "zustand",
+  "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "unit": "zustand",
+      "kind": "prepares",
+      "argv": [
+        "npm",
+        "install",
+        "zustand"
+      ],
+      "declared_in": "README.md:24",
+      "has": "npm install zustand",
+      "what": "Installs the published package from a separate consumer app.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "zustand",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "declared_in": ".github/workflows/test.yml:24",
+      "has": "pnpm install",
+      "what": "Installs the root development dependencies.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "zustand",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": ".github/workflows/test.yml:29",
+      "has": "pnpm run build",
+      "what": "Builds root package entry points and emits the distributions.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "unit": "zustand",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build-watch"
+      ],
+      "declared_in": "CONTRIBUTING.md:61",
+      "has": "pnpm run build-watch",
+      "what": "Watches changes and rebuilds the library Rollup targets.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "unit": "zustand",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "test"
+      ],
+      "declared_in": "CONTRIBUTING.md:62",
+      "has": "pnpm run test",
+      "what": "Runs the contributor's combined checks and Vitest suite.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "unit": "zustand",
+      "kind": "tests",
+      "argv": [
+        "pnpm",
+        "run",
+        "test:spec"
+      ],
+      "declared_in": ".github/workflows/test.yml:28",
+      "has": "pnpm run test:spec",
+      "what": "Runs the isolated Vitest suite.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "Vitest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/test.yml:24"
+        }
+      ]
+    },
+    {
+      "unit": "zustand-starter",
+      "kind": "prepares",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "declared_in": "examples/starter/README.md:12",
+      "has": "pnpm install",
+      "what": "Installs the starter's own dependencies; its Zustand comes from the registry.",
+      "source": "project",
+      "root": "examples/starter",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "zustand-starter",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "declared_in": "examples/starter/README.md:15",
+      "has": "pnpm dev",
+      "what": "Starts the starter Vite development server.",
+      "source": "project",
+      "root": "examples/starter",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "web",
+      "interface": "Vite starter",
+      "before": [
+        {
+          "root": "examples/starter",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "examples/starter/README.md:12"
+        }
+      ]
+    },
+    {
+      "unit": "zustand-starter",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/starter/package.json:8",
+      "has": "tsc && vite build",
+      "what": "Type-checks and builds the starter browser application.",
+      "source": "project",
+      "root": "examples/starter",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "zustand-demo",
+      "kind": "starts",
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "examples/demo/package.json:7",
+      "has": "vite",
+      "what": "Starts the independent Vite demo app.",
+      "source": "project",
+      "root": "examples/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Vite demo",
+      "note": "Install the example's own dependencies first."
+    },
+    {
+      "unit": "zustand-demo",
+      "kind": "builds",
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "examples/demo/package.json:8",
+      "has": "vite build",
+      "what": "Builds the full browser demo.",
+      "source": "project",
+      "root": "examples/demo",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "what": "Standalone launch of the root library",
+      "why": "The package is imported into applications. The two Vite packages can be started independently."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Local documentation server",
+      "why": "CONTRIBUTING.md:81 delegates docs hosting to the separate pmndrs/docs repository."
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+ "case": "gitui",
+ "root": "gitui",
+ "scope": "sistema",
+ "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "GitUI terminal app",
+   "type": "applicazione",
+   "members": [
+    "src/main.rs",
+    "src/gitui.rs",
+    "src/app.rs",
+    "src/components"
+   ],
+   "what": "Initializes the TTY and renders tabs for Git state and actions.",
+   "proof": [
+    {
+     "at": "src/main.rs:344",
+     "has": "Terminal::new(backend)"
+    }
+   ]
+  },
+  {
+   "name": "Asynchronous Git operations",
+   "type": "funzionalità",
+   "members": [
+    "asyncgit/src"
+   ],
+   "what": "Reads repository status and applies Git index updates outside the UI presentation code.",
+   "proof": [
+    {
+     "at": "asyncgit/src/sync/status.rs:155",
+     "has": "repo.statuses"
+    }
+   ]
+  },
+  {
+   "name": "Key bindings and themes",
+   "type": "funzionalità",
+   "members": [
+    "src/keys"
+   ],
+   "what": "Loads custom key mappings and symbols with fallback configuration.",
+   "proof": [
+    {
+     "at": "src/keys/key_config.rs:13",
+     "has": "key_bindings.ron"
+    }
+   ]
+  },
+  {
+   "name": "Build and test automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "Makefile",
+    "Cargo.toml",
+    "build.rs"
+   ],
+   "what": "Builds native and cross-compiled artifacts and runs workspace Nextest suites.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:66",
+     "has": "make test"
+    }
+   ]
+  },
+  {
+   "name": "Repository user",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts GitUI in a terminal to see a local repository.",
+   "proof": [
+    {
+     "at": "src/main.rs:164",
+     "has": "process_cmdline"
+    }
+   ]
+  },
+  {
+   "name": "Terminal device",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Provides a terminal supporting raw mode and alternate-screen rendering.",
+   "proof": [
+    {
+     "at": "src/main.rs:239",
+     "has": "enable_raw_mode"
+    }
+   ]
+  },
+  {
+   "name": "Local Git repository",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds the working tree, metadata and staging index.",
+   "proof": [
+    {
+     "at": "asyncgit/src/sync/staging/stage_tracked.rs:56",
+     "has": "index.write()"
+    }
+   ]
+  },
+  {
+   "name": "User configuration files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Hold custom RON key bindings and symbols if supplied.",
+   "proof": [
+    {
+     "at": "src/keys/key_config.rs:25",
+     "has": "join(KEY_LIST_FILENAME)"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Builds and tests the project on its platform and Rust matrix.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:73",
+     "has": "make build-release"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI platform builds and tests",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Terminal application startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository user",
+    "GitUI terminal app",
+    "Key bindings and themes",
+    "User configuration files",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "Repository user",
+     "to": "GitUI terminal app",
+     "kind": "attiva",
+     "data": "Launch with a local repository path",
+     "cite": "src/main.rs:164",
+     "has": "process_cmdline"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Key bindings and themes",
+     "kind": "chiama",
+     "data": "Resolve key mapping configuration",
+     "cite": "src/main.rs:169",
+     "has": "KeyConfig::init"
+    },
+    {
+     "from": "User configuration files",
+     "to": "Key bindings and themes",
+     "kind": "legge",
+     "data": "Load custom key mappings when present",
+     "cite": "src/keys/key_config.rs:41",
+     "has": "KeysList::init"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Set up terminal backend and alternate-screen UI",
+     "cite": "src/main.rs:344",
+     "has": "Terminal::new(backend)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Repository user",
+     "kind": "comando",
+     "what": "Start the GitUI executable"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal device",
+     "what": "GitUI terminal is initialized"
+    }
+   ]
+  },
+  {
+   "name": "Git status and staging",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "GitUI terminal app",
+    "Asynchronous Git operations",
+    "Local Git repository",
+    "Terminal device"
+   ],
+   "arrows": [
+    {
+     "from": "GitUI terminal app",
+     "to": "Asynchronous Git operations",
+     "kind": "chiama",
+     "data": "Update repository status model",
+     "cite": "asyncgit/src/status.rs:184",
+     "has": "sync::status::get_status"
+    },
+    {
+     "from": "Local Git repository",
+     "to": "Asynchronous Git operations",
+     "kind": "legge",
+     "data": "Read working-tree status",
+     "cite": "asyncgit/src/sync/status.rs:155",
+     "has": "repo.statuses"
+    },
+    {
+     "from": "Asynchronous Git operations",
+     "to": "Local Git repository",
+     "kind": "scrive",
+     "data": "Persist staged lines to the index on a staging action",
+     "cite": "asyncgit/src/sync/staging/stage_tracked.rs:56",
+     "has": "index.write()"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Terminal device",
+     "kind": "scrive",
+     "data": "Render the status tab",
+     "cite": "src/app.rs:291",
+     "has": "self.status_tab.draw"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitUI terminal app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Inspect or stage local changes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local Git repository",
+     "what": "Selected hunks can be staged in the index"
+    }
+   ]
+  },
+  {
+   "name": "Workspace build and test matrix",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "GitUI terminal app",
+    "Asynchronous Git operations"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Start the host matrix workspace suite",
+     "cite": ".github/workflows/ci.yml:66",
+     "has": "make test"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "GitUI terminal app",
+     "kind": "chiama",
+     "data": "Compile the debug binary using Cargo",
+     "cite": ".github/workflows/ci.yml:54",
+     "has": "cargo build"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Asynchronous Git operations",
+     "kind": "chiama",
+     "data": "Execute workspace tests with Nextest",
+     "cite": "Makefile:94",
+     "has": "cargo nextest run --workspace"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI for eligible repository events"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test automation",
+     "what": "Reports compile and test outcomes"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "asyncgit",
+   "manifest": "asyncgit/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "filetreelist",
+   "manifest": "filetreelist/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "git2-hooks",
+   "manifest": "git2-hooks/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "git2-testing",
+   "manifest": "git2-testing/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "scopetime",
+   "manifest": "scopetime/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "invalidstring",
+   "manifest": "invalidstring/Cargo.toml",
+   "kind": "cargo-crate"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Remote Git services and credentials",
+   "why": "Local repo interactions are modeled. Remote hosts and account configuration depend on the opened repository."
+  },
+  {
+   "what": "Other Git workflow tabs",
+   "why": "History, blame, merge, stashes and signing share asynchronous Git support and are not expanded in this map."
+  }
+ ]
+}

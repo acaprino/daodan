@@ -75,6 +75,17 @@ RAN = ("passed", "failed", "xfailed", "xpassed")
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
 VERSION_FILES = (".python-version", ".python-versions")  # what uv reads before a pyproject's requires-python
 TOX_ONLY = re.compile(r"\{|^[!\w,.-]+:\s")  # a tox substitution, or a factor's condition: Daodan evaluates neither
+TOX_WORK = f"{preparation.STATE}/tox-work"  # isolated tox workdir per run (`--notest` in prepare, offline in execute)
+
+
+def _tox_env(argv: list[str]) -> str | None:
+    """Extract the `-e <env>` argument from a tox invocation (`tox run -e py313` or `tox -e py313`), if any."""
+    for idx, word in enumerate(argv):
+        if word in ("-e", "--env") and idx + 1 < len(argv):
+            return argv[idx + 1]
+        if word.startswith("-e") and len(word) > 2:
+            return word[2:]
+    return None
 
 
 def external(callee: dict) -> dict:
@@ -183,6 +194,20 @@ def plan(record: dict, files: list[str], read) -> dict:
     tests = sorted([*(test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
                     *dynamic.scripted(record, [root or "." for root in premap.roots(record, ("python-project",))])],
                    key=lambda test: (test["root"], test["runner"]))
+    # When a root already has a clean pytest/unittest entry (no unexpanded TOX_ONLY deps), keep it unless the user
+    # explicitly selected tox; when pytest/unittest has TOX_ONLY deps and tox is present, let tox run instead.
+    tox_roots = {t["root"] for t in tests if t.get("runner") == "tox"}
+    clean_direct = {
+        t["root"] for t in tests if t.get("runner") in ("pytest", "unittest")
+        and not any(TOX_ONLY.search(line) for line in (t.get("deps") or {}).get("requirements", ()))
+    }
+    tests = [
+        t for t in tests
+        if not (t.get("runner") == "tox" and t["root"] in clean_direct
+                and t.get("by") != "user" and t.get("source") != "user")
+        and not (t.get("runner") in ("pytest", "unittest") and t["root"] in tox_roots
+                 and t["root"] not in clean_direct)
+    ]
     if not tests:
         return {"runs": [], "toolchains": [], "gaps": [{
             "kind": "no_test_command",
@@ -218,6 +243,12 @@ def plan(record: dict, files: list[str], read) -> dict:
             toolchains.append(install)
         request = _request(stated, env) if picked else None
         deps = test.get("deps")
+        if test["runner"] == "tox":
+            argv = list(test.get("argv") or ["tox", "run"])
+            runs.append({"root": root, "runner": "tox", "declared_in": test.get("declared_in"),
+                         "argv": argv, "tox_env": _tox_env(argv), "env": None, "manager": None, "install": False,
+                         **({"deps": deps} if deps else {})})
+            continue
         unexpanded = [line for line in (deps or {}).get("requirements", ()) if TOX_ONLY.search(line)]
         if unexpanded:
             gaps.append({"kind": "test_dependencies_not_installed", "path": deps["declared_in"],
@@ -284,7 +315,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["env"] is not None and run["env"] not in restores.setdefault(run["manager"], []):
             restores[run["manager"]].append(run["env"])
     vcs = planned.get("vcs") or {"names": [], "hosts": []}
+    has_tox = any(run["runner"] == "tox" for run in runs)
     needs = preparation.setup({"uv", *(["git"] if vcs["names"] or vcs["hosts"] else []),
+                               *(["tox"] if has_tox else ()),
                                *(need for manager in restores
                                  for need in preparation.RESTORES[manager].get("needs", ()))})
     apart = not vcs["names"] and not vcs["hosts"]  # no git (`preparation.IMAGE_NEEDS`)
@@ -307,8 +340,31 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                *function("run", '"$py" "$@"'),
                # an arbitrary command, its environment first on the path as an activated one is
                *(function("script", 'env PATH="${py%/*}:$PATH" "$@"')
-                 if any(run.get("script") for run in runs) else ())]
+                 if any(run.get("script") for run in runs) else ()),
+               *(["toxrun() {", "  n=$1; folder=$2; work=$3; shift 3",
+                  f'  vpy=$(ls "$work"/*/bin/python 2>/dev/null | head -n 1); vpy=${{vpy:-{PYTHON3}}}',
+                  '  [ -x "$vpy" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
+                  '  echo "DAODAN-DYNAMIC $n python $("$vpy" -c \'import sys; print("%d.%d.%d" % '
+                  'sys.version_info[:3], int(hasattr(sys, "monitoring")))\')"',
+                  '  "$vpy" -c \'import sys; sys.exit(not hasattr(sys, "monitoring"))\' || return',
+                  "  start=$(date +%s)",
+                  f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                  f' timeout -s INT -k 30 {LIMIT} tox run --workdir "$work" --skip-pkg-install'
+                  ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT "$@" )'
+                  f' > {OUT}/tests-$n.log 2>&1',
+                  '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+                 if has_tox else ())]
     for number, run in enumerate(runs):
+        if run["runner"] == "tox":
+            work = f"{TOX_WORK}-{number}"
+            env_flags = ["-e", run["tox_env"]] if run.get("tox_env") else []
+            prepare.append(f"( cd {shlex.quote('/work/' + run['root'])} && tox run --workdir {shlex.quote(work)}"
+                           f" {shlex.join([*env_flags, '--notest'])} ) > /tmp/daodan-tox-{number}.log 2>&1 || {{"
+                           f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 12 /tmp/daodan-tox-{number}.log;"
+                           " echo DAODAN-DYNAMIC-END; } >&2")
+            execute.append(f"toxrun {number} {shlex.quote(run['root'])} {shlex.quote(work)}"
+                           + (f" {shlex.join(env_flags)}" if env_flags else ""))
+            continue
         python = _interpreter(number, run)
         if run["env"] is None:
             prepare.append(f"uv venv -q --python python3 {VENVS}/.daodan-{number} >&2")
@@ -335,14 +391,19 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
 
 def sites(folder: Path, run: int | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (one per process, `observed-<run>-<pid>.json`; of one run
-    or of all), each site once with every callee a process saw there."""
+    or of all), each site once with every callee a process saw there. The project's processes write in that
+    folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not as the recorder writes
+    it is left out."""
     merged: dict = {}
     for path in sorted(Path(folder).glob(f"observed-{'*' if run is None else run}-*.json")):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = dynamic.decoded(dynamic.recorded(path))
         except (OSError, ValueError):
             continue  # a process killed while it wrote: its file is no observation
-        for site in data.get("sites") or ():
+        found = data.get("sites") if isinstance(data, dict) else None
+        for site in found if isinstance(found, list) else ():
+            if not dynamic.well_formed(site):
+                continue
             key = (site["file"], site["line"], site["column"], site["name"], site["role"])
             entry = merged.setdefault(key, {**site, "callees": {}})
             entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})
@@ -379,7 +440,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
     def gap(kind: str, detail: str) -> dict:
         return {"kind": kind, "path": run["root"], "detail": detail}
 
-    command = f"{'' if run.get('script') else 'python '}{' '.join(run['argv'])} in {run['root']}"
+    command = f"{'' if run.get('script') or run['runner'] == 'tox' else 'python '}{' '.join(run['argv'])} in {run['root']}"
     if "no-python" in marks:
         return entry, [gap("tests_not_started", f"{command}: no Python environment to run it in (its restore "
                                                 "failed, or the manager made none)")]
@@ -468,11 +529,12 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         said = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
         run = runs[int(number)]
         if what == "deps-failed":
-            deps = run["deps"]
+            deps = run.get("deps") or {"declared_in": run.get("declared_in") or run["root"]}
             named = [*deps.get("requirements", ()), *(f"group {name}" for name in deps.get("groups", ())),
                      *(f"extra {name}" for name in deps.get("extras", ()))]
+            label = f" ({', '.join(named)})" if named else ""
             gaps.append({"kind": "test_dependencies_not_installed", "path": deps["declared_in"],
-                         "detail": f"the tests' dependencies {deps['declared_in']} declares ({', '.join(named)}) "
+                         "detail": f"the tests' dependencies {deps['declared_in']} declares{label} "
                                    f"could not be installed: {said}"})
             continue
         gaps.append({"kind": "project_not_installed", "path": run["env"],

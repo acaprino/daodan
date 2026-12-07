@@ -1,0 +1,257 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k \"go or cargo or cmake\" -q",
+  "returncode": 1,
+  "results": [
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOPROXY"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "mod",
+        "edit",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-m",
+        "-json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "list",
+        "-e",
+        "-json",
+        "./..."
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "go-module github.com/google/uuid: go.mod",
+      "gap": ""
+    },
+    {
+      "tool": "go",
+      "repository": "google/uuid",
+      "commit": "0f11ee6918f41a04c201eceeadf612a377bc7fbc",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "go",
+        "test",
+        "-vet=off",
+        "./..."
+      ],
+      "returncode": 2,
+      "status": "failed",
+      "evidence": "{\"state\": \"not_started\", \"packages\": {\"not_built\": 1}}",
+      "gap": "[{\"kind\": \"tests_not_started\", \"path\": \".\", \"detail\": \"go test -vet=off ./... in .: 1 packages' tests did not start (exit code 2): # github.com/google/uuid [github.com/google/uuid.test] | ./uuid_test.go:576:19: undefined: testing.F | ./uuid_test.go:586:24: undefined: testing.F | ./uuid_test.go:595:23: undefined: testing.F | FAIL\\tgithub.com/google/uuid [build failed] | FAIL\"}]"
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--locked"
+      ],
+      "returncode": 101,
+      "status": "failed",
+      "evidence": "Updating crates.io index\nerror: cannot create the lock file /work/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "metadata",
+        "--format-version",
+        "1",
+        "--no-deps"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cargo-crate byteorder: Cargo.toml",
+      "gap": ""
+    },
+    {
+      "tool": "cargo",
+      "repository": "BurntSushi/byteorder",
+      "commit": "ec068eefa042d494475db125c4b034bd8e9e34dd",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "{\"state\": \"ran\", \"tests\": {\"passed\": 802, \"failed\": 0}}",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "b=$(mktemp -d) && q=\"$b/.cmake/api/v1\" && mkdir -p \"$q/query\" && : > \"$q/query/codemodel-v2\" && i=\"/daodan/state/prep/$2/init.cmake\" && if [ -f \"$i\" ]; then set -- \"$1\" -C \"$i\"; else set -- \"$1\"; fi && p=\"$1\" && shift && cmake \"$@\" -S . -B \"$b\" ${p:+--preset \"$p\"} >&2 && cd \"$q/reply\" && for f in *.json; do printf \"\\036%s\\n\" \"$f\"; cat \"$f\"; done",
+        "cmake",
+        "",
+        "root"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake returned its model",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "cmake-target ogg: CMakeLists.txt",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "configure",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/daodan/state/coverage-build",
+        "-G",
+        "Ninja",
+        "-DBUILD_TESTING=ON"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "oking for include file sys/types.h\n-- Looking for include file sys/types.h - found\n-- Looking for sys/types.h\n-- Looking for sys/types.h - found\n-- Looking for stdint.h\n-- Looking for stdint.h - found\n-- Looking for stddef.h\n-- Looking for stddef.h - found\n-- Check size of int16_t\n-- Check size of int16_t - done\n-- Check size of uint16_t\n-- Check size of uint16_t - done\n-- Check size of u_int16_t\n-- Check size of u_int16_t - done\n-- Check size of int32_t\n-- Check size of int32_t - done\n-- Check size of uint32_t\n-- Check size of uint32_t - done\n-- Check size of u_int32_t\n-- Check size of u_int32_t - done\n-- Check size of int64_t\n-- Check size of int64_t - done\n-- Check size of short\n-- Check size of short - done\n-- Check size of int\n-- Check size of int - done\n-- Check size of long\n-- Check size of long - done\n-- Check size of long long\n-- Check size of long long - done\n-- Configuring done (0.9s)\n-- Generating done (0.0s)\n-- Build files have been written to: /daodan/state/coverage-build\nCMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):\n  Compatibility with CMake < 3.10 will be removed from a future version of\n  CMake.\n\n  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax\n  to tell CMake that the project requires at least <min> but has been updated\n  to work with policies introduced by <max> or earlier.\nThis warning is for project developers.  Use -Wno-author or -Wno-deprecated\nto suppress it.",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/coverage-build",
+        "--parallel",
+        "2"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "[1/7] Building C object CMakeFiles/ogg.dir/src/bitwise.c.o\n[2/7] Building C object CMakeFiles/ogg.dir/src/framing.c.o\n[3/7] Building C object CMakeFiles/test_bitwise.dir/src/bitwise.c.o\n[4/7] Linking C static library libogg.a\n[5/7] Linking C executable test_bitwise\n[6/7] Building C object CMakeFiles/test_framing.dir/src/framing.c.o\n[7/7] Linking C executable test_framing",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "xiph/ogg",
+      "commit": "be05b13e98b048f0b5a0f5fa8ce514d56db5f822",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "/daodan/state/coverage-build",
+        "--output-on-failure",
+        "--no-tests=error"
+      ],
+      "returncode": 8,
+      "status": "failed",
+      "evidence": "Test project /daodan/state/coverage-build\nNo tests were found!!!\nErrors while running CTest",
+      "gap": "[]"
+    }
+  ]
+}

@@ -1,0 +1,806 @@
+{
+  "case": "gorm",
+  "root": "gorm",
+  "scope": "sistema",
+  "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "GORM",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Go object-relational mapper with SQL statement construction, query and write callbacks, migration and transaction APIs.",
+      "proof": [
+        {
+          "at": "gorm.go:138",
+          "has": "func Open("
+        }
+      ]
+    },
+    {
+      "name": "ORM database API",
+      "type": "funzionalità",
+      "members": [
+        "gorm.go",
+        "chainable_api.go",
+        "finisher_api.go",
+        "generics.go"
+      ],
+      "what": "Public Go library API used by a host application.",
+      "proof": [
+        {
+          "at": "finisher_api.go:174",
+          "has": "func (db *DB) Find"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Dialect and connection pool",
+      "type": "funzionalità",
+      "members": [
+        "gorm.go",
+        "interfaces.go",
+        "prepare_stmt.go"
+      ],
+      "what": "Connects a caller-supplied dialect and exposes context-aware database operations through the connection pool.",
+      "proof": [
+        {
+          "at": "gorm.go:211",
+          "has": "config.Dialector.Initialize(db)"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Statement callbacks",
+      "type": "funzionalità",
+      "members": [
+        "callbacks.go",
+        "callbacks"
+      ],
+      "what": "Executes the ordered callback chains for database operations and model hooks.",
+      "proof": [
+        {
+          "at": "callbacks/callbacks.go:52",
+          "has": "queryCallback.Register(\"gorm:query\", Query)"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Model schema and SQL clauses",
+      "type": "funzionalità",
+      "members": [
+        "schema",
+        "clause",
+        "statement.go"
+      ],
+      "what": "Parses model metadata and assembles statement clauses and variables.",
+      "proof": [
+        {
+          "at": "callbacks.go:111",
+          "has": "stmt.Parse"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Result scanner",
+      "type": "funzionalità",
+      "members": [
+        "scan.go"
+      ],
+      "what": "Maps result rows from the configured database into the supplied Go destination.",
+      "proof": [
+        {
+          "at": "callbacks/query.go:27",
+          "has": "gorm.Scan(rows, db, 0)"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Schema migrator",
+      "type": "funzionalità",
+      "members": [
+        "migrator.go",
+        "migrator"
+      ],
+      "what": "Applies model schema changes through the dialect migrator.",
+      "proof": [
+        {
+          "at": "migrator.go:24",
+          "has": "db.Migrator().AutoMigrate"
+        }
+      ],
+      "inside": "GORM"
+    },
+    {
+      "name": "Integration test harness",
+      "type": "funzionalità",
+      "members": [
+        "tests",
+        "tests/go.mod",
+        "tests/compose.yml"
+      ],
+      "what": "Separate Go module selects and validates database engines with test models and migrations.",
+      "proof": [
+        {
+          "at": "tests/tests_test.go:52",
+          "has": "func OpenTestConnection"
+        }
+      ]
+    },
+    {
+      "name": "Calling Go application",
+      "type": "attore",
+      "position": "external",
+      "what": "Caller that embeds GORM and supplies a dialect, models and operations.",
+      "proof": [
+        {
+          "at": "gorm.go:138",
+          "has": "func Open(dialector Dialector"
+        }
+      ]
+    },
+    {
+      "name": "Configured SQL database",
+      "type": "database",
+      "position": "external",
+      "what": "Caller-configured SQL database behind the dialect and connection interface.",
+      "proof": [
+        {
+          "at": "interfaces.go:34",
+          "has": "ExecContext"
+        }
+      ],
+      "family": "provider",
+      "role": "Application persistence",
+      "mode": "SQL driver"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Runs the pinned Go/database integration workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:39",
+          "has": "./tests/tests_all.sh"
+        }
+      ],
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI matrix",
+      "mode": "CI workflow"
+    },
+    {
+      "name": "SQLite test database",
+      "type": "database",
+      "position": "external",
+      "what": "Embedded file-backed SQLite test database.",
+      "proof": [
+        {
+          "at": "tests/tests_test.go:101",
+          "has": "sqlite.Open(filepath.Join"
+        }
+      ],
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "Embedded SQLite file"
+    },
+    {
+      "name": "Mysql test service",
+      "type": "database",
+      "position": "external",
+      "what": "Independent MySQL service used by integration tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:51",
+          "has": "image:"
+        }
+      ],
+      "registry": "mysql",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    },
+    {
+      "name": "MariaDB test service",
+      "type": "database",
+      "position": "external",
+      "what": "Separate MariaDB service tested with GORM’s MySQL driver.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:94",
+          "has": "image:"
+        }
+      ],
+      "registry": "mariadb",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    },
+    {
+      "name": "Postgres test service",
+      "type": "database",
+      "position": "external",
+      "what": "PostgreSQL service used by integration tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:137",
+          "has": "image:"
+        }
+      ],
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    },
+    {
+      "name": "Microsoft SQL Server test service",
+      "type": "database",
+      "position": "external",
+      "what": "SQL Server service used by integration tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:179",
+          "has": "image:"
+        }
+      ],
+      "registry": "microsoft-sql-server",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    },
+    {
+      "name": "TiDB test service",
+      "type": "database",
+      "position": "external",
+      "what": "TiDB service tested through the MySQL driver.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:221",
+          "has": "uses: Icemap/tidb-action"
+        }
+      ],
+      "registry": "tidb",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    },
+    {
+      "name": "openGauss test service",
+      "type": "database",
+      "position": "external",
+      "what": "openGauss service tested through GORM’s GaussDB driver.",
+      "proof": [
+        {
+          "at": ".github/workflows/tests.yml:254",
+          "has": "image:"
+        }
+      ],
+      "registry": "opengauss",
+      "family": "provider",
+      "role": "Integration test database",
+      "mode": "SQL test service"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Initialize database access",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "ORM database API",
+        "Dialect and connection pool",
+        "Configured SQL database"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Calls the Go library with a configured database dialect."
+        }
+      ],
+      "effects": [
+        {
+          "node": "ORM database API",
+          "what": "Returns a GORM database session."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "Caller supplied dialect and options",
+          "cite": "gorm.go:138",
+          "has": "func Open(dialector Dialector"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Dialect and connection pool",
+          "kind": "attiva",
+          "data": "Initialize the database dialect",
+          "cite": "gorm.go:211",
+          "has": "config.Dialector.Initialize(db)"
+        },
+        {
+          "from": "Dialect and connection pool",
+          "to": "Configured SQL database",
+          "kind": "chiama",
+          "data": "Optional initial liveness check",
+          "cite": "gorm.go:244",
+          "has": "pinger.Ping()"
+        },
+        {
+          "from": "Dialect and connection pool",
+          "to": "ORM database API",
+          "kind": "trasferisce",
+          "data": "Configured connection pool used by the session",
+          "cite": "gorm.go:237",
+          "has": "ConnPool: db.ConnPool"
+        }
+      ]
+    },
+    {
+      "name": "Query records and scan results",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "ORM database API",
+        "Statement callbacks",
+        "Model schema and SQL clauses",
+        "Configured SQL database",
+        "Result scanner"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Calls the find method with models and conditions."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling Go application",
+          "what": "Receives populated destination values."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "Find with destination and conditions",
+          "cite": "finisher_api.go:174",
+          "has": "func (db *DB) Find"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Statement callbacks",
+          "kind": "chiama",
+          "data": "Execute query callbacks",
+          "cite": "finisher_api.go:182",
+          "has": "tx.callbacks.Query().Execute(tx)"
+        },
+        {
+          "from": "Statement callbacks",
+          "to": "Model schema and SQL clauses",
+          "kind": "chiama",
+          "data": "Build query SQL",
+          "cite": "callbacks/query.go:16",
+          "has": "BuildQuerySQL(db)"
+        },
+        {
+          "from": "Statement callbacks",
+          "to": "Configured SQL database",
+          "kind": "chiama",
+          "data": "Execute SQL query through the connection pool",
+          "cite": "callbacks/query.go:19",
+          "has": "ConnPool.QueryContext"
+        },
+        {
+          "from": "Configured SQL database",
+          "to": "Statement callbacks",
+          "kind": "legge",
+          "data": "Returned rows",
+          "cite": "callbacks/query.go:19",
+          "has": "rows, err :="
+        },
+        {
+          "from": "Statement callbacks",
+          "to": "Result scanner",
+          "kind": "chiama",
+          "data": "Scan rows into destination",
+          "cite": "callbacks/query.go:27",
+          "has": "gorm.Scan(rows, db, 0)"
+        },
+        {
+          "from": "Result scanner",
+          "to": "Calling Go application",
+          "kind": "trasferisce",
+          "data": "Destination provided by application",
+          "cite": "finisher_api.go:181",
+          "has": "tx.Statement.Dest = dest"
+        }
+      ]
+    },
+    {
+      "name": "Create database records",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "ORM database API",
+        "Statement callbacks",
+        "Model schema and SQL clauses",
+        "Configured SQL database"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Calls Create with a Go model."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Configured SQL database",
+          "what": "Stores the inserted records when the operation succeeds."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "Model passed to create",
+          "cite": "finisher_api.go:19",
+          "has": "func (db *DB) Create("
+        },
+        {
+          "from": "ORM database API",
+          "to": "Statement callbacks",
+          "kind": "chiama",
+          "data": "Execute create callback chain",
+          "cite": "finisher_api.go:26",
+          "has": "tx.callbacks.Create().Execute(tx)"
+        },
+        {
+          "from": "Statement callbacks",
+          "to": "Model schema and SQL clauses",
+          "kind": "chiama",
+          "data": "Parse model metadata",
+          "cite": "callbacks.go:111",
+          "has": "stmt.Parse"
+        },
+        {
+          "from": "Statement callbacks",
+          "to": "Configured SQL database",
+          "kind": "scrive",
+          "data": "Insert statement and bound values",
+          "cite": "callbacks/create.go:108",
+          "has": "ConnPool.ExecContext"
+        }
+      ]
+    },
+    {
+      "name": "Commit or roll back a transaction",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "ORM database API",
+        "Dialect and connection pool",
+        "Configured SQL database"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Calls Transaction with a callback."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Calling Go application",
+          "what": "Receives a transaction outcome after commit or rollback."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "Run callback within a transaction",
+          "cite": "finisher_api.go:637",
+          "has": "func (db *DB) Transaction"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Dialect and connection pool",
+          "kind": "chiama",
+          "data": "Acquire transactional connection pool",
+          "cite": "finisher_api.go:701",
+          "has": "beginner.BeginTx"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Dialect and connection pool",
+          "kind": "chiama",
+          "data": "Commit on successful callback",
+          "cite": "finisher_api.go:671",
+          "has": "tx.Commit().Error"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Dialect and connection pool",
+          "kind": "chiama",
+          "data": "Rollback when the callback fails or panics",
+          "cite": "finisher_api.go:665",
+          "has": "tx.Rollback()"
+        },
+        {
+          "from": "Dialect and connection pool",
+          "to": "Configured SQL database",
+          "kind": "chiama",
+          "data": "Commit through the configured driver",
+          "cite": "finisher_api.go:718",
+          "has": "committer.Commit()"
+        }
+      ]
+    },
+    {
+      "name": "Migrate caller models",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Calling Go application",
+        "ORM database API",
+        "Schema migrator",
+        "Model schema and SQL clauses",
+        "Configured SQL database"
+      ],
+      "entries": [
+        {
+          "node": "Calling Go application",
+          "kind": "comando",
+          "what": "Calls AutoMigrate with the Go models."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Configured SQL database",
+          "what": "Receives required schema changes through its migrator."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Go application",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "AutoMigrate API entry",
+          "cite": "migrator.go:23",
+          "has": "func (db *DB) AutoMigrate"
+        },
+        {
+          "from": "ORM database API",
+          "to": "Schema migrator",
+          "kind": "chiama",
+          "data": "Delegate to dialect migrator",
+          "cite": "migrator.go:24",
+          "has": "db.Migrator().AutoMigrate"
+        },
+        {
+          "from": "Schema migrator",
+          "to": "Model schema and SQL clauses",
+          "kind": "chiama",
+          "data": "Order model dependencies for migration",
+          "cite": "migrator/migrator.go:123",
+          "has": "m.ReorderModels"
+        },
+        {
+          "from": "Configured SQL database",
+          "to": "Schema migrator",
+          "kind": "legge",
+          "data": "Existing table metadata",
+          "cite": "migrator/migrator.go:125",
+          "has": "queryTx.Migrator().HasTable"
+        },
+        {
+          "from": "Schema migrator",
+          "to": "Configured SQL database",
+          "kind": "scrive",
+          "data": "Create a missing table",
+          "cite": "migrator/migrator.go:126",
+          "has": "execTx.Migrator().CreateTable"
+        },
+        {
+          "from": "Schema migrator",
+          "to": "Configured SQL database",
+          "kind": "scrive",
+          "data": "Add a missing column",
+          "cite": "migrator/migrator.go:156",
+          "has": "execTx.Migrator().AddColumn"
+        }
+      ]
+    },
+    {
+      "name": "Test the database dialect matrix",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Integration test harness",
+        "ORM database API",
+        "SQLite test database",
+        "Mysql test service",
+        "MariaDB test service",
+        "Postgres test service",
+        "Microsoft SQL Server test service",
+        "TiDB test service",
+        "openGauss test service"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Starts the configured test workflow jobs."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Integration test harness",
+          "what": "Runs race-enabled Go suites in the root and integration modules."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Integration test harness",
+          "kind": "attiva",
+          "data": "Launch the integration test harness",
+          "cite": ".github/workflows/tests.yml:39",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "ORM database API",
+          "kind": "chiama",
+          "data": "Recreate test model schemas",
+          "cite": "tests/tests_test.go:133",
+          "has": "DB.AutoMigrate"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "SQLite test database",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:39",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "Mysql test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:82",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "MariaDB test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:125",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "Postgres test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:168",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "Microsoft SQL Server test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:209",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "TiDB test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:242",
+          "has": "./tests/tests_all.sh"
+        },
+        {
+          "from": "Integration test harness",
+          "to": "openGauss test service",
+          "kind": "chiama",
+          "data": "Run declared database fixture job",
+          "cite": ".github/workflows/tests.yml:310",
+          "has": "./tests/tests_all.sh"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [],
+  "gaps": [
+    {
+      "what": "No production database address or schema is part of the library.",
+      "why": "Calling applications configure dialects, connections and models."
+    },
+    {
+      "what": "No web or desktop surface.",
+      "why": "The project exposes Go APIs and a separate test module."
+    },
+    {
+      "what": "Integration database access is represented by service and dialect names.",
+      "why": "The suite uses isolated test databases; this reference does not include credentials."
+    }
+  ]
+}

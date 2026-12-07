@@ -1,0 +1,206 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "pot-desktop",
+  "modules": [
+    {
+      "name": "pot-webview",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "technologies": [
+        "React",
+        "Vite",
+        "Tauri webview",
+        "Tesseract.js"
+      ]
+    },
+    {
+      "name": "pot-native",
+      "root": "src-tauri",
+      "manifest": "src-tauri/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "src-tauri/Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Tauri",
+        "tiny_http",
+        "screenshots"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "pot-native",
+      "to": "pot-webview",
+      "kind": "bundles",
+      "at": "src-tauri/tauri.conf.json:6"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Lingva translation",
+      "type": "servizio o API",
+      "used_by": [
+        "src/services/translate/lingva/index.jsx:6"
+      ]
+    },
+    {
+      "name": "System OCR engine",
+      "type": "servizio o API",
+      "used_by": [
+        "src-tauri/src/system_ocr.rs:46"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "pot-native",
+        "at": "src-tauri/src/main.rs:44",
+        "name": "Native desktop host",
+        "symbol": "src-tauri/src/main.rs::main"
+      },
+      {
+        "module": "pot-webview",
+        "at": "src/main.jsx:20",
+        "name": "React webview bootstrap"
+      }
+    ],
+    "server": [
+      {
+        "module": "pot-native",
+        "at": "src-tauri/src/server.rs:17",
+        "port": 60828,
+        "name": "Configurable loopback HTTP API",
+        "port_in": "src-tauri/src/server.rs:12"
+      },
+      {
+        "module": "pot-webview",
+        "at": "vite.config.js:14",
+        "port": 1420,
+        "name": "Vite development assets",
+        "port_in": "vite.config.js:14"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "ANY",
+      "path": "/",
+      "at": "src-tauri/src/server.rs:37",
+      "handler": "src-tauri/src/server.rs:57"
+    },
+    {
+      "method": "ANY",
+      "path": "/config",
+      "at": "src-tauri/src/server.rs:38",
+      "handler": "src-tauri/src/server.rs:52"
+    },
+    {
+      "method": "ANY",
+      "path": "/translate",
+      "at": "src-tauri/src/server.rs:39",
+      "handler": "src-tauri/src/server.rs:57"
+    },
+    {
+      "method": "ANY",
+      "path": "/selection_translate",
+      "at": "src-tauri/src/server.rs:40",
+      "handler": "src-tauri/src/server.rs:64"
+    },
+    {
+      "method": "ANY",
+      "path": "/input_translate",
+      "at": "src-tauri/src/server.rs:41",
+      "handler": "src-tauri/src/server.rs:69"
+    },
+    {
+      "method": "ANY",
+      "path": "/ocr_recognize",
+      "at": "src-tauri/src/server.rs:42",
+      "handler": "src-tauri/src/server.rs:74"
+    },
+    {
+      "method": "ANY",
+      "path": "/ocr_translate",
+      "at": "src-tauri/src/server.rs:43",
+      "handler": "src-tauri/src/server.rs:83"
+    },
+    {
+      "method": "INVOKE",
+      "path": "cut_image",
+      "at": "src-tauri/src/main.rs:133",
+      "handler": "src-tauri/src/cmd.rs:24",
+      "caller": "src/window/Screenshot/index.jsx:92"
+    },
+    {
+      "method": "INVOKE",
+      "path": "screenshot",
+      "at": "src-tauri/src/main.rs:144",
+      "handler": "src-tauri/src/screenshot.rs:4",
+      "caller": "src/window/Screenshot/index.jsx:24"
+    },
+    {
+      "method": "INVOKE",
+      "path": "system_ocr",
+      "at": "src-tauri/src/main.rs:136",
+      "handler": "src-tauri/src/system_ocr.rs:5",
+      "caller": "src/services/recognize/system/index.jsx:98"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/services/translate/lingva/index.jsx:6",
+      "to": "Lingva translation",
+      "kind": "HTTPS",
+      "what": "Translate text with source and target languages.",
+      "at": "src/services/translate/lingva/index.jsx:6"
+    },
+    {
+      "caller": "src-tauri/src/system_ocr.rs:46",
+      "to": "System OCR engine",
+      "kind": "Windows OCR API",
+      "what": "Recognize a cropped bitmap with the selected language.",
+      "at": "src-tauri/src/system_ocr.rs:46"
+    }
+  ],
+  "stores": {
+    "Pot config": {
+      "kind": "JSON file",
+      "declared_in": "src-tauri/src/config.rs:14",
+      "reads": [
+        "src-tauri/src/config.rs:18"
+      ],
+      "writes": [
+        "src-tauri/src/config.rs:49"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "Tauri frontend development URL",
+      "at": "src-tauri/tauri.conf.json:5"
+    },
+    {
+      "name": "Loopback port persisted in application settings",
+      "at": "src-tauri/src/server.rs:10"
+    },
+    {
+      "name": "Vite development port",
+      "at": "vite.config.js:14"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Native desktop prerequisites",
+      "why": "The Vite frontend is loaded by a Tauri webview. OCR availability, selection capture and system shortcut behavior depend on the platform."
+    }
+  ]
+}

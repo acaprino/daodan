@@ -1,0 +1,34 @@
+{
+  "case": "biff",
+  "commit": "bb789b6bdd2008767f6649865c7e8174e1832d5e",
+  "needs": [
+    {
+      "units": ["project"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "libs/authenticate",
+      "argv": ["clj", "-M:demo"],
+      "port": 8080,
+      "declared_in": "libs/authenticate/deps.edn:14"
+    },
+    {
+      "units": ["project"],
+      "kind": "starts",
+      "surface": "web",
+      "root": "libs/datastar",
+      "argv": ["clj", "-M:demo"],
+      "port": 8080,
+      "declared_in": "libs/datastar/deps.edn:15"
+    },
+    {
+      "units": ["project"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["clojure", "-M:run", "test"],
+      "port": null,
+      "declared_in": "deps.edn:2"
+    }
+  ],
+  "gaps": []
+}

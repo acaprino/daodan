@@ -96,6 +96,11 @@
         "qdrant",
         "weaviate",
         "milvus",
+        "astra-db",
+        "mysql",
+        "mssql",
+        "elevenlabs",
+        "transformers",
         "langchain",
         "openai",
         "anthropic",
@@ -7194,7 +7199,7 @@
   ],
   "gaps": [
     {
-      "what": "All 317 Express routes in server/endpoints/** are registered on apiRouter mounted at /api in server/index.js:98, so full paths span two lines",
+      "what": "About 317 Express routes in server/endpoints/** (routes lists only those a caller of the repository reaches) are registered on apiRouter mounted at /api in server/index.js:98, so full paths span two lines",
       "class": "prefix_elsewhere"
     },
     {
@@ -7206,7 +7211,7 @@
       "class": "dynamic_url"
     },
     {
-      "what": "295 environment variables span 40+ optional LLM providers, 11 vector databases, 14 embedding engines, 7 TTS/STT providers, and 16 web-search engines; config lists core runtime keys while commands.json covers operational/required/security variables and notes the optional provider matrix",
+      "what": "The environment variables span 39 LLM provider adapters (server/utils/AiProviders), 10 vector databases (LanceDB and 9 optional ones), 14 embedding engines, the TTS/STT providers and the agent web-search engines; config lists the core runtime keys while commands.json lists every variable the code or a deployment file reads, 308 in all",
       "class": "dynamic_dispatch"
     },
     {

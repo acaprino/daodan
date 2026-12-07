@@ -1,0 +1,373 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/gui/controllers/files_controller.go",
+      "language": "Go"
+    },
+    {
+      "path": "pkg/integration/clients/go_test.go",
+      "language": "Go"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "github.com/jesseduffield/lazygit",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "pkg",
+        "cmd"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "go",
+      "version": "1.26.x",
+      "declared_in": ".github/workflows/ci.yml#L4"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "dario.cat/mergo",
+      "declared": "v1.0.2",
+      "resolved": "v1.0.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/adrg/xdg",
+      "declared": "v0.5.3",
+      "resolved": "v0.5.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/atotto/clipboard",
+      "declared": "v0.1.4",
+      "resolved": "v0.1.4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/aybabtme/humanlog",
+      "declared": "v0.4.1",
+      "resolved": "v0.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/cli/go-gh/v2",
+      "declared": "v2.16.2",
+      "resolved": "v2.16.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/cloudfoundry/jibber_jabber",
+      "declared": "v0.0.0-20151120183258-bcc4c8345a21",
+      "resolved": "v0.0.0-20151120183258-bcc4c8345a21",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/creack/pty",
+      "declared": "v1.1.24",
+      "resolved": "v1.1.24",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/go-errors/errors",
+      "declared": "v1.5.1",
+      "resolved": "v1.5.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/gookit/color",
+      "declared": "v1.6.1",
+      "resolved": "v1.6.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/integrii/flaggy",
+      "declared": "v1.8.0",
+      "resolved": "v1.8.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/jesseduffield/generics",
+      "declared": "v0.0.0-20250517122708-b0b4a53a6f5c",
+      "resolved": "v0.0.0-20250517122708-b0b4a53a6f5c",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/jesseduffield/lazycore",
+      "declared": "v0.0.0-20221012050358-03d2e40243c5",
+      "resolved": "v0.0.0-20221012050358-03d2e40243c5",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/kardianos/osext",
+      "declared": "v0.0.0-20190222173326-2bc1f35cddc0",
+      "resolved": "v0.0.0-20190222173326-2bc1f35cddc0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/karimkhaleel/jsonschema",
+      "declared": "v0.0.0-20231001195015-d933f0d94ea3",
+      "resolved": "v0.0.0-20231001195015-d933f0d94ea3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/kyokomi/emoji/v2",
+      "declared": "v2.2.14",
+      "resolved": "v2.2.14",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/lucasb-eyer/go-colorful",
+      "declared": "v1.4.1",
+      "resolved": "v1.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/mgutz/str",
+      "declared": "v1.2.0",
+      "resolved": "v1.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/mitchellh/go-ps",
+      "declared": "v1.0.0",
+      "resolved": "v1.0.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/petermattis/goid",
+      "declared": "v0.0.0-20250813065127-a731cc31b4fe",
+      "resolved": "v0.0.0-20250813065127-a731cc31b4fe",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/rivo/uniseg",
+      "declared": "v0.4.7",
+      "resolved": "v0.4.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/sahilm/fuzzy",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/samber/lo",
+      "declared": "v1.53.0",
+      "resolved": "v1.53.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/sanity-io/litter",
+      "declared": "v1.5.8",
+      "resolved": "v1.5.8",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/sasha-s/go-deadlock",
+      "declared": "v0.3.9",
+      "resolved": "v0.3.9",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/sirupsen/logrus",
+      "declared": "v1.10.2",
+      "resolved": "v1.10.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/spf13/afero",
+      "declared": "v1.15.0",
+      "resolved": "v1.15.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/spkg/bom",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/stefanhaller/git-todo-parser",
+      "declared": "v0.0.7-0.20250905083220-c50528f08304",
+      "resolved": "v0.0.7-0.20250905083220-c50528f08304",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/stefanhaller/tcell/v3",
+      "declared": "v3.6.1-0.20261201162537-c0ad184c2262",
+      "resolved": "v3.6.1-0.20261201162537-c0ad184c2262",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/stretchr/testify",
+      "declared": "v1.12.1",
+      "resolved": "v1.12.1",
+      "scope": "test",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "github.com/xo/terminfo",
+      "declared": "v1.2.0",
+      "resolved": "v1.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "golang.org/x/exp",
+      "declared": "v0.0.0-20240719175910-8a7402abbf56",
+      "resolved": "v0.0.0-20240719175910-8a7402abbf56",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "golang.org/x/sync",
+      "declared": "v0.24.0",
+      "resolved": "v0.24.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "golang.org/x/sys",
+      "declared": "v0.49.0",
+      "resolved": "v0.49.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "gopkg.in/ozeidan/fuzzy-patricia.v3",
+      "declared": "v3.0.0",
+      "resolved": "v3.0.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "gopkg.in/yaml.v3",
+      "declared": "v3.0.1",
+      "resolved": "v3.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "tcell",
+      "unit": "github.com/jesseduffield/lazygit",
+      "evidence": "go.mod#L40"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The application uses a terminal and a local Git executable."
+  },
+  "traps": [
+    "The Unix just test recipe includes integration tests. Its Windows variant runs unit tests only.",
+    "go.sum records checksums and is not a module lockfile.",
+    "Installing @latest can select a version other than this pinned checkout."
+  ]
+}

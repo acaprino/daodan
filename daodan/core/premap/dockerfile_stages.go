@@ -4,8 +4,8 @@
 // before the first FROM; each instruction with its lines, its words expanded as BuildKit expands them with the
 // stage's ARG and ENV values, the names it references that no ARG or ENV gives (`unmatched`: the base image's
 // environment may), and its flags; and what the build's .dockerignore leaves out of its context, by BuildKit's
-// own matcher. Daodan builds it with BuildKit at the version `premap/dockerfile.py` pins; it reads the files and
-// runs nothing.
+// own matcher. With `--cli`, a `docker` command a CI step runs, as Buildx's own `build` command reads it. Daodan
+// builds it with BuildKit and Buildx at the versions `premap/dockerfile.py` pins; it reads the files and runs nothing.
 package main
 
 import (
@@ -21,6 +21,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/docker/buildx/commands"
+	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
 	"github.com/moby/buildkit/frontend/dockerfile/linter"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
@@ -132,10 +134,32 @@ const dotenvValues = "/daodan/state/dotenv-values.json"
 
 var reference = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`) // a variable Compose interpolates
 
+// Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the
+// default override beside it, which Compose merges by itself when no file is named (`_overrides` in
+// premap/compose.py). Several files are a secondary file layered over its primary (`_layer` there).
+func fileArgs(files []string) []string {
+	args := []string{}
+	for _, file := range files {
+		args = append(args, "-f", file)
+	}
+	for _, name := range []string{"compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"} {
+		if len(files) != 1 || name != files[0] {
+			continue
+		}
+		for _, override := range []string{"compose.override.yml", "compose.override.yaml",
+			"docker-compose.override.yml", "docker-compose.override.yaml"} {
+			if info, err := os.Stat(override); err == nil && !info.IsDir() {
+				return append(args, "-f", override)
+			}
+		}
+	}
+	return args
+}
+
 // Compose's model of `file`, in its folder: once with the values of its folder's tracked .env in the environment,
 // which Compose prefers to the file's placeholders (the model the build reads), once with nothing interpolated (what
 // names a variable). An error is Compose's own words of the run without the values, which hold none.
-func models(file, root string) (real, raw composed, values map[string]string, err error) {
+func models(files []string, root string) (real, raw composed, values map[string]string, err error) {
 	known := map[string]map[string]string{}
 	if data, readErr := os.ReadFile(dotenvValues); readErr == nil {
 		_ = json.Unmarshal(data, &known)
@@ -144,7 +168,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 	env, _ := filepath.Rel(root, filepath.Join(here, ".env"))
 	values = known[filepath.ToSlash(env)]
 	run := func(into *composed, extra []string, more ...string) error {
-		command := exec.Command("docker-compose", append([]string{"-f", file, "config", "--format", "json"}, more...)...)
+		command := exec.Command("docker-compose", append(append(fileArgs(files), "config", "--format", "json"), more...)...)
 		command.Env = append(os.Environ(), extra...)
 		out, err := command.Output()
 		if err == nil {
@@ -157,7 +181,7 @@ func models(file, root string) (real, raw composed, values map[string]string, er
 		given = append(given, name+"="+value)
 	}
 	if err = run(&real, given); err != nil {
-		command := exec.Command("docker-compose", "-f", file, "config", "--format", "json")
+		command := exec.Command("docker-compose", append(fileArgs(files), "config", "--format", "json")...)
 		if _, plain := command.Output(); plain != nil {
 			if exit, ok := plain.(*exec.ExitError); ok {
 				return real, raw, values, errors.New(strings.TrimSpace(string(exit.Stderr)))
@@ -189,7 +213,7 @@ func emit(value any) {
 	}
 }
 
-// With `--compose <file>`, each service's build of the Compose model of the file in the working folder (`models`),
+// With `--compose <file>...`, each service's build of the Compose model of the files in the working folder (`models`),
 // its paths relative to that folder: {builds: [{service, dockerfile, context, args, target, stages, dockerignore,
 // excluded, dotenv}], errors: [{service, dockerfile, error}]}, a build whose Dockerfile or ignore file does not read
 // an error; otherwise {stages, dockerignore, excluded}, the context the Dockerfile's folder. `dockerignore` and
@@ -198,12 +222,16 @@ func emit(value any) {
 // a context or a Dockerfile that does is read where it names a path of the checkout, else it is an error naming the
 // variable; `dotenv` ({name: file}) names those variables.
 func main() {
-	if len(os.Args) == 3 && os.Args[1] == "--compose" {
+	if len(os.Args) >= 3 && os.Args[1] == "--cli" {
+		cli(os.Args[2:])
+		return
+	}
+	if len(os.Args) >= 3 && os.Args[1] == "--compose" {
 		root := os.Getenv("DAODAN_COPY") // the copy of the checkout
 		if root == "" {
 			root = "/work"
 		}
-		model, raw, values, err := models(os.Args[2], root)
+		model, raw, values, err := models(os.Args[2:], root)
 		if err != nil {
 			fail(err)
 		}
@@ -299,7 +327,7 @@ func main() {
 		return
 	}
 	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: daodan-dockerfile <Dockerfile> <build arguments as JSON> | --compose <compose file>")
+		fmt.Fprintln(os.Stderr, "usage: daodan-dockerfile <Dockerfile> <build arguments as JSON> | --compose <compose file>...")
 		os.Exit(2)
 	}
 	given := map[string]string{}
@@ -533,4 +561,85 @@ func read(path string, given map[string]string) ([]stage, error) {
 		out = append(out, item)
 	}
 	return out, nil
+}
+
+// With `--cli <word>...`, a `docker` command as Buildx's own `build` command reads it: the words it is called by (its
+// path, `docker buildx build`, and the aliases it declares: `docker build`, `docker image build`...) and its flags,
+// parsed by its own flag set; the command is never run, and no engine is reached. For a build, {dockerfile, context,
+// target, args, stages, dockerignore, excluded} as the Dockerfile mode prints them, paths relative to the working
+// folder; {} for a command that is no build; an error for a build whose context or Dockerfile is no file of the
+// checkout (a URL, `-`, a path outside it). An argument given without a value takes it from the environment, which
+// is not the CI's: it is left out.
+func cli(words []string) {
+	dockerCli, err := dockercli.NewDockerCli()
+	if err != nil {
+		fail(err)
+	}
+	build, _, err := commands.NewRootCmd("buildx", false, dockerCli).Find([]string{"build"})
+	if err != nil {
+		fail(err)
+	}
+	called := append([]string{"docker " + build.CommandPath()}, strings.Split(build.Annotations["aliases"], ", ")...)
+	var rest []string
+	found := false
+	for _, alias := range called {
+		head := strings.Fields(alias)
+		if len(head) > 0 && len(words) >= len(head) && strings.Join(words[:len(head)], " ") == strings.Join(head, " ") {
+			rest, found = words[len(head):], true
+			break
+		}
+	}
+	if !found {
+		emit(map[string]any{})
+		return
+	}
+	if err := build.ParseFlags(rest); err != nil {
+		fail(err)
+	}
+	if len(build.Flags().Args()) != 1 {
+		fail(fmt.Errorf("%s takes one context, given %d", build.CommandPath(), len(build.Flags().Args())))
+	}
+	root := os.Getenv("DAODAN_COPY")
+	if root == "" {
+		root = "/work"
+	}
+	here, _ := os.Getwd()
+	context := filepath.Join(here, build.Flags().Args()[0])
+	file, _ := build.Flags().GetString("file")
+	if file == "" {
+		file = filepath.Join(context, "Dockerfile")
+	} else if !filepath.IsAbs(file) {
+		file = filepath.Join(here, file) // the CLI's: relative to the folder it runs in
+	}
+	for _, path := range []string{context, file} {
+		rel, relErr := filepath.Rel(root, path)
+		if _, missing := os.Stat(path); relErr != nil || rel == ".." || strings.HasPrefix(rel, "../") || missing != nil {
+			fail(fmt.Errorf("%s is no file or folder of the checkout", filepath.ToSlash(path)))
+		}
+	}
+	given := map[string]string{}
+	values, _ := build.Flags().GetStringArray("build-arg")
+	for _, value := range values {
+		if key, text, ok := strings.Cut(value, "="); ok {
+			given[key] = text
+		}
+	}
+	target, _ := build.Flags().GetString("target")
+	stages, err := read(file, given)
+	if err != nil {
+		fail(err)
+	}
+	ignore, excluded, err := ignored(context, file)
+	if err != nil {
+		fail(err)
+	}
+	relContext, _ := filepath.Rel(here, context)
+	relFile, _ := filepath.Rel(here, file)
+	out := map[string]any{"dockerfile": filepath.ToSlash(relFile), "context": filepath.ToSlash(relContext),
+		"target": target, "args": given, "stages": stages}
+	if ignore != "" {
+		ignore, _ = filepath.Rel(here, ignore)
+		out["dockerignore"], out["excluded"] = filepath.ToSlash(ignore), excluded
+	}
+	emit(out)
 }

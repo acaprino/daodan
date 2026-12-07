@@ -1,0 +1,82 @@
+{
+ "mode": "G",
+ "model": "haiku",
+ "commands": {
+  "schema": "daodan/box/v1",
+  "box": "commands",
+  "version": 6,
+  "state": "ran",
+  "engine": "command",
+  "output": {
+   "commands": [
+    {
+     "kind": "starts",
+     "root": ".",
+     "argv": [
+      "clj",
+      "-M:run",
+      "dev"
+     ],
+     "source": "project",
+     "declared_in": "README.md:32",
+     "has": "clj -M:run dev",
+     "rests_on": [],
+     "why": "The README's dev command starts the app. It is written for a project cloned from biff-starter, and this checkout is the framework repo. The :run alias is not confirmed here because deps.edn was not shown. The README places the app at localhost:8080.",
+     "port": 8080,
+     "runner": null,
+     "build": null,
+     "prepare": null,
+     "status": "added",
+     "modules": {
+      "project": [
+       "web"
+      ]
+     },
+     "premap": {}
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "tests",
+     "why": "No test command appears in the text read. There are no NODES, no FOUND commands, and no README or AGENTS.md line names a test command. No build or manifest file was shown, so no test runner can be inferred.",
+     "unit": "project"
+    }
+   ]
+  },
+  "gaps": []
+ },
+ "runnable": null,
+ "units": [
+  "project"
+ ],
+ "cost": {
+  "calls": 2,
+  "sent": 24728,
+  "repeated": 6076,
+  "received": 1460,
+  "selection_calls": 0,
+  "selection_sent": 0,
+  "selection_received": 0
+ },
+ "calls": [
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[],\"gaps\":[{\"kind\":\"starts\",\"why\":\"The only start command in the text is `clj -M:run dev` in README.md:32, which the README gives for a new project cloned from biff-starter. This tree is the Biff framework itself, and no deps.edn, alias, or node in the text shows that `:run` exists here, so I cannot confirm a development start for this module.\"},{\"kind\":\"tests\",\"why\":\"No test command, test runner, or test node appears in the README files, the file listing, or the declared nodes. The one CSS file shown (libs/admin/dev/tailwind.css) does not indicate how tests run.\"}],\"read\":[{\"path\":\"AGENTS.md\",\"from\":null,\"to\":null}]}\n"
+  },
+  {
+   "unit": "=== README.md ===",
+   "pick": false,
+   "read": [
+    "README.md",
+    "AGENTS.md"
+   ],
+   "last": false,
+   "answer": "{\"commands\":[{\"kind\":\"starts\",\"node\":null,\"args\":[],\"root\":\".\",\"argv\":[\"clj\",\"-M:run\",\"dev\"],\"source\":\"project\",\"declared_in\":\"README.md:32\",\"has\":\"clj -M:run dev\",\"rests_on\":[],\"why\":\"The README's dev command starts the app. It is written for a project cloned from biff-starter, and this checkout is the framework repo. The :run alias is not confirmed here because deps.edn was not shown. The README places the app at localhost:8080.\",\"surface\":\"web\",\"port\":8080,\"runner\":null,\"premap_id\":null,\"build\":null,\"prepare\":null}],\"gaps\":[{\"kind\":\"tests\",\"why\":\"No test command appears in the text read. There are no NODES, no FOUND commands, and no README or AGENTS.md line names a test command. No build or manifest file was shown, so no test runner can be inferred.\"}],\"read\":[{\"path\":\"CHANGELOG.md\",\"from\":null,\"to\":null}]}\n"
+  }
+ ]
+}

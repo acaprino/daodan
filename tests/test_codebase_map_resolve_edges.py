@@ -68,6 +68,23 @@ class EdgeStoreTests(unittest.TestCase):
         with open_snapshot(self.manifest) as store:
             return resolve_edges.read_edge_store(self.edges, store)
 
+    def test_status_reuses_verified_edge_metadata_only_while_the_store_is_unchanged(self):
+        from daodan.core.store_graph import database_stamp
+
+        self.answer_run()
+        cacheable = database_stamp(self.manifest) is not None and database_stamp(self.edges) is not None
+        read_store = engine_pass.read_edge_store
+        with mock.patch.object(engine_pass, "read_edge_store", wraps=read_store) as read:
+            first = engine_pass.edge_state(self.manifest)
+            self.assertEqual(engine_pass.edge_state(self.manifest), first)
+            if cacheable:
+                self.assertEqual(read.call_count, 1)
+
+            changed = self.edges.with_suffix(".new")
+            changed.write_bytes(b"invalid edge database")
+            os.replace(changed, self.edges)
+            self.assertEqual(engine_pass.edge_state(self.manifest)["state"], "stale")
+
     def unresolved_run_reference(self):
         for identity, resolution, payload in self.references():
             if payload["file"] == "app/use.py" and resolution == "unresolved" \
@@ -97,7 +114,7 @@ class EdgeStoreTests(unittest.TestCase):
         edges, binding, reason = self.stored_edges()
         self.assertIsNone(edges)
         self.assertIsNone(binding)
-        self.assertIn("invalid engine edge store", reason)
+        self.assertIn("corrupt engine edge store", reason)
 
     def test_resolver_version_mismatch_is_rejected(self):
         self.answer_run()
@@ -370,6 +387,20 @@ class PassLifecycleTests(unittest.TestCase):
             self.assertEqual(resolve_edges.main([str(self.manifest), "--pass", "--run-commands", "preselected"]), 1)
         self.assertEqual(run.call_args.kwargs["run_commands"], "preselected")
 
+    def test_the_pass_cli_reports_failed_assembly_even_with_available_languages(self):
+        import contextlib
+        import io
+        from daodan.core import pipeline
+
+        result = {
+            pipeline.LinkCalls.NAME: {"available": True, "languages": {"python": {"state": "fresh"}}},
+            pipeline.AssembleGraph.NAME: {"assembly": {"state": "failed", "gaps": []}},
+        }
+        out = io.StringIO()
+        with mock.patch.object(pipeline, "run", return_value=result), contextlib.redirect_stdout(out):
+            self.assertEqual(resolve_edges.main([str(self.manifest), "--pass"]), 1)
+        self.assertEqual(json.loads(out.getvalue())["assembly"]["state"], "failed")
+
     def test_a_background_pass_is_running_while_its_process_lives(self):
         child = mock.Mock(pid=os.getpid())
         with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
@@ -386,6 +417,33 @@ class PassLifecycleTests(unittest.TestCase):
         state = resolve_edges.edge_state(self.manifest)
         self.assertEqual(state["state"], "failed")
         self.assertIn(resolve_edges.LOG_NAME, state["reason"])
+
+    def test_a_record_with_an_exit_code_or_of_another_process_with_its_number_is_no_running_pass(self):
+        """The record stays after the pass: once its exit code is there the pass ended, whatever process has its number
+        now; and a living process that started at another time than the record says is not the pass, so nothing ends
+        it (`reset_pass`, `stop_pass`)."""
+        self.record(pid=os.getpid(), started_at="2026-11-08T00:00:00Z", exit_code=0)
+        ended = resolve_edges.pass_state(self.manifest)
+        self.assertEqual(ended["state"], "failed")
+        self.assertIn("exit code 0", ended["reason"])
+        mine = engine_pass._process_started(os.getpid())
+        if mine is None:
+            self.skipTest("this system says no start time of a process")
+        self.assertEqual(mine, engine_pass._process_started(os.getpid()))
+        self.assertIsNone(engine_pass._process_started(0))
+        self.record(pid=os.getpid(), process_started=mine)
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "running")
+        self.record(pid=os.getpid(), process_started="of-another-boot:1")
+        self.assertEqual(resolve_edges.pass_state(self.manifest)["state"], "failed")
+        with mock.patch.object(engine_pass, "_terminate_tree") as terminate:
+            self.assertEqual(resolve_edges.stop_pass(self.manifest, "asked")["stopped"], False)
+            self.assertEqual(resolve_edges.reset_pass(self.manifest)["state"], "failed")
+        terminate.assert_not_called()
+        with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
+                mock.patch.object(engine_pass, "_spawn_detached", return_value=mock.Mock(pid=os.getpid())):
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "started")
+        kept = json.loads(resolve_edges.running_record(self.manifest).read_text(encoding="utf-8"))
+        self.assertEqual(kept["process_started"], mine)
 
     def test_on_windows_the_pass_has_a_console_of_its_own_and_no_window(self):
         """Under DETACHED_PROCESS the interpreter a venv's launcher starts opens a console window, and closing that
@@ -776,6 +834,43 @@ class MultiLanguageTests(unittest.TestCase):
         self.assertEqual(sorted(language for language, entry in binding["languages"].items() if entry["coverage"]),
                          ["python", "typescript"])
 
+    def test_a_store_that_cannot_be_read_is_not_replaced_and_one_of_another_snapshot_is(self):
+        """A stage's write keeps the other languages' rows: when the read of the store fails (locked, busy), the write
+        fails with the reason and the store stays; a file that is no store, or a store bound to another snapshot
+        revision, is replaced, as its rows are not this graph's."""
+        import sqlite3
+        from daodan.core import edge_store
+        store = resolve_edges.default_edge_store(self.manifest)
+        write_answers(self.manifest, store, {("app/use.py", 3): [end("app/tool.py", "run", 2)]},
+                      languages=("python",))
+        before, real = store.read_bytes(), sqlite3.connect
+
+        def locked(*args, **options):
+            if options.get("uri") and "engine-edges" in str(args[0]):  # the read of the edge store
+                raise sqlite3.OperationalError("database is locked")
+            return real(*args, **options)
+
+        with mock.patch.object(edge_store.sqlite3, "connect", side_effect=locked), \
+                self.assertRaises(OSError) as refused:
+            write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                          resolver="tsstub@1.0", languages=("typescript",))
+        self.assertIn("database is locked", str(refused.exception))
+        self.assertEqual(store.read_bytes(), before)
+        store.write_bytes(b"not a SQLite database")  # a verdict on what it holds: replaced, as before
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            self.assertIsNone(resolve_edges.read_edge_store(store, snap)[2])
+        (self.root / "app" / "use.py").write_text(
+            "class User:\n    def go(self, helper):\n        return helper.run()\n# edited\n", encoding="utf-8")
+        snapshot.read_project(self.root, self.manifest)
+        write_answers(self.manifest, store, {("web/use.ts", 3): [end("web/tool.ts", "run", 2)]},
+                      resolver="tsstub@1.0", languages=("typescript",))
+        with open_snapshot(self.manifest) as snap:
+            _edges, binding, reason = resolve_edges.read_edge_store(store, snap)
+        self.assertIsNone(reason, reason)
+        self.assertEqual(list(binding["languages"]), ["typescript"])
+
     def stage_runner(self, outcomes, calls):
         """A fake `subprocess.run` writing each stage's report as the stage would."""
         def run(command, **_options):
@@ -861,6 +956,25 @@ class DigestTests(unittest.TestCase):
         self.assertNotEqual(after["a"], before["a"])
         self.assertNotEqual(after["c"], before["c"])
         self.assertEqual(after["d"], before["d"])
+
+    def test_editing_a_compiler_config_changes_the_index_key(self):
+        from daodan.core import code_graph, engine_pass
+        spec = next(spec for spec in engine_pass.ENGINES if spec.indexer == "typescript")
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "project"
+            root.mkdir()
+            (root / "main.ts").write_text("export function main() {}\n", encoding="utf-8")
+            config = root / "tsconfig.base.json"
+            manifest = root.parent / "manifest.sqlite"
+            record = {"units": [{"manifest": "package.json", "config": {"tsconfig": [config.name]}}]}
+            inputs = []
+            for value in ("true", "false"):
+                config.write_text('{"compilerOptions":{"strict":' + value + '}}\n', encoding="utf-8")
+                snapshot.read_project(root, manifest)
+                with code_graph.Snapshot(manifest) as current:
+                    inputs.append(engine_pass._inputs(spec, record, current, {}))
+        self.assertEqual(inputs[0]["files"], inputs[1]["files"])
+        self.assertNotEqual(engine_pass._key(inputs[0]), engine_pass._key(inputs[1]))
 
 
 class ContractTests(unittest.TestCase):

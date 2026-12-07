@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Flow-Launcher/Flow.Launcher",
+  "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
+  "licence": "MIT (repository) AND Microsoft-supplied font terms (SegoeFluentIcons.ttf)",
+  "why": "Windows .NET 9 WPF launcher with 17 solution projects, 12 bundled plugins, hotkeys and query dispatch, local JSON settings, Windows Search and optional Everything integration, JSON-RPC extension support, NUnit, and a separate Windows packaging stage. The Segoe font's embedded OpenType metadata specifies Microsoft usage terms."
+}

@@ -1,0 +1,83 @@
+{
+ "languages": [
+  {"path": "elia_chat/app.py", "language": "Python"},
+  {"path": "elia_chat/elia.scss", "language": "CSS"},
+  {"path": "pyproject.toml", "language": "TOML"},
+  {"path": "uv.lock", "language": "TOML"},
+  {"path": ".pre-commit-config.yaml", "language": "YAML"},
+  {"path": ".vscode/settings.json", "language": "JSON with Comments"},
+  {"path": "README.md", "language": "Markdown"}
+ ],
+ "excluded": [
+  {"path": "README.md", "why": "documentation"},
+  {"path": "LICENSE", "why": "documentation"}
+ ],
+ "units": [
+  {
+   "name": "elia_chat",
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": ["."],
+   "depends_on": [],
+   "config": {
+    "entry_files": ["elia_chat/__main__.py"],
+    "packages": ["elia_chat"]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "python", "version": ">= 3.11", "declared_in": "pyproject.toml#project.requires-python"},
+  {"tool": "python", "version": "3.11", "declared_in": ".python-version"}
+ ],
+ "dependencies": [
+  {"unit": "elia_chat", "name": "textual", "declared": "==0.79.1", "resolved": "0.79.1", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "sqlmodel", "declared": ">=0.0.9", "resolved": "0.0.22", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "humanize", "declared": ">=4.6.0", "resolved": "4.10.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "click", "declared": ">=8.1.6", "resolved": "8.1.7", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "xdg-base-dirs", "declared": ">=6.0.1", "resolved": "6.0.1", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "aiosqlite", "declared": ">=0.20.0", "resolved": "0.20.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "click-default-group", "declared": ">=1.2.4", "resolved": "1.2.4", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "greenlet", "declared": ">=3.0.3", "resolved": "3.0.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "google-generativeai", "declared": ">=0.5.3", "resolved": "0.7.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "pyperclip", "declared": ">=1.8.2", "resolved": "1.9.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "litellm", "declared": ">=1.37.19", "resolved": "1.44.22", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "pydantic", "declared": ">=2.9.0", "resolved": "2.9.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+  {"unit": "elia_chat", "name": "black", "declared": ">=23.3.0", "resolved": "24.8.0", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "mypy", "declared": ">=1.3.0", "resolved": "1.11.2", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "types-peewee", "declared": ">=3.16.0.0", "resolved": "3.17.6.20240813", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "pre-commit", "declared": ">=3.3.2", "resolved": "3.8.0", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "textual-dev", "declared": ">=1.0.1", "resolved": "1.5.1", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "pyinstrument", "declared": ">=4.6.2", "resolved": "4.7.3", "scope": "dev", "declared_in": "pyproject.toml#tool.uv.dev-dependencies"},
+  {"unit": "elia_chat", "name": "hatchling", "declared": null, "resolved": null, "scope": "build", "declared_in": "pyproject.toml#build-system.requires"}
+ ],
+ "frameworks": [
+  {"name": "Textual", "unit": "elia_chat", "evidence": "elia_chat/app.py#L7"},
+  {"name": "Click", "unit": "elia_chat", "evidence": "elia_chat/__main__.py#L11"},
+  {"name": "SQLModel", "unit": "elia_chat", "evidence": "elia_chat/database/models.py#L7"},
+  {"name": "SQLAlchemy", "unit": "elia_chat", "evidence": "elia_chat/database/database.py#L7"},
+  {"name": "Pydantic", "unit": "elia_chat", "evidence": "elia_chat/config.py#L2"},
+  {"name": "LiteLLM", "unit": "elia_chat", "evidence": "elia_chat/widgets/chat.py#L162"}
+ ],
+ "services": [
+  {"name": "SQLite", "kind": "database", "evidence": "elia_chat/database/database.py#L11"},
+  {"name": "OpenAI", "kind": "llm-api", "evidence": "elia_chat/config.py#L48"},
+  {"name": "Anthropic", "kind": "llm-api", "evidence": "elia_chat/config.py#L80"},
+  {"name": "Google Gemini", "kind": "llm-api", "evidence": "elia_chat/config.py#L121"}
+ ],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "textual is declared ==0.79.1 in project.dependencies, but [tool.uv.sources] replaces it with an editable path ../textual outside the repository, and uv.lock records textual 0.79.1 from that editable source: uv sync fails in a bare checkout, while pip install of the distribution takes textual from PyPI",
+  "uv.lock is stale: it records elia-chat 1.9.0 while pyproject.toml declares version 1.10.0",
+  "the distribution is elia_chat (published as elia-chat after PEP 503 normalisation), the importable package is elia_chat and the console script is elia",
+  "elia_chat/elia.scss is Textual CSS loaded through CSS_PATH in elia_chat/app.py, not Sass, despite its extension",
+  "rich, sqlalchemy, pyyaml (import yaml) and tiktoken are imported directly but only arrive transitively (through textual, sqlmodel, litellm); google-generativeai is declared but never imported, Gemini calls go through litellm",
+  "the LLM providers are reached only through litellm.acompletion in elia_chat/widgets/chat.py; their API keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY) are read by litellm, not by the project's code",
+  "tests/__init__.py is empty: there are no tests, no test runner configuration and no CI workflow",
+  "the SQLite file and the config.toml live in XDG folders outside the checkout and are created on first use; the schema comes from SQLModel.metadata.create_all with no migrations",
+  ".vscode/settings.json has a trailing comma (JSON with comments)",
+  "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are not imported by any other module, and the system_prompt table is created but never read or written"
+ ],
+ "cases": ["locked-versions", "transitive-not-direct", "documentation-tree", "saas-service", "dot-folder-facts", "missing-file", "version-disagree", "ambiguous-extension", "build-only-dependency", "version-range", "scope-from-groups", "undeclared-imports", "templated-config", "one-unit-many-parts"]
+}

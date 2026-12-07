@@ -1,0 +1,137 @@
+{
+  "args": "tests/test_real_monorepo_build_tools.py::test_real_turborepo_model_and_build tests/test_real_monorepo_build_tools.py::test_real_turborepo_with_vitest_model_and_observed_tests tests/test_real_package_build_tools.py::test_real_tsc_uses_local_binary_and_emits_command_nodes tests/test_real_package_build_tools.py::test_real_bun_stack_routing_and_pinned_app_start tests/test_real_package_build_tools.py::test_real_bun_builds_elysia -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "turborepo",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "turbo",
+        "run",
+        "--dry=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "builds=['@minurl/api#build', '@minurl/utils#build', 'web#build'], starts=['@minurl/api#dev', 'web#dev']",
+      "gap": ""
+    },
+    {
+      "tool": "turborepo",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "build-model",
+      "cwd": ".",
+      "argv": [
+        "npx",
+        "--no",
+        "turbo",
+        "run",
+        "@minurl/api#build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "\u2022 turbo 2.11.7\n   \u2022 Packages in scope: @minurl/api\n   \u2022 Running @minurl/api#build in 1 package\n   \u2022 Remote caching disabled\n\n@minurl/utils:build: cache miss, executing 55098245c802dd40\n@minurl/utils:build: $ tsc\n@minurl/api:build: cache miss, executing 294fec0349cb3fe0\n@minurl/api:build: $ tsc\n\n Tasks:    2 successful, 2 total\nCached:    0 cached, 2 total\n  Time:    1.128s",
+      "gap": ""
+    },
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "model",
+      "cwd": "examples/with-vitest",
+      "argv": [
+        "turbo",
+        "run",
+        "--dry=json"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "builds=4, starts=2, tests=['@repo/math#test', 'docs#test', 'web#test']",
+      "gap": ""
+    },
+    {
+      "tool": "turborepo",
+      "repository": "vercel/turborepo",
+      "commit": "adcc3e4bad4e9683a8b0076920328b1a859225cb",
+      "phase": "observe",
+      "cwd": "examples/with-vitest",
+      "argv": [
+        "npx",
+        "--no",
+        "turbo",
+        "run",
+        "docs#test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "task=docs#test, sites=6",
+      "gap": ""
+    },
+    {
+      "tool": "typescript",
+      "repository": "PallabDev/Monorepo-Setup",
+      "commit": "42bba63eb7cd57aebfb303af760cc609e108f0b6",
+      "phase": "local-tsc",
+      "cwd": "apps/api",
+      "argv": [
+        "tsc",
+        "--version"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "Version 7.0.2; nodes=['compile']; files=['apps/api/tsconfig.json', 'apps/web/tsconfig.json', 'packages/utils/tsconfig.json']",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "daodan/explore-fixtures",
+      "commit": "bun-dev",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "bun",
+        "run",
+        "dev"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "toolchain=1.4.4, apps=[{'root': '.', 'mode': 'dev', 'declared_in': 'package.json#scripts.dev', 'state': 'ready', 'address': 'http://localhost:3000/', 'port': 3000, 'seconds': 0, 'stopped': 'term'}]",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, deadcode, dev, release, test, test:cf, test:functionality, test:imports, test:node, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "bun",
+      "repository": "elysiajs/elysia",
+      "commit": "e212071ad4197cadcb9d95027ba8b9d1dea9dd20",
+      "phase": "build",
+      "cwd": ".",
+      "argv": [
+        "bun",
+        "run",
+        "build"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "120 dist files\n                721.00 B\nCJS dist/universal/server.js                723.00 B\nCJS dist/formats.js                         10.31 KB\nCJS dist/type-system/index.js               14.18 KB\nCJS dist/ws/index.js                        8.60 KB\nCJS dist/sucrose.js                         14.88 KB\nCJS dist/manifest.js                        14.00 B\nCJS dist/adapter/web-standard/index.js      4.76 KB\nCJS dist/universal/request.js               5.38 KB\nCJS dist/error.js                           21.97 KB\nCJS dist/context.js                         725.00 B\nCJS dist/universal/types.js                 1.37 KB\nCJS dist/adapter/index.js                   725.00 B\nCJS dist/universal/index.js                 1.10 KB\nCJS dist/type-system/format.js              13.50 KB\nCJS dist/schema.js                          44.61 KB\nCJS dist/index.js                           69.81 KB\nCJS dist/dynamic-handle.js                  22.75 KB\nCJS dist/trace.js                           5.01 KB\nCJS \u26a1\ufe0f Build success in 60ms",
+      "gap": ""
+    }
+  ]
+}

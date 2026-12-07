@@ -1,0 +1,42 @@
+{
+  "args": "tests/test_real_compiled_build_tools.py -k own_model -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "cmake",
+      "repository": "madler/zlib",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "phase": "model",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "<b>"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "ctest --show-only=json-v1: 2 tests; command nodes ['example', 'example64', 'minigzip', 'minigzip64', 'test:example', 'test:example64']; starts ['example', 'example64', 'minigzip', 'minigzip64']",
+      "gap": ""
+    },
+    {
+      "tool": "cmake",
+      "repository": "madler/zlib",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "phase": "start",
+      "cwd": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "/daodan/state/build/cmake-root",
+        "&&",
+        "/daodan/state/build/cmake-root/example"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "configured in the preparation, built, started example; exited with code 0 (a program, no port)",
+      "gap": ""
+    }
+  ]
+}

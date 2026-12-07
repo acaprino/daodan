@@ -38,13 +38,13 @@ from __future__ import annotations
 
 import argparse
 import getpass
-import hashlib
 import importlib.metadata
 import json
 import os
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tomllib
@@ -106,6 +106,17 @@ _refusals = llm_orchestrator.capture_refusals
 _why = llm_orchestrator.failure_reason
 
 
+def _mcp_launch(context: dict | None) -> dict | None:
+    """The command that starts Daodan's MCP server on the checkout of `context`, None without one. `-m` alone puts
+    the folder the command is started in first on `sys.path`, and a harness starts it in the analysed project's
+    folder (`daodan/__main__.py`), where a file named as a module would be imported as code on the host: `-I` as
+    the app itself runs, else `-P`, which leaves that folder out."""
+    if context is None or not context.get("path"):
+        return None
+    return {"command": sys.executable, "args": ["-I" if sys.flags.isolated else "-P", "-m", "daodan.core.mcp_server",
+                                                "--project", Path(context["path"]).parent.as_posix()]}
+
+
 class App:
     """The active repository, the work that prepares it and the question asked of the engine."""
 
@@ -125,6 +136,7 @@ class App:
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
         self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
+        self._steering = {"queue": [], "applied": {}, "seq": 0, "last_step": None}
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
@@ -148,6 +160,7 @@ class App:
             self.linked = {"state": "idle", "cause": None}
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
+            self._steering = {"queue": [], "applied": {}, "seq": 0, "last_step": None}
             self.mcp_ready = "not prepared"
         threading.Thread(target=self._prepare, args=(found["url"], branch), daemon=True).start()
         return self.state({})
@@ -241,9 +254,9 @@ class App:
         the app's end comes first."""
         while self.context is context and not self._stop.is_set():
             try:
-                engine = service.status(context["run_id"]).get("engine") or {}
+                engine = service.status(context["run_id"], delivery=False).get("engine") or {}
                 if engine.get("state") != "running":
-                    return engine.get("state")
+                    return "failed" if (engine.get("assembly") or {}).get("state") == "failed" else engine.get("state")
             except confinement.ProjectBusy:
                 pass  # another helper holds the project now: the next turn reads again
             self._stop.wait(RECHECK)
@@ -273,11 +286,7 @@ class App:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
         with self._lock:
             context = self.context
-        if context is None or not context.get("path"):
-            return None
-        flags = ["-I"] if sys.flags.isolated else []
-        return {"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
-                                                    Path(context["path"]).parent.as_posix()]}
+        return _mcp_launch(context)
 
     def _held(self) -> dict:
         """The part of the state this process holds, cheap to read: the run's states are read from its store."""
@@ -290,16 +299,14 @@ class App:
             mapped = dict(self.mapped)
             recorded = dict(self.recorded)
             offered = dict(self.offered)
+            steering = self._steering_snapshot()
             engine = self.engine
         has_checkout = context is not None and bool(context.get("path"))
-        flags = ["-I"] if sys.flags.isolated else []
-        mcp = ({"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
-                                                    Path(context["path"]).parent.as_posix()]}
-               if has_checkout else None)
+        mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
         return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
-                "offer": offered,
+                "offer": offered, "steering": steering,
                 "egress": egress.groups([project]) if project is not None else [],
                 "commands": commands.listed(project) if project is not None else []}
 
@@ -387,14 +394,85 @@ class App:
         self._start(service.index(run_id, run_commands="chosen")["engine"], "; the choice is kept for the next run")
         return self.state({})
 
+    def _steering_snapshot(self) -> dict:
+        """Caller holds `self._lock`."""
+        return {
+            "queue": [dict(note) for note in self._steering["queue"]],
+            "applied": {step: [dict(note) for note in notes] for step, notes in self._steering["applied"].items()},
+        }
+
+    def _advance_steering(self, plan: dict | None) -> None:
+        """When the pipeline enters a new running step, hand it any queued steering notes."""
+        running = next((step.get("id") for step in (plan or {}).get("steps", []) if step.get("state") == "running"), None)
+        if not running:
+            return
+        with self._lock:
+            if running != self._steering["last_step"]:
+                self._steering["last_step"] = running
+                if self._steering["queue"]:
+                    self._steering["applied"].setdefault(running, []).extend(self._steering["queue"])
+                    self._steering["queue"] = []
+
+    def steering(self, body: dict) -> dict:
+        """Queue, apply immediately to the running step, or remove a steering note for the active analysis:
+        `{"action": "queue", "text": ...}`, `{"action": "interrupt", "text": ..., "id"?: ...}`, or `{"action": "remove", "id": ...}`."""
+        action = body.get("action")
+        if action in ("queue", "interrupt"):
+            raw = body.get("text")
+            if not isinstance(raw, str) or not raw.strip():
+                raise ValueError("serve il testo della nota")
+            text = raw.strip()
+            if len(text) > 2000:
+                raise ValueError("la nota supera i 2000 caratteri")
+            queued_id = body.get("id") if action == "interrupt" else None
+            if queued_id is not None and not isinstance(queued_id, str):
+                raise ValueError("l'id della nota deve essere una stringa")
+            running = None
+            if action == "interrupt":
+                with self._lock:
+                    service, context = self.service, self.context
+                if service is not None and context is not None:
+                    plan = (service.status(context["run_id"]) or {}).get("plan") or {}
+                    running = next((step.get("id") for step in plan.get("steps", []) if step.get("state") == "running"), None)
+            with self._lock:
+                if queued_id is not None:
+                    self._steering["queue"] = [n for n in self._steering["queue"] if n["id"] != queued_id]
+                if queued_id:
+                    note_id = queued_id
+                else:
+                    self._steering["seq"] += 1
+                    note_id = f"note-{self._steering['seq']}"
+                note = {"id": note_id, "text": text}
+                if action == "interrupt" and running:
+                    self._steering["last_step"] = running
+                    self._steering["applied"].setdefault(running, []).append(note)
+                else:
+                    self._steering["queue"].append(note)
+        elif action == "remove":
+            note_id = body.get("id")
+            if not isinstance(note_id, str) or not note_id:
+                raise ValueError("serve l'id della nota da rimuovere")
+            with self._lock:
+                self._steering["queue"] = [n for n in self._steering["queue"] if n["id"] != note_id]
+        else:
+            raise ValueError(f"action must be queue, interrupt or remove: {action!r}")
+        return self.state({})
+
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
-        status = service.status(context["run_id"]) if service is not None and context is not None else {}
+        status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
+        self._advance_steering(status.get("plan") if status else None)
         engine = status.get("engine") or {}
+        pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}
+        if assembly := engine.get("assembly"):
+            pass_state["assembly"] = assembly
+            pass_state["reason"] = assembly.get("reason") or pass_state["reason"]
+            if assembly["state"] == "failed":
+                pass_state["state"] = "failed"
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
-                        "pass": {key: engine.get(key) for key in ("state", "reason", "memory")}} if status else None}
+                         "pass": pass_state} if status else None}
 
     @staticmethod
     def _journals(root: Path, run: str) -> list:
@@ -437,7 +515,7 @@ class App:
                             events, pulse = found["run_events"], found["pulse"]
                             moved = {"after": events["next_cursor"], "pipeline_after": events["pipeline"]["next_cursor"],
                                      "pulse_after": pulse["next_cursor"]}
-                    news = bool(found) and bool(events["events"] or events["pipeline"]["events"] or pulse["events"])
+                    news = bool(found) and moved != cursors
                     now = self._held()
                     running = service is not None and (not shown or not shown["run"] or shown["run"]["pass"]["state"] not in FINAL)
                     if now != held or news or (running and time.monotonic() - checked >= RECHECK):
@@ -703,46 +781,41 @@ class App:
         )
 
     def _open_file(self, received: Path, display_name: str) -> dict:
-        """Validate `received` as a Daodan project file, copy it into `self.work` with `backup`, and activate it:
-        if the active live checkout already uses the same destination file, keep that run active; otherwise switch to
-        viewing the opened `.daodan` file directly without starting a checkout or analysis."""
+        """Validate and open an independent copy of a project document, with its approvals pending."""
         with self._lock:
             if self._busy_locked():
                 raise ValueError("work is in progress: wait for it, or stop the app")
-        with closing(project_file.open_project(received)) as db:
-            head_rev = project_file.head(db)
-            project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
-            source = project_file.source_of(db)
-        safe_id = hashlib.sha256(str(project_uuid).encode("utf-8")).hexdigest()[:32]
-        address = source.get("repository_uri") or ""
-        try:
-            found = repository.parse(address) if address else None
-        except ValueError:
-            found = None
-        if found is not None:
-            target = self.work / "repositories" / found["owner"] / found["name"] / repository.PROJECT
-        else:
-            found = {"owner": "", "name": project_name, "url": address}
-            opened_dir = (self.work / "opened").resolve()
-            target = (opened_dir / f"{safe_id}.daodan").resolve()
-            if not target.is_relative_to(opened_dir):
-                raise ValueError("invalid project destination")
-        project_file.copy(received, target)
-        with self._lock:
-            if self._busy_locked():
-                raise ValueError("work is in progress: wait for it, or stop the app")
-            same_live = (self.service is not None and self.context is not None
-                         and self.context.get("project") and Path(self.context["project"]).resolve() == target.resolve())
-            if same_live:
-                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
-            else:
+            previous = self.context
+        opened_dir = self.work / "opened"
+        confinement.reject_link_chain(opened_dir)
+        opened_dir.mkdir(parents=True, exist_ok=True)
+        safe_id = secrets.token_hex(16)
+        target = opened_dir / f"{safe_id}.daodan"
+        with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
+            staged = Path(temporary) / "project.daodan"
+            project_file.copy(received, staged, received_by=egress.person())
+            with self._opened(staged) as db:
+                head_rev = project_file.head(db)
+                project_name = db.execute("SELECT name FROM project").fetchone()[0]
+                source = project_file.source_of(db)
+            address = source.get("repository_uri") or ""
+            try:
+                found = repository.parse(address) if address else None
+            except ValueError:
+                found = None
+            if found is None:
+                found = {"owner": "", "name": project_name, "url": address}
+            with self._lock:
+                if self._busy_locked() or self.context is not previous:
+                    raise ValueError("the selection changed while opening the file; open it again")
+                os.replace(staged, target)
                 self.service = None
                 self.context = {
                     "repository": {"owner": found["owner"], "name": found["name"], "url": found["url"]},
                     "branch": "",
                     "commit": source.get("git_commit") or "",
                     "committed_at": source.get("git_committed_at"),
-                    "run_id": f"file-{safe_id[:12]}",
+                    "run_id": f"file-{safe_id}",
                     "project": str(target),
                     "opened_file": display_name,
                     "name": project_name,
@@ -758,7 +831,7 @@ class App:
 
     def project_open(self, body: dict) -> dict:
         """Open a `.daodan` project file from a local path (`{"path": ...}`): recognised, copied into `self.work`,
-        and shown directly in the app (or applied to the active live checkout of the same repository)."""
+        and shown directly in the app."""
         raw = body.get("path")
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("serve il percorso di un file .daodan")
@@ -790,6 +863,9 @@ class App:
         if target.suffix.lower() != ".daodan":
             raise ValueError("the project copy path must end with .daodan")
         confinement.reject_link_chain(target)
+        resolved = target.resolve()
+        if any(resolved.is_relative_to(self.work / name) for name in ("repositories", "opened", "uploads")):
+            raise ValueError("save the copy outside Daodan's managed project folders")
         if target.exists():
             if not target.is_file():
                 raise ValueError("the target path is not a regular file")
@@ -798,9 +874,10 @@ class App:
                     pass
             except (OSError, ValueError) as error:
                 raise ValueError(f"refusing to overwrite an existing non-Daodan file: {error}") from error
-        with self._reading():
-            pass  # there is a file to copy
-        project_file.copy(self._project_path(), target)
+        source = self._project_path()
+        if not project_file.started(source):
+            raise ValueError("the project has no file yet: it is written when the analysis ends")
+        project_file.copy(source, target)
         return {"path": str(target.resolve())}
 
     # -- the engine -----------------------------------------------------------------------------------------------
@@ -812,7 +889,8 @@ class App:
         from daodan.core import network_guard
         chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
         if "api_key" in body:
-            chosen["api_key"] = body["api_key"] or engines.setting(self.environment)["api_key"]
+            chosen["api_key"] = (body["api_key"] or self.environment.get("DAODAN_OPENAI_API_KEY")
+                                 or engines.general_key(self.environment, chosen["base_url"]))
         elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(self.engine.get("base_url"), str):
             if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"]):
                 chosen["api_key"] = ""
@@ -1179,7 +1257,7 @@ class App:
                   "/api/app/project/network": self.project_network}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
-                   "/api/app/run": self.run,
+                   "/api/app/run": self.run, "/api/app/steering": self.steering,
                    "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/release": self.project_release,

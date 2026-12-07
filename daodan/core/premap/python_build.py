@@ -9,7 +9,8 @@ holds the package, else the root) is the backend's rule, and Pyright's, not a fa
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
 name (`project.dependencies`, its extras, `dependency-groups`, setup.cfg's `install_requires` and extras), uv's
 indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`) and Poetry's (`tool.poetry.source`), the git
-and URL sources of either. Each script of `[project.scripts]` (PEP 621, read with `tomllib`) is a start of its folder,
+and URL sources of either. Each script of `[project.scripts]` (PEP 621, read with `tomllib`), and of Poetry's
+`[tool.poetry.scripts]` that PEP 621 does not name, is a start of its folder,
 the script by its name: the program the project's install puts in its environment, which the exploration restores
 (`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
 """
@@ -105,7 +106,7 @@ def run(context):
                 origins = _origins(data)
                 if mapping:
                     config["package_dir"] = mapping
-                project = data.get("project") or {}
+                project, commands = data.get("project") or {}, {}
                 if isinstance(project, dict):
                     commands = {key: project[key] for key in ("scripts", "gui-scripts")
                                 if isinstance(project.get(key), dict) and project[key]}
@@ -115,6 +116,14 @@ def run(context):
                                 "declared_in": f"{rel}#project.{key}.{script}", "port": None, "needs_build": False,
                                 **({"surface": "desktop"} if key == "gui-scripts" else {})}
                                for key, scripts in commands.items() for script in sorted(scripts)]
+                poetry = ((data.get("tool") or {}).get("poetry") or {}).get("scripts")
+                poetry = {name: target for name, target in (poetry if isinstance(poetry, dict) else {}).items()
+                          if isinstance(target, (str, dict)) and name not in commands.get("scripts", {})}
+                if poetry:  # Poetry's own table: the programs its install puts in the environment, as PEP 621's
+                    config.setdefault("entry_points", {}).setdefault("scripts", {}).update(poetry)
+                    starts += [{"root": root, "mode": "run", "runner": script, "argv": [script],
+                                "declared_in": f"{rel}#tool.poetry.scripts.{script}", "port": None,
+                                "needs_build": False} for script in sorted(poetry)]
             elif name == "setup.cfg":
                 parser = configparser.ConfigParser(interpolation=None)
                 parser.read_string(text)

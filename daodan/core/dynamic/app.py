@@ -278,8 +278,27 @@ def _manifest(entry: dict) -> str:
     return entry["declared_in"].partition("#")[0]
 
 
+def _compose_build(image: dict, record: dict) -> dict:
+    """A Compose service's image with BuildKit's reading of its build (`docker_builds`, `declared_in`
+    `<file>#services.<name>.build`), which resolves a Dockerfile or context a tracked .env file names: Compose's model
+    gives how it runs, BuildKit's how it builds."""
+    if not (image.get("compose_service") and image.get("compose_file")):
+        return image
+    declared = f"{image['compose_file']}#services.{image['compose_service']}.build"
+    built = next((b for b in record.get("docker_builds") or () if b.get("declared_in") == declared), None)
+    if built is None:
+        return image
+    dotenv = {**(image.get("dotenv") or {}), **(built.get("dotenv") or {})}
+    return {**image, "dockerfile": built["dockerfile"], "context": built.get("context") or ".",
+            "args": dict(built.get("args") or {}), **({"target": built["target"]} if built.get("target") else {}),
+            **({"dotenv": dotenv} if dotenv else {})}
+
+
 def _attach_docker_stages(planned_entry: dict, record: dict) -> None:
-    if planned_entry["family"] != "image" or planned_entry["image"].get("stages"):
+    if planned_entry["family"] != "image":
+        return
+    planned_entry["image"] = _compose_build(planned_entry["image"], record)
+    if planned_entry["image"].get("stages"):
         return
     df = planned_entry["image"].get("dockerfile")
     ctx = planned_entry["image"].get("context") or "."
@@ -626,7 +645,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
     """Place each pressed control's recorded server interval sites (`server_sites`) onto snapshot references via
     `dynamic.join`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
-    from daodan.core import code_graph, dynamic, observed_entries, resolve_edges
+    from daodan.core import code_graph, dynamic, engine_pass, observed_entries, resolve_edges
     if not Path(manifest).is_file():
         return pages
     observer = javascript if family_name == "node" else python_tests if family_name == "python" else None
@@ -634,9 +653,9 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
     try:
         with code_graph.Snapshot(manifest) as snapshot:
             store = resolve_edges.default_edge_store(manifest)
-            edges, _binding, reason = resolve_edges.read_edge_store(store, snapshot.store)
-            if reason is not None:
-                edges = []
+            edges, binding, _ = resolve_edges.read_edge_store(store, snapshot.store)
+            obsolete = engine_pass.superseded_languages((binding or {}).get("languages") or {}, manifest=manifest)
+            edges = [edge for edge in edges or () if edge["language"] not in obsolete]
             files = set(snapshot.rel)
             decls_by_file: dict[str, list[tuple[str, int, int, str]]] = {}
             decl_names: dict[str, str] = {}

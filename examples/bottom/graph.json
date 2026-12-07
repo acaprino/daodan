@@ -1,0 +1,353 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "bottom",
+  "modules": [
+    {
+      "name": "bottom",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": ["rust", "toml", "xml", "shell", "powershell", "svg"],
+      "toolchains": [
+        {"tool": "rust", "version": "1.95.0", "declared_in": "Cargo.toml:43"},
+        {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:41"},
+        {"tool": "rust", "version": "1.100.1", "declared_in": ".github/ci/rust_version.txt:1"},
+        {"tool": "wix", "version": "4.0.6", "declared_in": ".github/workflows/build_releases.yml:377"}
+      ],
+      "technologies": [
+        "rust", "cargo", "cargo-features", "build-script", "ratatui", "ratatui-core", "ratatui-crossterm",
+        "crossterm", "clap", "clap_complete", "clap_complete_nushell", "clap_complete_fig", "clap_mangen",
+        "sysinfo", "starship-battery", "nvml-wrapper", "terminal-colorsaurus", "ctrlc", "dirs", "serde",
+        "toml_edit", "regex", "humantime", "indexmap", "itertools", "rustc-hash", "anyhow", "indoc",
+        "unicode-ellipsis", "unicode-segmentation", "unicode-width", "timeless", "fern", "log",
+        "schemars", "strum", "libc", "rustix", "mimalloc", "core-foundation", "mach2", "windows-rs",
+        "sysctl", "serde_json", "assert_cmd", "predicates", "tempfile", "portable-pty", "cargo-test",
+        "cargo-llvm-cov", "cargo-deb", "cargo-generate-rpm", "cargo-wix", "wix", "cross", "github-actions"
+      ]
+    },
+    {
+      "name": "schema_gen",
+      "root": "scripts/schema_gen",
+      "tool": "cargo",
+      "manifest": "scripts/schema_gen/Cargo.toml",
+      "lockfile": "scripts/schema_gen/Cargo.lock",
+      "languages": ["rust"],
+      "toolchains": [
+        {"tool": "rust-edition", "version": "2024", "declared_in": "scripts/schema_gen/Cargo.toml:4"}
+      ],
+      "technologies": [
+        "rust", "cargo", "clap", "schemars", "serde_json", "strum", "itertools", "anyhow"
+      ]
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "pip",
+      "manifest": "docs/requirements.txt",
+      "lockfile": null,
+      "languages": ["python", "yaml", "html", "css", "shell"],
+      "toolchains": [
+        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/docs.yml:47"}
+      ],
+      "technologies": [
+        "python", "pip", "mkdocs", "mkdocs-material", "mike", "mkdocs-redirects",
+        "mkdocs-git-revision-date-localized-plugin", "github-pages"
+      ]
+    },
+    {
+      "name": null,
+      "root": "scripts/schema",
+      "tool": "pip",
+      "manifest": "scripts/schema/requirements.txt",
+      "lockfile": null,
+      "languages": ["python", "shell", "toml"],
+      "toolchains": [
+        {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/validate_schema.yml:51"}
+      ],
+      "technologies": [
+        "python", "pip", "jsonschema-rs", "tomllib"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "schema_gen",
+      "to": "bottom",
+      "kind": "dependency",
+      "at": "scripts/schema_gen/Cargo.toml:9",
+      "note": "path dependency ../../ with generate_schema feature enabled so schema_gen reflects on bottom::options::config::Config and widget column enums"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/ClementTsang/bottom/releases",
+      "declared_in": ["docs/hooks/nightly_redirect.py:22", ".github/workflows/deployment.yml:140", ".github/workflows/post_release.yml:77"],
+      "used_by": ["docs/hooks/nightly_redirect.py::on_config", ".github/workflows/deployment.yml", ".github/workflows/nightly.yml", ".github/workflows/post_release.yml"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [".github/workflows/ci.yml:10", ".github/workflows/build_releases.yml:13"],
+      "used_by": [".github/workflows/ci.yml", ".github/workflows/build_releases.yml", ".github/workflows/coverage.yml", ".github/workflows/deployment.yml", ".github/workflows/nightly.yml", ".github/workflows/post_release.yml", ".github/workflows/docs.yml", ".github/workflows/publish_github_pages.yml", ".github/workflows/test_docs.yml", ".github/workflows/validate_schema.yml", ".github/workflows/audit.yml", ".github/workflows/zizmor.yml"]
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://bottom.pages.dev",
+      "declared_in": [".github/workflows/publish_github_pages.yml:44", "docs/mkdocs.yml:4"],
+      "used_by": [".github/workflows/publish_github_pages.yml", ".github/workflows/docs.yml"]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [".github/workflows/coverage.yml:87", "codecov.yml:1"],
+      "used_by": [".github/workflows/coverage.yml"]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [".github/workflows/post_release.yml:98"],
+      "used_by": [".github/workflows/post_release.yml"]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [".github/workflows/build_releases.yml:271"],
+      "used_by": [".github/workflows/build_releases.yml"]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": ["src/lib.rs:428", "src/lib.rs:448", "src/options/config/style.rs:153"],
+      "used_by": ["src/lib.rs::start_bottom", "src/lib.rs::create_input_thread", "src/canvas.rs::draw_data"]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": ["docs/mkdocs.yml:4"],
+      "used_by": ["docs/mkdocs.yml"]
+    },
+    {
+      "name": "Host operating system",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": ["src/collection.rs:442", "src/utils/process_killer.rs:66", "src/utils/process_killer.rs:54"],
+      "used_by": ["src/collection.rs::update_data", "src/utils/process_killer.rs::kill_process_given_pid"]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {"module": "bottom", "symbol": "src/bin/main.rs::main", "at": "src/bin/main.rs:5", "how": "btm binary entry point calling bottom::start_bottom and resetting stdout on error"},
+      {"module": "schema_gen", "symbol": "scripts/schema_gen/src/main.rs::main", "at": "scripts/schema_gen/src/main.rs:95", "how": "schema_gen binary generating JSON Schema for bottom.toml to stdout"},
+      {"module": "scripts/schema", "symbol": "scripts/schema/validator.py::main", "at": "scripts/schema/validator.py:12", "how": "Python CLI validating TOML configuration files against a JSON Schema"}
+    ],
+    "build_script": [
+      {"module": "bottom", "symbol": "build.rs::main", "at": "build.rs:114", "what": "generates shell completions (7 shells) and btm.1 manpage when BTM_GENERATE is set, and sets NIGHTLY_VERSION when BTM_BUILD_RELEASE_CALLER=ci"}
+    ],
+    "cli": [
+      {"module": "bottom", "command": "btm", "role": "launch interactive TUI system monitor (default mode or -b/--basic mode, with -C/--config, -r/--rate, theme, layout, and widget flags)", "handler": "src/lib.rs::start_bottom", "at": "src/options/args.rs:57"},
+      {"module": "schema_gen", "command": "schema_gen [VERSION]", "role": "emit JSON Schema for bottom.toml (defaults to nightly when version omitted)", "handler": "scripts/schema_gen/src/main.rs::generate_schema", "at": "scripts/schema_gen/src/main.rs:13"},
+      {"module": "scripts/schema", "command": "python3 scripts/schema/validator.py -s SCHEMA -f FILE", "role": "validate a TOML config file against a bottom JSON Schema", "handler": "scripts/schema/validator.py::main", "at": "scripts/schema/validator.py:12"}
+    ],
+    "screen": [
+      {"module": "bottom", "name": "Terminal UI", "title": "bottom (btm)", "at": "src/canvas.rs:88"},
+      {"module": "docs", "name": "MkDocs site", "title": "bottom", "at": "docs/mkdocs.yml:2"}
+    ],
+    "event": [
+      {"module": "bottom", "kind": "signal", "name": "SIGINT and SIGTERM", "handler": "src/lib.rs::start_bottom", "at": "src/lib.rs:467"},
+      {"module": "bottom", "kind": "terminal_input", "name": "Crossterm key, mouse, paste, and resize events", "handler": "src/lib.rs::create_input_thread", "at": "src/lib.rs:181"},
+      {"module": "bottom", "kind": "timer", "name": "periodic OS telemetry collection", "handler": "src/lib.rs::create_collection_thread", "at": "src/lib.rs:253"},
+      {"module": "bottom", "kind": "timer", "name": "periodic DataStore retention cleanup", "handler": "src/lib.rs::start_bottom", "at": "src/lib.rs:384"}
+    ],
+    "hook": [
+      {"module": "docs", "event": "on_config", "handler": "docs/hooks/nightly_banner.py::on_config", "at": "docs/hooks/nightly_banner.py:8"},
+      {"module": "docs", "event": "on_config", "handler": "docs/hooks/nightly_redirect.py::on_config", "at": "docs/hooks/nightly_redirect.py:12"}
+    ],
+    "scheduled": [
+      {"module": "bottom", "schedule": "0 0 * * *", "at": ".github/workflows/nightly.yml:8", "what": "daily nightly build, release upload, and nightly docs deployment"}
+    ],
+    "test": [
+      {"module": "bottom", "at": "tests/integration/arg_tests.rs:11", "symbol": "tests/integration/arg_tests.rs::test_small_rate", "runner": "cargo test", "tests": 18, "note": "CLI argument validation integration tests via assert_cmd"},
+      {"module": "bottom", "at": "tests/integration/invalid_config_tests.rs:8", "symbol": "tests/integration/invalid_config_tests.rs::test_toml_mismatch_type", "runner": "cargo test", "tests": 17, "note": "invalid TOML config rejection integration tests via assert_cmd"},
+      {"module": "bottom", "at": "tests/integration/valid_config_tests/linux_general.rs:12", "symbol": "tests/integration/valid_config_tests/linux_general.rs::test_basic", "runner": "cargo test", "tests": 35, "note": "PTY-driven live btm TUI integration tests on x86_64 Linux via portable-pty"},
+      {"module": "bottom", "at": "tests/integration/valid_config_tests/macos.rs:7", "symbol": "tests/integration/valid_config_tests/macos.rs::test_proc_columns_all_features_macos", "runner": "cargo test", "tests": 1, "note": "PTY-driven live btm TUI integration test on macOS via portable-pty"},
+      {"module": "bottom", "at": "src/widgets/process_table/query.rs:333", "symbol": "src/widgets/process_table/query.rs::test", "runner": "cargo test", "tests": 59},
+      {"module": "bottom", "at": "src/utils/input.rs:378", "symbol": "src/utils/input.rs::test", "runner": "cargo test", "tests": 25},
+      {"module": "bottom", "at": "src/canvas/components/time_series/vendored.rs:1016", "symbol": "src/canvas/components/time_series/vendored.rs::tests", "runner": "cargo test", "tests": 21},
+      {"module": "bottom", "at": "src/widgets/process_table.rs:1184", "symbol": "src/widgets/process_table.rs::test", "runner": "cargo test", "tests": 17},
+      {"module": "bottom", "at": "src/options/config/style/utils.rs:288", "symbol": "src/options/config/style/utils.rs::test", "runner": "cargo test", "tests": 14},
+      {"module": "bottom", "at": "src/utils/int_hash.rs:94", "symbol": "src/utils/int_hash.rs::test", "runner": "cargo test", "tests": 13},
+      {"module": "bottom", "at": "src/canvas/dialogs/help_dialog.rs:300", "symbol": "src/canvas/dialogs/help_dialog.rs::test", "runner": "cargo test", "tests": 12},
+      {"module": "bottom", "at": "src/options.rs:1571", "symbol": "src/options.rs::test", "runner": "cargo test", "tests": 11},
+      {"module": "bottom", "at": "src/utils/natural_sort.rs:164", "symbol": "src/utils/natural_sort.rs::test", "runner": "cargo test", "tests": 11},
+      {"module": "bottom", "at": "src/collection/processes/linux/process.rs:448", "symbol": "src/collection/processes/linux/process.rs::test", "runner": "cargo test", "tests": 10},
+      {"module": "bottom", "at": "src/components/time_series.rs:106", "symbol": "src/components/time_series.rs::test", "runner": "cargo test", "tests": 9},
+      {"module": "bottom", "at": "src/options/config/process.rs:84", "symbol": "src/options/config/process.rs::test", "runner": "cargo test", "tests": 7},
+      {"module": "bottom", "at": "src/canvas/components/pipe_gauge.rs:345", "symbol": "src/canvas/components/pipe_gauge.rs::test", "runner": "cargo test", "tests": 6},
+      {"module": "bottom", "at": "src/options/config/layout.rs:243", "symbol": "src/options/config/layout.rs::test", "runner": "cargo test", "tests": 6},
+      {"module": "bottom", "at": "src/options/config/style.rs:482", "symbol": "src/options/config/style.rs::test", "runner": "cargo test", "tests": 6},
+      {"module": "bottom", "at": "src/collection.rs:820", "symbol": "src/collection.rs::test", "runner": "cargo test", "tests": 1, "note": "test_data_collection exercising live DataCollector across platforms (skipped on NetBSD)"}
+    ],
+    "workflow": [
+      {"module": "bottom", "at": ".github/workflows/ci.yml:10", "what": "CI matrix on Linux, macOS, Windows, cross targets, and FreeBSD/NetBSD VMs: rustfmt, cargo test, and clippy"},
+      {"module": "bottom", "at": ".github/workflows/coverage.yml:6", "what": "cargo-llvm-cov coverage generation on Linux, macOS, and Windows uploaded to Codecov"},
+      {"module": "bottom", "at": ".github/workflows/audit.yml:1", "what": "RustSec security audit of Cargo.lock dependencies"},
+      {"module": "bottom", "at": ".github/workflows/zizmor.yml:3", "what": "zizmor static security analysis of GitHub Actions workflows"},
+      {"module": "bottom", "at": ".github/workflows/build_releases.yml:13", "what": "reusable workflow building binaries, SignPath-signed Windows executables, WiX MSI, .deb, and .rpm packages, plus cargo install tests"},
+      {"module": "bottom", "at": ".github/workflows/deployment.yml:3", "what": "tagged release workflow invoking build_releases.yml, packaging Chocolatey files, and creating draft GitHub release"},
+      {"module": "bottom", "at": ".github/workflows/nightly.yml:4", "what": "scheduled daily nightly release workflow invoking build_releases.yml, publishing prerelease, and deploying nightly docs"},
+      {"module": "bottom", "at": ".github/workflows/post_release.yml:5", "what": "post-release workflow deploying stable docs, dispatching ClementTsang/choco-bottom, and running cargo publish to crates.io"},
+      {"module": "docs", "at": ".github/workflows/docs.yml:3", "what": "reusable workflow deploying versioned docs with mike and invoking publish_github_pages.yml"},
+      {"module": "docs", "at": ".github/workflows/publish_github_pages.yml:5", "what": "uploads and deploys gh-pages branch to GitHub Pages"},
+      {"module": "docs", "at": ".github/workflows/test_docs.yml:3", "what": "PR check installing docs/requirements.txt and running mkdocs build"},
+      {"module": "scripts/schema", "at": ".github/workflows/validate_schema.yml:3", "what": "CI check installing scripts/schema/requirements.txt and running validator.py against sample and invalid configs"}
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/ClementTsang/bottom/releases",
+      "caller": "docs/hooks/nightly_redirect.py::on_config",
+      "at": "docs/hooks/nightly_redirect.py:22",
+      "note": "fetches latest nightly-* release tag at MkDocs build time unless MKDOCS_NIGHTLY_RELEASE_OVERRIDE is set"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.github.com/repos/ClementTsang/choco-bottom/dispatches",
+      "caller": ".github/workflows/post_release.yml",
+      "at": ".github/workflows/post_release.yml:77",
+      "note": "triggers Chocolatey package repository update after a GitHub release is published"
+    },
+    {
+      "external": "GitHub",
+      "kind": "cli_api",
+      "method": null,
+      "url": null,
+      "caller": ".github/workflows/deployment.yml",
+      "at": ".github/workflows/deployment.yml:140",
+      "note": "creates draft stable release with gh release create; nightly.yml:141 does the same for nightly prereleases"
+    },
+    {
+      "external": "SignPath",
+      "kind": "github_action",
+      "method": null,
+      "url": null,
+      "caller": ".github/workflows/build_releases.yml",
+      "at": ".github/workflows/build_releases.yml:271",
+      "note": "submits unsigned Windows btm.exe artifacts for code signing"
+    },
+    {
+      "external": "Codecov",
+      "kind": "github_action",
+      "method": null,
+      "url": null,
+      "caller": ".github/workflows/coverage.yml",
+      "at": ".github/workflows/coverage.yml:87",
+      "note": "uploads lcov.info coverage reports"
+    },
+    {
+      "external": "crates.io",
+      "kind": "cli_api",
+      "method": null,
+      "url": null,
+      "caller": ".github/workflows/post_release.yml",
+      "at": ".github/workflows/post_release.yml:98",
+      "note": "publishes the bottom crate with cargo publish"
+    },
+    {
+      "external": "Github Pages",
+      "kind": "github_action",
+      "method": null,
+      "url": "https://bottom.pages.dev",
+      "caller": ".github/workflows/publish_github_pages.yml",
+      "at": ".github/workflows/publish_github_pages.yml:44",
+      "note": "deploys built mike/MkDocs site to GitHub Pages"
+    },
+    {
+      "external": "Terminal",
+      "kind": "tty_query",
+      "method": null,
+      "url": null,
+      "caller": "src/options/config/style.rs",
+      "at": "src/options/config/style.rs:153",
+      "note": "queries terminal background color via terminal-colorsaurus to choose light or dark default theme"
+    },
+    {
+      "external": "Host operating system",
+      "kind": "os_signal",
+      "method": null,
+      "url": null,
+      "caller": "src/utils/process_killer.rs::kill_process_given_pid",
+      "at": "src/utils/process_killer.rs:66",
+      "note": "sends chosen POSIX signal with libc::kill on Unix or terminates via Win32 TerminateProcess (src/utils/process_killer.rs:32)"
+    }
+  ],
+  "stores": {
+    "bottom.toml": {
+      "kind": "filesystem",
+      "path_note": "$XDG_CONFIG_HOME/bottom/bottom.toml, legacy ~/.config/bottom/bottom.toml, platform dirs::config_dir()/bottom/bottom.toml, or explicit -C/--config path",
+      "declared_in": "src/options.rs:147",
+      "writes": ["src/options.rs:214"],
+      "reads": ["src/options.rs:236"]
+    },
+    "debug.log": {
+      "kind": "filesystem",
+      "path_note": "./debug.log created in current working directory only when compiled with --features logging",
+      "declared_in": "src/lib.rs:340",
+      "writes": ["src/utils/logging.rs:18"],
+      "reads": []
+    },
+    "DataStore": {
+      "kind": "memory",
+      "path_note": "in-memory time-series ring buffers and latest telemetry snapshots owned by App on the main event loop thread",
+      "declared_in": "src/app/data/store.rs:414",
+      "writes": ["src/app/data/store.rs:462", "src/app/data/store.rs:468", "src/app/data/store.rs:473"],
+      "reads": ["src/canvas.rs:88"]
+    },
+    "JSON Schema files": {
+      "kind": "filesystem",
+      "path_note": "schema/nightly/bottom.json and schema/v*/bottom.json",
+      "declared_in": "scripts/schema/nightly.sh:8",
+      "writes": ["scripts/schema/nightly.sh:8", "scripts/schema/generate.sh:9"],
+      "reads": ["scripts/schema/validator.py:41"]
+    },
+    "Generated completions and manpage": {
+      "kind": "filesystem",
+      "path_note": "COMPLETION_DIR (default ./target/tmp/bottom/completion/) and MANPAGE_DIR (default ./target/tmp/bottom/manpage/btm.1), written by build.rs when BTM_GENERATE is set",
+      "declared_in": "build.rs:45",
+      "writes": ["build.rs:56", "build.rs:69"],
+      "reads": []
+    }
+  },
+  "config": [
+    {"name": "Cargo features of bottom", "at": "Cargo.toml:64", "keys": ["battery", "musl_alloc", "nvidia", "gpu", "zfs", "deploy", "default", "logging", "generate_schema"]},
+    {"name": "Cargo profiles", "at": "Cargo.toml:165", "keys": ["dev", "release", "profiling"]},
+    {"name": "Cargo packaging metadata", "at": "Cargo.toml:45", "keys": ["binstall", "deb", "wix", "generate-rpm"]},
+    {"name": "Cargo lints", "at": "Cargo.toml:254", "keys": ["rust", "rustdoc", "clippy", "cargo"]},
+    {"name": "Cargo target config", "at": ".cargo/config.toml:1", "keys": ["target.x86_64-pc-windows-msvc", "target.i686-pc-windows-msvc", "target.aarch64-pc-windows-gnullvm", "registry"]},
+    {"name": "Cross build configuration", "at": "Cross.toml:1", "keys": ["build.env", "target.x86_64-unknown-netbsd"]},
+    {"name": "User configuration bottom.toml", "at": "src/options/config.rs:1", "note": "sections: flags, styles, processes, cpu, disk, disk_io_graph, gpu_graph, memory_graph, network_graph, temperature, temperature_graph, row (layout)"},
+    {"name": "MkDocs configuration", "at": "docs/mkdocs.yml:1", "keys": ["site_name", "theme", "plugins", "extra", "nav", "hooks"]},
+    {"name": "Environment variables read in code and hooks", "at": "build.rs:40", "keys": ["BTM_GENERATE", "COMPLETION_DIR", "MANPAGE_DIR", "BTM_BUILD_RELEASE_CALLER", "GITHUB_SHA", "NIGHTLY_VERSION", "XDG_CONFIG_HOME", "MIKE_DOCS_VERSION", "MKDOCS_NIGHTLY_RELEASE_OVERRIDE", "CARGO_TARGET_*_RUNNER", "CROSS_RUNNER"]}
+  ],
+  "gaps": [
+    {"what": "no HTTP server routes", "why": "bottom is a native terminal TUI application (btm) and docs/ is a static MkDocs site; entry points are CLI flags, terminal input events, timers, OS signals, and MkDocs build hooks"},
+    {"what": "unit test modules beyond the 16 largest/representative src/ modules are not listed individually in entry_points.test", "why": "59 Rust source files in src/ (322 unit tests) and 4 integration test files in tests/ (71 integration tests; tests/integration/layout_movement_tests.rs:2 is commented out) contain 393 active #[test] functions across 63 files; entry_points.test enumerates all 4 active integration test files and the 16 largest or key unit test modules"},
+    {"what": "build.rs includes src/options/args.rs directly via #[path]", "why": "build.rs:7 reuses src/options/args.rs at compile time to build clap completions and manpage without duplicating CLI definitions"},
+    {"what": "platform-conditional OS collectors are compiled selectively per target_os", "why": "src/collection/ gates Linux (/proc, /sys, DRM), macOS (IOKit, sysctl), Windows (Win32), and FreeBSD (sysctl) modules with #[cfg(target_os = ...)]"}
+  ]
+}

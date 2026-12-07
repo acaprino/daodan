@@ -1,0 +1,1498 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "beekeeper-studio",
+  "commit": "ec4c91edbf5ae8dd22be572a5e748fceba35498f",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "targets": [
+        "bks-root",
+        "beekeeper-studio",
+        "@beekeeperstudio/ui-kit"
+      ],
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile",
+        "--fetch-timeout",
+        "100000"
+      ],
+      "env": {
+        "HUSKY": "0"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:59",
+      "has": "pnpm install --frozen-lockfile --fetch-timeout 100000",
+      "also_in": [
+        ".github/workflows/e2e-tests.yml:51",
+        ".github/workflows/e2e-smoke-test.yml:71",
+        ".github/workflows/ui-kit-publish.yml:22"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "mise.toml:2"
+          },
+          {
+            "name": "pnpm",
+            "at": "package.json:36"
+          }
+        ]
+      },
+      "what": "Installs workspace dependencies and builds native Electron addons via postinstall.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "config:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:29",
+      "has": "\"config:build\": \"CLI_MODE=1 tsx ./src/config/typesGenerator.ts\"",
+      "also_in": [
+        "package.json:11"
+      ],
+      "what": "Generates apps/studio/src/typings/bksConfig.d.ts from default.config.ini.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:integration:setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:32",
+      "has": "\"test:integration:setup\": \"../../bin/get-instant-client.sh .instant\"",
+      "also_in": [
+        "package.json:19",
+        ".github/workflows/studio-test.yml:194"
+      ],
+      "what": "Downloads Oracle Instant Client into apps/studio/.instant for Oracle integration tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "exec",
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-tests.yml:64",
+      "has": "pnpm -F beekeeper-studio exec playwright install chromium",
+      "also_in": [
+        ".github/workflows/e2e-smoke-test.yml:90"
+      ],
+      "what": "Installs Playwright Chromium browser binary for E2E tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beekeeper-studio",
+      "interface": "Desktop shell",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "electron:serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:28",
+      "has": "\"electron:serve\":",
+      "also_in": [
+        "package.json:10",
+        "package.json:15"
+      ],
+      "port": 3003,
+      "port_in": "apps/studio/vite.config.mjs:67",
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "env": {
+            "HUSKY": "0"
+          },
+          "declared_in": ".github/workflows/studio-test.yml:59"
+        }
+      ],
+      "what": "Builds workspace dependencies, runs Vite dev server on port 3003 and esbuild watch, and spawns Electron.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beekeeper-studio",
+      "interface": "Renderer UI",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "dev:vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:34",
+      "has": "\"dev:vite\": \"vite dev\"",
+      "port": 3003,
+      "port_in": "apps/studio/vite.config.mjs:67",
+      "surface": "web",
+      "what": "Starts the Vite development server for the Vue 2 renderer UI on port 3003.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:158",
+      "has": "\"dev\": \"vite -c vite.config.dev.ts\"",
+      "port": null,
+      "surface": "web",
+      "what": "Starts the local Vite sandbox app for developing UI Kit components.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "html",
+      "root": "apps/ui-kit/examples/html",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/html/README.md:9",
+      "has": "npm install",
+      "what": "Installs dependencies for the html UI Kit example as documented.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "html",
+      "root": "apps/ui-kit/examples/html",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/html/README.md:14",
+      "has": "npm run dev",
+      "port": null,
+      "surface": "web",
+      "what": "Starts the Vite dev server for the plain HTML UI Kit example.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/ui-kit/examples/html/package.json:8"
+      ],
+      "before": [
+        {
+          "root": "apps/ui-kit/examples/html",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "apps/ui-kit/examples/html/README.md:9"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "yarn",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/README.md:6",
+      "has": "yarn install",
+      "what": "Installs dependencies for the react UI Kit example as documented.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "yarn",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/README.md:7",
+      "has": "yarn dev",
+      "port": null,
+      "surface": "web",
+      "what": "Starts the Vite dev server for the React UI Kit example.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/ui-kit/examples/react/package.json:7"
+      ],
+      "before": [
+        {
+          "root": "apps/ui-kit/examples/react",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "apps/ui-kit/examples/react/README.md:6"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Desktop shell",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "bks:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"bks:dev\": \"pnpm -F beekeeper-studio electron:serve\"",
+      "also_in": [
+        "package.json:15"
+      ],
+      "port": 3003,
+      "port_in": "apps/studio/vite.config.mjs:67",
+      "surface": "desktop",
+      "what": "Starts the full desktop application (UI Kit build, esbuild main/utility watch, Vite renderer on 3003, and Electron).",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "env": {
+            "HUSKY": "0"
+          },
+          "declared_in": ".github/workflows/studio-test.yml:59"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:162",
+      "has": "\"build\": \"vite build -c vite.config.ts --mode production",
+      "also_in": [
+        "package.json:13",
+        ".github/workflows/studio-test.yml:123",
+        ".github/workflows/ui-kit-publish.yml:28"
+      ],
+      "what": "Builds Web Component and Vue 2 bundles plus TypeScript declarations for @beekeeperstudio/ui-kit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:16",
+      "has": "\"build\": \"pnpm build:deps && concurrently",
+      "also_in": [
+        ".github/workflows/e2e-tests.yml:103",
+        ".github/workflows/e2e-smoke-test.yml:97"
+      ],
+      "what": "Builds UI Kit dependency, esbuild main/preload/utility bundles, and Vite production renderer bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "electron:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:27",
+      "has": "\"electron:build\": \"pnpm build && pnpm electron-builder --config ./electron-builder-config.js\"",
+      "also_in": [
+        "package.json:9",
+        "package.json:14",
+        ".github/workflows/studio-build-non-production.yml:116"
+      ],
+      "what": "Builds application bundles and packages platform desktop installers via electron-builder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "bks:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "\"bks:build\": \"pnpm -F beekeeper-studio electron:build\"",
+      "what": "Runs the desktop packaging build from the workspace root.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "env": {
+            "HUSKY": "0"
+          },
+          "declared_in": ".github/workflows/studio-test.yml:59"
+        }
+      ],
+      "also_in": [
+        "package.json:14",
+        "CLAUDE.md:48"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "html",
+      "root": "apps/ui-kit/examples/html",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/html/package.json:9",
+      "has": "\"build\": \"vite build\"",
+      "what": "Builds the plain HTML UI Kit example with Vite.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "apps/ui-kit/examples/html",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "apps/ui-kit/examples/html/README.md:9"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "yarn",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/package.json:8",
+      "has": "\"build\": \"vite build\"",
+      "what": "Builds the React UI Kit example with Vite.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "apps/ui-kit/examples/react",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "apps/ui-kit/examples/react/README.md:6"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:unit"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:19",
+      "has": "\"test:unit\": \"cross-env TEST_MODE=1 ELECTRON_RUN_AS_NODE=1",
+      "configured_in": "apps/studio/vitest.config.mjs:1",
+      "what": "Runs the 182 Vitest unit test specs under Electron-as-Node in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:unit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"test:unit\": \"pnpm -F beekeeper-studio test:unit && pnpm -F ui-kit test\"",
+      "what": "Runs Studio and UI Kit unit test scripts from the workspace root.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "env": {
+            "HUSKY": "0"
+          },
+          "declared_in": ".github/workflows/studio-test.yml:59"
+        }
+      ],
+      "also_in": [
+        "CLAUDE.md:54"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "run",
+        "test:unit",
+        "--silent"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:126",
+      "has": "pnpm -F beekeeper-studio run test:unit --silent",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--fetch-timeout",
+            "100000"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:97"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "lib:build"
+          ],
+          "declared_in": ".github/workflows/studio-test.yml:123"
+        }
+      ],
+      "what": "Runs studio unit tests in GitHub Actions CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "vitest:ci"
+      ],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:22",
+      "has": "\"vitest:ci\": \"cross-env TEST_MODE=1 ELECTRON_RUN_AS_NODE=1",
+      "also_in": [
+        "apps/studio/package.json:18",
+        "package.json:23",
+        "package.json:24"
+      ],
+      "configured_in": "apps/studio/vitest.ci.config.mjs:1",
+      "what": "Runs non-Docker integration tests (models, logging, exports, plugins).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "run",
+        "vitest:ci",
+        "--silent"
+      ],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:129",
+      "has": "pnpm -F beekeeper-studio run vitest:ci --silent",
+      "what": "Runs non-Docker studio integration tests in GitHub Actions CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:integration"
+      ],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:31",
+      "has": "\"test:integration\": \"../../bin/integration-tests.sh\"",
+      "also_in": [
+        "package.json:18",
+        ".github/workflows/studio-test.yml:206"
+      ],
+      "configured_in": "apps/studio/vitest.integration.config.mjs:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/postgres-backup.spec.ts:112"
+          },
+          {
+            "name": "Oracle Instant Client (Oracle thick driver)",
+            "at": "apps/studio/package.json:32"
+          },
+          {
+            "name": "PostgreSQL 15 CLI tools (backup suite)",
+            "at": ".github/workflows/studio-test.yml:198"
+          }
+        ]
+      },
+      "what": "Runs Docker-backed database driver integration tests via bin/integration-tests.sh.",
+      "in_daodan": "not measured",
+      "note": "Database suites can start containers through Testcontainers. Oracle requires Instant Client when exercising its thick driver, and the PostgreSQL backup suite requires the PostgreSQL 15 CLI tools."
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:codemirror"
+      ],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:17",
+      "has": "\"test:codemirror\": \"cross-env TEST_MODE=1 ELECTRON_RUN_AS_NODE=1",
+      "also_in": [
+        "package.json:25"
+      ],
+      "configured_in": "apps/studio/vitest.codemirror.config.mjs:1",
+      "what": "Runs CodeMirror SQL/MongoDB completion specs in jsdom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "interface": "Desktop shell",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:e2e"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:23",
+      "has": "\"test:e2e\": \"cross-env TEST_MODE=1 pnpm playwright test --config=playwright.config.ts\"",
+      "also_in": [
+        "package.json:16"
+      ],
+      "configured_in": "apps/studio/playwright.config.ts:1",
+      "before": [
+        {
+          "root": "apps/studio",
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": "apps/studio/package.json:16"
+        }
+      ],
+      "what": "Runs Playwright Electron E2E tests against the built desktop application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "interface": "Desktop shell",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "test:e2e:ci"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "desktop",
+      "env": {
+        "ELECTRON_ENABLE_LOGGING": "1",
+        "ELECTRON_DISABLE_SANDBOX": "1",
+        "ELECTRON_EXTRA_LAUNCH_ARGS": "--disable-gpu"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-tests.yml:112",
+      "has": "pnpm -F beekeeper-studio test:e2e:ci",
+      "configured_in": "apps/studio/playwright.ci.config.ts:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "-F",
+            "beekeeper-studio",
+            "build"
+          ],
+          "declared_in": ".github/workflows/e2e-tests.yml:103"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "psql15",
+            "-d",
+            "--wait"
+          ],
+          "declared_in": ".github/workflows/e2e-tests.yml:106"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "psql15",
+            "at": ".github/workflows/e2e-tests.yml:106"
+          }
+        ]
+      },
+      "what": "Runs Playwright Electron E2E suite in CI under Xvfb against Docker PostgreSQL 15.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "interface": "Desktop shell",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "test:e2e:smoke"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "desktop",
+      "env": {
+        "ELECTRON_ENABLE_LOGGING": "1",
+        "ELECTRON_DISABLE_SANDBOX": "1",
+        "ELECTRON_EXTRA_LAUNCH_ARGS": "--disable-gpu"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-smoke-test.yml:104",
+      "has": "pnpm -F beekeeper-studio test:e2e:smoke",
+      "also_in": [
+        "apps/studio/package.json:25"
+      ],
+      "configured_in": "apps/studio/playwright.smoke.config.ts:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "-F",
+            "beekeeper-studio",
+            "build"
+          ],
+          "declared_in": ".github/workflows/e2e-smoke-test.yml:97"
+        }
+      ],
+      "what": "Runs Playwright Electron appLaunch smoke test in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:161",
+      "has": "\"test\": \"vitest run\"",
+      "configured_in": "apps/ui-kit/vitest.config.js:1",
+      "what": "Runs the 10 Vitest component unit tests for @beekeeperstudio/ui-kit in happy-dom.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "@beekeeperstudio/ui-kit",
+        "run",
+        "test",
+        "--silent"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:132",
+      "has": "pnpm -F @beekeeperstudio/ui-kit run test --silent",
+      "also_in": [
+        ".github/workflows/ui-kit-publish.yml:25"
+      ],
+      "what": "Runs UI Kit Vitest unit tests in GitHub Actions CI.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "TEST_MODE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:49",
+        "apps/studio/src-commercial/entrypoints/preload.ts:16"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:19",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bin/integration-tests.sh:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches platform paths to ./tmp and disables packaged Electron behaviors during Vitest and Playwright runs."
+    },
+    {
+      "name": "ELECTRON_RUN_AS_NODE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "apps/studio/package.json:19"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:19",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bin/integration-tests.sh:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:99",
+          "how": "literal"
+        }
+      ],
+      "what": "Runs the bundled Electron binary in plain Node.js mode so Vitest executes against Electron-compiled native modules."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:39",
+        "apps/studio/esbuild.mjs:87"
+      ],
+      "required": false,
+      "default_in": "apps/studio/esbuild.mjs:77",
+      "set_in": [],
+      "what": "Selects development or production build and logging behavior."
+    },
+    {
+      "name": "BKS_LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:37"
+      ],
+      "required": false,
+      "default_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:40",
+      "set_in": [],
+      "what": "Overrides the electron-log verbosity level (error, warn, info, verbose, debug, silly)."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:122"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Enables verbose silly logging and debug helpers across Electron processes."
+    },
+    {
+      "name": "BEEKEEPER_DISABLE_UPDATES",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:59"
+      ],
+      "required": false,
+      "feature": "automatic update checks",
+      "default_in": null,
+      "set_in": [],
+      "what": "Disables automatic GitHub release update checks at startup."
+    },
+    {
+      "name": "BKS_PLUGIN_GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:28"
+      ],
+      "required": false,
+      "feature": "authenticated GitHub plugin/theme registry requests",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional GitHub personal access token raising API rate limits for plugin and theme registry lookups."
+    },
+    {
+      "name": "BKS_PLUGIN_GITHUB_API_BASE_URL",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/services/extension/ExtensionRepositoryService.ts:26"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional custom GitHub API base URL for plugin and theme repository discovery."
+    },
+    {
+      "name": "CLI_MODE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "apps/studio/src/config/typesGenerator.ts:44",
+        "apps/studio/src/common/bksConfig/mainBksConfig.ts:234"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Runs config type generation outside the Electron runtime."
+    },
+    {
+      "name": "PORTABLE_EXECUTABLE_DIR",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:72",
+        "apps/studio/src-commercial/entrypoints/preload.ts:18"
+      ],
+      "required": false,
+      "feature": "Windows portable mode data directory",
+      "default_in": null,
+      "set_in": [],
+      "what": "Directory used by Windows portable builds to store beekeeper_studio_data beside the executable."
+    },
+    {
+      "name": "ORACLE_CLI_PATH",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:82",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:11"
+      ],
+      "required": false,
+      "feature": "Oracle thick-mode integration tests",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "bin/integration-tests.sh:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Path to the downloaded Oracle Instant Client directory used during Oracle integration tests."
+    },
+    {
+      "name": "HUSKY",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "package.json:27"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-test.yml:61",
+          "how": "literal"
+        }
+      ],
+      "what": "Set to 0 in CI to skip husky Git hook installation during pnpm install."
+    },
+    {
+      "name": "ELECTRON_ENABLE_LOGGING",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:115"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-tests.yml:115",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:107",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables Electron internal stdout/stderr logging during headless Playwright E2E runs."
+    },
+    {
+      "name": "ELECTRON_DISABLE_SANDBOX",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-tests.yml:116",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:108",
+          "how": "literal"
+        }
+      ],
+      "what": "Disables Chromium sandbox for Linux CI container E2E test execution."
+    },
+    {
+      "name": "ELECTRON_EXTRA_LAUNCH_ARGS",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/e2e-tests.yml:117"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-tests.yml:117",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:109",
+          "how": "literal"
+        }
+      ],
+      "what": "Passes extra Electron flags such as --disable-gpu in headless CI runners."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:285"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:285",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:299",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token used by electron-builder to upload signed release artifacts."
+    },
+    {
+      "name": "GCP_ACCESS_TOKEN",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "apps/studio/build/win/sign.js:30"
+      ],
+      "required": true,
+      "feature": "Windows code signing via GCP Cloud KMS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:283",
+          "how": "secret"
+        }
+      ],
+      "what": "Short-lived Google Cloud OAuth access token authenticating jsign against Cloud KMS for Windows installer signing."
+    },
+    {
+      "name": "GCP_KMS_KEYRING",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "apps/studio/build/win/sign.js:11"
+      ],
+      "required": false,
+      "feature": "Windows code signing via GCP Cloud KMS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:281",
+          "how": "secret"
+        }
+      ],
+      "what": "GCP Cloud KMS keyring resource path used by jsign during Windows release signing."
+    },
+    {
+      "name": "GCP_KMS_KEY",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "apps/studio/build/win/sign.js:13"
+      ],
+      "required": false,
+      "feature": "Windows code signing via GCP Cloud KMS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:282",
+          "how": "secret"
+        }
+      ],
+      "what": "GCP Cloud KMS key alias used by jsign during Windows release signing."
+    },
+    {
+      "name": "WIN_CERT_FILE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "apps/studio/build/win/sign.js:16"
+      ],
+      "required": false,
+      "feature": "Windows code signing via GCP Cloud KMS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:149",
+          "how": "reference"
+        }
+      ],
+      "what": "Path to the decoded public EV certificate chain PEM file passed to jsign."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:293"
+      ],
+      "required": false,
+      "feature": "macOS release notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:293",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple Developer account email used by electron-builder for macOS app notarization."
+    },
+    {
+      "name": "APPLE_APP_SPECIFIC_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:295"
+      ],
+      "required": false,
+      "feature": "macOS release notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:295",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple app-specific password authenticating macOS notarization in release builds."
+    },
+    {
+      "name": "CSC_KEY_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:298"
+      ],
+      "required": false,
+      "feature": "macOS code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:298",
+          "how": "secret"
+        }
+      ],
+      "what": "Password unlocking the macOS signing certificate bundle (CSC_LINK) during electron-builder releases."
+    },
+    {
+      "name": "NODE_AUTH_TOKEN",
+      "secret": true,
+      "units": [
+        "@beekeeperstudio/ui-kit"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ui-kit-publish.yml:33"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ui-kit-publish.yml:33",
+          "how": "secret"
+        }
+      ],
+      "what": "npm publish token used by CI to release @beekeeperstudio/ui-kit."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Workspace sign-in and license modals",
+      "unit": null,
+      "external": "Beekeeper Studio Cloud",
+      "method": "form",
+      "at": "apps/studio/src/components/data/WorkspaceSignInModal.vue:7",
+      "has": "<form @submit.prevent=\"login\">",
+      "checked_at": "apps/studio/src/lib/cloud/CloudClient.ts:61",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "apps/studio/src/components/data/WorkspaceSignInModal.vue:48"
+      },
+      "needed_for": [
+        "Team workspace cloud sign-in",
+        "Periodic team workspace synchronization"
+      ],
+      "what": "Optional email and password sign-in to a Beekeeper Studio Cloud team workspace; local database features work without signing in."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "bks-root",
+      "what": "bks-root has no runtime of its own",
+      "why": "Private pnpm workspace root; its bks:dev and electron:serve scripts delegate to apps/studio."
+    },
+    {
+      "class": "no_tests",
+      "unit": "html",
+      "what": "apps/ui-kit/examples/html has no test suite",
+      "why": "Standalone Vite HTML demo with dev, build, and preview scripts only."
+    },
+    {
+      "class": "no_tests",
+      "unit": "react",
+      "what": "apps/ui-kit/examples/react has no test suite",
+      "why": "Standalone Vite React demo with dev, build, lint, and preview scripts only."
+    },
+    {
+      "class": "no_debug",
+      "unit": "@beekeeperstudio/ui-kit",
+      "what": "No declared debug command for @beekeeperstudio/ui-kit, html, or react",
+      "why": "Only apps/studio has VS Code Electron debug launch configurations in .vscode/launch.json."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "@beekeeperstudio/ui-kit",
+      "what": "Dev server ports for @beekeeperstudio/ui-kit, html, and react are not pinned in config",
+      "why": "vite.config.dev.ts and the example vite configs rely on Vite's default port (5173) without declaring server.port."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "beekeeper-studio",
+      "what": "No seeded or fixture Beekeeper Studio Cloud account in the repository",
+      "why": "Team workspace sign-in authenticates against the external app.beekeeperstudio.io service (or a separate local cloud backend on localhost:3000 in development)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "beekeeper-studio",
+      "what": "Cloud workspace sync, commercial license verification, AWS/Entra/BigQuery cloud auth, and release signing require external accounts",
+      "why": "Credentials for Beekeeper Studio Cloud, AWS, Microsoft Entra ID, Google Cloud, Apple notarization, and GCP KMS are external to the repository."
+    },
+    {
+      "class": "other_kind",
+      "unit": "bks-root",
+      "what": "Lint, script checks, release scripts, and MkDocs documentation commands",
+      "why": "Root package.json declares all:lint, postinstall, prepack, postpack; bin/ holds check-* and release scripts; docs-check.yml runs python -m mkdocs build --strict."
+    },
+    {
+      "class": "other_kind",
+      "unit": "beekeeper-studio",
+      "what": "ESLint and code-signing/packaging helper scripts",
+      "why": "apps/studio/package.json declares lint and postinstall; apps/studio/build/ holds packaging and signing hooks."
+    },
+    {
+      "class": "other_kind",
+      "unit": "react",
+      "what": "ESLint script in React UI Kit example",
+      "why": "apps/ui-kit/examples/react/package.json declares lint (eslint .)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "beekeeper-studio",
+      "what": "No current launch or attach configuration established for the Electron desktop app.",
+      "why": "The declared VS Code entries at .vscode/launch.json:5 and :23 depend on an obsolete launch path. The main configuration points at dist_electron and calls vue-cli-service through .vscode/tasks.json, while electron:serve now starts Vite and esbuild from apps/studio/package.json:28."
+    }
+  ]
+}

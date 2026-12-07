@@ -1,0 +1,104 @@
+{
+  "args": "tests/test_real_package_build_tools.py -k \"pnpm or yarn\" -q",
+  "returncode": 0,
+  "results": [
+    {
+      "tool": "pnpm",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "build, build-watch, build:base, build:middleware, build:middleware:immer, build:react, build:react:shallow, build:shallow, build:traditional, build:vanilla, build:vanilla:shallow, copy, fix, fix:format, fix:lint, patch-d-ts, patch-esm-ts, patch-old-ts, postbuild, prebuild, test, test:format, test:lint, test:spec, test:types",
+      "gap": ""
+    },
+    {
+      "tool": "typescript",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "tsc",
+        "--showConfig"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "tsc@6.0.3",
+      "gap": "[{'detail': 'its packages are not installed: no workspace above names this folder', 'kind': 'restore_failed', 'manager': 'pnpm', 'path': 'examples/demo', 'source': 'tsc@6.0.3'}, {'detail': 'its packages are not installed: no workspace above names this folder', 'kind': 'restore_failed', 'manager': 'pnpm', 'path': 'examples/starter', 'source': 'tsc@6.0.3'}]"
+    },
+    {
+      "tool": "typescript",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "check",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/corepack/bin/corepack",
+        "pnpm",
+        "run",
+        "test:types"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "$ tsc --noEmit\n\nAlready up to date\nDone in 263ms using pnpm v11.3.0",
+      "gap": ""
+    },
+    {
+      "tool": "pnpm",
+      "repository": "pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/corepack/bin/corepack",
+        "pnpm",
+        "run",
+        "test:spec"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "persistSync.test.tsx \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m\u2713\u001b[39m \u001b[30m\u001b[42m zustand \u001b[49m\u001b[39m tests/shallow.test.tsx \u001b[2m(\u001b[22m\u001b[2m6 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 26\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m\u2713\u001b[39m \u001b[30m\u001b[42m zustand \u001b[49m\u001b[39m tests/ssr.test.tsx \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 34\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m\u2713\u001b[39m \u001b[30m\u001b[42m zustand \u001b[49m\u001b[39m tests/basic.test.tsx \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 59\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m\u2713\u001b[39m \u001b[30m\u001b[42m zustand \u001b[49m\u001b[39m tests/persistAsync.test.tsx \u001b[2m(\u001b[22m\u001b[2m26 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 52\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m\u2713\u001b[39m \u001b[30m\u001b[42m zustand \u001b[49m\u001b[39m tests/devtools.test.tsx \u001b[2m(\u001b[22m\u001b[2m121 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 56\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m14 passed\u001b[39m\u001b[22m\u001b[90m (14)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m289 passed\u001b[39m\u001b[22m\u001b[90m (289)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:29:44\n\u001b[2m   Duration \u001b[22m 806ms\u001b[2m (environment 51%, transform 29%, setup 12%, import 3%, tests 3%, worker 1%)\u001b[22m",
+      "gap": ""
+    },
+    {
+      "tool": "yarn",
+      "repository": "yarnpkg/example-yarn-package",
+      "commit": "0b8f43f77361ff7739bcb42de7787b09208bcece",
+      "phase": "discovery",
+      "cwd": ".",
+      "argv": [
+        "npm",
+        "query",
+        ":root, .workspace"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "test",
+      "gap": ""
+    },
+    {
+      "tool": "yarn",
+      "repository": "yarnpkg/example-yarn-package",
+      "commit": "0b8f43f77361ff7739bcb42de7787b09208bcece",
+      "phase": "test",
+      "cwd": ".",
+      "argv": [
+        "/daodan/state/tools/corepack/bin/corepack",
+        "yarn",
+        "run",
+        "test"
+      ],
+      "returncode": 0,
+      "status": "passed",
+      "evidence": "(node:24) [DEP0176] DeprecationWarning: fs.R_OK is deprecated, use fs.constants.R_OK instead\n(Use `node --trace-deprecation ...` to show where the warning was created)\n PASS  __tests__/area-rectangle-test.js\n  \u2713 area of rectangle with width 3 and height 4 to equal 12 (6ms)\n\nTest Summary\n \u203a Ran all tests.\n \u203a 1 test passed (1 total in 1 test suite, run time 0.112s)\n\nyarn run v1.22.22\n$ jest\nDone in 0.29s.",
+      "gap": ""
+    }
+  ]
+}

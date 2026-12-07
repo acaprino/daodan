@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ayangweb/EcoPaste",
+  "commit": "5139d30b0f4c1309356a9b308c05092f1038bc9b",
+  "licence": "Apache-2.0",
+  "why": "Local-first macOS and Windows clipboard manager. A React/Vite webview calls a Rust Tauri application that watches the system clipboard, stores indexed history in SQLite, exports local backup archives, and builds native release bundles in a four-target CI matrix."
+}

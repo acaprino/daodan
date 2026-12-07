@@ -21,6 +21,7 @@ import bisect
 import re
 from typing import Any, Union
 
+from daodan.core import graph_algorithms
 from ._treesitter import (
     check_syntax_errors,
     extract_ast_calls,
@@ -199,15 +200,7 @@ def include_contexts(files: dict[str, str], resolve) -> dict[str, dict[str, list
                 includers[target].append(rel)
     # `above[rel]`: rel and every file that includes it, directly or not. Two files share a translation unit
     # when some file is above both.
-    above = {}
-    for rel in files:
-        seen, stack = {rel}, list(includers[rel])
-        while stack:
-            item = stack.pop()
-            if item not in seen:
-                seen.add(item)
-                stack.extend(includers[item])
-        above[rel] = seen
+    above = {rel: graph_algorithms.reachable([rel], includers.__getitem__) for rel in files}
     defined: dict[str, list[str]] = {}
     for rel in sorted(definitions):
         for name in definitions[rel]:

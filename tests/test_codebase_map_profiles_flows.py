@@ -39,7 +39,8 @@ def _write_files(root: Path, mapping: dict[str, str]) -> None:
 
 
 def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, int]]:
-    """Build a minimal multi-service repository mirroring `architettura.md:160` (Kubernetes standard vs monolith)."""
+    """Build a minimal multi-service repository mirroring `architettura.md`, «Seguire un flusso attraverso i gruppi»
+    (Kubernetes standard vs monolith)."""
     project = tmp_path / "bank-style"
     project.mkdir()
 
@@ -178,7 +179,8 @@ def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, d
 
 
 def test_payment_to_contact_diverges_between_standard_and_monolith_profiles(tmp_path):
-    """Acceptance test (`architettura.md:160`): same commit, Kubernetes standard vs monolith profiles diverge cleanly."""
+    """Acceptance test (`architettura.md`, «Seguire un flusso attraverso i gruppi»): same commit, Kubernetes standard vs
+    monolith profiles diverge cleanly."""
     project, run_dir, manifest, lines = _build_bank_of_anthos_style_run(tmp_path)
 
     # 1. Premap recorded both profiles with exact ConfigMap line numbers.
@@ -418,7 +420,8 @@ def test_compose_exclusive_unit_scopes_edges_to_active_profile(tmp_path):
 
 @pytest.mark.parametrize("mode", ["highlight", "hide"])
 def test_profile_view_is_order_invariant_under_open_and_nature_filter(tmp_path, mode):
-    """Acceptance criteria (`architettura.md:141`): reversing groups/natures yields identical view, grades, and evidence."""
+    """Acceptance criteria (`architettura.md`, «Aprire, chiudere e filtrare senza disorientare»): reversing groups/natures
+    yields identical view, grades, and evidence."""
     _project, run_dir, _manifest, _lines = _build_bank_of_anthos_style_run(tmp_path)
     envelope = visual.build_envelope(run_dir)
 
@@ -460,3 +463,45 @@ def test_profile_view_is_order_invariant_under_open_and_nature_filter(tmp_path, 
 )
 def test_host_label_parsing_handles_addresses_and_templates(raw, expected):
     assert profile_flows.host_label(raw) == expected
+
+
+def test_a_profiles_deployment_ties_artifacts_and_workloads_to_the_module_that_builds_their_image():
+    modules = [{"id": "m-front", "files": ["src/frontend/Dockerfile", "src/frontend/app.py"]},
+               {"id": "m-api", "files": ["src/api/main.go", "src/api/go.mod"]},
+               {"id": "m-docs", "files": ["docs/index.md"]}]
+    ref_of = {"m-front": "module:frontend", "m-api": "module:api"}
+    row = {"profile": "dev", "tool": "skaffold", "declared_in": "skaffold.yaml", "units": ["frontend", "api", "db"],
+           "config": {
+               "images": {"frontend": ["us-docker.pkg.dev/p/r/frontend:v1@sha256:abc"], "api": ["api"],
+                          "db": ["postgres:16"]},
+               "ports": {"frontend": [8080], "db": [5432]},
+               "service_ports": {"frontend": [{"port": 80, "target": "8080"}]},
+               "service_targets": {"frontend": ["frontend"], "db": ["db"]},
+               "artifacts": [{"image": "frontend", "context": "src/frontend", "dockerfile": "src/frontend/Dockerfile"},
+                             {"image": "api", "context": "src/api", "dockerfile": "src/api/Dockerfile"},
+                             {"image": "docs", "context": "docs", "dockerfile": "docs/Dockerfile"},
+                             {"image": "jib", "context": "."}]}}
+    assert profile_flows.image_name("us-docker.pkg.dev/p/r/frontend:v1@sha256:abc") == "frontend"
+    assert profile_flows.image_name("localhost:5000/api") == "api"
+    got = profile_flows.deployment(row, modules, ref_of)
+    assert got["artifacts"] == [
+        {"image": "frontend", "context": "src/frontend", "dockerfile": "src/frontend/Dockerfile",
+         "module": "module:frontend"},
+        {"image": "api", "context": "src/api", "dockerfile": "src/api/Dockerfile", "module": "module:api"},
+        {"image": "docs", "context": "docs", "dockerfile": "docs/Dockerfile"},  # its module has no ref
+        {"image": "jib", "context": "."}]  # the whole project builds it: no one module
+    assert got["workloads"] == [
+        {"name": "api", "images": ["api"], "ports": [], "module": "module:api"},
+        {"name": "db", "images": ["postgres:16"], "ports": [5432]},
+        {"name": "frontend", "images": ["us-docker.pkg.dev/p/r/frontend:v1@sha256:abc"], "ports": [8080],
+         "module": "module:frontend"}]
+    assert got["services"] == [{"name": "db", "ports": [], "targets": ["db"]},
+                               {"name": "frontend", "ports": [{"port": 80, "target": "8080"}],
+                                "targets": ["frontend"]}]
+    assert profile_flows.deployment({"config": {}}, modules, ref_of) == {}
+    envelope = {"profiles": [{"profile": "dev", "tool": "skaffold", "declared_in": "skaffold.yaml", "units": ["api"],
+                              **got},
+                             {"profile": "dev", "tool": "kubernetes", "declared_in": "k8s", "units": ["api"]},
+                             {"profile": "prod", "tool": "helm", "declared_in": "Chart.yaml", **got}]}
+    assert app_view._deployments(envelope, "dev") == [{"tool": "skaffold", "declared_in": "skaffold.yaml", **got}]
+    assert app_view._deployments(envelope, "staging") == []

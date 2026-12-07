@@ -1,0 +1,251 @@
+{
+  "languages": [
+    {
+      "path": "packages/react-email/src/cli/index.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/react-email/src/cli/commands/dev.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/react-email/src/cli/commands/export.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/render/src/node/render.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "react-email-monorepo",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "demo",
+      "kind": "npm-package",
+      "root": "apps/demo",
+      "manifest": "apps/demo/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email",
+        "email-dev",
+        "tsconfig",
+        "@react-email/ui"
+      ],
+      "config": {}
+    },
+    {
+      "name": "docs",
+      "kind": "npm-package",
+      "root": "apps/docs",
+      "manifest": "apps/docs/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "web",
+      "kind": "npm-package",
+      "root": "apps/web",
+      "manifest": "apps/web/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "@react-email/editor",
+        "@react-email/render",
+        "email-dev",
+        "react-email",
+        "@react-email/ui",
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@benchmarks/tailwind-component",
+      "kind": "npm-package",
+      "root": "benchmarks/tailwind",
+      "manifest": "benchmarks/tailwind/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "@react-email/render",
+        "react-email",
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@benchmarks/ui",
+      "kind": "npm-package",
+      "root": "benchmarks/ui",
+      "manifest": "benchmarks/ui/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email",
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "create-email",
+      "kind": "npm-package",
+      "root": "packages/create-email",
+      "manifest": "packages/create-email/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@react-email/editor",
+      "kind": "npm-package",
+      "root": "packages/editor",
+      "manifest": "packages/editor/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email",
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "react-email",
+      "kind": "npm-package",
+      "root": "packages/react-email",
+      "manifest": "packages/react-email/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "@react-email/render"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@react-email/render",
+      "kind": "npm-package",
+      "root": "packages/render",
+      "manifest": "packages/render/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "tsconfig"
+      ],
+      "config": {}
+    },
+    {
+      "name": "tsconfig",
+      "kind": "npm-package",
+      "root": "packages/tsconfig",
+      "manifest": "packages/tsconfig/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@react-email/ui",
+      "kind": "npm-package",
+      "root": "packages/ui",
+      "manifest": "packages/ui/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email"
+      ],
+      "config": {}
+    },
+    {
+      "name": "email-dev",
+      "kind": "npm-package",
+      "root": "packages/react-email/dev",
+      "manifest": "packages/react-email/dev/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "playground",
+      "kind": "npm-package",
+      "root": "playground",
+      "manifest": "playground/package.json",
+      "source_roots": [],
+      "depends_on": [
+        "react-email",
+        "email-dev",
+        "@react-email/ui",
+        "tsconfig"
+      ],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "members": [
+      "apps/demo",
+      "apps/docs",
+      "apps/web",
+      "benchmarks/tailwind",
+      "benchmarks/ui",
+      "packages/create-email",
+      "packages/editor",
+      "packages/react-email",
+      "packages/render",
+      "packages/tsconfig",
+      "packages/ui",
+      "packages/react-email/dev",
+      "playground"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "pnpm",
+      "version": "12.18.0",
+      "declared_in": "package.json"
+    },
+    {
+      "tool": "Node.js",
+      "version": "24",
+      "declared_in": ".github/workflows/tests.yml#L30"
+    }
+  ],
+  "dependencies": [],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "unit": "web",
+      "evidence": "apps/web/package.json"
+    },
+    {
+      "name": "React",
+      "unit": "@react-email/render",
+      "evidence": "packages/render/package.json"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "The root build and test commands use Turbo; there is no root development server script.",
+    "The demo and playground invoke a development CLI wrapper over the checked-in source.",
+    "Export writes local HTML or text artifacts."
+  ]
+}

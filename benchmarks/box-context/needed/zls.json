@@ -1,0 +1,44 @@
+{
+  "case": "zls",
+  "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
+  "needs": [
+    {
+      "units": ["zls"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["zig-out/bin/zls"],
+      "port": null,
+      "declared_in": "build.zig:211",
+      "build": {
+        "root": ".",
+        "argv": ["zig", "build"],
+        "declared_in": "CONTRIBUTING.md:13"
+      }
+    },
+    {
+      "units": ["zls"],
+      "kind": "starts",
+      "surface": null,
+      "root": ".",
+      "argv": ["zig-out/bin/zls", "--version"],
+      "port": null,
+      "declared_in": "build.zig:211",
+      "build": {
+        "root": ".",
+        "argv": ["zig", "build"],
+        "declared_in": "CONTRIBUTING.md:13"
+      }
+    },
+    {
+      "units": ["zls"],
+      "kind": "tests",
+      "surface": null,
+      "root": ".",
+      "argv": ["zig", "build", "test"],
+      "port": null,
+      "declared_in": "build.zig:256"
+    }
+  ],
+  "gaps": []
+}
