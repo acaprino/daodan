@@ -46,7 +46,8 @@ COREPACK = tuple(
 MISE = ("bun",)
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}
 TASK_RUNNERS = ("make", "mise", "just", "task", "tox")  # a start or build of a task runner's node: the family is the runner
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", *TASK_RUNNERS, "image")
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", "meson", "autotools", "bazel",
+            *TASK_RUNNERS, "image")
 # A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
 # project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
 TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
@@ -80,7 +81,7 @@ def family(entry: dict, record: dict) -> str | None:
         return JVM[program]
     if runner == "ant":
         return "ant"
-    if runner == "cmake" or runner in TASK_RUNNERS:  # at Daodan's pins (`preparation.NEEDS`), GNU Make the image's
+    if runner in ("cmake", "meson", "autotools", "bazel") or runner in TASK_RUNNERS:  # at Daodan's pins, GNU Make the image's
         return runner
     if runner in NODE_PROGRAMS or runner in MISE:
         return "node"
@@ -238,6 +239,15 @@ def command_text(entry: dict) -> str:
     return f"image:{image.get('dockerfile') or entry.get('declared_in') or 'Dockerfile'}"
 
 
+def _exec_command(entry: dict) -> str:
+    """Format `entry`'s command for container execution, injecting Bazel's offline cache flags."""
+    argv = entry.get("argv")
+    if argv and argv[0] == "bazel" and len(argv) >= 2 and argv[1] in ("build", "run", "test"):
+        broot = f"--output_user_root={preparation.ENV['HOME']}/.cache/bazel-root"
+        return shlex.join(["bazel", broot, "--batch", argv[1], "--nofetch", *argv[2:]])
+    return command_text(entry)
+
+
 def chains(planned: dict) -> dict:
     return preparation.toolchains([
         item for item in planned.get("toolchains") or ()
@@ -324,6 +334,47 @@ def restored(project: Path, planned: dict) -> dict:
     if configured:
         needs.update(["cmake", *(item["manager"] for item in managed.values())])
         installs += [*(item["line"] for item in managed.values()), *configured.values()]
+    meson_configured = {}
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "meson":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            bdir = build["argv"][-1]
+            meson_configured.setdefault(top, (
+                f"( cd {folder(top)} && meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(bdir)} )"
+                f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED meson %s\\n' {shlex.quote(top)};"
+                f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if meson_configured:
+        needs.add("meson")
+        installs += list(meson_configured.values())
+    autotools_configured = {}
+    for one in planned["apps"]:
+        build = one.get("build") or {}
+        if build.get("runner") == "autotools":
+            top = posixpath.dirname(build["declared_in"]) or "."
+            bdir = build["argv"][2] if len(build.get("argv") or ()) > 2 and build["argv"][1] == "-C" else ""
+            if bdir:
+                src = posixpath.normpath(f"/work/{top}")
+                autotools_configured.setdefault(top, (
+                    f"( cd {folder(top)} && autoreconf -fi && mkdir -p {shlex.quote(bdir)}"
+                    f" && ( cd {shlex.quote(bdir)} && {shlex.quote(src)}/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' ) )"
+                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED autotools %s\\n' {shlex.quote(top)};"
+                    f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"))
+    if autotools_configured:
+        installs += list(autotools_configured.values())
+    bazel_fetches = []
+    for one in planned["apps"]:
+        if one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel":
+            needs.add("bazel")
+            target = (one.get("argv") or [""])[-1]
+            if target.startswith("//"):
+                bazel_fetches.append(
+                    f"( cd {folder(one['root'])} && USER=daodan bazel"
+                    f" --output_user_root={preparation.ENV['HOME']}/.cache/bazel-root --batch fetch {shlex.quote(target)} )"
+                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED bazel %s\\n' {shlex.quote(one['root'])};"
+                    f" tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2"
+                )
+    installs += bazel_fetches
     installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.own_configure`)
         f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
         f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
@@ -469,9 +520,11 @@ def build_scripts(
     toxed = any(run.get("runner") == "tox" for one in planned["apps"] for run in (one, one.get("build")) if run)
     nxed = any("nx" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
     turboed = any("turbo" in (run.get("argv") or ()) for one in planned["apps"] for run in (one, one.get("build")) if run)
+    bazeled = any(one.get("family") == "bazel" or (one.get("build") or {}).get("runner") == "bazel" for one in planned["apps"])
     execute = [
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []), *([MISE_ENV] if mised else []),
         *([TOX_ENV] if toxed else []), *([NX_ENV] if nxed else []), *([TURBO_ENV] if turboed else []),
+        *(["export USER=daodan"] if bazeled else []),
         *extra_execute, *xvfb_execute(piloted),
     ]
     for idx, one in enumerate(planned["apps"]):
@@ -480,7 +533,7 @@ def build_scripts(
         execute.append("s=$(date +%s); c=0")
         if one.get("build") and not one.get("image"):
             execute += [
-                f"( cd {cwd} && timeout -k 30 {BUILD} {command_text(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                f"( cd {cwd} && timeout -k 30 {BUILD} {_exec_command(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
             ]
         port = one.get("port") or "-"
@@ -492,7 +545,7 @@ def build_scripts(
         extra_timeout = int(spec.get("extra_timeout", 0))
         execute.extend(spec.get("pre_lines") or ())
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
-        cmd_word = "--pod" if one.get("image") else command_text(one)
+        cmd_word = "--pod" if one.get("image") else _exec_command(one)
         line = (
             f"{path_prefix}{app_env}timeout -k 30 {extra_timeout + ready + 60} {T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"

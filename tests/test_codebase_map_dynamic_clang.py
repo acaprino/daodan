@@ -565,3 +565,48 @@ class ObserveTest(unittest.TestCase):
         result = self.observe()
         self.assertEqual([gap["kind"] for gap in result["gaps"]], ["recorder_failed"])
         self.assertEqual((result["sites"], result["runs"]), ([], []))
+
+
+def test_meson_autotools_and_bazel_plans_scripts_and_outcomes():
+    from daodan.core.dynamic import runner as dynamic_runner
+
+    meson_rec = {"units": [{"kind": "meson-target", "root": ".", "name": "lib", "config": {"sources": ["src/a.c"]}}]}
+    mp = observer.plan(meson_rec, ["meson.build", "src/a.c"], reader({}))
+    assert mp["gaps"] == [] and mp["runs"] == [{"root": ".", "runner": "meson test", "argv": observer.MESON_ARGV, "build": "meson"}]
+    mprep, mexec, mneeds = observer.scripts(mp, {})
+    assert any(f[2] == "meson.whl" for f in mneeds["files"])
+    assert "meson setup --buildtype=debug --wrap-mode nodownload" in mexec and "--wrapper=" in mexec
+    me, mg = observer._outcome(mp["runs"][0], "0 5", "Ok:                 3\nFail:               0\nTimeout:            0\n", "ran")
+    assert me["state"] == "ran" and me["tests"] == {"passed": 3, "failed": 0} and mg == []
+
+    auto_rec = {"units": [{"kind": "autotools-project", "root": ".", "name": "libogg", "manifest": "configure.ac",
+                           "config": {"sources": ["src/bitwise.c"]}}]}
+    ap = observer.plan(auto_rec, ["configure.ac", "src/bitwise.c"], reader({}))
+    assert ap["gaps"] == [] and ap["runs"][0]["build"] == "autotools"
+    _, aexec, _ = observer.scripts(ap, {})
+    assert "autoreconf -fi" in aexec and 'CFLAGS="-g -O0"' in aexec and "check" in aexec
+    ae, ag = observer._outcome(ap["runs"][0], "0 4", "PASS: test_bitwise\n", "ran")
+    assert ae["state"] == "ran" and ag == []
+
+    bz_rec = {"units": [{"kind": "bazel-target", "root": "test", "name": "//test:t", "config": {"rule": "cc_test", "sources": ["test/t.cc"]}}]}
+    bp = observer.plan(bz_rec, ["MODULE.bazel", "test/BUILD", "test/t.cc"], reader({}))
+    assert bp["gaps"] == [] and bp["runs"][0]["build"] == "bazel"
+    bprep, bexec, bneeds = observer.scripts(bp, {})
+    assert any(f[2] == "bazel" for f in bneeds["files"]) and "bcr.bazel.build" in bneeds["hosts"]
+    assert "USER=daodan bazel --output_user_root=" in bprep and "--batch fetch //..." in bprep
+    assert "--compilation_mode=dbg" in bexec and "--nofetch" in bexec and "--test_env=VALGRIND_LIB" in bexec and "--run_under=" in bexec
+    be, bg = observer._outcome(bp["runs"][0], "0 8", "Executed 1 out of 1 test: 1 test passes.\n", "ran")
+    assert be["state"] == "ran" and be["tests"] == {"passed": 1, "failed": 0} and bg == []
+
+    # Dynamic app runner families for Meson, Autotools and Bazel
+    assert dynamic_runner.family({"runner": "meson"}, {}) == "meson"
+    assert dynamic_runner.family({"runner": "autotools"}, {}) == "autotools"
+    assert dynamic_runner.family({"runner": "bazel"}, {}) == "bazel"
+    assert callgrind_sites._inside("/daodan/state/build/meson-root/../../../../work/celt/laplace.c", "/work")
+    assert not callgrind_sites._inside("/daodan/state/build/meson-root/../../../../usr/include/stdio.h", "/work")
+    _, bz_run_exec = dynamic_runner.build_scripts({
+        "apps": [{"root": ".", "family": "bazel", "runner": "bazel", "argv": ["bazel", "run", "//app:app"],
+                  "build": {"root": ".", "runner": "bazel", "argv": ["bazel", "build", "//app:app"]}}]
+    }, [])
+    assert "export USER=daodan" in bz_run_exec and "--nofetch" in bz_run_exec
+

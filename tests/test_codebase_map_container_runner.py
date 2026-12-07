@@ -331,7 +331,7 @@ def test_every_model_source_of_the_premap_has_a_setup():
              "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
-             "bazel": premap.bazel, "make": premap.make, "ant": premap.ant, "gradle": premap.gradle, "maven": premap.maven,
+             "bazel": premap.bazel, "make": premap.make, "autotools-model": premap.autotools.MODEL, "ant": premap.ant, "gradle": premap.gradle, "maven": premap.maven,
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
              "react-router": entry_points.react_router, "nuxt": entry_points.nuxt, "sveltekit": entry_points.sveltekit, "angular": entry_points.angular, "astro": entry_points.astro}
     tools.update({source.NAME: source for source in premap.task_commands.SOURCES})

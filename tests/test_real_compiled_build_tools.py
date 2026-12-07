@@ -11,7 +11,7 @@ import tarfile
 import pytest
 
 from daodan.core import container, container_runner, egress, premap, preparation, snapshot
-from daodan.core.dynamic import app, go as go_observer, rust as rust_observer
+from daodan.core.dynamic import app, clang as clang_observer, go as go_observer, rust as rust_observer
 from daodan.core.snapshot_store import open_snapshot
 from real_build_tools import checkout, report
 
@@ -286,3 +286,112 @@ def test_cmake_s_own_model_declares_the_executables_and_ctest_the_tests_and_daod
                     " exited with code 0 (a program, no port)"
            if ran else "", gap="" if ran else said[-2400:])
     assert ran, observed
+
+
+def test_real_meson_model_and_callgrind_observe(tmp_path):
+    """xiph/opus: `premap.meson` discovers targets, tests (`--tests`) and command_files, and Step 7 observes
+    `test_opus_api` under Valgrind Callgrind recording real C call sites."""
+    opus_case = ("xiph/opus", "82ac57d9f1aaf575800cf17373348e45b7ce6c0d")
+    project = tmp_path / "checkout"
+    checkout(project, *opus_case)
+    _opus_release_metadata(project)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.meson,), runner=container_runner.runner(manifest))
+    meson_tests = [t for t in record.get("tests") or () if t.get("runner") == "meson test"]
+    nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
+    modeled = bool(meson_tests and meson_tests[0].get("count", 0) >= 1 and "test:test_opus_api" in nodes)
+    report("meson", *opus_case, "model-tests", ["meson", "introspect", "--tests"],
+           returncode=0 if modeled else None, verified=modeled,
+           evidence=f"count={meson_tests[0]['count']}, nodes={len(nodes)}" if modeled else "",
+           gap="" if modeled else json.dumps(record.get("gaps") or [])[-1500:])
+    assert modeled, (meson_tests, nodes.keys(), record.get("gaps"))
+
+    files = preparation.perimeter_files(project)
+    read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace") if (project / rel).is_file() else ""
+    focused = {**record, "tests": [{"root": ".", "runner": "meson test", "argv": ["meson", "test", "--print-errorlogs", "test_unit_laplace"],
+                                    "declared_in": "meson.build", "by": "user"}]}
+    planned = clang_observer.plan(focused, files, read)
+    observed = clang_observer.observe(project, planned, tmp_path / "meson-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("meson", *opus_case, "observe", planned["runs"][0]["argv"] if planned["runs"] else [],
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"tests={observed['runs'][0].get('tests')}, sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else json.dumps(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
+
+
+def test_real_autotools_model_and_callgrind_observe(tmp_path):
+    """xiph/ogg: `premap.autotools` + `autotools.MODEL` discover `libogg` via `autoconf --trace` + VPATH
+    `configure`/`make -pnk`, and Step 7 observes `make check` under Callgrind with `-g -O0` recording real C sites."""
+    project = tmp_path / "checkout"
+    checkout(project, *OGG)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(premap.autotools, premap.autotools.MODEL),
+                          runner=container_runner.runner(manifest))
+    units = [u for u in record.get("units") or () if u["kind"] == "autotools-project"]
+    nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
+    modeled = bool(units and units[0].get("name") == "libogg" and {"all", "check", "install"} <= set(nodes))
+    report("autotools", *OGG, "model-container", ["autoreconf", "-fi", "&&", "configure", "&&", "make", "-pnk"],
+           returncode=0 if modeled else None, verified=modeled,
+           evidence=f"unit={units[0]['name']}, goals={sorted(nodes)}" if modeled else "",
+           gap="" if modeled else json.dumps(record.get("gaps") or [])[-1500:])
+    assert modeled, (units, nodes, record.get("gaps"))
+
+    files = preparation.perimeter_files(project)
+    read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace") if (project / rel).is_file() else ""
+    planned = clang_observer.plan(record, files, read)
+    observed = clang_observer.observe(project, planned, tmp_path / "autotools-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("autotools", *OGG, "observe", planned["runs"][0]["argv"] if planned["runs"] else [],
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else json.dumps(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
+
+
+def test_real_bazel_model_package_graph_and_callgrind_observe(tmp_path):
+    """google/googletest: `premap.bazel` emits `package_graphs` (Bzlmod), `command_files` (with BUILD line numbers)
+    and `tests`, and Step 7 observes `//googletest/test:gtest_unittest` offline under Callgrind with debug info."""
+    gt_case = ("google/googletest", "063de7e9578f82b369302001269680b4b1553359")
+    project = tmp_path / "checkout"
+    checkout(project, *gt_case)
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    scope = egress.name(project)
+    with egress.analysis(scope):
+        for host in container_runner.TOOLS["bazel"]["hosts"]:
+            egress.respond(host, scope, "once")
+        record = premap.write(manifest, sources=(premap.bazel,), runner=container_runner.runner(manifest))
+        graphs = record.get("package_graphs") or []
+        bz_tests = [t for t in record.get("tests") or () if t.get("runner") == "bazel test"]
+        nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
+        graph_names = {n["name"] for g in graphs for n in g.get("nodes") or ()}
+        modeled = bool(graphs and "abseil-cpp" in graph_names and bz_tests and "test:gtest_unittest" in nodes)
+        report("bazel", *gt_case, "model-graph", ["bazel", "mod", "graph", "--output=json"],
+               returncode=0 if modeled else None, verified=modeled,
+               evidence=f"bzlmod_nodes={len(graph_names)}, test_count={bz_tests[0]['count']}" if modeled else "",
+               gap="" if modeled else json.dumps(record.get("gaps") or [])[-1500:])
+        assert modeled, (graphs, bz_tests, record.get("gaps"))
+
+        files = preparation.perimeter_files(project)
+        read = lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace") if (project / rel).is_file() else ""
+        focused = {**record, "tests": [{"root": ".", "runner": "bazel test",
+                                        "argv": ["bazel", "test", "--test_output=errors", GTEST],
+                                        "declared_in": "MODULE.bazel", "by": "user"}]}
+        planned = clang_observer.plan(focused, files, read)
+        observed = clang_observer.observe(project, planned, tmp_path / "bazel-observe")
+    ran = bool(observed.get("state") == "ran" and observed.get("runs")
+               and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
+               and len(observed.get("sites") or ()) > 0)
+    report("bazel", *gt_case, "observe", planned["runs"][0]["argv"] if planned["runs"] else [],
+           returncode=observed["runs"][0]["exit_code"] if observed.get("runs") else None, verified=ran,
+           evidence=f"tests={observed['runs'][0].get('tests')}, sites={len(observed.get('sites') or ())}" if ran else "",
+           gap="" if ran else json.dumps(observed.get("gaps") or observed)[-1500:])
+    assert ran, observed
+

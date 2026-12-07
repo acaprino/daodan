@@ -6,6 +6,9 @@ into Step 7 (`dynamic`) while preserving a single source of truth.
 from __future__ import annotations
 
 CLANG_RUNNER = "ctest"
+MESON_RUNNER = "meson test"
+BAZEL_RUNNER = "bazel test"
+CLANG_RUNNERS = (CLANG_RUNNER, MESON_RUNNER, BAZEL_RUNNER)
 DOTNET_RUNNER = "dotnet test"
 GO_RUNNER = "go test"
 JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "lerna", "playwright")
@@ -16,7 +19,7 @@ PYTHON_RUNNERS = ("pytest", "unittest", "tox")
 RUST_RUNNER = "cargo test"
 
 ALL_OBSERVED_RUNNERS = (
-    CLANG_RUNNER,
+    *CLANG_RUNNERS,
     DOTNET_RUNNER,
     GO_RUNNER,
     RUST_RUNNER,

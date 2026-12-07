@@ -185,6 +185,7 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                         f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
                         f" && chmod 755 {T}/bin/meson", UNPACK["ninja"]]},
     "make": {"files": [], "setup": []},  # the image's GNU Make
+    "autotools-model": {"files": [], "setup": []},  # the image's autoconf, automake, libtool and GNU Make
     "just": {key: preparation.NEEDS["just"][key] for key in ("files", "setup")},
     "mise": {key: preparation.NEEDS["mise"][key] for key in ("files", "setup")},
     "task": {key: preparation.NEEDS["task"][key] for key in ("files", "setup")},

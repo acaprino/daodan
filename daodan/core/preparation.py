@@ -81,6 +81,16 @@ ANT = (f"https://archive.apache.org/dist/ant/binaries/apache-ant-{ANT_VERSION}-b
 UNPACK_ANT = unpacked(f"{IN}/{ANT[2]}", ANT_HOME, "bin/ant")
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 TOX_VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
+MESON_VERSION = "1.12.1"
+MESON_WHL = ("https://files.pythonhosted.org/packages/py3/m/meson/meson-1.12.1-py3-none-any.whl",
+             "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02", "meson.whl")
+NINJA_WHL = ("https://files.pythonhosted.org/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/"
+             "ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+             "65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c", "ninja.whl")
+BAZEL_VERSION = "9.3.1"
+BAZEL_BIN = (f"https://github.com/bazelbuild/bazel/releases/download/{BAZEL_VERSION}/bazel-{BAZEL_VERSION}-linux-x86_64",
+             "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c", "bazel")
+BAZEL_HOSTS = ("bcr.bazel.build", "mirror.bazel.build", *GITHUB)
 # What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
 # `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
 TAR = ("CHOWN", "FOWNER")
@@ -107,6 +117,16 @@ NEEDS = {
     "cmake": {"files": [(CMAKE[1], CMAKE[2], "cmake.tar.gz")],
               "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-{CMAKE[0]}-linux-x86_64 {T}/cmake"],  # on `PATH`
               "version": CMAKE[0], "caps": TAR},
+    "meson": {"files": [MESON_WHL, NINJA_WHL],
+              "setup": [f"python3 -m zipfile -e {IN}/meson.whl {T}/meson && printf '%s\\n' '#!/bin/sh'"
+                        f" 'PYTHONPATH={T}/meson exec python3 -m mesonbuild.mesonmain \"$@\"' > {T}/bin/meson"
+                        f" && chmod 755 {T}/bin/meson",
+                        f"python3 -m zipfile -e {IN}/ninja.whl {T}/ninja-whl"
+                        f" && cp {T}/ninja-whl/ninja-*.data/scripts/ninja {T}/bin/ && chmod 755 {T}/bin/ninja"],
+              "version": MESON_VERSION},
+    "bazel": {"files": [BAZEL_BIN],
+              "setup": [f"cp {IN}/bazel {T}/bin/bazel && chmod 755 {T}/bin/bazel"],
+              "hosts": BAZEL_HOSTS, "version": BAZEL_VERSION},
     # Keep extraction under the installer UID so tar can restore modes with the tool phase's limited capabilities.
     "zig": {"files": [ZIG], "setup": [f"mkdir -p {T}/zig && tar -xJf {IN}/{ZIG[2]} -C {T}/zig"
                                      " --strip-components=1 --no-same-owner"],
