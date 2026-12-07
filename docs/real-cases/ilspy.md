@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 4 |
 | stores | 3 |
-| declared commands | 44 |
+| declared commands | 47 |
 | proposed commands | 0 |
 | environment variables | 3 |
 | of which secret | 0 |
@@ -498,6 +498,9 @@ None.
 | builds | ICSharpCode.Decompiler.AotTest |  | . | dotnet, publish, ICSharpCode.Decompiler.AotTest, -c, Release, -r, linux-x64, -p:RootDecompiler=false, -p:RestoreEnablePackagePruning=false, -o, aotgate/native-trimmed | ci | dichiarato | .github/workflows/build-ilspy.yml:606 | dotnet publish ICSharpCode.Decompiler.AotTest | Publishes the Linux Native AOT test app with decompiler trimming enabled. | not measured |  |  | .github/workflows/build-ilspy.yml:607 | `{"tools": [{"name": ".NET 11 SDK", "at": "global.json:3"}]}` |  |  |  |  |  |  |  |  |  |
 | builds | ICSharpCode.Decompiler.AotTest |  | . | dotnet, build, ICSharpCode.Decompiler.AotTest, -c, Release, -p:PublishAot=false, -p:InvariantGlobalization=false, -p:RestoreEnablePackagePruning=false, -o, aotgate/managed | ci | dichiarato | .github/workflows/build-ilspy.yml:614 | dotnet build ICSharpCode.Decompiler.AotTest | Builds the managed reference app for the Native AOT output comparison. | not measured |  |  | .github/workflows/build-ilspy.yml:615 | `{"tools": [{"name": ".NET 11 SDK", "at": "global.json:3"}]}` |  |  |  |  |  |  |  |  |  |
 | tests | ICSharpCode.Decompiler.AotTest |  | . |  | ci | dichiarato | .github/workflows/build-ilspy.yml:617 | Compare native and managed output | Compares hashes of decompiled output across the managed, rooted Native AOT and trimmed Native AOT test apps. | not measured |  |  | .github/workflows/build-ilspy.yml:625, .github/workflows/build-ilspy.yml:638, .github/workflows/build-ilspy.yml:639 | `{"tools": [{"name": ".NET 11 SDK", "at": "global.json:3"}, {"name": "PowerShell", "at": "README.md:70"}]}` |  |  |  | `[{"root": ".", "argv": ["dotnet", "publish", "ICSharpCode.Decompiler.AotTest", "-c", "Release", "-r", "linux-x64", "-p:RestoreEnablePackagePruning=false", "-o", "aotgate/native"], "declared_in": ".github/workflows/build-ilspy.yml:601"}, {"root": ".", "argv": ["dotnet", "publish", "ICSharpCode.Decompiler.AotTest", "-c", "Release", "-r", "linux-x64", "-p:RootDecompiler=false", "-p:RestoreEnablePackagePruning=false", "-o", "aotgate/native-trimmed"], "declared_in": ".github/workflows/build-ilspy.yml:606"}, {"root": ".", "argv": ["dotnet", "build", "ICSharpCode.Decompiler.AotTest", "-c", "Release", "-p:PublishAot=false", "-p:InvariantGlobalization=false", "-p:RestoreEnablePackagePruning=false", "-o", "aotgate/managed"], "declared_in": ".github/workflows/build-ilspy.yml:614"}]` | `{"tool": "GitHub Actions", "type": "Compare native and managed output"}` | ICSharpCode.Decompiler | PowerShell | integration |  |
+| starts | Generate |  | TestFixtures.Resources | dotnet, run, --project, Generate.csproj | project | dichiarato | TestFixtures.Resources/Generate.cs:21 | dotnet run --project Generate.csproj | Runs the generator that rewrites the binary fixture files under fixtures/. | not measured |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| starts | ICSharpCode.Decompiler.AotTest |  | . | aotgate/managed/ICSharpCode.Decompiler.AotTest, aotgate/managed/ICSharpCode.Decompiler.dll, managed.cs | project | dichiarato | ICSharpCode.Decompiler.AotTest/README.md:29 | aotgate/managed/ICSharpCode.Decompiler.AotTest aotgate/managed/ICSharpCode.Decompiler.dll managed.cs | Runs the managed build of the gate program on the decompiler assembly and writes the decompiled C# to managed.cs. | not measured |  | yes |  |  |  |  |  | `[{"root": ".", "argv": ["dotnet", "build", "ICSharpCode.Decompiler.AotTest", "-c", "Release", "-p:PublishAot=false", "-p:InvariantGlobalization=false", "-p:RestoreEnablePackagePruning=false", "-o", "aotgate/managed"], "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:27"}]` |  |  |  |  |  |
+| starts | ICSharpCode.ILSpyCmd |  | ICSharpCode.ILSpyCmd | dotnet, run | convention | dichiarato | ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:4 | <OutputType>Exe</OutputType> | Runs the ilspycmd command line from source. | not measured |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
@@ -537,5 +540,5 @@ None.
 | unit | what | why | class |
 | --- | --- | --- | --- |
 | ILSpy | Browsing a local assembly does not need an account. | The mapped desktop and command-line flows take a local file. | no_login |
-| ICSharpCode.Decompiler.Tests | Some tests use separate checkout fixtures. | The repository references ILSpy-tests by gitlink. | outside_repository |
 |  | Release uploads and signing are workflow operations. | Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps. | other_kind |
+| ICSharpCode.Decompiler | Some tests use separate checkout fixtures. | The repository references ILSpy-tests by gitlink; ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43) to test the decompiler. | outside_repository |

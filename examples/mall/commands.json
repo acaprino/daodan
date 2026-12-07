@@ -10,36 +10,6 @@
       "root": "mall-portal",
       "argv": [
         "mvn",
-        "test"
-      ],
-      "runner": "junit-jupiter",
-      "scope": "integration",
-      "source": "convention",
-      "grade": "dichiarato",
-      "declared_in": "mall-portal/pom.xml:9",
-      "has": "<packaging>jar</packaging>",
-      "evidence": [
-        "mall-portal/src/test/java/com/macro/mall/portal/PortalProductDaoTests.java:22",
-        "pom.xml:71"
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "mvn install",
-            "at": "mall-portal/pom.xml:23"
-          }
-        ]
-      },
-      "what": "Runs the test phase of the Portal API.",
-      "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "com.macro.mall:mall-portal",
-      "root": "mall-portal",
-      "argv": [
-        "mvn",
         "test",
         "-DskipTests=false"
       ],
@@ -96,36 +66,6 @@
       "root": "mall-search",
       "argv": [
         "mvn",
-        "test"
-      ],
-      "runner": "junit-jupiter",
-      "scope": "integration",
-      "source": "convention",
-      "grade": "dichiarato",
-      "declared_in": "mall-search/pom.xml:9",
-      "has": "<packaging>jar</packaging>",
-      "evidence": [
-        "mall-search/src/test/java/com/macro/mall/search/MallSearchApplicationTests.java:21",
-        "pom.xml:71"
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "mvn install",
-            "at": "mall-search/pom.xml:23"
-          }
-        ]
-      },
-      "what": "Runs the test phase of the Search API.",
-      "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "com.macro.mall:mall-search",
-      "root": "mall-search",
-      "argv": [
-        "mvn",
         "test",
         "-DskipTests=false"
       ],
@@ -171,72 +111,6 @@
       },
       "what": "Runs the three tests of the Search API against the running services.",
       "note": "The test class starts the whole Spring context; testEsProductMapping writes the mapping of the index pms.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "com.macro.mall:mall-demo",
-      "root": "mall-demo",
-      "argv": [
-        "mvn",
-        "test"
-      ],
-      "runner": "junit-jupiter",
-      "scope": "integration",
-      "source": "convention",
-      "grade": "dichiarato",
-      "declared_in": "mall-demo/pom.xml:9",
-      "has": "<packaging>jar</packaging>",
-      "evidence": [
-        "mall-demo/src/test/java/com/macro/mall/demo/MallDemoApplicationTests.java:13",
-        "pom.xml:71"
-      ],
-      "needs": {
-        "commands": [
-          {
-            "name": "mvn install",
-            "at": "mall-demo/pom.xml:22"
-          }
-        ]
-      },
-      "what": "Runs the test phase of the demo application.",
-      "note": "The root pom sets skipTests to true (pom.xml:35), so as it stands the command compiles the tests and runs none.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "tests",
-      "unit": "com.macro.mall:mall-demo",
-      "root": "mall-demo",
-      "argv": [
-        "mvn",
-        "test",
-        "-DskipTests=false"
-      ],
-      "runner": "junit-jupiter",
-      "scope": "integration",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "pom.xml:35",
-        "pom.xml:71",
-        "mall-demo/src/test/java/com/macro/mall/demo/MallDemoApplicationTests.java:13"
-      ],
-      "why": "The property skipTests of the root pom turns the tests off, and a property given on the command line wins over it.",
-      "needs": {
-        "services": [
-          {
-            "name": "MySQL",
-            "at": "mall-demo/src/main/resources/application.yml:8"
-          }
-        ],
-        "commands": [
-          {
-            "name": "mvn install",
-            "at": "mall-demo/pom.xml:22"
-          }
-        ]
-      },
-      "what": "Runs the two tests of the demo application, which start its Spring context.",
       "in_daodan": "not measured"
     },
     {
@@ -1231,7 +1105,6 @@
       "grade": "dichiarato",
       "declared_in": "mall-admin/pom.xml:57",
       "has": "spring-boot-maven-plugin",
-      "surface": "web",
       "port": 8080,
       "port_in": "document/reference/deploy-windows.md:93",
       "needs": {
@@ -1275,7 +1148,6 @@
       "grade": "dichiarato",
       "declared_in": "mall-search/pom.xml:41",
       "has": "spring-boot-maven-plugin",
-      "surface": "web",
       "port": 8081,
       "port_in": "mall-search/src/main/resources/application.yml:11",
       "needs": {
@@ -1319,7 +1191,6 @@
       "grade": "dichiarato",
       "declared_in": "mall-portal/pom.xml:57",
       "has": "spring-boot-maven-plugin",
-      "surface": "web",
       "port": 8085,
       "port_in": "mall-portal/src/main/resources/application-dev.yml:2",
       "needs": {
@@ -1404,7 +1275,6 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "surface": "web",
       "port": 8080,
       "port_in": "document/reference/deploy-windows.md:93",
       "rests_on": [
@@ -1436,7 +1306,6 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "surface": "web",
       "port": 8081,
       "port_in": "mall-search/src/main/resources/application.yml:11",
       "rests_on": [
@@ -1468,7 +1337,6 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "surface": "web",
       "port": 8085,
       "port_in": "mall-portal/src/main/resources/application-dev.yml:2",
       "rests_on": [
@@ -1486,38 +1354,6 @@
         }
       ],
       "what": "Starts the Portal API with a debugger port.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "com.macro.mall:mall-demo",
-      "interface": "Demo API documentation",
-      "root": "mall-demo",
-      "argv": [
-        "mvn",
-        "spring-boot:run",
-        "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "surface": "web",
-      "port": 8082,
-      "port_in": "mall-demo/src/main/resources/application.yml:2",
-      "rests_on": [
-        "mall-demo/pom.xml:42",
-        "mall-demo/src/main/java/com/macro/mall/demo/MallDemoApplication.java:8"
-      ],
-      "why": "The module starts with the Spring Boot plugin, and JDWP is the way a debugger attaches to a Java process.",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "mvn",
-            "install"
-          ]
-        }
-      ],
-      "what": "Starts the demo application with a debugger port.",
       "in_daodan": "not measured"
     },
     {
@@ -2010,24 +1846,6 @@
       "unit": "com.macro.mall:mall-admin",
       "what": "No test is ever built: PmsDaoTests, with two tests, is in src/test/com instead of src/test/java.",
       "why": "Maven compiles tests only from src/test/java and no configuration adds another folder."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "com.macro.mall:mall-admin",
-      "what": "No test drives the Swagger UI page.",
-      "why": "The page comes from a library."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "com.macro.mall:mall-portal",
-      "what": "No test drives the Swagger UI page.",
-      "why": "The page comes from a library."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "com.macro.mall:mall-search",
-      "what": "No test drives the Swagger UI page.",
-      "why": "The page comes from a library."
     },
     {
       "class": "other_kind",

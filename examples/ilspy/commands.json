@@ -1875,6 +1875,73 @@
       "targets": [
         "ICSharpCode.Decompiler"
       ]
+    },
+    {
+      "kind": "starts",
+      "unit": "Generate",
+      "root": "TestFixtures.Resources",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "Generate.csproj"
+      ],
+      "source": "project",
+      "declared_in": "TestFixtures.Resources/Generate.cs:21",
+      "has": "dotnet run --project Generate.csproj",
+      "what": "Runs the generator that rewrites the binary fixture files under fixtures/.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "aotgate/managed/ICSharpCode.Decompiler.AotTest",
+        "aotgate/managed/ICSharpCode.Decompiler.dll",
+        "managed.cs"
+      ],
+      "source": "project",
+      "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:29",
+      "has": "aotgate/managed/ICSharpCode.Decompiler.AotTest aotgate/managed/ICSharpCode.Decompiler.dll managed.cs",
+      "what": "Runs the managed build of the gate program on the decompiler assembly and writes the decompiled C# to managed.cs.",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-p:PublishAot=false",
+            "-p:InvariantGlobalization=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/managed"
+          ],
+          "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:27"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": "ICSharpCode.ILSpyCmd",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "ICSharpCode.ILSpyCmd/ICSharpCode.ILSpyCmd.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Runs the ilspycmd command line from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1941,16 +2008,16 @@
       "why": "The mapped desktop and command-line flows take a local file."
     },
     {
-      "class": "outside_repository",
-      "unit": "ICSharpCode.Decompiler.Tests",
-      "what": "Some tests use separate checkout fixtures.",
-      "why": "The repository references ILSpy-tests by gitlink."
-    },
-    {
       "class": "other_kind",
       "unit": null,
       "what": "Release uploads and signing are workflow operations.",
       "why": "Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ICSharpCode.Decompiler",
+      "what": "Some tests use separate checkout fixtures.",
+      "why": "The repository references ILSpy-tests by gitlink; ICSharpCode.Decompiler.Tests reads it (ILPrettyTestRunner.cs:548, RoundtripAssembly.cs:43) to test the decompiler."
     }
   ]
 }
