@@ -12,7 +12,7 @@ import { askedWord, askFailed, askNote, askReason, isAsking, lastQuestion, mcpFa
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
-import type { Snapshot } from './snapshot.ts';
+import type { Asked, Snapshot } from './snapshot.ts';
 import { model, useModel, useModelSlice } from './use-model.ts';
 
 function BackToStep() {
@@ -31,29 +31,35 @@ const READY: readonly Suggestion[] = [
 
 // Why the question waits, said once, under its field.
 const WHY = 'ask-why';
+// One question and what answered it: the tools the engine took, then its words, or why there are none.
+function Exchange({ asked }: { asked: Asked }) {
+  const running = asked.state === 'running', failed = askFailed(asked.state);
+  return <>
+    <Message from="user">{asked.question}</Message>
+    {asked.tools.map((tool, index) => { const use = toolUse(tool); return <ToolCall key={index} name={use.name} summary={use.value || undefined} input={use.value || undefined} />; })}
+    {running && !asked.text && <Column>
+      <Text as="p" variant="muted">In attesa del motore…</Text>
+      <Progress aria-label="In attesa del motore…" value={null} />
+    </Column>}
+    {asked.text && <Message from="assistant" name="Motore" copyText={running ? undefined : asked.text}><Text as="p" pre data-selectable="">{asked.text}</Text></Message>}
+    {failed && <Failed title={`Domanda ${askedWord(asked.state)}.`} cause={asked.cause} />}
+  </>;
+}
+
 // The answer is drawn as the engine wrote it: a name such as `__init__`, or the lines of a source, would not survive Markdown.
 function Thread() {
   const s = useModel(), { go } = useFrame();
   const { asked } = s, c = ctx(s), opened = isOpenedFile(s);
-  const running = asked?.state === 'running', failed = askFailed(asked?.state), last = lastQuestion(s.server?.asked);
+  const last = lastQuestion(s.server?.asked);
   const asking = isAsking(s), blocked = askReason({ server: s.server }), note = askNote({ server: s.server, asked: s.asked });
   return <Column fill gap="xs">
-    <Conversation label="Domande al motore" busy={running}
+    <Conversation label="Domande al motore" busy={asking}
       empty={<Empty title="Chiedi al codice" description="Il motore legge la mappa solo con le operazioni di Daodan: cerca, poi legge quello che serve."
         action={!c && <Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>} />}>
-      {asked ? <>
-        <Message from="user">{asked.question}</Message>
-        {asked.tools.map((tool, index) => { const use = toolUse(tool); return <ToolCall key={index} name={use.name} summary={use.value || undefined} input={use.value || undefined} />; })}
-        {running && !asked.text && <Column>
-          <Text as="p" variant="muted">In attesa del motore…</Text>
-          <Progress aria-label="In attesa del motore…" value={null} />
-        </Column>}
-        {asked.text && <Message from="assistant" name="Motore" copyText={running ? undefined : asked.text}><Text as="p" pre data-selectable="">{asked.text}</Text></Message>}
-        {failed && <Failed title={`Domanda ${askedWord(asked.state)}.`} cause={asked.cause} />}
-      </> : last ? <Text as="p" variant="muted" pre>{last}</Text> : null}
+      {asked.length > 0 ? asked.map((item, at) => <Exchange key={at} asked={item} />) : last ? <Text as="p" variant="muted" pre>{last}</Text> : null}
     </Conversation>
     <Column pad="md" gap="xs">
-      {!asked && blocked === '' && <Suggestions label="Domande pronte" items={READY} disabled={asking} onSelect={item => model.setQuestion(item.label)} />}
+      {!asked.length && blocked === '' && <Suggestions label="Domande pronte" items={READY} disabled={asking} onSelect={item => model.setQuestion(item.label)} />}
       <PromptInput label="Domanda" placeholder="Dove viene firmato un token, e chi lo verifica?" describedBy={WHY} value={s.question} onValueChange={model.setQuestion}
         onSubmit={text => { model.ask(text); }} busy={asking} disabled={blocked !== ''} sendLabel="Chiedi" />
       <Text id={WHY} variant="note">{note || (c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.` : '')}</Text>
@@ -68,13 +74,13 @@ function McpServer() {
     {facts ? <Column data-selectable="">
       <Text as="p" variant="soft">Per una sessione tua: avvia Daodan sul checkout con questo comando.</Text>
       <DescriptionList aria-label="Server MCP" items={facts} />
-    </Column> : <Text as="p" variant="muted">Disponibile dopo la selezione di una repository.</Text>}
+    </Column> : <Text as="p" variant="muted">{ctx({ server }) ? 'Il server non ha dato il comando del server MCP.' : 'Disponibile dopo la selezione di una repository.'}</Text>}
   </Section>;
 }
 
 // The engine and the server of the operations: beside the conversation where there is room, in the details where there is not.
 const Setup = () => <Column gap="xl"><EngineForm /><McpServer /></Column>;
-const SETUP: Detail = { id: 'engine.setup', title: 'Motore', icon: 'ai', name: 'Motore e server MCP', content: <Setup /> };
+const SETUP: Detail = { id: 'engine.setup', title: 'Impostazioni del motore', icon: 'ai', name: 'Motore e server MCP', content: <Setup /> };
 
 export function EngineScreen() {
   const read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
@@ -88,7 +94,7 @@ export function EngineScreen() {
   }
   const shown = detail?.id === SETUP.id && !asking;
   return <ScreenPanel title="Motore e domande" subtitle={slug(context) || 'Nessuna repository'}
-    actions={panes === 1 && <Button variant="ghost" size="sm" aria-pressed={shown} onClick={() => (shown ? close() : show(SETUP))}><Icon name="ai" />Motore</Button>}>
+    actions={panes === 1 && <Button variant="ghost" size="sm" aria-pressed={shown} onClick={() => (shown ? close() : show(SETUP))}><Icon name="sliders" />Impostazioni</Button>}>
     <Cell grow>
       <SplitPane start={<ScrollArea aria-label="Motore e server MCP" pad="lg"><Setup /></ScrollArea>} startLabel="Motore e server MCP" endLabel="Domande al motore"
         label="Ridimensiona: motore" defaultSize={400} minStart={320} minEnd={420} show="end" storageKey="daodan.split.engine" onPanesChange={setPanes}>

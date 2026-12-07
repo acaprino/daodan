@@ -42,10 +42,10 @@ export function createModel(host: Host) {
     checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '', retrying: false,
     premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
     graph: null, graphError: '', graphLoading: false,
-    flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+    flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null, flowWanted: false, codeAsked: 0,
     groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, source: null, events: [],
-    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
+    engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: [],
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {},
   };
@@ -102,9 +102,9 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null };
+        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null, codeFile: '', codeLine: 0 };
     }
-    if (!c && kept.runId) kept = { ...kept, runId: '' };
+    if (!c && kept.runId) kept = { ...kept, runId: '', codeFile: '', codeLine: 0 };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
       patch.selecting = false;
       if (c && found.job?.state === 'ready') {
@@ -168,7 +168,7 @@ export function createModel(host: Host) {
     }
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
-    if (SHOWS_PREMAP.includes(stage) || (c && !isOpenedFile(now) && (now.kept.screen === 'overview' || now.kept.screen === 'code'))) premapPage.load();
+    if (SHOWS_PREMAP.includes(stage) || (c && !isOpenedFile(now) && ['overview', 'code', 'graph'].includes(now.kept.screen))) premapPage.load();  // the graph's ways into the code ask which files are read
     if (stage === 'find_entry_points' && over(stage)) entriesPage.load();
     if (stage === 'link_calls' && now.server?.links?.state === 'done') unlinkedPage.load();
   }
@@ -191,8 +191,8 @@ export function createModel(host: Host) {
     flowsAsked += 1;
     flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
-      graphLoading: false, flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      symbols: null, source: null, project: null, projectError: '', commandPicks: {}, envDrafts: {} };
+      graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+      flowWanted: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -270,6 +270,7 @@ export function createModel(host: Host) {
     if (!run || flowsRun === key) return;
     const mine = ++flowsAsked, wanted = () => mine === flowsAsked && ctx(now)?.run_id === run;
     flowsRun = key;
+    set({ flowsLoading: true, flowsError: '' });
     const params = new URLSearchParams();
     if (profile) params.set('profile', profile);
     const query = params.toString();
@@ -280,14 +281,14 @@ export function createModel(host: Host) {
       flowsFailed = '';
       const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
       set({
-        flows: list,
+        flows: list, flowsLoading: false,
         ...(now.activeFlowRef !== null && !still ? { activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null } : {}),
       });
     } catch (error) {
       if (!wanted()) return;
       flowsRun = '';  // not read: asked again with the next state, and the same cause is said once
-      set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
       const cause = causeOf(error);
+      set({ flows: [], flowsLoading: false, flowsError: cause, activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
       if (cause !== flowsFailed) say(cause, 'error');
       flowsFailed = cause;
     }
@@ -556,14 +557,23 @@ export function createModel(host: Host) {
     if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
-  function showNode(graphRoot: string) {  // from another screen: the node and what is next to it
+  function showNode(graphRoot: string) {  // from another screen: the node and what is next to it, and the narrowing said
     keep({ graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
     navigate('graph');
     set({ groupWanted: true });
+    const name = now.graph?.nodes.find(node => node.id === graphRoot)?.name;
+    if (name) say(`Grafo intorno a ${name}, a un livello: «Azzera filtri» lo mostra tutto.`);
   }
+  // The whole graph: the one level a node shown from another screen set goes; what the person searched or opened stays.
   function showFullGraph() {
-    keep({ graphDepth: 'all', graphSearch: '', graphOpen: [] });
+    keep({ graphDepth: 'all' });
     navigate('graph');
+  }
+  // From another screen: the flow on the graph, with its details.
+  function showFlow(ref: string) {
+    navigate('graph');
+    selectFlow(ref);
+    set({ flowWanted: true });
   }
   function clearGraphFilters() {
     choose({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all', natures: [], graphProfile: null });
@@ -620,11 +630,16 @@ export function createModel(host: Host) {
       engineTone: found.reachable && found.tools !== false ? 'good' : 'bad' };
   });
 
+  // A question joins the conversation of the run in view; an answer that comes after the run changed is not written in another's.
   async function ask(question = now.question): Promise<void> {
     if (isAsking(now)) return;  // a busy button's submit, from the keyboard, does nothing
-    let asked: Asked = { question: question.trim(), state: 'running', text: '', tools: [], cause: null };
-    const show = (patch: Partial<Asked>) => { asked = { ...asked, ...patch }; set({ asked }); };
-    show({});
+    const run = ctx(now)?.run_id ?? '', at = now.asked.length;
+    let asked: Asked = { run, question: question.trim(), state: 'running', text: '', tools: [], cause: null };
+    const show = (patch: Partial<Asked>) => {
+      asked = { ...asked, ...patch };
+      if ((ctx(now)?.run_id ?? '') === run) set({ asked: now.asked.map((item, index) => (index === at ? asked : item)) });
+    };
+    set({ asked: [...now.asked, asked], question: '' });
     try {
       await post('/api/app/ask', { question });
       for (let after = 0; ;) {
@@ -632,7 +647,7 @@ export function createModel(host: Host) {
         after = found.next;
         const tools = found.events.filter(e => e.kind === 'tool').map(e => `${e.name} ${typeof e.arguments === 'string' ? e.arguments : JSON.stringify(e.arguments ?? '')}`);
         show({ state: found.state, text: found.text, cause: found.cause, tools: [...asked.tools, ...tools] });
-        if (found.state !== 'running') break;
+        if (found.state !== 'running' || (ctx(now)?.run_id ?? '') !== run) break;
         await new Promise(resolve => setTimeout(resolve, ANSWER_MS));
       }
     } catch (error) { show({ state: 'failed', cause: causeOf(error) }); }
@@ -742,7 +757,7 @@ export function createModel(host: Host) {
     const mine = () => now.source === asked;  // not asked again, nor dropped with the run it was asked on
     set({ source: asked });
     try {
-      const found = await whenFree(() => get<Source>(`/api/app/source?${new URLSearchParams({ file })}`), () => undefined, mine);
+      const found = await whenFree(() => get<Source>(`/api/app/source?${new URLSearchParams({ file })}`), sayBusy, mine);  // a busy server is said
       if (found && mine()) set({ source: found });
     } catch (error) {
       if (mine()) set({ source: { file, error: causeOf(error) } });
@@ -751,8 +766,12 @@ export function createModel(host: Host) {
   // The text of a file, once for each time it is chosen (`useSource`).
   const loadSource = (file: string) => { if (now.source?.file !== file) askSource(file); };
   // A file read on the code screen, at a line: from an evidence, a symbol, a step of a flow.
-  function openCode(codeFile: string, codeLine = 0) {
+  function readAt(codeFile: string, codeLine = 0) {
     keep({ codeFile, codeLine });
+    set({ codeAsked: now.codeAsked + 1 });
+  }
+  function openCode(codeFile: string, codeLine = 0) {
+    readAt(codeFile, codeLine);
     navigate('code');
   }
 
@@ -774,10 +793,10 @@ export function createModel(host: Host) {
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
-    selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), openGroup, closeGroup, toggleGroup,
+    selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), flowShown: () => set({ flowWanted: false }), openGroup, closeGroup, toggleGroup,
     selectFlow, selectFlowEdge,
-    showNode, showFullGraph, clearGraphFilters,
-    loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, openCode,
+    showNode, showFullGraph, showFlow, clearGraphFilters, retryFlows() { flowsRun = ''; loadFlows(); },
+    loadSymbols, retrySymbols: askSymbols, loadSource, retrySource: askSource, readAt, openCode,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,

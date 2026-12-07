@@ -7,8 +7,8 @@ import { DescriptionList, Empty, ItemList, ItemRow, Metric, Note } from '@acapri
 import { BarChart, FileMap, PieChart } from '@acaprino/sigrid/chart';
 import { FLOW_ICON } from '../src/icons.ts';
 import { Mark } from '../src/mark.tsx';
-import { entryName } from '../src/names.ts';
-import { Loading } from '../src/states.tsx';
+import { flowLine } from '../src/names.ts';
+import { Failed, Loading } from '../src/states.tsx';
 import { number, plural } from '../src/words.ts';
 import { siteOf } from './code.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
@@ -34,7 +34,7 @@ function Figures({ graph, premap }: { graph: Graph; premap: Premap | null }) {
   const verdict = graphVerdict(graph, gaps), narrow = useMedia('(width < 620px)');  // a phone reads the figures as lines, not as a pile of cards
   const figures: [string, number, string?][] = [
     [levelLabel(graph), graph.nodes.length, graph.unassigned.count > 0 ? `${plural(graph.unassigned.count, 'file', 'file')} fuori dai gruppi` : undefined],
-    ['Relazioni', graph.edges.length], ['Flussi', flows], ...(premap ? [['Linguaggi', premap.languages.length] as [string, number]] : []), ['Lacune dichiarate', gaps],
+    ['Relazioni', graph.edges.length], ['Flussi', flows], ...(premap ? [['Linguaggi', premap.languages.length] as [string, number]] : []), ['Informazioni mancanti', gaps],
   ];
   return <Column gap="lg">
     <Cluster align="end" gap="xl">
@@ -90,15 +90,17 @@ function Hubs({ graph }: { graph: Graph }) {
 
 function Flows() {
   const { go } = useFrame();
-  const flows = useModelSlice(s => s.flows);
-  const open = (ref: string) => go(() => { model.navigate('graph'); model.selectFlow(ref); });
+  const flows = useModelSlice(s => s.flows), loading = useModelSlice(s => s.flowsLoading), error = useModelSlice(s => s.flowsError);
+  const opened = useModelSlice(isOpenedFile);  // a project file opened alone has no source to read
   return <Card title="Flussi" description="Che cosa succede da un punto d’ingresso in poi."
-    end={flows.length > FLOWS && <Button variant="ghost" size="sm" onClick={() => go(() => model.navigate('graph'))}>Tutti i {number(flows.length)}</Button>}>
-    {flows.length > 0 ? <ItemList aria-label="Flussi">{flows.slice(0, FLOWS).map(flow => {
-      const site = siteOf(flow.site);
+    end={flows.length > FLOWS && <Button variant="ghost" size="sm" onClick={() => go(() => model.showFullGraph())}>Tutti i {number(flows.length)}</Button>}>
+    {error ? <Failed title="Flussi non letti." cause={error} retry={model.retryFlows} />
+      : loading && !flows.length ? <Loading label="Lettura dei flussi…" />
+      : flows.length > 0 ? <ItemList aria-label="Flussi">{flows.slice(0, FLOWS).map(flow => {
+      const site = opened ? null : siteOf(flow.site);
       return <ItemRow key={flow.ref} leading={<Icon name={FLOW_ICON} />} title={flow.name}
-        description={[entryName(flow.entry_kind), plural(flow.steps, 'passo', 'passi'), !flow.complete && 'incompleto'].filter(Boolean).join(' · ')}
-        onClick={() => open(flow.ref)}
+        description={`${flowLine(flow)} · ${plural(flow.steps, 'passo', 'passi')}`}
+        onClick={() => go(() => model.showFlow(flow.ref))}
         actions={site && <Button variant="ghost" size="xs" aria-label={`Leggi il codice di ${flow.name}`}
           onClick={() => go(() => { model.selectFlow(flow.ref); model.openCode(site.file, site.line); })}><Icon name="code" />Codice</Button>} />;
     })}</ItemList> : muted('Nessun flusso: questo run non ha regole di collegamento.')}

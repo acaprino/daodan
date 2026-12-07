@@ -1,13 +1,12 @@
 // The sidebar of the map: the flows are its places (the whole map, or one flow), the visible nodes and open groups its things.
 import type { SidebarState } from '@acaprino/imago';
-import { Badge, Button, Count, Icon, Text } from '@acaprino/sigrid/primitives';
+import { Button, Count, Icon, Text } from '@acaprino/sigrid/primitives';
 import { ItemRow } from '@acaprino/sigrid/components';
 import { NavItem, Sidebar, SidebarGroup, SidebarRow, useAppShell } from '@acaprino/sigrid/layout';
 import { FLOW_ICON } from './icons.ts';
 import { Mark } from './mark.tsx';
 import type { Model, Phase, Shown } from './model.ts';
-import { entryName, nodeMeta, nodeName, thingIcon } from './names.ts';
-import { divergenceSummary } from './profiles.ts';
+import { flowLine, nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isOpenGroup, markOf, opens } from './projection.ts';
 import { inOrder } from './scene.ts';
 import { imageOf } from './server.ts';
@@ -40,9 +39,8 @@ export function Navigation({ model, phase, show, sidebar }: NavigationProps) {
       <SidebarGroup label="Flussi" icon={<Icon name={FLOW_ICON} />}>
         <NavItem icon={<Icon name="all" />} current={state.flow === null} onClick={() => dispatch({ type: 'flow', ref: null })}>Tutta la mappa</NavItem>
         {flows.map(flow => {
-          const divLabel = divergenceSummary(flow.divergences);
-          return <NavItem key={flow.ref} icon={<Icon name={FLOW_ICON} />} current={flow.ref === state.flow} description={entryName(flow.entry_kind)} onClick={() => toFlow(flow.ref)}
-            end={<>{divLabel && <Badge variant="secondary">{divLabel}</Badge>}{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}>
+          return <NavItem key={flow.ref} icon={<Icon name={FLOW_ICON} />} current={flow.ref === state.flow} description={flowLine(flow)} onClick={() => toFlow(flow.ref)}
+            end={<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve />}>
             {flow.name}</NavItem>;
         })}
       </SidebarGroup>

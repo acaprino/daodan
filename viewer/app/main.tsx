@@ -55,8 +55,11 @@ const inDetails = () => document.activeElement?.closest('aside, [role="dialog"]'
 
 // What the screens share. It changes with the details alone, so an event of the run draws again only what reads it.
 // `leave`: the details of a screen go with it, and the focus stays where the person is.
-function useShared(): { frame: Frame; leave: () => void } {
-  const [detail, setDetail] = useState<Detail | null>(null);
+// Details are of the screen they were opened on: a screen changed by the model (a notice of the window, a file opened alone) does not
+// keep another's in the inspector.
+function useShared(screen: string): { frame: Frame; leave: () => void } {
+  const [opened, setDetail] = useState<{ detail: Detail; screen: string } | null>(null);
+  const detail = opened && opened.screen === screen ? opened.detail : null;
   const [asking, setAsking] = useState(false);
   const [field, search] = useState<HTMLInputElement | null>(null);
   const reveal = useRef<(() => void) | null>(null);
@@ -65,7 +68,7 @@ function useShared(): { frame: Frame; leave: () => void } {
     const at = document.activeElement;
     if (next.opener !== undefined) opener.current = next.opener;
     else if (!inDetails()) opener.current = at instanceof HTMLElement && at !== document.body ? at : null;
-    setDetail(next);
+    setDetail({ detail: next, screen: model.snapshot().kept.screen });
     setAsking(false);
   }, []);
   const ask = useCallback(() => setAsking(true), []);
@@ -104,7 +107,7 @@ function Key() {
 
 function App() {
   const s = useModel();
-  const { frame, leave } = useShared();
+  const { frame, leave } = useShared(s.kept.screen);
   const { field, reveal, detail, close, asking, ask, hush } = frame;
   const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line

@@ -25,7 +25,7 @@ export function useColumns<Column extends { id: string }>(columns: readonly Colu
 // The relations of the graph as a list, and back to the drawing.
 export function ListButton({ disabled = false }: { disabled?: boolean } = {}) {
   const list = useModelSlice(s => s.kept.graphList);
-  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Elenco dei collegamenti" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
+  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Elenco delle relazioni" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
     <Icon name="bulletList" /></Button>;
 }
 // The graph alone in the window, and back.

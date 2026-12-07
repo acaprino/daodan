@@ -16,7 +16,7 @@ const graph: Graph = {
 };
 
 test('the relations are shared by what proves them, and a conflict is never sure', () => {
-  assert.deepEqual(proofShares(graph), [{ name: 'Dal codice', value: 1 }, { name: 'Osservate in esecuzione', value: 1 }, { name: 'Prova insufficiente', value: 2 }]);
+  assert.deepEqual(proofShares(graph), [{ name: 'Dal codice', value: 1, hue: 'slate' }, { name: 'Osservata in esecuzione', value: 1, hue: 'blue' }, { name: 'Prova insufficiente', value: 2, hue: 'amber' }]);
   assert.deepEqual(proofShares({ ...graph, edges: [] }), []);
 });
 

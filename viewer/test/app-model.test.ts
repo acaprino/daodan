@@ -640,8 +640,9 @@ test('from another screen a node is shown with what is next to it, and the whole
   model.showNode('b');
   const shown = keptNow();
   assert.deepEqual([shown.screen, shown.graphRoot, shown.graphOpen, shown.graphDepth, shown.graphSearch], ['graph', 'b', [], '1', '']);
+  model.keep({ graphSearch: 'y' });
   model.showFullGraph();
-  assert.deepEqual([keptNow().graphDepth, keptNow().graphKind], ['all', 'calls']);
+  assert.deepEqual([keptNow().graphDepth, keptNow().graphKind, keptNow().graphSearch], ['all', 'calls', 'y']);  // what the person chose stays
   model.clearGraphFilters();
   assert.deepEqual([keptNow().graphKind, keptNow().graphRoot], ['all', 'b']);
 });
@@ -844,10 +845,10 @@ test('a question is asked once and its answer read to the end', async t => {
   model.ask();
   model.ask();
   await turn();
-  assert.deepEqual([asked('/api/app/ask').map(call => call.body), now().asked!.state], [[{ question: 'Dove si firma il token?' }], 'running']);
+  assert.deepEqual([asked('/api/app/ask').map(call => call.body), now().asked[0]!.state], [[{ question: 'Dove si firma il token?' }], 'running']);
   t.mock.timers.tick(700);
   await turn();
-  assert.deepEqual(now().asked, { question: 'Dove si firma il token?', state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null });
+  assert.deepEqual(now().asked.map(({ run: _, ...rest }) => rest), [{ question: 'Dove si firma il token?', state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null }]);
   model.start();
   sources[0].send('app', { ...none, asked: { state: 'running', question: 'altra' } });  // asked elsewhere: nothing is sent
   await model.ask();

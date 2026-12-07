@@ -8,12 +8,13 @@ import { SplitPane } from '@acaprino/sigrid/layout';
 import { Tree } from '@acaprino/sigrid/assemblies';
 import { CodeView } from '@acaprino/sigrid/code';
 import type { CodeViewHandle } from '@acaprino/sigrid/code';
+import type { EditorView } from '@codemirror/view';  // its type only: the view is the toolkit's, reached through the handle
 import { FLOW_ICON } from '../src/icons.ts';
 import { Fold } from '../src/listed.tsx';
-import { entryName } from '../src/names.ts';
+import { flowLine } from '../src/names.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { number, plural } from '../src/words.ts';
-import { callOutline, codeFiles, fileTree, flowPlaces, FOLDER, foldersOf, holderOf, placeAt, siteOf, symbolOutline } from './code.ts';
+import { callOutline, canRead, codeFiles, fileState, fileTree, flowPlaces, FOLDER, foldersOf, holderOf, placeAt, siteOf, symbolOutline } from './code.ts';
 import type { OutlineRow } from './code.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
@@ -21,16 +22,19 @@ import { ctx, isOpenedFile } from './snapshot.ts';
 import { model, useModelSlice, useSource, useSymbols } from './use-model.ts';
 
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
-const at = (file: string, line = 0) => model.keep({ codeFile: file, codeLine: line });
+const at = (file: string, line = 0) => model.readAt(file, line);
 
-// The line asked for, in sight and selected: the view's own state, so no extension of the editor is the app's.
+// The line asked for, selected and in the middle of the view, each time it is asked (the same line asked again comes back in sight):
+// the view's own state, so no extension of the editor is the app's.
 function useLine(view: React.RefObject<CodeViewHandle | null>, text: string | undefined, line: number) {
+  const asked = useModelSlice(s => s.codeAsked);
   useEffect(() => {
     const editor = view.current?.view;
-    if (!editor || text === undefined || line < 1 || line > editor.state.doc.lines) return;
-    const { from, to } = editor.state.doc.line(line);
-    editor.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
-  }, [text, line]);
+    if (!editor || text === undefined || line < 1) return;
+    const { from, to } = editor.state.doc.line(Math.min(line, editor.state.doc.lines));  // past the end: its last line
+    const View = editor.constructor as typeof EditorView;
+    editor.dispatch({ selection: { anchor: from, head: to }, effects: View.scrollIntoView(from, { y: 'center' }) });
+  }, [text, line, asked]);
 }
 
 function Source({ file, line }: { file: string; line: number }) {
@@ -77,14 +81,21 @@ function Walk() {
   const flow = useModelSlice(s => (s.activeFlow && s.activeFlow.flow === s.activeFlowRef ? s.activeFlow : null));
   const name = useModelSlice(s => s.flows.find(item => item.ref === s.activeFlowRef)?.name ?? '');
   const file = useModelSlice(s => s.kept.codeFile), line = useModelSlice(s => s.kept.codeLine);
-  const places = useMemo(() => flowPlaces(flow), [flow]);
+  const premap = useModelSlice(s => s.premap);
+  const places = useMemo(() => flowPlaces(flow).filter(place => canRead({ premap }, place.site.file)), [flow, premap]);
+  // The step read now is the walk's own: two steps at one place, or a path that comes back to a place, are still told apart. A place
+  // chosen elsewhere (the tree, the outline) is found on the path again, at its first step there.
+  const [step, setStep] = useState(-1);
   if (!flow || !places.length) return null;
-  const here = placeAt(places, file, line), to = (index: number) => at(places[index].site.file, places[index].site.line);
+  const same = (index: number) => places[index]?.site.file === file && places[index]?.site.line === line;
+  const here = same(step) ? step : placeAt(places, file, line);
+  const to = (index: number) => { setStep(index); at(places[index].site.file, places[index].site.line); };
   return <Cluster wrap={false} role="group" aria-label={`Percorso del flusso ${name}`}>
     <Icon name={FLOW_ICON} />
     <Text variant="soft" aria-live="polite">{here < 0 ? `${name} · ${plural(places.length, 'passo', 'passi')}` : `${name} · passo ${places[here].n} di ${flow.steps.length}`}</Text>
     <Button variant="ghost" size="icon-sm" aria-label="Passo precedente" disabled={here <= 0} onClick={() => to(here - 1)}><Icon name="chevronUp" /></Button>
     <Button variant="ghost" size="icon-sm" aria-label="Passo successivo" disabled={here >= places.length - 1} onClick={() => to(here < 0 ? 0 : here + 1)}><Icon name="chevronDown" /></Button>
+    <Button variant="ghost" size="icon-sm" aria-label="Lascia il flusso" onClick={() => model.selectFlow(null)}><Icon name="close" /></Button>
   </Cluster>;
 }
 
@@ -96,7 +107,7 @@ function Start() {
     <Empty title="Scegli un file" description="Il sorgente si legge qui, alla riga che un’evidenza, un simbolo o un passo di un flusso indicano." />
     {entries.length > 0 && <Section title="Punti d’ingresso dei flussi" level={3} icon={<Icon name={FLOW_ICON} />} gap="xs">
       <ItemList aria-label="Punti d’ingresso dei flussi">{entries.map(({ flow, site }) =>
-        <ItemRow key={flow.ref} leading={<Icon name={FLOW_ICON} />} title={flow.name} description={`${entryName(flow.entry_kind)} · ${flow.site}`}
+        <ItemRow key={flow.ref} leading={<Icon name={FLOW_ICON} />} title={flow.name} description={`${flowLine(flow)} · ${flow.site}`}
           onClick={() => { model.selectFlow(flow.ref); at(site.file, site.line); }} />)}</ItemList>
     </Section>}
   </Column>;
@@ -105,7 +116,7 @@ function Start() {
 export const codeActions = () => null;
 
 export function CodeScreen() {
-  const { detail, show, close, asking } = useFrame();
+  const { detail, show, close, asking, go } = useFrame();
   const context = useModelSlice(ctx), opened = useModelSlice(isOpenedFile), read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
   const premap = useModelSlice(s => s.premap), graph = useModelSlice(s => s.graph);
   const file = useModelSlice(s => s.kept.codeFile), line = useModelSlice(s => s.kept.codeLine);
@@ -117,26 +128,30 @@ export function CodeScreen() {
   useFocusKept(panes, file);
   const outlined = detail?.id === OUTLINE && !asking;
   useEffect(() => { if (outlined && detail?.key !== file) show(outlineDetail(file)); }, [file]);  // the outline follows the file read
-  const known = files.some(item => item.path === file);
+  const state = fileState({ premap }, file), reading = Boolean(context) && !opened;  // a place kept from another run is not shown
   const list = <Tree aria-label="File" nodes={tree} fill={panes === 2} search searchLabel="Cerca un file" virtual={panes === 2} selected={file || null}
     expanded={expanded} onExpandedChange={setExpanded} onSelect={id => { if (!id.endsWith(FOLDER)) at(id); }} />;
   return <ScreenPanel title="Codice"
-    subtitle={file ? <Text pre data-selectable="">{file}{line > 0 ? `:${line}` : ''}</Text> : context ? plural(files.length, 'file', 'file') : undefined}
+    subtitle={file && reading ? <Text pre data-selectable="">{file}{line > 0 ? `:${line}` : ''}</Text> : reading ? plural(files.length, 'file', 'file') : undefined}
     actions={<>
       <Walk />
-      <Button variant="ghost" size="sm" disabled={!file} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
+      <Button variant="ghost" size="sm" disabled={!file || !reading} aria-pressed={outlined} onClick={() => (outlined ? close() : show(outlineDetail(file)))}>
         <Icon name="structure" />Struttura</Button>
     </>}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
       : !context ? <Empty fill title="Nessun codice" description="Seleziona una repository: il suo sorgente si legge qui, senza eseguirlo."
           action={<Button variant="outline" size="sm" onClick={() => model.selectStage('repository')}>Vai al repository</Button>} />
-      : opened ? <Empty fill title="Sorgente non disponibile" description="Un file .daodan aperto da solo non porta il sorgente: serve una repository analizzata." />
+      : opened ? <Empty fill title="Sorgente non disponibile" description="Un file .daodan aperto da solo non porta il sorgente: serve una repository analizzata."
+          action={<Button variant="outline" size="sm" onClick={() => go(() => model.navigate('graph'))}>Apri il grafo</Button>} />
       : <Cell grow>
           <SplitPane start={list} startLabel="File" endLabel="Sorgente" label="Ridimensiona: file" defaultSize={280} minStart={200} minEnd={360}
             show="end" storageKey="daodan.split.code" onPanesChange={setPanes}>
             <Column fill>
               {panes === 1 && <Column pad="sm"><Fold label={`File · ${number(files.length)}`}>{list}</Fold></Column>}
-              {!file ? <Start /> : !known && files.length > 0 && premap ? <Column pad="lg"><Empty title="File non in questo run" description={file} action={<Button variant="outline" size="sm" onClick={() => at('')}>Scegli un altro file</Button>} /></Column>
+              {!file ? <Start /> : state.kind === 'excluded' || state.kind === 'absent'
+                ? <Column pad="lg"><Empty title={state.kind === 'excluded' ? 'File escluso dalla lettura' : 'File non in questo run'}
+                    description={state.kind === 'excluded' ? `${file} · ${state.why}` : file}
+                    action={<Button variant="outline" size="sm" onClick={() => at('')}>Scegli un altro file</Button>} /></Column>
                 : <Source file={file} line={line} />}
             </Column>
           </SplitPane>

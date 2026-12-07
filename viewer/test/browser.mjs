@@ -627,7 +627,7 @@ try {
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await thing('Client').click();
     await groupIs('Client');
-    assert.match(await group.innerText(), /Directory del grafo di questo run\.[\s\S]*Responsabilità non descritta nel grafo\.[\s\S]*1 file · confermato · commit 1{12}[\s\S]*Apri nel grafo/);
+    assert.match(await group.innerText(), /Cartella del grafo di questo run\.[\s\S]*Responsabilità non descritta nel grafo\.[\s\S]*1 file · confermato · commit 1{12}[\s\S]*Apri nel grafo/);
     await thing('Client').and(page.locator('[aria-current="true"]')).waitFor();
     await page.keyboard.press('Escape');
     await group.waitFor({ state: 'hidden' });
@@ -753,7 +753,7 @@ try {
     await button(paths, 'Torna agli ingressi').click();
     await paths.getByRole('button', { name: /^Salva ordine/ }).waitFor();
     // What the graph holds and what is missing, in words beside the title; whole, with what is not sure and where to start, in the drawer.
-    await says(synthesis, /Il grafo ha 2 cartelle e 4 collegamenti: 2 incerti, \d+ informazioni mancanti\.$/);
+    await says(synthesis, /Il grafo ha 2 cartelle e 4 relazioni: 2 incerte, \d+ informazioni mancanti\.$/);
     await tasks.click();
     await button(activity, 'Vedi che cosa manca').click();
     const missing = synthesis.getByRole('table', { name: 'Che cosa manca', exact: true });
@@ -764,17 +764,17 @@ try {
     await show('Grafo');
     await tasks.click();
     await activity.getByRole('list', { name: 'Collegamenti incerti', exact: true }).getByRole('button', { name: /^Client → Server/ }).first().click();
-    await detail('Collegamento incerto').getByText(/si vede quando il programma gira/).waitFor();
+    await detail('Relazione incerta').getByText(/si vede quando il programma gira/).waitFor();
     await page.keyboard.press('Escape');
-    await detail('Collegamento incerto').waitFor({ state: 'hidden' });
+    await detail('Relazione incerta').waitFor({ state: 'hidden' });
     // Its relations as a list, in place of the drawing, each with what proves it.
-    await button(synthesis, 'Elenco dei collegamenti').click();
-    const listed = synthesis.getByRole('table', { name: 'Collegamenti', exact: true });
+    await button(synthesis, 'Elenco delle relazioni').click();
+    const listed = synthesis.getByRole('table', { name: 'Relazioni', exact: true });
     assert.match(await listed.innerText(), /Client\s+Server\s+1 chiamata\s+dal codice/);
     await listed.locator('tbody').getByRole('row').filter({ hasText: 'osservata in esecuzione' }).first().click();
-    await detail('Collegamento').or(detail('Collegamento incerto')).getByText('Client/file0.ts:3', { exact: true }).or(page.getByText('Mostra nel grafo', { exact: true })).first().waitFor();
+    await detail('Relazione').or(detail('Relazione incerta')).getByText('Client/file0.ts:3', { exact: true }).or(page.getByText('Mostra nel grafo', { exact: true })).first().waitFor();
     await page.keyboard.press('Escape');
-    await button(synthesis, 'Elenco dei collegamenti').click();
+    await button(synthesis, 'Elenco delle relazioni').click();
     await thing('Client').waitFor();
     // The graph alone in the window: no path, no status, no foot; Escape gives them back.
     const room = async () => { const box = await canvas.boundingBox(); return box.width * box.height; };
@@ -793,7 +793,7 @@ try {
     await button(activity, 'Provenienza').click();
     const provenance = detail('Provenienza del grafo');
     await provenance.waitFor();
-    assert.match(await provenance.innerText(), /Repository\s+demo\/shop[\s\S]*Directory \/ relazioni\s+2 \/ 4[\s\S]*Passaggio del grafo\s+completato[\s\S]*Limiti dichiarati/);
+    assert.match(await provenance.innerText(), /Repository\s+demo\/shop[\s\S]*Cartelle \/ relazioni\s+2 \/ 4[\s\S]*Passaggio del grafo\s+completato[\s\S]*Limiti dichiarati/);
     await page.keyboard.press('Escape');
     await provenance.waitFor({ state: 'hidden' });
     await tasks.click();
@@ -920,7 +920,7 @@ try {
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     const search = panel.getByRole('searchbox', { name: 'Cerca un gruppo o un file', exact: true });
     // The perimeter of the graph and the face of its nodes are behind one button: its card is opened, used and closed.
-    const scopeButton = panel.getByRole('button', { name: /^Perimetro e vista/ });
+    const scopeButton = panel.getByRole('button', { name: /^(Perimetro e vista|Vista)\b/ });
     const filter = name => page.getByRole('combobox', { name, exact: true });
     const view = name => page.getByRole('button', { name, exact: true });
     const inScope = async act => {
@@ -1027,7 +1027,7 @@ try {
     await thing('Client').click();
     await groupIs('Client');
     await marked('Client');
-    assert.match(await group.innerText(), /Directory selezionata\s*confermato[\s\S]*Responsabilità non descritta nel grafo\.[\s\S]*File assegnati\s*1\s*Relazioni nel grafo\s*4\s*Provenienza\s*Directory del checkout/);
+    assert.match(await group.innerText(), /Cartella selezionata\s*confermato[\s\S]*Responsabilità non descritta nel grafo\.[\s\S]*File assegnati\s*1\s*Relazioni nel grafo\s*4\s*Provenienza\s*Cartella del checkout/);
     assert.match(await group.getByRole('list', { name: 'Tecnologie', exact: true }).innerText(), /React\s*framework\s*package\.json:12/);
     for (const text of ['Altre dipendenze dichiarate: 3', 'Nessuna evidenza dichiarata.']) await says(group, text);
     await button(group, 'Relazioni del gruppo (4)').click();
@@ -1186,6 +1186,21 @@ try {
     await overview.getByRole('button', { name: /^Client/ }).click();
     await groupIs('Client');
     await clear.click();
+    // A flow chosen on the overview opens on the graph with its details, so its way into the code is in reach.
+    mode.appFlows = true;
+    await tab('Panoramica').click();
+    await page.reload();
+    await overview.getByRole('list', { name: 'Flussi', exact: true }).getByRole('button', { name: /^Pagamento/ }).click();
+    await appFlow.getByRole('heading', { name: 'Pagamento', exact: true }).waitFor();
+    // Its steps are written in files this run did not read: the way into the code is not offered, and why is said.
+    const follow = appFlow.getByRole('button', { name: 'Segui nel codice', exact: true });
+    await follow.waitFor();
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Segui nel codice' && b.getAttribute('aria-disabled') === 'true' || b.textContent === 'Segui nel codice' && b.disabled));
+    await appFlows.getByRole('button', { name: 'Tutto il grafo', exact: true }).click();
+    await appFlow.waitFor({ state: 'hidden' });
+    mode.appFlows = false;
+    await page.reload();
+    await thing('Client').waitFor();
     // The code: the files as a tree, the text of the one chosen, and its outline, each symbol a way to its line.
     await tab('Codice').click();
     const code = page.getByRole('main', { name: 'Codice', exact: true });
@@ -1265,13 +1280,13 @@ try {
     await thing('Client').waitFor();
     assert.equal(await group.isVisible(), false);
     // The relations in view as a list, with the same filters.
-    await button(panel, 'Elenco dei collegamenti').click();
-    const relationTable = panel.getByRole('table', { name: 'Collegamenti', exact: true });
+    await button(panel, 'Elenco delle relazioni').click();
+    const relationTable = panel.getByRole('table', { name: 'Relazioni', exact: true });
     await relationTable.locator('tbody').getByRole('row').nth(3).waitFor();
     await pick('Relazioni', 'Import');
-    await panel.getByText('Nessun collegamento', { exact: true }).waitFor();
+    await panel.getByText('Nessuna relazione', { exact: true }).waitFor();
     await clear.click();
-    await button(panel, 'Elenco dei collegamenti').click();
+    await button(panel, 'Elenco delle relazioni').click();
     await thing('Client').waitFor();
     // The graph alone in the window; Escape closes the details first, then gives the rest back.
     const whole = button(panel, 'Grafo a tutta finestra');
@@ -1563,7 +1578,7 @@ try {
   // One panel, single Mappa view, with levels and counts beside its title.
   const panel = main.getByRole('region', { name: 'Mappa', exact: true });
   await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
-  assert.ok(await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).isDisabled());
+  assert.ok(await main.getByRole('button', { name: 'Azzera filtri', exact: true }).first().isDisabled());
   assert.ok((await canvas.boundingBox()).height >= 320);
   assert.equal(await canvas.getAttribute('aria-roledescription'), 'grafo');
   for (const name of ['Ingrandisci', 'Riduci', 'Inquadra tutto']) await canvas.getByRole('button', { name, exact: true }).waitFor();
@@ -1701,7 +1716,7 @@ try {
   const filterThenOpen = await canvasSnapshot();
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
-  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await main.getByRole('button', { name: 'Azzera filtri', exact: true }).first().click();
   await thing('Cliente').waitFor();
   await fitAll();
   await opens('web').click();
@@ -1713,7 +1728,7 @@ try {
   assert.deepEqual(openThenFilter, filterThenOpen);
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
-  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await main.getByRole('button', { name: 'Azzera filtri', exact: true }).first().click();
   await fitAll();
   // Contracted `… via` edge in hide mode: label shows «attraverso N», selecting it opens hidden nodes and intermediate proofs in the inspector.
   await natureBtn('Nature').click();
@@ -1740,7 +1755,7 @@ try {
   await natureBtn('Nature (2)').waitFor();
   assert.equal(await natureBtn('Nascondi').getAttribute('aria-pressed'), 'true');
   assert.equal(await thing('web').count(), 0);
-  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await main.getByRole('button', { name: 'Azzera filtri', exact: true }).first().click();
   await natureBtn('Evidenzia').click();
   await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
   await fitAll();
@@ -1764,8 +1779,11 @@ try {
   assert.deepEqual(viewRequests.slice(beforeBigMap).map(r => r.open), [['component:server'], ['component:server', 'more:component:server#1'], []]);
   await fitAll();
   // Compact view on the map (T2.D.10): smaller logo/icon + name nodes without second line, persisted in daodan-map-v1.
-  const compactMap = main.getByRole('button', { name: 'Compatta', exact: true });
-  const fullMap = main.getByRole('button', { name: 'Estesa', exact: true });
+  // How the nodes are drawn is in the popover «Vista», with the minimap.
+  const mapView = main.getByRole('button', { name: /^Vista\b/ });
+  const compactMap = page.getByRole('button', { name: 'Compatta', exact: true });
+  const fullMap = page.getByRole('button', { name: 'Estesa', exact: true });
+  await mapView.click();
   await compactMap.click();
   await canvas.and(page.locator('[data-compact]')).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
@@ -1774,8 +1792,10 @@ try {
   await page.reload();
   await canvas.and(page.locator('[data-compact]')).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
+  await mapView.click();
   assert.equal(await compactMap.getAttribute('aria-pressed'), 'true');
   await fullMap.click();
+  await page.keyboard.press('Escape');
   await canvas.and(page.locator(':not([data-compact])')).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
   // Renamed node on the map (T2.D.13): search finds both names and NodeDetails shows «Nome dell’analisi».
@@ -2010,8 +2030,8 @@ try {
   assert.equal(await current(long), 'page');
   const listed = name => details.getByRole('list', { name, exact: true }).getByRole('listitem');
   assert.match(await details.innerText(), /Schermate del negozio[\s\S]*Tipo\s+componente\s+Posizione\s+interno[\s\S]*React[\s\S]*framework/);
-  assert.equal(await listed('Collegamenti visibili').count(), 3);
-  assert.ok((await listed('Collegamenti visibili').allInnerTexts()).includes('→ API gateway 1 utilizzo'));
+  assert.equal(await listed('Relazioni visibili').count(), 3);
+  assert.ok((await listed('Relazioni visibili').allInnerTexts()).includes('→ API gateway 1 utilizzo'));
   assert.equal(await listed('Evidenze').count(), 8);
   await details.getByRole('button', { name: '1 altra evidenza' }).click();
   await listed('1 altra evidenza').getByText('web/part8.tsx:9').waitFor();
@@ -2022,7 +2042,7 @@ try {
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
   assert.deepEqual(await page.evaluate(() => [window.liveRegion.isConnected, window.liveRegion.textContent]), [true, 'server']);
   assert.equal(await details.locator('[aria-live]').count(), 1);
-  assert.equal(await listed('Collegamenti visibili').count(), 5);
+  assert.equal(await listed('Relazioni visibili').count(), 5);
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
   assert.equal(await flowPanel.count(), 0);
@@ -2055,8 +2075,9 @@ try {
   await search.fill('zzzz');
   await main.getByText('Nessun elemento visibile.').waitFor();
   assert.equal(await canvas.count(), 0);
-  assert.ok(await main.getByRole('button', { name: 'Azzera filtri (8 nascosti)' }).isEnabled());
-  await main.getByRole('button', { name: 'Azzera filtri', exact: true }).click();
+  await panel.getByText(/· 8 nascosti$/).waitFor();  // what the filters hide is counted beside the title
+  assert.ok(await main.getByRole('button', { name: 'Azzera filtri', exact: true }).first().isEnabled());
+  await main.getByRole('button', { name: 'Azzera filtri', exact: true }).last().click();
   await main.getByText('Nessun elemento visibile.').waitFor({ state: 'detached' });
   await thing('web').waitFor();
   assert.equal(await search.inputValue(), '');

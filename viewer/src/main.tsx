@@ -128,8 +128,9 @@ function App() {
     {phase === 'ready'
       ? <Text variant="soft" data-selectable="">{projectName(meta)}{meta.target && meta.target !== '.' ? ` / ${String(meta.target)}` : ''}{meta.run_id ? ` · run ${String(meta.run_id)}` : meta.head_rev ? ` · rev ${String(meta.head_rev)}` : ''}</Text>
       : <>{STATUS[phase].badge && <Badge tone={STATUS[phase].tone}>{STATUS[phase].badge}</Badge>}<Text variant="soft">{STATUS[phase].text}</Text></>}
-    {(ready || !!runs?.length) && <><Spacer />
-      <Text data-selectable="">{last ? `${last.timestamp} · ${EVENT_LABEL[last.event] ?? last.event}${last.phase == null ? '' : ` · fase ${last.phase}`}${last.message ? ` · ${last.message}` : ''}` : 'Nessun evento'}</Text></>}
+    {/* the last event of a run at work; a run at rest says nothing there */}
+    {(ready || !!runs?.length) && last && <><Spacer />
+      <Text data-selectable="">{`${last.timestamp} · ${EVENT_LABEL[last.event] ?? last.event}${last.phase == null ? '' : ` · fase ${last.phase}`}${last.message ? ` · ${last.message}` : ''}`}</Text></>}
   </>;
 
   const runPicker = !!runs?.length && <Select size="sm" aria-label="Run" value={run}

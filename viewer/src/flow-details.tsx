@@ -196,8 +196,8 @@ export function FlowDetailsContent({
             proofRow.edgeReason ? { name: 'Freccia', value: proofRow.edgeReason } : null,
           ]} />
           <Cluster>
-            {onOpenSite && proofRow.proofs[0] && (
-              <Button variant="outline" size="xs" onClick={() => onOpenSite(proofRow.proofs[0])}><Icon name="code" />Leggi nel codice</Button>
+            {onOpenSite && proofRow.proofs[0] && onOpenSite.can(proofRow.proofs[0]) && (
+              <Button variant="outline" size="xs" onClick={() => onOpenSite.open(proofRow.proofs[0])}><Icon name="code" />Leggi nel codice</Button>
             )}
             {onFocusNode && (
               <Button variant="ghost" size="xs" onClick={() => onFocusNode(proofRow.source)}>

@@ -10,10 +10,9 @@ import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
-import { entryName } from '../src/names.ts';
-import { CompactToggle, NatureControls, ProfileSelect } from '../src/nature-controls.tsx';
+import { flowLine } from '../src/names.ts';
+import { CompactToggle, NatureMenu, NatureModeToggle, ProfileSelect } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
-import { divergenceSummary } from '../src/profiles.ts';
 import { focusIdsFor } from '../src/projection.ts';
 import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import { onceDrawn } from '../src/sight.ts';
@@ -55,6 +54,18 @@ function useWantedGroup() {
   }, [graph, root, wanted, asking]);
 }
 
+// The details of the flow chosen on another screen, once the list has it.
+function useWantedFlow() {
+  const { show, asking } = useFrame();
+  const flows = useModelSlice(s => s.flows), ref = useModelSlice(s => s.activeFlowRef), wanted = useModelSlice(s => s.flowWanted);
+  useEffect(() => {
+    const summary = wanted && !asking ? flows.find(item => item.ref === ref) : undefined;
+    if (!summary) return;
+    show(flowDetail(summary));
+    model.flowShown();
+  }, [flows, ref, wanted, asking]);
+}
+
 // The search takes the focus: what was pressed is disabled or gone.
 function useClear() {
   const { field } = useFrame();
@@ -81,6 +92,11 @@ function Filters({ ready, compactFlows, onPickFlow }: {
   const activeFlowName = activeFlowRef ? flows.find(item => item.ref === activeFlowRef)?.name ?? null : null;
   const { search } = useFrame();
   const clear = useClear();
+  const narrow = useMedia('(width < 620px)');  // on a phone the mode of the natures joins the popover
+  // On a phone the search comes last, on a row of its own as wide as the screen.
+  const find = <Cell grow><SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
+    onValueChange={graphSearch => model.keep({ graphSearch })} /></Cell>;
+  const mode = <NatureModeToggle mode={kept.natureMode} disabled={!ready} onMode={natureMode => model.keep({ natureMode })} />;
   const scoped = Number(kept.graphDirection !== 'both') + Number(kept.graphDepth !== 'all') + Number(kept.graphKind !== 'all');  // how many of the perimeter's choices narrow the graph
   return <>
     {compactFlows && flows.length > 0 && (
@@ -100,16 +116,14 @@ function Filters({ ready, compactFlows, onPickFlow }: {
         </DropdownMenuContent>
       </DropdownMenu>
     )}
-    <Cell grow><SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
-      onValueChange={graphSearch => model.keep({ graphSearch })} /></Cell>
-    <NatureControls natures={kept.natures} mode={kept.natureMode} disabled={!ready}
-      onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
-      onMode={natureMode => model.keep({ natureMode })} />
+    {!narrow && find}
+    <NatureMenu natures={kept.natures} disabled={!ready} onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })} />
+    {!narrow && mode}
     <ProfileSelect profiles={profiles} profile={kept.graphProfile} disabled={!ready}
       onProfile={graphProfile => model.keep({ graphProfile })} />
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" disabled={!ready}><Icon name="sliders" />Perimetro e vista{scoped > 0 && <Badge variant="secondary">{scoped}</Badge>}</Button>
+        <Button variant="outline" size="sm" disabled={!ready}><Icon name="sliders" />{narrow ? 'Vista' : 'Perimetro e vista'}{scoped > 0 && <Badge variant="secondary">{scoped}</Badge>}</Button>
       </PopoverTrigger>
       <PopoverContent align="end">
         <Column gap="md">
@@ -120,12 +134,16 @@ function Filters({ ready, compactFlows, onPickFlow }: {
           <FormField label="Relazioni"><Select size="sm" value={kept.graphKind} options={KINDS}
             onValueChange={value => model.keep({ graphKind: value as Kept['graphKind'] })} /></FormField>
           <Separator />
-          <CompactToggle compact={kept.graphCompact} disabled={!ready} onCompact={graphCompact => model.keep({ graphCompact })} />
-          <Switch checked={kept.graphMinimap} onCheckedChange={graphMinimap => model.keep({ graphMinimap })}>Minimappa</Switch>
+          {narrow && mode}
+          <CompactToggle compact={kept.graphCompact} disabled={!ready || kept.graphList} onCompact={graphCompact => model.keep({ graphCompact })} />
+          {!narrow && !kept.graphList && <Switch checked={kept.graphMinimap} onCheckedChange={graphMinimap => model.keep({ graphMinimap })}>Minimappa</Switch>}
         </Column>
       </PopoverContent>
     </Popover>
-    <Button variant="ghost" size="sm" disabled={!ready || !filtersOn(kept)} onClick={clear}><Icon name="clearFilter" />Azzera filtri</Button>
+    {narrow  // on a phone the words would push the search off the screen: the icon, with its name for who does not see it
+      ? <Button variant="ghost" size="icon-sm" aria-label="Azzera filtri" disabledReason="Nessun filtro attivo." disabled={!ready || !filtersOn(kept)} onClick={clear}><Icon name="clearFilter" /></Button>
+      : <Button variant="ghost" size="sm" disabled={!ready || !filtersOn(kept)} onClick={clear}><Icon name="clearFilter" />Azzera filtri</Button>}
+    {narrow && find}
   </>;
 }
 
@@ -198,7 +216,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, se
   const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow}
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow} minFitZoom={narrow ? 0.4 : undefined}
       onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
@@ -213,10 +231,9 @@ function FlowsPane({ flows, activeRef, onPick }: {
         <ItemList aria-label="Flussi">
           <ItemRow title="Tutto il grafo" leading={<Icon name="all" />} current={activeRef === null} onClick={() => onPick(null)} />
           {flows.map(flow => {
-            const divLabel = divergenceSummary(flow.divergences);
-            return <ItemRow key={flow.ref} title={flow.name} description={entryName(flow.entry_kind)}
+              return <ItemRow key={flow.ref} title={flow.name} description={flowLine(flow)}
               leading={<Icon name={FLOW_ICON} />}
-              end={<>{divLabel && <Badge variant="secondary">{divLabel}</Badge>}{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}
+              end={<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve />}
               current={flow.ref === activeRef}
               onClick={() => onPick(flow)} />;
           })}
@@ -290,6 +307,7 @@ export function GraphScreen() {
   const kept = useModelSlice(s => s.kept);
   const visible = useVisible(graph), list = kept.graphList;
   useWantedGroup();
+  useWantedFlow();
   useFocusKept(list);
   useFocusKept(error, graph === null, visible?.nodes.length === 0);  // the canvas goes, with the focus that was in it
   const ready = graph !== null && visible !== null && error === '';

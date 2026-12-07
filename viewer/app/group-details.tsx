@@ -14,7 +14,7 @@ import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import { SiteText } from '../src/site.tsx';
 import type { OpenSite } from '../src/site.tsx';
-import { flowPlaces, siteOf as placeOf } from './code.ts';
+import { canRead, flowPlaces, siteOf as placeOf } from './code.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { endName, graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
@@ -32,17 +32,23 @@ import { model, useModel, useModelSlice, useSymbols } from './use-model.ts';
 
 // The way from a place the run names to its line on the code screen: only where the source can be read (a checkout, not a file opened alone).
 export function useOpenSite(): OpenSite | undefined {
-  const { go } = useFrame(), readable = useModelSlice(s => ctx(s) !== null && !isOpenedFile(s));
-  return readable ? text => { const site = placeOf(text); if (site) go(() => model.openCode(site.file, site.line)); } : undefined;
+  const { go } = useFrame(), readable = useModelSlice(s => ctx(s) !== null && !isOpenedFile(s)), premap = useModelSlice(s => s.premap);
+  return readable ? {
+    open: text => { const site = placeOf(text); if (site) go(() => model.openCode(site.file, site.line)); },
+    can: text => { const site = placeOf(text); return site !== null && canRead({ premap }, site.file); },
+  } : undefined;
 }
 
 // A flow is followed through the code from its first step written somewhere.
 function FlowToCode({ flow }: { flow: string }) {
   const detail = useModelSlice(s => (s.activeFlow && s.activeFlow.flow === flow ? s.activeFlow : null)), onOpenSite = useOpenSite();
-  const first = flowPlaces(detail)[0];
+  const loading = useModelSlice(s => s.flowLoading), { go } = useFrame();
+  const premap = useModelSlice(s => s.premap);
+  const first = flowPlaces(detail).find(place => canRead({ premap }, place.site.file));
   if (!onOpenSite) return null;
-  return <Button variant="outline" size="sm" disabled={!first} disabledReason="Nessun passo di questo flusso è scritto in un file."
-    onClick={() => first && onOpenSite(`${first.site.file}${first.site.line ? `:${first.site.line}` : ''}`)}><Icon name="code" />Segui nel codice</Button>;
+  return <Button variant="outline" size="sm" loading={loading && !detail} disabled={!first}
+    disabledReason={detail ? 'Nessun passo di questo flusso è scritto in un file di questo run.' : 'Lettura del flusso…'}
+    onClick={() => first && go(() => model.openCode(first.site.file, first.site.line))}><Icon name="code" />Segui nel codice</Button>;
 }
 
 const muted = (text: string): ReactNode => <Text as="p" variant="muted">{text}</Text>;
@@ -53,7 +59,7 @@ function GroupFacts({ id }: { id: string }) {
   const c = ctx(s), n = s.graph?.nodes.find(item => item.id === id);
   if (!c || !n) return muted(GONE);
   return <Column>
-    {muted(`${s.graph?.grouping === 'modules' ? 'Modulo' : 'Directory'} del grafo di questo run.`)}
+    {muted(`${s.graph?.grouping === 'modules' ? 'Modulo' : 'Cartella'} del grafo di questo run.`)}
     <Text as="p">{responsibilityOf(n)}</Text>
     <Text as="p" variant="note">{nodeFacts(n)}{c.commit ? ` · commit ${short(c.commit)}` : ''}</Text>
   </Column>;
@@ -98,11 +104,10 @@ function FileSymbols({ file }: { file: string }) {
 
 // A file of the group, with the relations recorded in it.
 function FileRow({ graph, path }: { graph: Graph; path: string }) {
-  const rows = recordedIn(graph, path);
+  const rows = recordedIn(graph, path), onOpenSite = useOpenSite();
   return <Fold label={shortPath(path)}>
     <Column>
-      <Text pre>{path}</Text>
-      <Text as="p" variant="note">La pagina mostra la provenienza registrata, senza aprire o eseguire il sorgente.</Text>
+      <SiteText site={path} onOpen={onOpenSite} />
       <Text variant="strong">Relazioni registrate</Text>
       {rows.length > 0
         ? <Listed label={`Relazioni registrate di ${path}`} items={rows.map(line)} more={MORE.relations} />
@@ -113,11 +118,12 @@ function FileRow({ graph, path }: { graph: Graph; path: string }) {
 
 const FILES = 4;  // how many files of a group are in sight at first
 function Files({ graph, n }: { graph: Graph; n: GraphNode }) {
+  const onOpenSite = useOpenSite();
   return <Section title="File del gruppo" level={3} icon={<Icon name="file" />}>
     {n.files.slice(0, FILES).map(path => <FileRow key={path} graph={graph} path={path} />)}
     {!n.files.length && muted(n.location === 'external' ? 'Gruppo esterno: nessun file locale.' : 'Nessun file assegnato.')}
     {n.files.length > FILES
-      && <FoldedList label={`Tutti i ${number(n.files.length)} file`} items={n.files.map(path => <Text variant="note" pre>{path}</Text>)} />}
+      && <FoldedList label={`Tutti i ${number(n.files.length)} file`} items={n.files.map(path => <SiteText site={path} onOpen={onOpenSite} />)} />}
   </Section>;
 }
 

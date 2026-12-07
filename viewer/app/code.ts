@@ -1,7 +1,9 @@
 // The code screen's own reading of the run: the files as a tree, a place in a file from the words that name it, what a file's
 // symbols and calls point at, and the places a flow goes through, in order.
 import type { TreeNode } from '@acaprino/sigrid/assemblies';
-import { proofLabel } from '../src/words.ts';
+import { stepProofSites } from '../src/flow-steps.ts';
+import { number, proofLabel } from '../src/words.ts';
+import { stateName } from './premap.ts';
 import type { FlowDetail } from '../src/projection.ts';
 import type { Graph } from './graph.ts';
 import type { Snapshot, Symbols } from './snapshot.ts';
@@ -9,10 +11,10 @@ import type { Snapshot, Symbols } from './snapshot.ts';
 export type Site = { file: string; line: number };  // line 0: the file, at no line
 export type CodeFile = { path: string; lines?: number | null; mark?: string };
 
-// A place as the run writes it, «path» or «path:line». A regular expression: the text is an identifier with no grammar of its own
-// (a path may hold a colon only before a line number, as the run writes its sites).
+// A place as the run writes it, «path», «path:line» or «path:line:column» (the column is not read). A regular expression: the text
+// is an identifier with no grammar of its own (a path may hold a colon only before a line number, as the run writes its sites).
 export function siteOf(text: string | undefined | null): Site | null {
-  const found = /^(.+?)(?::(\d+))?$/.exec((text ?? '').trim());
+  const found = /^(.+?)(?::(\d+))?(?::\d+)?$/.exec((text ?? '').trim());
   return found && found[1] ? { file: found[1], line: found[2] ? Number(found[2]) : 0 } : null;
 }
 
@@ -24,6 +26,18 @@ export function codeFiles(s: Pick<Snapshot, 'premap' | 'graph'>): CodeFile[] {
   for (const node of s.graph?.nodes ?? []) for (const path of node.files) paths.add(path);
   return [...paths].sort((a, b) => a.localeCompare(b, 'it')).map(path => ({ path }));
 }
+
+// What the run says of a file asked on the code screen: read, left out of the reading (and why), not among its files, or not known
+// while the list of the files is not there (the server then answers for it).
+export type FileState = { kind: 'read' } | { kind: 'excluded'; why: string } | { kind: 'absent' } | { kind: 'unknown' };
+export function fileState(s: Pick<Snapshot, 'premap'>, path: string): FileState {
+  if (!s.premap) return { kind: 'unknown' };
+  if (s.premap.files.some(file => file.path === path)) return { kind: 'read' };
+  const out = s.premap.excluded.find(file => file.path === path);
+  return out ? { kind: 'excluded', why: stateName({ state: out.why, out: true }) } : { kind: 'absent' };
+}
+// A place the code screen can show: its file is read, or not known to be missing.
+export const canRead = (s: Pick<Snapshot, 'premap'>, path: string) => { const { kind } = fileState(s, path); return kind === 'read' || kind === 'unknown'; };
 
 export const FOLDER = '/';  // ends the id of a folder, which no path of a file does
 
@@ -49,7 +63,7 @@ export function fileTree(files: readonly CodeFile[], imageOf: (mark: string | un
     })),
     ...folder.files.slice().sort((a, b) => byName(a.path, b.path)).map((file): TreeNode => ({
       id: file.path, name: file.path.split('/').pop() ?? file.path, icon: 'file', image: imageOf(file.mark),
-      meta: file.lines ? String(file.lines) : undefined,
+      meta: file.lines ? `${number(file.lines)} r.` : undefined,  // lines, told from a folder's count of files
     })),
   ];
   return rows(root, '');
@@ -84,8 +98,7 @@ export function callOutline({ symbols = [], calls = [] }: Symbols, path: string)
 export type FlowPlace = { n: number; site: Site; from: string; to: string; type: string };
 export function flowPlaces(flow: FlowDetail | null): FlowPlace[] {
   return (flow?.steps ?? []).flatMap(step => {
-    const proof = step.proof[0];
-    const site = siteOf(step.relation.site) ?? (proof ? { file: proof.path, line: proof.line ?? 0 } : null);
+    const site = siteOf(stepProofSites(step)[0]);  // the step's place as its details say it: its first proof, or its relation's site
     return site ? [{ n: step.n, site, from: step.source, to: step.target, type: step.relation.type }] : [];
   });
 }

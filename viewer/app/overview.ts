@@ -2,20 +2,24 @@
 // groups the most relations go through. Pure counts over the graph the server gives.
 import { LINK_LABEL } from '../src/words.ts';
 import { isUncertain, nodeName } from './graph.ts';
+import type { PieSlice } from '@acaprino/sigrid/chart';
+import { LINES } from '../src/lines.ts';
 import type { Graph } from './graph.ts';
 import type { Premap } from './snapshot.ts';
 
-export type Share = { name: string; value: number };
+export type Share = { name: string; value: number; hue?: PieSlice['hue'] };
 
-// The relations by what proves them: the code alone, an execution that saw them, or not enough.
+// The relations by what proves them: the code alone, an execution that saw them, or not enough. Each in the colour its line has in
+// the graph's key (`LINES`): the muted ink, the accent's blue, the warning's amber; so one kind keeps one colour across the views.
 export function proofShares(graph: Graph): Share[] {
   const uncertain = graph.edges.filter(isUncertain).length;
   const observed = graph.edges.filter(edge => !isUncertain(edge) && edge.status === 'observed').length;
-  return [
-    { name: 'Dal codice', value: graph.edges.length - uncertain - observed },
-    { name: 'Osservate in esecuzione', value: observed },
-    { name: 'Prova insufficiente', value: uncertain },
-  ].filter(share => share.value > 0);
+  const shares: Share[] = [
+    { name: 'Dal codice', value: graph.edges.length - uncertain - observed, hue: 'slate' },
+    { name: LINES.observed.label, value: observed, hue: 'blue' },
+    { name: LINES.uncertain.label, value: uncertain, hue: 'amber' },
+  ];
+  return shares.filter(share => share.value > 0);
 }
 
 // What the relations do, by how many times each kind is counted, the most first.
