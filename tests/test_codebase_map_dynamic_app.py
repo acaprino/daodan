@@ -167,7 +167,8 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
 def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configure_in_the_preparation(tmp_path):
     """A start and a build the commands box takes from GNU Make's nodes (`make <goal>`): the image's Make and
     compilers, nothing restored; where a configure of the project's own writes the folder's Makefile from its
-    Makefile.in (the pre-map cites the goal there, `premap.make.configured`), it runs in the preparation first."""
+    Makefile.in (`premap.make.own_configure`, asked of the folder whatever Makefile it tracks), it runs in the
+    preparation first; Autotools' configure is not one, nor a folder without one."""
     record = {"starts": [{"root": "srv", "mode": "start", "runner": "make", "argv": ["make", "run"], "port": 8080,
                           "declared_in": "srv/Makefile.in:20", "needs_build": True}],
               "builds": [{"root": "srv", "runner": "make", "argv": ["make", "server"],
@@ -175,13 +176,16 @@ def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configur
     planned = app.plan(record)
     [one] = planned["apps"]
     assert (one["family"], one["build"]["argv"]) == ("make", ["make", "server"]) and planned["gaps"] == []
+    (tmp_path / "srv").mkdir()
+    for name in ("Makefile.in", "configure", "Makefile"):
+        (tmp_path / "srv" / name).write_text("", encoding="utf-8")
     own = app._restored(tmp_path, planned)
     prepare, execute = app.scripts(planned, [], own)
     assert f"( cd /work/srv && {premap_make.CONFIGURE} )" in prepare and prepare.count(premap_make.CONFIGURE) == 1
     assert "( cd /work/srv && timeout -k 30 900 make server )" in execute and "'make run'" in execute
-    tracked = app.plan({key: [{**item, "declared_in": item["declared_in"].replace(".in", "")} for item in items]
-                        for key, items in record.items()})
-    assert premap_make.CONFIGURE not in app.scripts(tracked, [], app._restored(tmp_path, tracked))[0]
+    (tmp_path / "srv" / "configure.ac").write_text("", encoding="utf-8")  # Autotools' configure: written apart
+    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(tmp_path, planned))[0]
+    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(tmp_path / "srv", planned))[0]
 
 
 def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains_its_configuration_states():
@@ -202,6 +206,19 @@ def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains
     assert "mise install zig@0.16.0" in prepare and "python@3.12.4" not in prepare
     assert runner_module.MISE_ENV in execute and "MISE_TASK_RUN_AUTO_INSTALL=false" in runner_module.MISE_ENV
     assert "( cd /work/web && timeout -k 30 900 mise run build )" in execute and "'mise run demo:start'" in execute
+
+
+def test_a_mise_task_takes_the_toolchains_of_the_folders_above_and_of_tool_versions_the_nearest_winning():
+    """mise merges the configurations of the task's folder and of the folders above it, `.tool-versions` among them;
+    for a tool stated twice the nearest folder's version runs; a sibling folder's configuration is not read."""
+    stated = [{"tool": "node", "version": "20.11.1", "declared_in": ".tool-versions"},
+              {"tool": "python", "version": "3.11.9", "declared_in": "mise.toml"},
+              {"tool": "python", "version": "3.12.4", "declared_in": "apps/.mise.toml"},
+              {"tool": "zig", "version": "0.16.0", "declared_in": "apps/web/mise.toml"},
+              {"tool": "go", "version": "1.22.0", "declared_in": "apps/api/mise.toml"},
+              {"tool": "ruby", "version": "3.3.0", "declared_in": "apps/web/Gemfile"}]
+    assert runner_module.stated_toolchains({"toolchains": stated}, {"family": "mise", "root": "apps/web"}) == [
+        stated[0], stated[2], stated[3]]
 
 
 @pytest.mark.parametrize(("runner", "file"), [("just", "justfile"), ("task", "Taskfile.yml")])

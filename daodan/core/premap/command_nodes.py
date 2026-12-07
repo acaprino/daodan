@@ -48,9 +48,14 @@ from daodan.core.premap import compose, make
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
 JUSTFILES = ("justfile", "Justfile", ".justfile")
-# The project configurations mise reads in a folder (mise.jdx.dev/configuration.html), a local one aside: a path from
-# the folder, whose tasks run in that folder (`folder`). `.config` is a folder the snapshot reads (`file-formats.json`).
-MISEFILES = ("mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml")
+# The shared project configurations mise reads in a folder (mise.jdx.dev/configuration.html, "Config file
+# locations"): a path from the folder, whose tasks run in that folder (`folder`). `mise config ls` was evaluated: it
+# lists the files in use for its working folder and the folders above, never a project's subfolders, so it cannot
+# find them. Left out: the personal `*.local.toml` (kept out of version control), the `conf.d/*.toml` fragments and
+# the `mise.<env>.toml` of an environment Daodan does not select. `.config` and `.mise` are folders the snapshot reads
+# (`file-formats.json`).
+MISEFILES = ("mise.toml", ".mise.toml", "mise/config.toml", ".mise/config.toml", ".config/mise.toml",
+             ".config/mise/mise.toml", ".config/mise/config.toml")
 # The files Task reads in a folder, in its order (taskfile.dev/docs/guide#supported-file-names).
 TASKFILES = ("Taskfile.yml", "taskfile.yml", "Taskfile.yaml", "taskfile.yaml", "Taskfile.dist.yml", "taskfile.dist.yml",
              "Taskfile.dist.yaml", "taskfile.dist.yaml")

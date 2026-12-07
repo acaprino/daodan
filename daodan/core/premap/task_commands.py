@@ -157,6 +157,20 @@ class Source:
             nodes.append(node)
         return nodes, gaps
 
+    def _split(self, inventory, entry: str, nodes: list[dict]) -> dict[str, list[dict]]:
+        """A folder's one listing as one listing per file of it that declares tasks: mise lists every configuration
+        of a folder at once (`commands`), each of which the static reader reads as its own file. A task of another
+        file (an included task file) stays with `entry`."""
+        if self.option:
+            return {entry: nodes}
+        cwd = command_nodes.folder(entry)
+        own = {_file(cwd, name) for name in self.files} & set(inventory.headers)
+        split = {entry: []}
+        for node in nodes:
+            path = node["file"] if node["file"] in own else entry
+            split.setdefault(path, []).append({**node, "id": f"{path}:{node['name']}"})
+        return split
+
     def read(self, context, commands: list[dict], results: list[dict]) -> dict:
         files, gaps = [], []
         for command, result in zip(commands, results):
@@ -171,17 +185,18 @@ class Source:
                 gaps.append({"kind": "model_failed", "path": entry,
                              "detail": f"{self.NAME} listing or its source files could not be read"})
                 continue
-            files.append({"path": entry, "nodes": nodes, "partial": bool(missing)})
+            files += [{"path": path, "nodes": held, "partial": bool(missing)}
+                      for path, held in self._split(context.inventory, entry, nodes).items()]
             gaps.extend(missing)
         return {"facts": {"command_files": files}, "gaps": gaps}
 
 
-just = Source("just", "1.59.0", command_nodes.JUSTFILES,
+just = Source("just", preparation.NEEDS["just"]["version"], command_nodes.JUSTFILES,
               ("--dump", "--dump-format", "json"), _just, command_nodes._just, "--justfile",
               imports=command_nodes.just_imports)
-mise = Source("mise", "2026.11.8", command_nodes.MISEFILES,
+mise = Source("mise", preparation.NEEDS["mise"]["version"], command_nodes.MISEFILES,
               ("tasks", "ls", "--json", "--hidden"), _mise, command_nodes._mise, subcommand=("run",),
               environment=_mise_environment)
-task = Source("task", "3.55.0", command_nodes.TASKFILES,
+task = Source("task", preparation.NEEDS["task"]["version"], command_nodes.TASKFILES,
               ("--list-all", "--json"), _task, command_nodes._taskfile, "--taskfile")
 SOURCES = (just, mise, task)

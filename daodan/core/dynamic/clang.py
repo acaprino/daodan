@@ -137,15 +137,15 @@ def _make_runs(record: dict, made: dict[str, bool]) -> tuple[list[dict], list[di
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
     run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
-    `declared_in`) else `ARGV`; a root that declares no test a `no_tests` gap. A Make build's folder (`_made`) that no
-    top CMake folder is runs its tests as `_make_runs` gives them."""
+    `declared_in`) else `ARGV`; a root that declares no test a `no_tests` gap. A Make build's folder (`_made`) runs
+    its tests as `_make_runs` gives them, but for one with a `CMakeLists.txt` under a top CMake folder: CMake's."""
     units, states = index.configure_roots(record.get("units"), record.get("workspace"))
     lists = sorted({posixpath.dirname(rel) or "." for rel in files if posixpath.basename(rel) == premap_cmake.FILE},
                    key=lambda folder: (folder.count("/"), folder))
     roots = [top for top in lists if not any(other != top and _inside(top, other) for other in lists)
              and any(_inside(unit, top) for unit in units)]  # a top configure reaches what it adds below it
     made = {root: configure for root, configure in _made(record).items()
-            if not any(_inside(root, top) for top in roots)}  # a top configure reaches what it adds below it
+            if not (root in lists and any(_inside(root, top) for top in roots))}  # a folder CMake builds is CMake's
     gaps = [{"kind": "runner_not_observed", "path": state["root"],
              "detail": f"{state['root']}: {state['cause']}; its tests are not observed"} for state in states
             if not (state["cause"].startswith(f"built with {MAKE}:") and posixpath.normpath(state["root"]) in made)]
@@ -303,4 +303,17 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         entries.append(entry)
         gaps += own
     sites, facts = callgrind.read(back, project)
+    gaps += _unobserved(runs, entries, sites)
     return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back)], "facts": facts}
+
+
+def _unobserved(runs: list[dict], entries: list[dict], sites: list[dict]) -> list[dict]:
+    """A `not_observed` gap for each Make run that ended well with no site in its folder: its recipes ran the
+    project's code under a program Callgrind does not trace (an interpreter in `/usr`, `SHELL_OPTIONS`), or built
+    nothing of it."""
+    return [{"kind": "not_observed", "path": run["root"],
+             "detail": f"{' '.join(run['argv'])} in {run['root']} exited with 0 and recorded no call in its folder: "
+                       "its recipes ran no C or C++ program of the project that Callgrind traces"}
+            for run, entry in zip(runs, entries)
+            if run["runner"] == MAKE and entry.get("state") == "ran" and entry.get("exit_code") == 0
+            and not any(_inside(posixpath.dirname(site["file"]) or ".", run["root"]) for site in sites)]

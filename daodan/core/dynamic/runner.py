@@ -48,6 +48,7 @@ TASK_RUNNERS = ("make", "mise", "just", "task")  # a start or build of a task ru
 FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "ant", "cmake", *TASK_RUNNERS, "image")
 # A `mise run <task>`'s execution: the toolchains the preparation installed (`toolchains()`, into `MISE_DATA_DIR`), the
 # project's configuration trusted, and no install where the execution has no network (mise.jdx.dev/configuration).
+TOOL_VERSIONS = ".tool-versions"  # asdf's file, which mise reads beside its own
 MISE_ENV = (f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false"
             " MISE_YES=1")
 SCREEN = {
@@ -121,15 +122,32 @@ def crates_root(one: dict) -> str | None:
     return root if one.get("family") == "cargo" else None
 
 
+def _mised(stated: list[dict], root: str) -> list[dict]:
+    """What mise installs for a task in `root`: the tools its configurations and `.tool-versions` (Renovate's mise
+    and asdf managers) state in `root` and the folders above it, each tool at the nearest folder's version, as mise
+    merges them (mise.jdx.dev/configuration.html#configuration-hierarchy)."""
+    def above(item):
+        path = str(item.get("declared_in") or "").partition("#")[0]
+        if command_nodes.named((*command_nodes.MISEFILES, TOOL_VERSIONS), path) is None:
+            return None
+        held = command_nodes.folder(path)
+        if held == ".":
+            return 0
+        return held.count("/") + 1 if root == held or root.startswith(held + "/") else None
+    found = [(depth, item) for item in stated if (depth := above(item)) is not None]
+    nearest = {}
+    for depth, item in found:
+        nearest[item.get("tool")] = max(nearest.get(item.get("tool"), depth), depth)
+    return [item for depth, item in found if depth == nearest[item.get("tool")]]
+
+
 def stated_toolchains(record: dict, one: dict) -> list[dict]:
     """Toolchains declared in `record` for an `OWN`-family process (`cargo`, `go`, `dotnet`)."""
     stated = record.get("toolchains") or []
     if (crates := crates_root(one)) is not None:
         return rust._toolchain(stated, crates)
-    if one["family"] == "mise":  # what the folder's mise configurations state (Renovate's mise manager)
-        root = posixpath.normpath(one["root"] or ".")
-        return [item for item in stated if command_nodes.named(command_nodes.MISEFILES, path := str(
-            item.get("declared_in") or "").partition("#")[0]) and command_nodes.folder(path) == root]
+    if one["family"] == "mise":
+        return _mised(stated, posixpath.normpath(one["root"] or "."))
     if one["family"] not in OWN:
         return []
     tool = preparation.RESTORES[one["family"]]["needs"][0]
@@ -297,13 +315,14 @@ def restored(project: Path, planned: dict) -> dict:
     if configured:
         needs.add("cmake")
         installs += configured.values()
-    installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.configured`)
+    installs += [  # a folder whose makefile a configure of the project's own writes (`premap.make.own_configure`)
         f"( cd {folder(root)} && {premap_make.CONFIGURE} ) > {preparation.LOG} 2>&1 || {{ printf"
         f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
         " echo DAODAN-RESTORE-END; } >&2"
         for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
                                   for run in (one, one.get("build")) if run and run.get("runner") == "make"
-                                  and written(run.get("declared_in")))]
+                                  and premap_make.own_configure(
+                                      lambda name, run=run: (project / (run["root"] or ".") / name).is_file()))]
     for tool in ("ant", "mise", "just", "task"):
         if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
             needs.add(tool)
@@ -335,12 +354,6 @@ def restored(project: Path, planned: dict) -> dict:
         "jvm_files": [file for chain in jvm_chains for file in chain["files"]],
         "builds": list(builds),
     }
-
-
-def written(declared_in: str | None) -> bool:
-    """Whether a Make goal's makefile is the one a configure of the project's own writes: the pre-map cites such a
-    goal in its `Makefile.in` (`premap.make.configured`, no Autotools build's), whatever Makefile the folder tracks."""
-    return posixpath.basename(str(declared_in or "").split(":")[0]) == "Makefile.in"
 
 
 def jdk_major(build: dict) -> int:

@@ -47,7 +47,7 @@ ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1: a 
 BRUNOST = ("atomfinger/brunost", "648174e1ef3d2a7453adf47d31e8ecd547489875")
 OUTAGES = ("NeckBeardPrince/nes-outage-status-checker", "c1b92f9542e27df7ef8f352d089a084b3009164c")
 STARTPAGE = ("pivoshenko/catppuccin-startpage", "9beb2f4518c76b1845eb9a3516e63452029feb8a")  # just: python3 http.server
-PRINTS = ("FactorioBlueprints/factorio-prints", "0efc8f57c23717d26bc80493da3d6ffe67a61a7a")  # imports .just/*.just
+PIPELY = ("thechangelog/pipely", "1b0c914fe7e81ec07177b2de3827a98c4dd1b62d")  # imports just/*.just, which import more
 INK = ("RemyVim/ink-if-story-template", "ec38b1d8190777232f0861d91b16465b204fae8c")  # task serve: python3 http.server
 FRONTPAGE = ("koaning/arxiv-frontpage", "96c7e55517e16c25959fdf6c8cce11d1752c2c9e")  # a lower-case taskfile.yml
 COMPOSE_REPOSITORY = "docker/awesome-compose"
@@ -612,10 +612,11 @@ def test_real_task_runner_recipe_is_started_by_the_dynamic_step(tmp_path, source
 
 
 def test_real_just_recipe_a_justfile_imports_is_cited_in_the_imported_file(tmp_path):
-    """factorio-prints: its justfile imports `.just/firebase.just` and `.just/analysis.just`; `just --dump` flattens
-    their recipes into the justfile's module, and the pre-map cites each in the file that declares it."""
+    """pipely: its justfile imports `just/*.just`, and `just/fly.just` imports `flyctl.just`, which imports `op.just`;
+    `just --dump` flattens their recipes into the justfile's module, and the pre-map cites each in the file that
+    declares it, found through the imports in breadth."""
     project = tmp_path / "project"
-    checkout(project, *PRINTS)
+    checkout(project, *PIPELY)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     record = premap.write(manifest, sources=(task_commands.just,), runner=container_runner.runner(manifest))
@@ -623,10 +624,12 @@ def test_real_just_recipe_a_justfile_imports_is_cited_in_the_imported_file(tmp_p
     imported = {node["name"]: f"{node['file']}:{node['line']}" for node in listing["nodes"]
                 if node["file"] != "justfile"}
     missing = [gap for gap in record.get("gaps", ()) if gap["kind"] == "command_origin_missing"]
-    found = imported.get("firebase-fetch-export") == ".just/firebase.just:4" and not missing
-    report("just", *PRINTS, "discovery", ["just", *task_commands.just.listing], returncode=0 if found else None,
-           verified=found, evidence=f"{len(imported)} imported recipes cited in their files, firebase-fetch-export at "
-                                    f"{imported.get('firebase-fetch-export')}" if found else "",
+    found = bool(imported) and all(at.startswith("just/") for at in imported.values()) and not missing
+    first = next(iter(sorted(imported.items())), ("", ""))
+    report("just", *PIPELY, "discovery", ["just", *task_commands.just.listing], returncode=0 if found else None,
+           verified=found, evidence=f"{len(imported)} imported recipes cited in their files "
+                                    f"({len({at.split(':')[0] for at in imported.values()})} files), {first[0]} at "
+                                    f"{first[1]}" if found else "",
            gap="" if found else json.dumps(missing or imported)[-2000:])
     assert found and not listing["partial"], (imported, missing)
 

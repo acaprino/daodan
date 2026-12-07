@@ -322,12 +322,16 @@ def test_a_make_build_s_declared_test_command_comes_before_its_goal_and_its_conf
 
 
 def test_a_make_build_inside_a_top_cmake_folder_is_its_configure_s_and_all_runs_before_the_tests():
-    """A Make build's folder below a top CMake folder is that configure's (`add_subdirectory`): no run of its own;
-    one that declares `all` builds it first, apart from the tests."""
+    """A Make build's folder below a top CMake folder with a `CMakeLists.txt` of its own is that configure's
+    (`add_subdirectory`): no run of its own; one without (a library kept with its Makefile) is Make's; one that
+    declares `all` builds it first, apart from the tests."""
     inner = made("cmake/sub")
     inner["units"].append({"kind": "cmake-target", "root": "cmake", "name": "top", "config": {"sources": ["a.c"]}})
-    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/Makefile"], reader({}))
+    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/CMakeLists.txt", "cmake/sub/Makefile"],
+                            reader({}))
     assert [run["runner"] for run in planned["runs"]] == ["ctest"]
+    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/Makefile"], reader({}))
+    assert sorted(run["runner"] for run in planned["runs"]) == ["ctest", "make"]
     planned = observer.plan(made(goals=("all", "check")), ["Makefile"], reader({}))
     assert [(run["argv"], run.get("all")) for run in planned["runs"]] == [(["make", "check"], True)]
 
@@ -356,6 +360,20 @@ def test_a_make_run_traces_the_recipe_shell_and_its_exit_code_is_its_outcome():
     entry, gaps = observer._outcome(run, "3 4", f"cc: error\n{observer.UNSTARTED} all\n", "ran")
     assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == ["tests_not_started"]
     assert gaps[0]["detail"].startswith("the all of lib failed")
+
+
+def test_a_make_run_that_ends_well_with_no_call_in_its_folder_is_a_not_observed_gap():
+    """`make check` exits with 0 but its recipes ran an interpreter, never a C program of the folder: no site in
+    it is a `not_observed` gap; a site in it, or a failed run (its own gap), is none."""
+    runs = [{"root": "lib", "runner": "make", "argv": ["make", "check"]},
+            {"root": "app", "runner": "make", "argv": ["make", "test"]},
+            {"root": "bad", "runner": "make", "argv": ["make", "check"]},
+            {"root": ".", "runner": "ctest", "argv": ["ctest"]}]
+    entries = [{"state": "ran", "exit_code": 0}, {"state": "ran", "exit_code": 0}, {"state": "ran", "exit_code": 2},
+               {"state": "ran", "exit_code": 0}]
+    sites = [{"file": "app/main.c", "line": 3}]
+    assert [(gap["kind"], gap["path"]) for gap in observer._unobserved(runs, entries, sites)] == [
+        ("not_observed", "lib")]
 
 
 def test_without_a_native_unit_the_plan_says_so():

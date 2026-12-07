@@ -271,12 +271,14 @@ def test_a_mise_configuration_in_a_subfolder_runs_its_tasks_in_the_folder_mise_r
     configuration): their tasks run there, and another `config.toml` is no mise file."""
     text = '[tasks.serve]\nrun = "python3 -m http.server"\n'
     for rel, root in ((".config/mise/config.toml", "."), ("svc/mise/config.toml", "svc"),
-                      ("svc/.config/mise.toml", "svc"), ("svc/mise.toml", "svc")):
+                      ("svc/.config/mise.toml", "svc"), ("svc/mise.toml", "svc"), ("svc/.mise/config.toml", "svc"),
+                      ("svc/.config/mise/mise.toml", "svc")):
         [node] = command_nodes.read(rel, text)[0]
         assert (node["id"], node["root"], node["call"], node["line"]) == (
             f"{rel}:serve", root, ["mise", "run", "serve"], 1), rel
         assert command_nodes.folder(rel) == root
     assert command_nodes.reader("conf/config.toml") is None and command_nodes.reader("mise/other.toml") is None
+    assert command_nodes.reader("mise.local.toml") is None
     assert command_nodes.folder("svc/Makefile") == "svc" and command_nodes.folder("justfile") == "."
 
 
@@ -322,6 +324,38 @@ def test_a_recipe_the_just_dump_flattens_is_cited_in_the_file_its_justfile_impor
                       "help": ("justfile:help", "tools/extra.just", 3, ["just", "help"]),
                       "lint": ("justfile:lint", "tools/deep.just", 1, ["just", "lint"])}
     assert gaps == []
+
+
+def test_mise_s_one_listing_of_a_folder_is_one_listing_per_configuration_that_declares_tasks():
+    """`mise tasks ls` in a folder lists the tasks of all its configurations at once: each configuration is its own
+    listing, as the static reader reads it, so no task is listed twice; a file-task stays with the first one."""
+    from types import SimpleNamespace
+
+    from daodan.core.premap import task_commands
+    texts = {"mise.toml": '[tasks.build]\nrun = "zig build"\n',
+             ".config/mise/config.toml": '[tasks.serve]\nrun = "python3 -m http.server"\n',
+             "mise-tasks/lint": "#!/bin/sh\necho lint\n"}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts, {})
+
+        @staticmethod
+        def text(rel):
+            return texts[rel]
+
+    listed = [{"name": "build", "source": "/work/mise.toml"},
+              {"name": "serve", "source": "/work/.config/mise/config.toml"},
+              {"name": "lint", "source": "/work/mise-tasks/lint"}]
+    [command] = task_commands.mise.commands(SimpleNamespace(inventory=Inventory()))
+    read = task_commands.mise.read(SimpleNamespace(inventory=Inventory()), [command],
+                                   [{"returncode": 0, "stdout": json.dumps(listed)}])
+    assert {one["path"]: [(n["id"], n["file"], n["call"]) for n in one["nodes"]]
+            for one in read["facts"]["command_files"]} == {
+        "mise.toml": [("mise.toml:build", "mise.toml", ["mise", "run", "build"]),
+                      ("mise.toml:lint", "mise-tasks/lint", ["mise", "run", "lint"])],
+        ".config/mise/config.toml": [(".config/mise/config.toml:serve", ".config/mise/config.toml",
+                                      ["mise", "run", "serve"])]}
 
 
 def test_a_file_of_no_format_has_no_reader_and_one_its_parser_refuses_is_a_gap():

@@ -54,17 +54,20 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def configured(context) -> set[str]:
-    """The folders with a `Makefile.in` and a `configure` of the project's own: no Autotools build's
-    (`autotools.configures`), whose configure `indexers/clang_run.py` writes and runs apart."""
+def own_configure(has) -> bool:
+    """Whether a folder whose files `has(name)` tells writes its Makefile with a configure of the project's own: a
+    `Makefile.in` and a `configure`, and no Autotools build's (`autotools.CONFIGURES`), whose configure
+    `indexers/clang_run.py` writes and runs apart. The pre-map and the dynamic step ask it of the same folder."""
     from daodan.core.premap import autotools
+    return has("Makefile.in") and has("configure") and not any(has(name) for name in autotools.CONFIGURES)
+
+
+def configured(context) -> set[str]:
+    """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`)."""
     from daodan.core.premap.origins import disk_text
     folders = {_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.in"}
-    if not folders:
-        return set()
-    own = set(autotools.configures(context))
-    return {folder for folder in folders if folder not in own
-            and disk_text(context, "configure" if folder == "." else f"{folder}/configure") is not None}
+    return {folder for folder in folders if own_configure(
+        lambda name, folder=folder: disk_text(context, name if folder == "." else f"{folder}/{name}") is not None)}
 
 
 def commands(context):

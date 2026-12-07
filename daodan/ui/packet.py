@@ -36,7 +36,8 @@ MANIFEST_NAMES = frozenset({
     "deno.json", "deno.jsonc", "deps.edn", "build.sbt", "package.swift",
 })
 ORCHESTRATION_NAMES = frozenset({
-    "makefile", "justfile", "taskfile.yml", "taskfile.yaml", "procfile", "solo.yml",
+    "makefile", "justfile", ".justfile", "taskfile.yml", "taskfile.yaml", "taskfile.dist.yml", "taskfile.dist.yaml",
+    "procfile", "solo.yml",
     "skaffold.yaml", "launchsettings.json",
 })
 PRIMARY_COMPOSE_NAMES = frozenset({
