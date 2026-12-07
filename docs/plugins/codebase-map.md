@@ -76,12 +76,12 @@ Un `.sql` con marcatori Oracle è PL/SQL. Python richiesto `>= 3.12`: gli script
 
 Daodan legge un progetto e ne scrive un grafo: file, simboli, chiamate, moduli e tecnologie, ognuno con la sua prova. Ogni step usa lo strumento ufficiale di ciò che legge, dietro un adattatore, e dice ciò che non è riuscito a fare.
 
-**L'albero di ciò che ogni step usa** (quando parte, con quale strumento e a che versione, dove gira, che cosa dà, per linguaggio, strumento di build e framework) è una pagina: `docs/pipeline/`, da aprire con `docs/pipeline.bat` su Windows (oppure con un server di file: `python -m http.server -d docs/pipeline`). I suoi dati li scrive `daodan/core/pipeline_tree.py build` dalle dichiarazioni del codice, e `check` dice dove albero e codice non concordano (`tests/test_codebase_map_pipeline_tree.py`); la pagina è `viewer/pipeline/`, costruita dal workflow Viewer.
+**L'albero di ciò che ogni step usa** (quando parte, con quale strumento e a che versione, dove gira, che cosa dà, per linguaggio, strumento di build e framework) è una pagina: `docs/pipeline/`, da aprire con un server di file (`python -m http.server -d docs/pipeline`). I suoi dati li scrive `daodan/core/pipeline_tree.py build` dalle dichiarazioni del codice, e `check` dice dove albero e codice non concordano (`tests/test_codebase_map_pipeline_tree.py`); la pagina è `viewer/pipeline/`, costruita dal workflow Viewer.
 
-Questa sezione è l'unico posto che spiega il processo; gli altri documenti rimandano qui. Ha due parti, da non confondere:
+Questa sezione dice il processo come il codice lo esegue oggi e ciò che manca al disegno. Il contratto è `docs/specs/architettura.md`, «La pipeline a otto step»; ogni step ha la sua scheda in `docs/modules/`, e `docs/how-daodan-works.md` li segue su un progetto d'esempio. Ha due parti, da non confondere:
 
-- **Oggi nel codice:** sei step, con i nomi di prima (`pipeline.STEPS`). Ogni riga è letta sul codice il 24 novembre 2026 (commit `03161c8a6`).
-- **Il disegno:** otto step, con gli id semantici di `docs/specs/architettura.md`, «La pipeline a otto step». Finché `T1.D` (`docs/plans/refactoring.md`) non li rinomina, il codice ne ha sei.
+- **Oggi nel codice:** gli otto id (`pipeline.IDS`). `list_files` e `read_code` girano prima della pipeline, gli altri sei sono `pipeline.STEPS`. Letta sul codice il 7 dicembre 2026.
+- **Il disegno:** ciò che il contratto chiede e il codice non fa ancora.
 
 Che cosa separa le due parti: la tabella «Dal codice al disegno».
 
@@ -92,100 +92,111 @@ Un'analisi avviene in tre tempi. I percorsi sono sotto `daodan/core/`.
 Parole usate qui:
 
 - **Store:** il file dello snapshot, `manifest.sqlite`. **Store di solo inventario:** ha l'elenco dei file, non ancora i simboli.
-- **Comandi di modello:** i programmi a cui `scan` chiede com'è fatto il progetto: gli strumenti di build, Renovate, Noir, le sorgenti dei framework. Girano nel container.
-- **Passaggio:** il processo staccato che esegue gli step dopo quelli in primo piano. **Stage:** un analyzer sulle sue unità, dentro `analyze`.
+- **Comandi di modello:** i programmi che `find_modules` e `find_entry_points` eseguono nel container per sapere com'è fatto il progetto: gli strumenti di build, Renovate, Noir, le sorgenti dei framework.
+- **Passaggio:** il processo staccato che esegue tutti gli step dopo quelli in primo piano. **Stage:** un analyzer sulle sue unità, dentro `link_calls`.
 - **Lacuna:** ciò che non si è potuto fare, scritto nel risultato con la causa.
 
 ```mermaid
 flowchart TD
   P[/Progetto/] --> inv
   subgraph T1["1 Lo snapshot: snapshot.read_project"]
-    inv["inventario<br>ogni file: hash e linguaggio"] --> let["lettura<br>simboli, import, chiamate"]
+    inv["list_files<br>ogni file: hash e linguaggio"] --> let["read_code<br>simboli, import, chiamate"]
   end
-  subgraph T2["2 In primo piano: pipeline.run fino a stack"]
-    scanA["scan<br>moduli e pre-mappa"] --> stackA["stack<br>tecnologie"]
+  subgraph T2["2 In primo piano: pipeline.run fino a find_entry_points"]
+    rsA["recognize_stack<br>tecnologie"] --> fmA["find_modules<br>moduli e pre-mappa"] --> feA["find_entry_points<br>rotte e pagine"]
   end
-  subgraph T3["3 In background: resolve_edges.py --pass"]
-    scanB["scan<br>solo se la pre-mappa<br>non è fresca"] --> stackB[stack]
-    stackB --> parse["parse<br>trova lo store già letto,<br>dice il piano"]
-    parse --> analyze["analyze<br>risolve le chiamate"]
-    analyze --> dynamic["dynamic<br>esegue test e app"]
-    dynamic --> union["union<br>dice cosa c'è e cosa manca"]
+  subgraph T3["3 In background: resolve_edges.py --pass, tutti gli step"]
+    again["recognize_stack, find_modules,<br>find_entry_points<br>saltati se i record sono freschi"] --> lc["link_calls<br>risolve le chiamate"]
+    lc --> ro["run_and_observe<br>esegue test e app, se richiesto"]
+    ro --> ag["assemble_graph<br>dice cosa c'è e cosa manca"]
   end
-  let --> scanA
-  stackA --> scanB
-  union --> G[(Grafo completo)]
+  let --> rsA
+  feA --> again
+  ag --> G[(Grafo completo)]
 ```
 
-1. **Lo snapshot.** `snapshot.read_project` scrive l'inventario, poi la lettura, e pubblica lo store una volta sola. Subito dopo si scrive l'indice lessicale (`retrieval.ensure_index`).
-2. **In primo piano.** `pipeline.run(..., stop="stack")` esegue solo `scan` e `stack`. La mappa è subito utilizzabile.
-3. **In background.** `engine_pass.ensure_edges` avvia il passaggio, `resolve_edges.py --pass`, che arriva a `union`. Parte da `scan` se la pre-mappa non è fresca per qualunque motivo (manca, è vecchia, ha comandi di modello non eseguiti), altrimenti da `stack` (`resolve_edges.main`). `ensure_edges` non avvia niente se gli archi sono `fresh`, `running`, `stopped` o `unavailable`, o se lo snapshot è in formato JSON. Con `run_commands` diverso da `none` (`--run-commands` del passaggio) parte anche su archi `fresh`: i passi statici freschi sono `step.skipped` e `run_and_observe` esegue ciò che è scelto; un passaggio `running` non si avvia due volte.
+1. **Lo snapshot.** `snapshot.read_project` scrive l'inventario, poi la lettura, e pubblica lo store una volta sola. Subito dopo il chiamante scrive l'indice lessicale (`retrieval.ensure_index`).
+2. **In primo piano.** `pipeline.run(..., stop="find_entry_points")` esegue `recognize_stack`, `find_modules` e `find_entry_points`. La mappa è subito utilizzabile.
+3. **In background.** `engine_pass.ensure_edges` avvia il passaggio, `resolve_edges.py --pass`, che chiama `pipeline.run` senza `start` né `stop`: gli step con i record freschi sono `step.skipped`, gli altri girano, fino a `assemble_graph`. `ensure_edges` non avvia niente se gli archi sono `fresh`, `running`, `stopped` o `unavailable`, o se lo snapshot è in formato JSON. Parte anche su archi `fresh` in due casi: con `run_commands` diverso da `none` (`--run-commands` del passaggio), e quando lo store non ha linguaggi da analizzare ma la pre-mappa o gli ingressi hanno comandi di modello non eseguiti.
 
 Due cose che sorprendono:
 
-- **`parse` è il terzo step, ma non legge nulla.** I file li legge una strada sola, `read_project`, che ogni chiamante esegue al tempo 1. Lo step `parse` dice solo il piano (`pipeline.Parse.run`); uno store con il solo inventario ferma la pipeline e dice di scrivere di nuovo lo snapshot.
-- **`stack` gira due volte.** La seconda volta riscrive `technologies.json` solo se i suoi ingressi sono cambiati (`technologies.ensure`). Cambiano se lo `scan` in primo piano era veloce: in background si eseguono i comandi di modello e la pre-mappa ha fatti nuovi. Senza container non cambiano.
+- **Gli orchestratori sono due.** Chi scrive lo snapshot (`snapshot.cmd_write`, `snapshot._refresh_locked`, `MapService.create_run`) esegue i primi tre step in primo piano; il passaggio li esegue di nuovo, e conta sulla freschezza dei record per non rifarli. Con `fast_scan` il primo piano non lancia comandi nel container: li esegue poi il passaggio, e i tre step girano davvero due volte.
+- **Parte del grafo la scrive chi legge.** Gli archi `imports` e `calls` fra moduli (`modules.ensure_graph`) e i legami fra ingressi, chiamate HTTP e store (`flows.cached_links`, in `flow-links.json`) li scrive il primo che li chiede: `assemble_graph`, oppure prima di lui la mappa, i flussi o uno strumento MCP. Vedi «Difetti noti».
 
 #### Gli step
 
-L'ordine è `pipeline.STEPS`: `scan`, `stack`, `parse`, `analyze`, `dynamic`, `union`. Alla pipeline si danno l'inventario e lo snapshot letto, che scrive `read_project` (`pipeline.INPUTS`): ogni altro ingresso di uno step è l'uscita di uno step prima.
+L'ordine è `pipeline.STEPS`. Alla pipeline si danno l'inventario e lo snapshot letto, che scrive `read_project` (`pipeline.INPUTS`): ogni altro ingresso di uno step è l'uscita di uno step prima.
 
-| Step oggi | Nome nel disegno | Legge | Scrive | Nel container | Se fallisce |
-| --- | --- | --- | --- | --- | --- |
-| 1 `scan` | `scan` | Dello snapshot solo l'inventario, nessun simbolo. Del progetto, i manifest e i sorgenti che servono alle sue fonti | `modules.json` senza gli archi `imports` e `calls`; `premap.json` | I comandi di modello. Nessuno con `fast_scan` | La corsa si ferma |
-| 2 `stack` | `recognize` | L'inventario, i moduli, la pre-mappa | `technologies.json` | Niente | La corsa va avanti e lo dice |
-| 3 `parse` | `parse` (e `plan`) | Lo snapshot letto | Il piano, come evento | Niente | La corsa si ferma: uno store di solo inventario chiede di scrivere di nuovo lo snapshot |
-| 4 `analyze` | `resolve` | Lo snapshot letto, la pre-mappa | Gli archi provati, in `engine-edges.sqlite` | Gli analyzer che lo dichiarano (`NEEDS_CONTAINER`); scip-python solo su Windows, altrove sull'host | La corsa si ferma. Uno stage che fallisce non ferma gli altri; dopo uno che esaurisce la memoria nessun altro parte (`engine_pass.run_pass`) |
-| 5 `dynamic` | `observe` | Lo snapshot, la pre-mappa, gli archi | Gli archi osservati | Sempre: test e app del progetto | La corsa va avanti: il grafo resta quello statico |
-| 6 `union` | `connect` | Lo snapshot, i moduli, gli archi provati e osservati | Gli archi `imports` e `calls` fra moduli, se nessun lettore li ha già scritti (`modules.ensure_graph`); le lacune; l'evento `graph.ready` | Niente | La corsa si ferma. Con un grafo dei moduli non fresco lo dice e va avanti |
+| Step | Legge | Scrive | Nel container | Se fallisce |
+| --- | --- | --- | --- | --- |
+| `recognize_stack` | Dello snapshot solo l'inventario | `stack.json` | Niente: il fork di stack-analyser legge i file sul Node di Daodan | La corsa va avanti e lo dice |
+| `find_modules` | L'inventario, lo stack. Del progetto, i manifest e i sorgenti che servono alle sue fonti | `modules.json` senza gli archi `imports` e `calls`; `premap.json`; `technologies.json`; `ui.json` | I comandi di modello. Nessuno con `fast_scan` | La corsa si ferma; se falliscono solo le tecnologie va avanti e lo dice |
+| `find_entry_points` | L'inventario, lo stack, la pre-mappa; lo snapshot letto, per legare le rotte | `entry-points.json` | Noir e gli strumenti dei framework. Nessuno con `fast_scan` | La corsa va avanti senza rotte e lo dice |
+| `link_calls` | Lo snapshot letto, la pre-mappa | Gli archi provati, in `engine-edges.sqlite`; `engine-report.json` | Gli analyzer che lo dichiarano (`NEEDS_CONTAINER`); scip-python solo su Windows, altrove sull'host | La corsa si ferma: uno store di solo inventario chiede di scrivere di nuovo lo snapshot. Uno stage che fallisce non ferma gli altri; dopo uno che esaurisce la memoria nessun altro parte (`engine_pass.run_pass`) |
+| `run_and_observe` | Lo snapshot, la pre-mappa, gli archi | `dynamic-runs/offered.json` sempre; gli archi osservati e `observed-controls.json` quando gira | Sempre: test e app del progetto. Con `run_commands` `none`, il valore di partenza, non gira ed è `step.skipped` | La corsa va avanti: il grafo resta quello statico |
+| `assemble_graph` | Lo snapshot, i moduli, gli ingressi, gli archi provati e osservati | Gli archi `imports` e `calls` fra moduli, se nessun lettore li ha già scritti (`modules.ensure_graph`); le lacune; l'evento `graph.ready` | Niente | La corsa si ferma. Con un grafo dei moduli non fresco lo dice e va avanti |
 
-Ingressi, uscite e `WITHOUT` di ogni step: le classi di `pipeline/__init__.py`. Che cosa vuol dire «si ferma» e «va avanti»: `pipeline._run`. Ogni step scrive i suoi eventi nel giornale accanto al manifest.
+Ingressi, uscite e `WITHOUT` di ogni step: le classi di `pipeline/__init__.py`. Che cosa vuol dire «si ferma» e «va avanti»: `pipeline._run`. Ogni step scrive i suoi eventi nel giornale accanto al manifest (`pipeline-events.jsonl`).
 
 Note sugli step:
 
-- `scan`: la pre-mappa (`references/premap.md`) tiene unità, toolchain, registri, comandi di test, servizi e passi della CI, e le build dei Dockerfile che il progetto dichiara.
-- `stack`: assegna a ogni modulo le tecnologie dichiarate nei file di sua competenza. Le menzioni testuali restano indizi. Il campo `configured_services` conserva nome e provenienza delle dichiarazioni Compose e CI, anche per servizi fuori catalogo. L'avvio effettivo dei servizi configurati si verifica nel passo dinamico.
-- `parse`: il piano è una funzione, non uno step (`pipeline/plan.py`). La chiamano anche la lettura (`snapshot.write_reading`), il passaggio (`engine_pass.pass_plan`) e il passo dinamico (`dynamic.run`).
-- `analyze`: un analyzer per tecnologia (`indexers/`), uno alla volta.
-- `dynamic`: sezione Passo dinamico.
-- `union`: non unisce ancora i grafi ai punti di connessione. Gli archi `imports` e `calls` fra moduli li scrive il primo lettore del grafo intero (`modules.ensure_graph`): i flussi, la mappa del sistema, `codebase_map_modules`, oppure `union`. Dice ciò che la corsa ha osservato e ciò che il grafo non contiene: file che un indice ha lasciato fuori, linguaggi senza analyzer, chiamate fra i linguaggi di due analyzer.
+- `recognize_stack`: non legge i moduli né la pre-mappa. Che cosa dà: «Lo step `stack`».
+- `find_modules`: la pre-mappa (`references/premap.md`) tiene unità, toolchain, registri, comandi di test, servizi e passi della CI, e le build dei Dockerfile che il progetto dichiara. Poi `technologies.ensure` assegna a ogni modulo le tecnologie dichiarate nei file di sua competenza; le menzioni testuali restano indizi. Il campo `configured_services` conserva nome e provenienza delle dichiarazioni Compose e CI, anche per servizi fuori catalogo. Infine `ui_context.ensure` scrive `ui.json`: senza un modello configurato è uno stub con la lacuna `ui_model_unavailable`.
+- `find_entry_points`: le rotte di Noir e dei framework, legate alle funzioni a snapshot letto (`entry_points.bound`). I lettori tree-sitter di `entries.py` non girano nello step: li chiama `flows.link_facts`.
+- Il piano è una funzione, non uno step (`pipeline/plan.py`). La chiamano la lettura (`snapshot.write_reading`), il passaggio (`engine_pass.pass_plan`) e il passo dinamico (`dynamic.run`); il piano di un progetto lo stampa `snapshot.py plan <manifest>` (`pipeline.plan.current`).
+- `link_calls`: un analyzer per tecnologia (`indexers/`), uno alla volta.
+- `run_and_observe`: sezione Passo dinamico.
+- `assemble_graph`: conta le rotte che i legami statici uniscono alle chiamate HTTP (`flows.cached_links`) e dice le chiamate HTTP senza rotta (`routes-not-joined`); l'unione per eventi, code e tabelle non è nel passo. Dice ciò che la corsa ha osservato e ciò che il grafo non contiene: file che un indice ha lasciato fuori, linguaggi senza analyzer, chiamate fra i linguaggi di due analyzer.
 
 #### Le due scritture dello snapshot
 
 | Scrittura | Funzione | Che cosa scrive |
 | --- | --- | --- |
-| 1. Inventario | `file_inventory.write` | Una riga per file del perimetro: percorso, dimensione, data, hash, linguaggio. Salta i file oltre `MAX_FILE_BYTES` e quelli illeggibili. L'header dice `reading: "not-started"` |
+| 1. Inventario | `file_inventory.write` | Una riga per file del perimetro: percorso, dimensione, data, hash, linguaggio. Salta i file oltre `MAX_FILE_BYTES` (`source_files.py`) e quelli illeggibili. L'header dice `reading: "not-started"` |
 | 2. Lettura | `snapshot.write_reading` | Simboli, import e riferimenti dei file dell'inventario. Lo store letto non ha più `reading` |
 
 - La lettura non percorre l'albero e non sceglie il linguaggio: prende file e linguaggio dall'inventario.
 - `read_project` mette l'inventario in un file di appoggio accanto allo store e lo cancella alla fine. Pubblica solo la lettura. Una scrittura fallita lascia lo store di prima.
 - Il linguaggio lo decide l'inventario tramite `daodan.formats.detect_language`: l'estensione, più le regole sul contenuto in `daodan/formats/data/language-rules.toml` e `daodan/formats/rules/` (`.ts`, `.sql` e albero sintattico C/C++ + direttive Objective-C per `.h`).
-- La lettura non esclude nulla: i file che la pre-mappa mette in `excluded` (generati, di terze parti, documentazione) si leggono come gli altri. `excluded` è solo un'etichetta, usata da chi la legge dalla pre-mappa.
+- La lettura non esclude nulla: i file in `excluded` (generati, di terze parti, documentazione) si leggono come gli altri. `excluded` sta nell'header dello snapshot, scritto dall'inventario: la lettura legge quei file, il fork di stack-analyser no.
+- I file saltati dall'inventario sono lacune (`file_too_large`, `file_unreadable`) nell'header del file di appoggio, che lo store pubblicato non porta: vedi «Difetti noti».
 
 #### Le due impronte
 
 | Impronta | Che cosa copre | Chi ci si lega | Quando cambia |
 | --- | --- | --- | --- |
-| Dell'inventario: `snapshot_store.inventory_digest` | Perimetro, e di ogni file percorso, hash e linguaggio | Pre-mappa (`premap/__init__.py`), struttura del grafo dei moduli (`modules.py`), tecnologie (`technologies.py`) | Un file aggiunto, tolto o cambiato; un perimetro diverso |
+| Dell'inventario: `snapshot_store.inventory_digest` | Schema, radice e bersaglio, e di ogni file percorso, hash e linguaggio | Stack (`stack_recognition.py`), pre-mappa (`premap/__init__.py`), struttura del grafo dei moduli (`modules.py`), tecnologie (`technologies.py`), ingressi (`entry_points/__init__.py`) | Un file aggiunto, tolto o cambiato; un perimetro diverso |
 | Della lettura: `snapshot_store.logical_digest` | Tutto lo store letto: i simboli e l'header, con data di scrittura, stato di git e contatori | Archi `imports` e `calls` fra moduli (`modules.py`), archi degli analyzer (`engine_pass.pass_plan`), indice lessicale (`retrieval.py`) | A ogni nuova scrittura dello snapshot, anche sugli stessi file (`snapshot_store.logical_chunks`) |
 
-In pratica: riscrivere lo snapshot sugli stessi file lascia fresche pre-mappa, struttura dei moduli e tecnologie, e rende vecchio ciò che è legato alla lettura.
+In pratica: riscrivere lo snapshot sugli stessi file lascia freschi stack, pre-mappa, struttura dei moduli, tecnologie e ingressi, e rende vecchio ciò che è legato alla lettura.
 
 #### Chi chiama che cosa
 
 | Chiamante | Snapshot | In primo piano | In background |
 | --- | --- | --- | --- |
-| `snapshot.py write` (`snapshot.cmd_write`) | `read_project` | `scan` intero, con i comandi nel container, e `stack`; niente con `--no-modules` | `ensure_edges`, con `--run-commands` (`none`, di partenza, o `preselected`); niente con `--no-engine` |
-| `codebase_map_create_run` (`MapService.create_run`) | `read_project` | `scan` veloce (`fast_scan`) e `stack`. Con il formato JSON solo il grafo dei moduli | `ensure_edges` con `run_commands` (`none`, di partenza, o `preselected`), salvo `engine=false` |
+| `snapshot.py write` (`snapshot.cmd_write`) | `read_project` | I tre step fino a `find_entry_points`, con i comandi nel container; niente con `--no-modules` | `ensure_edges`, con `--run-commands` (`none`, di partenza, o `preselected`); niente con `--no-engine` |
+| `codebase_map_create_run` (`MapService.create_run`) | `read_project` | I tre step senza comandi nel container (`fast_scan`). Con il formato JSON solo il grafo dei moduli | `ensure_edges` con `run_commands` (`none`, di partenza, o `preselected`), salvo `engine=false` |
 | L'app (`App._prepare`) | Come `create_run`, che chiama; per un run che c'è già, `MapService.index` | Come `create_run` | Come `create_run` |
 | `codebase_map_index` (`MapService.index`) | Nessuno: ripara l'indice lessicale; con `targets` cambiati, `read_project` sul run `working` (su un run pubblicato è un errore) | Nessuna pipeline | `ensure_edges` con `run_commands`, come `create_run`, salvo `check` o `engine=false`; con `targets` rifà solo ciò che la modifica sposta (cache degli indici) |
-| Aggiornamento dell'hook (`snapshot._refresh_locked`) | `read_project`, che riusa lo snapshot di prima, salvo in una ricostruzione intera | `scan` veloce e `stack` | `ensure_edges`, senza eseguire comandi, salvo `engine=false` |
-| Processo staccato (`resolve_edges.py --pass`) | Nessuno: usa lo store che trova | — | Gli step fino a `union` |
+| Aggiornamento dell'hook (`snapshot._refresh_locked`) | `read_project`, che riusa lo snapshot di prima, salvo in una ricostruzione intera | I tre step senza comandi nel container (`fast_scan`) | `ensure_edges`, senza eseguire comandi, salvo `engine=false` |
+| Processo staccato (`resolve_edges.py --pass`) | Nessuno: usa lo store che trova | — | Tutti gli step fino a `assemble_graph` |
 | Operazioni isolate (`store_consumers.temporary_snapshot`) | `read_project` | Nessuna pipeline | — |
 
-`scan` veloce: solo i lettori dei file, senza container, perché gira sotto il blocco del progetto. I comandi di modello li esegue poi il passaggio. Con lo snapshot in formato JSON `ensure_edges` non avvia niente, per ogni chiamante.
+`fast_scan`: `find_modules` e `find_entry_points` eseguono solo i lettori dei file, senza container, perché girano sotto il blocco del progetto; `recognize_stack` è lo stesso nei due casi. I comandi di modello li esegue poi il passaggio. Con lo snapshot in formato JSON `ensure_edges` non avvia niente, per ogni chiamante.
 
-Una strada sola: lo decise il proprietario il 24 novembre 2026, dopo le misure di 8.10 della spec. La lettura dentro `parse` e l'esclusione dei file sono tolte, perché nessun chiamante le usava e l'esclusione toglieva codice vero del progetto.
+Una strada sola per la lettura: lo decise il proprietario il 24 novembre 2026. La lettura dentro la pipeline e l'esclusione dei file sono tolte, perché nessun chiamante le usava e l'esclusione toglieva codice vero del progetto.
+
+#### Difetti noti
+
+Dove il codice di oggi contraddice il contratto (letti sul codice il 7 dicembre 2026, senza una prova che li riproduca):
+
+- **Gli archi `calls` fra moduli restano quelli della prima scrittura.** `modules.ensure_graph` li ricava dalla vista degli archi (`module_derive._call_edges`), ma la freschezza di `modules.json` guarda inventario, proposte e impronta della lettura, non `engine-edges.sqlite`: un lettore che lo completa prima della fine di `link_calls` vi lascia i soli archi lessicali, e una corsa osservata dopo non lo aggiorna.
+- **Le lacune dell'inventario si perdono** (sopra, «Le due scritture»), e la lettura toglie senza lacuna la riga di un file sparito o cresciuto oltre il limite dopo l'inventario (`snapshot._SnapshotPass.sources`).
+- **`assemble_graph` non ha un record suo.** L'unione vera è `flows.link_facts`, tenuta in `flow-links.json` come cache dei lettori; delle sue lacune il passo dice solo le rotte non unite.
+- **Chi riconosce gli strumenti di build non è uno solo.** `build-tools.json` lega 13 sorgenti della pre-mappa su 30; le altre cercano da sé i propri file.
+- **Una `ui.json` che fallisce ferma `find_modules`**: l'avviso non porta `remedy`, e `Bus.emit` lo rifiuta (`pipeline/__init__.py`, `pipeline/events.py`).
+- **Una lacuna non ha una forma sola:** `no_analyzer` nella pre-mappa e `no-analyzer` nel piano; `{site, symbol, reason}` nei legami; `remedy` solo in alcune.
 
 #### Dal codice al disegno
 
@@ -197,7 +208,7 @@ Dove sta oggi ognuno degli otto id (`pipeline.IDS`; un giornale scritto con i no
 | `read_code` | `snapshot.read_project` con `snapshot.write_reading`, prima della pipeline |
 | `recognize_stack` | Lo step `RecognizeStack` |
 | `find_modules` | Lo step `FindModules` |
-| `find_entry_points` | Lo step `FindEntryPoints` (`entry_points.SOURCES`, legate da `binder.py`), più `entries.py`, che gira dopo la pipeline |
+| `find_entry_points` | Lo step `FindEntryPoints` (`entry_points.SOURCES`, legate da `binder.py`), più `entries.py`, i cui lettori girano quando si fanno i legami (`flows.link_facts`: la prima volta in `assemble_graph`, poi a ogni lettura dei flussi) |
 | `link_calls` | Lo step `LinkCalls`, il primo che rifiuta uno snapshot con il solo inventario |
 | `run_and_observe` | Lo step `RunAndObserve` |
 | `assemble_graph` | Lo step `AssembleGraph` |
@@ -208,23 +219,23 @@ Lo step `parse` non c'è più: diceva solo il piano, che resta la funzione `pipe
 | --- | --- | --- |
 | Lo snapshot in due scritture | Fatto | Passo 1 |
 | La lettura prende file e linguaggio dall'inventario | Fatto | Passo 2 |
-| `scan` e `stack` prima di `parse`; le due impronte | Fatto | Passi 3 e 5, pezzi C e D |
-| L'inventario lo scrive `scan`, non lo snapshot prima della pipeline | Da fare | Passo 3 |
+| `recognize_stack` e `find_modules` prima della lettura degli archi; le due impronte | Fatto | Passi 3 e 5, pezzi C e D |
+| L'inventario lo scrive uno step della pipeline, non lo snapshot prima | Da fare: `list_files` e `read_code` girano prima della pipeline (`snapshot.read_project`) | Passo 3 |
 | La funzione del piano, eseguita da lettura, passaggio e passo dinamico | Fatto. Non è uno step | Passo 4 |
-| Archi fra moduli e legame degli ingressi dei flussi fuori da `scan` | Fatto: `modules.ensure_graph`, `binder.bind` | Passo 5, pezzi A e B |
-| Archi fra moduli e legame degli ingressi dentro `connect` | Da fare: oggi li fa il primo lettore | Passo 5; 8.2 |
+| Archi fra moduli e legame degli ingressi dei flussi fuori da `find_modules` | Fatto: `modules.ensure_graph`, `binder.bind` | Passo 5, pezzi A e B |
+| Archi fra moduli e legami dei flussi scritti solo da `assemble_graph` | Da fare: le rotte le lega `find_entry_points` a snapshot letto; gli archi fra moduli e i legami li scrive il primo lettore, o `assemble_graph` | Passo 5; 8.2 |
 | I file che la pre-mappa esclude non si leggono (il pezzo E1 della spec) | Tolto: deciso il 24 novembre | Passo 5, pezzo E1 |
 | I chiamanti passano da `read_project` a inventario e poi pipeline | Fermo: non cambia nulla per il prodotto | 8.3 |
 | Il linguaggio da una libreria nostra, con il catalogo di Linguist | Fatto (`daodan/formats/`): anagrafica, nucleo statico di Linguist, regole `.ts`/`.sql` e albero sintattico `.h`. Resta solo il riconoscimento per nome file fuori dai manifest. | 8.3 |
 | Radici e alias degli import da `tsc` | Fermo: sui 25 progetti veri 0 import guadagnati e 110 persi. Oggi la lettura a mano (`import_resolution.py`) | Passo 5, pezzo F |
 | I nomi nuovi di step, eventi e cartelle (`parsers/`, `scanners/`, `resolvers/`, `observers/`) | Step ed eventi: fatto (gli otto id). Cartelle: restano (`indexers/`, `dynamic/`, `premap/`, `entry_points/`) | Passo 6 |
 | Le prove 2 e 5: le due modalità danno lo stesso grafo; un ripiego è dichiarato | Da fare | 8.10 |
-| Le due parti di `scan`: `parse` parte dopo la prima, e si rifà solo ciò che la seconda corregge | Da fare | 8.5 |
-| `plan` come step | Da fare | 8.4 |
+| Le due parti di `find_modules` (lettori, poi comandi nel container): `link_calls` parte dopo la prima, e si rifà solo ciò che la seconda corregge | Da fare | 8.5 |
+| `plan` come step | Tolto: il piano resta una funzione (`docs/specs/architettura.md`, «La pipeline a otto step») | 8.4 |
 | Una dichiarazione comune per ogni adattatore | Da fare | 8.8 |
 | La freschezza controllata in un punto solo, `step.skipped` | Fatto: `_run` chiede `fresh` a `recognize_stack`, `find_modules` e `find_entry_points`; `link_calls` e `run_and_observe` saltano per analizzatore, `assemble_graph` gira sempre | 8.8 |
-| `connect` unisce ai punti di connessione (rotte, chiamate HTTP, eventi, tabelle) | Da fare | 8.2 |
-| Il riconoscimento dal fork di stack-analyser | Da fare: oggi il registro (`service_registry.py`) | Spec dello stack dal fork (nella storia di git) |
+| `assemble_graph` unisce ai punti di connessione (rotte, chiamate HTTP, eventi, tabelle) | Parziale: conta le rotte che i legami statici uniscono alle chiamate HTTP (`flows.cached_links`); eventi, code e tabelle da fare | 8.2 |
+| Il riconoscimento dal fork di stack-analyser | Fatto: `stack_recognition.py` con il rilascio fissato; il registro è solo anagrafica | Spec dello stack dal fork (nella storia di git) |
 
 ### Il disegno
 
@@ -249,12 +260,12 @@ flowchart LR
 | 7 `run_and_observe` | Che cosa chiamano davvero i test, e che cosa fa girare ogni controllo dell'app? | observer | un registratore per linguaggio; per l'app, Chromium senza interfaccia di Playwright | Solo nel container |
 | 8 `assemble_graph` | Qual è il grafo intero, e che cosa non contiene? | nessuno | — | No |
 
-Oggi il piano è una funzione e gli step sono sei, con i nomi di prima: «Oggi nel codice». Dopo la pipeline, schede semantiche e flussi leggono il grafo completo.
+Oggi `list_files` e `read_code` girano prima della pipeline e gli altri sei sono i suoi step: «Oggi nel codice». Dopo la pipeline, schede semantiche e flussi leggono il grafo completo.
 
 ### Regole
 
-- **Un orchestratore solo** (`scripts/pipeline/`) esegue gli step. Ogni step dichiara ciò che legge, ciò che scrive e che cosa succede se fallisce: o la corsa si ferma con causa e rimedio, o va avanti e lo dice.
-- **Un adattatore per strumento.** Tutta la logica di uno strumento sta nel suo adattatore, che si dichiara con nome e versione. Daodan non riscrive parser né compilatori; fanno eccezione, oggi, SQL e PL/SQL, letti con espressioni regolari (`scripts/languages/sql.py`, `plsql.py`).
+- **Un orchestratore solo** (`daodan/core/pipeline/`) esegue gli step (oggi lo chiamano due strade, in primo piano e nel passaggio: «Oggi nel codice»). Ogni step dichiara ciò che legge, ciò che scrive e che cosa succede se fallisce: o la corsa si ferma con causa e rimedio, o va avanti e lo dice.
+- **Un adattatore per strumento.** Tutta la logica di uno strumento sta nel suo adattatore, che si dichiara con nome e versione. Daodan non riscrive parser né compilatori; fanno eccezione, oggi, SQL e PL/SQL, letti con espressioni regolari (`daodan/core/languages/sql.py`, `plsql.py`).
 - **Il piano è un dato.** Oggi è una funzione (`daodan/core/pipeline/plan.py`): dai file dello snapshot e dalle dichiarazioni degli adattatori dà i nodi (adattatore, linguaggi, se chiede il container, di chi ha bisogno) e le lacune con la causa; lettura, passaggio e passo dinamico eseguono quei nodi. Resta una funzione, non uno step.
 - **Il codice del progetto gira solo nel container di Daodan.** Senza container lo step che ne ha bisogno è una lacuna, mai un'esecuzione sull'host.
 - **Ogni arco dice chi l'ha prodotto e quanto vale:** provato da un resolver, incerto, osservato in una corsa dei test.
@@ -265,7 +276,7 @@ Oggi il piano è una funzione e gli step sono sei, con i nomi di prima: «Oggi n
 
 ### Esempi
 
-I tre grafi sono costruiti dalle dichiarazioni degli adattatori nel codice (linguaggi, unità, container), non registrati da una corsa. I nomi sono quelli del disegno. Il piano vero di un progetto lo dice oggi lo step `parse`, come evento (`log`, campo `plan`). Bordo arrotondato: gira nel container. Bordo tratteggiato: lacuna.
+I tre grafi sono costruiti dalle dichiarazioni degli adattatori nel codice (linguaggi, unità, container), non registrati da una corsa. I nomi dei nodi sono quelli di una versione precedente del disegno (`scan`, `recognize`, `plan`, `parse`, `resolve`, `observe`, `connect`), non gli otto id: `scan` è `find_modules`, `recognize` è `recognize_stack`, `parse` è `read_code`, `resolve` è `link_calls`, `observe` è `run_and_observe`, `connect` è `assemble_graph`. Il piano vero di un progetto lo stampa `snapshot.py plan <manifest>` (`pipeline.plan.current`). Bordo arrotondato: gira nel container. Bordo tratteggiato: lacuna.
 
 #### Un'app web TypeScript con npm
 
@@ -385,18 +396,18 @@ Strumenti, versioni e licenze per linguaggio: `docs/plugins/codebase-map-linguag
 ### Lo step `stack`
 
 Riconosce framework, librerie, strumenti e servizi.
-Lo fa solo stack-analyser, nel fork `acaprino/stack-analyser-daodan`, in entrambe le scansioni.
-Il rilascio è fissato e verificato con sha256: `stack_analyser.VERSION` (`1.27.6-daodan.6`), `URL`, `SHA256`.
+Lo fa solo stack-analyser, nel fork `acaprino/stack-analyzer-daodan`, in entrambe le scansioni. Lo step è `recognize_stack`; questa sezione ne tiene il nome di prima nel titolo, a cui altri documenti rimandano.
+Il rilascio è fissato e verificato con sha256: `stack_analyser.VERSION` (`1.27.6-daodan.9`), `URL`, `SHA256`.
 Il registro (`data/service-registry.json`) è solo anagrafica: nome, tipo, categoria, sito, marchio, host. Non ha segni.
 Disegno e motivi: la spec dello stack dal fork, nella storia di git (commit `614c940`).
 
-**Una scansione, in ordine** (`stack_recognition.ensure`, poi `premap.ensure` e `technologies.derive`): lo step `stack` gira
+**Una scansione, in ordine** (`stack_recognition.ensure`, poi `premap.ensure` e `technologies.derive`): `recognize_stack` gira
 per primo, sui file di `list_files`, senza i fatti della pre-mappa.
 
 1. Il perimetro va al fork in un file: cartelle da saltare, percorsi che l'header dello snapshot esclude (`excluded`), file vietati o dal nome segreto, ogni link (`stack_recognition.perimeter`).
 2. Il fork gira sull'host, con il Node di Daodan, in una cartella sua: legge file, non esegue nulla del progetto, non riceve dichiarazioni (`stack_analyser.run`).
 3. Le sue prove diventano segni; gli host negli URL dei sorgenti si aggiungono come menzioni (`stack_recognition._signs`, `registry_hosts.check_hosts`, `stack_recognition.found`); il record va in `stack.json`, con gli strumenti di build trovati (`stack_recognition.ensure`, `tools`).
-4. `scan` scrive la pre-mappa: una fonte che `build-tools.json` nomina gira solo per uno strumento trovato dal fork; senza il record del fork girano tutte (`premap._chosen`).
+4. `find_modules` scrive la pre-mappa: una fonte che `build-tools.json` nomina gira solo per uno strumento trovato dal fork; senza il record del fork girano tutte (`premap._chosen`).
 5. I segni nuovi si uniscono a quelli conservati dal record di prima (`technologies.merge`).
 6. Ogni modulo riceve le tecnologie dichiarate nei suoi file; il record va in `technologies.json` (`technologies.derive`, `technologies.ensure`).
 
@@ -416,8 +427,8 @@ Niente di ciò che il fork incontra ferma lo step: diventa un controllore `faile
 | --- | --- | --- |
 | Chi la avvia | Ogni modifica (hook `PostToolUse`) e `MapService.create_run`, sotto `project_lock` (`Context.fast_scan`) | Il passaggio staccato (`resolve_edges.py --pass`) e `snapshot.py write` |
 | Fonti della pre-mappa | Solo i lettori; le fonti con comandi sono `not_run` | I lettori e i comandi di modello nel container (Renovate, Compose, i build tool) |
-| Fonti che sostituiscono i loro segni | `stack-analyser`, `registry_hosts`, i lettori | In più le fonti con comandi che hanno girato |
-| Che cosa conserva | I segni delle fonti con comandi | I segni delle fonti che questa volta non hanno girato |
+| Fonti dei segni | `stack-analyser`, `registry_hosts` | Le stesse due |
+| Che cosa conserva | I segni di quella delle due che questa volta non ha girato, finché il loro file esiste (`technologies.merge`, lacuna `signs_kept`) | Lo stesso |
 | Da quale record parte | Quello della completa, copiato nel run di lavoro quando questo nasce (`snapshot._refresh_locked`) | Quello accanto al manifest (`technologies.recorded`) |
 | Dove va il tempo | I lettori, l'avvio di Node, il fork | In più i comandi nel container |
 | Tempo misurato, piano 2 (rilascio `.2`, Linux, 178 fixture) | Mediana 0,523 s, massimo 5,791 s (`fork_fast`); col registro di prima 0,013 s | Lo step `stack` da solo: mediana 0,548 s, massimo 16,736 s |
@@ -442,7 +453,7 @@ Le variabili d'ambiente nei sorgenti non danno più menzioni. I servizi generici
 
 **Node.** Il fork gira sul Node di Daodan, mai su quello della macchina:
 
-- Node `v22.23.4` (`indexers.runtime.NODE_VERSION`): scaricato da nodejs.org al primo uso, verificato con il `SHASUMS256.txt` del rilascio (`runtime.node`). Con meno di 1 GB libero non si scarica (`runtime.room`).
+- Node `v22.23.4` (`indexers.runtime.NODE_VERSION`): scaricato da nodejs.org al primo uso, verificato con gli sha256 fissati nel codice (`runtime.NODE_SHA256`, `runtime.node`). Con meno di 1 GB libero non si scarica (`runtime.room`).
 - Il rilascio del fork: scaricato da github.com al primo uso, verificato con `SHA256` (`stack_analyser.cli`).
 - Tutti e due vanno, una volta per macchina, nella cartella condivisa di Daodan: `engines/node/`, `engines/stack-analyser/` (`engine_tools.shared_engine_dir`; `DAODAN_SHARED_DIR` la sposta).
 
@@ -464,37 +475,36 @@ Le variabili d'ambiente nei sorgenti non danno più menzioni. I servizi generici
 | Modulo | Responsabilità |
 | --- | --- |
 | `premap/` | I fatti della pre-mappa e lo stato di ogni fonte (`premap.ensure`) |
-| `stack_recognition.py` | Lo step `stack`: perimetro, prove in segni, menzioni di host (`run`), il record e gli strumenti di build (`ensure`, `tools`) |
+| `stack_recognition.py` | Lo step `recognize_stack`: perimetro, prove in segni, menzioni di host (`run`), il record e gli strumenti di build (`ensure`, `tools`) |
 
 | `stack_analyser.py` | Il rilascio fissato: installarlo, lanciarlo, leggerne il catalogo (`cli`, `node`, `run`, `catalogue`) |
 | `indexers/runtime.py` | Il Node di Daodan (`node`) |
 | `registry_hosts.py` | Gli host negli URL dei sorgenti, letti con tree-sitter, come menzioni (`check_hosts`) |
 | `technologies.py` | La regola delle fonti, i moduli, il record e la sua freschezza (`merge`, `derive`, `_read`, `ensure`) |
 | `service_registry.py` | Il registro e la categoria di una voce (`load`, `entry_category`) |
-| `registry_build.py` | Il registro, generato dal catalogo del rilascio, da Simple Icons, dal CNCF Landscape e dalle aggiunte (`build`); le aggiunte non hanno segni (`check`) |
+| `registry_build.py` | Il registro, generato dal catalogo del rilascio, dal CNCF Landscape, da Simple Icons e Rune Brands (i marchi) e dalle aggiunte (`build`); le aggiunte non hanno segni (`check`) |
 
 Che cosa non è ancora misurato né provato dopo il passaggio: spec dello stack dal fork, «Stato».
 
 ## Passo dinamico
 
-Lo step `dynamic` (`scripts/dynamic/`) esegue i test che il progetto dichiara (i `tests` della pre-mappa, mai una convenzione) nel container: le dipendenze ripristinate a modo del progetto nella preparazione, i test nell'esecuzione, dietro lo stesso proxy. I servizi che la CI avvia accanto ai test (i service container di GitHub Actions, i `services:` di GitLab CI, i servizi che `docker compose up` avvia in un passo di GitHub Actions o in uno script di test npm, letti dal `config` di Compose senza motore: la faccetta `services`) partono accanto a ogni esecuzione, in un pod sulla rete interna della corsa: i test li raggiungono a localhost o per nome, e fuori solo attraverso il proxy (`container.beside`, `container.start_pod`). I passi di un job di GitHub Actions prima del suo passo di test, e le righe di `before_script` e `script` di un job di GitLab CI prima di quella che esegue i test (la faccetta `ci_steps`; un `!reference` si risolve come lo risolve GitLab, e uno che il file non ha è `reference_not_found`: `premap/renovate.py`), girano in ordine alla fine della preparazione, con i servizi accanto e le variabili del workflow, del job e del passo, come li esegue il runner; poi i test trovano i servizi con ciò che i passi vi hanno scritto e ricevono le variabili del loro passo. Un passo che Daodan non esegue (un'azione diversa dal checkout e dal setup di una toolchain, un `if:`, un'espressione `${{ }}`) è `ci_step_not_run`, uno che fallisce `ci_step_failed`, una variabile del passo di test che la CI o la shell calcola `ci_step_incomplete`, un servizio che non parte `service_unavailable`, un'esecuzione di test che nessun job esegue, dove la CI ne esegue altri, `tests_not_in_ci`. Un osservatore per tecnologia li fa girare sotto un registratore esatto, che dà ogni chiamata con chiamante, chiamato e sito, con le toolchain che il progetto dichiara. Le chiamate entrano nello store degli archi come archi osservati, con resolver `NAME@VERSION`, e chiudono i buchi dove sono avvenute. Un arco osservato prova che una chiamata può arrivare lì, non che arrivi solo lì; una chiamata che nessun test esegue resta come l'hanno lasciata gli step statici. Osservatori e registratori per linguaggio: `docs/plugins/codebase-map-linguaggi.md`.
+Lo step `run_and_observe` (`daodan/core/dynamic/`) esegue i test che il progetto dichiara (i `tests` della pre-mappa, mai una convenzione) nel container: le dipendenze ripristinate a modo del progetto nella preparazione, i test nell'esecuzione, dietro lo stesso proxy. I servizi che la CI avvia accanto ai test (i service container di GitHub Actions, i `services:` di GitLab CI, i servizi che `docker compose up` avvia in un passo di GitHub Actions o in uno script di test npm, letti dal `config` di Compose senza motore: la faccetta `services`) partono accanto a ogni esecuzione, in un pod sulla rete interna della corsa: i test li raggiungono a localhost o per nome, e fuori solo attraverso il proxy (`container.beside`, `container.start_pod`). I passi di un job di GitHub Actions prima del suo passo di test, e le righe di `before_script` e `script` di un job di GitLab CI prima di quella che esegue i test (la faccetta `ci_steps`; un `!reference` si risolve come lo risolve GitLab, e uno che il file non ha è `reference_not_found`: `premap/renovate.py`), girano in ordine alla fine della preparazione, con i servizi accanto e le variabili del workflow, del job e del passo, come li esegue il runner; poi i test trovano i servizi con ciò che i passi vi hanno scritto e ricevono le variabili del loro passo. Un passo che Daodan non esegue (un'azione diversa dal checkout e dal setup di una toolchain, un `if:`, un'espressione `${{ }}`) è `ci_step_not_run`, uno che fallisce `ci_step_failed`, una variabile del passo di test che la CI o la shell calcola `ci_step_incomplete`, un servizio che non parte `service_unavailable`, un'esecuzione di test che nessun job esegue, dove la CI ne esegue altri, `tests_not_in_ci`. Un osservatore per tecnologia li fa girare sotto un registratore esatto, che dà ogni chiamata con chiamante, chiamato e sito, con le toolchain che il progetto dichiara. Le chiamate entrano nello store degli archi come archi osservati, con resolver `NAME@VERSION`, e chiudono i buchi dove sono avvenute. Un arco osservato prova che una chiamata può arrivare lì, non che arrivi solo lì; una chiamata che nessun test esegue resta come l'hanno lasciata gli step statici. Osservatori e registratori per linguaggio: `docs/plugins/codebase-map-linguaggi.md`.
 
-Lo stesso step avvia l'app che il progetto dichiara (`scripts/dynamic/app.py`): lo script `start` del modulo, altrimenti `dev`, dai fatti `starts` e `builds` della pre-mappa, con il comando dichiarato e mai cambiato (le sue parole, `argv`: `<runner> run <script>`), nel container, nell'esecuzione, dietro lo stesso proxy. Il runner è quello del lockfile più vicino, altrimenti del `packageManager` più vicino, altrimenti npm: pnpm e Yarn girano con corepack come i ripristini, con i suoi shim sul percorso e il gestore della cartella scaricato nella preparazione; Bun con mise, alla versione che il progetto dichiara. Gli altri avvii vengono dai modelli che girano già: un binario di Cargo (`cargo run --bin <nome>`, dopo `cargo build`), un pacchetto `main` di Go (`go run ./<cartella>`), un progetto MSBuild con `OutputType` `Exe` (`dotnet run --project <file>`), uno script di `[project.scripts]` o `[project.gui-scripts]` di `pyproject.toml` (su `desktop`), un progetto Gradle con `application` o Spring Boot (`gradle :<progetto>:run` o `bootRun`), un modulo Maven con il plugin di Spring Boot o `exec` (`mvn -pl <modulo> spring-boot:run` o `exec:java`), o un comando della persona con `gradlew` o `mvnw`, un pacchetto Electron (`main` e la dipendenza `electron`: `<gestore> exec electron .`, su `webview`), e un pacchetto Tauri (script `tauri` con la sola CLI accanto a `src-tauri` con `Cargo.toml` e una configurazione di Tauri: `<gestore> run tauri [--] dev --no-watch`, su `webview`, alternativa non preselezionata dove la cartella serve già una pagina web); un'app web Python senza script non ha avvio, resta la lacuna `no_start_command`, e la persona o l'assistente ne danno il comando nell'elenco dei comandi dell'App. Girano con la toolchain che la pre-mappa dichiara, altrimenti quella di Daodan, e il ripristino del loro gestore nella cartella dell'app, per Python l'ambiente della cartella con il progetto installato senza dipendenze, per Gradle e Maven il JDK che la build dichiara, la versione dello strumento che il wrapper nomina, il ripristino e la compilazione nella cartella della build, come i loro test; per Tauri anche i pacchetti WebKitGTK, Rust (dichiarato o di Daodan) e `cargo fetch` in `src-tauri`; Spring Boot non stampa un indirizzo, quindi senza una porta data col comando è `port_not_declared`. Node arriva solo per il pilota e il browser. Un Chromium senza interfaccia di Playwright apre l'app, legge i controlli di ogni pagina dall'albero di accessibilità, ne preme ognuno una volta e tiene le funzioni del progetto che hanno girato (`explore.cjs`); un'app Electron non si avvia e si aspetta, Playwright la lancia su un server X, un'istanza con un profilo suo per ogni visita, e la sua finestra si esplora allo stesso modo; un'app Tauri avvia il proprio comando di sviluppo (`tauri dev --no-watch`) su un server X e il pilota guida la finestra tramite il Web Inspector remoto di WebKitGTK (`webkit.cjs`), tenendo gestori con source map, blocchi eseguiti e richieste `ipc://` (su Linux `tauri-bundler` dentro la CLI chiede `github.com` per il plugin GStreamer di `asset://`, senza opzione per disabilitarlo: resta una domanda di rete); un controllo premuto diventa un ingresso dei collegamenti quando il suo gestore è una funzione dello snapshot. Ciò che non accade è una lacuna con la causa: nessun avvio dichiarato, un avvio che chiede una build che nessuno dichiara, un runner senza preparazione (`start_runner_not_supported`: un programma di nessuna famiglia dei ripristini, Node, Cargo, Go, .NET, Python, Gradle o Maven, e Bun senza una versione esatta dichiarata), una superficie che non gira ancora (`ui_execution_deferred:<superficie>`: un avvio su `desktop`, `android`, `ios` o `windows`, un modulo con una tecnologia di quella superficie nell'anagrafica e nessun avvio `web` o `webview` nella sua cartella, o un bersaglio mobile dichiarato in `src-tauri/` tramite `tauri.{android,ios}.conf.*`, `Tauri.{android,ios}.toml` o `gen/{android,apple}`, che lascia comunque girare l'avvio desktop/web della cartella), `build_failed`, `app_not_started`, `not_ready`, `port_not_declared`, `app_not_stopped`, `explore_failed`, e `approval_required` per un host che la preparazione o l'avvio ha chiesto (i download di mise, il binario di Electron, `github.com` di `tauri-bundler`) e che la persona non ha ancora approvato nell'app.
+Lo stesso step avvia l'app che il progetto dichiara (`daodan/core/dynamic/app.py`): lo script `start` del modulo, altrimenti `dev`, dai fatti `starts` e `builds` della pre-mappa, con il comando dichiarato e mai cambiato (le sue parole, `argv`: `<runner> run <script>`), nel container, nell'esecuzione, dietro lo stesso proxy. Il runner è quello del lockfile più vicino, altrimenti del `packageManager` più vicino, altrimenti npm: pnpm e Yarn girano con corepack come i ripristini, con i suoi shim sul percorso e il gestore della cartella scaricato nella preparazione; Bun con mise, alla versione che il progetto dichiara. Gli altri avvii vengono dai modelli che girano già: un binario di Cargo (`cargo run --bin <nome>`, dopo `cargo build`), un pacchetto `main` di Go (`go run ./<cartella>`), un progetto MSBuild con `OutputType` `Exe` (`dotnet run --project <file>`), uno script di `[project.scripts]` o `[project.gui-scripts]` di `pyproject.toml` (su `desktop`), un progetto Gradle con `application` o Spring Boot (`gradle :<progetto>:run` o `bootRun`), un modulo Maven con il plugin di Spring Boot o `exec` (`mvn -pl <modulo> spring-boot:run` o `exec:java`), o un comando della persona con `gradlew` o `mvnw`, un pacchetto Electron (`main` e la dipendenza `electron`: `<gestore> exec electron .`, su `webview`), e un pacchetto Tauri (script `tauri` con la sola CLI accanto a `src-tauri` con `Cargo.toml` e una configurazione di Tauri: `<gestore> run tauri [--] dev --no-watch`, su `webview`, alternativa non preselezionata dove la cartella serve già una pagina web); un'app web Python senza script non ha avvio, resta la lacuna `no_start_command`, e la persona o l'assistente ne danno il comando nell'elenco dei comandi dell'App. Girano con la toolchain che la pre-mappa dichiara, altrimenti quella di Daodan, e il ripristino del loro gestore nella cartella dell'app, per Python l'ambiente della cartella con il progetto installato senza dipendenze, per Gradle e Maven il JDK che la build dichiara, la versione dello strumento che il wrapper nomina, il ripristino e la compilazione nella cartella della build, come i loro test; per Tauri anche i pacchetti WebKitGTK, Rust (dichiarato o di Daodan) e `cargo fetch` in `src-tauri`; Spring Boot non stampa un indirizzo, quindi senza una porta data col comando è `port_not_declared`. Node arriva solo per il pilota e il browser. Un Chromium senza interfaccia di Playwright apre l'app, legge i controlli di ogni pagina dall'albero di accessibilità, ne preme ognuno una volta e tiene le funzioni del progetto che hanno girato (`explore.cjs`); un'app Electron non si avvia e si aspetta, Playwright la lancia su un server X, un'istanza con un profilo suo per ogni visita, e la sua finestra si esplora allo stesso modo; un'app Tauri avvia il proprio comando di sviluppo (`tauri dev --no-watch`) su un server X e il pilota guida la finestra tramite il Web Inspector remoto di WebKitGTK (`webkit.cjs`), tenendo gestori con source map, blocchi eseguiti e richieste `ipc://` (su Linux `tauri-bundler` dentro la CLI chiede `github.com` per il plugin GStreamer di `asset://`, senza opzione per disabilitarlo: resta una domanda di rete); un controllo premuto diventa un ingresso dei collegamenti quando il suo gestore è una funzione dello snapshot. Ciò che non accade è una lacuna con la causa: nessun avvio dichiarato, un avvio che chiede una build che nessuno dichiara, un runner senza preparazione (`start_runner_not_supported`: un programma di nessuna famiglia dei ripristini, Node, Cargo, Go, .NET, Python, Gradle o Maven, e Bun senza una versione esatta dichiarata), una superficie che non gira ancora (`ui_execution_deferred:<superficie>`: un avvio su `desktop`, `android`, `ios` o `windows`, un modulo con una tecnologia di quella superficie nell'anagrafica e nessun avvio `web` o `webview` nella sua cartella, o un bersaglio mobile dichiarato in `src-tauri/` tramite `tauri.{android,ios}.conf.*`, `Tauri.{android,ios}.toml` o `gen/{android,apple}`, che lascia comunque girare l'avvio desktop/web della cartella), `build_failed`, `app_not_started`, `not_ready`, `port_not_declared`, `app_not_stopped`, `explore_failed`, e `approval_required` per un host che la preparazione o l'avvio ha chiesto (i download di mise, il binario di Electron, `github.com` di `tauri-bundler`) e che la persona non ha ancora approvato nell'app.
 
-Ogni corsa dice come sono finiti i suoi test: `ran`, `timeout`, `killed`, `not_started`, `no_tests`. Sono lacune, mai silenzio: un linguaggio senza osservatore, un progetto senza comando di test dichiarato, una corsa senza motore di container, un risultato che rompe il contratto dell'osservatore (`observer-malformed`), una corsa in cui nessun test è partito (`not-run`) e una che non ha piazzato righe di un linguaggio (`not-observed`); di queste non si tiene nulla e l'analisi successiva riprova. Lo step è facoltativo e parte spento: `run_commands` (`dynamic.RUN_COMMANDS`) è `none` di partenza, `preselected` (il comando preselezionato di ogni posto) o `chosen` (ciò che la persona ha scelto nell'App, `commands.chosen`); spento, o con `chosen` e nessuna scelta, non chiede il motore, non avvia container ed è `step.skipped` con la causa e il rimedio. Lo step pianifica sempre, senza eseguire nulla, e scrive le alternative di ogni osservatore, e gli avvii dell'app sotto `app`, in `dynamic-runs/offered.json` (`dynamic.offered_of`); gira solo ciò che è scelto, per posto (per un avvio, la cartella): una cartella non scelta non avvia l'app e non dà lacune, e i controlli osservati delle cartelle che questa corsa non esplora restano, per la stessa istantanea. Una scelta che il progetto non offre più è la lacuna `chosen_command_gone`. Disegno e misure: `docs/specs/2026-11-12-passo-dinamico.md`.
+Ogni corsa dice come sono finiti i suoi test: `ran`, `timeout`, `killed`, `not_started`, `no_tests`. Sono lacune, mai silenzio: un linguaggio senza osservatore, un progetto senza comando di test dichiarato, una corsa senza motore di container, un risultato che rompe il contratto dell'osservatore (`observer-malformed`), una corsa in cui nessun test è partito (`not-run`) e una che non ha piazzato righe di un linguaggio (`not-observed`). Una corsa finita `ran` con codice d'uscita 0 si riusa sulla stessa chiave anche senza righe piazzate; ogni altro esito, e una corsa con una lacuna dell'ambiente (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`, `approval_required`), si riprova (`dynamic/execution_cache.py`). Lo step è facoltativo e parte spento: `run_commands` (`dynamic.RUN_COMMANDS`) è `none` di partenza, `preselected` (il comando preselezionato di ogni posto) o `chosen` (ciò che la persona ha scelto nell'App, `commands.chosen`); spento, o con `chosen` e nessuna scelta, non chiede il motore, non avvia container ed è `step.skipped` con la causa e il rimedio. Lo step pianifica sempre, senza eseguire nulla, e scrive le alternative di ogni osservatore, e gli avvii dell'app sotto `app`, in `dynamic-runs/offered.json` (`dynamic.offered_of`); gira solo ciò che è scelto, per posto (per un avvio, la cartella): una cartella non scelta non avvia l'app e non dà lacune, e i controlli osservati delle cartelle che questa corsa non esplora restano, per la stessa istantanea. Una scelta che il progetto non offre più è la lacuna `chosen_command_gone`. Disegno e misure: `docs/specs/2026-11-12-passo-dinamico.md`.
 
 ## Script
 
 In `daodan/core/`, Python con sola libreria standard salvo gli opzionali detti. Punti d'ingresso (`SKILL.md`, sezione Resources):
 
-- `snapshot.py`: `scope`, `write`, `index`, `search`, `resolve`, `runtime`, `diff`, `carry`, `prepare`, `check`, `publish`, `register`, `unregister`, `meta-query`, `meta-upsert`, `edit-impact`, `symbols-at`, `stale-callers`, `context`, `technologies`, `files`, `refresh`, `hook`.
+- `snapshot.py`: `scope`, `write`, `index`, `search`, `resolve`, `runtime`, `diff`, `carry`, `prepare`, `check`, `publish`, `register`, `unregister`, `meta-query`, `meta-upsert`, `edit-impact`, `symbols-at`, `stale-callers`, `context`, `technologies`, `files`, `plan`, `refresh`, `hook`.
 - `source_reader.py`: `outline` (metadati dei simboli), `graph` (chiamanti e chiamati dal manifest, 1-3 salti), `read` (blocchi di sorgente verificati per simbolo, intervallo o file intero).
 - `modules.py`: `build`, `query`, `brief`, `propose`.
-- `resolve_edges.py`: con `--pass` il passaggio, cioè gli step della pipeline fino a `union` (sezione Pipeline), con gli archi in `engine-edges.sqlite`, come li avviano in background `snapshot.py write` e `codebase_map_create_run`; con `--engine <analyzer>` un solo stadio.
+- `resolve_edges.py`: con `--pass` il passaggio, cioè tutti gli step della pipeline fino a `assemble_graph` (sezione Pipeline), con gli archi in `engine-edges.sqlite`, come li avviano in background `snapshot.py write` e `codebase_map_create_run`; con `--engine <analyzer>` un solo stadio.
 - `semantic_map.py`: vista `semantic-map.md` delle schede di un'area.
 - `embedding_worker.py`: embedding locali opzionali, su richiesta esplicita.
 - `analyze_file.py`, `ast_parser.py`, `classifier.py`, `usage_finder.py`: analisi di un file, estrazione grezza, criticità, usi di un simbolo.
-- `cascade_scan.py`: regole di stile con portata globale che possono rompere una schermata (fase 5).
 - `doc_review.py`, `rewrite_comments.py`, `comment_rewriter.py`: salute della documentazione e qualità dei commenti (fase 6); Codebase Map usa solo analisi e rapporto, mai la riscrittura, che non avvia formattatori e lo dice (`FORMAT_UNDONE`).
 - `confinement.py`, `tree_scope.py`: binding al progetto con rifiuto dei link e lock per progetto; perimetro; i programmi dell'host, presi solo dalle voci assolute del PATH, mai per nome nudo né dalla cartella del progetto (`tree_scope.program`).
 - `mcp_server.py` su `mcp_service.py`: il server MCP.
@@ -533,7 +543,7 @@ Budget: circa 6 ricerche e 10 letture per compito; una ricerca vuota si riformul
 
 `source_reader.py graph` interroga i binding statici del manifest senza rianalizzare: gli archi risolti si espandono verso chiamanti e chiamati, le chiamate non risolte non guidano l'espansione. `dependency_graph.py` aggiunge cicli di import, importatori transitivi e PageRank (damping 0,85, tolleranza 1e-10, 100 iterazioni al massimo) come aiuto alla lettura, non come prova di propagazione a runtime. Il classificatore considera alta complessità un file oltre 300 righe e hub un file con almeno 8 importatori, critico con 15 (`classifier.py`).
 
-Il risolutore lessicale (`resolution.py`) lega solo un binding unico e non inferisce tipi. Il resto lo risolve l'analyzer del linguaggio, nello step `analyze` della pipeline: l'indice SCIP di un indicizzatore (Go, TypeScript e JavaScript con Vue e Svelte, Rust, Python, Java e Kotlin, C#, C e C++) o il grafo dei fogli di stile; il passo dinamico aggiunge gli archi osservati. Il passaggio motore è uno store derivato dello snapshot come l'indice lessicale: `snapshot.py write` e `codebase_map_create_run` lo avviano in background (`--no-engine`, `engine=false` per saltarlo), `codebase_map_status` ne riporta lo stato (`running`, `fresh`, `stale`, `failed`, `unavailable`, `stopped`, `off`) e `codebase_map_index` lo riavvia se non è fresco. Il passo dinamico esegue i comandi del progetto solo se chiesto: `run_commands` di `codebase_map_create_run` e `codebase_map_index`, `--run-commands` di `snapshot.py write`, `none` di partenza o `preselected` (il comando preselezionato di ogni cartella); la scelta della persona (`chosen`) è solo dell'app. Costa tempo e memoria, e la descrizione degli strumenti dice all'assistente di chiederlo prima alla persona. Nell'app il pulsante (`/api/app/run`, `App.run`) tiene la scelta della persona o le preselezioni (`commands.choose`), riavvia il passaggio con `chosen` (`MapService.index`) e ne segue di nuovo la fine (`App._follow`): legami, mappa e file del progetto si aggiornano. Un comando impostato, confermato o tolto, anche quello dell'assistente (`codebase_map_set_command`), ripianifica le alternative (`MapService.offer`: il passo dinamico che non esegue niente), e l'elenco lo segue. Ogni stadio gira con l'uv che Daodan scarica e fissa, mai quello del PATH (`engine_tools.uv_binary`), e con gli stessi pacchetti di parsing dello snapshot, così l'impronta del parser coincide; senza quell'uv gira sull'interprete di Daodan se ha i pacchetti dello stadio, altrimenti lo stato è `unavailable` con la causa. Per Python scip-python gira una volta per progetto Python: dalla radice, se dichiara i suoi pacchetti, altrimenti da ogni cartella più esterna che li dichiara; un file fuori da tutte non ha documento. Ogni esecuzione legge i pacchetti che Daodan installa dai manifest di quel progetto, solo wheel, in un ambiente senza ciò che il suo interprete eseguirebbe all'avvio (le righe di import dei `.pth`, i `sitecustomize`), con l'uv di Daodan, senza configurazioni (`--no-config`), con la sua cache e fuori dal progetto: un requisito senza una ruota pubblicata (uno con il solo sdist) è `restore_failed` con il pacchetto; l'ambiente del progetto (`.venv`, `venv`, `VIRTUAL_ENV`) e le cartelle che il progetto mette su `sys.path` a runtime non entrano. L'interprete è quello di Daodan, o, dove il progetto ne dichiara uno che quello non soddisfa (un file di versione, altrimenti `requires-python`, come li legge uv), quello che uv risolve per l'ambiente (`uv venv --python`); un rifiuto di uv è `restore_failed` con le sue parole, e la corsa dice con quale Python gira e da dove viene. Ogni arco nomina il proprio risolutore (`builtin-lexical` o `<engine>@<versione>`) e la confidenza (`confirmed`, `candidate`); `edge_view.py` unisce gli archi ai riferimenti lessicali tenendo questi ultimi come autorità e mostrando le divergenze in `conflicts`.
+Il risolutore lessicale (`resolution.py`) lega solo un binding unico e non inferisce tipi. Il resto lo risolve l'analyzer del linguaggio, nello step `link_calls` della pipeline: l'indice SCIP di un indicizzatore (Go, TypeScript e JavaScript con Vue e Svelte, Rust, Python, Java e Kotlin, C#, C e C++) o il grafo dei fogli di stile; il passo dinamico aggiunge gli archi osservati. Il passaggio motore è uno store derivato dello snapshot come l'indice lessicale: `snapshot.py write` e `codebase_map_create_run` lo avviano in background (`--no-engine`, `engine=false` per saltarlo), `codebase_map_status` ne riporta lo stato (`running`, `fresh`, `stale`, `failed`, `unavailable`, `stopped`, `off`) e `codebase_map_index` lo riavvia se non è fresco. Il passo dinamico esegue i comandi del progetto solo se chiesto: `run_commands` di `codebase_map_create_run` e `codebase_map_index`, `--run-commands` di `snapshot.py write`, `none` di partenza o `preselected` (il comando preselezionato di ogni cartella); la scelta della persona (`chosen`) è solo dell'app. Costa tempo e memoria, e la descrizione degli strumenti dice all'assistente di chiederlo prima alla persona. Nell'app il pulsante (`/api/app/run`, `App.run`) tiene la scelta della persona o le preselezioni (`commands.choose`), riavvia il passaggio con `chosen` (`MapService.index`) e ne segue di nuovo la fine (`App._follow`): legami, mappa e file del progetto si aggiornano. Un comando impostato, confermato o tolto, anche quello dell'assistente (`codebase_map_set_command`), ripianifica le alternative (`MapService.offer`: il passo dinamico che non esegue niente), e l'elenco lo segue. Ogni stadio gira con l'uv che Daodan scarica e fissa, mai quello del PATH (`engine_tools.uv_binary`), e con gli stessi pacchetti di parsing dello snapshot, così l'impronta del parser coincide; senza quell'uv gira sull'interprete di Daodan se ha i pacchetti dello stadio, altrimenti lo stato è `unavailable` con la causa. Per Python scip-python gira una volta per progetto Python: dalla radice, se dichiara i suoi pacchetti, altrimenti da ogni cartella più esterna che li dichiara; un file fuori da tutte non ha documento. Ogni esecuzione legge i pacchetti che Daodan installa dai manifest di quel progetto, solo wheel, in un ambiente senza ciò che il suo interprete eseguirebbe all'avvio (le righe di import dei `.pth`, i `sitecustomize`), con l'uv di Daodan, senza configurazioni (`--no-config`), con la sua cache e fuori dal progetto: un requisito senza una ruota pubblicata (uno con il solo sdist) è `restore_failed` con il pacchetto; l'ambiente del progetto (`.venv`, `venv`, `VIRTUAL_ENV`) e le cartelle che il progetto mette su `sys.path` a runtime non entrano. L'interprete è quello di Daodan, o, dove il progetto ne dichiara uno che quello non soddisfa (un file di versione, altrimenti `requires-python`, come li legge uv), quello che uv risolve per l'ambiente (`uv venv --python`); un rifiuto di uv è `restore_failed` con le sue parole, e la corsa dice con quale Python gira e da dove viene. Ogni arco nomina il proprio risolutore (`builtin-lexical` o `<engine>@<versione>`) e la confidenza (`confirmed`, `candidate`); `edge_view.py` unisce gli archi ai riferimenti lessicali tenendo questi ultimi come autorità e mostrando le divergenze in `conflicts`.
 
 ### Copertura
 

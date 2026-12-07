@@ -34,10 +34,10 @@ flowchart LR
 | 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [Code Reader](docs/modules/02-code-reader.md) |
 | 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [Stack Recognition](docs/modules/03-stack-recognition.md) |
 | 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [Module Discovery](docs/modules/04-module-discovery.md) |
-| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.SOURCES`, bound by `binder.py`), plus `entries.py`, which runs after the pipeline | [Entry Points](docs/modules/05-entry-points.md) |
+| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.SOURCES`, bound by `binder.py`), plus `entries.py`, whose readers run when the links are made (`flows.link_facts`: first in `assemble_graph`, then on every read of the flows) | [Entry Points](docs/modules/05-entry-points.md) |
 | 6. `link_calls` | Resolves each call to its target | Only inside the container | Step `LinkCalls` | [Call Resolution](docs/modules/06-call-resolution.md) |
-| 7. `run_and_observe` | Runs the project's tests and records what they call; starts the app the project declares and presses its controls in a browser | Only inside the container | Step `RunAndObserve` | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
-| 8. `assemble_graph` | Joins the graphs and lists what is missing | No | Step `AssembleGraph`: it lists, it does not join yet | [Graph Assembly](docs/modules/08-graph-assembly.md) |
+| 7. `run_and_observe` | On request (`run_commands`, off by default): runs the project's tests and records what they call; starts the app the project declares and presses its controls in a browser | Only inside the container | Step `RunAndObserve` | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
+| 8. `assemble_graph` | Joins the graphs and lists what is missing | No | Step `AssembleGraph`: completes the module edges, counts the routes the static links join and lists what is missing; it does not yet join the technologies' graphs into one | [Graph Assembly](docs/modules/08-graph-assembly.md) |
 
 The plan is not a step: it is the function `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
 
@@ -45,17 +45,18 @@ For a progressive, step-by-step walkthrough with a concrete repository trace, re
 
 ## How Daodan identifies the stack
 
-Only [stack-analyser-daodan](https://github.com/acaprino/stack-analyser-daodan), a fork of Specfy's
+Only [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 stack-analyser, recognizes frameworks, libraries, tools and services, in the fast and the full scan alike. Daodan
 runs a pinned release, checked by sha256, with its own Node: it reads files and executes nothing of the project.
-It receives the packages and images Daodan already read, each with its source, and reads the project's files itself.
-Each sign keeps its file, its line when known, its source and the scan it comes from; a scan keeps the signs of the
-sources it did not run. A URL host in the sources is a mention. For example, a Spring Boot starter in a Maven module
+It receives only the perimeter of what to skip and reads the project's files itself. Each sign keeps its file, its
+line when known and its source; in `technologies.json` it also keeps the scan it comes from, and a scan keeps the
+signs of the source that did not run. A URL host in the sources is a mention. For example, a Spring Boot starter in a Maven module
 identifies Spring Boot in that module.
 
-The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, category,
-type, site, mark. It is generated from the release's catalogue; [registry-additions.json](daodan/data/registry-additions.json)
-adds names, sites, categories and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-stack).
+The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, kind, category,
+type, site, mark, surface and support, plus the hosts of a rule. It is generated from the release's catalogue, the CNCF
+Landscape and the mark collections; [registry-additions.json](daodan/data/registry-additions.json) adds names, sites,
+categories, surfaces and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-stack).
 
 ## Package registries of the preparation
 
