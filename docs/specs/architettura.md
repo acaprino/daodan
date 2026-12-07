@@ -364,7 +364,7 @@ Ogni anagrafica deve avere un controllo automatico di coerenza con il codice:
 
 ## Servizi comuni
 
-- **Motore di container:** isola sempre il codice del progetto. Su Windows è il **Kiri** di Daodan, in una distribuzione WSL 2 propria; altrove è quello dell'utente (`docker`, poi `podman`).
+- **Motore di container:** isola sempre il codice del progetto. È sempre e solo il **Kiri** di Daodan, su ogni sistema: mai il Docker, il Podman o il Kiri dell'utente, né un altro motore `[deciso dal proprietario, 7 dicembre 2026]`. *Parziale: su Windows è il Kiri di Daodan in una distribuzione WSL 2 propria; altrove il codice usa ancora quello dell'utente (`docker`, poi `podman`, in `container.user_engine`).*
 - **Preparazione (una per analisi):** toolchain (`mise`), dipendenze ripristinate via proxy, strumenti verificati per sha256; tutto il resto (gli script di lifecycle, i comandi del modello, i test, l'app) gira dietro lo stesso proxy `[deciso dal proprietario, 28 novembre 2026]`.
   - I controlli preventivi non sono il confine di isolamento: i comandi vengono solo da una tabella chiusa; un lockfile con `file:` o `-e` è rifiutato con una lacuna (`local_dependency_refused`), mentre un indirizzo `git+` o URL non si rifiuta `[deciso]`: il suo host si approva come ogni altro; gli script di lifecycle dei gestori sono spenti nel ripristino (`--ignore-scripts`). *Nel codice da `T3.A`: il rifiuto di `file:` e `-e` vale per un percorso assoluto o fuori dalla copia del progetto (`preparation.refusal`); un percorso dentro la copia, un workspace o un membro, si ripristina.*
   - Il container gira con `--cap-drop ALL` e un utente non root. *Parziale, da `T3.A`: ogni container parte con `--cap-drop ALL`, più le sole capability che gli servono; l'utente `container.NOBODY` vale per i container del codice di Daodan e per il ripristino della preparazione divisa (`container.RESTORE`), e l'esecuzione parte senza `--user`.*
@@ -396,7 +396,7 @@ Ogni anagrafica deve avere un controllo automatico di coerenza con il codice:
 
 - **Cartella condivisa:** la cartella di Daodan sulla macchina, fuori da ogni progetto, dove stanno gli strumenti installati al primo uso (`embedding_worker.shared_cache_dir`).
 - **Host fisso, host dichiarato:** fisso è quello che il codice di Daodan assegna a uno strumento; dichiarato è quello che i file del progetto nominano per dipendenze o build.
-- **Kiri:** il motore di container che Daodan porta su Windows, in una distribuzione WSL 2 propria (`daodan/core/container.py`).
+- **Kiri:** il motore di container di Daodan, l'unico che usa (`daodan/core/container.py`); oggi lo porta su Windows, in una distribuzione WSL 2 propria.
 - **Noir:** lo scanner di rotte OWASP Noir, che gira nel container (`daodan/core/entry_points/noir.py`).
 - **Fork `stack-analyser`:** il riconoscitore delle tecnologie, un fork di quello di Specfy (`daodan/core/stack_analyser.py`).
 - **Pre-mappa:** nel disegno il modello di build, uscita di `find_modules`; rotte ed eventi sono di `find_entry_points` (`daodan/core/entry_points/`, `entry-points.json`).
