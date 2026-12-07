@@ -80,13 +80,13 @@ flowchart TD
 | Step | ID | Question answered | Runs project code | Output | Module spec |
 |---|---|---|---|---|---|
 | 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in `manifest.sqlite` | [01 · File Inventory](modules/01-file-inventory.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
-| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` and `retrieval.sqlite` | [02 · Code Reader](modules/02-code-reader.md) |
+| 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` (then `retrieval.sqlite`, built by the caller) | [02 · Code Reader](modules/02-code-reader.md) |
 | 3/8 | `recognize_stack` | Which build tools, frameworks, libraries, and services are declared? | No (host, pinned Node) | `stack.json` | [03 · Stack Recognition](modules/03-stack-recognition.md) |
 | 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module Discovery](modules/04-module-discovery.md) |
 | 5/8 | `find_entry_points` | Where do HTTP requests and UI actions enter, and into which function? | Container | `entry-points.json` | [05 · Entry Points](modules/05-entry-points.md) |
 | 6/8 | `link_calls` | Which target definition does each call reach? | Container | `engine-edges.sqlite`, `engine-report.json` | [06 · Call Resolution](modules/06-call-resolution.md) |
 | 7/8 | `run_and_observe` | What gets called when tests run or UI controls are pressed? | Container (opt-in) | `commands-box.json`, `offered.json`, observed edges, `observed-controls.json` | [07 · Dynamic Observation](modules/07-dynamic-observation.md) |
-| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Complete graph and `graph.ready` | [08 · Graph Assembly](modules/08-graph-assembly.md) |
+| 8/8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | No (host) | Module edges in `modules.json`, the gap ledger and `graph.ready` (the links stay in the cache `flow-links.json`) | [08 · Graph Assembly](modules/08-graph-assembly.md) |
 
 ---
 
@@ -113,17 +113,17 @@ You just pointed Daodan at `shop/`, and nothing is indexed yet. Every later modu
 
 - **Input:** Local target folder (`shop/`).
 - **Module:** [01 · File Inventory](modules/01-file-inventory.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md) + [`daodan.secrets`](../daodan/secrets/README.md). Runs on the host without executing project code.
-- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus `excluded` and `unread` lists in `manifest.sqlite`.
+- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus the header's `excluded` (a list of `{path, why}`) and `unread` (a count by Linguist name) in `manifest.sqlite`.
 - **On failure:** Stops the run.
 
 ### Substeps
 
 | Substep | Where | What it does |
 |---|---|---|
-| **1.1 · Walk project files** | Host | Walks the folder once, skipping Git-ignored paths, build/dependency folders (`node_modules`, `dist`, `venv`), dot-folders (except `.github/` and `.maestro/`), huge files, and symlinks. |
-| **1.2 · Block secrets & `.env`** | Host | Flags real `.env` files, keys, credential paths (`.aws`, `.kube`, `.docker`), and secret-like files as `forbidden` without opening them. |
+| **1.1 · Walk project files** | Host | Walks the folder once, skipping Git-ignored paths, build/dependency folders (`node_modules`, `dist`, `venv`), dot-folders (except those of `READ_DOT_DIRECTORIES`: `.github/`, `.maestro/`, `.config/`, `.mise/`), huge files, and symlinks. |
+| **1.2 · Block secrets & `.env`** | Host | Flags `.env` files (examples included), keys, and credential paths (`.aws/credentials`, `.kube/config`, `.docker/config.json`) as `forbidden` by name or path alone, without opening them; a file whose name only speaks of secrets (`*secret*`, `*credential*`) is scanned and kept out only when it holds a generated value. |
 | **1.3 · Detect languages** | Host | Maps file extensions to languages and disambiguates ambiguous ones (`.ts`, `.sql`, `.h` headers). |
-| **1.4 · Mark exclusions & unread** | Host | Separates vendored, generated, documentation, binary, and forbidden files into `excluded`, and counts unparsed extensions under `unread`. |
+| **1.4 · Mark exclusions & unread** | Host | Separates vendored, generated, documentation, binary, and forbidden files into `excluded`, and counts the files no reader reads under `unread`, by Linguist name. |
 | **1.5 · Save file inventory** | Host | Hashes each file (SHA-256) and writes `{path, size, mtime, raw_hash, language}` atomically to `manifest.sqlite`. |
 
 In `shop/`:
@@ -140,18 +140,18 @@ Step 1 produced the clean file list and language tags. Later steps need exact fu
 - **Input:** Step 1 file inventory.
 - **Module:** [02 · Code Reader](modules/02-code-reader.md) (`snapshot.py`, `languages/`, `resolution.py`, `retrieval.py`). Runs on the host without executing project code.
 - **Output:** Atomic `manifest.sqlite` (symbols, digests, imports, call sites, parse coverage); the caller then builds the BM25 search index `retrieval.sqlite` beside it (`retrieval.ensure_index`).
-- **On failure:** Stops the run (any prior snapshot stays intact); one file that fails to parse is only that file's `parse-error`, and a failed search index leaves the snapshot usable.
+- **On failure:** Stops the run (any prior snapshot stays intact); one file that fails to parse is only that file's `parse-error`, and a search index that fails is its caller's to report: the published snapshot stays.
 
 ### Substeps
 
 | Substep | Where | What it does |
 |---|---|---|
 | **2.1 · Plan & reuse cache** | Host | Groups files by language and reuses unchanged files from the previous snapshot after checking their byte hash. |
-| **2.2 · Parse syntax trees** | Host | Parses files across 17 languages using Python `ast`, tree-sitter, and dedicated SQL/CSS/markup readers; files with syntax errors keep valid parts as `partial`. |
+| **2.2 · Parse syntax trees** | Host | Parses files across the 17 languages of `SUPPORTED_LANGUAGES` using Python `ast`, tree-sitter, and dedicated SQL/CSS/markup readers; a file with syntax errors is a `parse-error` entry that keeps the facts read around the errors (`partial` in `sem_coverage`). |
 | **2.3 · C/C++ header context** | Host | Connects C/C++ `#include` headers across compilation units in the snapshot. |
 | **2.4 · Newer-Python fallback** | Host | Re-parses `.py` files using newer syntax via a clean `uv`-fetched Python outside the project (no project packages). |
 | **2.5 · Imports & local links** | Host | Resolves imports, links unambiguous local calls, computes file PageRank and import cycles, and builds the snapshot digests. |
-| **2.6 · Publish & search index** | Host | Atomically updates `manifest.sqlite` and refreshes the full-text search index (`retrieval.sqlite`). |
+| **2.6 · Publish & search index** | Host | Atomically updates `manifest.sqlite`; the caller then refreshes the full-text search index (`retrieval.sqlite`, `retrieval.ensure_index`). |
 
 In `shop/`:
 - `route.ts` yields symbol `POST` (lines 4–19) and an unresolved call site `fetch(...)` at line 11.
@@ -175,7 +175,7 @@ Files and syntax trees are saved, while the ecosystems `shop/` uses are still un
 | **3.1 · Check freshness** | Host | Skips the step when `stack.json` already matches Step 1's digest and checker version. |
 | **3.2 · Scan manifests** | Host | Runs Daodan's pinned `stack-analyser` on perimeter files in a clean temporary folder without running project code. |
 | **3.3 · Scan service URLs** | Host | Checks syntax trees for known external service URLs and records them as `mentioned` (never `declared`). |
-| **3.4 · Map metadata & save** | Host | Maps detected IDs through `service-registry.json` (categories, UI surfaces, build tools) and writes `stack.json`. |
+| **3.4 · Map metadata & save** | Host | Maps detected IDs through `service-registry.json` (each entry's name, category, type, site and mark; the ids of category `tool` are the `tools`) and writes `stack.json`. |
 
 In `shop/`:
 - Declared tools and frameworks: `pnpm`, `nodejs`, `typescript`, `nextjs`, `react`, `uv`, `python`, `fastapi`, `sqlalchemy`, `pytest`, `docker`.
@@ -210,8 +210,8 @@ flowchart LR
   Plan --> S7
 ```
 
-1. **`CatalogRouter` (Steps 4–5):** enables only build tools (`build-tools.json`) and framework readers (`READERS`) matching Step 3; universal tools like Noir and Compose always run.
-2. **`pipeline.plan` (Steps 6–7):** pairs each language with its compiler indexer (lightest to heaviest RAM, 1.5 GiB CSS to 8 GiB Rust) and runs each observer after its indexer finishes.
+1. **`CatalogRouter` (Steps 4–5):** a source that `build-tools.json` (Step 4) or `registry_build.READERS` (Step 5) names runs only for a build tool or framework Step 3 found; a source neither catalog names always runs (Noir, Compose, and also CMake, Meson, Bazel, Make, sbt and .NET): a pre-map source looks for its own files and ends `not_needed` when there are none.
+2. **`pipeline.plan` (Steps 6–7):** pairs each language with its compiler indexer (lightest to heaviest RAM by each adapter's `MIN_FREE`, 1.5 GiB CSS to 8 GiB Rust) and runs each observer after its indexer finishes.
 3. **Explicit gaps:** missing indexers or observers emit `no-analyzer` / `no-observer`, and a failed upstream node marks dependents `not_possible`.
 
 Subgraph composed for `shop/`:
@@ -227,23 +227,23 @@ Subgraph composed for `shop/`:
 
 - **Input:** Step 1 inventory and Step 3 `stack.json`.
 - **Module:** [04 · Module Discovery](modules/04-module-discovery.md) (`daodan/core/premap/`, `modules.py`, `technologies.py`). Runs host readers first, then build tools inside the container.
-- **Output:** `premap.json` (units, toolchains, package graphs, commands, profiles, CI services), `modules.json` (module structure), `technologies.json` (per-module stack), and `ui.json` (cached UI classification).
-- **On failure:** Stops if `modules.json` fails; logs and continues if `technologies.json` or `ui.json` fails.
+- **Output:** `premap.json` (units, toolchains, package graphs, commands, profiles, CI services), `modules.json` (module structure), `technologies.json` (per-module stack), and `ui.json` (cached UI classification by `daodan.ui`: a stub with the gap `ui_model_unavailable` until a model is configured).
+- **On failure:** Stops if the module graph or the pre-map fails; logs and continues if `technologies.json` or `ui.json` fails.
 
 ### Substeps
 
 | Substep | Where | What it does |
 |---|---|---|
 | **4.1 · Static module skeleton** | Host | Finds initial module roots and boundaries from tracked manifests without containers. |
-| **4.2 · Filter build sources** | Host | Picks only build adapters matching Step 3's tools; universal sources (`compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners) always run. |
+| **4.2 · Filter build sources** | Host | Runs a source `build-tools.json` names only for a build tool Step 3 found (`premap._chosen`); every other source (`compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners, and also `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`) always runs. |
 | **4.3 · Read manifests on host** | Host | Runs read-only manifest readers first (lockfiles, test/start configs, toolchains, and refusal checks). |
-| **4.4 · Run official build CLIs** | Container | Runs each matched build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc. — see [Build-tool cards](build-tools/README.md)). |
+| **4.4 · Run official build CLIs** | Container | Runs each selected build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc. — see [Build-tool cards](build-tools/README.md)). |
 | **4.5 · Merge facts & conflicts** | Host | Merges results by priority (`model > reader > scanner`), logs disagreements in `conflicts`, and writes `premap.json`. |
 | **4.6 · Sync modules & UI cache** | Host | Updates `modules.json`, attaches Step 3 technologies per module (`technologies.json`), and caches UI surfaces (`ui.json`). |
 
 In `shop/`:
 - Module `web`: `npm-package`, start script `pnpm run dev` on surface `web`, stack Next.js, React, TS.
-- Module `api`: `python-project`, `uv.lock` package graph, test command `pytest`, stack FastAPI, SQLAlchemy.
+- Module `api`: `python-package`, `uv.lock` package graph, test command `pytest`, stack FastAPI, SQLAlchemy.
 
 ---
 
@@ -252,7 +252,7 @@ In `shop/`:
 Modules, toolchains, and snapshot functions are in place. Next, Daodan finds where external requests or clicks enter the code and binds each entry to a snapshot function.
 
 - **Input:** Step 1 inventory, Step 2 snapshot, Step 3 `stack.json`, and Step 4 `premap.json`.
-- **Module:** [05 · Entry Points](modules/05-entry-points.md) (`daodan/core/entry_points/`, `binder.py`). Runs framework tools and Noir inside the container.
+- **Module:** [05 · Entry Points](modules/05-entry-points.md) (`daodan/core/entry_points/`, `binder.py`; `entries.py` reads the trees later, when the links are made). Runs framework tools and Noir inside the container.
 - **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, `bound` symbol links, `gaps`).
 - **On failure:** Logs the cause and continues (Step 6 does not need routes).
 
@@ -263,8 +263,8 @@ Modules, toolchains, and snapshot functions are in place. Next, Daodan finds whe
 | **5.1 · Check freshness & route** | Host | Skips if fresh; otherwise selects only framework adapters matching Step 3's stack (Noir always runs). |
 | **5.2 · Scan backend routes** | Container | Runs OWASP Noir across backend files without executing project code to collect `noir_entries`. |
 | **5.3 · Run framework compilers** | Container | Runs each detected framework's official CLI (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) to collect `framework_entries`. |
-| **5.4 · Bind routes to functions** | Host | Links each route to its Step 2 snapshot function (by export, AST span, or `file:line`) and writes `entry-points.json`. |
-| **5.5 · Query UI & handler trees** | Host | Extracts JSX, Vue, Svelte, and decorator handlers from Step 2 syntax trees (plus Angular/Astro templates) when reading flows. |
+| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, links each route to its Step 2 snapshot function (by module export, or by `handler` name and `file:line`) and writes `entry-points.json`. |
+| **5.5 · Query UI & handler trees** | Host | Not run by the step: when the links are made (Step 8 and every later read of the flows), `entries.py` extracts JSX, Vue, Svelte, and decorator handlers from the files' syntax trees with the queries of `entry-queries.json` (plus Angular/Astro templates), and Noir's routes are united with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
 - `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
@@ -288,8 +288,8 @@ Step 2 recorded syntax call sites and Step 4 mapped build units and toolchains, 
 | **6.1 · Order stages by RAM** | Host | Checks that Step 2 parsed files, skips fresh analyzers, and sorts languages from lightest to heaviest RAM (CSS 1.5 GiB up to Rust 8 GiB). |
 | **6.2 · Prepare environments** | Container / Host | Restores packages and compiler inputs per language (wheels-only Python venvs, lockfile + `@types`/Volar, CSS compilers, or build-tool restores). |
 | **6.3 · Run compiler indexers** | Container / Host | Runs each SCIP indexer (or CSS graph) in its own process with memory guards; an OOM stops heavier stages while keeping completed ones. |
-| **6.4 · Walk symbols & diagnose** | Host / Container | Resolves every Step 2 call site into `confirmed`, `externals`, `uncertain`, or typed `holes`, querying type checkers for unbound calls. |
-| **6.5 · Check coverage & save** | Host | Verifies `sites = answered + holes` per language and writes `engine-edges.sqlite` and `engine-report.json`. |
+| **6.4 · Walk symbols & diagnose** | Host / Container | Follows every Step 2 call site to a project function, an external symbol (its package in `externals`), a project value, or a dead end, which is a typed hole (`call-result`, `element`, `super-call`, `computed-callee`, …); an adapter may mark an edge `uncertain`, and type checkers give the cause of unbound calls. |
+| **6.5 · Check coverage & save** | Host | Verifies `sites = answered + holes` per language (a violation fails the stage) and writes `engine-edges.sqlite` and `engine-report.json`. |
 
 In `shop/`:
 - `scip-python` resolves `session.add` and `session.commit` in `create_order` to external `sqlalchemy` and links internal Python helpers.
@@ -310,16 +310,16 @@ The static call graph is complete, while dynamic dispatch holes and runtime-wire
 
 | Substep | Where | What it does |
 |---|---|---|
-| **7.1 · Propose missing commands** | Host | Runs the `commands` box (`commands-box.json`) to fill in missing start, test, or build commands (skipped when no LLM is configured). |
-| **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) when `run_commands="none"`. |
-| **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts Compose/CI sibling services (such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
+| **7.1 · Propose missing commands** | Host | Runs the `commands` box (`commands-box.json`) to confirm, correct, or add start and test commands (a stub record when no engine is set). |
+| **7.2 · Plan runnable offers** | Host | Lists every test and app start option in `offered.json` without starting containers; stops here (`step.skipped`) when `run_commands="none"`, or `"chosen"` with no saved choice. |
+| **7.3 · Preflight & start services** | Host + Container | Checks the execution cache and egress policy, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs declared pre-steps. |
 | **7.4 · Run observed tests** | Container | Runs picked test commands under language call recorders and stores observed calls in `engine-edges.sqlite`. |
 | **7.5 · Run CI Dockerfile tests** | Container | Builds test stages named by CI steps (`--target`) via BuildKit and saves results to `stages.json`. |
-| **7.6 · Explore live UI** | Container | Starts picked web or webview apps, clicks each UI control once via Playwright/WebKitGTK, flags login walls, and saves `observed-controls.json`. |
+| **7.6 · Explore live UI** | Container | Starts picked web or webview apps, clicks each UI control once (within the fixed `LIMITS` of pages, presses and time) via Playwright/WebKitGTK, flags login walls, and saves `observed-controls.json`. |
 
 In `shop/`:
 - Default (`none`): writes `pytest` (`api/`) and `pnpm run dev` (`web/`) to `offered.json` and skips execution.
-- Enabled: runs `pytest` beside `postgres:16` to close dynamic Python holes, and clicks Next.js controls in Chromium to record live handlers.
+- Enabled: runs `pytest` under the Python recorder to close dynamic Python holes (`postgres:16` starts beside it only where a CI step starts that Compose file), and clicks Next.js controls in Chromium to record live handlers.
 
 ---
 
@@ -336,22 +336,22 @@ The snapshot, modules, routes, compiler edges, and optional runtime edges are al
 
 | Substep | Where | What it does |
 |---|---|---|
-| **8.1 · Roll up module edges** | Host | Aggregates proven file-level edges into module-to-module `imports` and `calls` edges in `modules.json`. |
-| **8.2 · Audit coverage gaps** | Host | Records per-language gaps for missing graphs, unindexed or unexecuted files, failed tests, unobserved languages, and static-vs-runtime conflicts. |
+| **8.1 · Roll up module edges** | Host | Completes `modules.json` with module-to-module `imports`, `calls` and `uses` edges (`modules.ensure_graph`): `imports` from the resolved imports, `calls` from the lexical resolver overridden by the engine edge store. Step 7's `commands` box and any reader of the links make the same call before the step does. |
+| **8.2 · Audit coverage gaps** | Host | Records per-language gaps for missing graphs (`no-graph`), unindexed files (`files-missing`), tests that did not run to their end (`tests-not-run`), files no test executed (`files-not-executed`), unobserved languages (`not-observed`), and static-vs-runtime conflicts (`observed-conflict`). |
 | **8.3 · Mark seams & unserved languages** | Host | Flags languages without an indexer (`no-analyzer`) and cross-language boundaries (`not-joined`, such as Java/Kotlin or Python/C). |
 | **8.4 · Join HTTP calls to routes** | Host | Matches HTTP client calls (and proven wrappers) to Step 5 routes by method and path, flagging unmatched calls as `routes-not-joined`. |
-| **8.5 · Seal graph & report** | Host | Emits `graph.ready` with language and UI states and marks `engine-report.json` complete. |
+| **8.5 · Seal graph & report** | Host | Emits `graph.ready` (`graph.failed` when the module graph is not fresh) with language and UI states and marks `engine-report.json` `pipeline_complete`. |
 
 In `shop/`:
-- Connects `web/app/api/orders/route.ts::POST` to HTTP `POST /orders`, `api/orders/service.py::create_order`, and `postgresql`; links module `web` to `api`; emits `graph.ready`.
+- Connects `web/app/api/orders/route.ts::POST` to HTTP `POST /orders` and `api/orders/service.py::create_order`; emits `graph.ready`.
 
 ---
 
 ## Container isolation, firewall, and post-pipeline use
 
-Steps 4–7 copy perimeter files into a disposable container: Kiri on WSL 2 on Windows, or Docker/Podman on Linux and macOS ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). Outbound traffic exits only through `egress_proxy`. Canonical registries (`package-managers.json`) pass, unknown hosts pause in the App's Requests drawer and never auto-approve under MCP or CLI, `.env` values are read in a `--network none` container and masked in every log and output, and Secretlint scrubs LLM prompts.
+Steps 4–7 copy perimeter files into a disposable container: Kiri on WSL 2 on Windows, or Docker/Podman on Linux and macOS ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). Outbound traffic exits only through `egress_proxy`. Canonical registries (`package-managers.json`) pass, unknown hosts pause in the App's Requests drawer and never auto-approve under MCP or CLI, `.env` values are read in a `--network none` container and masked in what the run keeps, and Secretlint scrubs LLM prompts.
 
-After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools), and `senior-review` query the finished graph directly.
+After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
 
 ---
 
