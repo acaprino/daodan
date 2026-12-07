@@ -16,7 +16,7 @@ Walk the target repository once on the host, enforce the project perimeter and s
 | **Outputs** | Inventory rows `{path, size, mtime, raw_hash, language}` in SQLite (`reading: "not-started"`), plus header fields `schema`, `target`, `root`, `git`, `metrics`, `scope`, `unread`, `excluded` and, when there is something to say, `excluded_unknown` and `gaps`. Inside `snapshot.read_project` this inventory is a staged temporary file: Step 2 copies its header fields, `gaps` included, and (in a SQLite snapshot) its rows into the published snapshot (`snapshot._reading_of`, `snapshot._read_into`) |
 | **Executes project code** | Never (host only; Git runs with `core.fsmonitor=false` and `core.hooksPath=/dev/null`) |
 | **Failure policy** | Fatal: stops the run |
-| **Downstream fingerprint** | `snapshot_store.inventory_digest`, computed on demand and stored by each record that binds to it: the header's `schema`, `root`, `target` and `scope` plus every file's path, `raw_hash` and `language` (not `excluded`) |
+| **Downstream fingerprint** | `snapshot_store.inventory_digest`, computed on demand: the header's `schema`, `root`, `target` and `scope` plus every file's path, `raw_hash` and `language` (not `excluded`). A record that binds to it stores it (`premap.json`, the entry points record, the stack record) or folds it into its own inputs digest (`modules.json`: `modules._inputs_digest`) |
 
 ## Source modules and data catalogs
 
@@ -42,13 +42,15 @@ Walk the target repository once on the host, enforce the project perimeter and s
 4. `daodan.formats.detect_language` delegates format lookup and content disambiguation to [`daodan/formats/`](../../daodan/formats/README.md):
    - literal rules in `language-rules.toml` (e.g. `.ts` starting with XML → Qt translation, not TypeScript; Oracle keywords in `.sql` → PL/SQL);
    - structured rules in `formats/rules/` (`sql_rowtype.py` for `%TYPE`/`%ROWTYPE`; `header.py`, which uses the C/C++ tree-sitter AST and Objective-C directives to disambiguate `.h` files);
-   - extension fallback: the extension's own language (`SOURCES` of `daodan.formats`, from the `languages` of `file-formats.json`).
+   - extension fallback across 17 parsed languages and 63 extensions: the extension's own language (`SOURCES` of `daodan.formats`, from the `languages` of `file-formats.json`).
 5. `file_inventory.excluded` gives each walked path the first reason that holds of `vendored > generated > documentation`, else `binary`; a forbidden file, which the walk never yields, is always `forbidden`.
 
    `file_inventory.excluded` combines `.gitattributes` (`git check-attr`) with static Linguist path regexes, skipping `READ_DOT_DIRECTORIES` so `.github/` CI files stay visible; an attribute can also unset a reason (`-linguist-vendored`). Folders whose files share one reason collapse into a single `folder/` entry (`grouped`).
-6. `unread` counts, by Linguist name and type, every walked file no language reader reads:
-   - files of a kind the snapshot does not record (not read by Daodan: only `git grep -I` opens them, to tell binary files, `source_files.git_binary`);
+6. `unread` counts, by Linguist name and type, two groups of walked files no language reader reads:
+   - files of a kind the snapshot does not record (`git grep -I` opens them to tell binary files, `source_files.git_binary`; Daodan itself reads only the first 2 MiB of one whose name speaks of secrets, `SECRET_NAME_GLOBS`);
    - inventoried files with `language: null` (documents, manifests, languages without a reader: hashed, not parsed).
+
+   A file of a recorded kind that is left out as a gap is listed in `gaps` and is not counted in `unread`.
 7. An inventory row is written only for the kinds `source_files.is_inventory_path` accepts.
 
 ## Explicit gaps and edge cases

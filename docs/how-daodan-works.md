@@ -12,9 +12,9 @@ Point Daodan at a local folder (`daodan app`, `daodan mcp`, or `daodan snapshot 
 
 1. **One job per module.** File listing never parses symbols; stack recognition never finds modules; module discovery never resolves calls.
 2. **One owner per fact.** Every step reads the record written by an earlier step instead of rediscovering it.
-3. **Official tools only.** Each step runs the language's or framework's own parser, build tool, or compiler behind a thin adapter.
+3. **Official tools first.** A step uses the language's, framework's or build tool's own parser, command, or compiler as far as it can, behind a thin adapter. Today Step 2 reads most languages with tree-sitter grammars (SQL and PL/SQL with regex readers), Step 3 runs a fork of Specfy's `stack-analyser`, and Step 5 reads backend routes with the scanner OWASP Noir.
 4. **Project code runs only in Daodan's container.** Build scripts, macros, framework CLIs, tests, and apps never run on the host.
-5. **No silent drops.** Anything skipped, blocked, or unresolved is written as a gap with cause and remedy.
+5. **No silent drops.** Anything skipped, blocked, or unresolved is written as a gap with its cause, and with a remedy where there is one. Today these skips state no gap: a source the router does not select runs no command, and an app whose starts are offered and none picked does not start.
 
 ---
 
@@ -79,7 +79,7 @@ flowchart TD
 
 | Step | ID | Question answered | Runs project code | Output | Module spec |
 |---|---|---|---|---|---|
-| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in `manifest.sqlite` | [01 · File Inventory](modules/01-file-inventory.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
+| 1/8 | `list_files` | Which files exist, in what language, and what stays out? | No (host) | Inventory rows in a staged store (Step 2 publishes them in `manifest.sqlite`) | [01 · File Inventory](modules/01-file-inventory.md) · [`daodan.formats`](../daodan/formats/README.md) · [`daodan.secrets`](../daodan/secrets/README.md) |
 | 2/8 | `read_code` | What symbols, imports, and call sites are in each file? | No (host) | Full `manifest.sqlite` (then `retrieval.sqlite`, built by the caller) | [02 · Code Reader](modules/02-code-reader.md) |
 | 3/8 | `recognize_stack` | Which build tools, frameworks, libraries, and services are declared? | No (host, pinned Node) | `stack.json` | [03 · Stack Recognition](modules/03-stack-recognition.md) |
 | 4/8 | `find_modules` | What modules, packages, and test/start commands exist? | Container | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module Discovery](modules/04-module-discovery.md) |
@@ -113,7 +113,7 @@ You just pointed Daodan at `shop/`, and nothing is indexed yet. Every later modu
 
 - **Input:** Local target folder (`shop/`).
 - **Module:** [01 · File Inventory](modules/01-file-inventory.md) (`file_inventory.py`, `tree_scope.py`, `source_files.py`) and standalone [`daodan.formats`](../daodan/formats/README.md) + [`daodan.secrets`](../daodan/secrets/README.md). Runs on the host without executing project code.
-- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus the header's `excluded` (a list of `{path, why}`) and `unread` (a count by Linguist name) in `manifest.sqlite`.
+- **Output:** Inventory rows `{path, size, mtime, raw_hash, language}`, plus the header's `excluded` (a list of `{path, why}`) and `unread` (a count by Linguist name), in a staged SQLite store beside the snapshot (`reading: "not-started"`). Step 2 copies them into `manifest.sqlite`.
 - **On failure:** Stops the run.
 
 ### Substeps
@@ -124,7 +124,7 @@ You just pointed Daodan at `shop/`, and nothing is indexed yet. Every later modu
 | **1.2 · Block secrets & `.env`** | Host | Flags `.env` files (examples included), keys, and credential paths (`.aws/credentials`, `.kube/config`, `.docker/config.json`) as `forbidden` by name or path alone, without opening them; a file whose name only speaks of secrets (`*secret*`, `*credential*`) is scanned and kept out only when it holds a generated value. |
 | **1.3 · Detect languages** | Host | Maps file extensions to languages and disambiguates ambiguous ones (`.ts`, `.sql`, `.h` headers). |
 | **1.4 · Mark exclusions & unread** | Host | Separates vendored, generated, documentation, binary, and forbidden files into `excluded`, and counts the files no reader reads under `unread`, by Linguist name. |
-| **1.5 · Save file inventory** | Host | Hashes each file (SHA-256) and writes `{path, size, mtime, raw_hash, language}` atomically to `manifest.sqlite`. |
+| **1.5 · Save file inventory** | Host | Hashes each file (SHA-256) and writes `{path, size, mtime, raw_hash, language}` atomically to the staged inventory store. `snapshot.read_project` removes that store when Step 2 ends. |
 
 In `shop/`:
 - `node_modules/` is skipped; `.env` is marked `forbidden` and never opened.
@@ -147,7 +147,7 @@ Step 1 produced the clean file list and language tags. Later steps need exact fu
 | Substep | Where | What it does |
 |---|---|---|
 | **2.1 · Plan & reuse cache** | Host | Groups files by language and reuses unchanged files from the previous snapshot after checking their byte hash. |
-| **2.2 · Parse syntax trees** | Host | Parses files across the 17 languages of `SUPPORTED_LANGUAGES` using Python `ast`, tree-sitter, and dedicated SQL/CSS/markup readers; a file with syntax errors is a `parse-error` entry that keeps the facts read around the errors (`partial` in `sem_coverage`). |
+| **2.2 · Parse syntax trees** | Host | Parses files across the 17 languages of `SUPPORTED_LANGUAGES` using Python `ast`, tree-sitter, and dedicated SQL/CSS/markup readers. A file with syntax errors is a `parse-error` entry. A tree-sitter reader keeps the facts read around the errors (`partial` in `sem_coverage`); Python keeps only the definitions closed before the error. |
 | **2.3 · C/C++ header context** | Host | Connects C/C++ `#include` headers across compilation units in the snapshot. |
 | **2.4 · Newer-Python fallback** | Host | Re-parses `.py` files using newer syntax via a clean `uv`-fetched Python outside the project (no project packages). |
 | **2.5 · Imports & local links** | Host | Resolves imports, links unambiguous local calls, computes file PageRank and import cycles, and builds the snapshot digests. |
@@ -210,7 +210,7 @@ flowchart LR
   Plan --> S7
 ```
 
-1. **`CatalogRouter` (Steps 4–5):** a source that `build-tools.json` (Step 4) or `registry_build.READERS` (Step 5) names runs only for a build tool or framework Step 3 found; a source neither catalog names always runs (Noir, Compose, and also CMake, Meson, Bazel, Make, sbt and .NET): a pre-map source looks for its own files and ends `not_needed` when there are none.
+1. **`CatalogRouter` (Steps 4–5):** a source that `build-tools.json` (Step 4) or `registry_build.READERS` (Step 5) names runs only for a build tool or framework Step 3 found. When Step 3's tool did not run (`checker_failed`), or there is no stack record of this inventory, every source runs. A source neither catalog names always runs (Noir, Compose, and also CMake, Meson, Bazel, Make, sbt and .NET): a pre-map source looks for its own files and ends `not_needed` when there are none.
 2. **`pipeline.plan` (Steps 6–7):** pairs each language with its compiler indexer (lightest to heaviest RAM by each adapter's `MIN_FREE`, 1.5 GiB CSS to 8 GiB Rust) and runs each observer after its indexer finishes.
 3. **Explicit gaps:** missing indexers or observers emit `no-analyzer` / `no-observer`, and a failed upstream node marks dependents `not_possible`.
 
@@ -235,7 +235,7 @@ Subgraph composed for `shop/`:
 | Substep | Where | What it does |
 |---|---|---|
 | **4.1 · Static module skeleton** | Host | Finds initial module roots and boundaries from tracked manifests without containers. |
-| **4.2 · Filter build sources** | Host | Runs a source `build-tools.json` names only for a build tool Step 3 found (`premap._chosen`); every other source (`compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners, and also `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`) always runs. |
+| **4.2 · Filter build sources** | Host | Runs a source `build-tools.json` names only for a build tool Step 3 found (`premap._chosen`); every other source (including `compose`, `buildkit`, `profiles`, `renovate`, `gitmodules`, task runners, and also `cmake`, `meson`, `bazel`, `make`, `sbt`, `dotnet`) always runs. When Step 3's tool did not run, or there is no stack record of this inventory, every source runs. |
 | **4.3 · Read manifests on host** | Host | Runs read-only manifest readers first (lockfiles, test/start configs, toolchains, and refusal checks). |
 | **4.4 · Run official build CLIs** | Container | Runs each selected build tool's CLI in a disposable container (Cargo, Go, uv, Poetry, npm/tsc, Gradle, Maven, CMake, .NET, Compose, etc.; see [Build-tool cards](build-tools/README.md)). |
 | **4.5 · Merge facts & conflicts** | Host | Merges results by priority (`model > reader > scanner`), logs disagreements in `conflicts`, and writes `premap.json`. |
@@ -260,10 +260,10 @@ Modules, toolchains, and snapshot functions are in place. Next, Daodan finds whe
 
 | Substep | Where | What it does |
 |---|---|---|
-| **5.1 · Check freshness & route** | Host | Skips if fresh; otherwise selects only framework adapters matching Step 3's stack (Noir always runs). |
+| **5.1 · Check freshness & route** | Host | Skips if fresh; otherwise selects only framework adapters matching Step 3's stack (Noir always runs). When Step 3's tool did not run, or there is no stack record of this inventory, every adapter runs. |
 | **5.2 · Scan backend routes** | Container | Runs OWASP Noir across backend files without executing project code to collect `noir_entries`. |
-| **5.3 · Run framework compilers** | Container | Runs each detected framework's official CLI (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) to collect `framework_entries`. |
-| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, links each route to its Step 2 snapshot function (by module export, or by `handler` name and `file:line`) and writes `entry-points.json`. |
+| **5.3 · Run framework compilers** | Container | Runs each detected framework's official tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) to collect `framework_entries`. |
+| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, links each route to its Step 2 snapshot function (by module export, by `handler` name and `file:line`, or by the handler's span) and writes `entry-points.json`. No source the step runs gives a span row yet: that form is for the tree reader `entry_points/express.py`. |
 | **5.5 · Query UI & handler trees** | Host | Not run by the step: when the links are made (Step 8 and every later read of the flows), `entries.py` extracts JSX, Vue, Svelte, and decorator handlers from the files' syntax trees with the queries of `entry-queries.json` (plus Angular/Astro templates), and Noir's routes are united with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
@@ -351,7 +351,7 @@ In `shop/`:
 
 Steps 4–7 copy perimeter files into a disposable container: Kiri on WSL 2 on Windows, or Docker/Podman on Linux and macOS ([Container & Egress](modules/container-and-egress.md) · [`egress_proxy` spec](specs/egress-proxy.md)). Outbound traffic exits only through `egress_proxy`. Canonical registries (`package-managers.json`) pass, unknown hosts pause in the App's Requests drawer and never auto-approve under MCP or CLI, `.env` values are read in a `--network none` container and masked in what the run keeps, and Secretlint scrubs LLM prompts.
 
-After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
+After `graph.ready` ([08 · Graph Assembly](modules/08-graph-assembly.md)), LLM passes optionally add digest-bound semantic cards (`cards.sqlite`) and store/route rules (`flow-rules.json`). The `.daodan` SQLite project files version revisions, manual edits, network approvals, and commands. `daodan app`, `daodan mcp` (28 tools, the `@server.tool` functions of `mcp_server.py`), and `senior-review` query the finished graph directly.
 
 ---
 

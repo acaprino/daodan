@@ -15,7 +15,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 | **Inputs** | Step 1 inventory (`inventory`: the listed files with their `raw_hash` and `language`, the `root`, and the header's `excluded`) |
 | **Outputs** | `stack.json` (`daodan/stack/v2`): `found` technologies with evidence signs, `tools` (recognized build tools; `null` when the fork did not run, and then every source of Steps 4 and 5 runs), `ran` (the sources that ran), `checkers`, `gaps`, and the `inputs_digest` and `inventory_digest` it is bound to |
 | **Executes project code** | Never (`EXECUTES = "no"`; reads files only, on Daodan's pinned Node outside the project) |
-| **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on; scan again to recognize the technologies"`): logs cause/remedy and lets downstream steps continue |
+| **Failure policy** | Non-fatal (`WITHOUT = "the analysis goes on; scan again to recognize the technologies"`): an error the step does not foresee is logged with cause/remedy and downstream steps continue; a failure of the fork is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here (`StepFailed`, `step.failed`) |
 | **Freshness** | `RecognizeStack.fresh` checks `stack_recognition.state` against the inventory digest, the root, the header's `excluded`, the registry, the record's schema, `stack_analyser.VERSION` and `SHA256`; a record whose fork run failed (unless this process remembers a failed install), or whose missing grammar is now present, is stale too; skips with `step.skipped` when fresh |
 
 ## Source modules and data catalogs
@@ -27,7 +27,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 | [`daodan/core/registry_hosts.py`](../../daodan/core/registry_hosts.py) | Matches URL hosts in source string literals (tree-sitter) and in JSON/YAML values (PyYAML composition; the `LOCKFILES` names are skipped) against the registry's `hosts` (`check_hosts`); `stack_recognition.run` records them as `mentioned` signs | In `daodan/core/` |
 | [`daodan/core/service_registry.py`](../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
 | [`daodan/core/registry_build.py`](../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue, the CNCF Landscape (entries and sites), Simple Icons (marks), Rune Brands (sites and marks) and `registry-additions.json`, computes `support` (`full` / `partial` / `none`) and holds `READERS` | In `daodan/core/` |
-| [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run at the end of Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
+| [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run in Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
 | `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface` (including `tui`, only on the entries that decide it), computed `support`, the origin `from` and, where a rule has them, the `hosts` that `registry_hosts` matches | Data catalog |
 
 ## The expanded `stack-analyser` fork
@@ -53,7 +53,7 @@ Every recognized item carries structured provenance:
 
 ## Explicit gaps and edge cases
 
-- If Node or the fork tarball cannot be downloaded or fails SHA-256 verification, the step finishes with `checker_failed` and `tools: null`, and remembers the failure in-process (`_remembered`) so subsequent scans do not stall retrying (remedy: restart Daodan once connectivity or disk is restored). Step 3 keeps no earlier sign: it is `technologies.merge`, at the end of Step 4, that keeps in `technologies.json` the signs of the source that did not run while their file exists, and says so with `signs_kept`.
+- If Node or the fork tarball cannot be downloaded or fails SHA-256 verification, the step finishes with `checker_failed` and `tools: null`, and remembers the failure in-process (`_remembered`) so subsequent scans do not stall retrying (remedy: restart Daodan once connectivity or disk is restored). Step 3 keeps no earlier sign: it is `technologies.merge`, in Step 4, that keeps in `technologies.json` the signs of the source that did not run while their file exists and the pre-map does not leave it out, and says so with `signs_kept`.
 - On a runtime failure (exit error, invalid JSON, or 300 s timeout), the step emits `checker_failed` without remembering it across scans, so the next scan runs the fork again.
 - Malformed evidence items are dropped and counted (`evidence_malformed`) while valid items remain.
 - Other gap kinds of the step: `evidence_without_technology`, `evidence_outside_snapshot` (count and first paths), `host_values_unreadable`, `source_grammar_unavailable`, `perimeter_entry_left_out`.
