@@ -2,8 +2,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Badge, Button, Cell, Cluster, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, ScrollArea, Section, Select, Text } from '@acaprino/sigrid/primitives';
-import { Empty, ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
+import { Badge, Button, Cell, Cluster, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Popover, PopoverContent, PopoverTrigger, Progress, ScrollArea, Section, Select, Separator, Switch, Text } from '@acaprino/sigrid/primitives';
+import { Empty, FormField, ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
@@ -81,6 +81,7 @@ function Filters({ ready, compactFlows, onPickFlow }: {
   const activeFlowName = activeFlowRef ? flows.find(item => item.ref === activeFlowRef)?.name ?? null : null;
   const { search } = useFrame();
   const clear = useClear();
+  const scoped = Number(kept.graphDirection !== 'both') + Number(kept.graphDepth !== 'all') + Number(kept.graphKind !== 'all');  // how many of the perimeter's choices narrow the graph
   return <>
     {compactFlows && flows.length > 0 && (
       <DropdownMenu>
@@ -99,20 +100,31 @@ function Filters({ ready, compactFlows, onPickFlow }: {
         </DropdownMenuContent>
       </DropdownMenu>
     )}
+    <Cell grow><SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
+      onValueChange={graphSearch => model.keep({ graphSearch })} /></Cell>
     <NatureControls natures={kept.natures} mode={kept.natureMode} disabled={!ready}
       onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
       onMode={natureMode => model.keep({ natureMode })} />
-    <CompactToggle compact={kept.graphCompact} disabled={!ready} onCompact={graphCompact => model.keep({ graphCompact })} />
     <ProfileSelect profiles={profiles} profile={kept.graphProfile} disabled={!ready}
       onProfile={graphProfile => model.keep({ graphProfile })} />
-    <SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
-      onValueChange={graphSearch => model.keep({ graphSearch })} />
-    <Select size="sm" aria-label="Direzione" disabled={!ready} value={kept.graphDirection} options={DIRECTIONS}
-      onValueChange={value => model.keep({ graphDirection: value as Kept['graphDirection'] })} />
-    <Select size="sm" aria-label="Profondità" disabled={!ready} value={kept.graphDepth} options={DEPTHS}
-      onValueChange={value => model.keep({ graphDepth: value as Kept['graphDepth'] })} />
-    <Select size="sm" aria-label="Relazioni" disabled={!ready} value={kept.graphKind} options={KINDS}
-      onValueChange={value => model.keep({ graphKind: value as Kept['graphKind'] })} />
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" disabled={!ready}><Icon name="sliders" />Perimetro e vista{scoped > 0 && <Badge variant="secondary">{scoped}</Badge>}</Button>
+      </PopoverTrigger>
+      <PopoverContent align="end">
+        <Column gap="md">
+          <FormField label="Direzione"><Select size="sm" value={kept.graphDirection} options={DIRECTIONS}
+            onValueChange={value => model.keep({ graphDirection: value as Kept['graphDirection'] })} /></FormField>
+          <FormField label="Profondità" help="Dal gruppo scelto nel grafo."><Select size="sm" value={kept.graphDepth} options={DEPTHS}
+            onValueChange={value => model.keep({ graphDepth: value as Kept['graphDepth'] })} /></FormField>
+          <FormField label="Relazioni"><Select size="sm" value={kept.graphKind} options={KINDS}
+            onValueChange={value => model.keep({ graphKind: value as Kept['graphKind'] })} /></FormField>
+          <Separator />
+          <CompactToggle compact={kept.graphCompact} disabled={!ready} onCompact={graphCompact => model.keep({ graphCompact })} />
+          <Switch checked={kept.graphMinimap} onCheckedChange={graphMinimap => model.keep({ graphMinimap })}>Minimappa</Switch>
+        </Column>
+      </PopoverContent>
+    </Popover>
     <Button variant="ghost" size="sm" disabled={!ready || !filtersOn(kept)} onClick={clear}><Icon name="clearFilter" />Azzera filtri</Button>
   </>;
 }
@@ -150,8 +162,8 @@ function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
 }
 
 // Drawn again when the graph, what is in view of it, the active flow, compact face or the choice is another: an event of the run does not touch the canvas.
-const Canvas = memo(function Canvas({ graph, visible, flow, compact, selected, selectedEdge, onSelect, onSelectEdge }: {
-  graph: Graph; visible: Visible; flow: FlowDetail | null; compact: boolean; selected: string | null; selectedEdge: string | null;
+const Canvas = memo(function Canvas({ graph, visible, flow, compact, minimap, selected, selectedEdge, onSelect, onSelectEdge }: {
+  graph: Graph; visible: Visible; flow: FlowDetail | null; compact: boolean; minimap: boolean; selected: string | null; selectedEdge: string | null;
   onSelect: (id: string | null) => void; onSelectEdge: (id: string | null) => void;
 }) {
   const narrow = useNarrow();  // a phone has no foot for the key
@@ -186,7 +198,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, compact, selected, s
   const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)}
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)} minimap={minimap && !narrow}
       onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
@@ -220,7 +232,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
   const activeFlowRef = useModelSlice(s => s.activeFlowRef);
   const activeFlow = useModelSlice(s => s.activeFlow);
   const flowEdge = useModelSlice(s => s.flowEdge);
-  const compact = useModelSlice(s => s.kept.graphCompact);
+  const compact = useModelSlice(s => s.kept.graphCompact), minimap = useModelSlice(s => s.kept.graphMinimap);
   const flow = activeFlow && activeFlow.flow === activeFlowRef ? activeFlow : null;
   const flowEdges = useMemo(() => flowEdgeIds(flow), [flow]);
   const shown = groupOf(detail);
@@ -254,7 +266,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
     model.selectFlowEdge(null);
     show(next);
   }, [graph, flow, flowEdges, flows, flowEdge, chosenEdge, show, close, hush]);
-  return <Canvas graph={graph} visible={visible} flow={flow} compact={compact} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
+  return <Canvas graph={graph} visible={visible} flow={flow} compact={compact} minimap={minimap} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
 }
 
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is

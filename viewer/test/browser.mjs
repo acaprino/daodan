@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  askRequests, sourceRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
   releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
@@ -75,7 +75,7 @@ try {
     await page.keyboard.press('Escape');
     await palette.waitFor({ state: 'detached' });
     // The frame: the screens in the bar, no sidebar, the context in the status row, the service and the keys at the foot.
-    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, 3), ['Analisi', 'Grafo', 'Motore e domande']);
+    assert.deepEqual((await bar.getByRole('button').allInnerTexts()).slice(0, 5), ['Panoramica', 'Analisi', 'Grafo', 'Codice', 'Motore']);
     assert.equal(await tab('Analisi').getAttribute('aria-current'), 'page');
     await page.evaluate(() => document.fonts.ready);
     const beside = (await tab('Motore').boundingBox()).x;  // before there is a graph to count
@@ -378,7 +378,7 @@ try {
     await page.waitForFunction(() => document.activeElement?.textContent === 'Analisi');
     await page.keyboard.press('Enter');
     await screen('Analisi');
-    for (const [command, name] of [['Vai a Motore e domande', 'Motore e domande'], ['Vai al Grafo', 'Grafo'], ['Vai ad Analisi', 'Analisi']]) {
+    for (const [command, name] of [['Vai a Motore e domande', 'Motore'], ['Vai al Grafo', 'Grafo'], ['Vai ad Analisi', 'Analisi']]) {
       await choose(command);
       await screen(name);
       await palette.waitFor({ state: 'detached' });
@@ -413,7 +413,7 @@ try {
     assert.ok(await selectable(unreachable.getByText('il run non si legge')));
     await line('Server non raggiungibile').waitFor();
     assert.match(await foot.innerText(), /Server non raggiungibile · Motore: claude/);
-    for (const name of ['Motore e domande', 'Grafo', 'Analisi']) {
+    for (const name of ['Motore', 'Codice', 'Grafo', 'Panoramica', 'Analisi']) {
       await tab(name).click();
       await screen(name);
       await unreachable.waitFor();
@@ -425,7 +425,7 @@ try {
     await stage('Repository').click();
     await tab('Motore').click();
     await page.reload();
-    await screen('Motore e domande');
+    await screen('Motore');
     await tab('Analisi').click();
     await panel('Repository').waitFor();
     assert.equal(await address.inputValue(), 'https://github.com/demo/shop');
@@ -443,7 +443,7 @@ try {
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
     await views.getByRole('button', { name: /^Motore/ }).click();
-    await screen('Motore e domande');
+    await screen('Motore');
     assert.equal(await tab('Analisi').count(), 0);
     assert.ok(await fits());
     await views.getByRole('button', { name: /^Analisi/ }).click();
@@ -667,13 +667,13 @@ try {
     await says(run, /Scegli e salva prima un motore\.$/);
     assert.ok(await find.isDisabled());
     await button(run, 'Scegli il motore').click();
-    await screen('Motore e domande');
+    await screen('Motore');
     await onContent();
     await forward('Torna al passo').click();  // the engine leads back to the step that asked for it
     await run.waitFor();
     await onContent();
     await tab('Motore').click();
-    await screen('Motore e domande');
+    await screen('Motore');
     assert.equal(await forward('Torna al passo').count(), 0);
     await tab('Analisi').click();
     await serve({});
@@ -917,18 +917,29 @@ try {
     const onCanvas = () => page.waitForFunction(() => document.activeElement?.closest('[aria-roledescription="grafo"]'));
     const serve = patch => page.evaluate(state => window.setServerState(state), patch);
     const search = panel.getByRole('searchbox', { name: 'Cerca un gruppo o un file', exact: true });
-    const filter = name => panel.getByRole('combobox', { name, exact: true });
-    const pick = async (name, option) => {
+    // The perimeter of the graph and the face of its nodes are behind one button: its card is opened, used and closed.
+    const scopeButton = panel.getByRole('button', { name: /^Perimetro e vista/ });
+    const filter = name => page.getByRole('combobox', { name, exact: true });
+    const view = name => page.getByRole('button', { name, exact: true });
+    const inScope = async act => {
+      await scopeButton.click();
+      await filter('Direzione').waitFor();
+      const found = await act();
+      await page.keyboard.press('Escape');
+      await filter('Direzione').waitFor({ state: 'detached' });
+      return found;
+    };
+    const pick = (name, option) => inScope(async () => {
       await filter(name).click();
       await page.getByRole('option', { name: option, exact: true }).click();
-    };
+    });
     const clear = button(panel, 'Azzera filtri').first();  // over the canvas: where nothing is found there is another one
     // A graph that cannot be read says why, with Riprova; its filters wait in their place.
     mode.graphStatus = 500;
     await tab('Grafo').click();
     const unread = panel.getByRole('alert').filter({ hasText: 'Grafo non disponibile.' });
     assert.match(await unread.innerText(), /Errore[\s\S]*grafo non letto[\s\S]*Riprova/);
-    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), button(panel, 'Estesa'), button(panel, 'Compatta'), search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
+    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), scopeButton, search, clear]) assert.ok(await control.isDisabled());
     await page.keyboard.press('Control+f');
     await page.getByText('Questa vista non ha una ricerca.').last().waitFor();
     mode.graphStatus = 200;
@@ -1153,17 +1164,39 @@ try {
     await page.reload();
     await thing('Client').waitFor();
     // Compact view in the App (T2.D.10): smaller boxes without second line, logo/icon kept, saved across reload.
-    await button(panel, 'Compatta').click();
+    await inScope(() => view('Compatta').click());
     await canvas.and(page.locator('[data-compact]')).waitFor();
     await button(canvas, 'Client').waitFor();
     assert.equal(await canvas.getByText('1 file · confermato', { exact: true }).count(), 0);
-    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
+    assert.equal(await inScope(() => view('Compatta').getAttribute('aria-pressed')), 'true');
     await page.reload();
     await canvas.and(page.locator('[data-compact]')).waitFor();
     await button(canvas, 'Client').waitFor();
-    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
-    await button(panel, 'Estesa').click();
+    assert.equal(await inScope(() => view('Compatta').getAttribute('aria-pressed')), 'true');
+    await inScope(() => view('Estesa').click());
     await canvas.and(page.locator(':not([data-compact])')).waitFor();
+    await thing('Client').waitFor();
+    // The overview: the run at a glance, and each figure a way into the graph or the code.
+    await tab('Panoramica').click();
+    const overview = page.getByRole('main', { name: 'Panoramica', exact: true });
+    await overview.getByText('File analizzati', { exact: true }).waitFor();
+    for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
+    await overview.getByRole('button', { name: /^Client/ }).click();
+    await groupIs('Client');
+    await clear.click();
+    // The code: the files as a tree, the text of the one chosen, and its outline, each symbol a way to its line.
+    await tab('Codice').click();
+    const code = page.getByRole('main', { name: 'Codice', exact: true });
+    await code.getByText('Scegli un file', { exact: true }).waitFor();
+    await code.getByRole('searchbox', { name: 'Cerca un file', exact: true }).fill('main');
+    await code.getByRole('treeitem', { name: /main\.ts/ }).click();
+    await code.getByText(/export function charge/).first().waitFor();
+    assert.deepEqual(sourceRequests, ['src/main.ts']);
+    await button(code, 'Struttura').click();
+    await detail('Struttura').getByRole('button', { name: /^refund/ }).click();
+    await code.getByText('src/main.ts:8', { exact: true }).waitFor();
+    assert.deepEqual(sourceRequests, ['src/main.ts']);  // another line of the same file asks nothing
+    await tab('Grafo').click();
     await thing('Client').waitFor();
     // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).
     mode.renamedNode = { manual: 'Pagamenti', original: 'MotoreOrdini', released: false };
@@ -1287,7 +1320,7 @@ try {
     };
     const question = main.getByRole('textbox', { name: 'Domanda', exact: true });
     const ask = page.getByRole('button', { name: 'Chiedi', exact: true });
-    const answer = main.getByRole('region', { name: 'Risposta', exact: true });
+    const answer = main.getByRole('log', { name: 'Domande al motore', exact: true });
     await choose('Vai a Motore e domande');
     await main.getByRole('region', { name: 'Motore e domande', exact: true }).waitFor();
     await page.keyboard.press('Control+f');
@@ -1299,39 +1332,39 @@ try {
     await serve({ engine: { engine: null, engines: ['claude'] } });
     const choice = page.getByText('Scegli e salva prima un motore.', { exact: true });
     await choice.waitFor();
-    assert.deepEqual([await question.isEnabled(), await ask.isDisabled()], [true, true]);
+    assert.deepEqual([await question.isDisabled(), await ask.isDisabled()], [true, true]);
     await serve({});
     await choice.waitFor({ state: 'detached' });
     await main.getByText('Il motore usa il run demo di demo/shop.', { exact: true }).waitFor();
-    await answer.getByText('Nessuna domanda', { exact: true }).waitFor();
+    await main.getByText('Chiedi al codice', { exact: true }).waitFor();
+    // A ready question is written in the field, and sent by the person.
+    await main.getByRole('button', { name: 'Quali sono i punti d’ingresso del progetto?', exact: true }).click();
+    assert.equal(await question.inputValue(), 'Quali sono i punti d’ingresso del progetto?');
+    assert.equal(askRequests.length, 0);
     // The question and its answer, with the tools used.
     await question.fill('Dove si firma il token?');
     await ask.click();
     const text = answer.getByText('Lo firma auth.ts', { exact: true });
     await text.waitFor();
-    assert.match(await answer.innerText(), /conclusa[\s\S]*Operazioni di Daodan usate[\s\S]*cerca\s+token[\s\S]*Lo firma auth\.ts/);
+    assert.match(await answer.innerText(), /Dove si firma il token\?[\s\S]*cerca[\s\S]*token[\s\S]*Lo firma auth\.ts/);
     assert.ok(await selectable(text));
-    assert.equal(await answer.locator('[aria-live="polite"]').filter({ hasText: 'Lo firma auth.ts' }).count(), 1);
-    assert.notEqual(await ask.getAttribute('aria-busy'), 'true');
-    // A busy button ignores the pointer, not the keyboard: Enter on it must not send the question a second time.
+    assert.equal(await question.inputValue(), '');  // sent and gone
+    // While the engine answers, Enter keeps the text and sends nothing a second time.
     assert.equal(askRequests.length, 1);
     const working = page.getByText('Il motore sta rispondendo.', { exact: true });
     await serve({ asked: { state: 'running', question: 'Dove si firma il token?' } });
-    await busyNow(ask);
     await working.waitFor();
-    await ask.focus();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Space');
+    await question.fill('E chi lo verifica?');
+    await question.press('Enter');
     await page.waitForTimeout(300);
-    assert.equal(askRequests.length, 1);
+    assert.deepEqual([askRequests.length, await question.inputValue()], [1, 'E chi lo verifica?']);
     await serve({ asked: { state: 'done', question: 'Dove si firma il token?' } });
     await working.waitFor({ state: 'detached' });
     // An engine at work, then one that failed: the state in words, and the cause.
     let leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'running', text: '', cause: null } }));
     await ask.click();
-    await answer.getByText('in corso', { exact: true }).waitFor();
     await answer.getByRole('progressbar', { name: 'In attesa del motore…' }).waitFor();
-    await busyNow(ask);
+    await answer.getByText('E chi lo verifica?', { exact: true }).waitFor();
     const leaveWorking = leave;
     leave = await answered('/api/app/answer', route => route.fulfill({ json: { events: [], next: 0, state: 'failed', text: '', cause: 'il motore si è fermato' } }));
     await wrong('Domanda non riuscita.').filter({ hasText: 'il motore si è fermato' }).waitFor();

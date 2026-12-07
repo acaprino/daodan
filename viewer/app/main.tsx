@@ -16,6 +16,7 @@ import { Mark } from '../src/mark.tsx';
 import { DAODAN } from '../src/page.ts';
 import { plural } from '../src/words.ts';
 import { analysisActions, AnalysisScreen } from './analysis.tsx';
+import { codeActions, CodeScreen } from './code-screen.tsx';
 import { CommandDialog } from './command-form.tsx';
 import { engineActions, EngineScreen } from './engine-screen.tsx';
 import { FrameContext } from './frame.tsx';
@@ -27,6 +28,7 @@ import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
+import { overviewActions, OverviewScreen } from './overview-screen.tsx';
 import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
@@ -40,9 +42,11 @@ import { toggleWhole } from './work.tsx';
 // (null where there is nothing: an element that draws nothing would leave an empty bar).
 type Screen = AppView<Place> & { Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
 const PLACES: Screen[] = [
+  { id: 'overview', label: 'Panoramica', icon: 'home', command: 'Vai alla Panoramica', Screen: OverviewScreen, actions: overviewActions },
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
-  { id: 'engine', label: 'Motore e domande', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
+  { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
+  { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
 ];
 
 // Whether the focus is in the details, beside the content or over it, or in the palette that closes them.

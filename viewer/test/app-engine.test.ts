@@ -35,7 +35,7 @@ test('how a question goes is in words, and why another cannot be asked', () => {
   assert.equal(askNote({ server: { context }, asked: null }), 'Scegli e salva prima un motore.');
   assert.equal(askNote({ server: null, asked: null }), 'Seleziona prima una repository.');
   assert.equal(askNote({ server: { ...ready, asked: { state: 'running' } }, asked: null }), 'Il motore sta rispondendo.');
-  assert.equal(askNote({ server: ready, asked: { state: 'running', text: '', tools: [], cause: null } }), 'Il motore sta rispondendo.');
+  assert.equal(askNote({ server: ready, asked: { question: 'q', state: 'running', text: '', tools: [], cause: null } }), 'Il motore sta rispondendo.');
 });
 
 test('the last question is said with its state and its cause, and not at all when there was none', () => {

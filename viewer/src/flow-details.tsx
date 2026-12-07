@@ -11,6 +11,7 @@ import { List, LongFold } from './listed.tsx';
 import { entryName } from './names.ts';
 import { divergenceRows } from './profiles.ts';
 import type { FlowDetail, FlowSummary } from './projection.ts';
+import type { OpenSite } from './site.tsx';
 import { Loading } from './states.tsx';
 import { MORE } from './words.ts';
 
@@ -25,6 +26,7 @@ type FlowDetailsContentProps = {
   onFocusNode?: (id: string) => void;
   activeProfile?: string | null;
   onSelectProfile?: (profile: string | null) => void;
+  onOpenSite?: OpenSite | undefined;  // where the source can be read: the way from a proof to its line
 };
 
 function stepFacts(row: StepRow): ItemFact[] | undefined {
@@ -36,7 +38,7 @@ function stepFacts(row: StepRow): ItemFact[] | undefined {
 }
 
 export function FlowDetailsContent({
-  summary, detail, nameOf, selectedEdge, onSelectEdge, onFocusNode, activeProfile = null, onSelectProfile,
+  summary, detail, nameOf, selectedEdge, onSelectEdge, onFocusNode, activeProfile = null, onSelectProfile, onOpenSite,
 }: FlowDetailsContentProps) {
   const [pickedStep, setPickedStep] = useState<number | null>(null);
   const [openProof, setOpenProof] = useState<number | null>(null);
@@ -193,11 +195,16 @@ export function FlowDetailsContent({
             proofRow.profile ? { name: 'Profilo', value: proofRow.profile } : null,
             proofRow.edgeReason ? { name: 'Freccia', value: proofRow.edgeReason } : null,
           ]} />
-          {onFocusNode && (
-            <Button variant="ghost" size="xs" onClick={() => onFocusNode(proofRow.source)}>
-              Mostra nodo sorgente
-            </Button>
-          )}
+          <Cluster>
+            {onOpenSite && proofRow.proofs[0] && (
+              <Button variant="outline" size="xs" onClick={() => onOpenSite(proofRow.proofs[0])}><Icon name="code" />Leggi nel codice</Button>
+            )}
+            {onFocusNode && (
+              <Button variant="ghost" size="xs" onClick={() => onFocusNode(proofRow.source)}>
+                Mostra nodo sorgente
+              </Button>
+            )}
+          </Cluster>
         </Section>
       )}
       {crossings.length > 0 && (

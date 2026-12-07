@@ -847,7 +847,7 @@ test('a question is asked once and its answer read to the end', async t => {
   assert.deepEqual([asked('/api/app/ask').map(call => call.body), now().asked!.state], [[{ question: 'Dove si firma il token?' }], 'running']);
   t.mock.timers.tick(700);
   await turn();
-  assert.deepEqual(now().asked, { state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null });
+  assert.deepEqual(now().asked, { question: 'Dove si firma il token?', state: 'done', text: 'Lo firma auth.ts', tools: ['cerca token', 'leggi {"riga":1}'], cause: null });
   model.start();
   sources[0].send('app', { ...none, asked: { state: 'running', question: 'altra' } });  // asked elsewhere: nothing is sent
   await model.ask();

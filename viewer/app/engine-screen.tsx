@@ -1,70 +1,64 @@
-// The engine and the questions: a question on the run in view, its answer with the tools it took, the engine, and the MCP server.
-import { Badge, Button, Column, Grid, Icon, Progress, Section, Spacer, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Empty, FormField } from '@acaprino/sigrid/components';
+// The engine and the questions: a question on the run in view as a conversation (the question, the tools the answer took, the
+// answer), and beside it the engine and the MCP server.
+import { useState } from 'react';
+import { Button, Cell, Column, Icon, Progress, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
+import { DescriptionList, Empty, Message, Suggestions, ToolCall } from '@acaprino/sigrid/components';
+import type { Suggestion } from '@acaprino/sigrid/components';
+import { SplitPane } from '@acaprino/sigrid/layout';
+import { Conversation, PromptInput } from '@acaprino/sigrid/assemblies';
 import { Failed, Loading } from '../src/states.tsx';
 import { EngineForm } from './engine-form.tsx';
 import { askedWord, askFailed, askNote, askReason, isAsking, lastQuestion, mcpFacts, toolUse } from './engine.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
+import type { Detail } from './frame.tsx';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
-import { model, useModel } from './use-model.ts';
+import type { Snapshot } from './snapshot.ts';
+import { model, useModel, useModelSlice } from './use-model.ts';
 
-// Why the question waits, said once, beside the action.
-const WHY = 'ask-why';
-function EngineActions() {
-  const s = useModel();
+function BackToStep() {
   const { go } = useFrame();
-  const asking = isAsking(s), note = askNote(s);
-  return <>
-    {s.engineFromStep && <>
-      <Button variant="outline" onClick={() => go(() => model.navigate('analysis'))}><Icon name="back" />Torna al passo</Button>
-      <Spacer />
-    </>}
-    {note && <Text id={WHY} variant="note">{note}</Text>}
-    <Button loading={asking} disabled={!asking && askReason(s) !== ''} aria-describedby={note ? WHY : undefined} onClick={() => { model.ask(); }}>Chiedi</Button>
-  </>;
+  return <Button variant="outline" onClick={() => go(() => model.navigate('analysis'))}><Icon name="back" />Torna al passo</Button>;
 }
-// In the window's action bar: the question is the one solid action of the screen.
-export const engineActions = () => <EngineActions />;
+// In the window's action bar: the way back to the step that sent here. The question is sent from its own field.
+export const engineActions = (s: Snapshot) => (s.engineFromStep ? <BackToStep /> : null);
 
-function Question() {
-  const s = useModel();
-  const c = ctx(s), opened = isOpenedFile(s), asking = isAsking(s);
-  const canAsk = !asking && askReason(s) === '' && s.question.trim() !== '';
-  return <Section title="Domanda sul repository" level={3} icon={<Icon name="threads" />} gap="lg">
-    <FormField label="Domanda" help={c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.`
-      : opened ? 'File .daodan aperto: per fare domande al motore serve una repository analizzata.'
-      : 'Seleziona prima una repository: il motore la legge dal suo run.'}>
-      <Textarea rows={4} placeholder="Dove viene firmato un token, e chi lo verifica?" disabled={!c || opened || asking} value={s.question}
-        onKeyDown={event => {
-          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && canAsk) {
-            event.preventDefault();
-            model.ask();
-          }
-        }}
-        onChange={event => model.setQuestion(event.target.value)} />
-    </FormField>
-  </Section>;
-}
+// Questions any codebase answers: a press writes one in the field, and the person sends it.
+const READY: readonly Suggestion[] = [
+  { id: 'entry', label: 'Quali sono i punti d’ingresso del progetto?' },
+  { id: 'shape', label: 'Come sono divisi i moduli, e chi dipende da chi?' },
+  { id: 'outside', label: 'Quali servizi esterni vengono chiamati, e da dove?' },
+];
 
+// Why the question waits, said once, under its field.
+const WHY = 'ask-why';
 // The answer is drawn as the engine wrote it: a name such as `__init__`, or the lines of a source, would not survive Markdown.
-function Answer() {
-  const s = useModel();
-  const { asked } = s;
+function Thread() {
+  const s = useModel(), { go } = useFrame();
+  const { asked } = s, c = ctx(s), opened = isOpenedFile(s);
   const running = asked?.state === 'running', failed = askFailed(asked?.state), last = lastQuestion(s.server?.asked);
-  return <Section title="Risposta" level={3} icon={<Icon name="reply" />} gap="lg"
-    end={asked && <Badge variant="secondary" tone={failed ? 'danger' : undefined}>{askedWord(asked.state)}</Badge>}>
-    <Column gap="lg" aria-live="polite" aria-busy={running} data-selectable="">
-      {asked && asked.tools.length > 0 && <Section title="Operazioni di Daodan usate" level={4} icon={<Icon name="listOrdered" />}><DescriptionList items={asked.tools.map(toolUse)} /></Section>}
-      {asked?.text && <Text as="p" pre>{asked.text}</Text>}
-      {running && !asked?.text && <Column>
-        <Text as="p" variant="muted">In attesa del motore…</Text>
-        <Progress aria-label="In attesa del motore…" value={null} />
-      </Column>}
-      {!asked && (last ? <Text as="p" variant="muted" pre>{last}</Text>
-        : <Empty title="Nessuna domanda" description="La risposta del motore compare qui, con le operazioni di Daodan usate." />)}
+  const asking = isAsking(s), blocked = askReason({ server: s.server }), note = askNote({ server: s.server, asked: s.asked });
+  return <Column fill gap="xs">
+    <Conversation label="Domande al motore" busy={running}
+      empty={<Empty title="Chiedi al codice" description="Il motore legge la mappa solo con le operazioni di Daodan: cerca, poi legge quello che serve."
+        action={!c && <Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>} />}>
+      {asked ? <>
+        <Message from="user">{asked.question}</Message>
+        {asked.tools.map((tool, index) => { const use = toolUse(tool); return <ToolCall key={index} name={use.name} summary={use.value || undefined} input={use.value || undefined} />; })}
+        {running && !asked.text && <Column>
+          <Text as="p" variant="muted">In attesa del motore…</Text>
+          <Progress aria-label="In attesa del motore…" value={null} />
+        </Column>}
+        {asked.text && <Message from="assistant" name="Motore" copyText={running ? undefined : asked.text}><Text as="p" pre data-selectable="">{asked.text}</Text></Message>}
+        {failed && <Failed title={`Domanda ${askedWord(asked.state)}.`} cause={asked.cause} />}
+      </> : last ? <Text as="p" variant="muted" pre>{last}</Text> : null}
+    </Conversation>
+    <Column pad="md" gap="xs">
+      {!asked && blocked === '' && <Suggestions label="Domande pronte" items={READY} disabled={asking} onSelect={item => model.setQuestion(item.label)} />}
+      <PromptInput label="Domanda" placeholder="Dove viene firmato un token, e chi lo verifica?" describedBy={WHY} value={s.question} onValueChange={model.setQuestion}
+        onSubmit={text => { model.ask(text); }} busy={asking} disabled={blocked !== ''} sendLabel="Chiedi" />
+      <Text id={WHY} variant="note">{note || (c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.` : '')}</Text>
     </Column>
-    {asked && failed && <Failed title={`Domanda ${askedWord(asked.state)}.`} cause={asked.cause} />}
-  </Section>;
+  </Column>;
 }
 
 function McpServer() {
@@ -78,20 +72,28 @@ function McpServer() {
   </Section>;
 }
 
+// The engine and the server of the operations: beside the conversation where there is room, in the details where there is not.
+const Setup = () => <Column gap="xl"><EngineForm /><McpServer /></Column>;
+const SETUP: Detail = { id: 'engine.setup', title: 'Motore', icon: 'ai', name: 'Motore e server MCP', content: <Setup /> };
+
 export function EngineScreen() {
-  const s = useModel();
-  if (!s.server) {
+  const read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
+  const context = useModelSlice(ctx);
+  const { detail, show, close, asking } = useFrame();
+  const [panes, setPanes] = useState<1 | 2>(2);
+  if (!read) {
     return <ScreenPanel title="Motore e domande">
-      {!s.serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>}
+      {!serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>}
     </ScreenPanel>;
   }
-  return <ScreenPanel title="Motore e domande" subtitle={slug(ctx(s)) || 'Nessuna repository'}>
-    <Column pad="lg" gap="xl">
-      <Text as="p" variant="soft">Il motore legge la mappa solo con le operazioni di Daodan: cerca, poi legge quello che serve.</Text>
-      <Grid min="lg" gap="xl">
-        <Column gap="xl"><Question /><Answer /></Column>
-        <Column gap="xl"><EngineForm /><McpServer /></Column>
-      </Grid>
-    </Column>
+  const shown = detail?.id === SETUP.id && !asking;
+  return <ScreenPanel title="Motore e domande" subtitle={slug(context) || 'Nessuna repository'}
+    actions={panes === 1 && <Button variant="ghost" size="sm" aria-pressed={shown} onClick={() => (shown ? close() : show(SETUP))}><Icon name="ai" />Motore</Button>}>
+    <Cell grow>
+      <SplitPane start={<ScrollArea aria-label="Motore e server MCP" pad="lg"><Setup /></ScrollArea>} startLabel="Motore e server MCP" endLabel="Domande al motore"
+        label="Ridimensiona: motore" defaultSize={400} minStart={320} minEnd={420} show="end" storageKey="daodan.split.engine" onPanesChange={setPanes}>
+        <Thread />
+      </SplitPane>
+    </Cell>
   </ScreenPanel>;
 }

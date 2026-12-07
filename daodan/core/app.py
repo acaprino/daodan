@@ -598,6 +598,25 @@ class App:
         file = query.get("file")
         return self._kept(("symbols", file), lambda envelope, symbols_of: app_view.symbols(envelope, file, symbols_of))
 
+    def source(self, query: dict) -> dict:
+        """The text of the run's `file` (a repository-relative path), as the service reads it for an engine
+        (`MapService.read`, the whole file): verified against the snapshot, never a path outside the perimeter.
+        `{file, text, lines}`; a project file opened without its checkout has no source to read."""
+        with self._lock:
+            service, context = self.service, self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if service is None:
+            raise ValueError("the source is read from a checkout: an opened project file has none")
+        file = query.get("file")
+        packet = service.read(context["run_id"], [{"path": file, "full_file": True}])
+        if "files" not in packet:
+            raise ValueError(packet.get("reason") or "the snapshot cannot be read now")
+        # `read_packet` numbers each line («12: text»): the page numbers them itself.
+        numbered = "".join(block["source"] for block in packet["files"][0]["blocks"]).split("\n")[:-1]
+        lines = [line.partition(": ")[2] for line in numbered]
+        return {"file": file, "text": "\n".join(lines), "lines": len(lines)}
+
     def _overlay(self, envelope: dict, state: dict) -> tuple:
         """Apply manual edits from the selected project file's head onto `envelope`, cached by `(project_uuid, head)`."""
         path = self._project_path(required=False)
@@ -1251,6 +1270,7 @@ class App:
                   "/api/view": view_route, "/api/flow": flow_route, "/api/symbols": symbols_route,
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
+                  "/api/app/source": self.source,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,

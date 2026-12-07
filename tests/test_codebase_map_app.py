@@ -764,6 +764,19 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     assert "uses" in edges[(web, "external:stripe", "confirmed")]["counts"]
 
 
+def test_the_source_of_a_file_is_read_whole_and_only_inside_the_snapshot(levels, tmp_path):
+    app = leveled(levels, tmp_path)
+    found = app.source({"file": "web/lib/pay.js"})
+    assert found == {"file": "web/lib/pay.js", "lines": 1,
+                     "text": 'module.exports = "https://api.lemonsqueezy.com/v1/checkouts";'}
+    for refused in ("../outside.txt", "/etc/passwd", "web/none.js", None):
+        with pytest.raises(ValueError):
+            app.source({"file": refused})
+    app.service = None  # a project file opened without its checkout
+    with pytest.raises(ValueError, match="checkout"):
+        app.source({"file": "web/lib/pay.js"})
+
+
 def opened(app, *groups: str) -> dict:
     return app.graph({"open": json.dumps(list(groups))})
 

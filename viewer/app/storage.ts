@@ -5,7 +5,7 @@ import { normalizeProfile } from '../src/profiles.ts';
 import type { Host } from './server.ts';
 
 export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an id of the plan, which the stages of v2 are not
-export type Place = 'analysis' | 'graph' | 'engine';
+export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'engine';
 // The step of the analysis in view: «repository», or the id of a step of the plan (`pipeline.IDS`).
 export type Stage = string;
 export type Kept = {
@@ -22,13 +22,16 @@ export type Kept = {
   natures: Nature[]; natureMode: NatureMode;
   graphProfile: string | null;
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
+  graphMinimap: boolean;  // the small map of the whole graph, in a corner of the canvas
+  codeFile: string; codeLine: number;  // the file read on the code screen, and the line it is read at (0: none)
 };
 
-const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
+const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
   treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true,
   graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
+  graphMinimap: true, codeFile: '', codeLine: 0,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -52,5 +55,8 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!Array.isArray(kept.requestsClosed) || kept.requestsClosed.some(key => typeof key !== 'string')) kept.requestsClosed = [];
   if (typeof kept.graphCompact !== 'boolean') kept.graphCompact = false;
   if (typeof kept.desktopNotices !== 'boolean') kept.desktopNotices = true;
+  if (typeof kept.graphMinimap !== 'boolean') kept.graphMinimap = true;
+  if (typeof kept.codeFile !== 'string') kept.codeFile = '';
+  if (!Number.isInteger(kept.codeLine) || kept.codeLine < 0) kept.codeLine = 0;
   return { kept, available };
 }

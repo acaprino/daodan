@@ -52,9 +52,12 @@ export type Symbols = {
   file: string; loading?: boolean; error?: string; symbols?: { id: string; name: string; lines?: number[]; freshness?: string }[]; calls?: Call[];
 };
 
+// The text of the file on the code screen, asked when it is chosen.
+export type Source = { file: string; loading?: boolean; error?: string; text?: string; lines?: number };
+
 export type EngineDraft = Partial<Engine> & { api_key: string };
 export type EngineWork = 'save' | 'probe' | 'forget';
-export type Asked = { state: string; text: string; tools: string[]; cause: string | null };
+export type Asked = { question: string; state: string; text: string; tools: string[]; cause: string | null };
 
 export type Snapshot = Readonly<{
   kept: Kept;
@@ -70,6 +73,7 @@ export type Snapshot = Readonly<{
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;
   symbols: Symbols | null;
+  source: Source | null;
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   question: string; asked: Asked | null;

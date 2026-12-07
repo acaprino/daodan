@@ -19,6 +19,7 @@ export const marksAsked = [];
 export const viewRequests = [];
 export const graphRequests = [];
 export const visualJsonRequests = [];
+export const sourceRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 
 // What the fixture server does next, so that a test can make a route fail or wait.
@@ -405,7 +406,20 @@ export const respond = async route => {
     mode.steering = next;
     return route.fulfill({ json: { ...fresh, steering: mode.steering } });
   }
-  if (path === '/api/app/symbols') return route.fulfill({ json: { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
+  if (path === '/api/app/symbols') {
+    const file = url.searchParams.get('file') ?? 'child';
+    return route.fulfill({ json: file.startsWith('file:')
+      ? { file, symbols: [{ id: `${file}::charge`, name: 'charge', lines: [3, 6] }, { id: `${file}::refund`, name: 'refund', lines: [8, 9] }],
+          calls: [{ source: `${file}::charge`, target: 'file:server/store.ts', status: 'observed', evidence: [{ path: file.slice(5), line: 5 }] }] }
+      : { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
+  }
+  if (path === '/api/app/source') {
+    const file = url.searchParams.get('file');
+    sourceRequests.push(file);
+    if (file === 'Server/file5.ts') return route.fulfill({ status: 400, json: { error: 'source changed; refresh the manifest' } });
+    const text = Array.from({ length: 40 }, (_, n) => (n === 2 ? `export function charge(order: Order) {  // ${file}` : n === 4 ? '  return store.save(order);' : `// riga ${n + 1}`)).join('\n');
+    return route.fulfill({ json: { file, text, lines: 40 } });
+  }
   if (path === '/api/app/ask') {
     askRequests.push(1);
     return route.fulfill({ json: {} });
