@@ -301,8 +301,8 @@ def restored(project: Path, planned: dict) -> dict:
         f" 'DAODAN-RESTORE-FAILED make %s\\n' {shlex.quote(root)}; tail -n 30 {preparation.LOG};"
         " echo DAODAN-RESTORE-END; } >&2"
         for root in dict.fromkeys(posixpath.normpath(run["root"] or ".") for one in planned["apps"]
-                                  for run in (one, one.get("build")) if run and run.get("runner") == "make")
-        if unwritten(Path(project) / root)]
+                                  for run in (one, one.get("build")) if run and run.get("runner") == "make"
+                                  and written(run.get("declared_in")))]
     for tool in ("ant", "mise"):
         if any(one.get("family") == tool or (one.get("build") or {}).get("runner") == tool for one in planned["apps"]):
             needs.add(tool)
@@ -336,10 +336,10 @@ def restored(project: Path, planned: dict) -> dict:
     }
 
 
-def unwritten(folder: Path) -> bool:
-    """Whether the Makefile GNU Make reads in `folder` is the one its configure writes from its Makefile.in, as the
-    pre-map reads it (`premap.make.configured`): a tracked Makefile there only says to run the configure (zlib's)."""
-    return (folder / "Makefile.in").is_file() and (folder / "configure").is_file()
+def written(declared_in: str | None) -> bool:
+    """Whether a Make goal's makefile is the one a configure of the project's own writes: the pre-map cites such a
+    goal in its `Makefile.in` (`premap.make.configured`, no Autotools build's), whatever Makefile the folder tracks."""
+    return posixpath.basename(str(declared_in or "").split(":")[0]) == "Makefile.in"
 
 
 def jdk_major(build: dict) -> int:

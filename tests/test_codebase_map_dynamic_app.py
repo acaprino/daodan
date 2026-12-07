@@ -167,10 +167,7 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
 def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configure_in_the_preparation(tmp_path):
     """A start and a build the commands box takes from GNU Make's nodes (`make <goal>`): the image's Make and
     compilers, nothing restored; where a configure of the project's own writes the folder's Makefile from its
-    Makefile.in (`premap.make.configured`), it runs in the preparation first."""
-    for name in ("configure", "Makefile.in"):
-        (tmp_path / "srv" / name).parent.mkdir(exist_ok=True)
-        (tmp_path / "srv" / name).write_text("", encoding="utf-8")
+    Makefile.in (the pre-map cites the goal there, `premap.make.configured`), it runs in the preparation first."""
     record = {"starts": [{"root": "srv", "mode": "start", "runner": "make", "argv": ["make", "run"], "port": 8080,
                           "declared_in": "srv/Makefile.in:20", "needs_build": True}],
               "builds": [{"root": "srv", "runner": "make", "argv": ["make", "server"],
@@ -182,7 +179,9 @@ def test_a_make_goal_is_a_start_and_a_build_of_the_make_family_with_the_configur
     prepare, execute = app.scripts(planned, [], own)
     assert f"( cd /work/srv && {premap_make.CONFIGURE} )" in prepare and prepare.count(premap_make.CONFIGURE) == 1
     assert "( cd /work/srv && timeout -k 30 900 make server )" in execute and "'make run'" in execute
-    assert premap_make.CONFIGURE not in app.scripts(planned, [], app._restored(Path("/nowhere"), planned))[0]
+    tracked = app.plan({key: [{**item, "declared_in": item["declared_in"].replace(".in", "")} for item in items]
+                        for key, items in record.items()})
+    assert premap_make.CONFIGURE not in app.scripts(tracked, [], app._restored(tmp_path, tracked))[0]
 
 
 def test_a_mise_task_is_a_start_and_a_build_of_the_mise_family_on_the_toolchains_its_configuration_states():

@@ -321,6 +321,17 @@ def test_a_make_build_s_declared_test_command_comes_before_its_goal_and_its_conf
         (["make", "unit"], "ci.yml#jobs.t.steps.1", True)]
 
 
+def test_a_make_build_inside_a_top_cmake_folder_is_its_configure_s_and_all_runs_before_the_tests():
+    """A Make build's folder below a top CMake folder is that configure's (`add_subdirectory`): no run of its own;
+    one that declares `all` builds it first, apart from the tests."""
+    inner = made("cmake/sub")
+    inner["units"].append({"kind": "cmake-target", "root": "cmake", "name": "top", "config": {"sources": ["a.c"]}})
+    planned = observer.plan(inner, ["cmake/CMakeLists.txt", "cmake/sub/Makefile"], reader({}))
+    assert [run["runner"] for run in planned["runs"]] == ["ctest"]
+    planned = observer.plan(made(goals=("all", "check")), ["Makefile"], reader({}))
+    assert [(run["argv"], run.get("all")) for run in planned["runs"]] == [(["make", "check"], True)]
+
+
 def test_a_make_build_without_a_test_goal_or_without_c_sources_is_no_run():
     planned = observer.plan(made(goals=("all",)), ["Makefile"], reader({}))
     assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["no_tests"]
@@ -330,16 +341,21 @@ def test_a_make_build_without_a_test_goal_or_without_c_sources_is_no_run():
 
 def test_a_make_run_traces_the_recipe_shell_and_its_exit_code_is_its_outcome():
     run = {"root": "lib", "runner": "make", "argv": ["make", "check"], "script": True, "build": "make",
-           "configure": True}
+           "configure": True, "all": True}
     _prepare, execute, _needs = observer.scripts({"runs": [run]}, {})
     assert f"--trace-children-skip=/usr/*,{preparation.T}/*" in execute and "/bin/*" not in execute
     assert "exec timeout -k 30 3600 env CFLAGS=-g CXXFLAGS=-g sh -c" in execute
-    assert f"{{ {make_premap.CONFIGURE} ; }} && exec {callgrind.VALGRIND_BIN}" in execute
+    assert f"export PATH={observer.MADE}:$PATH" in execute  # a recursive $(MAKE) is not under /usr: traced
+    assert (f"{{ {make_premap.CONFIGURE} ; }} || {{ echo {observer.UNSTARTED} configure; exit 3; }}; "
+            f"make all || {{ echo {observer.UNSTARTED} all; exit 3; }}; exec {callgrind.VALGRIND_BIN}") in execute
     entry, gaps = observer._outcome(run, "2 12", "FAIL: t1\nmake: *** [check] Error 1\n", "ran")
     assert entry["state"] == "ran" and [(gap["kind"], gap["path"]) for gap in gaps] == [("tests_failed", "lib")]
-    assert "FAIL: t1" in gaps[0]["detail"]
+    assert "FAIL: t1" in gaps[0]["detail"] and "tests" not in entry  # Make gives no count
     entry, gaps = observer._outcome(run, "0 12", "ok\n", "ran")
     assert (entry["state"], entry["exit_code"], gaps) == ("ran", 0, [])
+    entry, gaps = observer._outcome(run, "3 4", f"cc: error\n{observer.UNSTARTED} all\n", "ran")
+    assert entry["state"] == "not_started" and [gap["kind"] for gap in gaps] == ["tests_not_started"]
+    assert gaps[0]["detail"].startswith("the all of lib failed")
 
 
 def test_without_a_native_unit_the_plan_says_so():
