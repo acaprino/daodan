@@ -173,7 +173,10 @@
         ]
       },
       "what": "Assembles the PlayDebug, PlayRelease, and FreeRelease APKs and libraries across the Gradle workspace.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        ":"
+      ]
     },
     {
       "kind": "tests",
@@ -1229,6 +1232,291 @@
       },
       "what": "Runs the Gradle unit test suite for :ui:common.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":event",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":event:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:22",
+      "has": "include ':event'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":system",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":system:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:24",
+      "has": "include ':system'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":net:discovery",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":net:discovery:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:27",
+      "has": "include ':net:discovery'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":net:ssl",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":net:ssl:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:30",
+      "has": "include ':net:ssl'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":net:sync:service-interface",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":net:sync:service-interface:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:32",
+      "has": "include ':net:sync:service-interface'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":playback:cast",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":playback:cast:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:41",
+      "has": "include ':playback:cast'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":storage:database-maintenance-service",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":storage:database-maintenance-service:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:45",
+      "has": "include ':storage:database-maintenance-service'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":storage:preferences",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":storage:preferences:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:47",
+      "has": "include ':storage:preferences'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:app-start-intent",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:app-start-intent:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:49",
+      "has": "include ':ui:app-start-intent'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:discovery",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:discovery:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:52",
+      "has": "include ':ui:discovery'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:echo",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:echo:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:53",
+      "has": "include ':ui:echo'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:episodes",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:episodes:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:54",
+      "has": "include ':ui:episodes'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:glide",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:glide:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:55",
+      "has": "include ':ui:glide'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:i18n",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:i18n:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:56",
+      "has": "include ':ui:i18n'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:notifications",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:notifications:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:57",
+      "has": "include ':ui:notifications'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:preferences",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:preferences:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:58",
+      "has": "include ':ui:preferences'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:statistics",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:statistics:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:59",
+      "has": "include ':ui:statistics'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:widget",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:widget:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:60",
+      "has": "include ':ui:widget'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:transcript",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:transcript:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:61",
+      "has": "include ':ui:transcript'",
+      "what": "Assembles the Android library; it has no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1580,6 +1868,12 @@
       "unit": null,
       "what": "No joint startup command for the phone and Wear OS apps",
       "why": "The apps use the same debug application ID and require separate Android and Wear OS targets. The phone launch is declared in scripts/createScreenshots.sh; the Wear OS launcher is declared in app-wearos/src/main/AndroidManifest.xml."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":app-wearos",
+      "what": "The Wear OS app has no tests.",
+      "why": "No src/test or src/androidTest folder under app-wearos; its sources are only in app-wearos/src/main."
     }
   ]
 }

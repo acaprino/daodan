@@ -45,7 +45,10 @@
     "spotbugs",
     "ktlint",
     "github-actions"
-   ]
+   ],
+   "runnable": false,
+   "type": null,
+   "description": "Gradle root of AntennaPod: declares the plugins, the shared Checkstyle and SpotBugs configuration and the 37 subprojects; it has no code of its own."
   },
   {
    "name": ":app",
@@ -117,7 +120,10 @@
     "viewpager2",
     "wearable-data-layer",
     "workmanager"
-   ]
+   ],
+   "runnable": true,
+   "type": "android",
+   "description": "The AntennaPod podcast manager for Android phones, tablets and Android Auto: activities, fragments and the application class, in free and play flavors."
   },
   {
    "name": ":app-wearos",
@@ -177,7 +183,10 @@
     "wear-compose-material3",
     "wear-os",
     "wearable-data-layer"
-   ]
+   ],
+   "runnable": true,
+   "type": "android",
+   "description": "The Wear OS companion app of AntennaPod, written in Kotlin with Compose for Wear OS, that shows and controls playback from the watch."
   },
   {
    "name": ":event",
@@ -219,7 +228,10 @@
     "gradle",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "EventBus event classes exchanged between the modules (feed, download, queue, playback and sync events)."
   },
   {
    "name": ":model",
@@ -264,7 +276,10 @@
     "mockito",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The data model of AntennaPod: feeds, feed items, media, chapters, download requests and results, playback state."
   },
   {
    "name": ":system",
@@ -306,7 +321,10 @@
     "gradle",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "System utilities: crash report writer, package and thread helpers."
   },
   {
    "name": ":net:common",
@@ -352,7 +370,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Shared networking code: the OkHttp client, authorization and user agent interceptors, URL and network checks."
   },
   {
    "name": ":net:discovery",
@@ -397,7 +418,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Podcast search clients for Apple Podcasts (iTunes), fyyd and PodcastIndex, and the top list loader."
   },
   {
    "name": ":net:download:service-interface",
@@ -443,7 +467,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Interface of the download service: download request creation, feed update and auto-download managers with their stubs."
   },
   {
    "name": ":net:download:service",
@@ -503,7 +530,10 @@
     "storage-access-framework",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The download service: WorkManager workers that download episodes and refresh feeds, automatic download and episode cleanup algorithms."
   },
   {
    "name": ":net:ssl",
@@ -549,7 +579,10 @@
     "product-flavors-free-play",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "TLS setup for the HTTP client: security provider installer (Conscrypt or Play Services by flavor), backported CA certificates and trust managers."
   },
   {
    "name": ":net:sync:gpoddernet",
@@ -597,7 +630,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Synchronization clients for gPodder.net and the Nextcloud GPodder Sync app."
   },
   {
    "name": ":net:sync:service-interface",
@@ -640,7 +676,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Interface of the synchronization service: episode actions, subscription changes and the synchronization queue."
   },
   {
    "name": ":net:sync:service",
@@ -692,7 +731,10 @@
     "spotbugs",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The synchronization service: the WorkManager job that syncs subscriptions and episode actions, and the queue storage."
   },
   {
    "name": ":net:sync:wear-interface",
@@ -737,7 +779,10 @@
     "spotbugs",
     "view-binding",
     "wearable-data-layer"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Data paths and serialization of the Wearable Data Layer messages shared by the phone app and the Wear OS app."
   },
   {
    "name": ":parser:feed",
@@ -785,7 +830,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "RSS and Atom feed parser with its namespace handlers (iTunes, Media, Podcasting 2.0) and the PodcastIndex chapter parser."
   },
   {
    "name": ":parser:media",
@@ -829,7 +877,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Readers of media file metadata and chapters: ID3, M4A and Vorbis comments."
   },
   {
    "name": ":parser:transcript",
@@ -876,7 +927,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Parsers of episode transcripts in JSON, SRT and VTT."
   },
   {
    "name": ":playback:base",
@@ -924,7 +978,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Base playback types shared by the players: player status, media item adapter, rewind-after-pause rules."
   },
   {
    "name": ":playback:cast",
@@ -973,7 +1030,10 @@
     "product-flavors-free-play",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Chromecast support: the Cast-enabled activity and player wrapper in the play flavor, stubs in the free flavor."
   },
   {
    "name": ":playback:service",
@@ -1031,7 +1091,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The Media3 playback service with its media session and library callback, playback controller and sleep timers."
   },
   {
    "name": ":storage:database",
@@ -1082,7 +1145,10 @@
     "sqlite",
     "storage-access-framework",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The SQLite database of AntennaPod: schema and upgrades, readers and writers of feeds, episodes and the queue."
   },
   {
    "name": ":storage:database-maintenance-service",
@@ -1128,7 +1194,10 @@
     "spotbugs",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The WorkManager worker that does periodic database maintenance."
   },
   {
    "name": ":storage:importexport",
@@ -1182,7 +1251,10 @@
     "storage-access-framework",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Import and export: OPML reader and writer, HTML and favorites export, database export and the automatic backup worker."
   },
   {
    "name": ":storage:preferences",
@@ -1227,7 +1299,10 @@
     "shared-preferences",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "SharedPreferences access: user, playback, sleep timer and synchronization settings."
   },
   {
    "name": ":ui:app-start-intent",
@@ -1271,7 +1346,10 @@
     "media3-session",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Builders of the intents that open the app's activities (main, video player, online feed view, playback speed)."
   },
   {
    "name": ":ui:chapters",
@@ -1318,7 +1396,10 @@
     "robolectric",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Chapter loading and merging from the feed, the media file and PodcastIndex chapter files."
   },
   {
    "name": ":ui:common",
@@ -1366,7 +1447,10 @@
     "spotbugs",
     "view-binding",
     "viewpager2"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Shared Android UI code: views, dialogs, formatters and helpers used by the screens."
   },
   {
    "name": ":ui:discovery",
@@ -1415,7 +1499,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The podcast discovery and online search screens."
   },
   {
    "name": ":ui:echo",
@@ -1463,7 +1550,10 @@
     "rxjava",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The AntennaPod Echo year-in-review screens."
   },
   {
    "name": ":ui:episodes",
@@ -1507,7 +1597,10 @@
     "material-design",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Helpers for showing episodes: image resources, playback speed and time conversion."
   },
   {
    "name": ":ui:glide",
@@ -1553,7 +1646,10 @@
     "product-flavors-free-play",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Glide image loading module: model loaders for covers, chapter images and placeholders over OkHttp."
   },
   {
    "name": ":ui:i18n",
@@ -1594,7 +1690,10 @@
     "gradle",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The translated string resources of the app."
   },
   {
    "name": ":ui:notifications",
@@ -1637,7 +1736,10 @@
     "gradle",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Notification channels and notification helpers."
   },
   {
    "name": ":ui:preferences",
@@ -1691,7 +1793,10 @@
     "spotbugs",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The settings screens and their preference widgets and dialogs."
   },
   {
    "name": ":ui:statistics",
@@ -1744,7 +1849,10 @@
     "spotbugs",
     "view-binding",
     "viewpager2"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The statistics screens: playback, subscription, download and yearly statistics with their charts."
   },
   {
    "name": ":ui:widget",
@@ -1792,7 +1900,10 @@
     "spotbugs",
     "view-binding",
     "workmanager"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "The home screen player widget, its configuration activity and updater worker."
   },
   {
    "name": ":ui:transcript",
@@ -1837,7 +1948,10 @@
     "product-flavors-free-play",
     "spotbugs",
     "view-binding"
-   ]
+   ],
+   "runnable": false,
+   "type": "library",
+   "description": "Loading of an episode's transcript from its file or URL."
   }
  ],
  "module_edges": [

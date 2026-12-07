@@ -601,7 +601,40 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/demos",
+        "@docs/styles-api",
+        "@mantine-tests/core",
+        "@mantine-tests/dates",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/colors-generator",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/emotion",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/nprogress",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/store",
+        "@mantine/tiptap",
+        "@mantine/vanilla-extract",
+        "@mantinex/colors-generator",
+        "@mantinex/demo",
+        "@mantinex/dev-icons",
+        "@mantinex/mantine-header",
+        "@mantinex/mantine-logo",
+        "@mantinex/mantine-meta"
+      ]
     },
     {
       "kind": "builds",
@@ -712,7 +745,10 @@
       "surface": "web",
       "interface": "Mantine documentation",
       "port": 7545,
-      "port_in": "apps/mantine.dev/package.json:11"
+      "port_in": "apps/mantine.dev/package.json:11",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "starts",
@@ -780,7 +816,10 @@
       "surface": "web",
       "interface": "Mantine documentation",
       "port": 7545,
-      "port_in": "apps/mantine.dev/package.json:11"
+      "port_in": "apps/mantine.dev/package.json:11",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "starts",
@@ -848,7 +887,10 @@
       "surface": "web",
       "interface": "Mantine help centre",
       "port": 4817,
-      "port_in": "apps/help.mantine.dev/package.json:7"
+      "port_in": "apps/help.mantine.dev/package.json:7",
+      "targets": [
+        "help.mantine.dev"
+      ]
     },
     {
       "kind": "starts",
@@ -1375,7 +1417,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1436,7 +1481,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1497,7 +1545,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1558,7 +1609,10 @@
           }
         ]
       },
-      "interface": "Mantine documentation"
+      "interface": "Mantine documentation",
+      "targets": [
+        "docs"
+      ]
     },
     {
       "kind": "builds",
@@ -1619,7 +1673,10 @@
           }
         ]
       },
-      "interface": "Mantine help centre"
+      "interface": "Mantine help centre",
+      "targets": [
+        "help.mantine.dev"
+      ]
     },
     {
       "kind": "tests",
@@ -1745,7 +1802,27 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/styles-api",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/tiptap"
+      ],
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -1787,7 +1864,26 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@docs/styles-api",
+        "@mantine/carousel",
+        "@mantine/charts",
+        "@mantine/code-highlight",
+        "@mantine/core",
+        "@mantine/dates",
+        "@mantine/dropzone",
+        "@mantine/emoji",
+        "@mantine/form",
+        "@mantine/hooks",
+        "@mantine/lightbox",
+        "@mantine/mcp-server",
+        "@mantine/modals",
+        "@mantine/notifications",
+        "@mantine/schedule",
+        "@mantine/spotlight",
+        "@mantine/tiptap"
+      ]
     },
     {
       "kind": "tests",
@@ -2139,7 +2235,10 @@
             "at": "package.json:17"
           }
         ]
-      }
+      },
+      "targets": [
+        "@mantine/charts"
+      ]
     },
     {
       "kind": "tests",
@@ -2453,6 +2552,18 @@
       "class": "not_started",
       "what": "Production launch of the two Next.js static exports via npm run start.",
       "why": "The docs and help manifests declare next start, while both Next configurations emit a static export. The build outputs are served as static files."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs",
+      "what": "The documentation site has no tests.",
+      "why": "No test file under apps/mantine.dev and no test script in its manifest."
+    },
+    {
+      "class": "no_tests",
+      "unit": "help.mantine.dev",
+      "what": "The help center site has no tests.",
+      "why": "No test file under apps/help.mantine.dev and no test script in its manifest."
     }
   ]
 }

@@ -1088,7 +1088,11 @@
       "declared_in": "package.json:34",
       "has": "\"storybook\": \"storybook dev -p 6006\"",
       "what": "Starts the library Storybook on the package sources.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@chakra-ui/react",
+        "@chakra-ui/compositions"
+      ]
     },
     {
       "kind": "starts",

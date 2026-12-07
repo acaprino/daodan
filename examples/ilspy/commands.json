@@ -480,7 +480,25 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.Decompiler.Generators",
+        "ICSharpCode.Decompiler.PowerShell",
+        "ICSharpCode.Decompiler.TestRunner",
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ICSharpCode.ILSpyCmd",
+        "ICSharpCode.ILSpyX",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.ReadyToRun",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests",
+        "ILSpy",
+        "TestPlugin"
+      ]
     },
     {
       "kind": "builds",
@@ -695,7 +713,15 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "targets": [
+        "ICSharpCode.Decompiler.Tests",
+        "ICSharpCode.ILSpyCmd.Tests",
+        "ILSpy.BamlDecompiler.Tests.Windows",
+        "ILSpy.BamlDecompiler.Tests",
+        "ILSpy.Tests.Windows",
+        "ILSpy.Tests"
+      ]
     },
     {
       "kind": "tests",
@@ -1332,6 +1358,10 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
+      ],
+      "targets": [
+        "ILSpy.Installer",
+        "ICSharpCode.Decompiler"
       ]
     },
     {
@@ -1378,6 +1408,10 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
+      ],
+      "targets": [
+        "ILSpy.Installer",
+        "ICSharpCode.Decompiler"
       ]
     },
     {
@@ -1822,6 +1856,91 @@
         ".github/workflows/build-ilspy.yml:638",
         ".github/workflows/build-ilspy.yml:639"
       ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "aotgate/managed/ICSharpCode.Decompiler.AotTest",
+        "aotgate/managed/ICSharpCode.Decompiler.dll",
+        "managed.cs"
+      ],
+      "source": "project",
+      "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:29",
+      "has": "aotgate/managed/ICSharpCode.Decompiler.AotTest aotgate/managed/ICSharpCode.Decompiler.dll managed.cs",
+      "what": "Runs the managed build of the gate program on the decompiler assembly and writes the decompiled C# to managed.cs.",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-p:PublishAot=false",
+            "-p:InvariantGlobalization=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/managed"
+          ],
+          "declared_in": "ICSharpCode.Decompiler.AotTest/README.md:27"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.Decompiler.TestRunner",
+      "root": "ICSharpCode.Decompiler.TestRunner",
+      "argv": [
+        "dotnet",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "ICSharpCode.Decompiler.TestRunner/ICSharpCode.Decompiler.TestRunner.csproj:4",
+      "has": "<OutputType>Exe</OutputType>",
+      "what": "Runs the test host from source.",
+      "note": "Main loads the assembly whose path is its first argument (Program.cs:34); the decompiler tests start it with one.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "Generate",
+      "root": "TestFixtures.Resources",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "Generate.csproj"
+      ],
+      "source": "project",
+      "declared_in": "TestFixtures.Resources/Generate.cs:21",
+      "has": "dotnet run --project Generate.csproj",
+      "what": "Runs the generator that rewrites the binary fixture files under fixtures/.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "TestFixtures.Resources",
+      "root": "TestFixtures.Resources",
+      "argv": [
+        "dotnet",
+        "build",
+        "TestFixtures.Resources.csproj"
+      ],
+      "source": "convention",
+      "declared_in": "TestFixtures.Resources/TestFixtures.Resources.csproj:4",
+      "has": "<AssemblyName>TestFixtures.Resources</AssemblyName>",
+      "what": "Compiles the fixture assembly with its embedded resources.",
+      "note": "The folder holds two project files (Generate.csproj beside it), so the project is named; it is in no solution.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1904,6 +2023,36 @@
       "unit": null,
       "what": "Release uploads and signing are workflow operations.",
       "why": "Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ILSpy",
+      "what": "No tests inside the ILSpy project.",
+      "why": "No test file under ILSpy; the app's tests are the separate projects ILSpy.Tests and ILSpy.Tests.Windows, which have their own commands."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ICSharpCode.Decompiler.TestRunner",
+      "what": "No tests of the test host.",
+      "why": "ICSharpCode.Decompiler.TestRunner holds only Program.cs, no test file; the decompiler tests launch it as their out-of-process host."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Generate",
+      "what": "No tests of the fixture generator.",
+      "why": "TestFixtures.Resources holds Generate.cs and fixtures only, no test file, and the project is in no solution."
+    },
+    {
+      "class": "not_started",
+      "unit": "ILSpy.Installer",
+      "what": "No start of the installer builder on its own.",
+      "why": "The builder runs as the project's post-build step (ILSpy.Installer.csproj:32) when the installer solution is built; no file starts it separately."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ILSpy.Installer",
+      "what": "No tests of the installer builder.",
+      "why": "ILSpy.Installer holds setup.cs and AppPackage.cs only, and no test project references it."
     }
   ]
 }
