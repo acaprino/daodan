@@ -20,7 +20,7 @@
         "rolldown"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Private root of the Yarn workspace: the build, release and docs scripts, the single Jest configuration and the Storybook of the packages."
     },
     {
@@ -40,8 +40,8 @@
         "mdx",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "docs",
       "description": "Mantine help center and FAQ, a Next.js site exported as static pages."
     },
     {
@@ -61,8 +61,8 @@
         "mdx",
         "react"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "docs",
       "description": "The mantine.dev documentation site, a Next.js app with MDX pages exported as static pages."
     },
     {
@@ -80,7 +80,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Demos of Mantine components shown on the mantine.dev website."
     },
     {
@@ -98,7 +98,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Styles API data of the Mantine components, used by the documentation."
     },
     {
@@ -116,7 +116,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Shared test helpers for Mantine components (axe, render and props checks)."
     },
     {
@@ -134,7 +134,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "Shared test helpers for the Mantine dates components."
     },
     {
@@ -532,7 +532,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Colors generator component used on the Mantine websites."
     },
     {
@@ -550,7 +550,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Demo base components used on the *.mantine.dev websites."
     },
     {
@@ -568,7 +568,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Developer icons used on the *.mantine.dev websites."
     },
     {
@@ -586,7 +586,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Components used in the headers of the *.mantine.dev websites."
     },
     {
@@ -604,7 +604,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Mantine logo as a React component."
     },
     {
@@ -622,7 +622,7 @@
         "react"
       ],
       "runnable": false,
-      "type": "library",
+      "type": "docs",
       "description": "Metadata for the *.mantine.dev websites."
     }
   ],

@@ -140,35 +140,6 @@
       "note": "GitHub Actions expands the values from the target matrix before running Bash."
     },
     {
-      "kind": "starts",
-      "unit": "fd-find",
-      "root": ".",
-      "argv": [
-        "fd",
-        "-e",
-        "md"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "README.md:102",
-      "has": "fd -e md",
-      "what": "Searches the current working tree for Markdown paths.",
-      "in_daodan": "not measured",
-      "from_docs": true,
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cargo",
-            "install",
-            "--path",
-            "."
-          ],
-          "declared_in": "README.md:763"
-        }
-      ]
-    },
-    {
       "kind": "tests",
       "unit": "fd-find",
       "root": ".",
@@ -270,6 +241,21 @@
         }
       ],
       "what": "Opens the debug-profile binary in GDB on a supported host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fd-find",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "source": "convention",
+      "declared_in": "Cargo.toml:30",
+      "has": "name = \"fd\"",
+      "what": "Runs the fd binary from source.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],

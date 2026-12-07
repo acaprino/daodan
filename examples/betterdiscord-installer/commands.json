@@ -8,14 +8,25 @@
       "kind": "tests",
       "unit": "installer",
       "root": ".",
-      "argv": ["go", "test", "./..."],
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
       "runner": "go test",
       "scope": "unit",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:78",
       "has": "run: go test ./...",
-      "needs": {"tools": [{"name": "go", "at": ".github/workflows/ci.yml:73"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/ci.yml:73"
+          }
+        ]
+      },
       "what": "Runs all Go unit tests across betterdiscord, discord, types, utils, and wsl packages in CI.",
       "in_daodan": "not measured"
     },
@@ -23,14 +34,28 @@
       "kind": "tests",
       "unit": "installer",
       "root": ".",
-      "argv": ["task", "test"],
+      "argv": [
+        "task",
+        "test"
+      ],
       "runner": "go test",
       "scope": "unit",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:40",
       "has": "test:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "go", "at": "go.mod:3"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
       "what": "Runs the Go test suite via Taskfile.",
       "in_daodan": "not measured"
     },
@@ -38,7 +63,11 @@
       "kind": "tests",
       "unit": "installer",
       "root": ".",
-      "argv": ["go", "test", "./..."],
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
       "runner": "go test",
       "scope": "unit",
       "source": "project",
@@ -46,7 +75,14 @@
       "declared_in": "Taskfile.yml:43",
       "has": "go test ./...",
       "inside": "Taskfile.yml",
-      "needs": {"tools": [{"name": "go", "at": "go.mod:3"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
       "what": "Runs all Go unit tests directly.",
       "in_daodan": "not measured"
     },
@@ -54,7 +90,11 @@
       "kind": "tests",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "run", "test"],
+      "argv": [
+        "bun",
+        "run",
+        "test"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "ci",
@@ -62,8 +102,25 @@
       "declared_in": ".github/workflows/ci.yml:44",
       "has": "run: bun run test",
       "configured_in": "frontend/vite.config.ts:20",
-      "before": [{"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/ci.yml:32"}],
-      "needs": {"tools": [{"name": "bun", "at": ".github/workflows/ci.yml:27"}]},
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/ci.yml:27"
+          }
+        ]
+      },
       "what": "Runs the frontend Vitest component and handler unit tests in CI.",
       "in_daodan": "not measured"
     },
@@ -71,7 +128,9 @@
       "kind": "tests",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["vitest"],
+      "argv": [
+        "vitest"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "source": "project",
@@ -79,8 +138,25 @@
       "declared_in": "frontend/package.json:17",
       "has": "\"test\": \"vitest\"",
       "configured_in": "frontend/vite.config.ts:20",
-      "before": [{"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Taskfile.yml:29"}],
-      "needs": {"tools": [{"name": "bun", "at": "wails.json:5"}]},
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Taskfile.yml:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "wails.json:5"
+          }
+        ]
+      },
       "what": "Runs Vitest unit tests under jsdom.",
       "note": "Runs interactively in watch mode outside CI; pass `vitest run` or set CI=true for a single non-interactive pass.",
       "in_daodan": "not measured"
@@ -89,7 +165,10 @@
       "kind": "tests",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["vitest", "--watch"],
+      "argv": [
+        "vitest",
+        "--watch"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -105,7 +184,10 @@
       "kind": "tests",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["vitest", "--ui"],
+      "argv": [
+        "vitest",
+        "--ui"
+      ],
       "runner": "vitest",
       "scope": "unit",
       "interactive": true,
@@ -121,12 +203,29 @@
       "kind": "prepares",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:32",
       "has": "run: bun install --frozen-lockfile",
-      "needs": {"files": [{"name": "frontend/bun.lock", "at": ".github/workflows/ci.yml:32"}], "tools": [{"name": "bun", "at": ".github/workflows/ci.yml:27"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "frontend/bun.lock",
+            "at": ".github/workflows/ci.yml:32"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/ci.yml:27"
+          }
+        ]
+      },
       "what": "Installs pinned frontend dependencies in CI using Bun.",
       "in_daodan": "not measured"
     },
@@ -134,14 +233,33 @@
       "kind": "prepares",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:29",
       "has": "bun install --frozen-lockfile",
-      "also_in": ["scripts/build-frontend.sh:6"],
+      "also_in": [
+        "scripts/build-frontend.sh:6"
+      ],
       "inside": "Taskfile.yml",
-      "needs": {"files": [{"name": "frontend/bun.lock", "at": "Taskfile.yml:29"}], "tools": [{"name": "bun", "at": "wails.json:5"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "frontend/bun.lock",
+            "at": "Taskfile.yml:29"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": "wails.json:5"
+          }
+        ]
+      },
       "what": "Installs locked frontend packages before building.",
       "in_daodan": "not measured"
     },
@@ -149,13 +267,25 @@
       "kind": "prepares",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "install"],
+      "argv": [
+        "bun",
+        "install"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "wails.json:5",
       "has": "\"frontend:install\": \"bun install\"",
-      "also_in": ["Taskfile.yml:84"],
-      "needs": {"tools": [{"name": "bun", "at": "wails.json:5"}]},
+      "also_in": [
+        "Taskfile.yml:84"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "wails.json:5"
+          }
+        ]
+      },
       "what": "Wails frontend:install hook installing frontend dependencies.",
       "in_daodan": "not measured"
     },
@@ -163,27 +293,67 @@
       "kind": "prepares",
       "unit": "installer",
       "root": ".",
-      "argv": ["sudo", "apt-get", "-yq", "update", "&&", "sudo", "apt-get", "-yq", "install", "libgtk-3-dev", "libwebkit2gtk-4.1-dev"],
-      "shell": true,
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-yq",
+        "install",
+        "libgtk-3-dev",
+        "libwebkit2gtk-4.1-dev"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:94",
       "has": "libgtk-3-dev libwebkit2gtk-4.1-dev",
-      "also_in": [".github/workflows/release.yml:96", ".github/workflows/snapshot.yml:40"],
+      "also_in": [
+        ".github/workflows/release.yml:96",
+        ".github/workflows/snapshot.yml:40"
+      ],
       "what": "Installs Linux GTK3 and WebKitGTK 4.1 development headers required for Wails CGO builds.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:94"
+        }
+      ]
     },
     {
       "kind": "prepares",
       "unit": "installer",
       "root": ".",
-      "argv": ["go", "mod", "download"],
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".goreleaser.yaml:11",
       "has": "- go mod download",
-      "also_in": ["Taskfile.yml:82"],
-      "needs": {"files": [{"name": "go.mod", "at": "go.mod:1"}], "tools": [{"name": "go", "at": "go.mod:3"}]},
+      "also_in": [
+        "Taskfile.yml:82"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "go.mod",
+            "at": "go.mod:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
       "what": "Downloads Go module dependencies into the local cache.",
       "in_daodan": "not measured"
     },
@@ -191,28 +361,62 @@
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
-      "targets": ["installer", "betterdiscord-installer"],
+      "targets": [
+        "installer",
+        "betterdiscord-installer"
+      ],
       "root": ".",
-      "argv": ["task", "deps"],
+      "argv": [
+        "task",
+        "deps"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:78",
       "has": "deps:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "wails.json:5"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:5"
+          }
+        ]
+      },
       "what": "Tidies, downloads, and verifies Go modules and installs frontend dependencies.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
       "unit": "betterdiscord-installer",
-      "targets": ["betterdiscord-installer", "installer"],
+      "targets": [
+        "betterdiscord-installer",
+        "installer"
+      ],
       "root": ".",
-      "argv": ["sh", "./scripts/build-frontend.sh"],
+      "argv": [
+        "sh",
+        "./scripts/build-frontend.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".goreleaser.yaml:12",
       "has": "sh ./scripts/build-frontend.sh",
-      "needs": {"tools": [{"name": "bun", "at": "scripts/build-frontend.sh:6"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "scripts/build-frontend.sh:6"
+          }
+        ]
+      },
       "what": "Installs and compiles the static SvelteKit frontend into frontend/build for go:embed.",
       "in_daodan": "not measured"
     },
@@ -220,12 +424,39 @@
       "kind": "prepares",
       "unit": "installer",
       "root": ".",
-      "argv": ["go", "run", "./scripts/winres", "-version", "{{ .Version }}"],
+      "argv": [
+        "go",
+        "run",
+        "./scripts/winres",
+        "-version",
+        "{{ .Version }}"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".goreleaser.yaml:57",
       "has": "go run ./scripts/winres",
-      "needs": {"files": [{"name": "build/windows/icon.ico", "at": "scripts/winres/main.go:55"}, {"name": "build/windows/wails.exe.manifest", "at": "scripts/winres/main.go:77"}, {"name": "build/windows/info.json", "at": "scripts/winres/main.go:87"}], "tools": [{"name": "go", "at": "go.mod:3"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "build/windows/icon.ico",
+            "at": "scripts/winres/main.go:55"
+          },
+          {
+            "name": "build/windows/wails.exe.manifest",
+            "at": "scripts/winres/main.go:77"
+          },
+          {
+            "name": "build/windows/info.json",
+            "at": "scripts/winres/main.go:87"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
       "what": "Generates rsrc_windows_amd64.syso with icon, manifest, and version metadata before Windows Go compilation.",
       "in_daodan": "not measured"
     },
@@ -233,13 +464,34 @@
       "kind": "builds",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "run", "build"],
+      "argv": [
+        "bun",
+        "run",
+        "build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:48",
       "has": "run: bun run build",
-      "before": [{"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/ci.yml:32"}],
-      "needs": {"tools": [{"name": "bun", "at": ".github/workflows/ci.yml:27"}]},
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/ci.yml:27"
+          }
+        ]
+      },
       "what": "Builds the static SvelteKit frontend bundle in CI.",
       "in_daodan": "not measured"
     },
@@ -247,13 +499,30 @@
       "kind": "builds",
       "unit": "betterdiscord-installer",
       "root": "frontend",
-      "argv": ["bun", "run", "--bun", "vite", "build"],
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "vite",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "frontend/package.json:11",
       "has": "\"build\": \"bun run --bun vite build\"",
-      "also_in": ["wails.json:6", "Taskfile.yml:30", "scripts/build-frontend.sh:7"],
-      "needs": {"tools": [{"name": "bun", "at": "wails.json:6"}]},
+      "also_in": [
+        "wails.json:6",
+        "Taskfile.yml:30",
+        "scripts/build-frontend.sh:7"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "wails.json:6"
+          }
+        ]
+      },
       "what": "Builds static frontend assets into frontend/build via Vite and SvelteKit adapter-static.",
       "note": "Followed automatically by postbuild (touch build/.gitkeep, frontend/package.json:12).",
       "in_daodan": "not measured"
@@ -262,12 +531,26 @@
       "kind": "builds",
       "unit": "betterdiscord-installer",
       "root": ".",
-      "argv": ["task", "frontend"],
+      "argv": [
+        "task",
+        "frontend"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:23",
       "has": "frontend:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "bun", "at": "Taskfile.yml:29"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "bun",
+            "at": "Taskfile.yml:29"
+          }
+        ]
+      },
       "what": "Installs locked frontend dependencies and builds frontend/build via Taskfile.",
       "in_daodan": "not measured"
     },
@@ -276,12 +559,34 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["task", "build"],
+      "argv": [
+        "task",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:17",
       "has": "build:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "wails", "at": "Taskfile.yml:20"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "wails.json:6"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "wails",
+            "at": "Taskfile.yml:20"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:6"
+          }
+        ]
+      },
       "what": "Builds the full Wails desktop installer binary for the current OS (adding -tags webkit2_41 on Linux).",
       "in_daodan": "not measured"
     },
@@ -289,13 +594,31 @@
       "kind": "builds",
       "unit": "installer",
       "root": ".",
-      "argv": ["wails", "build"],
+      "argv": [
+        "wails",
+        "build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:20",
       "has": "wails build",
       "inside": "Taskfile.yml",
-      "needs": {"tools": [{"name": "wails", "at": "Taskfile.yml:20"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "wails.json:6"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "wails",
+            "at": "Taskfile.yml:20"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:6"
+          }
+        ]
+      },
       "what": "Compiles the Wails Go binary after running wails.json frontend hooks (pass -tags webkit2_41 on Linux).",
       "in_daodan": "not measured"
     },
@@ -304,13 +627,57 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["goreleaser", "release", "--snapshot", "--clean", "--skip=winget,homebrew"],
+      "argv": [
+        "goreleaser",
+        "release",
+        "--snapshot",
+        "--clean",
+        "--skip=winget,homebrew"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:111",
       "has": "args: release --snapshot --clean --skip=winget,homebrew",
-      "before": [{"root": ".", "argv": ["sudo", "apt-get", "-yq", "update", "&&", "sudo", "apt-get", "-yq", "install", "libgtk-3-dev", "libwebkit2gtk-4.1-dev"], "declared_in": ".github/workflows/ci.yml:94"}],
-      "needs": {"tools": [{"name": "goreleaser", "at": ".github/workflows/ci.yml:107"}, {"name": "go", "at": ".github/workflows/ci.yml:97"}, {"name": "bun", "at": ".github/workflows/ci.yml:102"}]},
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:94"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "install",
+            "libgtk-3-dev",
+            "libwebkit2gtk-4.1-dev"
+          ],
+          "declared_in": ".github/workflows/ci.yml:94"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "goreleaser",
+            "at": ".github/workflows/ci.yml:107"
+          },
+          {
+            "name": "go",
+            "at": ".github/workflows/ci.yml:97"
+          },
+          {
+            "name": "bun",
+            "at": ".github/workflows/ci.yml:102"
+          }
+        ]
+      },
       "what": "Builds a Linux GoReleaser release snapshot (zip and AppImage) in CI without publishing.",
       "in_daodan": "not measured"
     },
@@ -319,14 +686,64 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["goreleaser", "release", "--snapshot", "--clean", "--skip=${{ matrix.skip_flags }}"],
+      "argv": [
+        "goreleaser",
+        "release",
+        "--snapshot",
+        "--clean",
+        "--skip=${{ matrix.skip_flags }}"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/snapshot.yml:57",
       "has": "args: release --snapshot --clean --skip=${{ matrix.skip_flags }}",
-      "before": [{"root": ".", "argv": ["sudo", "apt-get", "-yq", "update", "&&", "sudo", "apt-get", "-yq", "install", "libgtk-3-dev", "libwebkit2gtk-4.1-dev"], "declared_in": ".github/workflows/snapshot.yml:40"}],
-      "needs": {"env": [{"name": "RELEASE_OS", "at": ".github/workflows/snapshot.yml:59"}], "tools": [{"name": "goreleaser", "at": ".github/workflows/snapshot.yml:53"}, {"name": "go", "at": ".github/workflows/snapshot.yml:43"}, {"name": "bun", "at": ".github/workflows/snapshot.yml:48"}]},
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/snapshot.yml:40"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "install",
+            "libgtk-3-dev",
+            "libwebkit2gtk-4.1-dev"
+          ],
+          "declared_in": ".github/workflows/snapshot.yml:40"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_OS",
+            "at": ".github/workflows/snapshot.yml:59"
+          }
+        ],
+        "tools": [
+          {
+            "name": "goreleaser",
+            "at": ".github/workflows/snapshot.yml:53"
+          },
+          {
+            "name": "go",
+            "at": ".github/workflows/snapshot.yml:43"
+          },
+          {
+            "name": "bun",
+            "at": ".github/workflows/snapshot.yml:48"
+          }
+        ]
+      },
       "what": "Builds cross-OS (linux, windows, or darwin) GoReleaser release snapshots via manual workflow_dispatch without publishing.",
       "note": "Linux apt-get prerequisite step runs only on ubuntu-latest (snapshot.yml:39).",
       "in_daodan": "not measured"
@@ -336,12 +753,26 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["task", "snapshot"],
+      "argv": [
+        "task",
+        "snapshot"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:66",
       "has": "snapshot:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "goreleaser", "at": "Taskfile.yml:72"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "goreleaser",
+            "at": "Taskfile.yml:72"
+          }
+        ]
+      },
       "what": "Builds a local GoReleaser snapshot for the host platform into dist/.",
       "in_daodan": "not measured"
     },
@@ -350,13 +781,34 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["goreleaser", "release", "--snapshot", "--clean", "--skip=winget,homebrew"],
+      "argv": [
+        "goreleaser",
+        "release",
+        "--snapshot",
+        "--clean",
+        "--skip=winget,homebrew"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:72",
       "has": "goreleaser release --snapshot --clean --skip=winget,homebrew",
       "inside": "Taskfile.yml",
-      "needs": {"tools": [{"name": "goreleaser", "at": "Taskfile.yml:72"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "scripts/build-frontend.sh:6"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "goreleaser",
+            "at": "Taskfile.yml:72"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "scripts/build-frontend.sh:6"
+          }
+        ]
+      },
       "what": "Runs GoReleaser locally in snapshot mode.",
       "in_daodan": "not measured"
     },
@@ -364,12 +816,23 @@
       "kind": "builds",
       "unit": "installer",
       "root": ".",
-      "argv": ["sh", "./scripts/build-appimage.sh", "{{ .Path }}"],
+      "argv": [
+        "sh",
+        "./scripts/build-appimage.sh",
+        "{{ .Path }}"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".goreleaser.yaml:34",
       "has": "sh ./scripts/build-appimage.sh",
-      "needs": {"files": [{"name": "build/appicon.png", "at": "scripts/build-appimage.sh:17"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "build/appicon.png",
+            "at": "scripts/build-appimage.sh:17"
+          }
+        ]
+      },
       "what": "Packages the built Linux installer binary into a zipped AppImage and emits its SHA-256 sidecar.",
       "in_daodan": "not measured"
     },
@@ -377,12 +840,23 @@
       "kind": "builds",
       "unit": "installer",
       "root": ".",
-      "argv": ["sh", "./scripts/render-plist.sh", "{{ .Version }}"],
+      "argv": [
+        "sh",
+        "./scripts/render-plist.sh",
+        "{{ .Version }}"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": ".goreleaser.yaml:99",
       "has": "sh ./scripts/render-plist.sh",
-      "needs": {"files": [{"name": "build/darwin/Info.release.plist", "at": "scripts/render-plist.sh:8"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "build/darwin/Info.release.plist",
+            "at": "scripts/render-plist.sh:8"
+          }
+        ]
+      },
       "what": "Renders the macOS bundle Info.plist with the release version into dist/darwin/Info.plist.",
       "in_daodan": "not measured"
     },
@@ -393,13 +867,35 @@
       "interface": "Desktop shell",
       "surface": "webview",
       "root": ".",
-      "argv": ["task", "dev"],
+      "argv": [
+        "task",
+        "dev"
+      ],
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:12",
       "has": "dev:",
-      "needs": {"tools": [{"name": "task", "at": "Taskfile.yml:1"}, {"name": "wails", "at": "Taskfile.yml:15"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "wails.json:7"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "wails",
+            "at": "Taskfile.yml:15"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:7"
+          }
+        ]
+      },
       "what": "Starts the Wails desktop webview installer in development mode with live-reloading frontend (adding -tags webkit2_41 on Linux).",
       "in_daodan": "not measured"
     },
@@ -409,14 +905,32 @@
       "interface": "Desktop shell",
       "surface": "webview",
       "root": ".",
-      "argv": ["wails", "dev"],
+      "argv": [
+        "wails",
+        "dev"
+      ],
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Taskfile.yml:15",
       "has": "wails dev",
       "inside": "Taskfile.yml",
-      "needs": {"tools": [{"name": "wails", "at": "Taskfile.yml:15"}, {"name": "go", "at": "go.mod:3"}, {"name": "bun", "at": "wails.json:7"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "wails",
+            "at": "Taskfile.yml:15"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:7"
+          }
+        ]
+      },
       "what": "Launches the Go Wails desktop host and webview window while supervising frontend:dev:watcher (bun run dev).",
       "note": "Pass -tags webkit2_41 on Linux (Taskfile.yml:15). wails.json:8 sets frontend:dev:serverUrl to auto.",
       "in_daodan": "not measured"
@@ -427,15 +941,40 @@
       "interface": "Installer UI",
       "surface": "web",
       "root": "frontend",
-      "argv": ["bun", "run", "--bun", "vite", "dev"],
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "vite",
+        "dev"
+      ],
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "frontend/package.json:10",
       "has": "\"dev\": \"bun run --bun vite dev\"",
-      "also_in": ["wails.json:7"],
-      "before": [{"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Taskfile.yml:29"}],
-      "needs": {"tools": [{"name": "bun", "at": "wails.json:7"}]},
+      "also_in": [
+        "wails.json:7"
+      ],
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Taskfile.yml:29"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "wails.json:7"
+          }
+        ]
+      },
       "what": "Starts the standalone SvelteKit Vite development server for the installer UI (without Go Wails bindings unless hosted by wails dev).",
       "in_daodan": "not measured"
     },
@@ -445,14 +984,39 @@
       "interface": "Installer UI",
       "surface": "web",
       "root": "frontend",
-      "argv": ["bun", "run", "--bun", "vite", "preview"],
+      "argv": [
+        "bun",
+        "run",
+        "--bun",
+        "vite",
+        "preview"
+      ],
       "port": null,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "frontend/package.json:13",
       "has": "\"preview\": \"bun run --bun vite preview\"",
-      "before": [{"root": "frontend", "argv": ["bun", "run", "--bun", "vite", "build"], "declared_in": "frontend/package.json:11"}],
-      "needs": {"tools": [{"name": "bun", "at": "frontend/package.json:13"}]},
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "run",
+            "--bun",
+            "vite",
+            "build"
+          ],
+          "declared_in": "frontend/package.json:11"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "frontend/package.json:13"
+          }
+        ]
+      },
       "what": "Serves the built static SvelteKit frontend bundle locally via Vite preview.",
       "in_daodan": "not measured"
     },
@@ -462,15 +1026,46 @@
       "interface": "Desktop shell",
       "surface": "webview",
       "root": ".",
-      "argv": ["dlv", "debug", "."],
+      "argv": [
+        "dlv",
+        "debug",
+        "."
+      ],
       "source": "proposal",
       "grade": "proposto",
       "before": [
-        {"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "scripts/build-frontend.sh:6"},
-        {"root": "frontend", "argv": ["bun", "run", "build"], "declared_in": "scripts/build-frontend.sh:7"}
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "scripts/build-frontend.sh:6"
+        },
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "run",
+            "build"
+          ],
+          "declared_in": "scripts/build-frontend.sh:7"
+        }
       ],
-      "needs": {"tools": [{"name": "dlv", "at": "go.mod:1"}]},
-      "rests_on": ["main.go:23", "go.mod:1", "scripts/build-frontend.sh:7"],
+      "needs": {
+        "tools": [
+          {
+            "name": "dlv",
+            "at": "go.mod:1"
+          }
+        ]
+      },
+      "rests_on": [
+        "main.go:23",
+        "go.mod:1",
+        "scripts/build-frontend.sh:7"
+      ],
       "why": "No debug configuration is declared; Delve (dlv debug .) is Go's standard debugger for launching the Wails desktop binary with embedded frontend assets (add --build-flags='-tags webkit2_41' on Linux).",
       "what": "Starts the Go Wails desktop application under the Delve debugger.",
       "in_daodan": "not measured"
@@ -481,11 +1076,31 @@
       "interface": "Installer UI",
       "surface": "web",
       "root": "frontend",
-      "argv": ["bun", "--inspect", "run", "--bun", "vite", "dev"],
+      "argv": [
+        "bun",
+        "--inspect",
+        "run",
+        "--bun",
+        "vite",
+        "dev"
+      ],
       "source": "proposal",
       "grade": "proposto",
-      "before": [{"root": "frontend", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": "Taskfile.yml:29"}],
-      "rests_on": ["frontend/package.json:10", "frontend/vite.config.ts:13"],
+      "before": [
+        {
+          "root": "frontend",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "Taskfile.yml:29"
+        }
+      ],
+      "rests_on": [
+        "frontend/package.json:10",
+        "frontend/vite.config.ts:13"
+      ],
       "why": "No debug configuration is declared; Bun's --inspect flag attaches a debugger to the Vite frontend dev server.",
       "what": "Starts the SvelteKit Vite dev server with Bun's inspector enabled.",
       "in_daodan": "not measured"
@@ -495,8 +1110,13 @@
     {
       "name": "GDK_BACKEND",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts", "debug"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
       "read_in": "backend_linux.go:13",
       "required": false,
       "feature": "GTK display backend override on Linux",
@@ -507,9 +1127,16 @@
     {
       "name": "LOCALAPPDATA",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts"],
-      "read_in": ["discord/paths_windows.go:13", "discord/paths_windows.go:36"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "discord/paths_windows.go:13",
+        "discord/paths_windows.go:36"
+      ],
       "required": false,
       "feature": "automatic Windows Discord discovery and default browse directory",
       "default_in": "discord/paths_windows.go:39",
@@ -519,8 +1146,12 @@
     {
       "name": "PROGRAMDATA",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "discord/paths_windows.go:14",
       "required": false,
       "feature": "Windows ProgramData Discord discovery",
@@ -531,8 +1162,12 @@
     {
       "name": "USERNAME",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "discord/paths_windows.go:14",
       "required": false,
       "feature": "Windows ProgramData Discord discovery",
@@ -543,9 +1178,16 @@
     {
       "name": "HOME",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts"],
-      "read_in": ["discord/paths_linux.go:89", "discord/assets/app_index.js:18"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "discord/paths_linux.go:89",
+        "discord/assets/app_index.js:18"
+      ],
       "required": false,
       "feature": "fallback Linux browse folder and injected Discord loader config resolution",
       "default_in": "discord/assets/app_index.js:18",
@@ -555,8 +1197,12 @@
     {
       "name": "XDG_CONFIG_HOME",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
       "read_in": "discord/assets/app_index.js:19",
       "required": false,
       "feature": "custom BetterDiscord config directory on Linux",
@@ -567,8 +1213,13 @@
     {
       "name": "WSL_DISTRO_NAME",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "wsl/wsl.go:34",
       "required": false,
       "feature": "WSL environment detection",
@@ -579,8 +1230,13 @@
     {
       "name": "WSL_INTEROP",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["starts", "tests"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
       "read_in": "wsl/wsl.go:51",
       "required": false,
       "feature": "WSL interop metadata",
@@ -592,14 +1248,30 @@
       "name": "RELEASE_OS",
       "secret": false,
       "units": [],
-      "used_for": ["builds", "release"],
-      "read_in": [".goreleaser.yaml:16", ".goreleaser.yaml:37", ".goreleaser.yaml:60", ".goreleaser.yaml:140"],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".goreleaser.yaml:16",
+        ".goreleaser.yaml:37",
+        ".goreleaser.yaml:60",
+        ".goreleaser.yaml:140"
+      ],
       "required": false,
       "feature": "selecting the OS leg built by GoReleaser",
       "default_in": ".goreleaser.yaml:16",
       "set_in": [
-        {"where": "ci", "at": ".github/workflows/release.yml:125", "how": "variable"},
-        {"where": "ci", "at": ".github/workflows/snapshot.yml:59", "how": "variable"}
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:125",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/snapshot.yml:59",
+          "how": "variable"
+        }
       ],
       "what": "Selects which single OS target (linux, windows, darwin) GoReleaser compiles; defaults to host GOOS."
     },
@@ -607,47 +1279,85 @@
       "name": "GORELEASER_CURRENT_TAG",
       "secret": false,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release.yml:119",
       "required": false,
       "feature": "manual workflow_dispatch re-release of an existing tag",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:119", "how": "variable"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:119",
+          "how": "variable"
+        }
+      ],
       "what": "Pins the release tag passed to GoReleaser during manual workflow_dispatch runs."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
+      "used_for": [
+        "release"
+      ],
       "read_in": ".github/workflows/release.yml:117",
       "required": true,
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:117", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:117",
+          "how": "secret"
+        }
+      ],
       "what": "GitHub Actions token used by GoReleaser to create and upload GitHub release assets."
     },
     {
       "name": "GH_PAT",
       "secret": true,
       "units": [],
-      "used_for": ["release"],
-      "read_in": [".goreleaser.yaml:197", ".goreleaser.yaml:224"],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".goreleaser.yaml:197",
+        ".goreleaser.yaml:224"
+      ],
       "required": false,
       "feature": "cross-repo publishing to BetterDiscord/homebrew-tap and betterdiscord/winget-pkgs",
       "default_in": null,
-      "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:124", "how": "secret"}],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:124",
+          "how": "secret"
+        }
+      ],
       "what": "Personal access token used by GoReleaser for Homebrew tap commits and winget-pkgs pull requests (falls back to GITHUB_TOKEN in release.yml)."
     },
     {
       "name": "PKG_CONFIG_PATH",
       "secret": false,
-      "units": ["installer"],
-      "used_for": ["builds", "starts"],
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
       "read_in": "README.md:160",
       "required": false,
       "feature": "locating GTK/WebKitGTK pkg-config files on Fedora Linux",
       "default_in": null,
-      "set_in": [{"where": "docs", "at": "README.md:160", "how": "literal"}],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:160",
+          "how": "literal"
+        }
+      ],
       "what": "Documented pkg-config search path needed on Fedora Linux for Wails GTK/WebKitGTK compilation."
     }
   ],

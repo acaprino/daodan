@@ -47,7 +47,7 @@
     "github-actions"
    ],
    "runnable": false,
-   "type": null,
+   "type": "workspace",
    "description": "Gradle root of AntennaPod: declares the plugins, the shared Checkstyle and SpotBugs configuration and the 37 subprojects; it has no code of its own."
   },
   {
@@ -1692,8 +1692,8 @@
     "view-binding"
    ],
    "runnable": false,
-   "type": "library",
-   "description": "The translated string resources of the app."
+   "type": "config",
+   "description": "The translated string resources of the app, with no code of its own."
   },
   {
    "name": ":ui:notifications",

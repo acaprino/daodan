@@ -35,7 +35,8 @@
       "has": "test:",
       "what": "Runs tests of the root module.",
       "in_daodan": "not measured",
-      "runner": "go test"
+      "runner": "go test",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -51,7 +52,8 @@
       "has": "test:table:",
       "what": "Runs the table package tests.",
       "in_daodan": "not measured",
-      "runner": "go test"
+      "runner": "go test",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -67,7 +69,8 @@
       "has": "test:tree:",
       "what": "Runs the tree package tests.",
       "in_daodan": "not measured",
-      "runner": "go test"
+      "runner": "go test",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -88,102 +91,18 @@
       "has": "go test -race",
       "what": "Runs the root Go tests with race detection and emits a coverage profile.",
       "in_daodan": "not measured",
-      "runner": "go test"
-    },
-    {
-      "kind": "starts",
-      "unit": "examples",
-      "root": "examples",
-      "argv": [
-        "go",
-        "run",
-        "./layout"
-      ],
-      "source": "convention",
-      "declared_in": "examples/go.mod:1",
-      "has": "module examples",
-      "configured_in": "examples/layout/main.go:36",
-      "what": "Prints the local layout example.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "examples",
-      "root": "examples",
-      "argv": [
-        "go",
-        "run",
-        "./table/languages"
-      ],
-      "source": "convention",
-      "declared_in": "examples/go.mod:1",
-      "has": "module examples",
-      "configured_in": "examples/table/languages/main.go:14",
-      "what": "Prints a styled language table.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "examples",
-      "root": "examples",
-      "argv": [
-        "go",
-        "run",
-        "./color/bubbletea"
-      ],
-      "source": "convention",
-      "declared_in": "examples/go.mod:1",
-      "has": "module examples",
-      "configured_in": "examples/color/bubbletea/main.go:152",
-      "what": "Starts the interactive Bubble Tea color example.",
-      "surface": "tui",
-      "interactive": true,
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": "examples",
-      "root": "examples",
-      "argv": [
-        "go",
-        "run",
-        "./ssh"
-      ],
-      "source": "convention",
-      "declared_in": "examples/go.mod:1",
-      "has": "module examples",
-      "configured_in": "examples/ssh/main.go:132",
-      "what": "Starts the separate SSH example, listening on the declared TCP port.",
-      "port": 3456,
-      "port_in": "examples/ssh/main.go:133",
-      "note": "The source binds all interfaces and uses a separate host-key path. The root library does not start this service.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "runner": "go test",
+      "scope": "unit"
     }
   ],
   "environment": [],
   "logins": [],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "charm.land/lipgloss/v2",
-      "what": "The root library cannot start independently.",
-      "why": "Runnable packages are in the separate examples module."
-    },
-    {
       "class": "outside_repository",
       "unit": "charm.land/lipgloss/v2",
       "what": "Release and build workflow implementations are shared.",
       "why": "The pinned workflow delegates to charmbracelet/meta."
-    },
-    {
-      "class": "no_tests",
-      "unit": "examples",
-      "what": "The examples module has no tests.",
-      "why": "No _test.go file under examples; the Taskfile and the coverage workflow run go test from the root module, which does not include it (examples/go.mod:1)."
     }
   ]
 }

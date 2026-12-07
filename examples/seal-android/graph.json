@@ -42,7 +42,10 @@
         "room",
         "ktfmt",
         "github-actions"
-      ]
+      ],
+      "runnable": false,
+      "type": "workspace",
+      "description": "Root Gradle build that declares the plugin aliases and the modules of the Seal app."
     },
     {
       "name": ":app",
@@ -94,7 +97,10 @@
         "junit4",
         "espresso",
         "ktfmt"
-      ]
+      ],
+      "runnable": true,
+      "type": "android",
+      "description": "Jetpack Compose Android app that downloads video and audio with an embedded yt-dlp, FFmpeg and aria2c."
     },
     {
       "name": ":color",
@@ -130,7 +136,10 @@
         "material3",
         "monet",
         "material-color-utilities"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Android library generating Material You dynamic color schemes for the app's Compose theme."
     },
     {
       "name": ":buildSrc",
@@ -151,7 +160,10 @@
       "technologies": [
         "kotlin",
         "gradle-kotlin-dsl"
-      ]
+      ],
+      "runnable": false,
+      "type": "tooling",
+      "description": "Gradle build logic holding the app's version definitions used at configuration time."
     }
   ],
   "module_edges": [

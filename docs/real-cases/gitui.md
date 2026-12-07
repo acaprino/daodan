@@ -24,8 +24,8 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 0 |
 | external calls | 0 |
 | stores | 2 |
-| declared commands | 27 |
-| proposed commands | 1 |
+| declared commands | 25 |
+| proposed commands | 0 |
 | environment variables | 2 |
 | of which secret | 0 |
 | logins | 0 |
@@ -163,9 +163,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | asyncgit | library | asyncgit | cargo | asyncgit/Cargo.toml | Cargo.lock | rust | rust, cargo, git2, gix | no | Runs git2 operations asynchronously for the interface. |
 | filetreelist | library | filetreelist | cargo | filetreelist/Cargo.toml | Cargo.lock | rust | rust, cargo | no | File tree over a sorted path list, with navigation, folding and scrolling. |
 | git2-hooks | library | git2-hooks | cargo | git2-hooks/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Runs Git hooks on top of git2. |
-| git2-testing | library | git2-testing | cargo | git2-testing/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Helpers to write unit tests on top of git2. |
+| git2-testing | test | git2-testing | cargo | git2-testing/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Helpers to write unit tests on top of git2. |
 | scopetime | library | scopetime | cargo | scopetime/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Logs the run time of a scope. |
-| invalidstring | library | invalidstring | cargo | invalidstring/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Invalid string data for the tests of asyncgit. |
+| invalidstring | test | invalidstring | cargo | invalidstring/Cargo.toml | Cargo.lock | rust | rust, cargo | no | Invalid string data for the tests of asyncgit. |
 
 ## 7. Edges between modules
 
@@ -226,7 +226,7 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | also_in | note | needs | before | surface | launcher | whole_system | runner | env | scope | evidence |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | also_in | note | needs | before | surface | launcher | whole_system | runner | scope | env | evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | prepares | gitui |  | . | cargo, install, gitui, --locked | project | dichiarato | README.md:240 | cargo install gitui --locked | Install the published GitUI package; this is separate from the pinned local build. | not measured |  |  |  |  |  |  |  |  |  |  |  |
 | prepares | gitui |  | . | cargo, install, --path, ., --force, --locked | ci | dichiarato | .github/workflows/ci.yml:76 | cargo install --path | Install the binary from the pinned workspace with its lockfile. | not measured | .github/workflows/ci.yml:156 |  |  |  |  |  |  |  |  |  |  |
@@ -245,22 +245,18 @@ None.
 | debug | gitui | GitUI terminal app | . | make, debug | project | dichiarato | Makefile:15 | debug: | Run the terminal app with backtraces and timing enabled. | not measured |  |  | `{"tools": [{"name": "Make and Cargo", "at": "Makefile:15"}]}` |  | tui |  |  |  |  |  |  |
 | debug | gitui | GitUI terminal app | . | make, profile | project | dichiarato | Makefile:9 | profile: | Profiles the release-mode terminal app with the timing feature and symbol information. | not measured |  |  | `{"tools": [{"name": "Make and cargo-flamegraph", "at": "Makefile:10"}]}` |  | tui |  |  |  |  |  |  |
 | debug | gitui | GitUI terminal app | . |  | project | dichiarato | .vscode/launch.json:5 | (OSX) Launch | Launch the debug binary using the checked-in macOS VS Code LLDB configuration. | not measured |  |  | `{"tools": [{"name": "VS Code LLDB debug adapter", "at": ".vscode/launch.json:6"}]}` | `[{"root": ".", "argv": ["cargo", "build"], "declared_in": ".github/workflows/ci.yml:54"}]` | tui | `{"tool": "vscode", "type": "lldb", "name": "(OSX) Launch"}` |  |  |  |  |  |
-| tests |  |  | . | make, test | ci | dichiarato | .github/workflows/ci.yml:66 | make test | Run native workspace tests with Cargo Nextest. | not measured | Makefile:94 |  | `{"tools": [{"name": "cargo-nextest", "at": ".github/workflows/ci.yml:50"}, {"name": "gpgsm on Linux and GnuPG on macOS for signing tests", "at": ".github/workflows/ci.yml:59"}]}` |  |  |  | yes | cargo nextest |  |  |  |
-| tests |  |  | . | make, test-linux-musl | ci | dichiarato | .github/workflows/ci.yml:154 | make test-linux-musl | Run workspace tests with the x86-64 Linux musl target. | not measured | Makefile:62 |  | `{"tools": [{"name": "cargo-nextest and musl-tools", "at": ".github/workflows/ci.yml:135"}, {"name": "gpgsm for signing tests", "at": ".github/workflows/ci.yml:142"}]}` |  |  |  | yes | cargo nextest |  |  |  |
-| tests |  |  | . | make, test-linux-arm | ci | dichiarato | .github/workflows/ci.yml:220 | make test-linux-arm | Run the aarch64 workspace tests in QEMU using the documented test filter. | not measured | Makefile:70 |  | `{"tools": [{"name": "cargo-nextest, QEMU, ARM sysroot and signing tools", "at": ".github/workflows/ci.yml:189"}]}` |  |  |  | yes | cargo nextest | `{"CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER": "qemu-aarch64-static -L /usr/aarch64-linux-gnu"}` |  |  |
-| tests | gitui |  | . | cargo, test | convention | dichiarato | Cargo.toml:2 | name = "gitui" | Unit tests of the binary crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test |  | unit | src/components/textinput.rs:737 |
-| tests | asyncgit |  | asyncgit | cargo, test | convention | dichiarato | asyncgit/Cargo.toml:2 | name = "asyncgit" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test |  | unit | asyncgit/src/asyncjob/mod.rs:225 |
-| tests | filetreelist |  | filetreelist | cargo, test | convention | dichiarato | filetreelist/Cargo.toml:2 | name = "filetreelist" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test |  | unit | filetreelist/src/filetreeitems.rs:388 |
-| tests | git2-hooks |  | git2-hooks | cargo, test | convention | dichiarato | git2-hooks/Cargo.toml:2 | name = "git2-hooks" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test |  | unit | git2-hooks/src/lib.rs:375 |
-| builds | git2-testing |  | git2-testing | cargo, build | convention | dichiarato | git2-testing/Cargo.toml:2 | name = "git2-testing" | Compiles the crate; it has no tests of its own. | not measured |  |  |  |  |  |  |  |  |  |  |  |
+| tests |  |  | . | make, test | ci | dichiarato | .github/workflows/ci.yml:66 | make test | Run native workspace tests with Cargo Nextest. | not measured | Makefile:94 |  | `{"tools": [{"name": "cargo-nextest", "at": ".github/workflows/ci.yml:50"}, {"name": "gpgsm on Linux and GnuPG on macOS for signing tests", "at": ".github/workflows/ci.yml:59"}]}` |  |  |  | yes | cargo nextest | unit |  |  |
+| tests |  |  | . | make, test-linux-musl | ci | dichiarato | .github/workflows/ci.yml:154 | make test-linux-musl | Run workspace tests with the x86-64 Linux musl target. | not measured | Makefile:62 |  | `{"tools": [{"name": "cargo-nextest and musl-tools", "at": ".github/workflows/ci.yml:135"}, {"name": "gpgsm for signing tests", "at": ".github/workflows/ci.yml:142"}]}` |  |  |  | yes | cargo nextest | unit |  |  |
+| tests |  |  | . | make, test-linux-arm | ci | dichiarato | .github/workflows/ci.yml:220 | make test-linux-arm | Run the aarch64 workspace tests in QEMU using the documented test filter. | not measured | Makefile:70 |  | `{"tools": [{"name": "cargo-nextest, QEMU, ARM sysroot and signing tools", "at": ".github/workflows/ci.yml:189"}]}` |  |  |  | yes | cargo nextest | unit | `{"CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER": "qemu-aarch64-static -L /usr/aarch64-linux-gnu"}` |  |
+| tests | gitui |  | . | cargo, test | convention | dichiarato | Cargo.toml:2 | name = "gitui" | Unit tests of the binary crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test | unit |  | src/components/textinput.rs:737 |
+| tests | asyncgit |  | asyncgit | cargo, test | convention | dichiarato | asyncgit/Cargo.toml:2 | name = "asyncgit" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test | unit |  | asyncgit/src/asyncjob/mod.rs:225 |
+| tests | filetreelist |  | filetreelist | cargo, test | convention | dichiarato | filetreelist/Cargo.toml:2 | name = "filetreelist" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test | unit |  | filetreelist/src/filetreeitems.rs:388 |
+| tests | git2-hooks |  | git2-hooks | cargo, test | convention | dichiarato | git2-hooks/Cargo.toml:2 | name = "git2-hooks" | Unit tests of the crate. | not measured |  | The Makefile and CI run them through `cargo nextest run --workspace`. |  |  |  |  |  | cargo test | unit |  | git2-hooks/src/lib.rs:375 |
 | builds | scopetime |  | scopetime | cargo, build | convention | dichiarato | scopetime/Cargo.toml:2 | name = "scopetime" | Compiles the crate; it has no tests of its own. | not measured |  |  |  |  |  |  |  |  |  |  |  |
-| builds | invalidstring |  | invalidstring | cargo, build | convention | dichiarato | invalidstring/Cargo.toml:2 | name = "invalidstring" | Compiles the crate; it has no tests of its own. | not measured |  |  |  |  |  |  |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | rests_on | surface | before | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | gitui | GitUI terminal app | . | gitui | proposal | proposto | Run the installed GitUI binary in the current Git repository. | The install creates the gitui binary, whose entry point accepts a local repository. | README.md:240, src/main.rs:161 | tui | `[{"root": ".", "argv": ["cargo", "install", "--path", ".", "--force", "--locked"], "declared_in": ".github/workflows/ci.yml:76"}]` | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -292,6 +288,5 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-|  | Workspace support crates have no standalone app startup. | The root binary uses runtime and test-only path crates. | not_started |
 | gitui | Release archives, clippy, formatting and license reports are separate tasks. | The Makefile packages or checks builds outside the primary lifecycle commands. | other_kind |
 | gitui | Remote Git operations use current repository credentials when required. | The local terminal workflow has no separate GitUI sign-in. | external_account_required |

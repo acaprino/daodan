@@ -75,7 +75,10 @@
         "declared_in": ".github/workflows/build.yml:97",
         "runner": "cargo-nextest",
         "source": "ci"
-      }
+      },
+      "runnable": true,
+      "type": "desktop",
+      "description": "The Halloy IRC client, a native desktop application built with iced."
     },
     {
       "name": "data",
@@ -126,7 +129,10 @@
         "declared_in": ".github/workflows/build.yml:97",
         "runner": "cargo-nextest",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Client state and storage of Halloy: configuration, buffers, SQLite history with full-text search, previews, keyring and file uploads."
     },
     {
       "name": "ipc",
@@ -149,7 +155,10 @@
         "cargo",
         "tokio",
         "interprocess"
-      ]
+      ],
+      "runnable": false,
+      "type": "library",
+      "description": "Local inter-process channel that passes URLs from a second Halloy launch to the running instance."
     },
     {
       "name": "irc",
@@ -185,7 +194,10 @@
         "declared_in": ".github/workflows/build.yml:97",
         "runner": "cargo-nextest",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "Async IRC connection layer: TLS, WebSocket, proxies and Tor transports with message codec."
     },
     {
       "name": "irc_proto",
@@ -216,7 +228,10 @@
         "declared_in": ".github/workflows/build.yml:97",
         "runner": "cargo-nextest",
         "source": "ci"
-      }
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "IRC protocol messages, commands and their parser."
     },
     {
       "name": null,
@@ -255,7 +270,10 @@
         "command": "bun run docs:dev",
         "declared_in": "docs/package.json:9",
         "port": null
-      }
+      },
+      "runnable": false,
+      "type": "docs",
+      "description": "The VitePress documentation site of Halloy."
     }
   ],
   "module_edges": [

@@ -171,9 +171,9 @@
         "port": null
       },
       "test": null,
-      "runnable": true,
-      "type": "cli",
-      "description": "Container with a shell script that sends generated votes to the vote app with Apache Bench."
+      "runnable": false,
+      "type": "tooling",
+      "description": "Development helper container that seeds the database by sending generated votes to the vote app with Apache Bench."
     }
   ],
   "module_edges": [

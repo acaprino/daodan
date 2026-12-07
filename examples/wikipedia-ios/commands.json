@@ -294,7 +294,11 @@
       },
       "runner": "XCTest / Swift Testing",
       "scope": "unit",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia",
+        "WMF"
+      ]
     },
     {
       "kind": "builds",
@@ -371,7 +375,12 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:93"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "WidgetsExtension",
+        "ContinueReadingWidget",
+        "NotificationServiceExtension"
+      ]
     },
     {
       "kind": "tests",
@@ -465,7 +474,11 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:129"
       ],
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia",
+        "WMF"
+      ]
     },
     {
       "kind": "builds",
@@ -889,7 +902,10 @@
       },
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
       "surface": "ios",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ]
     },
     {
       "kind": "tests",
@@ -972,7 +988,10 @@
       },
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
       "surface": "ios",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ]
     },
     {
       "kind": "tests",
@@ -1060,7 +1079,10 @@
       },
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
       "surface": "ios",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ]
     },
     {
       "kind": "builds",
@@ -1226,7 +1248,10 @@
       "scope": "ui",
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:30",
       "surface": "ios",
-      "interface": "Wikipedia iOS reader"
+      "interface": "Wikipedia iOS reader",
+      "targets": [
+        "Wikipedia"
+      ]
     },
     {
       "kind": "builds",
@@ -1294,6 +1319,42 @@
           }
         ]
       }
+    },
+    {
+      "kind": "tests",
+      "unit": "WMFLocalizations",
+      "root": "WMFLocalizations",
+      "argv": [
+        "swift",
+        "test"
+      ],
+      "runner": "XCTest",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "WMFLocalizations/Package.swift:32",
+      "has": "name: \"WMFLocalizationsTests\"",
+      "evidence": "WMFLocalizations/Tests/WMFLocalizationsTests/WMFLocalizationsTests.swift:7",
+      "what": "Unit tests of the localization package.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "WMFTestKitchen",
+      "root": "WMFTestKitchen",
+      "argv": [
+        "swift",
+        "test"
+      ],
+      "runner": "XCTest",
+      "scope": "unit",
+      "source": "convention",
+      "declared_in": "WMFTestKitchen/Package.swift:21",
+      "has": "name: \"WMFTestKitchenTests\"",
+      "evidence": "WMFTestKitchen/Tests/WMFTestKitchenTests/WMFTestKitchenTests.swift:6",
+      "what": "Unit tests of the Test Kitchen client package.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

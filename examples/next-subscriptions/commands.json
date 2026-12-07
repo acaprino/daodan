@@ -223,20 +223,15 @@
       "unit": ".",
       "root": ".",
       "argv": [
-        "npm",
+        "pnpm",
         "run",
-        "supabase:stop",
-        "&&",
-        "npm",
-        "run",
-        "supabase:start"
+        "supabase:restart"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "declared_in": "package.json:15",
-      "has": "npm run supabase:stop && npm run supabase:start",
+      "has": "\"supabase:restart\"",
       "port": 54321,
       "port_in": "supabase/config.toml:8",
       "needs": {
@@ -596,23 +591,15 @@
       "unit": ".",
       "root": ".",
       "argv": [
-        "npx",
-        "supabase",
-        "gen",
-        "types",
-        "typescript",
-        "--local",
-        "--schema",
-        "public",
-        ">",
-        "types_db.ts"
+        "pnpm",
+        "run",
+        "supabase:generate-types"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "declared_in": "package.json:18",
-      "has": "npx supabase gen types typescript --local --schema public > types_db.ts",
+      "has": "\"supabase:generate-types\"",
       "needs": {
         "commands": [
           {

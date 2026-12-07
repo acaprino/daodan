@@ -49,8 +49,8 @@
         "Bubble Tea",
         "Lip Gloss"
       ],
-      "runnable": true,
-      "type": "tui",
+      "runnable": false,
+      "type": "example",
       "description": "Example programs of Lip Gloss in a separate Go module: standalone programs that print styled output, interactive Bubble Tea examples and an SSH server demo."
     }
   ],

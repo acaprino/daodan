@@ -192,7 +192,7 @@
         "source": "convention"
       },
       "runnable": false,
-      "type": "library",
+      "type": "test",
       "description": "xUnit test project: theme contrast, image comparison and Yandex upload tests."
     },
     {

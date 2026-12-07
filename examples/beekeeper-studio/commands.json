@@ -1439,24 +1439,6 @@
   ],
   "gaps": [
     {
-      "class": "not_started",
-      "unit": "bks-root",
-      "what": "bks-root has no runtime of its own",
-      "why": "Private pnpm workspace root; its bks:dev and electron:serve scripts delegate to apps/studio."
-    },
-    {
-      "class": "no_tests",
-      "unit": "html",
-      "what": "apps/ui-kit/examples/html has no test suite",
-      "why": "Standalone Vite HTML demo with dev, build, and preview scripts only."
-    },
-    {
-      "class": "no_tests",
-      "unit": "react",
-      "what": "apps/ui-kit/examples/react has no test suite",
-      "why": "Standalone Vite React demo with dev, build, lint, and preview scripts only."
-    },
-    {
       "class": "no_debug",
       "unit": "@beekeeperstudio/ui-kit",
       "what": "No declared debug command for @beekeeperstudio/ui-kit, html, or react",

@@ -46,7 +46,7 @@
         "bash"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "pnpm workspace root: the scripts that filter to the apps and the server package, Biome and the Dockerfiles."
     },
     {
@@ -269,9 +269,9 @@
         "react-email",
         "tailwindcss"
       ],
-      "runnable": true,
-      "type": "web",
-      "description": "React Email templates of Dokploy's notifications, with the React Email preview server."
+      "runnable": false,
+      "type": "library",
+      "description": "React Email templates of Dokploy's notifications, rendered by the server package when it sends them, with the React Email preview and export scripts."
     },
     {
       "name": "github.com/mauriciogm/dokploy/apps/monitoring",

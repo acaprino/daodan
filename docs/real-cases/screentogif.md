@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 32 |
 | stores | 13 |
 | declared commands | 13 |
-| proposed commands | 1 |
+| proposed commands | 0 |
 | environment variables | 7 |
 | of which secret | 2 |
 | logins | 2 |
@@ -831,7 +831,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | ScreenToGif.Native | library | ScreenToGif.Native | dotnet | ScreenToGif.Native/ScreenToGif.Native.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Native/ScreenToGif.Native.csproj:3"}]` | csharp, dotnet, wpf, winforms, win32 |  | no | Class library of the Win32 interop: external declarations, structs, constants and helpers. |  |
 | ScreenToGif.Util | library | ScreenToGif.Util | dotnet | ScreenToGif.Util/ScreenToGif.Util.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Util/ScreenToGif.Util.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-corelibraries, sharpcompress, system-drawing-common, named-pipes, ffmpeg, gifski |  | no | Class library of utilities: settings, codecs and encoders interop, inter-process channel, localization and helpers. |  |
 | ScreenToGif.ViewModel | library | ScreenToGif.ViewModel | dotnet | ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3"}]` | csharp, dotnet, wpf, kgysoft-drawing-core, sharpcompress, ffmpeg, gifski |  | no | Class library of the view models of the recorders and the editor, with export and upload presets and tasks. |  |
-| ScreenToGif.Test | library | ScreenToGif.Test | dotnet | ScreenToGif.Test/ScreenToGif.Test.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]` | csharp, dotnet, xunit, coverlet, wpf |  | no | xUnit test project: theme contrast, image comparison and Yandex upload tests. | `{"command": "dotnet test", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:13", "runner": "xunit", "source": "convention"}` |
+| ScreenToGif.Test | test | ScreenToGif.Test | dotnet | ScreenToGif.Test/ScreenToGif.Test.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net9.0-windows7.0", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]` | csharp, dotnet, xunit, coverlet, wpf |  | no | xUnit test project: theme contrast, image comparison and Yandex upload tests. | `{"command": "dotnet test", "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:13", "runner": "xunit", "source": "convention"}` |
 | Translator | windows | Other/Translator | dotnet | Other/Translator/Translator.csproj |  | csharp, xml | `[{"tool": "dotnet", "version": "net8.0-windows", "declared_in": "Other/Translator/Translator.csproj:3"}]` | csharp, dotnet, wpf, microsoft-windows-compatibility | `{"command": "dotnet run", "declared_in": "Other/Translator/Translator.csproj:4", "surface": "windows"}` | yes | WPF companion app to translate the localization resources of ScreenToGif. |  |
 
 ## 7. Edges between modules
@@ -1075,14 +1075,12 @@ None.
 | builds | Translator |  | Other/Translator | dotnet, build | convention | dichiarato | Other/Translator/Translator.csproj:1 | <Project Sdk="Microsoft.NET.Sdk"> | Builds the standalone .NET 8 WPF Translator utility. |  |  | `{"tools": [{"name": "dotnet", "at": "Other/Translator/Translator.csproj:3"}]}` | not measured |  |  |  |  |  |  |  |
 | starts | ScreenToGif | Desktop app | ScreenToGif | dotnet, run | convention | dichiarato | ScreenToGif/ScreenToGif.csproj:5 | <OutputType>WinExe</OutputType> | Starts the ScreenToGif Windows WPF desktop application. |  |  | `{"env": [{"name": "TEMP", "at": "ScreenToGif.Util/Settings/UserSettings.cs:1470"}, {"name": "APPDATA", "at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:302"}, {"name": "ProgramData", "at": "ScreenToGif.Util/PathHelper.cs:78"}, {"name": "PATH", "at": "ScreenToGif.Util/PathHelper.cs:94"}], "tools": [{"name": "dotnet", "at": "ScreenToGif/ScreenToGif.csproj:3"}]}` | not measured |  | Native Windows-only WPF GUI (net9.0-windows7.0); listens on no network port. Accepts optional CLI flags (-open, -region, -framerate, -limit, -capture, -download, -settings, -new, -lang, -softmode, -hardmode) or media file paths. |  | windows |  |  |  |
 | starts | Translator | Translator app | Other/Translator | dotnet, run | convention | dichiarato | Other/Translator/Translator.csproj:4 | <OutputType>WinExe</OutputType> | Starts the standalone ScreenToGif Translator WPF desktop utility. |  |  | `{"tools": [{"name": "dotnet", "at": "Other/Translator/Translator.csproj:3"}]}` | not measured |  | Native Windows-only WPF GUI (net8.0-windows); listens on no network port. |  | windows |  |  |  |
-| tests | ScreenToGif.Test |  | ScreenToGif.Test | dotnet, test | convention | dichiarato | ScreenToGif.Test/ScreenToGif.Test.csproj:13 | <PackageReference Include="xunit" /> | Runs the xUnit test suite covering WPF theme WCAG contrast, bitmap frame difference, and Yandex.Disk upload. |  |  | `{"tools": [{"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]}` | not measured |  | Requires Windows Desktop runtime for WPF ResourceDictionary loading in ThemeContrastTests; YandexUpload tests make live HTTPS requests against cloud-api.yandex.net. |  |  | xunit | unit | ScreenToGif.Test/A11Y/ThemeContrastTests.cs:66, ScreenToGif.Test/Facts/ImageComparison.cs:8, ScreenToGif.Test/Facts/YandexUpload.cs:15 |
+| tests | ScreenToGif.Test |  | ScreenToGif.Test | dotnet, test | convention | dichiarato | ScreenToGif.Test/ScreenToGif.Test.csproj:13 | <PackageReference Include="xunit" /> | Runs the xUnit test suite covering WPF theme WCAG contrast, bitmap frame difference, and Yandex.Disk upload. |  | ScreenToGif, ScreenToGif.ViewModel | `{"tools": [{"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]}` | not measured |  | Requires Windows Desktop runtime for WPF ResourceDictionary loading in ThemeContrastTests; YandexUpload tests make live HTTPS requests against cloud-api.yandex.net. |  |  | xunit | unit | ScreenToGif.Test/A11Y/ThemeContrastTests.cs:66, ScreenToGif.Test/Facts/ImageComparison.cs:8, ScreenToGif.Test/Facts/YandexUpload.cs:15 |
 | tests |  |  | . | dotnet, test, GifRecorder.sln | convention | dichiarato | GifRecorder.sln:26 | ScreenToGif.Test\ScreenToGif.Test.csproj | Runs the solution test suite via GifRecorder.sln. | yes |  | `{"tools": [{"name": "dotnet", "at": "ScreenToGif.Test/ScreenToGif.Test.csproj:3"}]}` | not measured |  |  |  |  | xunit | unit | ScreenToGif.Test/A11Y/ThemeContrastTests.cs:66 |
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | whole_system | port | surface | before | rests_on | note | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts |  | Desktop app | . | dotnet, run, --project, ScreenToGif/ScreenToGif.csproj | proposal | proposto | Starts the ScreenToGif desktop application from the repository root. | ScreenToGif is a single-process desktop application whose referenced libraries compile with it; no root script starts it, so dotnet run --project from the repository root launches the full product. | yes |  | windows | `[{"root": ".", "argv": ["dotnet", "restore", "GifRecorder.sln"], "declared_in": "GifRecorder.sln:1"}]` | GifRecorder.sln:16, ScreenToGif/ScreenToGif.csproj:5, ScreenToGif/App.xaml.cs:47 | Other/Translator is an independent companion app for translators and is not needed to run ScreenToGif. | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -1132,16 +1130,9 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| ScreenToGif.Domain | no start command for ScreenToGif.Domain | class library without WinExe/Exe OutputType or entry point | not_started |
-| ScreenToGif.Native | no start command for ScreenToGif.Native | Win32 P/Invoke class library | not_started |
-| ScreenToGif.Util | no start command for ScreenToGif.Util | utilities and codecs class library | not_started |
-| ScreenToGif.ViewModel | no start command for ScreenToGif.ViewModel | MVVM view-model class library | not_started |
-| ScreenToGif.Test | no start command for ScreenToGif.Test | xUnit test library executed via dotnet test | not_started |
-| ScreenToGif | no tests inside ScreenToGif module | tests live in the separate ScreenToGif.Test project | no_tests |
 | ScreenToGif.Domain | no tests for ScreenToGif.Domain | no test files exist in ScreenToGif.Model | no_tests |
 | ScreenToGif.Native | no tests for ScreenToGif.Native | no test files exist in ScreenToGif.Native | no_tests |
 | ScreenToGif.Util | no tests for ScreenToGif.Util | no test files exist in ScreenToGif.Util | no_tests |
-| ScreenToGif.ViewModel | no tests for ScreenToGif.ViewModel | no test files exist in ScreenToGif.ViewModel | no_tests |
 | Translator | no tests for Translator | no test project or test files cover Other/Translator | no_tests |
 | ScreenToGif | no automated Windows GUI / UI automation tests for Desktop app | ScreenToGif.Test only loads theme XAML color dictionaries in ThemeContrastTests and runs no WinAppDriver/UIAutomation window tests | no_ui_tests |
 | Translator | no automated UI tests for Translator app | Other/Translator has no tests | no_ui_tests |

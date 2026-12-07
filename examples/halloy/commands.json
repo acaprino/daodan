@@ -9,7 +9,16 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": ["cargo", "nextest", "run", "--locked", "--profile", "ci", "--workspace", "--all-targets"],
+      "argv": [
+        "cargo",
+        "nextest",
+        "run",
+        "--locked",
+        "--profile",
+        "ci",
+        "--workspace",
+        "--all-targets"
+      ],
       "runner": "cargo-nextest",
       "scope": "unit",
       "source": "ci",
@@ -18,11 +27,41 @@
       "has": "cargo nextest run --locked --profile ci --workspace --all-targets",
       "configured_in": ".config/nextest.toml:1",
       "before": [
-        {"root": ".", "argv": ["sudo", "apt", "install", "$(cat .github/linux-deps.txt)", "git", "mold", "clang"], "declared_in": ".github/workflows/build.yml:70"}
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "$(cat .github/linux-deps.txt)",
+            "git",
+            "mold",
+            "clang"
+          ],
+          "declared_in": ".github/workflows/build.yml:70"
+        }
       ],
       "needs": {
-        "files": [{"name": "Cargo.lock", "at": ".github/workflows/build.yml:97"}, {"name": ".config/nextest.toml", "at": ".config/nextest.toml:1"}],
-        "tools": [{"name": "rust", "at": ".github/workflows/build.yml:72"}, {"name": "cargo-nextest", "at": ".github/workflows/build.yml:95"}]
+        "files": [
+          {
+            "name": "Cargo.lock",
+            "at": ".github/workflows/build.yml:97"
+          },
+          {
+            "name": ".config/nextest.toml",
+            "at": ".config/nextest.toml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/build.yml:72"
+          },
+          {
+            "name": "cargo-nextest",
+            "at": ".github/workflows/build.yml:95"
+          }
+        ]
       },
       "what": "Runs all 215 workspace unit tests across halloy, data, irc, and irc_proto using cargo-nextest in CI.",
       "in_daodan": "not measured"
@@ -31,15 +70,31 @@
       "kind": "tests",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "halloy"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "halloy"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Cargo.toml:2",
       "has": "name = \"halloy\"",
-      "evidence": ["src/buffer/input_view.rs:3174", "src/buffer/input_view/exec.rs:70", "src/widget/reaction_row.rs:306"],
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "evidence": [
+        "src/buffer/input_view.rs:3174",
+        "src/buffer/input_view/exec.rs:70",
+        "src/widget/reaction_row.rs:306"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 20 unit tests in the halloy binary crate.",
       "in_daodan": "not measured"
     },
@@ -47,15 +102,31 @@
       "kind": "tests",
       "unit": "data",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "data"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "data"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "data/Cargo.toml:2",
       "has": "name = \"data\"",
-      "evidence": ["data/src/history/database.rs:1822", "data/src/config/keyring.rs:223", "data/src/command/alias.rs:274"],
-      "needs": {"tools": [{"name": "cargo", "at": "data/Cargo.toml:1"}]},
+      "evidence": [
+        "data/src/history/database.rs:1822",
+        "data/src/config/keyring.rs:223",
+        "data/src/command/alias.rs:274"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "data/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 181 unit tests in the data library crate.",
       "note": "data/src/history/legacy.rs:384 loads fixture data/tests/message/f525f6a90ec5667c6e9b6692ec03da4ce57dbc72.json as an ungated unit test; data/Cargo.toml:14 declares a message_tests feature that is currently unused by #[cfg] gates.",
       "in_daodan": "not measured"
@@ -64,15 +135,29 @@
       "kind": "tests",
       "unit": "irc",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "irc"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "irc"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "irc/Cargo.toml:2",
       "has": "name = \"irc\"",
-      "evidence": ["irc/src/codec.rs:124"],
-      "needs": {"tools": [{"name": "cargo", "at": "irc/Cargo.toml:1"}]},
+      "evidence": [
+        "irc/src/codec.rs:124"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "irc/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 4 codec unit tests in the irc library crate.",
       "in_daodan": "not measured"
     },
@@ -80,30 +165,60 @@
       "kind": "tests",
       "unit": "irc_proto",
       "root": ".",
-      "argv": ["cargo", "test", "-p", "irc_proto"],
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "irc_proto"
+      ],
       "runner": "cargo test",
       "scope": "unit",
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "irc/proto/Cargo.toml:2",
       "has": "name = \"irc_proto\"",
-      "evidence": ["irc/proto/src/parse.rs:204", "irc/proto/src/format.rs:87", "irc/proto/src/lib.rs:139"],
-      "needs": {"tools": [{"name": "cargo", "at": "irc/proto/Cargo.toml:1"}]},
+      "evidence": [
+        "irc/proto/src/parse.rs:204",
+        "irc/proto/src/format.rs:87",
+        "irc/proto/src/lib.rs:139"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "irc/proto/Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Runs the 10 IRCv3 parser and formatter unit tests in the irc_proto library crate.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "prepares",
       "unit": "halloy",
       "root": ".",
-      "argv": ["sudo", "apt", "install", "$(cat .github/linux-deps.txt)", "git", "mold", "clang"],
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "$(cat .github/linux-deps.txt)",
+        "git",
+        "mold",
+        "clang"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:70",
       "has": "sudo apt install $(cat .github/linux-deps.txt) git mold clang",
-      "needs": {"files": [{"name": ".github/linux-deps.txt", "at": ".github/workflows/build.yml:70"}]},
+      "needs": {
+        "files": [
+          {
+            "name": ".github/linux-deps.txt",
+            "at": ".github/workflows/build.yml:70"
+          }
+        ]
+      },
       "what": "Installs Linux native build libraries (D-Bus, udev, xkbcommon, fontconfig, ALSA, XCB) plus mold and clang for CI builds.",
       "in_daodan": "not measured"
     },
@@ -111,14 +226,29 @@
       "kind": "prepares",
       "unit": "halloy",
       "root": ".",
-      "argv": ["sudo", "apt", "install", "$(cat .github/linux-deps.txt)", "git"],
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "$(cat .github/linux-deps.txt)",
+        "git"
+      ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:44",
       "has": "sudo apt install $(cat .github/linux-deps.txt) git",
-      "also_in": [".github/workflows/nightly.yml:59"],
-      "needs": {"files": [{"name": ".github/linux-deps.txt", "at": ".github/workflows/release.yml:44"}]},
+      "also_in": [
+        ".github/workflows/nightly.yml:59"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": ".github/linux-deps.txt",
+            "at": ".github/workflows/release.yml:44"
+          }
+        ]
+      },
       "what": "Installs Linux native system libraries required for release packaging builds.",
       "in_daodan": "not measured"
     },
@@ -126,13 +256,28 @@
       "kind": "prepares",
       "unit": "halloy",
       "root": ".",
-      "argv": ["choco", "install", "innosetup", "--no-progress", "--yes"],
+      "argv": [
+        "choco",
+        "install",
+        "innosetup",
+        "--no-progress",
+        "--yes"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:66",
       "has": "choco install innosetup --no-progress --yes",
-      "also_in": [".github/workflows/nightly.yml:81"],
-      "needs": {"tools": [{"name": "chocolatey", "at": ".github/workflows/release.yml:66"}]},
+      "also_in": [
+        ".github/workflows/nightly.yml:81"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "chocolatey",
+            "at": ".github/workflows/release.yml:66"
+          }
+        ]
+      },
       "what": "Installs Inno Setup on Windows CI runners before packaging the Windows installer.",
       "in_daodan": "not measured"
     },
@@ -140,13 +285,27 @@
       "kind": "prepares",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "--offline", "fetch", "--manifest-path", "Cargo.toml", "--verbose"],
+      "argv": [
+        "cargo",
+        "--offline",
+        "fetch",
+        "--manifest-path",
+        "Cargo.toml",
+        "--verbose"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "assets/flatpak/org.squidowl.halloy.json:33",
       "has": "cargo --offline fetch --manifest-path Cargo.toml --verbose",
       "inside": "assets/flatpak/org.squidowl.halloy.json",
-      "needs": {"env": [{"name": "CARGO_HOME", "at": "assets/flatpak/org.squidowl.halloy.json:29"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "CARGO_HOME",
+            "at": "assets/flatpak/org.squidowl.halloy.json:29"
+          }
+        ]
+      },
       "what": "Pre-fetches Cargo crates from vendored Flatpak sources before offline compilation.",
       "in_daodan": "not measured"
     },
@@ -154,31 +313,61 @@
       "kind": "prepares",
       "unit": "docs",
       "root": "docs",
-      "argv": ["bun", "install", "--frozen-lockfile"],
+      "argv": [
+        "bun",
+        "install",
+        "--frozen-lockfile"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docs.yml:38",
       "has": "bun install --frozen-lockfile",
-      "also_in": [".github/workflows/pages.yml:46"],
+      "also_in": [
+        ".github/workflows/pages.yml:46"
+      ],
       "needs": {
-        "files": [{"name": "docs/package.json", "at": "docs/package.json:1"}, {"name": "docs/bun.lock", "at": "docs/bun.lock:1"}],
-        "tools": [{"name": "bun", "at": ".github/workflows/docs.yml:33"}]
+        "files": [
+          {
+            "name": "docs/package.json",
+            "at": "docs/package.json:1"
+          },
+          {
+            "name": "docs/bun.lock",
+            "at": "docs/bun.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bun",
+            "at": ".github/workflows/docs.yml:33"
+          }
+        ]
       },
       "what": "Installs VitePress and documentation dev dependencies with Bun using the locked lockfile.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--release"],
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/installation.md:85",
       "has": "cargo build --release",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Compiles the Halloy desktop client in release mode from source.",
       "in_daodan": "not measured"
     },
@@ -186,13 +375,25 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--features", "tor"],
+      "argv": [
+        "cargo",
+        "build",
+        "--features",
+        "tor"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/guides/optional-features.md:11",
       "has": "cargo build --features tor",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Compiles Halloy with optional embedded Tor (arti-client) transport enabled.",
       "in_daodan": "not measured"
     },
@@ -200,13 +401,26 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--release", "--features", "tor"],
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--features",
+        "tor"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "docs/guides/optional-features.md:14",
       "has": "cargo build --release --features tor",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Compiles Halloy in release mode with optional Tor transport enabled.",
       "in_daodan": "not measured"
     },
@@ -214,13 +428,25 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/build-macos.sh"],
+      "argv": [
+        "bash",
+        "scripts/build-macos.sh"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:21",
       "has": "bash scripts/build-macos.sh",
-      "also_in": [".github/workflows/nightly.yml:30"],
-      "needs": {"tools": [{"name": "rust", "at": ".github/workflows/release.yml:36"}]},
+      "also_in": [
+        ".github/workflows/nightly.yml:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/release.yml:36"
+          }
+        ]
+      },
       "what": "Builds a universal x86_64/aarch64 macOS Halloy.app bundle using the packaging profile.",
       "in_daodan": "not measured"
     },
@@ -228,14 +454,28 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "$PROFILE", "--locked", "--target=x86_64-apple-darwin"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "$PROFILE",
+        "--locked",
+        "--target=x86_64-apple-darwin"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/build-macos.sh:28",
       "has": "cargo build --profile $PROFILE --locked --target=x86_64-apple-darwin",
       "inside": "scripts/build-macos.sh",
-      "needs": {"env": [{"name": "MACOSX_DEPLOYMENT_TARGET", "at": "scripts/build-macos.sh:25"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "scripts/build-macos.sh:25"
+          }
+        ]
+      },
       "what": "Compiles the Intel macOS slice of the universal Halloy binary.",
       "in_daodan": "not measured"
     },
@@ -243,14 +483,28 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "$PROFILE", "--locked", "--target=aarch64-apple-darwin"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "$PROFILE",
+        "--locked",
+        "--target=aarch64-apple-darwin"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/build-macos.sh:29",
       "has": "cargo build --profile $PROFILE --locked --target=aarch64-apple-darwin",
       "inside": "scripts/build-macos.sh",
-      "needs": {"env": [{"name": "MACOSX_DEPLOYMENT_TARGET", "at": "scripts/build-macos.sh:25"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "scripts/build-macos.sh:25"
+          }
+        ]
+      },
       "what": "Compiles the Apple Silicon slice of the universal Halloy binary.",
       "in_daodan": "not measured"
     },
@@ -258,13 +512,27 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/package-macos.sh"],
+      "argv": [
+        "bash",
+        "scripts/package-macos.sh"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:178",
       "has": "bash scripts/package-macos.sh",
-      "also_in": [".github/workflows/nightly.yml:109"],
-      "before": [{"root": ".", "argv": ["bash", "scripts/build-macos.sh"], "declared_in": ".github/workflows/release.yml:21"}],
+      "also_in": [
+        ".github/workflows/nightly.yml:109"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "scripts/build-macos.sh"
+          ],
+          "declared_in": ".github/workflows/release.yml:21"
+        }
+      ],
       "what": "Packages the built Halloy.app bundle into a compressed macOS DMG disk image.",
       "in_daodan": "not measured"
     },
@@ -272,13 +540,25 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/build-windows.sh"],
+      "argv": [
+        "bash",
+        "scripts/build-windows.sh"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:74",
       "has": "bash scripts/build-windows.sh",
-      "also_in": [".github/workflows/nightly.yml:89"],
-      "needs": {"tools": [{"name": "cargo-edit", "at": ".github/workflows/release.yml:62"}]},
+      "also_in": [
+        ".github/workflows/nightly.yml:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-edit",
+            "at": ".github/workflows/release.yml:62"
+          }
+        ]
+      },
       "what": "Sets the package version from VERSION and compiles target/packaging/halloy.exe for x86_64 Windows.",
       "in_daodan": "not measured"
     },
@@ -286,7 +566,14 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--profile", "$PROFILE", "--locked", "--target=$TARGET"],
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "$PROFILE",
+        "--locked",
+        "--target=$TARGET"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -300,16 +587,43 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/build-windows-installer.sh"],
+      "argv": [
+        "bash",
+        "scripts/build-windows-installer.sh"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:120",
       "has": "bash scripts/build-windows-installer.sh",
       "before": [
-        {"root": ".", "argv": ["choco", "install", "innosetup", "--no-progress", "--yes"], "declared_in": ".github/workflows/release.yml:66"},
-        {"root": ".", "argv": ["bash", "scripts/build-windows.sh"], "declared_in": ".github/workflows/release.yml:74"}
+        {
+          "root": ".",
+          "argv": [
+            "choco",
+            "install",
+            "innosetup",
+            "--no-progress",
+            "--yes"
+          ],
+          "declared_in": ".github/workflows/release.yml:66"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "scripts/build-windows.sh"
+          ],
+          "declared_in": ".github/workflows/release.yml:74"
+        }
       ],
-      "needs": {"files": [{"name": "inno/halloy.iss", "at": "scripts/build-windows-installer.sh:4"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "inno/halloy.iss",
+            "at": "scripts/build-windows-installer.sh:4"
+          }
+        ]
+      },
       "what": "Builds the stable Windows Inno Setup installer executable.",
       "in_daodan": "not measured"
     },
@@ -317,14 +631,35 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/build-windows-installer.sh", "--nightly"],
+      "argv": [
+        "bash",
+        "scripts/build-windows-installer.sh",
+        "--nightly"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/nightly.yml:93",
       "has": "bash scripts/build-windows-installer.sh --nightly",
       "before": [
-        {"root": ".", "argv": ["choco", "install", "innosetup", "--no-progress", "--yes"], "declared_in": ".github/workflows/nightly.yml:81"},
-        {"root": ".", "argv": ["bash", "scripts/build-windows.sh"], "declared_in": ".github/workflows/nightly.yml:89"}
+        {
+          "root": ".",
+          "argv": [
+            "choco",
+            "install",
+            "innosetup",
+            "--no-progress",
+            "--yes"
+          ],
+          "declared_in": ".github/workflows/nightly.yml:81"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bash",
+            "scripts/build-windows.sh"
+          ],
+          "declared_in": ".github/workflows/nightly.yml:89"
+        }
       ],
       "what": "Builds the nightly Windows Inno Setup installer executable.",
       "in_daodan": "not measured"
@@ -333,13 +668,31 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/package-linux.sh", "package"],
+      "argv": [
+        "bash",
+        "scripts/package-linux.sh",
+        "package"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:30",
       "has": "bash scripts/package-linux.sh package",
-      "also_in": [".github/workflows/nightly.yml:39"],
-      "before": [{"root": ".", "argv": ["sudo", "apt", "install", "$(cat .github/linux-deps.txt)", "git"], "declared_in": ".github/workflows/release.yml:44"}],
+      "also_in": [
+        ".github/workflows/nightly.yml:39"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "$(cat .github/linux-deps.txt)",
+            "git"
+          ],
+          "declared_in": ".github/workflows/release.yml:44"
+        }
+      ],
       "what": "Builds Halloy for Linux and packages binary, desktop entry, appdata, and icons into a tar.gz archive.",
       "in_daodan": "not measured"
     },
@@ -347,7 +700,13 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "build", "--locked", "--profile", "$PROFILE"],
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--profile",
+        "$PROFILE"
+      ],
       "shell": true,
       "source": "project",
       "grade": "dichiarato",
@@ -361,13 +720,27 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["cargo", "--offline", "build", "--profile", "packaging", "--verbose"],
+      "argv": [
+        "cargo",
+        "--offline",
+        "build",
+        "--profile",
+        "packaging",
+        "--verbose"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "assets/flatpak/org.squidowl.halloy.json:34",
       "has": "cargo --offline build --profile packaging --verbose",
       "inside": "assets/flatpak/org.squidowl.halloy.json",
-      "needs": {"env": [{"name": "CARGO_HOME", "at": "assets/flatpak/org.squidowl.halloy.json:29"}]},
+      "needs": {
+        "env": [
+          {
+            "name": "CARGO_HOME",
+            "at": "assets/flatpak/org.squidowl.halloy.json:29"
+          }
+        ]
+      },
       "what": "Compiles Halloy offline inside the Flatpak sandbox.",
       "in_daodan": "not measured"
     },
@@ -375,12 +748,28 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/flatpak.sh"],
+      "argv": [
+        "bash",
+        "scripts/flatpak.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/flatpak.sh:1",
       "has": "#!/bin/bash",
-      "needs": {"files": [{"name": "assets/flatpak/org.squidowl.halloy.json", "at": "scripts/flatpak.sh:26"}], "tools": [{"name": "flatpak-builder", "at": "scripts/flatpak.sh:21"}]},
+      "needs": {
+        "files": [
+          {
+            "name": "assets/flatpak/org.squidowl.halloy.json",
+            "at": "scripts/flatpak.sh:26"
+          }
+        ],
+        "tools": [
+          {
+            "name": "flatpak-builder",
+            "at": "scripts/flatpak.sh:21"
+          }
+        ]
+      },
       "what": "Generates Flatpak Cargo sources and builds/installs the org.squidowl.halloy Flatpak locally.",
       "in_daodan": "not measured"
     },
@@ -388,7 +777,10 @@
       "kind": "builds",
       "unit": "halloy",
       "root": ".",
-      "argv": ["bash", "scripts/install-linux.sh"],
+      "argv": [
+        "bash",
+        "scripts/install-linux.sh"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "scripts/install-linux.sh:26",
@@ -400,13 +792,29 @@
       "kind": "builds",
       "unit": "docs",
       "root": "docs",
-      "argv": ["bun", "run", "docs:build"],
+      "argv": [
+        "bun",
+        "run",
+        "docs:build"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docs.yml:56",
       "has": "bun run docs:build",
-      "also_in": [".github/workflows/pages.yml:50"],
-      "before": [{"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"}],
+      "also_in": [
+        ".github/workflows/pages.yml:50"
+      ],
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/docs.yml:38"
+        }
+      ],
       "what": "Builds the static VitePress documentation site into docs/.vitepress/dist in CI.",
       "in_daodan": "not measured"
     },
@@ -414,22 +822,39 @@
       "kind": "builds",
       "unit": "docs",
       "root": "docs",
-      "argv": ["bun", "run", "docs:build"],
+      "argv": [
+        "bun",
+        "run",
+        "docs:build"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:10",
       "has": "\"docs:build\": \"vitepress build\"",
-      "before": [{"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"}],
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/docs.yml:38"
+        }
+      ],
       "what": "Builds the static VitePress documentation website locally.",
       "in_daodan": "not measured"
     },
-
     {
       "kind": "starts",
       "unit": "halloy",
       "interface": "Desktop client",
       "root": ".",
-      "argv": ["cargo", "run", "--release"],
+      "argv": [
+        "cargo",
+        "run",
+        "--release"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "from_docs": true,
@@ -437,7 +862,14 @@
       "has": "cargo run --release",
       "port": null,
       "surface": "desktop",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Compiles and launches the native Iced Halloy desktop IRC client in release mode.",
       "note": "Desktop GUI application; listens on no TCP port (uses a local Unix socket urlserver.sock or Windows named pipe for single-instance URL handoff).",
       "in_daodan": "not measured"
@@ -447,14 +879,24 @@
       "unit": "halloy",
       "interface": "Desktop client",
       "root": ".",
-      "argv": ["cargo", "run"],
+      "argv": [
+        "cargo",
+        "run"
+      ],
       "source": "convention",
       "grade": "dichiarato",
       "declared_in": "Cargo.toml:2",
       "has": "name = \"halloy\"",
       "port": null,
       "surface": "desktop",
-      "needs": {"tools": [{"name": "cargo", "at": "Cargo.toml:1"}]},
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
       "what": "Compiles and launches the Halloy desktop IRC client in dev mode via Cargo convention.",
       "in_daodan": "not measured"
     },
@@ -463,14 +905,28 @@
       "unit": "docs",
       "interface": "Documentation site",
       "root": "docs",
-      "argv": ["bun", "run", "docs:dev"],
+      "argv": [
+        "bun",
+        "run",
+        "docs:dev"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:9",
       "has": "\"docs:dev\": \"vitepress dev\"",
       "port": null,
       "surface": "web",
-      "before": [{"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"}],
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/docs.yml:38"
+        }
+      ],
       "what": "Starts the VitePress development server for the Halloy documentation site.",
       "in_daodan": "not measured"
     },
@@ -479,7 +935,11 @@
       "unit": "docs",
       "interface": "Documentation site",
       "root": "docs",
-      "argv": ["bun", "run", "docs:preview"],
+      "argv": [
+        "bun",
+        "run",
+        "docs:preview"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "docs/package.json:11",
@@ -487,62 +947,656 @@
       "port": null,
       "surface": "web",
       "before": [
-        {"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"},
-        {"root": "docs", "argv": ["bun", "run", "docs:build"], "declared_in": "docs/package.json:10"}
+        {
+          "root": "docs",
+          "argv": [
+            "bun",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/docs.yml:38"
+        },
+        {
+          "root": "docs",
+          "argv": [
+            "bun",
+            "run",
+            "docs:build"
+          ],
+          "declared_in": "docs/package.json:10"
+        }
       ],
       "what": "Serves the built static VitePress documentation bundle locally for preview.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Desktop client",
-      "root": ".",
-      "argv": ["cargo", "run"],
-      "source": "proposal",
-      "grade": "proposto",
-      "port": null,
-      "surface": "desktop",
-      "before": [
-        {"root": "docs", "argv": ["bun", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/docs.yml:38"},
-        {"root": "docs", "argv": ["bun", "run", "docs:dev"], "declared_in": "docs/package.json:9"}
-      ],
-      "rests_on": ["Cargo.toml:2", "src/main.rs:59", "docs/package.json:9"],
-      "why": "All five Rust workspace crates compile into the single halloy binary; no root script launches both the desktop client and the VitePress docs server together, so installing/starting docs:dev in docs/ alongside cargo run in the workspace root starts both parts locally.",
-      "what": "Starts the VitePress documentation site and the Halloy desktop client together.",
       "in_daodan": "not measured"
     }
   ],
   "environment": [
-    {"name": "HALLOY_PORTABLE_DIR", "secret": false, "units": ["data", "halloy"], "used_for": ["starts"], "read_in": "data/src/environment.rs:41", "required": false, "feature": "portable mode config and data directory", "default_in": null, "set_in": [], "what": "Directory override used for both config_dir and data_dir when running Halloy in portable mode."},
-    {"name": "RUST_LOG", "secret": false, "units": ["halloy"], "used_for": ["starts"], "read_in": "src/logger.rs:16", "required": false, "feature": "override log verbosity level", "default_in": null, "set_in": [], "what": "Overrides the file and log-pane log level filter configured in config.toml."},
-    {"name": "LC_ALL", "secret": false, "units": ["data"], "used_for": ["starts"], "read_in": "data/src/time/unix.rs:8", "required": false, "feature": "Unix timestamp locale formatting", "default_in": null, "set_in": [], "what": "Highest-precedence POSIX locale variable used to format message timestamps on Unix."},
-    {"name": "LC_TIME", "secret": false, "units": ["data"], "used_for": ["starts"], "read_in": "data/src/time/unix.rs:8", "required": false, "feature": "Unix timestamp locale formatting", "default_in": null, "set_in": [], "what": "POSIX time locale variable used to format message timestamps on Unix."},
-    {"name": "LANG", "secret": false, "units": ["data"], "used_for": ["starts"], "read_in": "data/src/time/unix.rs:8", "required": false, "feature": "fallback Unix timestamp locale formatting", "default_in": null, "set_in": [], "what": "Fallback POSIX locale variable used for timestamp formatting on Unix."},
-    {"name": "GITHUB_SHA", "secret": false, "units": ["data"], "used_for": ["builds", "release"], "read_in": "data/build.rs:53", "required": false, "feature": "embedded commit hash when git metadata is absent", "default_in": "data/build.rs:60", "set_in": [], "what": "Git commit hash read by data/build.rs to set compile-time GIT_HASH before falling back to local git describe."},
-    {"name": "CARGO_TERM_COLOR", "secret": false, "units": ["halloy"], "used_for": ["tests", "builds"], "read_in": ".github/workflows/build.yml:23", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:23", "how": "literal"}], "what": "Enables colored Cargo terminal output in CI logs."},
-    {"name": "RUSTFLAGS", "secret": false, "units": ["halloy"], "used_for": ["tests", "builds"], "read_in": ".github/workflows/build.yml:62", "required": false, "feature": "clang/mold linker flags on Linux CI", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:58", "how": "literal"}], "what": "Extra rustc compiler flags passed by CI (selects clang and mold linker on Ubuntu runners)."},
-    {"name": "MACOSX_DEPLOYMENT_TARGET", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": "scripts/build-macos.sh:25", "required": false, "default_in": "scripts/build-macos.sh:25", "set_in": [{"where": "script", "at": "scripts/build-macos.sh:25", "how": "literal"}], "what": "Minimum macOS deployment target (11.0) exported when building the universal macOS binary."},
-    {"name": "ISCC", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": "scripts/build-windows-installer.sh:10", "required": false, "feature": "custom path to Inno Setup compiler", "default_in": "scripts/build-windows-installer.sh:12", "set_in": [], "what": "Optional explicit path to ISCC.exe for compiling inno/halloy.iss when not on PATH."},
-    {"name": "HALLOY_VERSION", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": "inno/halloy.iss:5", "required": true, "default_in": null, "set_in": [{"where": "script", "at": "scripts/build-windows-installer.sh:36", "how": "reference"}], "what": "Halloy version string read by Inno Setup when compiling inno/halloy.iss."},
-    {"name": "HALLOY_SOURCE_DIR", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": "inno/halloy.iss:6", "required": true, "default_in": null, "set_in": [{"where": "script", "at": "scripts/build-windows-installer.sh:37", "how": "reference"}], "what": "Repository source directory passed to Inno Setup for locating packaged assets and binaries."},
-    {"name": "HALLOY_OUTPUT_DIR", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": "inno/halloy.iss:7", "required": true, "default_in": null, "set_in": [{"where": "script", "at": "scripts/build-windows-installer.sh:38", "how": "reference"}], "what": "Output directory where Inno Setup writes the Windows installer executable."},
-    {"name": "HALLOY_OUTPUT_BASE_FILENAME", "secret": false, "units": ["halloy"], "used_for": ["builds", "release"], "read_in": ["scripts/build-windows-installer.sh:45", "inno/halloy.iss:8"], "required": false, "default_in": "scripts/build-windows-installer.sh:43", "set_in": [{"where": "script", "at": "scripts/build-windows-installer.sh:45", "how": "reference"}], "what": "Base filename for the generated Windows Inno Setup installer executable."},
-    {"name": "CARGO_HOME", "secret": false, "units": ["halloy"], "used_for": ["prepares", "builds"], "read_in": "assets/flatpak/org.squidowl.halloy.json:29", "required": false, "default_in": null, "set_in": [{"where": "deployment", "at": "assets/flatpak/org.squidowl.halloy.json:29", "how": "literal"}], "what": "Cargo cache/home directory used inside the Flatpak build sandbox."},
-    {"name": "DOCS_VERSION", "secret": false, "units": ["docs"], "used_for": ["starts", "builds", "release"], "read_in": "docs/.vitepress/config.mts:4", "required": false, "feature": "custom release label in VitePress navigation", "default_in": "docs/.vitepress/config.mts:4", "set_in": [], "what": "Release version label shown in the documentation navigation menu."},
-    {"name": "DOCS_CHANNEL", "secret": false, "units": ["docs"], "used_for": ["starts", "builds", "release"], "read_in": "docs/.vitepress/config.mts:6", "required": false, "feature": "nightly documentation channel badge and links", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/pages.yml:28", "how": "literal"}], "what": "Selects between release and nightly channel links in the VitePress documentation site."},
-    {"name": "DOCS_SHA", "secret": false, "units": ["docs"], "used_for": ["builds", "release"], "read_in": "docs/.vitepress/config.mts:7", "required": false, "feature": "commit SHA in nightly docs badge", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/pages.yml:29", "how": "reference"}], "what": "Commit hash truncated into the Nightly badge of the VitePress site."},
-    {"name": "DOCS_BASE", "secret": false, "units": ["docs"], "used_for": ["starts", "builds", "release"], "read_in": "docs/.vitepress/config.mts:135", "required": false, "default_in": "docs/.vitepress/config.mts:135", "set_in": [{"where": "ci", "at": ".github/workflows/pages.yml:30", "how": "literal"}], "what": "Base URL path configured for the VitePress static build."},
-    {"name": "MACOS_CERTIFICATE", "secret": true, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:167", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:98", "how": "secret"}], "what": "Base64-encoded Apple Developer ID PKCS#12 signing certificate for macOS releases."},
-    {"name": "MACOS_CERTIFICATE_PWD", "secret": true, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:168", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:99", "how": "secret"}], "what": "Password unlocking the macOS signing certificate."},
-    {"name": "MACOS_CERTIFICATE_NAME", "secret": false, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:169", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:100", "how": "secret"}], "what": "Code-signing identity name passed to codesign on macOS CI."},
-    {"name": "MACOS_CI_KEYCHAIN_PWD", "secret": true, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:170", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:101", "how": "secret"}], "what": "Temporary macOS CI keychain password created during app signing."},
-    {"name": "MACOS_NOTARIZATION_APPLE_ID", "secret": false, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:171", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:102", "how": "secret"}], "what": "Apple ID submitted to Apple notarization tooling."},
-    {"name": "MACOS_NOTARIZATION_TEAM_ID", "secret": false, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:172", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:103", "how": "secret"}], "what": "Apple Developer Team ID used for macOS notarization."},
-    {"name": "MACOS_NOTARIZATION_PWD", "secret": true, "units": ["halloy"], "used_for": ["release"], "read_in": "scripts/sign-macos.sh:9", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:173", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:104", "how": "secret"}], "what": "App-specific password for Apple notarization."},
-    {"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:196", ".github/workflows/release.yml:233", ".github/workflows/nightly.yml:128", ".github/workflows/nightly.yml:174"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:196", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release.yml:233", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:128", "how": "secret"}, {"where": "ci", "at": ".github/workflows/nightly.yml:174", "how": "secret"}], "what": "GitHub Actions token used to create releases and upload release assets."},
-    {"name": "GH_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release.yml:115", ".github/workflows/release.yml:161"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:115", "how": "reference"}], "what": "GitHub CLI token used to delete temporary unsigned Windows release artifacts."}
+    {
+      "name": "HALLOY_PORTABLE_DIR",
+      "secret": false,
+      "units": [
+        "data",
+        "halloy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/src/environment.rs:41",
+      "required": false,
+      "feature": "portable mode config and data directory",
+      "default_in": null,
+      "set_in": [],
+      "what": "Directory override used for both config_dir and data_dir when running Halloy in portable mode."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/logger.rs:16",
+      "required": false,
+      "feature": "override log verbosity level",
+      "default_in": null,
+      "set_in": [],
+      "what": "Overrides the file and log-pane log level filter configured in config.toml."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "data"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/src/time/unix.rs:8",
+      "required": false,
+      "feature": "Unix timestamp locale formatting",
+      "default_in": null,
+      "set_in": [],
+      "what": "Highest-precedence POSIX locale variable used to format message timestamps on Unix."
+    },
+    {
+      "name": "LC_TIME",
+      "secret": false,
+      "units": [
+        "data"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/src/time/unix.rs:8",
+      "required": false,
+      "feature": "Unix timestamp locale formatting",
+      "default_in": null,
+      "set_in": [],
+      "what": "POSIX time locale variable used to format message timestamps on Unix."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "data"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "data/src/time/unix.rs:8",
+      "required": false,
+      "feature": "fallback Unix timestamp locale formatting",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback POSIX locale variable used for timestamp formatting on Unix."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [
+        "data"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "data/build.rs:53",
+      "required": false,
+      "feature": "embedded commit hash when git metadata is absent",
+      "default_in": "data/build.rs:60",
+      "set_in": [],
+      "what": "Git commit hash read by data/build.rs to set compile-time GIT_HASH before falling back to local git describe."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/build.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables colored Cargo terminal output in CI logs."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/build.yml:62",
+      "required": false,
+      "feature": "clang/mold linker flags on Linux CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Extra rustc compiler flags passed by CI (selects clang and mold linker on Ubuntu runners)."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/build-macos.sh:25",
+      "required": false,
+      "default_in": "scripts/build-macos.sh:25",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-macos.sh:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Minimum macOS deployment target (11.0) exported when building the universal macOS binary."
+    },
+    {
+      "name": "ISCC",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/build-windows-installer.sh:10",
+      "required": false,
+      "feature": "custom path to Inno Setup compiler",
+      "default_in": "scripts/build-windows-installer.sh:12",
+      "set_in": [],
+      "what": "Optional explicit path to ISCC.exe for compiling inno/halloy.iss when not on PATH."
+    },
+    {
+      "name": "HALLOY_VERSION",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "inno/halloy.iss:5",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-windows-installer.sh:36",
+          "how": "reference"
+        }
+      ],
+      "what": "Halloy version string read by Inno Setup when compiling inno/halloy.iss."
+    },
+    {
+      "name": "HALLOY_SOURCE_DIR",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "inno/halloy.iss:6",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-windows-installer.sh:37",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository source directory passed to Inno Setup for locating packaged assets and binaries."
+    },
+    {
+      "name": "HALLOY_OUTPUT_DIR",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "inno/halloy.iss:7",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-windows-installer.sh:38",
+          "how": "reference"
+        }
+      ],
+      "what": "Output directory where Inno Setup writes the Windows installer executable."
+    },
+    {
+      "name": "HALLOY_OUTPUT_BASE_FILENAME",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "scripts/build-windows-installer.sh:45",
+        "inno/halloy.iss:8"
+      ],
+      "required": false,
+      "default_in": "scripts/build-windows-installer.sh:43",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-windows-installer.sh:45",
+          "how": "reference"
+        }
+      ],
+      "what": "Base filename for the generated Windows Inno Setup installer executable."
+    },
+    {
+      "name": "CARGO_HOME",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "assets/flatpak/org.squidowl.halloy.json:29",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "assets/flatpak/org.squidowl.halloy.json:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Cargo cache/home directory used inside the Flatpak build sandbox."
+    },
+    {
+      "name": "DOCS_VERSION",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "release"
+      ],
+      "read_in": "docs/.vitepress/config.mts:4",
+      "required": false,
+      "feature": "custom release label in VitePress navigation",
+      "default_in": "docs/.vitepress/config.mts:4",
+      "set_in": [],
+      "what": "Release version label shown in the documentation navigation menu."
+    },
+    {
+      "name": "DOCS_CHANNEL",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "release"
+      ],
+      "read_in": "docs/.vitepress/config.mts:6",
+      "required": false,
+      "feature": "nightly documentation channel badge and links",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pages.yml:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects between release and nightly channel links in the VitePress documentation site."
+    },
+    {
+      "name": "DOCS_SHA",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "docs/.vitepress/config.mts:7",
+      "required": false,
+      "feature": "commit SHA in nightly docs badge",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pages.yml:29",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit hash truncated into the Nightly badge of the VitePress site."
+    },
+    {
+      "name": "DOCS_BASE",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "release"
+      ],
+      "read_in": "docs/.vitepress/config.mts:135",
+      "required": false,
+      "default_in": "docs/.vitepress/config.mts:135",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pages.yml:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Base URL path configured for the VitePress static build."
+    },
+    {
+      "name": "MACOS_CERTIFICATE",
+      "secret": true,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:167",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:98",
+          "how": "secret"
+        }
+      ],
+      "what": "Base64-encoded Apple Developer ID PKCS#12 signing certificate for macOS releases."
+    },
+    {
+      "name": "MACOS_CERTIFICATE_PWD",
+      "secret": true,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:168",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:99",
+          "how": "secret"
+        }
+      ],
+      "what": "Password unlocking the macOS signing certificate."
+    },
+    {
+      "name": "MACOS_CERTIFICATE_NAME",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:169",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:100",
+          "how": "secret"
+        }
+      ],
+      "what": "Code-signing identity name passed to codesign on macOS CI."
+    },
+    {
+      "name": "MACOS_CI_KEYCHAIN_PWD",
+      "secret": true,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:170",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:101",
+          "how": "secret"
+        }
+      ],
+      "what": "Temporary macOS CI keychain password created during app signing."
+    },
+    {
+      "name": "MACOS_NOTARIZATION_APPLE_ID",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:171",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:102",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple ID submitted to Apple notarization tooling."
+    },
+    {
+      "name": "MACOS_NOTARIZATION_TEAM_ID",
+      "secret": false,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:172",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:103",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple Developer Team ID used for macOS notarization."
+    },
+    {
+      "name": "MACOS_NOTARIZATION_PWD",
+      "secret": true,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/sign-macos.sh:9",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:173",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:104",
+          "how": "secret"
+        }
+      ],
+      "what": "App-specific password for Apple notarization."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:196",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/nightly.yml:128",
+        ".github/workflows/nightly.yml:174"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:233",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:128",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:174",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions token used to create releases and upload release assets."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:115",
+        ".github/workflows/release.yml:161"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:115",
+          "how": "reference"
+        }
+      ],
+      "what": "GitHub CLI token used to delete temporary unsigned Windows release artifacts."
+    }
   ],
   "logins": [
     {
@@ -552,8 +1606,15 @@
       "method": "basic",
       "at": "data/src/client.rs:1884",
       "has": "command!(\"AUTHENTICATE\", param)",
-      "account": {"from": "external", "env": [], "documented_in": "docs/configuration/servers.md:1"},
-      "needed_for": ["IRC server authentication and keyring unlock", "Channel and direct message sending"],
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "docs/configuration/servers.md:1"
+      },
+      "needed_for": [
+        "IRC server authentication and keyring unlock",
+        "Channel and direct message sending"
+      ],
       "what": "Authenticates to a user-configured IRC server via SASL PLAIN, server PASS, or NickServ IDENTIFY using credentials from config.toml, a password file, a command, or the OS keyring (prompted via the KeyringPassword modal when missing)."
     },
     {
@@ -563,8 +1624,15 @@
       "method": "certificate",
       "at": "data/src/config/server.rs:497",
       "has": "External {",
-      "account": {"from": "external", "env": [], "documented_in": "docs/configuration/servers.md:1"},
-      "needed_for": ["IRC server authentication and keyring unlock", "IRCv3 filehost upload"],
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "docs/configuration/servers.md:1"
+      },
+      "needed_for": [
+        "IRC server authentication and keyring unlock",
+        "IRCv3 filehost upload"
+      ],
       "what": "Authenticates to an IRC server (and optionally its filehost) with a PEM X.509 client certificate and private key via SASL EXTERNAL over TLS."
     },
     {
@@ -574,29 +1642,53 @@
       "method": "basic",
       "at": "data/src/fileupload.rs:145",
       "has": "Some(Auth::Basic { username, password })",
-      "account": {"from": "external", "env": [], "documented_in": "docs/guides/filehost.md:1"},
-      "needed_for": ["IRCv3 filehost upload"],
+      "account": {
+        "from": "external",
+        "env": [],
+        "documented_in": "docs/guides/filehost.md:1"
+      },
+      "needed_for": [
+        "IRCv3 filehost upload"
+      ],
       "what": "Authenticates HTTP POST uploads to a server-advertised or overridden IRCv3 filehost using HTTP Basic credentials."
     }
   ],
   "gaps": [
-    {"class": "no_tests", "unit": "ipc", "what": "ipc crate has no unit or integration tests", "why": "ipc/src contains only client.rs, lib.rs, and server.rs with no #[test] functions or tests/ directory"},
-    {"class": "no_tests", "unit": "docs", "what": "docs VitePress package has no unit tests", "why": "docs/package.json defines only docs:dev, docs:build, and docs:preview; CI runs Lychee link checks and docs:build"},
-    {"class": "no_ui_tests", "unit": "halloy", "what": "Desktop client has no automated UI/GUI tests", "why": "all 20 tests in src/ are unit tests for input parsing, /exec line parsing, and reaction rows"},
-    {"class": "no_ui_tests", "unit": "docs", "what": "Documentation site has no browser UI tests", "why": "no Playwright, Cypress, or browser test runner is configured in docs/"},
-    {"class": "not_started", "unit": "data", "what": "data crate is not started standalone", "why": "library crate compiled into the halloy desktop binary"},
-    {"class": "not_started", "unit": "ipc", "what": "ipc crate is not started standalone", "why": "library crate compiled into the halloy desktop binary"},
-    {"class": "not_started", "unit": "irc", "what": "irc crate is not started standalone", "why": "library crate compiled into the halloy desktop binary"},
-    {"class": "not_started", "unit": "irc_proto", "what": "irc_proto crate is not started standalone", "why": "library crate compiled into the halloy desktop binary"},
-    {"class": "no_debug", "unit": "halloy", "what": "no debug launcher declared or standard runtime attach flag", "why": "no .vscode/launch.json exists and Rust native binaries have no built-in attach flag; Cargo.toml:129 only enables iced's dev-dependency debug devtools feature"},
-    {"class": "no_debug", "unit": "data", "what": "data crate has no debug command", "why": "library crate not started on its own"},
-    {"class": "no_debug", "unit": "ipc", "what": "ipc crate has no debug command", "why": "library crate not started on its own"},
-    {"class": "no_debug", "unit": "irc", "what": "irc crate has no debug command", "why": "library crate not started on its own"},
-    {"class": "no_debug", "unit": "irc_proto", "what": "irc_proto crate has no debug command", "why": "library crate not started on its own"},
-    {"class": "no_debug", "unit": "docs", "what": "docs package has no debug command", "why": "static VitePress documentation site with no debug configuration declared"},
-    {"class": "port_not_declared", "unit": "docs", "what": "port of bun run docs:dev and bun run docs:preview", "why": "neither docs/package.json nor docs/.vitepress/config.mts declares a port; VitePress uses its own default"},
-    {"class": "external_account_required", "unit": "halloy", "what": "IRC SASL/NickServ, IRCv3 filehost, SignPath, and Apple notarization accounts", "why": "authenticated IRC/filehost flows require user-owned external IRC credentials or certificates in config.toml/OS keyring, and CI release signing requires external SignPath and Apple Developer secrets"},
-    {"class": "other_kind", "unit": "halloy", "what": "cargo +nightly fmt --all (--check) (.github/workflows/build.yml:41, scripts/format.sh:3), cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings (.github/workflows/build.yml:88,91), typos (.github/workflows/spell-check.yml:17), rustsec/audit-check (.github/workflows/security.yml:34), changelog check (.github/workflows/changelog.yml:16), scripts/sign-macos.sh, scripts/release.sh, scripts/generate-{linux-icons,macos-icns,windows-ico}.sh, gh release upload (.github/workflows/release.yml:249, .github/workflows/nightly.yml:193), and checksum.yml", "why": "formatting, linting, security auditing, icon asset generation, signing, and release publishing are outside the five command kinds"},
-    {"class": "other_kind", "unit": "docs", "what": "lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49) and GitHub Pages deployment (.github/workflows/pages.yml:69)", "why": "link verification and static site deployment are outside the five command kinds"}
+    {
+      "class": "no_tests",
+      "unit": "ipc",
+      "what": "ipc crate has no unit or integration tests",
+      "why": "ipc/src contains only client.rs, lib.rs, and server.rs with no #[test] functions or tests/ directory"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "halloy",
+      "what": "Desktop client has no automated UI/GUI tests",
+      "why": "all 20 tests in src/ are unit tests for input parsing, /exec line parsing, and reaction rows"
+    },
+    {
+      "class": "no_debug",
+      "unit": "halloy",
+      "what": "no debug launcher declared or standard runtime attach flag",
+      "why": "no .vscode/launch.json exists and Rust native binaries have no built-in attach flag; Cargo.toml:129 only enables iced's dev-dependency debug devtools feature"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "halloy",
+      "what": "IRC SASL/NickServ, IRCv3 filehost, SignPath, and Apple notarization accounts",
+      "why": "authenticated IRC/filehost flows require user-owned external IRC credentials or certificates in config.toml/OS keyring, and CI release signing requires external SignPath and Apple Developer secrets"
+    },
+    {
+      "class": "other_kind",
+      "unit": "halloy",
+      "what": "cargo +nightly fmt --all (--check) (.github/workflows/build.yml:41, scripts/format.sh:3), cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings (.github/workflows/build.yml:88,91), typos (.github/workflows/spell-check.yml:17), rustsec/audit-check (.github/workflows/security.yml:34), changelog check (.github/workflows/changelog.yml:16), scripts/sign-macos.sh, scripts/release.sh, scripts/generate-{linux-icons,macos-icns,windows-ico}.sh, gh release upload (.github/workflows/release.yml:249, .github/workflows/nightly.yml:193), and checksum.yml",
+      "why": "formatting, linting, security auditing, icon asset generation, signing, and release publishing are outside the five command kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "docs",
+      "what": "lychee internal and external markdown link checks (.github/workflows/docs.yml:42,49) and GitHub Pages deployment (.github/workflows/pages.yml:69)",
+      "why": "link verification and static site deployment are outside the five command kinds"
+    }
   ]
 }

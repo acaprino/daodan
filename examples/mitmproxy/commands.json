@@ -341,16 +341,9 @@
       "unit": "mitmproxy",
       "root": "web",
       "argv": [
-        "eslint",
-        ".",
-        "&&",
-        "tsc",
-        "--noEmit",
-        "&&",
-        "jest",
-        "--coverage"
+        "npm",
+        "test"
       ],
-      "shell": true,
       "runner": "jest",
       "scope": "unit",
       "source": "project",
@@ -552,65 +545,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "mitmweb UI",
-      "surface": "web",
-      "root": "web",
-      "argv": [
-        "npm",
-        "start"
-      ],
-      "port": null,
-      "port_in": null,
-      "ports": [
-        {
-          "service": "mitmweb",
-          "port": 8081,
-          "port_in": "mitmproxy/tools/web/webaddons.py:92"
-        },
-        {
-          "service": "proxy",
-          "port": 8080,
-          "port_in": "mitmproxy/proxy/mode_specs.py:90"
-        }
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "run",
-            "mitmweb"
-          ],
-          "declared_in": "web/README.md:7"
-        }
-      ],
-      "rests_on": [
-        "web/README.md:7",
-        "web/README.md:8",
-        "web/vite.config.ts:35"
-      ],
-      "why": "No single script starts both mitmweb and the Vite dev server together; web/README.md documents starting uv run mitmweb first and npm start in web/ second.",
-      "what": "Start the full mitmweb Python backend (proxy on 8080, Tornado API on 8081) together with the Vite live-reloading frontend.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "builds",
       "unit": "mitmproxy",
       "root": "web",
       "argv": [
-        "rm",
-        "-rf",
-        "../mitmproxy/tools/web/static",
-        "&&",
-        "vite",
-        "build"
+        "npm",
+        "run",
+        "ci-build-release"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "web/package.json:9",
@@ -1585,18 +1527,6 @@
       "unit": "docs",
       "what": "Documentation upload and bucket provisioning scripts (docs/upload-stable.sh, docs/upload-archive.sh, docs/setup.sh)",
       "why": "Deployment/release scripts in docs/ outside the five command kinds."
-    },
-    {
-      "class": "no_tests",
-      "unit": "docs",
-      "what": "No automated test suite for the Hugo documentation site",
-      "why": "CI builds docs/ via ./docs/build.py (.github/workflows/main.yml:205) but declares no test suite for docs/."
-    },
-    {
-      "class": "no_debug",
-      "unit": "docs",
-      "what": "No debugger configuration for the Hugo documentation server",
-      "why": "Hugo static site generation has no standard attach debugger configuration in the repository."
     },
     {
       "class": "no_ui_tests",

@@ -94,7 +94,8 @@
             "at": "Taskfile.yaml:3"
           }
         ]
-      }
+      },
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -115,7 +116,8 @@
       "has": "go test -race -covermode atomic -coverprofile=profile.cov ./...",
       "what": "Runs the Go tests with the race detector and emits a coverage profile.",
       "in_daodan": "not measured",
-      "runner": "go test"
+      "runner": "go test",
+      "scope": "unit"
     },
     {
       "kind": "starts",
@@ -128,16 +130,12 @@
       ],
       "surface": "tui",
       "interactive": true,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "go.mod:1",
-        "main.go:442",
-        "README.md:125"
-      ],
-      "why": "Runs the declared main package in this checkout without depending on an installed Glow version.",
+      "source": "convention",
+      "grade": "dichiarato",
       "what": "Opens the pinned local application's interactive browser.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "declared_in": "go.mod:1",
+      "has": "module charm.land/glow/v3"
     },
     {
       "kind": "starts",

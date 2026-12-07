@@ -24,7 +24,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | routes joined to callers | 105 |
 | external calls | 11 |
 | stores | 4 |
-| declared commands | 10 |
+| declared commands | 11 |
 | proposed commands | 0 |
 | environment variables | 57 |
 | of which secret | 7 |
@@ -912,9 +912,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| microbin | . | cargo | Cargo.toml | Cargo.lock | rust, html, javascript, css, shell, dockerfile, yaml, toml | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml"}, {"tool": "rust", "version": "1", "declared_in": "Dockerfile"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/rust-clippy.yml"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml"}]` | rust, cargo, actix-web, actix-multipart, actix-files, actix-web-httpauth, askama, askama-filters, clap, rusqlite, sqlite, serde, serde_json, reqwest, openssl, rustls, rustls-rustcrypto, webpki-roots, magic-crypt, syntect, rust-embed, qrcode-generator, harsh, linkify, zip, tempfile, bytesize, chrono, env_logger, log, lazy_static, once_cell, futures, rand, mime_guess, sanitize-filename, html-escape, percent-encoding, bytes, highlight.js, aes-js, jszip, docker, docker-compose, distroless, github-actions, clippy | `{"command": "/usr/bin/microbin", "declared_in": "Dockerfile:40", "port": 8080}` | `{"command": "cargo test --verbose", "declared_in": ".github/workflows/rust.yml:22", "runner": "cargo test", "source": "ci"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | start | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| microbin | web | . | cargo | Cargo.toml | Cargo.lock | rust, html, javascript, css, shell, dockerfile, yaml, toml | `[{"tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml"}, {"tool": "rust", "version": "1", "declared_in": "Dockerfile"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/rust-clippy.yml"}, {"tool": "rust", "version": "stable", "declared_in": ".github/workflows/release.yml"}]` | rust, cargo, actix-web, actix-multipart, actix-files, actix-web-httpauth, askama, askama-filters, clap, rusqlite, sqlite, serde, serde_json, reqwest, openssl, rustls, rustls-rustcrypto, webpki-roots, magic-crypt, syntect, rust-embed, qrcode-generator, harsh, linkify, zip, tempfile, bytesize, chrono, env_logger, log, lazy_static, once_cell, futures, rand, mime_guess, sanitize-filename, html-escape, percent-encoding, bytes, highlight.js, aes-js, jszip, docker, docker-compose, distroless, github-actions, clippy | `{"command": "/usr/bin/microbin", "declared_in": "Dockerfile:40", "port": 8080}` | `{"command": "cargo test --verbose", "declared_in": ".github/workflows/rust.yml:22", "runner": "cargo test", "source": "ci"}` | yes | Self-hosted pastebin, file share and URL shortener served as Actix-web server-rendered pages. |
 
 ## 7. Edges between modules
 
@@ -1211,6 +1211,7 @@ None.
 | starts | microbin | Web application | . | /usr/bin/microbin | project | dichiarato | Dockerfile:40 | ENTRYPOINT ["/usr/bin/microbin"] | Entry point of the distroless runtime image: starts the Actix-web server on MICROBIN_BIND:MICROBIN_PORT (0.0.0.0:8080 by default) as user 65532. |  |  |  |  | not measured | WORKDIR /app (Dockerfile:19); data in the /app/microbin_data volume. |  | web | 8080 | Dockerfile:38 | src/args.rs:50 |  |
 | starts |  | Web application | . | docker, compose, --env-file, .env, up, --detach | project | dichiarato | docker-setup.sh:38 | docker compose --env-file .env up --detach | Starts the published danielszabo99/microbin:latest container with every MICROBIN_* variable taken from .env; the host port is MICROBIN_PORT mapped to 8080. |  |  |  |  | not measured | docker-setup.sh first downloads .env and compose.yaml from the master branch into the chosen folder and asks the port and public path. |  | web | 8080 | compose.yaml:6 | compose.yaml:3 | yes |
 | starts | microbin | Web application | . | microbin | project | dichiarato | README.md:27 | microbin | Starts the installed binary with the MICROBIN_* variables exported by sourcing .env, as the README documents. |  |  | `[{"root": ".", "argv": ["cargo", "install", "microbin"], "declared_in": "README.md:24"}, {"root": ".", "argv": ["curl", "-L", "-O", "https://raw.githubusercontent.com/szabodanika/microbin/master/.env"], "declared_in": "README.md:25"}, {"root": ".", "argv": ["source", ".env"], "declared_in": "README.md:26"}]` |  | not measured |  | yes | web | 8080 | src/args.rs:50 | src/args.rs:50 |  |
+| starts | microbin |  | . | cargo, run | convention | dichiarato | Cargo.toml:2 | name = "microbin" | Starts the pastebin server from source. |  |  |  |  | not measured |  |  | web | 8080 | src/args.rs:50 |  |  |
 
 ## 15. Commands proposed where the project declares none
 

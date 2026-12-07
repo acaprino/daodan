@@ -16,7 +16,7 @@
         "make"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Repository root: the Makefile, the Compose files and the Markdown lint dependency that build, start and test the whole demo."
     },
     {
@@ -46,7 +46,7 @@
         "addlicense"
       ],
       "runnable": false,
-      "type": null,
+      "type": "tooling",
       "description": "Go module that pins the lint tools misspell and addlicense, beside two Python repository checks."
     },
     {
@@ -225,7 +225,7 @@
         "grpc"
       ],
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "xUnit tests of the cart service."
     },
     {
@@ -722,7 +722,7 @@
         "cocoapods"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Gemfile that brings CocoaPods for the iOS build of the React Native app."
     },
     {
@@ -837,8 +837,8 @@
         "weaver",
         "nginx"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "docs",
       "description": "Documentation site of the demo's telemetry schema, generated with Weaver and MkDocs and served by nginx."
     },
     {
@@ -862,7 +862,7 @@
         "requests"
       ],
       "runnable": false,
-      "type": null,
+      "type": "test",
       "description": "Pytest suite that checks each service sends the expected telemetry to the backends."
     }
   ],

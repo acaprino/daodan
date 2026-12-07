@@ -38,7 +38,7 @@
         "bats"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Root Gradle project that aggregates the four subprojects, with the image build script, the install script and the CI workflows."
     },
     {
@@ -252,8 +252,8 @@
         "uv",
         "docker-compose"
       ],
-      "runnable": true,
-      "type": "cli",
+      "runnable": false,
+      "type": "benchmark",
       "description": "Capacity benchmark harness for the Kuvasz docker image, run as Python modules from the command line."
     },
     {
@@ -282,7 +282,7 @@
         "kubernetes"
       ],
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Helm chart that installs Kuvasz Uptime on Kubernetes."
     }
   ],

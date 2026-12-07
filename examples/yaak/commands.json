@@ -1,141 +1,4205 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "yaak", "commit": "6196bf2a21ecac4f8ba3e3c8d4a2d1e7496ab452", "made": "2026-12-02", "commands": [
-{"kind": "starts", "unit": null, "whole_system": true, "interface": "Client shell", "root": ".", "argv": ["npm", "start"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:81", "has": "\"start\": \"npm run client:dev\"", "port": 1420, "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8", "surface": "desktop", "before": [{"root": ".", "argv": ["npm", "install"], "declared_in": "package.json:80"}, {"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": "package.json:80"}], "needs": {"tools": [{"name": "node", "at": ".github/workflows/ci.yml:19"}, {"name": "rust", "at": ".github/workflows/ci.yml:21"}]}, "what": "Starts the desktop API client in Tauri dev mode; its beforeDevCommand starts the webview's Vite server and the app starts the Node plugin runtime itself.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-app-client", "interface": "Client shell", "root": ".", "argv": ["npm", "run", "client:dev"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:83", "has": "\"client:dev\": \"node scripts/run-dev.mjs client\"", "port": 1420, "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8", "surface": "desktop", "before": [{"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": "package.json:99"}], "needs": {"tools": [{"name": "node", "at": ".github/workflows/ci.yml:19"}, {"name": "rust", "at": ".github/workflows/ci.yml:21"}]}, "what": "Runs the client Tauri app in dev mode through scripts/run-dev.mjs, which picks the dev port and config.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "@yaakapp/yaak-client", "interface": "Client interface", "root": "apps/yaak-client", "argv": ["npm", "run", "dev"], "source": "project", "grade": "dichiarato", "declared_in": "apps/yaak-client/package.json:7", "has": "\"dev\": \"vp dev --force\"", "also_in": ["crates-tauri/yaak-app-client/tauri.conf.json:7", "package.json:114"], "port": 1420, "port_in": "apps/yaak-client/vite.config.ts:213", "surface": "webview", "needs": {"env": [{"name": "YAAK_CLIENT_DEV_PORT", "at": "apps/yaak-client/vite.config.ts:213"}, {"name": "YAAK_DEV_PORT", "at": "apps/yaak-client/vite.config.ts:213"}]}, "what": "Starts the Vite dev server of the client page that the Tauri webview loads.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-app-proxy", "interface": "Proxy shell", "root": ".", "argv": ["npm", "run", "proxy:dev"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:87", "has": "\"proxy:dev\": \"node scripts/run-dev.mjs proxy\"", "port": 2420, "port_in": "crates-tauri/yaak-app-proxy/tauri.conf.json:8", "surface": "desktop", "before": [{"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": "package.json:99"}], "needs": {"tools": [{"name": "node", "at": ".github/workflows/ci.yml:19"}, {"name": "rust", "at": ".github/workflows/ci.yml:21"}]}, "what": "Runs the proxy Tauri app in dev mode.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "@yaakapp/yaak-proxy", "interface": "Proxy interface", "root": "apps/yaak-proxy", "argv": ["npm", "run", "dev"], "source": "project", "grade": "dichiarato", "declared_in": "apps/yaak-proxy/package.json:7", "has": "\"dev\": \"vp dev --force\"", "also_in": ["crates-tauri/yaak-app-proxy/tauri.conf.json:7", "package.json:119"], "port": 2420, "port_in": "apps/yaak-proxy/vite.config.ts:16", "surface": "webview", "needs": {"env": [{"name": "YAAK_PROXY_DEV_PORT", "at": "apps/yaak-proxy/vite.config.ts:16"}]}, "what": "Starts the Vite dev server of the proxy page that the proxy's webview loads.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "@yaakapp/yaak-client", "interface": "Client interface", "root": ".", "argv": ["npm", "run", "web:dev"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:88", "has": "\"web:dev\": \"run-p web:dev:*\"", "port": 1420, "port_in": "apps/yaak-client/vite.config.ts:213", "surface": "web", "needs": {"tools": [{"name": "node", "at": ".github/workflows/ci.yml:19"}, {"name": "rust", "at": ".github/workflows/ci.yml:21"}], "env": [{"name": "YAAK_TARGET", "at": "apps/yaak-client/vite.config.ts:30"}]}, "what": "Starts the client built for the browser and, beside it, the yaak-web send server (scripts/run-web.mjs dev and proxy).", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-web", "interface": "Client interface", "root": ".", "argv": ["npm", "run", "web:serve"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:92", "has": "\"web:serve\": \"node scripts/run-web.mjs serve\"", "port": 9227, "port_in": "crates-server/yaak-web/src/config.rs:21", "surface": "web", "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:21"}], "env": [{"name": "HOST", "at": "crates-server/yaak-web/src/config.rs:15"}, {"name": "PORT", "at": "crates-server/yaak-web/src/config.rs:21"}]}, "what": "Builds yaak-web and runs it serving the built web client and the send API on one origin.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-web", "interface": "Client interface", "root": ".", "argv": ["yaak-web", "--serve", "/srv"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.web:49", "has": "CMD [\"yaak-web\", \"--serve\", \"/srv\"]", "port": 8080, "port_in": "Dockerfile.web:44", "surface": "web", "before": [{"root": ".", "argv": ["npm", "ci"], "declared_in": "Dockerfile.web:26"}, {"root": ".", "argv": ["node_modules/.bin/vp", "-C", "apps/yaak-client", "build"], "declared_in": "Dockerfile.web:27"}, {"root": ".", "argv": ["cargo", "build", "--release", "-p", "yaak-web"], "declared_in": "Dockerfile.web:34"}], "needs": {"env": [{"name": "HOST", "at": "Dockerfile.web:43"}, {"name": "PORT", "at": "Dockerfile.web:44"}]}, "note": "final stage of Dockerfile.web: the binary is in /usr/local/bin and the built client in /srv; the build stages use WORKDIR /app", "what": "Starts the web image: the browser client and its send server on port 8080.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-playground", "root": ".", "argv": ["yaak-playground"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.playground:15", "has": "CMD [\"yaak-playground\"]", "port": 8080, "port_in": "Dockerfile.playground:12", "before": [{"root": ".", "argv": ["cargo", "build", "--release", "-p", "yaak-playground"], "declared_in": "Dockerfile.playground:7"}], "needs": {"env": [{"name": "HOST", "at": "Dockerfile.playground:11"}, {"name": "PORT", "at": "Dockerfile.playground:12"}]}, "note": "final stage of Dockerfile.playground; the build stage uses WORKDIR /app", "what": "Starts the demo REST API on port 8080.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-cli", "root": ".", "argv": ["yaak", "mcp", "--http"], "source": "project", "from_docs": true, "configured_in": "crates-cli/yaak-cli/src/cli.rs:96", "grade": "dichiarato", "declared_in": "crates/yaak-mcp/src/lib.rs:3", "has": "yaak mcp --http", "port": 64343, "port_in": "crates/yaak-mcp/src/http.rs:20", "what": "Serves Yaak's MCP tools over streamable HTTP; without --http it serves them on stdio.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "@yaakapp/yaak-client", "interface": "Client interface", "root": ".", "argv": ["npm", "run", "dev", "--workspace", "@yaakapp/yaak-client"], "env": {"YAAK_TARGET": "web"}, "source": "project", "from_docs": true, "grade": "dichiarato", "declared_in": "DEVELOPMENT.md:53", "has": "YAAK_TARGET=web npm run dev --workspace @yaakapp/yaak-client", "port": 1420, "port_in": "apps/yaak-client/vite.config.ts:213", "surface": "web", "needs": {"env": [{"name": "YAAK_TARGET", "at": "DEVELOPMENT.md:53"}]}, "what": "Runs the client as a plain browser page with its in-page database, without Tauri and without the send server.", "in_daodan": "not measured"},
-{"kind": "starts", "unit": "yaak-playground", "root": ".", "argv": ["cargo", "run", "-p", "yaak-playground"], "source": "project", "from_docs": true, "grade": "dichiarato", "declared_in": "crates-server/yaak-playground/README.md:15", "has": "cargo run -p yaak-playground", "port": 9228, "port_in": "crates-server/yaak-playground/src/config.rs:12", "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:21"}]}, "what": "Runs the demo REST API locally on 127.0.0.1:9228.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "run", "init"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:80", "has": "\"init\": \"npm install && npm run bootstrap\"", "needs": {"tools": [{"name": "node", "at": ".github/workflows/ci.yml:19"}]}, "what": "Installs the npm workspaces and runs the bootstrap.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["vp", "install"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:27", "has": "vp install", "also_in": [".github/workflows/ci.yml:58", ".github/workflows/release-app.yml:151", ".github/workflows/release-app.yml:371"], "needs": {"tools": [{"name": "vp", "at": ".github/workflows/ci.yml:17"}]}, "what": "Installs the dependencies with Vite+ in CI.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "run", "bootstrap"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:28", "has": "npm run bootstrap", "also_in": ["package.json:99", "package.json:113", "package.json:115", ".github/workflows/ci.yml:59", ".github/workflows/release-app.yml:152"], "needs": {"env": [{"name": "YAAK_TARGET_ARCH", "at": ".github/workflows/ci.yml:61"}]}, "what": "Installs wasm-pack, builds every workspace and vendors plugins, protoc and Node into the Tauri app.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "run", "bootstrap:install-wasm-pack"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:100", "has": "node scripts/install-wasm-pack.cjs", "inside": "package.json:99", "what": "Installs wasm-pack for the wasm crates.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "targets": ["yaak-app-client"], "root": ".", "argv": ["npm", "run", "vendor"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:103", "has": "\"vendor\": \"run-p vendor:*\"", "inside": "package.json:102", "what": "Copies the built plugins, protoc and a Node binary into the client app's vendored folder.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "targets": ["yaak-app-client"], "root": ".", "argv": ["npm", "run", "vendor:vendor-plugins"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:104", "has": "node scripts/vendor-plugins.cjs", "inside": "package.json:103", "what": "Copies the built bundled plugins into vendored/plugins.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "targets": ["yaak-app-client"], "root": ".", "argv": ["npm", "run", "vendor:vendor-protoc"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:105", "has": "node scripts/vendor-protoc.cjs", "inside": "package.json:103", "needs": {"env": [{"name": "YAAK_TARGET_ARCH", "at": "scripts/vendor-protoc.cjs:56"}]}, "what": "Downloads protoc into the client app's vendored folder.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "targets": ["yaak-app-client"], "root": ".", "argv": ["npm", "run", "vendor:vendor-node"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:106", "has": "node scripts/vendor-node.cjs", "inside": "package.json:103", "needs": {"env": [{"name": "YAAK_TARGET_ARCH", "at": "scripts/vendor-node.cjs:56"}]}, "what": "Downloads the Node binary that runs the plugin runtime into the client app's vendored folder.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-app-proxy", "root": ".", "argv": ["npm", "run", "proxy:vendor-helper"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:118", "has": "node scripts/vendor-proxy-helper.cjs", "inside": "package.json:116", "needs": {"env": [{"name": "TAURI_ENV_TARGET_TRIPLE", "at": "scripts/vendor-proxy-helper.cjs:17"}]}, "what": "Builds and copies the macOS proxy helper into the proxy app's vendored folder.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-app-proxy", "root": ".", "argv": ["npm", "run", "proxy:sign-vendored"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:117", "has": "node scripts/sign-proxy-vendored.cjs", "inside": "package.json:116", "needs": {"env": [{"name": "APPLE_SIGNING_IDENTITY", "at": "scripts/sign-proxy-vendored.cjs:17"}]}, "what": "Code-signs the vendored helper and protoc on macOS when a signing identity is set.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "ci"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.web:26", "has": "RUN npm ci", "needs": {"env": [{"name": "SKIP_WASM_BUILD", "at": "Dockerfile.web:25"}]}, "note": "WORKDIR /app in the web build stage", "what": "Installs the npm workspaces in the web image, skipping the wasm rebuild.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:94", "has": "\"build\": \"npm run --workspaces --if-present build\"", "also_in": ["package.json:101"], "what": "Builds every npm workspace that has a build script (wasm packages, plugins, pages).", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-app-client", "root": ".", "argv": ["npm", "run", "client:build"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:82", "has": "node scripts/run-build.mjs client", "what": "Builds the client Tauri app.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-app-client", "root": ".", "argv": ["npm", "run", "client:bundle"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:84", "has": "tauri.release.conf.json --no-sign", "what": "Builds unsigned installers of the client with the release configuration.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-app-proxy", "root": ".", "argv": ["npm", "run", "proxy:build"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:85", "has": "node scripts/run-build.mjs proxy", "what": "Builds the proxy Tauri app.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-app-proxy", "root": ".", "argv": ["npm", "run", "proxy:bundle"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:86", "has": "node scripts/bundle-proxy.mjs", "what": "Bundles the proxy app.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaakapp/yaak-client", "root": ".", "argv": ["npm", "run", "web:build"], "source": "project", "grade": "dichiarato", "declared_in": "package.json:91", "has": "node scripts/run-web.mjs build", "what": "Builds the client for the browser target.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaakapp/yaak-client", "root": "apps/yaak-client", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "apps/yaak-client/package.json:8", "has": "\"build\": \"vp build\"", "needs": {"env": [{"name": "YAAK_TARGET", "at": "apps/yaak-client/vite.config.ts:30"}]}, "what": "Builds the client page with Vite+.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaakapp/yaak-proxy", "root": "apps/yaak-proxy", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "apps/yaak-proxy/package.json:8", "has": "\"build\": \"vp build\"", "what": "Builds the proxy page with Vite+.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaakapp/yaak-client", "root": ".", "argv": ["node_modules/.bin/vp", "-C", "apps/yaak-client", "build"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.web:27", "has": "RUN node_modules/.bin/vp -C apps/yaak-client build", "needs": {"env": [{"name": "YAAK_TARGET", "at": "Dockerfile.web:22"}, {"name": "VITE_YAAK_WEB_URL", "at": "Dockerfile.web:21"}]}, "note": "WORKDIR /app in the web build stage", "what": "Builds the browser client inside the web image.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-web", "root": ".", "argv": ["cargo", "build", "--release", "-p", "yaak-web"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.web:34", "has": "RUN cargo build --release -p yaak-web", "needs": {"tools": [{"name": "protoc", "at": "Dockerfile.web:32"}]}, "note": "WORKDIR /app in the server build stage", "what": "Builds the send server binary inside the web image.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-playground", "root": ".", "argv": ["cargo", "build", "--release", "-p", "yaak-playground"], "source": "project", "grade": "dichiarato", "declared_in": "Dockerfile.playground:7", "has": "RUN cargo build --release -p yaak-playground", "note": "WORKDIR /app in the build stage", "what": "Builds the playground API binary.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-cli", "root": ".", "argv": ["cargo", "build", "-p", "yaak-cli"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:36", "has": "cargo build -p yaak-cli", "what": "Builds the CLI used by the OpenAPI round-trip test.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaak/importer-openapi", "root": "plugins/importer-openapi", "argv": ["npm", "run", "build"], "source": "project", "grade": "dichiarato", "declared_in": "plugins/importer-openapi/package.json:8", "has": "\"build\": \"yaakcli build\"", "what": "Builds the OpenAPI importer plugin with the Yaak CLI; the other plugin packages declare the same script.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "yaak-monorepo", "root": ".", "argv": ["vp", "test"], "runner": "vitest", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:31", "has": "vp test", "also_in": [".github/workflows/release-app.yml:157"], "before": [{"root": ".", "argv": ["vp", "install"], "declared_in": ".github/workflows/ci.yml:27"}, {"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": ".github/workflows/ci.yml:28"}], "what": "Runs the TypeScript tests of the workspaces.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "yaak-monorepo", "root": ".", "argv": ["cargo", "test", "--all", "--features", "yaak-app-client/wry"], "runner": "cargo test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:33", "has": "cargo test --all --features yaak-app-client/wry", "before": [{"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": ".github/workflows/ci.yml:28"}], "needs": {"tools": [{"name": "rust", "at": ".github/workflows/ci.yml:21"}]}, "what": "Runs the Rust tests of every crate on macOS.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "yaak-monorepo", "root": ".", "argv": ["cargo", "test", "--all", "--exclude", "yaak-cli", "--features", "yaak-app-client/wry"], "runner": "cargo test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:63", "has": "cargo test --all --exclude yaak-cli", "also_in": [".github/workflows/release-app.yml:159"], "before": [{"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": ".github/workflows/ci.yml:59"}], "needs": {"tools": [{"name": "protoc", "at": ".github/workflows/ci.yml:54"}], "env": [{"name": "YAAK_TARGET_ARCH", "at": ".github/workflows/ci.yml:61"}]}, "what": "Runs the Rust tests on Windows, without the CLI.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "@yaak/importer-openapi", "root": ".", "argv": ["node", "plugins/importer-openapi/tests/roundtrip.mjs"], "runner": "node", "scope": "integration", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:37", "has": "node plugins/importer-openapi/tests/roundtrip.mjs", "before": [{"root": ".", "argv": ["cargo", "build", "-p", "yaak-cli"], "declared_in": ".github/workflows/ci.yml:36"}], "what": "Imports OpenAPI documents through the built CLI and checks the round trip.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "test"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "package.json:95", "has": "\"test\": \"npm run --workspaces --if-present test\"", "what": "Runs the test script of every workspace that has one.", "in_daodan": "not measured"},
-{"kind": "tests", "unit": "@yaak/importer-openapi", "root": "plugins/importer-openapi", "argv": ["npm", "test"], "runner": "vitest", "scope": "unit", "source": "project", "grade": "dichiarato", "declared_in": "plugins/importer-openapi/package.json:10", "has": "\"test\": \"vp test --run tests\"", "what": "Runs the OpenAPI importer's tests.", "in_daodan": "not measured"},
-{"kind": "prepares", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "ci"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release-cli-npm.yml:35", "has": "run: npm ci", "also_in": [".github/workflows/release-api-npm.yml:36"], "what": "Installs the npm workspaces from the lockfile in the CLI and plugin-API release workflows.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-monorepo", "root": ".", "argv": ["npm", "run", "build"], "env": {"SKIP_WASM_BUILD": "1"}, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release-cli-npm.yml:41", "has": "npm run build", "before": [{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/release-cli-npm.yml:35"}], "note": "step `Build plugin assets` of the CLI release; the next line of the same run block (:42) matches the secret-masking pattern and was not read", "what": "Builds every workspace with the committed wasm packages before the CLI binaries are built.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-cli", "root": ".", "argv": ["cargo", "build", "--locked", "--release", "-p", "yaak-cli", "--bin", "yaak", "--target", "${{ matrix.target }}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release-cli-npm.yml:129", "has": "cargo build --locked --release -p yaak-cli --bin yaak", "needs": {"env": [{"name": "YAAK_CLI_VERSION", "at": ".github/workflows/release-cli-npm.yml:126"}]}, "note": "runs per target of the matrix after the vendored assets of the `Build plugin assets` job are downloaded", "what": "Builds the release `yaak` binary of the CLI for one target, stamped with the release version.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "@yaakapp/api", "root": "packages/plugin-runtime-types", "argv": ["npm", "run", "build"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release-api-npm.yml:56", "has": "run: npm run build", "before": [{"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/release-api-npm.yml:36"}, {"root": "packages/plugin-runtime-types", "argv": ["npm", "version", "\"$VERSION\"", "--no-git-tag-version", "--allow-same-version"], "declared_in": ".github/workflows/release-api-npm.yml:52"}], "what": "Builds the plugin API package (@yaakapp/api) before it is published to npm.", "in_daodan": "not measured"},
-{"kind": "builds", "unit": "yaak-app-client", "root": "crates-tauri/yaak-app-client", "argv": ["npx", "tauri", "bundle", "${{ matrix.args }}", "--bundles", "nsis", "--config", "{\"bundle\":{\"createUpdaterArtifacts\":true,\"windows\":{\"nsis\":{\"installMode\":\"perMachine\"}}}}"], "shell": true, "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/release-app.yml:271", "has": "npx tauri bundle ${{ matrix.args }} --bundles nsis", "before": [{"root": ".", "argv": ["vp", "install"], "declared_in": ".github/workflows/release-app.yml:151"}, {"root": ".", "argv": ["npm", "run", "bootstrap"], "declared_in": ".github/workflows/release-app.yml:152"}, {"root": ".", "argv": ["npm", "run", "replace-version"], "declared_in": ".github/workflows/release-app.yml:162"}], "needs": {"env": [{"name": "YAAK_TARGET_ARCH", "at": ".github/workflows/release-app.yml:261"}, {"name": "TAURI_SIGNING_PRIVATE_KEY", "at": ".github/workflows/release-app.yml:266"}, {"name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "at": ".github/workflows/release-app.yml:267"}, {"name": "AZURE_CLIENT_ID", "at": ".github/workflows/release-app.yml:263"}, {"name": "AZURE_CLIENT_SECRET", "at": ".github/workflows/release-app.yml:264"}, {"name": "AZURE_TENANT_ID", "at": ".github/workflows/release-app.yml:265"}]}, "note": "PowerShell step on the Windows runners; Push-Location crates-tauri/yaak-app-client at release-app.yml:270; the per-user bundles come before it from the tauri-apps/tauri-action step (:190), which has no command words", "what": "Bundles the machine-wide Windows NSIS installer of the client with updater artifacts.", "in_daodan": "not measured"},
-{"kind": "debug", "unit": "yaak-app-client", "interface": "Client shell", "root": ".", "argv": ["npm", "run", "start"], "launcher": {"tool": "vscode", "type": "node", "request": "launch", "name": "Dev App"}, "source": "project", "grade": "dichiarato", "declared_in": ".vscode/launch.json:7", "has": "\"name\": \"Dev App\"", "also_in": [".vscode/launch.json:14"], "port": 1420, "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8", "surface": "desktop", "what": "VS Code launch configuration that starts the desktop client under the Node debugger via `npm run start`.", "in_daodan": "not measured"}
-], "environment": [
-{"name": "GITHUB_TOKEN", "secret": true, "units": [], "used_for": ["prepares", "release"], "read_in": [".github/workflows/ci.yml:56", ".github/workflows/release-app.yml:136", ".github/workflows/release-app.yml:195", ".github/workflows/release-app.yml:237", ".github/workflows/release-app.yml:262", ".github/workflows/release-app.yml:369", ".github/workflows/release-app.yml:463", ".github/workflows/release-web-image.yml:52", ".github/workflows/release-web-image.yml:98"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:56", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:195", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-web-image.yml:52", "how": "secret"}], "what": "Token given to the setup-protoc action, to the Tauri release action, to `gh release upload` and to the registry login of the web image."},
-{"name": "YAAK_TARGET_ARCH", "secret": false, "units": ["yaak-monorepo"], "used_for": ["prepares", "tests", "release"], "read_in": ["scripts/vendor-node.cjs:56", "scripts/vendor-protoc.cjs:56"], "required": false, "default_in": "scripts/vendor-node.cjs:56", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:61", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release-app.yml:154", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:192", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:261", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:409", "how": "reference"}], "what": "Architecture of the Node and protoc binaries the bootstrap vendors; the host's process.arch when unset."},
-{"name": "YAAK_TARGET", "secret": false, "units": ["@yaakapp/yaak-client"], "used_for": ["builds", "starts"], "read_in": "apps/yaak-client/vite.config.ts:30", "required": false, "default_in": "apps/yaak-client/vite.config.ts:30", "set_in": [{"where": "dockerfile", "at": "Dockerfile.web:22", "how": "literal"}, {"where": "script", "at": "scripts/run-web.mjs:48", "how": "literal"}, {"where": "docs", "at": "DEVELOPMENT.md:53", "how": "literal"}], "what": "Builds the client for the browser (web) instead of the desktop webview."},
-{"name": "VITE_YAAK_WEB_URL", "secret": false, "units": ["@yaakapp-internal/platform"], "used_for": ["builds"], "read_in": "packages/platform/src/web/server.ts:27", "required": false, "feature": "send server on another origin", "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile.web:20", "how": "literal"}, {"where": "dockerfile", "at": "Dockerfile.web:21", "how": "reference"}], "what": "Address of the send server when it is not the page's own origin."},
-{"name": "SKIP_WASM_BUILD", "secret": false, "units": ["@yaakapp-internal/templates", "@yaakapp-internal/query", "@yaakapp-internal/wasm"], "used_for": ["prepares", "builds"], "read_in": ["crates/yaak-templates/build-wasm.cjs:6", "crates/yaak-query/build-wasm.cjs:6", "crates/yaak-wasm/build-wasm.cjs:13"], "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile.web:25", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release-cli-npm.yml:39", "how": "literal"}], "what": "Skips the wasm-pack rebuild and uses the committed wasm packages."},
-{"name": "HOST", "secret": false, "units": ["yaak-web", "yaak-playground", "@yaakapp-internal/plugin-runtime", "@yaakapp/yaak-client"], "used_for": ["starts"], "read_in": ["crates-server/yaak-web/src/config.rs:15", "crates-server/yaak-playground/src/config.rs:9", "packages/plugin-runtime/src/index.ts:11", "apps/yaak-client/vite.config.ts:69"], "required": false, "default_in": "crates-server/yaak-web/src/config.rs:15", "set_in": [{"where": "dockerfile", "at": "Dockerfile.web:43", "how": "literal"}, {"where": "dockerfile", "at": "Dockerfile.playground:11", "how": "literal"}], "what": "Interface the servers listen on; in the plugin runtime, the host of the plugin websocket."},
-{"name": "PORT", "secret": false, "units": ["yaak-web", "yaak-playground", "@yaakapp-internal/plugin-runtime", "@yaakapp/yaak-client"], "used_for": ["starts"], "read_in": ["crates-server/yaak-web/src/config.rs:21", "crates-server/yaak-playground/src/config.rs:12", "packages/plugin-runtime/src/index.ts:6", "apps/yaak-client/vite.config.ts:70"], "required": false, "default_in": "crates-server/yaak-web/src/config.rs:21", "set_in": [{"where": "dockerfile", "at": "Dockerfile.web:44", "how": "literal"}, {"where": "dockerfile", "at": "Dockerfile.playground:12", "how": "literal"}], "what": "Port the servers listen on; in the plugin runtime, the port of the plugin websocket."},
-{"name": "YAAK_WEB_APP_PORT", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:30", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "scripts/run-web.mjs:100", "how": "reference"}], "what": "Port of the app's dev server that a browser opening the send server is redirected to."},
-{"name": "YAAK_WEB_SERVE", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:36", "required": false, "feature": "serving the built web client", "default_in": null, "set_in": [], "what": "Folder of a built web client to serve on the same origin as the API."},
-{"name": "YAAK_WEB_ALLOW_PRIVATE_NETWORKS", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:43", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:43", "set_in": [], "what": "Allows sends to loopback, private and link-local addresses."},
-{"name": "YAAK_WEB_ALLOWED_ORIGINS", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:50", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:51", "set_in": [], "what": "Browser origins allowed to call the send server (CORS)."},
-{"name": "YAAK_WEB_MAX_REQUEST_BYTES", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:57", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:57", "set_in": [], "what": "Largest rendered request the server accepts from a tab."},
-{"name": "YAAK_WEB_MAX_RESPONSE_BYTES", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:61", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:61", "set_in": [], "what": "Largest upstream response body relayed before the send is cut off."},
-{"name": "YAAK_WEB_MAX_TIMEOUT_SECS", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:66", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:66", "set_in": [], "what": "Ceiling on a send's timeout in seconds."},
-{"name": "YAAK_WEB_RATE_LIMIT_PER_MINUTE", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:71", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:71", "set_in": [], "what": "Sends allowed per client IP per minute."},
-{"name": "YAAK_WEB_MAX_CONCURRENT", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:75", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:75", "set_in": [], "what": "Sends in flight at once across all clients."},
-{"name": "YAAK_CLIENT_DEV_PORT", "secret": false, "units": ["@yaakapp/yaak-client"], "used_for": ["starts"], "read_in": ["apps/yaak-client/vite.config.ts:213", "scripts/run-web.mjs:100"], "required": false, "default_in": "apps/yaak-client/vite.config.ts:213", "set_in": [], "what": "Port of the client page's dev server."},
-{"name": "YAAK_DEV_PORT", "secret": false, "units": ["@yaakapp/yaak-client"], "used_for": ["starts"], "read_in": ["apps/yaak-client/vite.config.ts:213", "scripts/run-web.mjs:100"], "required": false, "default_in": "apps/yaak-client/vite.config.ts:213", "set_in": [], "what": "Fallback name for the client page's dev server port."},
-{"name": "YAAK_PROXY_DEV_PORT", "secret": false, "units": ["@yaakapp/yaak-proxy"], "used_for": ["starts"], "read_in": "apps/yaak-proxy/vite.config.ts:16", "required": false, "default_in": "apps/yaak-proxy/vite.config.ts:16", "set_in": [], "what": "Port of the proxy page's dev server."},
-{"name": "ALLOWED_HOSTS", "secret": false, "units": ["@yaakapp/yaak-client"], "used_for": ["starts"], "read_in": "apps/yaak-client/vite.config.ts:210", "required": false, "default_in": null, "set_in": [], "what": "Extra host names the client dev server accepts."},
-{"name": "YAAK_PLUGIN_SERVER_PORT", "secret": false, "units": ["yaak-plugins"], "used_for": ["builds"], "read_in": "crates/yaak-plugins/src/manager.rs:137", "required": false, "default_in": "crates/yaak-plugins/src/manager.rs:139", "set_in": [], "what": "Fixed port of the plugin websocket server, read at compile time; a random port otherwise."},
-{"name": "YAAK_PLUGIN_RUNTIME", "secret": false, "units": ["yaak-cli"], "used_for": ["starts"], "read_in": "crates-cli/yaak-cli/src/context.rs:80", "required": false, "default_in": "crates-cli/yaak-cli/src/context.rs:80", "set_in": [], "what": "Path of the plugin runtime the CLI starts."},
-{"name": "YAAK_CLI_NO_UPDATE_CHECK", "secret": false, "units": ["yaak-cli"], "used_for": ["starts"], "read_in": "crates-cli/yaak-cli/src/version_check.rs:101", "required": false, "default_in": null, "set_in": [], "what": "Turns off the CLI's update check."},
-{"name": "ENVIRONMENT", "secret": false, "units": ["yaak-cli"], "used_for": ["starts"], "read_in": ["crates-cli/yaak-cli/src/version_check.rs:149", "crates-cli/yaak-cli/src/version_check.rs:191","crates-cli/yaak-cli/src/commands/auth.rs:167", "crates-cli/yaak-cli/src/commands/plugin.rs:697"], "required": false, "default_in": "crates-cli/yaak-cli/src/version_check.rs:151", "set_in": [], "what": "Points the CLI at local development services instead of the production ones."},
-{"name": "YAAK_VERSION", "secret": false, "units": ["yaak-monorepo"], "used_for": ["builds", "release"], "read_in": "scripts/replace-version.cjs:4", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:164", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:376", "how": "reference"}], "what": "Release version written into the manifests by the replace-version script."},
-{"name": "TAURI_ENV_TARGET_TRIPLE", "secret": false, "units": ["yaak-app-proxy"], "used_for": ["prepares"], "read_in": "scripts/vendor-proxy-helper.cjs:17", "required": false, "default_in": "scripts/vendor-proxy-helper.cjs:17", "set_in": [], "what": "Target triple of the proxy helper to vendor, set by the Tauri CLI."},
-{"name": "APPLE_SIGNING_IDENTITY", "secret": true, "units": ["yaak-app-proxy"], "used_for": ["prepares", "release"], "read_in": ["scripts/sign-proxy-vendored.cjs:17", ".github/workflows/release-app.yml:171", ".github/workflows/release-app.yml:204", ".github/workflows/release-app.yml:410"], "required": false, "feature": "code signing of the vendored helper", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:171", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:204", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:410", "how": "secret"}], "what": "Name of the macOS signing identity used for the vendored binaries and the release bundles."},
-{"name": "APPLE_CERTIFICATE", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:169", ".github/workflows/release-app.yml:200", ".github/workflows/release-app.yml:380"], "required": false, "feature": "macOS code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:169", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:200", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:380", "how": "secret"}], "what": "macOS signing certificate imported into a keychain for the release builds."},
-{"name": "APPLE_CERTIFICATE_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:170", ".github/workflows/release-app.yml:201", ".github/workflows/release-app.yml:381"], "required": false, "feature": "macOS code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:170", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:201", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:381", "how": "secret"}], "what": "Password of the macOS signing certificate."},
-{"name": "KEYCHAIN_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:172", ".github/workflows/release-app.yml:382"], "required": false, "feature": "macOS code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:172", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:382", "how": "secret"}], "what": "Password of the temporary keychain the release jobs create for signing."},
-{"name": "ENABLE_CODE_SIGNING", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release-app.yml:194", "required": false, "feature": "code signing of the Tauri bundles", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:194", "how": "secret"}], "what": "Variable of the Tauri release action step, filled from the Apple certificate secret."},
-{"name": "TAURI_SIGNING_PRIVATE_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:196", ".github/workflows/release-app.yml:266", ".github/workflows/release-app.yml:416"], "required": false, "feature": "signed updater artifacts", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:196", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:266", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:416", "how": "secret"}], "what": "Key that signs the updater artifacts of the client and proxy bundles."},
-{"name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:197", ".github/workflows/release-app.yml:267", ".github/workflows/release-app.yml:417"], "required": false, "feature": "signed updater artifacts", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:197", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:267", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:417", "how": "secret"}], "what": "Password of the updater signing key."},
-{"name": "APPLE_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:202", ".github/workflows/release-app.yml:411"], "required": false, "feature": "macOS notarization", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:202", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:411", "how": "secret"}], "what": "Apple account used to notarize the macOS bundles."},
-{"name": "APPLE_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:203", ".github/workflows/release-app.yml:412"], "required": false, "feature": "macOS notarization", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:203", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:412", "how": "secret"}], "what": "Password of the Apple account used for notarization."},
-{"name": "APPLE_TEAM_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:205", ".github/workflows/release-app.yml:413"], "required": false, "feature": "macOS notarization", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:205", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:413", "how": "secret"}], "what": "Apple team the macOS bundles are notarized under."},
-{"name": "AZURE_CLIENT_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:208", ".github/workflows/release-app.yml:263"], "required": false, "feature": "Windows code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:208", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:263", "how": "secret"}], "what": "Azure application used by the trusted-signing step of the Windows bundles."},
-{"name": "AZURE_CLIENT_SECRET", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:209", ".github/workflows/release-app.yml:264"], "required": false, "feature": "Windows code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:209", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:264", "how": "secret"}], "what": "Secret of the Azure application used for Windows signing."},
-{"name": "AZURE_TENANT_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-app.yml:210", ".github/workflows/release-app.yml:265"], "required": false, "feature": "Windows code signing", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:210", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:265", "how": "secret"}], "what": "Azure tenant of the Windows signing application."},
-{"name": "YAAK_PROXY_TEAM_ID", "secret": true, "units": ["yaak-proxy-helper"], "used_for": ["builds", "release"], "read_in": ["crates-tauri/yaak-proxy-helper/src/lib.rs:32", ".github/workflows/release-app.yml:428"], "required": false, "default_in": "crates-tauri/yaak-proxy-helper/src/lib.rs:34", "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:415", "how": "secret"}, {"where": "ci", "at": ".github/workflows/release-app.yml:428", "how": "secret"}], "what": "Apple team identifier read by the proxy helper; CI fills it from the Apple team secret for the proxy bundle and its check."},
-{"name": "FLATHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/flathub.yml:27", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/flathub.yml:27", "how": "secret"}], "what": "Token that checks out and pushes the Flathub manifest repository."},
-{"name": "YAAK_CLI_VERSION", "secret": false, "units": ["yaak-cli", "@yaakapp/cli"], "used_for": ["builds", "release"], "read_in": ["crates-cli/yaak-cli/src/version.rs:2", "npm/prepare-publish.js:4"], "required": false, "default_in": "crates-cli/yaak-cli/src/version.rs:2", "set_in": [{"where": "ci", "at": ".github/workflows/release-cli-npm.yml:126", "how": "reference"}], "what": "Version compiled into the CLI binary and written into the npm packages; the crate version when unset."},
-{"name": "WORKFLOW_VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-cli-npm.yml:120", ".github/workflows/release-cli-npm.yml:177", ".github/workflows/release-api-npm.yml:45"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-cli-npm.yml:116", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-cli-npm.yml:173", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-api-npm.yml:41", "how": "reference"}], "what": "Version given to a manual run of the npm release workflows; the tag name otherwise."},
-{"name": "NPM_TAG", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/release-cli-npm.yml:194", ".github/workflows/release-cli-npm.yml:218"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-cli-npm.yml:190", "how": "reference"}], "what": "npm dist-tag of the CLI packages: latest, or the prerelease label of the version."},
-{"name": "RELEASE_PROXY", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release-app.yml:319", "required": false, "feature": "Yaak Proxy builds on a tag push", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:319", "how": "variable"}], "what": "Repository variable that lets the proxy build job run on a v* tag."},
-{"name": "PROXY_VERSION", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release-app.yml:376", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:343", "how": "reference"}], "what": "Version of the proxy build, passed to replace-version as YAAK_VERSION."},
-{"name": "DRY_RUN", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release-app.yml:455", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:341", "how": "reference"}], "what": "Whether the proxy job is a dry run that keeps only workflow artifacts."},
-{"name": "RELEASE_TARGET", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/scripts/preserve-release-artifacts.mjs:14", "required": false, "default_in": ".github/scripts/preserve-release-artifacts.mjs:14", "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:228", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:293", "how": "reference"}], "what": "Rust target whose bundle folder the artifact-preserving script collects."},
-{"name": "RELEASE_PLATFORM", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/scripts/preserve-release-artifacts.mjs:67", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:229", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:294", "how": "reference"}], "what": "Runner platform recorded with the preserved release artifacts."},
-{"name": "RELEASE_RUNTIME", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/scripts/preserve-release-artifacts.mjs:68", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:230", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:295", "how": "reference"}], "what": "Webview runtime (wry or cef) recorded with the preserved release artifacts."},
-{"name": "RELEASE_ARCH", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/scripts/preserve-release-artifacts.mjs:33", ".github/scripts/preserve-release-artifacts.mjs:69"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:231", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:296", "how": "reference"}], "what": "Architecture recorded with the preserved release artifacts."},
-{"name": "RELEASE_ARGS", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/scripts/preserve-release-artifacts.mjs:71", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:232", "how": "reference"}, {"where": "ci", "at": ".github/workflows/release-app.yml:297", "how": "reference"}], "what": "Tauri build arguments recorded with the preserved release artifacts."},
-{"name": "CC_wasm32_unknown_unknown", "secret": false, "units": ["@yaakapp-internal/wasm"], "used_for": ["prepares", "release"], "read_in": "crates/yaak-wasm/build-wasm.cjs:21", "required": false, "default_in": "crates/yaak-wasm/build-wasm.cjs:22", "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:130", "how": "literal"}], "what": "C compiler for the wasm32 target of the wasm build; else a Homebrew LLVM clang is looked for."},
-{"name": "AR_wasm32_unknown_unknown", "secret": false, "units": ["@yaakapp-internal/wasm"], "used_for": ["prepares", "release"], "read_in": "crates/yaak-wasm/build-wasm.cjs:62", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:131", "how": "literal"}], "what": "Archiver for the wasm32 target of the wasm build."},
-{"name": "IMAGE", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/release-web-image.yml:106", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-web-image.yml:22", "how": "literal"}], "what": "Name of the container image of the web client that the workflow publishes."},
-{"name": "CI", "secret": false, "units": ["yaak-cli"], "used_for": ["starts", "release"], "read_in": ["crates-cli/yaak-cli/src/version_check.rs:107", ".github/workflows/release-app.yml:408"], "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/release-app.yml:408", "how": "literal"}], "what": "Marks a CI run: the CLI skips its update check, and the proxy bundle step sets it."},
-{"name": "YAAK_CLI_INSTALL_SOURCE", "secret": false, "units": ["yaak-cli", "@yaakapp/cli"], "used_for": ["starts"], "read_in": ["crates-cli/yaak-cli/src/version_check.rs:142", "npm/cli/bin/cli.js:20"], "required": false, "default_in": "crates-cli/yaak-cli/src/version_check.rs:145", "set_in": [{"where": "script", "at": "npm/cli/bin/cli.js:20", "how": "literal"}], "what": "How the CLI was installed, read by its update check; the npm wrapper sets npm, the default is source."},
-{"name": "YAAK_SIMULATE_INSTALL", "secret": false, "units": ["yaak-app-client"], "used_for": ["starts"], "read_in": "crates-tauri/yaak-app-client/src/updates.rs:187", "required": false, "default_in": null, "set_in": [], "what": "Dev-only override that previews the Flatpak or manual update flow on any OS."},
-{"name": "YAAK_PROXY_UPDATE_ENDPOINT", "secret": false, "units": ["yaak-app-proxy"], "used_for": ["starts"], "read_in": "crates-tauri/yaak-app-proxy/src/updates.rs:146", "required": false, "default_in": null, "set_in": [], "what": "Update endpoint that debug builds of the proxy check instead of the production one."},
-{"name": "YAAK_EXIT_GATE_CHILD", "secret": false, "units": ["yaak-proxy-lib"], "used_for": ["tests"], "read_in": "crates-proxy/yaak-proxy-lib/src/exit_gate.rs:95", "required": false, "default_in": null, "set_in": [], "what": "Marks the child process in which the exit-gate test re-runs itself."},
-{"name": "UPDATE_GOLDEN", "secret": false, "units": ["yaak-proxy-lib"], "used_for": ["tests"], "read_in": "crates-proxy/yaak-proxy-lib/src/har.rs:493", "required": false, "default_in": null, "set_in": [], "what": "Makes the HAR export test rewrite its golden file instead of only comparing."},
-{"name": "YAAK_WEB_TRUST_FORWARDED_FOR", "secret": false, "units": ["yaak-web"], "used_for": ["starts"], "read_in": "crates-server/yaak-web/src/config.rs:81", "required": false, "default_in": "crates-server/yaak-web/src/config.rs:81", "set_in": [], "what": "Takes the client IP from X-Forwarded-For instead of the socket for rate limiting."},
-{"name": "YAAK_PLAYGROUND_RATE_LIMIT_PER_MINUTE", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:18", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:19", "set_in": [], "what": "Requests allowed per client IP per minute on the playground API."},
-{"name": "YAAK_PLAYGROUND_TRUST_FORWARDED_FOR", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:27", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:28", "set_in": [], "what": "Takes the playground client IP from X-Forwarded-For instead of the socket."},
-{"name": "YAAK_PLAYGROUND_RESET_AFTER_SECS", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:33", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:33", "set_in": [], "what": "Seconds after a client's first write before its playground posts reset to sample data."},
-{"name": "YAAK_PLAYGROUND_MAX_CLIENTS", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:37", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:37", "set_in": [], "what": "Maximum number of clients whose playground writes are kept at once."},
-{"name": "YAAK_PLAYGROUND_MAX_POSTS_PER_CLIENT", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:42", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:43", "set_in": [], "what": "Maximum number of posts one playground client may keep."},
-{"name": "YAAK_PLAYGROUND_MAX_REQUEST_BYTES", "secret": false, "units": ["yaak-playground"], "used_for": ["starts"], "read_in": "crates-server/yaak-playground/src/config.rs:47", "required": false, "default_in": "crates-server/yaak-playground/src/config.rs:47", "set_in": [], "what": "Maximum request body size accepted by the playground API."},
-{"name": "YAAK_BIN", "secret": false, "units": ["@yaak/importer-openapi"], "used_for": ["tests"], "read_in": "plugins/importer-openapi/tests/roundtrip.mjs:22", "required": false, "default_in": "plugins/importer-openapi/tests/roundtrip.mjs:22", "set_in": [], "what": "Path to the yaak CLI binary used by the OpenAPI round-trip test; defaults to target/debug/yaak."},
-{"name": "YAAK_PLUGIN_MCP_SERVER_PORT", "secret": false, "units": ["@yaak/mcp-server"], "used_for": ["starts"], "read_in": "plugins-external/mcp-server/src/index.ts:4", "required": false, "default_in": "plugins-external/mcp-server/src/index.ts:4", "set_in": [], "what": "Port listened on by the deprecated MCP server plugin; defaults to 64343."},
-{"name": "CARGO_TARGET_DIR", "secret": false, "units": ["yaak-web"], "used_for": ["builds", "starts"], "read_in": "scripts/run-web.mjs:83", "required": false, "default_in": "scripts/run-web.mjs:83", "set_in": [], "what": "Cargo target directory where run-web.mjs locates the built yaak-web binary; defaults to target/."},
-{"name": "SPONSORS_PAT", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/sponsors.yml:19", ".github/workflows/sponsors.yml:30"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/sponsors.yml:19", "how": "secret"}, {"where": "ci", "at": ".github/workflows/sponsors.yml:30", "how": "secret"}], "what": "Personal access token used by the scheduled sponsors workflow to fetch GitHub Sponsors and update README.md."}
-], "logins": [
-{"interface": "Settings", "unit": "yaak-license", "method": "api key", "at": "apps/yaak-client/hooks/useSettingsView.ts:68", "has": "activate.mutateAsync({ licenseKey })", "checked_at": "crates-tauri/yaak-license/src/license.rs:140", "external": "Yaak license server", "account": {"from": "external", "env": [], "at": "crates-tauri/yaak-license/src/license.rs:255"}, "needed_for": ["Licence activation"], "what": "A purchased licence key is activated against the licence server."},
-{"interface": "CLI", "unit": null, "method": "external provider", "at": "crates-cli/yaak-cli/src/commands/auth.rs:101", "has": "webbrowser::open(", "checked_at": "crates-cli/yaak-cli/src/commands/auth.rs:142", "external": "Yaak API", "account": {"from": "external", "env": [], "at": "crates-cli/yaak-cli/src/commands/auth.rs:34"}, "needed_for": ["CLI sign-in", "Plugin publishing"], "what": "`yaak auth login` signs in through the browser with a Yaak account and a local callback, storing the token in the OS keyring."},
-{"interface": null, "unit": "yaak-proxy-lib", "method": "token", "at": "crates-proxy/yaak-proxy-lib/src/control.rs:515", "has": "fn route", "checked_at": "crates-proxy/yaak-proxy-lib/src/control.rs:501", "account": {"from": "seed", "env": [], "at": "crates-proxy/yaak-proxy-lib/src/control.rs:300"}, "needed_for": ["driving the proxy from scripts and agents"], "what": "The control API takes a bearer token that the proxy writes to control.json when it starts the API."},
-{"interface": null, "unit": "yaak-mcp", "method": "token", "at": "crates/yaak-mcp/src/http.rs:94", "has": "async fn route", "checked_at": "crates/yaak-mcp/src/http.rs:106", "account": {"from": "seed", "env": [], "at": "crates-cli/yaak-cli/src/commands/mcp.rs:79"}, "needed_for": ["Request sending from an AI agent over MCP"], "what": "`yaak mcp --http` generates a random 32-byte hex bearer token at startup, prints it to stderr, and checks it on every /mcp request."},
-{"interface": null, "unit": "yaak-playground", "method": "token", "at": "crates-server/yaak-playground/src/lib.rs:90", "has": "/auth/token", "checked_at": "crates-server/yaak-playground/src/auth.rs:100", "account": {"from": "seed", "env": [], "at": "crates-server/yaak-playground/src/seed.json:1", "user": "ada"}, "needed_for": ["calling /auth/me and /auth/session on the playground API"], "what": "The disposable playground API authenticates seeded users from seed.json against a hardcoded demo password at POST /auth/token (bearer) and POST /auth/session (cookie)."}
-], "gaps": [
-{"class": "other_kind", "unit": "yaak-monorepo", "what": "npm run lint (package.json:107, .github/workflows/ci.yml:29), lint:vp, format (package.json:111), replace-version (package.json:110), migration (package.json:93), icons (package.json:96)", "why": "lint, format, release and code-generation scripts are none of the five kinds"},
-{"class": "other_kind", "unit": "@yaakapp/yaak-client", "what": "lint: tsc --noEmit (apps/yaak-client/package.json:9)", "why": "type check is a lint"},
-{"class": "other_kind", "unit": "@yaakapp/yaak-proxy", "what": "lint: tsc --noEmit (apps/yaak-proxy/package.json:9)", "why": "type check is a lint"},
-{"class": "no_debug", "unit": "yaak-app-proxy", "what": "no debug command is declared for the proxy app or standalone servers", "why": ".vscode/launch.json only configures the desktop client (`npm run start`) and bootstrap; no attach or launch configuration exists for yaak-app-proxy, yaak-web or yaak-playground"},
-{"class": "not_started", "unit": "yaak-models", "what": "the library crates and npm packages are not started on their own", "why": "they are linked into the apps, the CLI, the servers or the wasm engine"},
-{"class": "not_established", "unit": "yaak-cli", "what": "how the CLI is started for local use (no declared `cargo run -p yaak-cli`)", "why": "no script declares a CLI start; the CLI is built with `cargo build -p yaak-cli` (.github/workflows/ci.yml:36)"},
-{"class": "secret_in_source", "unit": "yaak-playground", "what": "hardcoded demo password constant in crates-server/yaak-playground/src/auth.rs:15", "why": "disposable demo API accepts a fixed password literal compiled into the binary for all seeded users (line cited, value not copied)"},
-{"class": "no_test_account", "unit": "yaak-license", "what": "licence activation needs a purchased licence key", "why": "keys come only from the vendor"},
-{"class": "external_account_required", "unit": "yaak-cli", "what": "yaak auth login and plugin publishing need a Yaak account", "why": "the sign-in runs on the Yaak API through the browser; no seed or fixture account exists"},
-{"class": "no_ui_tests", "unit": "@yaakapp/yaak-client", "what": "no browser or end-to-end tests of the client page", "why": "no manifest declares Playwright, Cypress, WebDriver or Testing Library"},
-{"class": "no_ui_tests", "unit": "@yaakapp/yaak-proxy", "what": "no browser or end-to-end tests of the proxy page", "why": "no manifest declares Playwright, Cypress, WebDriver or Testing Library"}
-]}
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "yaak",
+  "commit": "6196bf2a21ecac4f8ba3e3c8d4a2d1e7496ab452",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Client shell",
+      "root": ".",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:81",
+      "has": "\"start\": \"npm run client:dev\"",
+      "port": 1420,
+      "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8",
+      "surface": "webview",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": "package.json:80"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": "package.json:80"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:19"
+          },
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ]
+      },
+      "what": "Starts the desktop API client in Tauri dev mode; its beforeDevCommand starts the webview's Vite server and the app starts the Node plugin runtime itself.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yaak-app-client",
+        "@yaakapp/yaak-client"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-app-client",
+      "interface": "Client shell",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "client:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:83",
+      "has": "\"client:dev\": \"node scripts/run-dev.mjs client\"",
+      "port": 1420,
+      "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8",
+      "surface": "webview",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": "package.json:99"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:19"
+          },
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ]
+      },
+      "what": "Runs the client Tauri app in dev mode through scripts/run-dev.mjs, which picks the dev port and config.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@yaakapp/yaak-client"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@yaakapp/yaak-client",
+      "interface": "Client interface",
+      "root": "apps/yaak-client",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/yaak-client/package.json:7",
+      "has": "\"dev\": \"vp dev --force\"",
+      "also_in": [
+        "crates-tauri/yaak-app-client/tauri.conf.json:7",
+        "package.json:114"
+      ],
+      "port": 1420,
+      "port_in": "apps/yaak-client/vite.config.ts:213",
+      "surface": "webview",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_CLIENT_DEV_PORT",
+            "at": "apps/yaak-client/vite.config.ts:213"
+          },
+          {
+            "name": "YAAK_DEV_PORT",
+            "at": "apps/yaak-client/vite.config.ts:213"
+          }
+        ]
+      },
+      "what": "Starts the Vite dev server of the client page that the Tauri webview loads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-app-proxy",
+      "interface": "Proxy shell",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "proxy:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:87",
+      "has": "\"proxy:dev\": \"node scripts/run-dev.mjs proxy\"",
+      "port": 2420,
+      "port_in": "crates-tauri/yaak-app-proxy/tauri.conf.json:8",
+      "surface": "webview",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": "package.json:99"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:19"
+          },
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ]
+      },
+      "what": "Runs the proxy Tauri app in dev mode.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@yaakapp/yaak-proxy"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@yaakapp/yaak-proxy",
+      "interface": "Proxy interface",
+      "root": "apps/yaak-proxy",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/yaak-proxy/package.json:7",
+      "has": "\"dev\": \"vp dev --force\"",
+      "also_in": [
+        "crates-tauri/yaak-app-proxy/tauri.conf.json:7",
+        "package.json:119"
+      ],
+      "port": 2420,
+      "port_in": "apps/yaak-proxy/vite.config.ts:16",
+      "surface": "webview",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_PROXY_DEV_PORT",
+            "at": "apps/yaak-proxy/vite.config.ts:16"
+          }
+        ]
+      },
+      "what": "Starts the Vite dev server of the proxy page that the proxy's webview loads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@yaakapp/yaak-client",
+      "interface": "Client interface",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "web:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:88",
+      "has": "\"web:dev\": \"run-p web:dev:*\"",
+      "port": 1420,
+      "port_in": "apps/yaak-client/vite.config.ts:213",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:19"
+          },
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "YAAK_TARGET",
+            "at": "apps/yaak-client/vite.config.ts:30"
+          }
+        ]
+      },
+      "what": "Starts the client built for the browser and, beside it, the yaak-web send server (scripts/run-web.mjs dev and proxy).",
+      "in_daodan": "not measured",
+      "targets": [
+        "yaak-web"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-web",
+      "interface": "Client interface",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "web:serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:92",
+      "has": "\"web:serve\": \"node scripts/run-web.mjs serve\"",
+      "port": 9227,
+      "port_in": "crates-server/yaak-web/src/config.rs:21",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ],
+        "env": [
+          {
+            "name": "HOST",
+            "at": "crates-server/yaak-web/src/config.rs:15"
+          },
+          {
+            "name": "PORT",
+            "at": "crates-server/yaak-web/src/config.rs:21"
+          }
+        ]
+      },
+      "what": "Builds yaak-web and runs it serving the built web client and the send API on one origin.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@yaakapp/yaak-client"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-web",
+      "interface": "Client interface",
+      "root": ".",
+      "argv": [
+        "yaak-web",
+        "--serve",
+        "/srv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.web:49",
+      "has": "CMD [\"yaak-web\", \"--serve\", \"/srv\"]",
+      "port": 8080,
+      "port_in": "Dockerfile.web:44",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": "Dockerfile.web:26"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "node_modules/.bin/vp",
+            "-C",
+            "apps/yaak-client",
+            "build"
+          ],
+          "declared_in": "Dockerfile.web:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "-p",
+            "yaak-web"
+          ],
+          "declared_in": "Dockerfile.web:34"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOST",
+            "at": "Dockerfile.web:43"
+          },
+          {
+            "name": "PORT",
+            "at": "Dockerfile.web:44"
+          }
+        ]
+      },
+      "note": "final stage of Dockerfile.web: the binary is in /usr/local/bin and the built client in /srv; the build stages use WORKDIR /app",
+      "what": "Starts the web image: the browser client and its send server on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-playground",
+      "root": ".",
+      "argv": [
+        "yaak-playground"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.playground:15",
+      "has": "CMD [\"yaak-playground\"]",
+      "port": 8080,
+      "port_in": "Dockerfile.playground:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "-p",
+            "yaak-playground"
+          ],
+          "declared_in": "Dockerfile.playground:7"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HOST",
+            "at": "Dockerfile.playground:11"
+          },
+          {
+            "name": "PORT",
+            "at": "Dockerfile.playground:12"
+          }
+        ]
+      },
+      "note": "final stage of Dockerfile.playground; the build stage uses WORKDIR /app",
+      "what": "Starts the demo REST API on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-cli",
+      "root": ".",
+      "argv": [
+        "yaak",
+        "mcp",
+        "--http"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "configured_in": "crates-cli/yaak-cli/src/cli.rs:96",
+      "grade": "dichiarato",
+      "declared_in": "crates/yaak-mcp/src/lib.rs:3",
+      "has": "yaak mcp --http",
+      "port": 64343,
+      "port_in": "crates/yaak-mcp/src/http.rs:20",
+      "what": "Serves Yaak's MCP tools over streamable HTTP; without --http it serves them on stdio.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@yaakapp/yaak-client",
+      "interface": "Client interface",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev",
+        "--workspace",
+        "@yaakapp/yaak-client"
+      ],
+      "env": {
+        "YAAK_TARGET": "web"
+      },
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "DEVELOPMENT.md:53",
+      "has": "YAAK_TARGET=web npm run dev --workspace @yaakapp/yaak-client",
+      "port": 1420,
+      "port_in": "apps/yaak-client/vite.config.ts:213",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET",
+            "at": "DEVELOPMENT.md:53"
+          }
+        ]
+      },
+      "what": "Runs the client as a plain browser page with its in-page database, without Tauri and without the send server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-playground",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "yaak-playground"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "crates-server/yaak-playground/README.md:15",
+      "has": "cargo run -p yaak-playground",
+      "port": 9228,
+      "port_in": "crates-server/yaak-playground/src/config.rs:12",
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ]
+      },
+      "what": "Runs the demo REST API locally on 127.0.0.1:9228.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "\"init\": \"npm install && npm run bootstrap\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:19"
+          }
+        ]
+      },
+      "what": "Installs the npm workspaces and runs the bootstrap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:27",
+      "has": "vp install",
+      "also_in": [
+        ".github/workflows/ci.yml:58",
+        ".github/workflows/release-app.yml:151",
+        ".github/workflows/release-app.yml:371"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vp",
+            "at": ".github/workflows/ci.yml:17"
+          }
+        ]
+      },
+      "what": "Installs the dependencies with Vite+ in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bootstrap"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:28",
+      "has": "npm run bootstrap",
+      "also_in": [
+        "package.json:99",
+        "package.json:113",
+        "package.json:115",
+        ".github/workflows/ci.yml:59",
+        ".github/workflows/release-app.yml:152"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET_ARCH",
+            "at": ".github/workflows/ci.yml:61"
+          }
+        ]
+      },
+      "what": "Installs wasm-pack, builds every workspace and vendors plugins, protoc and Node into the Tauri app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bootstrap:install-wasm-pack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:100",
+      "has": "node scripts/install-wasm-pack.cjs",
+      "inside": "package.json:99",
+      "what": "Installs wasm-pack for the wasm crates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "targets": [
+        "yaak-app-client"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "vendor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:103",
+      "has": "\"vendor\": \"run-p vendor:*\"",
+      "inside": "package.json:102",
+      "what": "Copies the built plugins, protoc and a Node binary into the client app's vendored folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "targets": [
+        "yaak-app-client"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "vendor:vendor-plugins"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:104",
+      "has": "node scripts/vendor-plugins.cjs",
+      "inside": "package.json:103",
+      "what": "Copies the built bundled plugins into vendored/plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "targets": [
+        "yaak-app-client"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "vendor:vendor-protoc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:105",
+      "has": "node scripts/vendor-protoc.cjs",
+      "inside": "package.json:103",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET_ARCH",
+            "at": "scripts/vendor-protoc.cjs:56"
+          }
+        ]
+      },
+      "what": "Downloads protoc into the client app's vendored folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "targets": [
+        "yaak-app-client"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "vendor:vendor-node"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:106",
+      "has": "node scripts/vendor-node.cjs",
+      "inside": "package.json:103",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET_ARCH",
+            "at": "scripts/vendor-node.cjs:56"
+          }
+        ]
+      },
+      "what": "Downloads the Node binary that runs the plugin runtime into the client app's vendored folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-app-proxy",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "proxy:vendor-helper"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:118",
+      "has": "node scripts/vendor-proxy-helper.cjs",
+      "inside": "package.json:116",
+      "needs": {
+        "env": [
+          {
+            "name": "TAURI_ENV_TARGET_TRIPLE",
+            "at": "scripts/vendor-proxy-helper.cjs:17"
+          }
+        ]
+      },
+      "what": "Builds and copies the macOS proxy helper into the proxy app's vendored folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-app-proxy",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "proxy:sign-vendored"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:117",
+      "has": "node scripts/sign-proxy-vendored.cjs",
+      "inside": "package.json:116",
+      "needs": {
+        "env": [
+          {
+            "name": "APPLE_SIGNING_IDENTITY",
+            "at": "scripts/sign-proxy-vendored.cjs:17"
+          }
+        ]
+      },
+      "what": "Code-signs the vendored helper and protoc on macOS when a signing identity is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.web:26",
+      "has": "RUN npm ci",
+      "needs": {
+        "env": [
+          {
+            "name": "SKIP_WASM_BUILD",
+            "at": "Dockerfile.web:25"
+          }
+        ]
+      },
+      "note": "WORKDIR /app in the web build stage",
+      "what": "Installs the npm workspaces in the web image, skipping the wasm rebuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:94",
+      "has": "\"build\": \"npm run --workspaces --if-present build\"",
+      "also_in": [
+        "package.json:101"
+      ],
+      "what": "Builds every npm workspace that has a build script (wasm packages, plugins, pages).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-app-client",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "client:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:82",
+      "has": "node scripts/run-build.mjs client",
+      "what": "Builds the client Tauri app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-app-client",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "client:bundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:84",
+      "has": "tauri.release.conf.json --no-sign",
+      "what": "Builds unsigned installers of the client with the release configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-app-proxy",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "proxy:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:85",
+      "has": "node scripts/run-build.mjs proxy",
+      "what": "Builds the proxy Tauri app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-app-proxy",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "proxy:bundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:86",
+      "has": "node scripts/bundle-proxy.mjs",
+      "what": "Bundles the proxy app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/yaak-client",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "web:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:91",
+      "has": "node scripts/run-web.mjs build",
+      "what": "Builds the client for the browser target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/yaak-client",
+      "root": "apps/yaak-client",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/yaak-client/package.json:8",
+      "has": "\"build\": \"vp build\"",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET",
+            "at": "apps/yaak-client/vite.config.ts:30"
+          }
+        ]
+      },
+      "what": "Builds the client page with Vite+.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/yaak-proxy",
+      "root": "apps/yaak-proxy",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/yaak-proxy/package.json:8",
+      "has": "\"build\": \"vp build\"",
+      "what": "Builds the proxy page with Vite+.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/yaak-client",
+      "root": ".",
+      "argv": [
+        "node_modules/.bin/vp",
+        "-C",
+        "apps/yaak-client",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.web:27",
+      "has": "RUN node_modules/.bin/vp -C apps/yaak-client build",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET",
+            "at": "Dockerfile.web:22"
+          },
+          {
+            "name": "VITE_YAAK_WEB_URL",
+            "at": "Dockerfile.web:21"
+          }
+        ]
+      },
+      "note": "WORKDIR /app in the web build stage",
+      "what": "Builds the browser client inside the web image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "yaak-web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.web:34",
+      "has": "RUN cargo build --release -p yaak-web",
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": "Dockerfile.web:32"
+          }
+        ]
+      },
+      "note": "WORKDIR /app in the server build stage",
+      "what": "Builds the send server binary inside the web image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-playground",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "yaak-playground"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.playground:7",
+      "has": "RUN cargo build --release -p yaak-playground",
+      "note": "WORKDIR /app in the build stage",
+      "what": "Builds the playground API binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "yaak-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:36",
+      "has": "cargo build -p yaak-cli",
+      "what": "Builds the CLI used by the OpenAPI round-trip test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/importer-openapi",
+      "root": "plugins/importer-openapi",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-openapi/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the OpenAPI importer plugin with the Yaak CLI; the other plugin packages declare the same script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "vp",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:31",
+      "has": "vp test",
+      "also_in": [
+        ".github/workflows/release-app.yml:157"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "vp",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": ".github/workflows/ci.yml:28"
+        }
+      ],
+      "what": "Runs the TypeScript tests of the workspaces.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@yaakapp/yaak-client",
+        "@yaakapp/yaak-proxy",
+        "@yaakapp-internal/lib",
+        "@yaakapp-internal/plugin-runtime",
+        "@yaakapp-internal/ui",
+        "@yaakapp-internal/models",
+        "@yaak/mcp-server",
+        "@yaak/template-function-request",
+        "@yaak/template-function-uuid"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--all",
+        "--features",
+        "yaak-app-client/wry"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:33",
+      "has": "cargo test --all --features yaak-app-client/wry",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": ".github/workflows/ci.yml:28"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "rust",
+            "at": ".github/workflows/ci.yml:21"
+          }
+        ]
+      },
+      "what": "Runs the Rust tests of every crate on macOS.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yaak-cli",
+        "yaak-proxy-lib",
+        "yaak-web",
+        "yaak-app-client",
+        "yaak-app-proxy",
+        "yaak-proxy-helper",
+        "yaak-updater",
+        "yaak-database",
+        "yaak-commands",
+        "yaak-crypto",
+        "yaak-filter",
+        "yaak-git",
+        "yaak-grpc",
+        "yaak-http",
+        "yaak-lifecycle",
+        "yaak-mcp",
+        "yaak-models",
+        "yaak-plugins",
+        "yaak-proxy",
+        "yaak-query",
+        "yaak-sync",
+        "yaak-templates",
+        "yaak-tls",
+        "yaak"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--all",
+        "--exclude",
+        "yaak-cli",
+        "--features",
+        "yaak-app-client/wry"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:63",
+      "has": "cargo test --all --exclude yaak-cli",
+      "also_in": [
+        ".github/workflows/release-app.yml:159"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": ".github/workflows/ci.yml:59"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "protoc",
+            "at": ".github/workflows/ci.yml:54"
+          }
+        ],
+        "env": [
+          {
+            "name": "YAAK_TARGET_ARCH",
+            "at": ".github/workflows/ci.yml:61"
+          }
+        ]
+      },
+      "what": "Runs the Rust tests on Windows, without the CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-openapi",
+      "root": ".",
+      "argv": [
+        "node",
+        "plugins/importer-openapi/tests/roundtrip.mjs"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:37",
+      "has": "node plugins/importer-openapi/tests/roundtrip.mjs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "yaak-cli"
+          ],
+          "declared_in": ".github/workflows/ci.yml:36"
+        }
+      ],
+      "what": "Imports OpenAPI documents through the built CLI and checks the round trip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:95",
+      "has": "\"test\": \"npm run --workspaces --if-present test\"",
+      "what": "Runs the test script of every workspace that has one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-openapi",
+      "root": "plugins/importer-openapi",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/importer-openapi/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the OpenAPI importer's tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:35",
+      "has": "run: npm ci",
+      "also_in": [
+        ".github/workflows/release-api-npm.yml:36"
+      ],
+      "what": "Installs the npm workspaces from the lockfile in the CLI and plugin-API release workflows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-monorepo",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "env": {
+        "SKIP_WASM_BUILD": "1"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:41",
+      "has": "npm run build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/release-cli-npm.yml:35"
+        }
+      ],
+      "note": "step `Build plugin assets` of the CLI release; the next line of the same run block (:42) matches the secret-masking pattern and was not read",
+      "what": "Builds every workspace with the committed wasm packages before the CLI binaries are built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "-p",
+        "yaak-cli",
+        "--bin",
+        "yaak",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-cli-npm.yml:129",
+      "has": "cargo build --locked --release -p yaak-cli --bin yaak",
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_CLI_VERSION",
+            "at": ".github/workflows/release-cli-npm.yml:126"
+          }
+        ]
+      },
+      "note": "runs per target of the matrix after the vendored assets of the `Build plugin assets` job are downloaded",
+      "what": "Builds the release `yaak` binary of the CLI for one target, stamped with the release version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp/api",
+      "root": "packages/plugin-runtime-types",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-api-npm.yml:56",
+      "has": "run: npm run build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/release-api-npm.yml:36"
+        },
+        {
+          "root": "packages/plugin-runtime-types",
+          "argv": [
+            "npm",
+            "version",
+            "\"$VERSION\"",
+            "--no-git-tag-version",
+            "--allow-same-version"
+          ],
+          "declared_in": ".github/workflows/release-api-npm.yml:52"
+        }
+      ],
+      "what": "Builds the plugin API package (@yaakapp/api) before it is published to npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-app-client",
+      "root": "crates-tauri/yaak-app-client",
+      "argv": [
+        "npx",
+        "tauri",
+        "bundle",
+        "${{ matrix.args }}",
+        "--bundles",
+        "nsis",
+        "--config",
+        "{\"bundle\":{\"createUpdaterArtifacts\":true,\"windows\":{\"nsis\":{\"installMode\":\"perMachine\"}}}}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-app.yml:271",
+      "has": "npx tauri bundle ${{ matrix.args }} --bundles nsis",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "vp",
+            "install"
+          ],
+          "declared_in": ".github/workflows/release-app.yml:151"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "bootstrap"
+          ],
+          "declared_in": ".github/workflows/release-app.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "replace-version"
+          ],
+          "declared_in": ".github/workflows/release-app.yml:162"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "YAAK_TARGET_ARCH",
+            "at": ".github/workflows/release-app.yml:261"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/release-app.yml:266"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/release-app.yml:267"
+          },
+          {
+            "name": "AZURE_CLIENT_ID",
+            "at": ".github/workflows/release-app.yml:263"
+          },
+          {
+            "name": "AZURE_CLIENT_SECRET",
+            "at": ".github/workflows/release-app.yml:264"
+          },
+          {
+            "name": "AZURE_TENANT_ID",
+            "at": ".github/workflows/release-app.yml:265"
+          }
+        ]
+      },
+      "note": "PowerShell step on the Windows runners; Push-Location crates-tauri/yaak-app-client at release-app.yml:270; the per-user bundles come before it from the tauri-apps/tauri-action step (:190), which has no command words",
+      "what": "Bundles the machine-wide Windows NSIS installer of the client with updater artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "yaak-app-client",
+      "interface": "Client shell",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "start"
+      ],
+      "launcher": {
+        "tool": "vscode",
+        "type": "node",
+        "request": "launch",
+        "name": "Dev App"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:7",
+      "has": "\"name\": \"Dev App\"",
+      "also_in": [
+        ".vscode/launch.json:14"
+      ],
+      "port": 1420,
+      "port_in": "crates-tauri/yaak-app-client/tauri.conf.json:8",
+      "surface": "webview",
+      "what": "VS Code launch configuration that starts the desktop client under the Node debugger via `npm run start`.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@yaakapp/yaak-client"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/faker",
+      "root": "plugins-external/faker",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins-external/faker/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the faker plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/action-copy-curl",
+      "root": "plugins/action-copy-curl",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/action-copy-curl/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the action-copy-curl plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/action-copy-grpcurl",
+      "root": "plugins/action-copy-grpcurl",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/action-copy-grpcurl/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the action-copy-grpcurl plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-basic",
+      "root": "plugins/auth-basic",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-basic/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-basic plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-bearer",
+      "root": "plugins/auth-bearer",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-bearer/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-bearer plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-digest",
+      "root": "plugins/auth-digest",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-digest/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-digest plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-ntlm",
+      "root": "plugins/auth-ntlm",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-ntlm/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-ntlm plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-oauth1",
+      "root": "plugins/auth-oauth1",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-oauth1/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-oauth1 plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/auth-oauth2",
+      "root": "plugins/auth-oauth2",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/auth-oauth2/package.json:15",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the auth-oauth2 plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-bruno",
+      "root": "plugins/importer-bruno",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-bruno/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-bruno plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-curl",
+      "root": "plugins/importer-curl",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-curl/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-curl plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-insomnia",
+      "root": "plugins/importer-insomnia",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-insomnia/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-insomnia plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-postman-environment",
+      "root": "plugins/importer-postman-environment",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-postman-environment/package.json:11",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-postman-environment plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-postman",
+      "root": "plugins/importer-postman",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-postman/package.json:11",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-postman plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/importer-yaak",
+      "root": "plugins/importer-yaak",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/importer-yaak/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the importer-yaak plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/template-function-json",
+      "root": "plugins/template-function-json",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/template-function-json/package.json:12",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the template-function-json plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/template-function-regex",
+      "root": "plugins/template-function-regex",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/template-function-regex/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the template-function-regex plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/template-function-timestamp",
+      "root": "plugins/template-function-timestamp",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/template-function-timestamp/package.json:10",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the template-function-timestamp plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaak/template-function-xml",
+      "root": "plugins/template-function-xml",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "plugins/template-function-xml/package.json:12",
+      "has": "\"test\": \"vp test --run tests\"",
+      "what": "Runs the tests of the template-function-xml plugin.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/httpsnippet",
+      "root": "plugins-external/httpsnippet",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins-external/httpsnippet/package.json:13",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the httpsnippet plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/action-send-folder",
+      "root": "plugins/action-send-folder",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/action-send-folder/package.json:13",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the action-send-folder plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-apikey",
+      "root": "plugins/auth-apikey",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/auth-apikey/package.json:13",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the auth-apikey plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-aws",
+      "root": "plugins/auth-aws",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/auth-aws/package.json:13",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the auth-aws plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/auth-jwt",
+      "root": "plugins/auth-jwt",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/auth-jwt/package.json:13",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the auth-jwt plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-1password",
+      "root": "plugins/template-function-1password",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-1password/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-1password plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-cookie",
+      "root": "plugins/template-function-cookie",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-cookie/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-cookie plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-ctx",
+      "root": "plugins/template-function-ctx",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-ctx/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-ctx plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-encode",
+      "root": "plugins/template-function-encode",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-encode/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-encode plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-fs",
+      "root": "plugins/template-function-fs",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-fs/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-fs plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-hash",
+      "root": "plugins/template-function-hash",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-hash/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-hash plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-prompt",
+      "root": "plugins/template-function-prompt",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-prompt/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-prompt plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-random",
+      "root": "plugins/template-function-random",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-random/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-random plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/template-function-response",
+      "root": "plugins/template-function-response",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/template-function-response/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the template-function-response plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaak/themes-yaak",
+      "root": "plugins/themes-yaak",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "plugins/themes-yaak/package.json:8",
+      "has": "\"build\": \"yaakcli build\"",
+      "what": "Builds the themes-yaak plugin with yaakcli.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-fonts",
+      "root": "crates-tauri/yaak-fonts",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-fonts/Cargo.toml:2",
+      "has": "name = \"yaak-fonts\"",
+      "what": "Compiles the yaak-fonts crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-license",
+      "root": "crates-tauri/yaak-license",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-license/Cargo.toml:2",
+      "has": "name = \"yaak-license\"",
+      "what": "Compiles the yaak-license crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-mac-window",
+      "root": "crates-tauri/yaak-mac-window",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-mac-window/Cargo.toml:2",
+      "has": "name = \"yaak-mac-window\"",
+      "what": "Compiles the yaak-mac-window crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-system-appearance",
+      "root": "crates-tauri/yaak-system-appearance",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-system-appearance/Cargo.toml:2",
+      "has": "name = \"yaak-system-appearance\"",
+      "what": "Compiles the yaak-system-appearance crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-tauri-utils",
+      "root": "crates-tauri/yaak-tauri-utils",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-tauri-utils/Cargo.toml:2",
+      "has": "name = \"yaak-tauri-utils\"",
+      "what": "Compiles the yaak-tauri-utils crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-window",
+      "root": "crates-tauri/yaak-window",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates-tauri/yaak-window/Cargo.toml:2",
+      "has": "name = \"yaak-window\"",
+      "what": "Compiles the yaak-window crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-rpc-schema",
+      "root": "crates/common/yaak-rpc-schema",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/common/yaak-rpc-schema/Cargo.toml:2",
+      "has": "name = \"yaak-rpc-schema\"",
+      "what": "Compiles the yaak-rpc-schema crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-rpc",
+      "root": "crates/common/yaak-rpc",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/common/yaak-rpc/Cargo.toml:2",
+      "has": "name = \"yaak-rpc\"",
+      "what": "Compiles the yaak-rpc crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-api",
+      "root": "crates/yaak-api",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/yaak-api/Cargo.toml:2",
+      "has": "name = \"yaak-api\"",
+      "what": "Compiles the yaak-api crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-common",
+      "root": "crates/yaak-common",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/yaak-common/Cargo.toml:2",
+      "has": "name = \"yaak-common\"",
+      "what": "Compiles the yaak-common crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-core",
+      "root": "crates/yaak-core",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/yaak-core/Cargo.toml:2",
+      "has": "name = \"yaak-core\"",
+      "what": "Compiles the yaak-core crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-sse",
+      "root": "crates/yaak-sse",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/yaak-sse/Cargo.toml:2",
+      "has": "name = \"yaak-sse\"",
+      "what": "Compiles the yaak-sse crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yaak-ws",
+      "root": "crates/yaak-ws",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "source": "convention",
+      "declared_in": "crates/yaak-ws/Cargo.toml:2",
+      "has": "name = \"yaak-ws\"",
+      "what": "Compiles the yaak-ws crate, which has no tests.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/query",
+      "targets": [
+        "yaak-query"
+      ],
+      "root": "crates/yaak-query",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "crates/yaak-query/package.json:8",
+      "has": "\"build\": \"run-s build:*\"",
+      "what": "Compiles the yaak-query crate to wasm with wasm-pack into its pkg folder.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/templates",
+      "targets": [
+        "yaak-templates"
+      ],
+      "root": "crates/yaak-templates",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "crates/yaak-templates/package.json:8",
+      "has": "\"build\": \"run-s build:*\"",
+      "what": "Compiles the yaak-templates crate to wasm with wasm-pack into its pkg folder.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@yaakapp-internal/wasm",
+      "targets": [
+        "yaak-wasm"
+      ],
+      "root": "crates/yaak-wasm",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "declared_in": "crates/yaak-wasm/package.json:8",
+      "has": "\"build\": \"run-s build:*\"",
+      "what": "Compiles the yaak-wasm crate to wasm with wasm-pack into its pkg folder.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@yaakapp-internal/sse",
+      "root": "crates/yaak-sse",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "declared_in": "crates/yaak-sse/package.json:10",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the tests of the SSE summary helpers.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "yaak-cli",
+      "root": "crates-cli/yaak-cli",
+      "argv": [
+        "cargo",
+        "run",
+        "--bin",
+        "yaak"
+      ],
+      "source": "convention",
+      "declared_in": "crates-cli/yaak-cli/Cargo.toml:8",
+      "has": "name = \"yaak\"",
+      "what": "Runs the yaak CLI from source.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:56",
+        ".github/workflows/release-app.yml:136",
+        ".github/workflows/release-app.yml:195",
+        ".github/workflows/release-app.yml:237",
+        ".github/workflows/release-app.yml:262",
+        ".github/workflows/release-app.yml:369",
+        ".github/workflows/release-app.yml:463",
+        ".github/workflows/release-web-image.yml:52",
+        ".github/workflows/release-web-image.yml:98"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:56",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:195",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-web-image.yml:52",
+          "how": "secret"
+        }
+      ],
+      "what": "Token given to the setup-protoc action, to the Tauri release action, to `gh release upload` and to the registry login of the web image."
+    },
+    {
+      "name": "YAAK_TARGET_ARCH",
+      "secret": false,
+      "units": [
+        "yaak-monorepo"
+      ],
+      "used_for": [
+        "prepares",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        "scripts/vendor-node.cjs:56",
+        "scripts/vendor-protoc.cjs:56"
+      ],
+      "required": false,
+      "default_in": "scripts/vendor-node.cjs:56",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:61",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:154",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:192",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:261",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:409",
+          "how": "reference"
+        }
+      ],
+      "what": "Architecture of the Node and protoc binaries the bootstrap vendors; the host's process.arch when unset."
+    },
+    {
+      "name": "YAAK_TARGET",
+      "secret": false,
+      "units": [
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "apps/yaak-client/vite.config.ts:30",
+      "required": false,
+      "default_in": "apps/yaak-client/vite.config.ts:30",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run-web.mjs:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "DEVELOPMENT.md:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Builds the client for the browser (web) instead of the desktop webview."
+    },
+    {
+      "name": "VITE_YAAK_WEB_URL",
+      "secret": false,
+      "units": [
+        "@yaakapp-internal/platform"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/platform/src/web/server.ts:27",
+      "required": false,
+      "feature": "send server on another origin",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:20",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:21",
+          "how": "reference"
+        }
+      ],
+      "what": "Address of the send server when it is not the page's own origin."
+    },
+    {
+      "name": "SKIP_WASM_BUILD",
+      "secret": false,
+      "units": [
+        "@yaakapp-internal/templates",
+        "@yaakapp-internal/query",
+        "@yaakapp-internal/wasm"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "crates/yaak-templates/build-wasm.cjs:6",
+        "crates/yaak-query/build-wasm.cjs:6",
+        "crates/yaak-wasm/build-wasm.cjs:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-cli-npm.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Skips the wasm-pack rebuild and uses the committed wasm packages."
+    },
+    {
+      "name": "HOST",
+      "secret": false,
+      "units": [
+        "yaak-web",
+        "yaak-playground",
+        "@yaakapp-internal/plugin-runtime",
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates-server/yaak-web/src/config.rs:15",
+        "crates-server/yaak-playground/src/config.rs:9",
+        "packages/plugin-runtime/src/index.ts:11",
+        "apps/yaak-client/vite.config.ts:69"
+      ],
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:15",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:43",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.playground:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Interface the servers listen on; in the plugin runtime, the host of the plugin websocket."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "yaak-web",
+        "yaak-playground",
+        "@yaakapp-internal/plugin-runtime",
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates-server/yaak-web/src/config.rs:21",
+        "crates-server/yaak-playground/src/config.rs:12",
+        "packages/plugin-runtime/src/index.ts:6",
+        "apps/yaak-client/vite.config.ts:70"
+      ],
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:21",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.web:44",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.playground:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Port the servers listen on; in the plugin runtime, the port of the plugin websocket."
+    },
+    {
+      "name": "YAAK_WEB_APP_PORT",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:30",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/run-web.mjs:100",
+          "how": "reference"
+        }
+      ],
+      "what": "Port of the app's dev server that a browser opening the send server is redirected to."
+    },
+    {
+      "name": "YAAK_WEB_SERVE",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:36",
+      "required": false,
+      "feature": "serving the built web client",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of a built web client to serve on the same origin as the API."
+    },
+    {
+      "name": "YAAK_WEB_ALLOW_PRIVATE_NETWORKS",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:43",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:43",
+      "set_in": [],
+      "what": "Allows sends to loopback, private and link-local addresses."
+    },
+    {
+      "name": "YAAK_WEB_ALLOWED_ORIGINS",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:50",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:51",
+      "set_in": [],
+      "what": "Browser origins allowed to call the send server (CORS)."
+    },
+    {
+      "name": "YAAK_WEB_MAX_REQUEST_BYTES",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:57",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:57",
+      "set_in": [],
+      "what": "Largest rendered request the server accepts from a tab."
+    },
+    {
+      "name": "YAAK_WEB_MAX_RESPONSE_BYTES",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:61",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:61",
+      "set_in": [],
+      "what": "Largest upstream response body relayed before the send is cut off."
+    },
+    {
+      "name": "YAAK_WEB_MAX_TIMEOUT_SECS",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:66",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:66",
+      "set_in": [],
+      "what": "Ceiling on a send's timeout in seconds."
+    },
+    {
+      "name": "YAAK_WEB_RATE_LIMIT_PER_MINUTE",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:71",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:71",
+      "set_in": [],
+      "what": "Sends allowed per client IP per minute."
+    },
+    {
+      "name": "YAAK_WEB_MAX_CONCURRENT",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:75",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:75",
+      "set_in": [],
+      "what": "Sends in flight at once across all clients."
+    },
+    {
+      "name": "YAAK_CLIENT_DEV_PORT",
+      "secret": false,
+      "units": [
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/yaak-client/vite.config.ts:213",
+        "scripts/run-web.mjs:100"
+      ],
+      "required": false,
+      "default_in": "apps/yaak-client/vite.config.ts:213",
+      "set_in": [],
+      "what": "Port of the client page's dev server."
+    },
+    {
+      "name": "YAAK_DEV_PORT",
+      "secret": false,
+      "units": [
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/yaak-client/vite.config.ts:213",
+        "scripts/run-web.mjs:100"
+      ],
+      "required": false,
+      "default_in": "apps/yaak-client/vite.config.ts:213",
+      "set_in": [],
+      "what": "Fallback name for the client page's dev server port."
+    },
+    {
+      "name": "YAAK_PROXY_DEV_PORT",
+      "secret": false,
+      "units": [
+        "@yaakapp/yaak-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "apps/yaak-proxy/vite.config.ts:16",
+      "required": false,
+      "default_in": "apps/yaak-proxy/vite.config.ts:16",
+      "set_in": [],
+      "what": "Port of the proxy page's dev server."
+    },
+    {
+      "name": "ALLOWED_HOSTS",
+      "secret": false,
+      "units": [
+        "@yaakapp/yaak-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "apps/yaak-client/vite.config.ts:210",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra host names the client dev server accepts."
+    },
+    {
+      "name": "YAAK_PLUGIN_SERVER_PORT",
+      "secret": false,
+      "units": [
+        "yaak-plugins"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "crates/yaak-plugins/src/manager.rs:137",
+      "required": false,
+      "default_in": "crates/yaak-plugins/src/manager.rs:139",
+      "set_in": [],
+      "what": "Fixed port of the plugin websocket server, read at compile time; a random port otherwise."
+    },
+    {
+      "name": "YAAK_PLUGIN_RUNTIME",
+      "secret": false,
+      "units": [
+        "yaak-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-cli/yaak-cli/src/context.rs:80",
+      "required": false,
+      "default_in": "crates-cli/yaak-cli/src/context.rs:80",
+      "set_in": [],
+      "what": "Path of the plugin runtime the CLI starts."
+    },
+    {
+      "name": "YAAK_CLI_NO_UPDATE_CHECK",
+      "secret": false,
+      "units": [
+        "yaak-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-cli/yaak-cli/src/version_check.rs:101",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Turns off the CLI's update check."
+    },
+    {
+      "name": "ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "yaak-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates-cli/yaak-cli/src/version_check.rs:149",
+        "crates-cli/yaak-cli/src/version_check.rs:191",
+        "crates-cli/yaak-cli/src/commands/auth.rs:167",
+        "crates-cli/yaak-cli/src/commands/plugin.rs:697"
+      ],
+      "required": false,
+      "default_in": "crates-cli/yaak-cli/src/version_check.rs:151",
+      "set_in": [],
+      "what": "Points the CLI at local development services instead of the production ones."
+    },
+    {
+      "name": "YAAK_VERSION",
+      "secret": false,
+      "units": [
+        "yaak-monorepo"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/replace-version.cjs:4",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:164",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:376",
+          "how": "reference"
+        }
+      ],
+      "what": "Release version written into the manifests by the replace-version script."
+    },
+    {
+      "name": "TAURI_ENV_TARGET_TRIPLE",
+      "secret": false,
+      "units": [
+        "yaak-app-proxy"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/vendor-proxy-helper.cjs:17",
+      "required": false,
+      "default_in": "scripts/vendor-proxy-helper.cjs:17",
+      "set_in": [],
+      "what": "Target triple of the proxy helper to vendor, set by the Tauri CLI."
+    },
+    {
+      "name": "APPLE_SIGNING_IDENTITY",
+      "secret": true,
+      "units": [
+        "yaak-app-proxy"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "scripts/sign-proxy-vendored.cjs:17",
+        ".github/workflows/release-app.yml:171",
+        ".github/workflows/release-app.yml:204",
+        ".github/workflows/release-app.yml:410"
+      ],
+      "required": false,
+      "feature": "code signing of the vendored helper",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:171",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:204",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:410",
+          "how": "secret"
+        }
+      ],
+      "what": "Name of the macOS signing identity used for the vendored binaries and the release bundles."
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:169",
+        ".github/workflows/release-app.yml:200",
+        ".github/workflows/release-app.yml:380"
+      ],
+      "required": false,
+      "feature": "macOS code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:169",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:200",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:380",
+          "how": "secret"
+        }
+      ],
+      "what": "macOS signing certificate imported into a keychain for the release builds."
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:170",
+        ".github/workflows/release-app.yml:201",
+        ".github/workflows/release-app.yml:381"
+      ],
+      "required": false,
+      "feature": "macOS code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:170",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:201",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:381",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the macOS signing certificate."
+    },
+    {
+      "name": "KEYCHAIN_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:172",
+        ".github/workflows/release-app.yml:382"
+      ],
+      "required": false,
+      "feature": "macOS code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:172",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:382",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the temporary keychain the release jobs create for signing."
+    },
+    {
+      "name": "ENABLE_CODE_SIGNING",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-app.yml:194",
+      "required": false,
+      "feature": "code signing of the Tauri bundles",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:194",
+          "how": "secret"
+        }
+      ],
+      "what": "Variable of the Tauri release action step, filled from the Apple certificate secret."
+    },
+    {
+      "name": "TAURI_SIGNING_PRIVATE_KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:196",
+        ".github/workflows/release-app.yml:266",
+        ".github/workflows/release-app.yml:416"
+      ],
+      "required": false,
+      "feature": "signed updater artifacts",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:196",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:266",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:416",
+          "how": "secret"
+        }
+      ],
+      "what": "Key that signs the updater artifacts of the client and proxy bundles."
+    },
+    {
+      "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:197",
+        ".github/workflows/release-app.yml:267",
+        ".github/workflows/release-app.yml:417"
+      ],
+      "required": false,
+      "feature": "signed updater artifacts",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:197",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:267",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:417",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the updater signing key."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:202",
+        ".github/workflows/release-app.yml:411"
+      ],
+      "required": false,
+      "feature": "macOS notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:202",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:411",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple account used to notarize the macOS bundles."
+    },
+    {
+      "name": "APPLE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:203",
+        ".github/workflows/release-app.yml:412"
+      ],
+      "required": false,
+      "feature": "macOS notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:203",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:412",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the Apple account used for notarization."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:205",
+        ".github/workflows/release-app.yml:413"
+      ],
+      "required": false,
+      "feature": "macOS notarization",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:205",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:413",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple team the macOS bundles are notarized under."
+    },
+    {
+      "name": "AZURE_CLIENT_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:208",
+        ".github/workflows/release-app.yml:263"
+      ],
+      "required": false,
+      "feature": "Windows code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:208",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:263",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure application used by the trusted-signing step of the Windows bundles."
+    },
+    {
+      "name": "AZURE_CLIENT_SECRET",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:209",
+        ".github/workflows/release-app.yml:264"
+      ],
+      "required": false,
+      "feature": "Windows code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:209",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:264",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret of the Azure application used for Windows signing."
+    },
+    {
+      "name": "AZURE_TENANT_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-app.yml:210",
+        ".github/workflows/release-app.yml:265"
+      ],
+      "required": false,
+      "feature": "Windows code signing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:210",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:265",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure tenant of the Windows signing application."
+    },
+    {
+      "name": "YAAK_PROXY_TEAM_ID",
+      "secret": true,
+      "units": [
+        "yaak-proxy-helper"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "crates-tauri/yaak-proxy-helper/src/lib.rs:32",
+        ".github/workflows/release-app.yml:428"
+      ],
+      "required": false,
+      "default_in": "crates-tauri/yaak-proxy-helper/src/lib.rs:34",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:415",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:428",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple team identifier read by the proxy helper; CI fills it from the Apple team secret for the proxy bundle and its check."
+    },
+    {
+      "name": "FLATHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/flathub.yml:27",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/flathub.yml:27",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that checks out and pushes the Flathub manifest repository."
+    },
+    {
+      "name": "YAAK_CLI_VERSION",
+      "secret": false,
+      "units": [
+        "yaak-cli",
+        "@yaakapp/cli"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "crates-cli/yaak-cli/src/version.rs:2",
+        "npm/prepare-publish.js:4"
+      ],
+      "required": false,
+      "default_in": "crates-cli/yaak-cli/src/version.rs:2",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-cli-npm.yml:126",
+          "how": "reference"
+        }
+      ],
+      "what": "Version compiled into the CLI binary and written into the npm packages; the crate version when unset."
+    },
+    {
+      "name": "WORKFLOW_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-cli-npm.yml:120",
+        ".github/workflows/release-cli-npm.yml:177",
+        ".github/workflows/release-api-npm.yml:45"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-cli-npm.yml:116",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-cli-npm.yml:173",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-api-npm.yml:41",
+          "how": "reference"
+        }
+      ],
+      "what": "Version given to a manual run of the npm release workflows; the tag name otherwise."
+    },
+    {
+      "name": "NPM_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-cli-npm.yml:194",
+        ".github/workflows/release-cli-npm.yml:218"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-cli-npm.yml:190",
+          "how": "reference"
+        }
+      ],
+      "what": "npm dist-tag of the CLI packages: latest, or the prerelease label of the version."
+    },
+    {
+      "name": "RELEASE_PROXY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-app.yml:319",
+      "required": false,
+      "feature": "Yaak Proxy builds on a tag push",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:319",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository variable that lets the proxy build job run on a v* tag."
+    },
+    {
+      "name": "PROXY_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-app.yml:376",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:343",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of the proxy build, passed to replace-version as YAAK_VERSION."
+    },
+    {
+      "name": "DRY_RUN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-app.yml:455",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:341",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether the proxy job is a dry run that keeps only workflow artifacts."
+    },
+    {
+      "name": "RELEASE_TARGET",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/scripts/preserve-release-artifacts.mjs:14",
+      "required": false,
+      "default_in": ".github/scripts/preserve-release-artifacts.mjs:14",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:228",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:293",
+          "how": "reference"
+        }
+      ],
+      "what": "Rust target whose bundle folder the artifact-preserving script collects."
+    },
+    {
+      "name": "RELEASE_PLATFORM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/scripts/preserve-release-artifacts.mjs:67",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:229",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:294",
+          "how": "reference"
+        }
+      ],
+      "what": "Runner platform recorded with the preserved release artifacts."
+    },
+    {
+      "name": "RELEASE_RUNTIME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/scripts/preserve-release-artifacts.mjs:68",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:230",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:295",
+          "how": "reference"
+        }
+      ],
+      "what": "Webview runtime (wry or cef) recorded with the preserved release artifacts."
+    },
+    {
+      "name": "RELEASE_ARCH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/scripts/preserve-release-artifacts.mjs:33",
+        ".github/scripts/preserve-release-artifacts.mjs:69"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:231",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:296",
+          "how": "reference"
+        }
+      ],
+      "what": "Architecture recorded with the preserved release artifacts."
+    },
+    {
+      "name": "RELEASE_ARGS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/scripts/preserve-release-artifacts.mjs:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:232",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:297",
+          "how": "reference"
+        }
+      ],
+      "what": "Tauri build arguments recorded with the preserved release artifacts."
+    },
+    {
+      "name": "CC_wasm32_unknown_unknown",
+      "secret": false,
+      "units": [
+        "@yaakapp-internal/wasm"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "crates/yaak-wasm/build-wasm.cjs:21",
+      "required": false,
+      "default_in": "crates/yaak-wasm/build-wasm.cjs:22",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:130",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler for the wasm32 target of the wasm build; else a Homebrew LLVM clang is looked for."
+    },
+    {
+      "name": "AR_wasm32_unknown_unknown",
+      "secret": false,
+      "units": [
+        "@yaakapp-internal/wasm"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": "crates/yaak-wasm/build-wasm.cjs:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:131",
+          "how": "literal"
+        }
+      ],
+      "what": "Archiver for the wasm32 target of the wasm build."
+    },
+    {
+      "name": "IMAGE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-web-image.yml:106",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-web-image.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the container image of the web client that the workflow publishes."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "yaak-cli"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "crates-cli/yaak-cli/src/version_check.rs:107",
+        ".github/workflows/release-app.yml:408"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-app.yml:408",
+          "how": "literal"
+        }
+      ],
+      "what": "Marks a CI run: the CLI skips its update check, and the proxy bundle step sets it."
+    },
+    {
+      "name": "YAAK_CLI_INSTALL_SOURCE",
+      "secret": false,
+      "units": [
+        "yaak-cli",
+        "@yaakapp/cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "crates-cli/yaak-cli/src/version_check.rs:142",
+        "npm/cli/bin/cli.js:20"
+      ],
+      "required": false,
+      "default_in": "crates-cli/yaak-cli/src/version_check.rs:145",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "npm/cli/bin/cli.js:20",
+          "how": "literal"
+        }
+      ],
+      "what": "How the CLI was installed, read by its update check; the npm wrapper sets npm, the default is source."
+    },
+    {
+      "name": "YAAK_SIMULATE_INSTALL",
+      "secret": false,
+      "units": [
+        "yaak-app-client"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-tauri/yaak-app-client/src/updates.rs:187",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Dev-only override that previews the Flatpak or manual update flow on any OS."
+    },
+    {
+      "name": "YAAK_PROXY_UPDATE_ENDPOINT",
+      "secret": false,
+      "units": [
+        "yaak-app-proxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-tauri/yaak-app-proxy/src/updates.rs:146",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Update endpoint that debug builds of the proxy check instead of the production one."
+    },
+    {
+      "name": "YAAK_EXIT_GATE_CHILD",
+      "secret": false,
+      "units": [
+        "yaak-proxy-lib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "crates-proxy/yaak-proxy-lib/src/exit_gate.rs:95",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Marks the child process in which the exit-gate test re-runs itself."
+    },
+    {
+      "name": "UPDATE_GOLDEN",
+      "secret": false,
+      "units": [
+        "yaak-proxy-lib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "crates-proxy/yaak-proxy-lib/src/har.rs:493",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes the HAR export test rewrite its golden file instead of only comparing."
+    },
+    {
+      "name": "YAAK_WEB_TRUST_FORWARDED_FOR",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-web/src/config.rs:81",
+      "required": false,
+      "default_in": "crates-server/yaak-web/src/config.rs:81",
+      "set_in": [],
+      "what": "Takes the client IP from X-Forwarded-For instead of the socket for rate limiting."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_RATE_LIMIT_PER_MINUTE",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:18",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:19",
+      "set_in": [],
+      "what": "Requests allowed per client IP per minute on the playground API."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_TRUST_FORWARDED_FOR",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:27",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:28",
+      "set_in": [],
+      "what": "Takes the playground client IP from X-Forwarded-For instead of the socket."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_RESET_AFTER_SECS",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:33",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:33",
+      "set_in": [],
+      "what": "Seconds after a client's first write before its playground posts reset to sample data."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_MAX_CLIENTS",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:37",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:37",
+      "set_in": [],
+      "what": "Maximum number of clients whose playground writes are kept at once."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_MAX_POSTS_PER_CLIENT",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:42",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:43",
+      "set_in": [],
+      "what": "Maximum number of posts one playground client may keep."
+    },
+    {
+      "name": "YAAK_PLAYGROUND_MAX_REQUEST_BYTES",
+      "secret": false,
+      "units": [
+        "yaak-playground"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "crates-server/yaak-playground/src/config.rs:47",
+      "required": false,
+      "default_in": "crates-server/yaak-playground/src/config.rs:47",
+      "set_in": [],
+      "what": "Maximum request body size accepted by the playground API."
+    },
+    {
+      "name": "YAAK_BIN",
+      "secret": false,
+      "units": [
+        "@yaak/importer-openapi"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "plugins/importer-openapi/tests/roundtrip.mjs:22",
+      "required": false,
+      "default_in": "plugins/importer-openapi/tests/roundtrip.mjs:22",
+      "set_in": [],
+      "what": "Path to the yaak CLI binary used by the OpenAPI round-trip test; defaults to target/debug/yaak."
+    },
+    {
+      "name": "YAAK_PLUGIN_MCP_SERVER_PORT",
+      "secret": false,
+      "units": [
+        "@yaak/mcp-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "plugins-external/mcp-server/src/index.ts:4",
+      "required": false,
+      "default_in": "plugins-external/mcp-server/src/index.ts:4",
+      "set_in": [],
+      "what": "Port listened on by the deprecated MCP server plugin; defaults to 64343."
+    },
+    {
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "units": [
+        "yaak-web"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "scripts/run-web.mjs:83",
+      "required": false,
+      "default_in": "scripts/run-web.mjs:83",
+      "set_in": [],
+      "what": "Cargo target directory where run-web.mjs locates the built yaak-web binary; defaults to target/."
+    },
+    {
+      "name": "SPONSORS_PAT",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/sponsors.yml:19",
+        ".github/workflows/sponsors.yml:30"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yml:19",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yml:30",
+          "how": "secret"
+        }
+      ],
+      "what": "Personal access token used by the scheduled sponsors workflow to fetch GitHub Sponsors and update README.md."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Settings",
+      "unit": "yaak-license",
+      "method": "api key",
+      "at": "apps/yaak-client/hooks/useSettingsView.ts:68",
+      "has": "activate.mutateAsync({ licenseKey })",
+      "checked_at": "crates-tauri/yaak-license/src/license.rs:140",
+      "external": "Yaak license server",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "crates-tauri/yaak-license/src/license.rs:255"
+      },
+      "needed_for": [
+        "Licence activation"
+      ],
+      "what": "A purchased licence key is activated against the licence server."
+    },
+    {
+      "interface": "CLI",
+      "unit": null,
+      "method": "external provider",
+      "at": "crates-cli/yaak-cli/src/commands/auth.rs:101",
+      "has": "webbrowser::open(",
+      "checked_at": "crates-cli/yaak-cli/src/commands/auth.rs:142",
+      "external": "Yaak API",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "crates-cli/yaak-cli/src/commands/auth.rs:34"
+      },
+      "needed_for": [
+        "CLI sign-in",
+        "Plugin publishing"
+      ],
+      "what": "`yaak auth login` signs in through the browser with a Yaak account and a local callback, storing the token in the OS keyring."
+    },
+    {
+      "interface": null,
+      "unit": "yaak-proxy-lib",
+      "method": "token",
+      "at": "crates-proxy/yaak-proxy-lib/src/control.rs:515",
+      "has": "fn route",
+      "checked_at": "crates-proxy/yaak-proxy-lib/src/control.rs:501",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "crates-proxy/yaak-proxy-lib/src/control.rs:300"
+      },
+      "needed_for": [
+        "driving the proxy from scripts and agents"
+      ],
+      "what": "The control API takes a bearer token that the proxy writes to control.json when it starts the API."
+    },
+    {
+      "interface": null,
+      "unit": "yaak-mcp",
+      "method": "token",
+      "at": "crates/yaak-mcp/src/http.rs:94",
+      "has": "async fn route",
+      "checked_at": "crates/yaak-mcp/src/http.rs:106",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "crates-cli/yaak-cli/src/commands/mcp.rs:79"
+      },
+      "needed_for": [
+        "Request sending from an AI agent over MCP"
+      ],
+      "what": "`yaak mcp --http` generates a random 32-byte hex bearer token at startup, prints it to stderr, and checks it on every /mcp request."
+    },
+    {
+      "interface": null,
+      "unit": "yaak-playground",
+      "method": "token",
+      "at": "crates-server/yaak-playground/src/lib.rs:90",
+      "has": "/auth/token",
+      "checked_at": "crates-server/yaak-playground/src/auth.rs:100",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "crates-server/yaak-playground/src/seed.json:1",
+        "user": "ada"
+      },
+      "needed_for": [
+        "calling /auth/me and /auth/session on the playground API"
+      ],
+      "what": "The disposable playground API authenticates seeded users from seed.json against a hardcoded demo password at POST /auth/token (bearer) and POST /auth/session (cookie)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "yaak-monorepo",
+      "what": "npm run lint (package.json:107, .github/workflows/ci.yml:29), lint:vp, format (package.json:111), replace-version (package.json:110), migration (package.json:93), icons (package.json:96)",
+      "why": "lint, format, release and code-generation scripts are none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@yaakapp/yaak-client",
+      "what": "lint: tsc --noEmit (apps/yaak-client/package.json:9)",
+      "why": "type check is a lint"
+    },
+    {
+      "class": "other_kind",
+      "unit": "@yaakapp/yaak-proxy",
+      "what": "lint: tsc --noEmit (apps/yaak-proxy/package.json:9)",
+      "why": "type check is a lint"
+    },
+    {
+      "class": "no_debug",
+      "unit": "yaak-app-proxy",
+      "what": "no debug command is declared for the proxy app or standalone servers",
+      "why": ".vscode/launch.json only configures the desktop client (`npm run start`) and bootstrap; no attach or launch configuration exists for yaak-app-proxy, yaak-web or yaak-playground"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "yaak-playground",
+      "what": "hardcoded demo password constant in crates-server/yaak-playground/src/auth.rs:15",
+      "why": "disposable demo API accepts a fixed password literal compiled into the binary for all seeded users (line cited, value not copied)"
+    },
+    {
+      "class": "no_test_account",
+      "unit": "yaak-license",
+      "what": "licence activation needs a purchased licence key",
+      "why": "keys come only from the vendor"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "yaak-cli",
+      "what": "yaak auth login and plugin publishing need a Yaak account",
+      "why": "the sign-in runs on the Yaak API through the browser; no seed or fixture account exists"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "@yaakapp/yaak-client",
+      "what": "no browser or end-to-end tests of the client page",
+      "why": "no manifest declares Playwright, Cypress, WebDriver or Testing Library"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "@yaakapp/yaak-proxy",
+      "what": "no browser or end-to-end tests of the proxy page",
+      "why": "no manifest declares Playwright, Cypress, WebDriver or Testing Library"
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/tauri-client",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-app-client and no script in crates-tauri/yaak-app-client/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/tauri-proxy",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-app-proxy and no script in crates-tauri/yaak-app-proxy/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/fonts",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-fonts and no script in crates-tauri/yaak-fonts/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/license",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-license and no script in crates-tauri/yaak-license/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/mac-window",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-mac-window and no script in crates-tauri/yaak-mac-window/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/tauri-updater",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-tauri/yaak-updater and no script in crates-tauri/yaak-updater/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/rpc-schema",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/common/yaak-rpc-schema and no script in crates/common/yaak-rpc-schema/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/crypto",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/yaak-crypto and no script in crates/yaak-crypto/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/git",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/yaak-git and no script in crates/yaak-git/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/plugins",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/yaak-plugins and no script in crates/yaak-plugins/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/sync",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/yaak-sync and no script in crates/yaak-sync/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/ws",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates/yaak-ws and no script in crates/yaak-ws/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/proxy-lib",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-proxy/yaak-proxy-lib and no script in crates-proxy/yaak-proxy-lib/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/web",
+      "what": "no tests and no build of the TypeScript package",
+      "why": "No TypeScript test file under crates-server/yaak-web and no script in crates-server/yaak-web/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/model-store",
+      "what": "no tests and no build of the package",
+      "why": "No test file under packages/model-store and no test or build script in packages/model-store/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/platform",
+      "what": "no tests and no build of the package",
+      "why": "No test file under packages/platform and no test or build script in packages/platform/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp-internal/theme",
+      "what": "no tests and no build of the package",
+      "why": "No test file under packages/theme and no test or build script in packages/theme/package.json; its TypeScript is compiled by the frontends that import it."
+    },
+    {
+      "class": "not_started",
+      "unit": "@yaakapp-internal/plugin-runtime",
+      "what": "the plugin runtime is not started on its own",
+      "why": "The app's plugin manager spawns it (crates/yaak-plugins/src/nodejs.rs:21) with the HOST and PORT of its WebSocket; without them it throws at start (packages/plugin-runtime/src/index.ts:6)."
+    },
+    {
+      "class": "not_started",
+      "unit": "yaak-proxy-helper",
+      "what": "the privileged helper is not started from source",
+      "why": "It is a root launchd daemon registered by the signed proxy app through SMAppService; run any other way it exits (crates-tauri/yaak-proxy-helper/src/daemon.rs:309)."
+    },
+    {
+      "class": "not_started",
+      "unit": "@yaakapp/cli",
+      "what": "the npm launcher is not started from the repository",
+      "why": "bin/cli.js runs the binary of the platform package (npm/cli/bin/cli.js:12), which the release puts in npm/cli-<platform>/bin; in the repository those folders hold only .gitkeep."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@yaakapp/cli",
+      "what": "no tests of the npm launcher",
+      "why": "No test file under npm/cli and no test script in npm/cli/package.json."
+    }
+  ]
+}

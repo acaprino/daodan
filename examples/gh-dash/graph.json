@@ -31,7 +31,10 @@
         "Lip Gloss",
         "Glamour",
         "go-gh"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Bubble Tea terminal dashboard, also a gh extension, that lists and acts on GitHub pull requests, issues and notifications."
     },
     {
       "name": "docs",
@@ -63,7 +66,10 @@
         "Starlight",
         "Tailwind CSS",
         "Docker"
-      ]
+      ],
+      "runnable": false,
+      "type": "docs",
+      "description": "Astro Starlight documentation site of gh-dash, with its own Docker image."
     }
   ],
   "module_edges": [],

@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 3 |
 | stores | 0 |
 | declared commands | 4 |
-| proposed commands | 2 |
+| proposed commands | 0 |
 | environment variables | 1 |
 | of which secret | 0 |
 | logins | 0 |
@@ -368,9 +368,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 ## 6. Modules
 
-| name | root | tool | manifest | lockfile | languages | toolchains | technologies | test |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ora | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:16"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, typescript declarations, chalk, cli-cursor, cli-spinners, is-interactive, is-unicode-supported, log-symbols, stdin-discarder, string-width, node:test, xo, get-stream, @types/node, github-actions | `{"command": "xo && NODE_ENV=test node --test test.js", "declared_in": "package.json:19", "runner": "node:test", "source": "project"}` |
+| name | type | root | tool | manifest | lockfile | languages | toolchains | technologies | test | runnable | description |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ora | library | . | npm | package.json |  | javascript, typescript, yaml | `[{"tool": "node", "version": ">=22", "declared_in": "package.json:16"}, {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}]` | node, esm, npm, typescript declarations, chalk, cli-cursor, cli-spinners, is-interactive, is-unicode-supported, log-symbols, stdin-discarder, string-width, node:test, xo, get-stream, @types/node, github-actions | `{"command": "xo && NODE_ENV=test node --test test.js", "declared_in": "package.json:19", "runner": "node:test", "source": "project"}` | no | ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper. |
 
 ## 7. Edges between modules
 
@@ -452,10 +452,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | before | needs | rests_on | in_daodan |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | ora | Overflow demo | . | node, example-overflow.js | proposal | proposto | Starts a spinner whose text is ten lines taller than the terminal, updates it three times and ends with a success line. | The script is an ESM module (type module) with a node shebang, imports the runtime dependency chalk and ./index.js, and nothing in the project names a command for it; its git mode is 100644, so it is run through node rather than directly. | `[{"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}]` | `{"tools": [{"name": "node", "at": "package.json:16"}]}` | example-overflow.js:1, package.json:9, package.json:16, package.json:42 | not measured |
-| starts | ora | Console integration demo | . | node, example-console-integration.js | proposal | proposto | Runs three successive spinners while writing console.error and console.warn lines, then prints a summary. | The script is an ESM module (type module) that imports the runtime dependency chalk and ./index.js, and nothing in the project names a command for it. | `[{"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}]` | `{"tools": [{"name": "node", "at": "package.json:16"}]}` | example-console-integration.js:1, package.json:9, package.json:16, package.json:42 | not measured |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -492,11 +489,8 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| ora | ora itself is a library: nothing starts it, and it has no build step | package.json exports index.js as it is (files: index.js, index.d.ts) and declares no start or build script; a caller imports it. Only the three example scripts, entered as starts of their interfaces, run on their own. | not_started |
 | ora | no debug command declared for ora or its examples | No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach. | no_debug |
 | ora | Spinner showcase has no test | No test imports or runs example.js. | no_ui_tests |
-| ora | Overflow demo has no test | No test imports or runs example-overflow.js. | no_ui_tests |
-| ora | Console integration demo has no test | No test imports or runs example-console-integration.js. | no_ui_tests |
 | ora | the system has no login | ora is an in-process terminal spinner library with no server, account or authentication. | no_login |
 | ora | xo lint inside the test script (package.json:19) | Linting is none of the five kinds; it runs as the first part of npm test. | other_kind |
 | ora | how ora is released and published to npm | No workflow, script or release file in the repository publishes the package. | not_established |

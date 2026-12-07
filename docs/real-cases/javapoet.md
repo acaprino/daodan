@@ -472,7 +472,6 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| com.squareup:javapoet | com.squareup:javapoet is a Java library with no executable entry point, server, or UI | src/main/java contains only library classes for generating .java source files; no main() method, CLI, or runtime service exists. | not_started |
 | com.squareup:javapoet | no debug command declared for com.squareup:javapoet | No IDE launch configuration or Maven Surefire debug script is declared, and the module is a library that is not started directly. | no_debug |
 | com.squareup:javapoet | the system has no user or client login | JavaPoet is an in-process Java code-generation library with no UI, HTTP server, or authentication layer. | no_login |
 | com.squareup:javapoet | CI snapshot deploy `mvn --no-transfer-progress deploy --settings=".github/workflows/settings.xml" -Dmaven.test.skip=true` (.github/workflows/build.yml:18), documented release alias `mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform` (RELEASING.md:42), and Checkstyle lint goal `checkstyle` bound to verify (pom.xml:136-139) | Artifact deployment, release automation, and style linting are outside the five command kinds (tests, starts, builds, prepares, debug). | other_kind |

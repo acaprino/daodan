@@ -35,8 +35,8 @@
         "React",
         "Vite"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets."
     },
     {
@@ -53,8 +53,8 @@
         "React",
         "Vite"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite and React starter example: a counter kept in a Zustand store."
     }
   ],

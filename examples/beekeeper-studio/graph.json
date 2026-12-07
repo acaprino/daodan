@@ -59,7 +59,7 @@
         "mise"
       ],
       "runnable": false,
-      "type": null,
+      "type": "workspace",
       "description": "Private pnpm workspace root: scripts that delegate to the studio app and the UI kit, husky hooks and shared configuration."
     },
     {
@@ -202,8 +202,8 @@
         "web-components",
         "html"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite example page that uses the UI kit's web components from plain HTML."
     },
     {
@@ -234,8 +234,8 @@
         "eslint",
         "web-components"
       ],
-      "runnable": true,
-      "type": "web",
+      "runnable": false,
+      "type": "example",
       "description": "Vite and React example app that uses the UI kit's web components."
     }
   ],

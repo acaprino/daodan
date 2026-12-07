@@ -42,10 +42,10 @@
         "app/keystore",
         "-alias",
         "alias",
-        "-storepass:env",
-        "RELEASE_STORE_PASSWORD",
-        "-keypass:env",
-        "RELEASE_KEY_PASSWORD",
+        "-storepass",
+        "password",
+        "-keypass",
+        "password",
         "-keyalg",
         "RSA",
         "-validity",
@@ -57,20 +57,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/checks.yml:92",
       "has": "keytool -noprompt -genkey -v -keystore",
-      "also_in": [
-        ".github/workflows/checks.yml:152"
-      ],
       "needs": {
-        "env": [
-          {
-            "name": "RELEASE_STORE_PASSWORD",
-            "at": "app/build.gradle:24"
-          },
-          {
-            "name": "RELEASE_KEY_PASSWORD",
-            "at": "app/build.gradle:26"
-          }
-        ],
         "tools": [
           {
             "name": "JDK 21 keytool",
@@ -79,7 +66,6 @@
         ]
       },
       "what": "Generates a temporary signing keystore for release variant builds.",
-      "note": "CI uses fixed dummy passwords. This reference accepts the same passwords via environment variables.",
       "in_daodan": "not measured"
     },
     {
@@ -135,10 +121,10 @@
             "app/keystore",
             "-alias",
             "alias",
-            "-storepass:env",
-            "RELEASE_STORE_PASSWORD",
-            "-keypass:env",
-            "RELEASE_KEY_PASSWORD",
+            "-storepass",
+            "password",
+            "-keypass",
+            "password",
             "-keyalg",
             "RSA",
             "-validity",
@@ -173,10 +159,7 @@
         ]
       },
       "what": "Assembles the PlayDebug, PlayRelease, and FreeRelease APKs and libraries across the Gradle workspace.",
-      "in_daodan": "not measured",
-      "targets": [
-        ":"
-      ]
+      "in_daodan": "not measured"
     },
     {
       "kind": "tests",
@@ -218,10 +201,10 @@
             "app/keystore",
             "-alias",
             "alias",
-            "-storepass:env",
-            "RELEASE_STORE_PASSWORD",
-            "-keypass:env",
-            "RELEASE_KEY_PASSWORD",
+            "-storepass",
+            "password",
+            "-keypass",
+            "password",
             "-keyalg",
             "RSA",
             "-validity",
@@ -346,23 +329,23 @@
           "root": ".",
           "argv": [
             "keytool",
-            "-noprompt",
-            "-genkey",
-            "-v",
-            "-keystore",
-            "app/keystore",
+            "-genkeypair",
+            "-dname",
+            "cn=AntennaPod CI, o=AntennaPod, c=DE",
             "-alias",
             "alias",
-            "-storepass:env",
-            "RELEASE_STORE_PASSWORD",
-            "-keypass:env",
-            "RELEASE_KEY_PASSWORD",
+            "-keystore",
+            "app/keystore",
+            "-storepass",
+            "password",
+            "-keypass",
+            "password",
             "-keyalg",
             "RSA",
+            "-keysize",
+            "2048",
             "-validity",
-            "10",
-            "-dname",
-            "CN=antennapod.org, OU=dummy, O=dummy, L=dummy, S=dummy, C=US"
+            "10000"
           ],
           "declared_in": ".github/workflows/checks.yml:152"
         }
@@ -1430,21 +1413,6 @@
     },
     {
       "kind": "builds",
-      "unit": ":ui:i18n",
-      "root": ".",
-      "argv": [
-        "./gradlew",
-        ":ui:i18n:assemble"
-      ],
-      "source": "convention",
-      "declared_in": "settings.gradle:56",
-      "has": "include ':ui:i18n'",
-      "what": "Assembles the Android library; it has no tests and no start.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
       "unit": ":ui:notifications",
       "root": ".",
       "argv": [
@@ -1827,18 +1795,6 @@
     }
   ],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": null,
-      "what": "Virtual root : and 35 Android library modules are not started standalone",
-      "why": "The modules :, :event, :model, :system, :net:common, :net:discovery, :net:download:service-interface, :net:download:service, :net:ssl, :net:sync:gpoddernet, :net:sync:service-interface, :net:sync:service, :net:sync:wear-interface, :parser:feed, :parser:media, :parser:transcript, :playback:base, :playback:cast, :playback:service, :storage:database, :storage:database-maintenance-service, :storage:importexport, :storage:preferences, :ui:app-start-intent, :ui:chapters, :ui:common, :ui:discovery, :ui:echo, :ui:episodes, :ui:glide, :ui:i18n, :ui:notifications, :ui:preferences, :ui:statistics, :ui:widget, :ui:transcript are Gradle build-root or Android library modules linked into :app and :app-wearos rather than standalone runnable processes."
-    },
-    {
-      "class": "no_tests",
-      "unit": null,
-      "what": "20 Gradle modules have no unit or instrumented test files",
-      "why": "No src/test or src/androidTest test suites exist in :app-wearos, :event, :system, :net:discovery, :net:ssl, :net:sync:service-interface, :playback:cast, :storage:database-maintenance-service, :storage:preferences, :ui:app-start-intent, :ui:discovery, :ui:echo, :ui:episodes, :ui:glide, :ui:i18n, :ui:notifications, :ui:preferences, :ui:statistics, :ui:widget, :ui:transcript."
-    },
     {
       "class": "no_ui_tests",
       "unit": ":app-wearos",

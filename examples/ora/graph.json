@@ -1,108 +1,255 @@
 {
- "schema": "daodan/real-graph-expected/v1",
- "case": "ora",
- "modules": [
-  {
-   "name": "ora",
-   "root": ".",
-   "tool": "npm",
-   "manifest": "package.json",
-   "lockfile": null,
-   "languages": ["javascript", "typescript", "yaml"],
-   "toolchains": [
-    {"tool": "node", "version": ">=22", "declared_in": "package.json:16"},
-    {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"},
-    {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}
-   ],
-   "technologies": [
-    "node",
-    "esm",
-    "npm",
-    "typescript declarations",
-    "chalk",
-    "cli-cursor",
-    "cli-spinners",
-    "is-interactive",
-    "is-unicode-supported",
-    "log-symbols",
-    "stdin-discarder",
-    "string-width",
-    "node:test",
-    "xo",
-    "get-stream",
-    "@types/node",
-    "github-actions"
-   ],
-   "test": {
-    "command": "xo && NODE_ENV=test node --test test.js",
-    "declared_in": "package.json:19",
-    "runner": "node:test",
-    "source": "project"
-   }
-  }
- ],
- "module_edges": [],
- "externals": [
-  {
-   "registry": "github.actions",
-   "name": "Github Actions",
-   "type": "servizio o API",
-   "declared_in": [".github/workflows/main.yml:1"],
-   "used_by": [".github/workflows/main.yml"]
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ora",
+  "modules": [
+    {
+      "name": "ora",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": null,
+      "languages": [
+        "javascript",
+        "typescript",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=22",
+          "declared_in": "package.json:16"
+        },
+        {
+          "tool": "node",
+          "version": "26",
+          "declared_in": ".github/workflows/main.yml:13"
+        },
+        {
+          "tool": "node",
+          "version": "22",
+          "declared_in": ".github/workflows/main.yml:14"
+        }
+      ],
+      "technologies": [
+        "node",
+        "esm",
+        "npm",
+        "typescript declarations",
+        "chalk",
+        "cli-cursor",
+        "cli-spinners",
+        "is-interactive",
+        "is-unicode-supported",
+        "log-symbols",
+        "stdin-discarder",
+        "string-width",
+        "node:test",
+        "xo",
+        "get-stream",
+        "@types/node",
+        "github-actions"
+      ],
+      "test": {
+        "command": "xo && NODE_ENV=test node --test test.js",
+        "declared_in": "package.json:19",
+        "runner": "node:test",
+        "source": "project"
+      },
+      "runnable": false,
+      "type": "library",
+      "description": "ESM npm library that draws an animated terminal spinner with success, failure, warning and info results and a promise wrapper."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/main.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:6",
+        "package.json:7"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:16"
+      ]
+    },
+    {
+      "registry": "npm",
+      "name": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:41",
+        ".npmrc:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:20"
+      ]
+    }
+  ],
+  "entry_points": {
+    "public_api": [
+      {
+        "module": "ora",
+        "symbol": "index.js::ora",
+        "at": "index.js:819",
+        "what": "Default export: returns a new Ora spinner from a text or an options object"
+      },
+      {
+        "module": "ora",
+        "symbol": "index.js::oraPromise",
+        "at": "index.js:823",
+        "what": "Starts a spinner for a promise or promise-returning action and ends it with succeed or fail"
+      },
+      {
+        "module": "ora",
+        "symbol": "index.js::spinners",
+        "at": "index.js:879",
+        "what": "Re-export of the cli-spinners collection"
+      },
+      {
+        "module": "ora",
+        "symbol": "index.d.ts::Ora",
+        "at": "index.d.ts:202",
+        "what": "Hand-written type declarations exposed through the types condition of exports"
+      }
+    ],
+    "main": [
+      {
+        "module": "ora",
+        "at": "example.js:17",
+        "what": "Spinner showcase example; the spinner name comes from process.argv[2]"
+      },
+      {
+        "module": "ora",
+        "at": "example-overflow.js:23",
+        "what": "Overflow demo: a spinner whose text is taller than the terminal"
+      },
+      {
+        "module": "ora",
+        "at": "example-console-integration.js:9",
+        "what": "Console integration demo: console.error and console.warn while spinners run"
+      }
+    ],
+    "test": [
+      {
+        "module": "ora",
+        "at": "test.js:468",
+        "runner": "node:test",
+        "tests": 223
+      }
+    ],
+    "workflow": [
+      {
+        "module": "ora",
+        "at": ".github/workflows/main.yml:2",
+        "what": "GitHub Actions CI on push and pull_request: npm install and npm test on Node.js 26 and 22"
+      }
+    ]
   },
-  {
-   "registry": "github",
-   "name": "GitHub",
-   "type": "servizio o API",
-   "declared_in": ["package.json:6", "package.json:7"],
-   "used_by": [".github/workflows/main.yml:16"]
-  },
-  {
-   "registry": "npm",
-   "name": "npm",
-   "type": "servizio o API",
-   "declared_in": ["package.json:41", ".npmrc:1"],
-   "used_by": [".github/workflows/main.yml:20"]
-  }
- ],
- "entry_points": {
-  "public_api": [
-   {"module": "ora", "symbol": "index.js::ora", "at": "index.js:819", "what": "Default export: returns a new Ora spinner from a text or an options object"},
-   {"module": "ora", "symbol": "index.js::oraPromise", "at": "index.js:823", "what": "Starts a spinner for a promise or promise-returning action and ends it with succeed or fail"},
-   {"module": "ora", "symbol": "index.js::spinners", "at": "index.js:879", "what": "Re-export of the cli-spinners collection"},
-   {"module": "ora", "symbol": "index.d.ts::Ora", "at": "index.d.ts:202", "what": "Hand-written type declarations exposed through the types condition of exports"}
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": ".github/workflows/main.yml:16",
+      "to": "github",
+      "what": "checks out the repository with actions/checkout@v7"
+    },
+    {
+      "caller": ".github/workflows/main.yml:17",
+      "to": "github.actions",
+      "what": "installs the Node.js version of the matrix with actions/setup-node@v7"
+    },
+    {
+      "caller": ".github/workflows/main.yml:20",
+      "to": "npm",
+      "what": "installs the dependencies and devDependencies from the npm registry, without a lockfile"
+    }
   ],
-  "main": [
-   {"module": "ora", "at": "example.js:17", "what": "Spinner showcase example; the spinner name comes from process.argv[2]"},
-   {"module": "ora", "at": "example-overflow.js:23", "what": "Overflow demo: a spinner whose text is taller than the terminal"},
-   {"module": "ora", "at": "example-console-integration.js:9", "what": "Console integration demo: console.error and console.warn while spinners run"}
+  "stores": {},
+  "config": [
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "value": "test",
+      "declared_in": [
+        "package.json:19"
+      ],
+      "reads": [
+        "index.js:186"
+      ],
+      "note": "With NODE_ENV=test the Ora constructor defines the _stream, _isEnabled, _linesToClear, _frameIndex, _renderedFrame, _renderedColumns and _lineCount accessors the tests read."
+    },
+    {
+      "key": "exports",
+      "kind": "package.json entry points",
+      "value": "types ./index.d.ts, default ./index.js",
+      "declared_in": [
+        "package.json:10"
+      ],
+      "reads": []
+    },
+    {
+      "key": "files",
+      "kind": "package.json published files",
+      "value": "index.js, index.d.ts",
+      "declared_in": [
+        "package.json:21"
+      ],
+      "reads": []
+    },
+    {
+      "key": "package-lock",
+      "kind": "npm setting",
+      "value": "false",
+      "declared_in": [
+        ".npmrc:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "process.argv[2]",
+      "kind": "command-line argument of example.js",
+      "value": "name of a cli-spinners spinner",
+      "declared_in": [
+        "example.js:76"
+      ],
+      "reads": [
+        "example.js:9",
+        "example.js:14"
+      ]
+    }
   ],
-  "test": [
-   {"module": "ora", "at": "test.js:468", "runner": "node:test", "tests": 223}
-  ],
-  "workflow": [
-   {"module": "ora", "at": ".github/workflows/main.yml:2", "what": "GitHub Actions CI on push and pull_request: npm install and npm test on Node.js 26 and 22"}
+  "gaps": [
+    {
+      "class": "library_without_runtime_entry",
+      "what": "ora is an in-process library: no server, route, screen or worker; callers import index.js. The only runnable files are the three example scripts."
+    },
+    {
+      "class": "no_lockfile",
+      "what": ".npmrc:1 sets package-lock=false and .gitignore drops yarn.lock: dependency versions are ranges resolved at install time."
+    },
+    {
+      "class": "grouped_test_entries",
+      "what": "entry_points.test gives test.js once with its count of tests at run (223: 210 top-level test() calls and 13 from the four parameterized loops at test.js:634, 701, 2823 and 3127) rather than each test."
+    },
+    {
+      "class": "environment_read_by_dependencies",
+      "what": "is-interactive, is-unicode-supported and chalk read terminal, CI and color variables inside node_modules, outside the checkout; only NODE_ENV is read by the project's own code."
+    },
+    {
+      "class": "release_outside_repository",
+      "what": "no workflow or script publishes ora to npm; the release is done outside the checkout."
+    }
   ]
- },
- "routes": [],
- "external_calls": [
-  {"caller": ".github/workflows/main.yml:16", "to": "github", "what": "checks out the repository with actions/checkout@v7"},
-  {"caller": ".github/workflows/main.yml:17", "to": "github.actions", "what": "installs the Node.js version of the matrix with actions/setup-node@v7"},
-  {"caller": ".github/workflows/main.yml:20", "to": "npm", "what": "installs the dependencies and devDependencies from the npm registry, without a lockfile"}
- ],
- "stores": {},
- "config": [
-  {"key": "NODE_ENV", "kind": "environment variable", "value": "test", "declared_in": ["package.json:19"], "reads": ["index.js:186"], "note": "With NODE_ENV=test the Ora constructor defines the _stream, _isEnabled, _linesToClear, _frameIndex, _renderedFrame, _renderedColumns and _lineCount accessors the tests read."},
-  {"key": "exports", "kind": "package.json entry points", "value": "types ./index.d.ts, default ./index.js", "declared_in": ["package.json:10"], "reads": []},
-  {"key": "files", "kind": "package.json published files", "value": "index.js, index.d.ts", "declared_in": ["package.json:21"], "reads": []},
-  {"key": "package-lock", "kind": "npm setting", "value": "false", "declared_in": [".npmrc:1"], "reads": []},
-  {"key": "process.argv[2]", "kind": "command-line argument of example.js", "value": "name of a cli-spinners spinner", "declared_in": ["example.js:76"], "reads": ["example.js:9", "example.js:14"]}
- ],
- "gaps": [
-  {"class": "library_without_runtime_entry", "what": "ora is an in-process library: no server, route, screen or worker; callers import index.js. The only runnable files are the three example scripts."},
-  {"class": "no_lockfile", "what": ".npmrc:1 sets package-lock=false and .gitignore drops yarn.lock: dependency versions are ranges resolved at install time."},
-  {"class": "grouped_test_entries", "what": "entry_points.test gives test.js once with its count of tests at run (223: 210 top-level test() calls and 13 from the four parameterized loops at test.js:634, 701, 2823 and 3127) rather than each test."},
-  {"class": "environment_read_by_dependencies", "what": "is-interactive, is-unicode-supported and chalk read terminal, CI and color variables inside node_modules, outside the checkout; only NODE_ENV is read by the project's own code."},
-  {"class": "release_outside_repository", "what": "no workflow or script publishes ora to npm; the release is done outside the checkout."}
- ]
 }

@@ -323,39 +323,6 @@
       }
     },
     {
-      "kind": "starts",
-      "unit": "gitui",
-      "root": ".",
-      "argv": [
-        "gitui"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "README.md:240",
-        "src/main.rs:161"
-      ],
-      "why": "The install creates the gitui binary, whose entry point accepts a local repository.",
-      "what": "Run the installed GitUI binary in the current Git repository.",
-      "surface": "tui",
-      "interface": "GitUI terminal app",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cargo",
-            "install",
-            "--path",
-            ".",
-            "--force",
-            "--locked"
-          ],
-          "declared_in": ".github/workflows/ci.yml:76"
-        }
-      ],
-      "in_daodan": "not measured"
-    },
-    {
       "surface": "tui",
       "interface": "GitUI terminal app",
       "kind": "debug",
@@ -472,7 +439,8 @@
       "source": "ci",
       "grade": "dichiarato",
       "what": "Run native workspace tests with Cargo Nextest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "scope": "unit"
     },
     {
       "whole_system": true,
@@ -504,7 +472,8 @@
       "source": "ci",
       "grade": "dichiarato",
       "what": "Run workspace tests with the x86-64 Linux musl target.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "scope": "unit"
     },
     {
       "whole_system": true,
@@ -535,7 +504,8 @@
       "source": "ci",
       "grade": "dichiarato",
       "what": "Run the aarch64 workspace tests in QEMU using the documented test filter.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "scope": "unit"
     },
     {
       "kind": "tests",
@@ -615,21 +585,6 @@
     },
     {
       "kind": "builds",
-      "unit": "git2-testing",
-      "root": "git2-testing",
-      "argv": [
-        "cargo",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "git2-testing/Cargo.toml:2",
-      "has": "name = \"git2-testing\"",
-      "what": "Compiles the crate; it has no tests of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
       "unit": "scopetime",
       "root": "scopetime",
       "argv": [
@@ -639,21 +594,6 @@
       "source": "convention",
       "declared_in": "scopetime/Cargo.toml:2",
       "has": "name = \"scopetime\"",
-      "what": "Compiles the crate; it has no tests of its own.",
-      "grade": "dichiarato",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "builds",
-      "unit": "invalidstring",
-      "root": "invalidstring",
-      "argv": [
-        "cargo",
-        "build"
-      ],
-      "source": "convention",
-      "declared_in": "invalidstring/Cargo.toml:2",
-      "has": "name = \"invalidstring\"",
       "what": "Compiles the crate; it has no tests of its own.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
@@ -695,12 +635,6 @@
   ],
   "logins": [],
   "gaps": [
-    {
-      "class": "not_started",
-      "unit": null,
-      "what": "Workspace support crates have no standalone app startup.",
-      "why": "The root binary uses runtime and test-only path crates."
-    },
     {
       "class": "other_kind",
       "unit": "gitui",

@@ -2850,34 +2850,10 @@
       "why": "package.json has only bundle, format and validate scripts, and no test file exists."
     },
     {
-      "class": "no_tests",
-      "unit": "netbox-graphiql",
-      "what": "The GraphiQL workspace has no tests.",
-      "why": "It is a manifest of dependencies, without scripts or sources."
-    },
-    {
-      "class": "not_started",
-      "unit": "netbox/project-static",
-      "what": "The front end is not started on its own.",
-      "why": "It is bundled into static files that the application serves; there is no development server."
-    },
-    {
-      "class": "not_started",
-      "unit": "netbox-graphiql",
-      "what": "The GraphiQL workspace is not started.",
-      "why": "Its dependencies are copied by the bundle of the front end and served by the application."
-    },
-    {
       "class": "no_debug",
       "unit": "netbox/project-static",
       "what": "No debug command.",
       "why": "It runs in the browser, from a bundle with source maps."
-    },
-    {
-      "class": "no_debug",
-      "unit": "netbox-graphiql",
-      "what": "No debug command.",
-      "why": "It has no code of its own."
     },
     {
       "class": "other_kind",

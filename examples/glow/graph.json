@@ -27,7 +27,10 @@
         "Bubble Tea",
         "Bubbles",
         "Lip Gloss"
-      ]
+      ],
+      "runnable": true,
+      "type": "tui",
+      "description": "Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files."
     }
   ],
   "module_edges": [],

@@ -196,7 +196,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "type": null,
+      "type": "config",
       "description": "Yarn workspace that pins the GraphiQL, React and js-cookie files the bundle copies for NetBox's GraphiQL page."
     }
   ],

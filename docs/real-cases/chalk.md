@@ -25,7 +25,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | external calls | 3 |
 | stores | 0 |
 | declared commands | 3 |
-| proposed commands | 2 |
+| proposed commands | 0 |
 | environment variables | 18 |
 | of which secret | 0 |
 | logins | 0 |
@@ -389,10 +389,7 @@ None.
 
 ## 15. Commands proposed where the project declares none
 
-| kind | unit | interface | root | argv | source | grade | what | why | before | needs | rests_on | in_daodan | note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| starts | chalk | Rainbow animation | . | node, examples/rainbow.js | proposal | proposto | Animates the sentence 'We hope you enjoy Chalk! <3' through the hue circle in the terminal. | The example is an ESM script with top-level await (type module) that imports the devDependencies color-convert and log-update, and nothing in the project names a command for it. | `[{"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}]` | `{"tools": [{"name": "node", "at": "package.json:22"}]}` | examples/rainbow.js:37, package.json:8, package.json:22, package.json:57, package.json:59 | not measured |  |
-| starts | chalk | Style screenshot | . | node, examples/screenshot.js | proposal | proposto | Prints every shown style name in its own style, as in the readme screenshot. | The example is an ESM script with top-level code that imports the devDependency ansi-styles, and nothing in the project names a command for it. | `[{"root": ".", "argv": ["npm", "install"], "declared_in": ".github/workflows/main.yml:20"}]` | `{"tools": [{"name": "node", "at": "package.json:22"}]}` | examples/screenshot.js:6, package.json:8, package.json:22, package.json:55 | not measured | Colors appear only when stdout is a color terminal, or with FORCE_COLOR set. |
+None.
 
 ## 16. Environment variables and credentials
 
@@ -447,10 +444,7 @@ None.
 
 | unit | what | why | class |
 | --- | --- | --- | --- |
-| chalk | chalk itself is a library: nothing starts it, and it has no build step | package.json exports source/index.js as it is (files: source) and declares no start or build script; a caller imports it. Only the two examples, proposed as starts of their interfaces, and the benchmark run. | not_started |
 | chalk | no debug command declared for chalk or its examples | No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach. | no_debug |
-| chalk | Rainbow animation has no test | No test imports or runs examples/rainbow.js. | no_ui_tests |
-| chalk | Style screenshot has no test | No test imports or runs examples/screenshot.js. | no_ui_tests |
 | chalk | the system has no login | chalk is an in-process styling library with no server, account or authentication. | no_login |
 | chalk | xo lint and tsc type-check inside the test script (package.json:25), and the benchmark npm run bench = node --experimental-bench --bench benchmark.js (package.json:26) | Linting, type-checking and benchmarking are none of the five kinds; the first two run as part of npm test. | other_kind |
 | chalk | how chalk is released and published to npm | No workflow, script or release file in the repository publishes the package. | not_established |
