@@ -405,7 +405,7 @@ Gli altri avvii vengono dai modelli che girano già:
 
 Un'app web Python senza script non ha avvio, resta la lacuna `no_start_command`, e la persona o l'assistente ne danno il comando nell'elenco dei comandi dell'App.
 
-Questi avvii girano con la toolchain che la pre-mappa dichiara, altrimenti quella di Daodan, e il ripristino del loro gestore nella cartella dell'app, per Python l'ambiente della cartella con il progetto installato senza dipendenze, per Gradle e Maven il JDK che la build dichiara, la versione dello strumento che il wrapper nomina, il ripristino e la compilazione nella cartella della build, come i loro test; per Tauri anche i pacchetti WebKitGTK, Rust (dichiarato o di Daodan) e `cargo fetch` in `src-tauri`.
+Gli altri avvii girano con la toolchain che la pre-mappa dichiara, altrimenti quella di Daodan, e il ripristino del loro gestore nella cartella dell'app, per Python l'ambiente della cartella con il progetto installato senza dipendenze, per Gradle e Maven il JDK che la build dichiara, la versione dello strumento che il wrapper nomina, il ripristino e la compilazione nella cartella della build, come i loro test; per Tauri anche i pacchetti WebKitGTK, Rust (dichiarato o di Daodan) e `cargo fetch` in `src-tauri`.
 
 Spring Boot non stampa un indirizzo, quindi senza una porta data col comando è `port_not_declared`. Node arriva solo per il pilota e il browser.
 

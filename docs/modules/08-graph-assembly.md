@@ -38,7 +38,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
    - Finds calls that Step 6 resolved to `daodan/data/http-clients.json`, along with calls to project-local HTTP wrappers that `http_wrappers.py` proved through the compiler (including named keyword arguments resolved by the indexer).
    - Matches each caller and offered route by service, HTTP method and normalized REST path schema (`REST`; an offered route may stand for any service or any method, `ANY_SERVICE`, `ANY_METHOD`). It picks the best route: exact service first, then explicit method, then the most literal segments. None or several best leave no edge and a gap inside the links (`no handler`, `several handlers`), unless the pre-map's deployment profiles choose among several: then one edge per profile (`profile_flows.resolve_route_by_profiles`).
    - The same pass also joins Tauri IPC (`invoke` to `#[tauri::command]`) through the link router of `link_strategies.py`, not only HTTP.
-   - Of all this the step keeps the four counts and emits one `routes-not-joined` gap with the number of calls linked to no route (`called - linked`; `linked` counts edges, so a call the profiles link several times can hide an unlinked one). The per-call gaps stay in `flow-links.json`.
+   - Of all this the step keeps the four counts (`offered`, `called`, `linked`, `observed`) and emits one `routes-not-joined` gap with the number of calls linked to no route (`called - linked`). `linked` counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in `flow-links.json`.
 3. `AssembleGraph.observed` reconciles runtime results for every fresh language in `engine-edges.sqlite`:
    - For a language with observed edges, logs observed sites, edges, and closed static holes.
    - Emits `tests-not-run` for any test run whose state is not `ran`.
@@ -48,7 +48,8 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
    - `files-missing`: summarizes files omitted from each language's index with top reasons.
    - `no-analyzer`: repeats snapshot languages with no analyzer.
    - `not-joined`: checks `AssembleGraph.APART`, the pairs of separately indexed languages that can call each other (`java/kotlin`, `go/c`, `python/c`, `python/cpp`, `java/c`, `java/cpp`), and warns that cross-boundary symbols may appear external.
-5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json`.
+5. `AssembleGraph` emits `graph.ready` (its `assembly` is `ready`, or `partial` when gaps remain), or `graph.failed` when the module graph is not fresh, with per-language `{state, engine}` and Step 7's `ui_controls` / `ui_gaps`.
+6. `pipeline._run` then sets `pipeline_complete = true` in `engine-report.json`.
 
 ## Current state vs. target architecture
 
@@ -60,7 +61,7 @@ Derive inter-module `imports` and `calls` edges, join compiler-proven HTTP clien
 Read in the code on 7 December 2026.
 
 - **The step has no file of its own.** The join the contract gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json` as a cache any reader can write first (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it, and its verdict goes into `engine-report.json`, the report of `link_calls`. The cache key (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which `link_facts` calls, so a change there does not invalidate the cache.
-- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../specs/architettura.md), «Chiamate HTTP e punti di connessione»); `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
+- **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework named in the code of the links ([`architettura.md`](../specs/architettura.md), «Chiamate HTTP e punti di connessione»). `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself (`tauri_event`). `tests/test_codebase_map_link_types.py` reads `link_types.py` and the `LINK_FUNCTIONS` of `flows.py`, not `link_strategies.py`.
 
 ## Handoffs
 

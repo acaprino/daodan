@@ -30,7 +30,7 @@ flowchart LR
 
 | Id | What it does | Runs project code | In the code today | Module spec |
 |---|---|---|---|---|
-| 1. `list_files` | Walks every folder and file: path, size, hash, language | No | `file_inventory.write`, before the pipeline | [File Inventory](docs/modules/01-file-inventory.md) · [`daodan.formats`](daodan/formats/README.md) |
+| 1. `list_files` | Walks the perimeter, which leaves out what Git ignores, dot folders (except those the stack tool reads, such as `.github`), dependency and build folders, and links: path, size, hash, language | No | `file_inventory.write`, before the pipeline | [File Inventory](docs/modules/01-file-inventory.md) · [`daodan.formats`](daodan/formats/README.md) |
 | 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [Code Reader](docs/modules/02-code-reader.md) |
 | 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [Stack Recognition](docs/modules/03-stack-recognition.md) |
 | 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [Module Discovery](docs/modules/04-module-discovery.md) |
@@ -48,10 +48,11 @@ For a progressive, step-by-step walkthrough with a concrete repository trace, re
 Only [stack-analyzer-daodan](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's
 stack-analyser, recognizes frameworks, libraries, tools and services, in the fast and the full scan alike. Daodan
 runs a pinned release, checked by sha256, with its own Node: it reads files and executes nothing of the project.
-It receives only the perimeter of what to skip and reads the project's files itself.
+It receives only the perimeter of what to skip. It reads a temporary copy that Daodan makes of the files the inventory
+keeps, each checked against its inventory hash.
 
 Each sign keeps its file, its line when known and its source; in `technologies.json` it also keeps the scan it comes
-from, and a scan keeps the signs of the source that did not run. A URL host in the sources is a mention. For example,
+from, and a scan keeps the signs of the sources it did not run. A URL host in the sources is a mention. For example,
 a Spring Boot starter in a Maven module identifies Spring Boot in that module.
 
 The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, kind, category,
