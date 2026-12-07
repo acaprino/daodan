@@ -82,10 +82,12 @@ def analysis():
                         continue
                     held = json.loads(entry.read_text(encoding="utf-8"))
                     # A cleanup failure remains discoverable by the ordinary engine sweeper.
-                    container.record_volumes(entry, held["engine"], 0, names)
+                    for_cleanup = {"engine": held["engine"], "pid": 0, "names": names, "images": [],
+                                   "containers": held.get("containers", []), "networks": held.get("networks", [])}
+                    container.record_volumes(entry, **for_cleanup)
                     if engine and held["engine"] == engine.name:
                         try:
-                            container.remove_volumes(engine, entry, 0, names)
+                            container.clean_run(engine, (entry, for_cleanup))
                         except (OSError, RuntimeError, subprocess.TimeoutExpired):
                             pass
             finally:
@@ -165,7 +167,8 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
                                       "find /seed/state -mindepth 1 -maxdepth 1 ! -name tools ! -name in "
                                       "-exec cp -a -t /daodan/state -- {} +"],
                              env={}, limits=limits, timeout=timeout, copy=extra, outputs=[], out_dir=out_dir,
-                             volumes=[*mounts, f"{names[0]}:/seed/work:ro", f"{names[1]}:/seed/state:ro"])
+                              volumes=[*mounts, f"{names[0]}:/seed/work:ro", f"{names[1]}:/seed/state:ro"],
+                              flags=(*container.OWN, "--cap-add", "DAC_OVERRIDE", "--cap-add", "FOWNER"))
     container.mask_file(copied.get("log"), hide)
     container.append_record(out_dir / container.RECORD_NAME, {**container.mask_row(copied, hide), "preparation": key})
     if copied.get("outcome") != "exited" or copied.get("exit_code") != 0:
@@ -184,11 +187,13 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             return names, gaps
         ready.unlink()
     token = uuid.uuid4().hex[:12]
+    run = container.running(engine, token)
     entry, names = _volumes(token)
     lease = lock.parent / f"{token}.lease"
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     lease.touch()
-    container.record_volumes(entry, engine.name, owner, names)
+    run[1].update(pid=owner, names=names)
+    container.record_volumes(entry, **run[1])
     logged = []  # the proxy whose refusals are still to read
 
     closed: list[dict] = []  # the connections its proxy had no thread for (`egress.full`)
@@ -199,10 +204,12 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
         return egress.refused(log)
 
     asking: list[container.Asked] = []
+    mark = container.HELD.set(run)
+    finished = False
     try:
+        container.internal_network(engine, network)
         for name in names:
             container.checked(container.cli(engine, "volume", "create", name), "Node seed volume create")
-        opened = container.internal_network(engine, network)  # a note of an engine without bridge isolation
         interactive = egress.answerable()
         container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project,
                               **({"ask": True} if interactive else {}))
@@ -226,7 +233,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
                                     {**container.mask_row(made, hide), "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
                 raise container.Gap(made.get("cause") or f"the {made['phase']} phase of the Node restore failed",
-                                    f"see {Path(made['log']).name}", opened)
+                                     f"see {Path(made['log']).name}")
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
                               env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
                               volumes=mounts, flags=container.RESTORE, log="node-restore", paused=paused)
@@ -248,26 +255,23 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
         asked, denied = egress.collect(project, refusals())  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
-                                [*opened, *denied, *closed, *egress.approval_gap(asked)])
+                                 [*denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
         gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log),
                 *denied, *closed]
         if not gaps:  # a partial install remains usable by this consumer alone
             ready.write_text(token, encoding="ascii")
-    except BaseException:
-        container.remove_volumes(engine, entry, owner, names)
-        raise
+        finished = True
     finally:
-        if asking:
-            asking.pop().end()
-        if logged:  # the restore stopped before they were read: its requests still wait for an answer
-            try:
-                egress.collect(project, refusals())
-            except (OSError, subprocess.TimeoutExpired):
-                pass
-        for args in (("rm", "-f", proxy), ("network", "rm", network)):
-            try:
-                container.cli(engine, *args)
-            except (OSError, subprocess.TimeoutExpired):
-                pass
-    return names, [*opened, *gaps]
+        try:
+            if asking:
+                asking.pop().end()
+            if logged:  # the restore stopped before they were read: its requests still wait for an answer
+                try:
+                    egress.collect(project, refusals())
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+        finally:
+            container.HELD.reset(mark)
+            container.clean_run(engine, run, keep_volumes=names if finished else ())
+    return names, gaps

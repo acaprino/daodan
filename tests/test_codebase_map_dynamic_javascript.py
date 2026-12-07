@@ -533,6 +533,19 @@ def test_bun_shim_is_scoped_to_native_test_runs(tmp_path):
     assert "configures its own inspector" in gap["detail"]
 
 
+def test_bun_inspector_timeout_keeps_calls_and_reports_incomplete_inspection(tmp_path):
+    receipt = {"bun": preparation.BUN, "final": True, "inspectorGaps": ["timeout"],
+               "sites": [site("a.js", 1, 2, "f", FIRST)]}
+    played = Played({"observed-0-7-0.json": json.dumps(receipt)},
+                    {"execute.log": "DAODAN-DYNAMIC 0 exit 0 4\n"})
+    result = observe(tmp_path, played, runs=[entry(".", "bun")])
+    [run] = result["runs"]
+    [gap] = result["gaps"]
+    assert run["state"] == "ran" and run["inspector_gaps"] == ["timeout"]
+    assert result["sites"] == [{**receipt["sites"][0], "role": "call"}]
+    assert gap["kind"] == "bun_inspection_incomplete" and gap["reason"] == "timeout"
+
+
 def test_the_sites_of_every_process_are_one_observation(tmp_path):
     native = {"kind": "native", "name": "map", "line": 0}
     bun_runtime = {"kind": "runtime", "module": "bun:test", "name": "expect"}

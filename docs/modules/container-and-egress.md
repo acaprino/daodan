@@ -25,13 +25,13 @@ Provide one shared, auditable execution boundary (`container.run_in_container`) 
 1. Never executes or falls back to the host:
    - Every Docker-compatible engine call uses `create`, `cp`, `start`, `rm`, `network`, and `volume`.
    - On Windows, Daodan always uses its own pinned Kiri (`0.3.0`) inside an isolated WSL 2 distribution and dedicated network namespace (bridged via `pasta`), never the user's Docker/Podman/Kiri.
-   - On Linux/macOS, Daodan uses the user's `docker` (falling back to `podman`) as found.
+   - On Linux/macOS, project execution requires an engine with isolated internal bridges. Docker Engine 28 or later implements this mode. An engine without it produces a `gateway_open` gap before project commands run.
    - Without an available engine (or when `DAODAN_CONTAINER=off`), `container.Gap` is returned immediately with cause and remedy, never a host fallback.
 2. Copies only the perimeter into disposable volumes, with zero host mounts (`copy_perimeter`):
    - Copies only perimeter files and Git-tracked files (dot-directories included, out-of-tree symlinks dropped as `link_outside`, forbidden files that are not environment files dropped as `file_withheld`) via `tar` over `cp -`.
    - The analyzed repository on disk is never mounted or modified; outputs come back via `cp <container>:<path> -` into Daodan's store.
-   - Preparation passes only two named volumes (`/work` and `/daodan/state`) to execution, then removes them by recorded name (`daodan-(work|state)-<12 hex>`) and leaves no image layers behind.
-   - Runs with `--security-opt no-new-privileges`, explicit memory/swap/PID/time limits, and zero inherited host environment variables.
+   - Preparation passes two named volumes (`/work` and `/daodan/state`) to execution. The run registry retains any failed resource removals for the next sweep. Artifact transfers have their own deadline and byte budget.
+   - The engine starts each phase with an explicit capability profile, memory/swap/PID/time limits, and no inherited host environment variables. Ordinary phases set `no-new-privileges`. The rootless BuildKit worker keeps the capabilities required by its user namespace.
 3. Routes all outbound traffic through a default-deny egress firewall (`egress.py` + [`egress_proxy.py`](../specs/egress-proxy.md)):
    - Every container phase (preparation, lifecycle scripts, execution, and CI service pod) sits on an internal network whose sole exit is `egress_proxy`.
    - **Allowed without asking:** canonical registries from `daodan/data/package-managers.json` and hosts previously approved (`always`) by the current user in the project's `.daodan` file (`network_answers`).
@@ -39,7 +39,7 @@ Provide one shared, auditable execution boundary (`container.run_in_container`) 
    - **Any other host** (including project-declared hosts, `git+` URLs, or tool downloads):
      - In the App (`DAODAN_ANSWERS=app`), the proxy holds the TLS connection open (`DAODAN_ASK`) while the request appears in the App's Requests drawer (showing resolved IP and local-network warning), without counting wait time against the command timeout. The user chooses *Always for this project*, *Once for this analysis*, *No*, or *Block always*.
      - Under MCP or CLI, the proxy refuses immediately (`approval_required` gap): agents can never self-approve network access.
-     - On a `.daodan` file received from another author, saved network answers are not applied automatically until the current user confirms them in the App.
+     - Imported project files open separately from the active checkout. Their saved approvals need local confirmation before use.
    - For full proxy forwarding rules (port 443 public-IP-only anti-DNS-rebinding, strict `apt` path allowlist, container wire protocol), see [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md).
 4. Runs CI services in a shared pod network (`start_pod`, `start_services`): service containers declared by CI (e.g. Postgres, Redis) and the test/app container join a shared pod network namespace (`--network container:<pod>`) on the internal network, so tests reach services on `localhost` or service name while external traffic stays behind the proxy.
 5. Masks secrets across container outputs and LLM prompts (`dotenv_values`, `masker`, `secret_mask.py`):

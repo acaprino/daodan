@@ -329,7 +329,8 @@ def test_run_sends_the_perimeter_and_no_declaration_and_answers_in_the_shape_of_
     nothing is declared."""
     answer = stack_recognition.run(manifest, REGISTRY)
     [(project, kwargs)] = started
-    assert project.resolve() == (manifest.parents[1] / "app").resolve()
+    assert project != (manifest.parents[1] / "app").resolve()
+    assert not project.exists()
     assert kwargs == {"skip_dirs": (".git", "gen", "node_modules"), "ignore": (".gitattributes", ".gitignore", "api/gen")}
     assert list(answer) == ["found", "checkers", "gaps", "ran"] and answer["gaps"] == [OUTSIDE]
     assert answer["ran"] == ["registry_hosts", "stack-analyser"]
@@ -472,6 +473,55 @@ def test_ran_names_the_tool_and_the_host_check_when_each_ran(manifest, started, 
     monkeypatch.setattr(stack_analyser, "run", lambda project, **kwargs: FORK)
     monkeypatch.setattr(stack_recognition, "check_hosts", lambda entries, project: 1 / 0)
     assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["stack-analyser"]
+
+
+def test_a_legacy_inventory_requires_refresh_before_stack_reads_source(tmp_path, monkeypatch):
+    from daodan.core import confinement
+    from daodan.core.snapshot_store import SnapshotWriter
+
+    root = tmp_path / "app"
+    root.mkdir()
+    (root / "app.py").write_text("import redis\n", encoding="utf-8")
+    manifest = tmp_path / "legacy.sqlite"
+    with SnapshotWriter(manifest) as writer:
+        writer.put_inventory("app.py", {"size": 13, "mtime": 0.0, "language": "python"})
+        writer.finish({"schema": 1, "root": root.resolve().as_posix(), "target": ".", "reading": "not-started"})
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("unverified source was read")
+
+    monkeypatch.setattr(confinement, "read_source", unexpected)
+    monkeypatch.setattr(stack_analyser, "run", unexpected)
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert stack_recognition.tools(record) is None
+    assert any(gap.get("kind") == "checker_failed" and "refresh the snapshot" in gap.get("detail", "")
+               for gap in record["gaps"])
+
+
+def test_a_stack_scan_rejects_changed_inputs_even_without_findings(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"api/requirements.txt": "redis==1\n"})
+    (tmp_path / "app/api/requirements.txt").write_text("# no dependencies\n", encoding="utf-8")
+
+    calls = []
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: calls.append(args) or component())
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert calls == []
+    assert record["found"] == []
+    assert stack_recognition.tools(record) is None
+    assert any("source changed since the snapshot" in gap.get("detail", "") for gap in record["gaps"])
+
+
+def test_a_stack_scan_reads_the_verified_copy_if_the_source_moves(tmp_path, monkeypatch):
+    manifest = snapshot_of(tmp_path, {"api/requirements.txt": "redis==1\n"})
+
+    def scan(copy, **_kwargs):
+        (tmp_path / "app/api/requirements.txt").write_text("# no dependencies\n", encoding="utf-8")
+        assert (copy / "api/requirements.txt").read_text(encoding="utf-8") == "redis==1\n"
+        return component(evidence("redis", "package", "redis", "/api/requirements.txt"))
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    record = stack_recognition.run(manifest, registry(REDIS))
+    assert [entry["id"] for entry in record["found"]] == ["redis"]
 
 
 # ---------------------------------------------------------------------------------------------- the review of B2

@@ -96,6 +96,10 @@ elif verb == "cp" and args[1] != "-" and (state / "served.tar").is_file():  # as
     sys.stdout.buffer.write((state / "served.tar").read_bytes())
 elif verb == "cp":
     name, path = args[1].split(":", 1)
+    if (state / "slow-output").is_file():
+        time.sleep(30)
+    if (state / "copy-error").is_file():
+        sys.exit("Error: engine connection lost")
     target = box(name) / "fs" / path.lstrip("/")
     if not target.exists():
         sys.exit("Error: Could not find the file " + path)
@@ -564,11 +568,7 @@ class FakeEngineTest(unittest.TestCase):
         rows = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
         self.assertEqual(json.loads(rows[-1])["outcome"], "gap")
 
-    def test_an_engine_older_than_docker_28_prepares_on_the_network_without_the_option_and_says_the_gateway_is_open(
-            self):
-        """Podman's API (1.41), Kiri 0.2.x's (1.47 without Kiri >= 0.3.0), Docker 27's: none takes the host's address
-        off the bridge. The preparation runs on the internal network without the option, and a `gateway_open` gap says
-        the host's listeners are within reach; from API 1.48 (Docker 28) the option is there and no such gap."""
+    def test_engine_without_host_bridge_isolation_leaves_a_gap_before_running(self):
         option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
         for said, isolated in (("1.47", False), ("1.41", False), ("linux", False), ("", False), ("1.48", True),
                                ("1.51", True)):
@@ -580,28 +580,25 @@ class FakeEngineTest(unittest.TestCase):
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
                                                         image="fake/runtime:1", out_dir=self.out, engine=old)
-                self.assertEqual(result["state"], "done", result)
-                [created] = [call for call in self.calls() if call[:2] == ["network", "create"]]
-                network = created[-1]
-                self.assertEqual(created, ["network", "create", "--internal", "--ipv6=false",
-                                           *(option if isolated else ()), network])
+                self.assertEqual(result["state"], "done" if isolated else "gap", result)
+                networks = [call for call in self.calls() if call[:2] == ["network", "create"]]
                 gaps = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
                 if isolated:
+                    [created] = networks
+                    self.assertEqual(created[:-1], ["network", "create", "--internal", "--ipv6=false", *option])
                     self.assertEqual(gaps, [])
                     continue
+                self.assertEqual(networks, [])
+                self.assertEqual(self.ran(), [])
                 [gap] = gaps
                 self.assertEqual((gap["engine"], gap["api"]), ("old", said or "unknown"))
-                self.assertIn("listen on every address are reachable", gap["detail"])
+                self.assertIn("cannot isolate the host", gap["detail"])
                 self.assertIn("Docker Engine 28.0", gap["remedy"])
-                proxy, prepare, _execute = self.created()[-3:]
-                self.assertEqual(prepare[prepare.index("--network") + 1], network)
-                # Kiri's API (1.47) and Podman's take the flags too: Daodan's proxy has no capability and is not root
-                self.assertEqual(proxy[3:9], list(container.UNPRIVILEGED))
 
     def test_kiri_0_3_0_or_newer_isolates_the_internal_network_despite_api_1_47(self):
         """Kiri 0.3.0+ still advertises API 1.47, puts its own semver in `Server.Components` (`Kiri`), and takes the
         host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri (0.2.x), pre-releases, engines
-        without a `Kiri` component, and Podman (which fails on `Server.Components`) fall back to `gateway_open`."""
+        without a `Kiri` component, and Podman (which fails on `Server.Components`) stop with `gateway_open`."""
         option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
         cases = (
             ("Engine=27.5.1\nKiri=0.3.0\n", 0, True),
@@ -632,15 +629,16 @@ class FakeEngineTest(unittest.TestCase):
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
                                                         image="fake/runtime:1", out_dir=self.out, engine=engine)
-                self.assertEqual(result["state"], "done", result)
-                [created] = [call for call in self.calls() if call[:2] == ["network", "create"]]
-                network = created[-1]
-                self.assertEqual(created, ["network", "create", "--internal", "--ipv6=false",
-                                           *(option if isolated else ()), network])
+                self.assertEqual(result["state"], "done" if isolated else "gap", result)
+                networks = [call for call in self.calls() if call[:2] == ["network", "create"]]
                 gaps = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
                 if isolated:
+                    [created] = networks
+                    self.assertEqual(created[:-1], ["network", "create", "--internal", "--ipv6=false", *option])
                     self.assertEqual(gaps, [])
                 else:
+                    self.assertEqual(networks, [])
+                    self.assertEqual(self.ran(), [])
                     [gap] = gaps
                     self.assertEqual((gap["engine"], gap["api"]), ("kiri-probe", "1.47"))
                     self.assertIn("Kiri 0.3.0", gap["remedy"])
@@ -735,7 +733,9 @@ class FakeEngineTest(unittest.TestCase):
             with self.subTest(api=said):
                 (self.state / "calls.jsonl").unlink(missing_ok=True)
                 fake = self.scratch / "fake_api.py"
-                fake.write_text(FAKE_CLI.replace('"1.51" if', f'"{said}" if'), encoding="utf-8")
+                fake.write_text(FAKE_CLI.replace(
+                    '    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29',
+                    f"    print('{said}' if '{{{{.Server.APIVersion}}}}' in args else 'Kiri=0.3.0')"), encoding="utf-8")
                 engine = container.Engine("api", (sys.executable, str(fake), str(self.state)))
                 with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
                     result = container.run_in_container(
@@ -757,6 +757,7 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
                 self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
                 self.assertNotIn("--user", execute)
+                self.assertEqual(execute[3:7], ["--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE"])
                 copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
                 self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
                 self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
@@ -1429,6 +1430,42 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(execute[execute.index("--security-opt") + 1], "no-new-privileges")
         self.assertIn(["kill", name], self.calls())
         self.assertIn(["rm", "-f", name], self.calls())
+
+    def test_a_stalled_artifact_copy_fails_and_releases_the_run(self):
+        (self.state / "slow-output").touch()
+        with mock.patch.object(container, "OUTPUT_COPY_TIMEOUT", 1):
+            result = self.run_operation(["emit", "/work/report.txt", "done"], outputs=["/work/report.txt"])
+        self.assertEqual(result["state"], "failed")
+        self.assertIn("copy of /work/report.txt timed out", result["cause"])
+        [execute] = self.ran()
+        self.assertIn(["rm", "-f", execute[execute.index("--name") + 1]], self.calls())
+        self.assertEqual(list(self.registry.glob("*.json")), [])
+
+    def test_artifact_copy_distinguishes_missing_files_and_engine_errors(self):
+        self.assertEqual(self.run_operation(["exit", "0"], outputs=["/work/report.txt"])["state"], "done")
+        (self.state / "copy-error").touch()
+        result = self.run_operation(["exit", "0"], outputs=["/work/report.txt"])
+        self.assertEqual(result["state"], "failed")
+        self.assertIn("engine connection lost", result["cause"])
+
+    def test_failed_proxy_removal_is_registered_and_retried_on_the_next_run(self):
+        real = container.cli
+
+        def delayed_removal(engine, *args, **options):
+            if args[:2] == ("rm", "-f") and args[-1].startswith("daodan-proxy-"):
+                return subprocess.CompletedProcess(args, 1, b"", b"engine unavailable")
+            return real(engine, *args, **options)
+
+        with mock.patch.object(container, "cli", delayed_removal):
+            result = self.run_operation(["exit", "0"])
+        self.assertEqual(result["state"], "done")
+        [entry] = self.registry.glob("*.json")
+        receipt = json.loads(entry.read_text(encoding="utf-8"))
+        [name] = receipt["containers"]
+        self.assertEqual(receipt["pid"], 0)
+        self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")
+        self.assertIn(["rm", "-f", name], self.calls())
+        self.assertFalse(entry.exists())
 
     def test_free_memory_below_the_limit_is_a_gap(self):
         with mock.patch.object(container, "free_memory", return_value=2**30):
@@ -2316,6 +2353,19 @@ class BuildImageTest(unittest.TestCase):
                                      out_dir=self.out, engine=self.engine, keep_engine=True)
         self.assertTrue(any(g["kind"] == "approval_required" for g in res2["gaps"]))
         self.assertEqual([h["host"] for h in res2["asked"]], ["registry-1.docker.io"])
+
+    def test_build_logs_keep_bounded_progress_and_the_failure_tail(self):
+        (self.state / "fail.stderr").write_text(
+            "#1 starting\n" + "#1 work in progress\n" * 8000 + "Dockerfile:4\n----\nerror: build failed\n",
+            encoding="utf-8")
+        with mock.patch.object(container, "BUILD_LOG_CAP", 4096):
+            result = container.build_image(self.project, {"dockerfile": "Dockerfile", "context": "."},
+                                           out_dir=self.out, engine=self.engine, keep_engine=True)
+        self.assertEqual((result["state"], result["line"]), ("failed", 4))
+        log = Path(result["log"]).read_bytes()
+        self.assertIn(container.LOG_CUT, log)
+        self.assertLess(len(log), 4096 + container.BUILD_LOG_TAIL + 1024)
+        self.assertIn(b"error: build failed", log)
 
     def test_local_image_service_skips_pull_and_uses_explicit_ports_and_wait_seconds(self):
         calls = []

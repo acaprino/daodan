@@ -11,7 +11,7 @@ class _FakeService:
     def __init__(self, running_step: str | None) -> None:
         self.running_step = running_step
 
-    def status(self, _run_id: str) -> dict:
+    def status(self, _run_id: str, *, delivery=True) -> dict:
         steps = [
             {"id": "list_files", "state": "done"},
             {"id": "link_calls", "state": "running" if self.running_step == "link_calls" else "pending"},

@@ -39,6 +39,20 @@ def source_stamp(path):
     return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, change)
 
 
+def database_stamp(path):
+    """The database and each sidecar that can change the bytes SQLite reads."""
+    stamps = []
+    for candidate in (path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-journal")):
+        try:
+            stamp = source_stamp(candidate)
+        except FileNotFoundError:
+            stamp = None
+        if stamp is not None and not (stamp[1] and stamp[-1]):
+            return None
+        stamps.append(stamp)
+    return tuple(stamps) if stamps[0] is not None else None
+
+
 def _identity(data):
     return hashlib.sha256(data).hexdigest(), 1 + data.count(b"\n") + data.count(b"\r") - data.count(b"\r\n")
 
@@ -291,6 +305,44 @@ def _packet(store, db, selected, hops, limit, digest):
     return packet
 
 
+@contextmanager
+def _prepared_graph(store, selected, explicit, engine_store=None, limit=100):
+    with semantic_reader(store) as db:
+        rebuild, digest = _preflight(store, db, selected, explicit)
+        if rebuild:
+            with semantic_reader(store, rebuild=True) as current:
+                _, digest = _preflight(store, current, selected, explicit)
+                edge_summary = install_edge_view(current, store, engine_store=engine_store, limit=limit)
+                yield current, digest, edge_summary
+        else:
+            edge_summary = install_edge_view(db, store, engine_store=engine_store, limit=limit)
+            yield db, digest, edge_summary
+
+
+def project_relations(store):
+    """Stream verified relations from one effective graph for the whole-project envelope."""
+    from daodan.core.edge_view import call_ends
+
+    with _prepared_graph(store, set(), False) as (db, _, _):
+        for source, target in db.execute("""SELECT e.source,e.target FROM sem_edges e
+                JOIN q_cover a ON a.file=e.source AND a.verified=1
+                JOIN q_cover b ON b.file=e.target AND b.verified=1 ORDER BY e.source,e.target"""):
+            yield "imports", source, target, None
+        verified = {file for (file,) in db.execute("SELECT file FROM q_cover WHERE verified=1")}
+        for (payload,) in db.execute("""SELECT r.payload FROM effective_references r
+                JOIN q_cover c ON c.file=r.file AND c.verified=1 WHERE r.kind='call'
+                AND (r.target_id IS NOT NULL OR EXISTS (SELECT 1 FROM effective_observations o WHERE o.id=r.id))
+                ORDER BY r.file,r.l0,r.c0,r.l1,r.c1,r.id"""):
+            call = _unpack(payload)
+            seen = set()
+            for end in call_ends(call):
+                target = end["target_id"].split("::", 1)[0]
+                key = (end["target_id"], end["confidence"], end["resolver"])
+                if target in verified and target != call["file"] and key not in seen:
+                    yield "calls", call["file"], target, {**call, **end}
+                    seen.add(key)
+
+
 def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
     from daodan.core.source_reader import _relative
     if type(hops) is not int or not 1 <= hops <= 3:
@@ -302,16 +354,8 @@ def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
     selected = sorted(set(store.iter_paths() if paths is None else [_relative(path) for path in paths]))
     if any(not store.has_file(path) for path in selected):
         raise ValueError("graph seed path is not inventoried")
-    with semantic_reader(store) as db:
-        rebuild, digest = _preflight(store, db, set(selected), paths is not None)
-        if rebuild:
-            with semantic_reader(store, rebuild=True) as current:
-                _, digest = _preflight(store, current, set(selected), paths is not None)
-                edge_summary = install_edge_view(current, store, engine_store=engine_store, limit=limit)
-                packet = _packet(store, current, selected, hops, limit, digest)
-        else:
-            edge_summary = install_edge_view(db, store, engine_store=engine_store, limit=limit)
-            packet = _packet(store, db, selected, hops, limit, digest)
+    with _prepared_graph(store, set(selected), paths is not None, engine_store, limit) as (db, digest, edge_summary):
+        packet = _packet(store, db, selected, hops, limit, digest)
     packet["edge_view"] = edge_summary
     packet["query"]["whole_inventory"] = paths is None
     return packet

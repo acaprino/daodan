@@ -300,8 +300,7 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
     `complete` is true only with none failed and the graph fresh; the pass is finished all the same (`pipeline_complete`),
     so a step that fails the same way is not started again on every `ensure_edges`, and its state says the verdict."""
     import json
-    from daodan.core import dynamic
-    from daodan.core import modules
+    from daodan.core import dynamic, flows, modules
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -309,6 +308,8 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
 
     def report(**patched) -> dict:
         with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {"pass": True, "languages": {}}), \
+                mock.patch.object(resolve_edges, "edge_state", return_value={"languages": {}}), \
+                mock.patch.object(flows, "cached_links", return_value={"routes": {"offered": 0, "called": 0, "linked": 0}}), \
                 mock.patch.object(dynamic, "run", **patched.get("dynamic", {"return_value": {"languages": {}}})), \
                 mock.patch.object(modules, "ensure_graph", **patched.get("graph", {"wraps": modules.ensure_graph})):
             pipeline.run(manifest, start="link_calls")
@@ -317,12 +318,15 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
     broken = report(dynamic={"side_effect": RuntimeError("the recorder's file is gone")})
     assert broken["complete"] is False and broken["pipeline_complete"] is True and broken["module_graph"] == "fresh"
     assert broken["failed_steps"] == {"run_and_observe": "RuntimeError: the recorder's file is gone"}
+    assert broken["assembly"]["state"] == "partial"
     state = resolve_edges.pass_state(manifest)
     assert (state["state"], state["complete"], state["failed_steps"]) == ("finished", False, broken["failed_steps"])
     unwritten = report(graph={"return_value": {"state": "failed", "reason": "the snapshot changed", "action": "none"}})
     assert (unwritten["complete"], unwritten["failed_steps"], unwritten["module_graph"]) == (False, {}, "failed")
+    assert unwritten["assembly"]["state"] == "failed"
     whole = report()
     assert (whole["complete"], whole["failed_steps"], whole["module_graph"]) == (True, {}, "fresh")
+    assert whole["assembly"]["state"] == "ready"
     assert resolve_edges.pass_state(manifest)["complete"] is True
 
 
@@ -443,8 +447,10 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     with mock.patch.object(flows, "cached_links", side_effect=ValueError("the inputs changed")):
         result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
     assert "routes" not in result["assemble_graph"]
-    [said] = [e for e in seen if e["level"] == "error"]
-    assert said["step"] == "assemble_graph" and "ValueError" in said["data"]["cause"] and said["data"]["remedy"]
+    assembly = result["assemble_graph"]["assembly"]
+    assert assembly["state"] == "partial"
+    [gap] = [gap for gap in assembly["gaps"] if gap["kind"] == "routes-unavailable"]
+    assert "ValueError" in gap["detail"] and gap["remedy"]
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
     assert any(e["kind"] == "graph.ready" for e in seen)
 
@@ -462,6 +468,22 @@ def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
         result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
     assert result["assemble_graph"]["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 1}
     assert not [e for e in seen if e["kind"] == "gap" and e["data"]["gap"]["kind"] == "routes-not-joined"]
+
+
+def test_the_union_keeps_recoverable_entry_source_gaps(tmp_path):
+    from daodan.core import flows
+
+    project = tmp_path / "p"
+    project.mkdir()
+    (project / "a.py").write_text("x = 1\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    gap = {"kind": "model_not_run", "source": "framework", "detail": "the model tool was unavailable"}
+    linked = {"routes": {"offered": 0, "called": 0, "linked": 0}, "source_gaps": [gap]}
+    with mock.patch.object(flows, "cached_links", return_value=linked):
+        result = pipeline.run(manifest, start="assemble_graph")
+    assert result["assemble_graph"]["assembly"]["state"] == "partial"
+    assert gap in result["assemble_graph"]["assembly"]["gaps"]
 
 
 def test_an_interrupted_step_says_it_ends_before_the_interruption_leaves(tmp_path):

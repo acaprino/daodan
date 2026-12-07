@@ -1114,6 +1114,71 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert ran == [] and asked.call_count == 0
 
 
+def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
+    from daodan.core import commands, premap
+
+    manifest, project, stub, _ = chooser(tmp_path)
+    second = {**PROJECT, "source": "ci", "declared_in": "ci.yml#jobs.svc.steps.2"}
+    record = go_record(CI, second)
+    steps = [{"tests": run["declared_in"], "declared_in": run["declared_in"].removesuffix("2") + "1",
+              "run": "true"} for run in (CI, second)]
+    record["ci_steps"] = [*steps, *[{"tests": run["declared_in"], "declared_in": run["declared_in"],
+                                   "test": True, "env": {"PROFILE": name}}
+                                  for run, name in ((CI, "root"), (second, "svc"))]]
+    received = {}
+    observe = stub.observe
+
+    def inspect(project, planned, out_dir, engine):
+        [run] = planned["runs"]
+        _, env, before, _ = container.BESIDE.get()
+        _, secret = container.BESIDE_ENV.get()
+        received[run["declared_in"]] = (env, secret, [item["declared_in"] for item in before])
+        return observe(project, planned, out_dir, engine)
+
+    stub.observe = inspect
+    stored = {commands.env_slot_key("tests", ".", "go test"): {"PRIVATE": "test-private-value"}}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(commands, "env_values", return_value=stored), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        alternatives = dynamic.offered_of(manifest)[stub.NAME]
+        root, svc = (next(one for one in alternatives if one["declared_in"] == run["declared_in"])
+                     for run in (CI, second))
+        commands.choose(project, [{**root, "env": {"PRIVATE": "user"}, "ci_steps": []}, svc])
+        step(manifest, run_commands="chosen")
+
+    assert received == {CI["declared_in"]: ({"PROFILE": "root"}, {"PRIVATE": "test-private-value"}, []),
+                        second["declared_in"]: ({"PROFILE": "svc"}, {}, [steps[1]["declared_in"]])}
+
+
+def test_stage_builds_follow_saved_test_choices(tmp_path):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import runner
+    from daodan.core.pipeline import plan
+
+    manifest, project, stub, _ = chooser(tmp_path)
+    first = {"root": ".", "runner": "buildkit", "source": "ci", "declared_in": "ci.yml#jobs.test.steps.1",
+             "image": {"dockerfile": "Dockerfile", "context": ".", "target": "test"}}
+    second = {**first, "declared_in": "ci.yml#jobs.test.steps.2", "image": {**first["image"], "target": "lint"}}
+    record = go_record(first, second)
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]), \
+            mock.patch.object(runner, "stage_tests", return_value={"runs": [], "gaps": []}) as staged:
+        step(manifest, run_commands="none")
+        [action] = [item for item in plan.current(manifest)["actions"] if item["id"] == "run_and_observe:stages"]
+        assert [item["declared_in"] for item in action["alternatives"]] == [first["declared_in"], second["declared_in"]]
+        commands.choose(project, [])
+        step(manifest, run_commands="chosen")
+        staged.assert_not_called()
+        commands.choose(project, [action["alternatives"][1]])
+        step(manifest, run_commands="chosen")
+        assert staged.call_args.args[1]["tests"] == [second]
+        staged.reset_mock()
+        second["image"]["target"] = "other"
+        step(manifest, run_commands="chosen")
+        staged.assert_not_called()
+
+
 SCRIPT = {"root": ".", "runner": "./scripts/check.sh", "argv": ["./scripts/check.sh", "-q"],
           "declared_in": "project.daodan", "by": "user", "grade": "confermato", "author": "ada"}
 

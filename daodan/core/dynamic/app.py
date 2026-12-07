@@ -645,7 +645,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
     """Place each pressed control's recorded server interval sites (`server_sites`) onto snapshot references via
     `dynamic.join`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
-    from daodan.core import code_graph, dynamic, observed_entries, resolve_edges
+    from daodan.core import code_graph, dynamic, engine_pass, observed_entries, resolve_edges
     if not Path(manifest).is_file():
         return pages
     observer = javascript if family_name == "node" else python_tests if family_name == "python" else None
@@ -653,9 +653,9 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
     try:
         with code_graph.Snapshot(manifest) as snapshot:
             store = resolve_edges.default_edge_store(manifest)
-            edges, _binding, reason = resolve_edges.read_edge_store(store, snapshot.store)
-            if reason is not None:
-                edges = []
+            edges, binding, _ = resolve_edges.read_edge_store(store, snapshot.store)
+            obsolete = engine_pass.superseded_languages((binding or {}).get("languages") or {}, manifest=manifest)
+            edges = [edge for edge in edges or () if edge["language"] not in obsolete]
             files = set(snapshot.rel)
             decls_by_file: dict[str, list[tuple[str, int, int, str]]] = {}
             decl_names: dict[str, str] = {}

@@ -38,13 +38,13 @@ from __future__ import annotations
 
 import argparse
 import getpass
-import hashlib
 import importlib.metadata
 import json
 import os
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tomllib
@@ -254,9 +254,9 @@ class App:
         the app's end comes first."""
         while self.context is context and not self._stop.is_set():
             try:
-                engine = service.status(context["run_id"]).get("engine") or {}
+                engine = service.status(context["run_id"], delivery=False).get("engine") or {}
                 if engine.get("state") != "running":
-                    return engine.get("state")
+                    return "failed" if (engine.get("assembly") or {}).get("state") == "failed" else engine.get("state")
             except confinement.ProjectBusy:
                 pass  # another helper holds the project now: the next turn reads again
             self._stop.wait(RECHECK)
@@ -461,12 +461,18 @@ class App:
     def state(self, query: dict) -> dict:
         with self._lock:
             service, context = self.service, self.context
-        status = service.status(context["run_id"]) if service is not None and context is not None else {}
+        status = service.status(context["run_id"], delivery=False) if service is not None and context is not None else {}
         self._advance_steering(status.get("plan") if status else None)
         engine = status.get("engine") or {}
+        pass_state = {key: engine.get(key) for key in ("state", "reason", "memory")}
+        if assembly := engine.get("assembly"):
+            pass_state["assembly"] = assembly
+            pass_state["reason"] = assembly.get("reason") or pass_state["reason"]
+            if assembly["state"] == "failed":
+                pass_state["state"] = "failed"
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
-                        "pass": {key: engine.get(key) for key in ("state", "reason", "memory")}} if status else None}
+                         "pass": pass_state} if status else None}
 
     @staticmethod
     def _journals(root: Path, run: str) -> list:
@@ -509,7 +515,7 @@ class App:
                             events, pulse = found["run_events"], found["pulse"]
                             moved = {"after": events["next_cursor"], "pipeline_after": events["pipeline"]["next_cursor"],
                                      "pulse_after": pulse["next_cursor"]}
-                    news = bool(found) and bool(events["events"] or events["pipeline"]["events"] or pulse["events"])
+                    news = bool(found) and moved != cursors
                     now = self._held()
                     running = service is not None and (not shown or not shown["run"] or shown["run"]["pass"]["state"] not in FINAL)
                     if now != held or news or (running and time.monotonic() - checked >= RECHECK):
@@ -775,46 +781,41 @@ class App:
         )
 
     def _open_file(self, received: Path, display_name: str) -> dict:
-        """Validate `received` as a Daodan project file, copy it into `self.work` with `backup`, and activate it:
-        if the active live checkout already uses the same destination file, keep that run active; otherwise switch to
-        viewing the opened `.daodan` file directly without starting a checkout or analysis."""
+        """Validate and open an independent copy of a project document, with its approvals pending."""
         with self._lock:
             if self._busy_locked():
                 raise ValueError("work is in progress: wait for it, or stop the app")
-        with closing(project_file.open_project(received)) as db:
-            head_rev = project_file.head(db)
-            project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
-            source = project_file.source_of(db)
-        safe_id = hashlib.sha256(str(project_uuid).encode("utf-8")).hexdigest()[:32]
-        address = source.get("repository_uri") or ""
-        try:
-            found = repository.parse(address) if address else None
-        except ValueError:
-            found = None
-        if found is not None:
-            target = self.work / "repositories" / found["owner"] / found["name"] / repository.PROJECT
-        else:
-            found = {"owner": "", "name": project_name, "url": address}
-            opened_dir = (self.work / "opened").resolve()
-            target = (opened_dir / f"{safe_id}.daodan").resolve()
-            if not target.is_relative_to(opened_dir):
-                raise ValueError("invalid project destination")
-        project_file.copy(received, target)
-        with self._lock:
-            if self._busy_locked():
-                raise ValueError("work is in progress: wait for it, or stop the app")
-            same_live = (self.service is not None and self.context is not None
-                         and self.context.get("project") and Path(self.context["project"]).resolve() == target.resolve())
-            if same_live:
-                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
-            else:
+            previous = self.context
+        opened_dir = self.work / "opened"
+        confinement.reject_link_chain(opened_dir)
+        opened_dir.mkdir(parents=True, exist_ok=True)
+        safe_id = secrets.token_hex(16)
+        target = opened_dir / f"{safe_id}.daodan"
+        with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
+            staged = Path(temporary) / "project.daodan"
+            project_file.copy(received, staged, received_by=egress.person())
+            with self._opened(staged) as db:
+                head_rev = project_file.head(db)
+                project_name = db.execute("SELECT name FROM project").fetchone()[0]
+                source = project_file.source_of(db)
+            address = source.get("repository_uri") or ""
+            try:
+                found = repository.parse(address) if address else None
+            except ValueError:
+                found = None
+            if found is None:
+                found = {"owner": "", "name": project_name, "url": address}
+            with self._lock:
+                if self._busy_locked() or self.context is not previous:
+                    raise ValueError("the selection changed while opening the file; open it again")
+                os.replace(staged, target)
                 self.service = None
                 self.context = {
                     "repository": {"owner": found["owner"], "name": found["name"], "url": found["url"]},
                     "branch": "",
                     "commit": source.get("git_commit") or "",
                     "committed_at": source.get("git_committed_at"),
-                    "run_id": f"file-{safe_id[:12]}",
+                    "run_id": f"file-{safe_id}",
                     "project": str(target),
                     "opened_file": display_name,
                     "name": project_name,
@@ -830,7 +831,7 @@ class App:
 
     def project_open(self, body: dict) -> dict:
         """Open a `.daodan` project file from a local path (`{"path": ...}`): recognised, copied into `self.work`,
-        and shown directly in the app (or applied to the active live checkout of the same repository)."""
+        and shown directly in the app."""
         raw = body.get("path")
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("serve il percorso di un file .daodan")
@@ -862,6 +863,9 @@ class App:
         if target.suffix.lower() != ".daodan":
             raise ValueError("the project copy path must end with .daodan")
         confinement.reject_link_chain(target)
+        resolved = target.resolve()
+        if any(resolved.is_relative_to(self.work / name) for name in ("repositories", "opened", "uploads")):
+            raise ValueError("save the copy outside Daodan's managed project folders")
         if target.exists():
             if not target.is_file():
                 raise ValueError("the target path is not a regular file")
@@ -870,9 +874,10 @@ class App:
                     pass
             except (OSError, ValueError) as error:
                 raise ValueError(f"refusing to overwrite an existing non-Daodan file: {error}") from error
-        with self._reading():
-            pass  # there is a file to copy
-        project_file.copy(self._project_path(), target)
+        source = self._project_path()
+        if not project_file.started(source):
+            raise ValueError("the project has no file yet: it is written when the analysis ends")
+        project_file.copy(source, target)
         return {"path": str(target.resolve())}
 
     # -- the engine -----------------------------------------------------------------------------------------------

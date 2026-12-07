@@ -816,6 +816,10 @@ def _build_images(
 
 
 STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
+
+
+def stage_entries(record: dict) -> list[dict]:
+    return [test for test in record.get("tests") or () if test.get("runner") == STAGE_RUNNER and test.get("image")]
 STAGE_LIMIT = 3600  # the seconds one stage may take: it runs tests, which have the observers' limit (`clang.LIMIT`)
 
 
@@ -827,7 +831,7 @@ def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict
     failed (`line`, a `tests_failed` gap naming it), `not_started` where it did not start (an approval asked for)."""
     from daodan.core import container
     runs, gaps = [], []
-    entries = [test for test in record.get("tests") or () if test.get("runner") == STAGE_RUNNER and test.get("image")]
+    entries = stage_entries(record)
     if not entries:
         return {"runs": runs, "gaps": gaps}
     with container.lease(engine) as found:

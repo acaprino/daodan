@@ -467,6 +467,21 @@ class MapServiceTests(unittest.TestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 self.service.events("example", **values)
 
+    def test_pipeline_cursor_advances_over_a_damaged_line(self):
+        from daodan.core.pipeline import events
+        self.create()
+        journal = self.service.root / "runs/example/snapshot" / events.JOURNAL
+        _, start = events.read(journal)
+        with journal.open("ab") as stream:
+            stream.write(b"incomplete event from an earlier writer\n")
+        events.Bus(journal).emit("step.finished", "done", step="assemble_graph")
+
+        page = self.service.events("example", limit=1, pipeline_after=start)["pipeline"]
+        self.assertEqual(page, {"events": [], "next_cursor": start + 1, "has_more": True})
+        page = self.service.events("example", limit=1, pipeline_after=page["next_cursor"])["pipeline"]
+        self.assertEqual([event["kind"] for event in page["events"]], ["step.finished"])
+        self.assertEqual((page["next_cursor"], page["has_more"]), (start + 2, False))
+
     def test_invalid_checkpoint_event_and_read_requests_fail_as_value_errors(self):
         self.create()
         with self.assertRaises(ValueError):

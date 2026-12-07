@@ -68,6 +68,23 @@ class EdgeStoreTests(unittest.TestCase):
         with open_snapshot(self.manifest) as store:
             return resolve_edges.read_edge_store(self.edges, store)
 
+    def test_status_reuses_verified_edge_metadata_only_while_the_store_is_unchanged(self):
+        from daodan.core.store_graph import database_stamp
+
+        self.answer_run()
+        cacheable = database_stamp(self.manifest) is not None and database_stamp(self.edges) is not None
+        read_store = engine_pass.read_edge_store
+        with mock.patch.object(engine_pass, "read_edge_store", wraps=read_store) as read:
+            first = engine_pass.edge_state(self.manifest)
+            self.assertEqual(engine_pass.edge_state(self.manifest), first)
+            if cacheable:
+                self.assertEqual(read.call_count, 1)
+
+            changed = self.edges.with_suffix(".new")
+            changed.write_bytes(b"invalid edge database")
+            os.replace(changed, self.edges)
+            self.assertEqual(engine_pass.edge_state(self.manifest)["state"], "stale")
+
     def unresolved_run_reference(self):
         for identity, resolution, payload in self.references():
             if payload["file"] == "app/use.py" and resolution == "unresolved" \
@@ -369,6 +386,20 @@ class PassLifecycleTests(unittest.TestCase):
         with mock.patch.object(pipeline, "run", return_value={}) as run, contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(resolve_edges.main([str(self.manifest), "--pass", "--run-commands", "preselected"]), 1)
         self.assertEqual(run.call_args.kwargs["run_commands"], "preselected")
+
+    def test_the_pass_cli_reports_failed_assembly_even_with_available_languages(self):
+        import contextlib
+        import io
+        from daodan.core import pipeline
+
+        result = {
+            pipeline.LinkCalls.NAME: {"available": True, "languages": {"python": {"state": "fresh"}}},
+            pipeline.AssembleGraph.NAME: {"assembly": {"state": "failed", "gaps": []}},
+        }
+        out = io.StringIO()
+        with mock.patch.object(pipeline, "run", return_value=result), contextlib.redirect_stdout(out):
+            self.assertEqual(resolve_edges.main([str(self.manifest), "--pass"]), 1)
+        self.assertEqual(json.loads(out.getvalue())["assembly"]["state"], "failed")
 
     def test_a_background_pass_is_running_while_its_process_lives(self):
         child = mock.Mock(pid=os.getpid())
@@ -925,6 +956,25 @@ class DigestTests(unittest.TestCase):
         self.assertNotEqual(after["a"], before["a"])
         self.assertNotEqual(after["c"], before["c"])
         self.assertEqual(after["d"], before["d"])
+
+    def test_editing_a_compiler_config_changes_the_index_key(self):
+        from daodan.core import code_graph, engine_pass
+        spec = next(spec for spec in engine_pass.ENGINES if spec.indexer == "typescript")
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve() / "project"
+            root.mkdir()
+            (root / "main.ts").write_text("export function main() {}\n", encoding="utf-8")
+            config = root / "tsconfig.base.json"
+            manifest = root.parent / "manifest.sqlite"
+            record = {"units": [{"manifest": "package.json", "config": {"tsconfig": [config.name]}}]}
+            inputs = []
+            for value in ("true", "false"):
+                config.write_text('{"compilerOptions":{"strict":' + value + '}}\n', encoding="utf-8")
+                snapshot.read_project(root, manifest)
+                with code_graph.Snapshot(manifest) as current:
+                    inputs.append(engine_pass._inputs(spec, record, current, {}))
+        self.assertEqual(inputs[0]["files"], inputs[1]["files"])
+        self.assertNotEqual(engine_pass._key(inputs[0]), engine_pass._key(inputs[1]))
 
 
 class ContractTests(unittest.TestCase):

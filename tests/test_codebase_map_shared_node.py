@@ -273,11 +273,11 @@ def test_a_step_without_a_container_is_a_gap_with_its_cause_and_starts_nothing(t
     assert not (tmp_path / "registry").exists()  # no volume was recorded: nothing was created, nothing to remove
 
 
-def test_a_successful_seed_on_an_engine_without_bridge_isolation_reports_gateway_open(tmp_path, monkeypatch, engine):
-    fake, _volumes, _phases = engine
+def test_seed_requires_host_bridge_isolation(tmp_path, monkeypatch, engine):
+    fake, _volumes, phases = engine
     project, manifest = _node_project(tmp_path)
-    original_cli, original_clone = container.cli, node_preparation.clone
-    networks, seed_gaps = [], []
+    original_cli = container.cli
+    networks = []
 
     def older_cli(eng, *args, **options):
         if args[:2] == ("network", "create"):
@@ -288,16 +288,9 @@ def test_a_successful_seed_on_an_engine_without_bridge_isolation_reports_gateway
             return subprocess.CompletedProcess(args, 0, b"1.47\n", b"")
         return original_cli(eng, *args, **options)
 
-    def spy_clone(*args, **kwargs):
-        copy, gaps = original_clone(*args, **kwargs)
-        seed_gaps.extend(gaps)
-        return copy, gaps
-
     monkeypatch.setattr(container, "cli", older_cli)
-    monkeypatch.setattr(node_preparation, "clone", spy_clone)
-    with node_preparation.analysis():
-        first, = container_runner.runner(manifest, fake)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
-    opened = [gap for gap in seed_gaps if gap["kind"] == "gateway_open"]
+    with node_preparation.analysis(), pytest.raises(container.Gap) as raised:
+        container_runner.runner(manifest, fake)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
+    opened = [gap for gap in raised.value.gaps if gap["kind"] == "gateway_open"]
     assert len(opened) == 1 and opened[0]["api"] == "1.47"
-    assert any(gap["kind"] == "gateway_open" for gap in first["gaps"])
-    assert networks and all("gateway_mode_ipv4=isolated" not in arg for arg in networks[0])
+    assert not networks and not phases

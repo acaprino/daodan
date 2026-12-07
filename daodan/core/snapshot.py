@@ -69,6 +69,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 from daodan.core.languages import SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
 from daodan.core.tree_scope import Perimeter  # noqa: E402
 from daodan.core import file_inventory  # noqa: E402
+from daodan.core import confinement  # noqa: E402
 from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
 from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
 from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_forbidden, iter_files,  # noqa: E402,F401
@@ -183,7 +184,7 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
 
 
 def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None,
-               *, parse_result=None, macros: dict | None = None, language=_DETECT) -> dict:
+               *, parse_result=None, macros: dict | None = None, language=_DETECT, raw_hash: str | None = None) -> dict:
     """One manifest row, parsed from the same bytes whose identity it records.
 
     A given `language` (the inventory's, `None` included) is taken as is; by default it is detected.
@@ -192,9 +193,11 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
     same bytes read with other macros give other facts.
     """
     if mtime is None or data is None:
-        stat = path.stat()
-        mtime = round(stat.st_mtime, 3) if mtime is None else mtime
-    data = path.read_bytes() if data is None else data
+        read = confinement.read_source(path.parent.absolute(), path, MAX_FILE_BYTES, data=data)
+        if read is None:
+            raise OSError("source exceeds the inventory size limit")
+        status, data = read
+        mtime = round(status.st_mtime, 3) if mtime is None else mtime
     text = _text(data)
     lines = text.split("\n")
     language = detect_language(path, text) if language is _DETECT else language
@@ -203,7 +206,7 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
         "size": len(data),
         "mtime": mtime,
         "hash": hash_text(text),
-        "raw_hash": hashlib.sha256(data).hexdigest(),
+        "raw_hash": raw_hash or hashlib.sha256(data).hexdigest(),
         "language": language,
         "lines": len(lines),
         "symbols": {},
@@ -280,6 +283,8 @@ _RESERVED_METADATA = {"schema", "target", "root", "created_at", "git", "scope", 
 
 
 NO_PARSE_NODE = "no parse node in the plan"  # why a file is read as file-level (`_SnapshotPass.unplanned`)
+CAPTURE_BYTES = 32 * 1024 * 1024
+CAPTURE_FILES = 4096
 
 
 class _SnapshotPass:
@@ -306,6 +311,7 @@ class _SnapshotPass:
         self.touched_reused_headers: dict[str, dict] = {}
         self.profiles: list[dict] = []
         self.rejected: list[tuple] = []  # `(path, rel, mtime, data, entry)` of the Python files `newer` reads again
+        self.gaps: list[dict] = []
 
     def _advance(self) -> None:
         self.count += 1
@@ -338,20 +344,19 @@ class _SnapshotPass:
             self.touched_reused_headers[rel] = updated_h
         return True
 
-    def _entry(self, path: Path, rel: str, data: bytes, raw_digest: str | None, mtime: float, parsed,
+    def _entry(self, path: Path, rel: str, data: bytes, raw_digest: str, mtime: float, parsed,
                macros: dict | None = None) -> dict:
         """The previous entry when it still holds, otherwise a fresh parse."""
         old = self.previous.get_file(rel) if self.reusable else None
         language = None if rel in self.unplanned else self.rows[rel]["language"]
         key = None if macros is None else context_key(macros)
-        if old is not None and _reusable(old, path, raw_digest or hashlib.sha256(data).hexdigest(), key, language=language):
+        if old is not None and _reusable(old, path, raw_digest, key, language=language):
             old["size"], old["mtime"] = len(data), mtime
             self.metrics["cache_hits"] += 1
             entry = old
         else:
             del old
-            entry = (file_entry(path, data, mtime, parse_result=parsed, language=language) if macros is None
-                     else file_entry(path, data, mtime, parse_result=parsed, macros=macros, language=language))
+            entry = file_entry(path, data, mtime, parse_result=parsed, macros=macros, language=language, raw_hash=raw_digest)
             if entry["status"] in {"parsed", "parse-error"} and parsed is None:
                 self.metrics["parsed_files"] += 1
         if rel in self.unplanned:  # read as no language, so not parsed; the language stays the inventory's
@@ -360,40 +365,37 @@ class _SnapshotPass:
                 entry["parser_notes"] = [*entry["parser_notes"], NO_PARSE_NODE]
         return entry
 
-    def sources(self, root: Path, supplied: dict) -> list[tuple]:
+    def sources(self, root: Path, supplied: dict, captured: dict) -> list[tuple]:
         """Write every inventoried file but the C and C++ ones, which are returned in reading order."""
-        deferred: list[tuple[Path, str, float, bytes, object]] = []
-        spent = {"files_read": 0, "source_bytes_read": 0}  # the inventory counted these reads
+        deferred: list[tuple[Path, str, float, bytes, object, str]] = []
+        spent = {"files_read": 0, "source_bytes_read": 0}
         for rel, row in list(self.rows.items()):
             path = root / rel
             c_family = rel.lower().endswith(_C_FAMILY_SUFFIXES)
-            if not c_family:
-                try:
-                    st = path.stat()
-                except OSError:
-                    del self.rows[rel]
-                    continue
-                if ((st.st_size, round(st.st_mtime, 3)) == (row["size"], row["mtime"])
-                        and (st.st_size <= file_inventory.MAX_FILE_BYTES or path.resolve() in supplied)
-                        and self._fast_reused(rel, path, row)):
-                    self._advance()
-                    continue
+            held = captured.pop(rel, None)
             try:
-                read = _read_source(path, supplied, spent)
-            except OSError:
+                read = held if held is not None else _read_source(root, path, supplied, spent)
+                gap = {"kind": "file_too_large", "path": rel, "limit_bytes": file_inventory.MAX_FILE_BYTES,
+                       "detail": f"{rel} exceeds {file_inventory.MAX_FILE_BYTES} bytes at reading"}
+            except (OSError, ValueError) as error:
                 read = None
+                gap = {"kind": "file_unreadable", "path": rel, "detail": f"{rel} could not be read: {error}"}
             if read is None:
+                self.gaps.append(gap)
                 del self.rows[rel]
                 continue
             st, data, parsed = read
             del read
             mtime = round(st.st_mtime, 3)
-            raw_digest = hashlib.sha256(data).hexdigest()
+            raw_digest = row["raw_hash"] if held is not None else hashlib.sha256(data).hexdigest()
             fresh = {**row, "size": len(data), "mtime": mtime, "raw_hash": raw_digest}
             if fresh != row:
                 self.rows[rel] = fresh
+            if not c_family and self._fast_reused(rel, path, fresh):
+                self._advance()
+                continue
             if c_family:
-                deferred.append((path, rel, mtime, data, parsed))
+                deferred.append((path, rel, mtime, data, parsed, raw_digest))
                 del data
                 continue
             entry = self._entry(path, rel, data, raw_digest, mtime, parsed)
@@ -403,6 +405,7 @@ class _SnapshotPass:
                 self._put(rel, entry, data)
             del entry, data
             self._advance()
+        self.metrics.update(reading_files_read=spent["files_read"], reading_source_bytes_read=spent["source_bytes_read"])
         return deferred
 
     def newer(self, root: Path) -> None:
@@ -412,11 +415,11 @@ class _SnapshotPass:
         self.rejected = []
 
     def c_family(self, deferred: list[tuple]) -> None:
-        contexts = c_family_contexts({rel: data for _, rel, _, data, _ in deferred})
+        contexts = c_family_contexts({rel: data for _, rel, _, data, _, _ in deferred})
         deferred.reverse()  # popped from the end, in reading order, each source released once written
         while deferred:
-            path, rel, mtime, data, parsed = deferred.pop()
-            entry = self._entry(path, rel, data, None, mtime, parsed, contexts[rel])
+            path, rel, mtime, data, parsed, raw_digest = deferred.pop()
+            entry = self._entry(path, rel, data, raw_digest, mtime, parsed, contexts[rel])
             self._put(rel, entry, data)
             del entry, data
             self._advance()
@@ -475,10 +478,18 @@ def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=No
     if not (resolved.is_dir() or resolved.is_file()):
         raise ValueError(f"snapshot target does not exist: {resolved}")
     inventory = _temporary_beside(out)
+    captured, total = {}, 0
+
+    def capture(rel, st, data, parsed):
+        nonlocal total
+        if len(captured) < CAPTURE_FILES and total + len(data) <= CAPTURE_BYTES:
+            captured[rel] = (st, data, parsed)
+            total += len(data)
+
     try:
-        write_inventory(target, inventory, parse_results=parse_results, progress=progress)
+        write_inventory(target, inventory, parse_results=parse_results, progress=progress, capture=capture)
         return write_reading(inventory, out, format=format, previous=previous, parse_results=parse_results,
-                             extra_metadata=extra_metadata, progress=progress)
+                             extra_metadata=extra_metadata, progress=progress, _captured=captured)
     finally:
         inventory.unlink(missing_ok=True)
         Path(str(inventory) + "-journal").unlink(missing_ok=True)
@@ -486,7 +497,7 @@ def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=No
 
 def write_reading(inventory: Path, out: Path, *, format: str = "sqlite", previous=None,
                   parse_results: dict | None = None, extra_metadata: dict | None = None,
-                  progress=None) -> dict:
+                  progress=None, _captured: dict | None = None) -> dict:
     """Read the files of an inventory (`file_inventory.write`), in its order and language, into a snapshot.
 
     Host metadata joins the immutable header before semantic binding. Reserved
@@ -505,7 +516,8 @@ def write_reading(inventory: Path, out: Path, *, format: str = "sqlite", previou
     supplied = {Path(path).resolve(): value for path, value in (parse_results or {}).items()}
     temporary = _temporary_beside(out)
     try:
-        metadata_record = _read_into(temporary, format, run, supplied, perimeter, header, extra_metadata)
+        metadata_record = _read_into(temporary, format, run, supplied, perimeter, header, extra_metadata,
+                                     _captured or {})
         _plain(out)
         # A caller reusing the same pathname transfers its reader to publication.
         # Windows cannot replace the file while that connection is open.
@@ -552,14 +564,14 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
     run = _SnapshotPass(format, previous, reusable, fast_reuse, metrics, progress, rows,
                         {path for path, row in rows.items() if planning.node_of(row) not in parse})
     header = {"target": target_key, "root": root, "fingerprint": fingerprint, "metrics": metrics,
-              "scope": listed.metadata["scope"], "unread": listed.metadata.get("unread") or {},
+              "scope": listed.metadata["scope"], "unread": listed.metadata.get("unread") or {}, "git": listed.get("git"),
               "left_out": {key: listed.metadata[key] for key in ("excluded", "excluded_unknown", "gaps")
                            if key in listed.metadata}}
     return header, run, Perimeter(target)
 
 
 def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dict, perimeter: Perimeter, header: dict,
-               extra_metadata: dict) -> dict:
+               extra_metadata: dict, captured: dict) -> dict:
     """Read the files of `run` into the store `temporary` and seal it with its header (`header` from `_reading_of`, after
     the host's `extra_metadata`); the header written."""
     from datetime import datetime, timezone
@@ -570,7 +582,7 @@ def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dic
         run.writer = writer
         if format == "sqlite":
             writer.connection.execute("CREATE TABLE observed_coverage(file TEXT PRIMARY KEY,payload BLOB)")
-        run.c_family(run.sources(root, supplied))
+        run.c_family(run.sources(root, supplied, captured))
         run.newer(root)
         run.close_sources()
         if format == "sqlite":
@@ -580,9 +592,11 @@ def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dic
             **extra_metadata,
             "schema": SCHEMA, "target": header["target"], "root": root.as_posix(),
             "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "git": git_info(root), "scope": header["scope"], "unread": header["unread"], **header["left_out"],
+            "git": header["git"], "scope": header["scope"], "unread": header["unread"], **header["left_out"],
             "parser_fingerprint": header["fingerprint"], "metrics": header["metrics"],
         }
+        if run.gaps:
+            metadata_record["gaps"] = [*metadata_record.get("gaps", ()), *run.gaps]
         run.seal(metadata_record, perimeter)
     return metadata_record
 
@@ -615,7 +629,7 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
     current: dict[str, Path] = {}
     for path in iter_files(target):
         try:
-            status = path.stat()
+            status = path.lstat()
             if status.st_size > MAX_FILE_BYTES or not S_ISREG(status.st_mode):
                 continue
         except OSError:
@@ -625,8 +639,9 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
             continue
         if rel in unread and rel not in old:
             try:
-                path.open("rb").close()
-            except OSError:
+                if confinement.read_source(root, path, MAX_FILE_BYTES) is None:
+                    continue
+            except (OSError, ValueError):
                 continue
         current[rel] = path
 
@@ -637,7 +652,7 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
             removed.append(rel)
             continue
         try:
-            stat = path.stat()
+            stat = path.lstat()
         except OSError:
             removed.append(rel)
             continue
@@ -657,12 +672,11 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
             unchanged.append(rel)
             continue
         try:
-            data = path.read_bytes()
-            text = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
-            same = hash_text(text) == entry.get("hash")
-            if raw_hashes is not None:
-                raw_hashes[rel] = hashlib.sha256(data).hexdigest()
-        except OSError:
+            read = confinement.read_source(root, path, MAX_FILE_BYTES)
+            same = read is not None and hash_text(_text(read[1])) == entry.get("hash")
+            if raw_hashes is not None and read is not None:
+                raw_hashes[rel] = hashlib.sha256(read[1]).hexdigest()
+        except (OSError, ValueError):
             same = False
         (unchanged if same else modified).append(rel)
     for rel in current:
@@ -697,7 +711,7 @@ def compare_symbols(manifest: dict, comparison: dict, entries=None) -> dict:
     for rel in comparison["added"] + comparison["modified"]:
         try:
             entry = entries[rel] if entries is not None else file_entry(comparison["current"][rel])
-        except OSError:
+        except (OSError, ValueError):
             continue
         fresh[rel] = {"symbols": entry["symbols"], "imports": entry["imports"],
                       "import_bindings": entry.get("import_bindings", []),

@@ -169,7 +169,7 @@ def settle(run_dir: Path) -> None:
 def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     """The run's envelope; without `symbols`, no file's outline or cards are read and its symbols are only the ends
     of its flows (the app's graph reads a file's symbols when the file is opened: `file_symbols`)."""
-    from daodan.core import technologies
+    from daodan.core import store_graph, technologies
     run_dir = Path(run_dir)
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     manifest = resolve_run_snapshot(run_dir, state)
@@ -239,25 +239,13 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 child, parent = directory, parent.parent
         if symbols:
             _symbols(store, paths, cards_path, entity, relation, gaps)
-        # Imports and resolved calls between files, read in blocks the reader accepts.
-        shown_calls = set()
-        for chunk in _chunks(paths):
-            packet = source_reader.graph_packet(store, chunk, 1, LIMIT)
-            if len(packet.get("imports", [])) >= LIMIT:
-                gaps.append({"refs": [], "reason": f"file imports of a block reached the reader limit of {LIMIT}"})
-            for link in packet.get("imports", []):
-                if f"file:{link['source']}" in entities and f"file:{link['target']}" in entities:
-                    relation("imports", f"file:{link['source']}", f"file:{link['target']}")
-            if "calls" in packet.get("truncated", []):
-                gaps.append({"refs": [], "reason": f"calls of a block reached the reader limit of {LIMIT}"})
-            for call in packet.get("calls", []):  # a call resolved to a callable of another file
-                source = f"file:{call['file']}"
-                for end in edge_view.call_ends(call):
-                    target = f"file:{end['target_id'].split('::')[0]}"
-                    key = (call["id"], end["target_id"], end["confidence"], end["resolver"])
-                    if source != target and source in entities and target in entities and key not in shown_calls:
-                        _call(relations, source, target, {**call, **end})
-                        shown_calls.add(key)
+        for kind, source_file, target_file, call in store_graph.project_relations(store):
+            source, target = f"file:{source_file}", f"file:{target_file}"
+            if source in entities and target in entities:
+                if call is None:
+                    relation(kind, source, target)
+                else:
+                    _call(relations, source, target, call)
 
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
     # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
@@ -504,7 +492,11 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     from daodan.core import flows
     from daodan.core import profile_flows
     rules_path = Path(manifest).with_name("flow-rules.json")
-    links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
+    try:
+        links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
+    except (OSError, ValueError, KeyError) as error:
+        gaps.append({"refs": [], "reason": f"the static links could not be computed: {error}"})
+        return [], []
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
     store_types = links.get("store_types", {})
 
@@ -957,7 +949,7 @@ def live_stream(service):
                 payload["pulse"] = pulse
             if run_id:
                 ev = service.events(run_id, after=after, limit=100, pipeline_after=pipeline_after)
-                if ev["events"] or ev["pipeline"]["events"]:
+                if ev["next_cursor"] != after or ev["pipeline"]["next_cursor"] != pipeline_after:
                     after = ev["next_cursor"]
                     pipeline_after = ev["pipeline"]["next_cursor"]
                     payload["run_events"] = ev

@@ -130,8 +130,11 @@ set --
 eval "${{_script%.}}"
 """  # the final dot preserves trailing newlines through command substitution
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
+OUTPUT_COPY_TIMEOUT = 300  # wall-clock seconds for one declared output, including the end of the stream
 LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole (`mask_file`); the rest is dropped
 LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
+BUILD_LOG_CAP = 2**21
+BUILD_LOG_TAIL = 2**16
 RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log", "own.log")
 STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes, and far more
 HEADER_CAP = 2**13  # a pax or GNU long-name header: a 4096-byte path and the times fit
@@ -145,19 +148,22 @@ PROXY_VARIABLES = egress_proxy.PROXY_VARIABLES
 PROXY_IMAGE = "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
 PROXY_PORT = egress_proxy.DEFAULT_PORT
 NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
-UNPRIVILEGED = ("--cap-drop", "ALL", "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
+CAPLESS = ("--cap-drop", "ALL")
+UNPRIVILEGED = (*CAPLESS, "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
 # A preparation in three containers (`T3.A.6b`, capabilities measured by `benchmarks/egress/modal_hardening.py`): the
 # copy put in the volumes and given to `NOBODY` (`OWN`: Daodan's `chown` alone, no network); the tools of
 # `preparation.NEEDS` installed into the state volume as root, without /work, with only the capabilities their
 # recipes need (`tools`); the restore and the rest of the preparation as `NOBODY` with no capability (`RESTORE`).
 OWN = ("--cap-drop", "ALL", "--cap-add", "CHOWN")
-RESTORE = ("--cap-drop", "ALL", "--user", NOBODY)
+RESTORE = (*CAPLESS, "--user", NOBODY)
 # A project's service runs as its image says, with no capability but those an entrypoint that makes its data folder
 # and drops to the service's user needs, measured by `modal_hardening.py` (`T3.A.6c`): `gosu` and the folder's mode
 # (DAC_OVERRIDE, SETGID, SETUID: postgres 17, mysql), its owner where the image does not make it (CHOWN, FOWNER:
 # postgres 18). One that needs another fails, a service gap with its cause.
 SERVICE = ("--cap-drop", "ALL", *(word for cap in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID")
                                   for word in ("--cap-add", cap)))
+# Unsplit preparation can install system packages in its own image. dpkg needs ownership, file modes and chroot.
+ROOT_PREPARE = (*SERVICE, "--cap-add", "FSETID", "--cap-add", "SYS_CHROOT")
 # BuildKit rootless sidecar (`T3.B.24`, owner decision 30 November 2026): `v0.34.2-rootless` pinned by digest,
 # running as uid 1000:1000 with `SETUID`/`SETGID` in its bounding set (for `newuidmap`/`newgidmap` file capabilities;
 # `CapEff=0`, no `--privileged`, no `no-new-privileges`) and unconfined seccomp/apparmor for rootlesskit's user
@@ -168,8 +174,7 @@ BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETG
 BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
 # The run's network: no way out (`--internal`), no IPv6, and, where the engine has the option (Docker Engine
 # 28.0, API 1.48; Kiri 0.3.0+, API 1.47, identified by its `Kiri` server component), no address of the host on its
-# bridge, so the network's gateway is no way to the host's listeners (`benchmarks/egress`). An older engine gets the
-# network without it, and the run says so (`GATEWAY_OPEN`).
+# bridge, so the network's gateway is no way to the host's listeners (`benchmarks/egress`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
 NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
 INTERNAL_API = (1, 48)
@@ -977,7 +982,11 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
             checked(run("cp", "-", f"{box}:/", stdin=handle), "cp of the .env files")
         said = run("start", "-a", box, timeout=PUBLIC_SECONDS + 120)
     finally:
-        run("rm", "-f", box)
+        try:
+            if run("rm", "-f", box).returncode == 0:
+                forget_container(box)
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # the run still holds this container for cleanup
     text = said.stdout.decode("utf-8", "replace")
     return dotenv_answer(text, said.returncode), published(text)
 
@@ -1203,6 +1212,13 @@ def hold(kind: str, name: str) -> None:
         record_volumes(held[0], **held[1])
 
 
+def forget_container(name: str) -> None:
+    """A container already removed, so the run need not ask the daemon to remove it again."""
+    held = HELD.get()
+    if held is not None and name in held[1]["containers"]:
+        held[1]["containers"].remove(name)
+
+
 def running(engine: Engine, token: str) -> tuple[Path, dict]:
     """A run's registry entry (`HELD`): its file, named by the run's `token`, and what `record_volumes` writes
     there, nothing yet."""
@@ -1210,22 +1226,47 @@ def running(engine: Engine, token: str) -> tuple[Path, dict]:
             {"engine": engine.name, "pid": os.getpid(), "names": [], "images": [], "containers": [], "networks": []})
 
 
+def _removed(engine: Engine, kind: str, name: str) -> bool:
+    """True only when removal succeeded or the engine explicitly says the resource is absent."""
+    prefix = () if kind == "container" else (kind,)
+    force = ("-f",) if kind in ("container", "image") else ()
+    try:
+        done = cli(engine, *prefix, "rm", *force, name, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if done.returncode == 0:
+        return True
+    message = ((done.stderr or b"") + (done.stdout or b"")).decode("utf-8", "replace").lower()
+    return name.lower() in message and any(mark in message for mark in (
+        f"no such {kind}", f"{kind} {name.lower()} not found", f'{kind} "{name.lower()}" not found'))
+
+
 def remove_volumes(engine: Engine, entry: Path, pid: int, names: list[str], images: list[str] = (),
-                   containers: list[str] = (), networks: list[str] = ()) -> None:
+                   containers: list[str] = (), networks: list[str] = (), *, keep_images: list[str] = (),
+                   keep_volumes: list[str] = ()) -> None:
     """Each container removed by name, running or not, then each network, volume and image, which a container
     would hold; the entry keeps only those still there, and goes when none is."""
-    boxes = [name for name in containers if cli(engine, "rm", "-f", name).returncode != 0
-             and cli(engine, "inspect", name).returncode == 0]
-    nets = [name for name in networks if cli(engine, "network", "rm", name).returncode != 0
-            and cli(engine, "network", "inspect", name).returncode == 0]
-    left = [name for name in names if cli(engine, "volume", "rm", name).returncode != 0
-            and cli(engine, "volume", "inspect", name).returncode == 0]
-    kept = [name for name in images if cli(engine, "image", "rm", "-f", name).returncode != 0
-            and cli(engine, "image", "inspect", name).returncode == 0]
+    boxes = [name for name in containers if not _removed(engine, "container", name)]
+    nets = [name for name in networks if not _removed(engine, "network", name)]
+    left = [*keep_volumes, *(name for name in names if not _removed(engine, "volume", name))]
+    kept = [*keep_images, *(name for name in images if not _removed(engine, "image", name))]
     if left or kept or boxes or nets:
         record_volumes(entry, engine.name, pid, left, kept, boxes, nets)
     else:
         entry.unlink(missing_ok=True)
+
+
+def clean_run(engine: Engine, run: tuple[Path, dict], *, keep_images=(), keep_volumes=()) -> None:
+    """Retry registered cleanup, keeping ownership only while a caller still uses an image or volume."""
+    entry, held = run
+    try:
+        remove_volumes(engine, entry, held["pid"] if keep_images or keep_volumes else 0,
+                       [name for name in held["names"] if name not in keep_volumes],
+                       [name for name in held["images"] if name not in keep_images],
+                       held["containers"][::-1], held["networks"],
+                       keep_images=keep_images, keep_volumes=keep_volumes)
+    except OSError:
+        pass  # a failed registry write leaves the previous receipt in place
 
 
 def sweep(engine: Engine) -> None:
@@ -1250,7 +1291,7 @@ def sweep(engine: Engine) -> None:
 
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: list[str], out_dir: Path,
-          volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = (),
+          volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
           entrypoint: str | None = None) -> dict:
     """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
@@ -1288,7 +1329,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                 row["exit_code"] = attached(engine, box, handle, timeout, paused)
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
-                cli(engine, "kill", box)
+                with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                    cli(engine, "kill", box, timeout=10)
                 row["exit_code"], row["outcome"] = None, "timeout"
         budget = OUTPUT_CAP
         for path in outputs:
@@ -1304,18 +1346,23 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         row["outcome"], row["cause"] = "failed", str(error)
     finally:
-        cli(engine, "rm", "-f", box)
+        if _removed(engine, "container", box):
+            forget_container(box)
         row["duration_seconds"] = round(time.monotonic() - started, 3)
     return row
 
 
-def logged(stream, handle) -> None:
+def logged(stream, handle, cap: int | None = None, tail: bytearray | None = None) -> None:
     """What a container prints (`stream`), into its log (`handle`) up to `LOG_CAP` bytes, then `LOG_CUT` once: the
     rest is read and dropped, so a project that prints without end fills no disk and never waits on a full pipe."""
     written, cut = 0, False
+    cap = LOG_CAP if cap is None else cap
     with stream:
         for chunk in iter(lambda: stream.read1(2**16), b""):
-            room = LOG_CAP - written
+            if tail is not None:
+                tail.extend(chunk)
+                del tail[:-BUILD_LOG_TAIL]
+            room = cap - written
             try:
                 if room > 0:
                     handle.write(chunk[:room])
@@ -1325,7 +1372,14 @@ def logged(stream, handle) -> None:
                     cut = True
                 handle.flush()
             except (OSError, ValueError):  # the log takes no more: the container is read to its end all the same
-                written, cut = LOG_CAP, True
+                written, cut = cap, True
+
+
+def _stop_cli(process) -> None:
+    if process.poll() is None:
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            process.kill()
+            process.wait(timeout=5)
 
 
 def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
@@ -1346,15 +1400,9 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
                 now = time.monotonic()
                 spent, last = spent + (0.0 if paused and paused() else now - last), now
                 if spent >= timeout:
-                    process.kill()
-                    process.wait()
                     raise subprocess.TimeoutExpired(argv, timeout) from None
-    except BaseException:
-        if process.poll() is None:
-            process.kill()
-            process.wait()
-        raise
     finally:
+        _stop_cli(process)
         reader.join(30)  # the CLI ended: its end of the pipe is closed, and the log holds all it is to hold
 
 
@@ -1416,18 +1464,53 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
     into a fresh empty folder and moved into `out_dir`, never over a file already there. Nothing when it is
     missing."""
     with tempfile.TemporaryFile() as archive:
+        deadline = time.monotonic() + OUTPUT_COPY_TIMEOUT
         process = subprocess.Popen([*engine.argv, "cp", f"{box}:{path}", "-"], stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        size = 0
-        for chunk in iter(lambda: process.stdout.read(2**20), b""):
-            size += len(chunk)
-            if size > budget + STREAM_SLACK:
-                process.kill()
-                process.wait()
-                raise RuntimeError(f"output {path} is over the {budget} bytes the run may still bring back")
-            archive.write(chunk)
-        if process.wait() != 0:
-            return [], 0
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        errors: list[Exception] = []
+        cancelled = threading.Event()
+        diagnostic = io.BytesIO()
+
+        def copy_output() -> None:
+            size = 0
+            try:
+                with process.stdout as stream:
+                    while not cancelled.is_set() and (chunk := stream.read1(2**20)):
+                        if cancelled.is_set():
+                            break
+                        size += len(chunk)
+                        if size > budget + STREAM_SLACK:
+                            raise RuntimeError(f"output {path} is over the {budget} bytes the run may still bring back")
+                        archive.write(chunk)
+            except (OSError, RuntimeError, ValueError) as error:
+                errors.append(error)
+
+        reader = threading.Thread(target=copy_output, daemon=True)
+        stderr = threading.Thread(target=logged, args=(process.stderr, diagnostic, HEADER_CAP), daemon=True)
+        try:
+            stderr.start()
+            reader.start()
+            reader.join(OUTPUT_COPY_TIMEOUT)
+            if reader.is_alive():
+                raise RuntimeError(f"copy of {path} timed out after {OUTPUT_COPY_TIMEOUT} s")
+            if errors:
+                raise errors[0]
+            try:
+                code = process.wait(timeout=max(0.0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                raise RuntimeError(f"copy of {path} timed out after {OUTPUT_COPY_TIMEOUT} s") from None
+            stderr.join(max(0.0, deadline - time.monotonic()))
+            if stderr.is_alive():
+                raise RuntimeError(f"copy of {path} timed out after {OUTPUT_COPY_TIMEOUT} s")
+        finally:
+            cancelled.set()
+            _stop_cli(process)
+        if code != 0:
+            message = diagnostic.getvalue().decode("utf-8", "replace").strip()
+            lowered = message.lower()
+            if path in message and ("could not find the file" in lowered or "no such file or directory" in lowered):
+                return [], 0
+            raise RuntimeError(f"copy of {path} failed with code {code}: {message[-400:] or 'no message'}")
         archive.seek(0)
         try:
             with tarfile.open(fileobj=archive, mode="r:", tarinfo=Header) as bundle:
@@ -1454,14 +1537,10 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
     return [str(out_dir / member.name) for member in members if member.isfile()], total
 
 
-def internal_network(engine: Engine, network: str) -> list[dict]:
-    """The run's `network` (`INTERNAL_NETWORK`): containers on it reach each other and the proxy by name, the
-    engine's resolver, and the host only where the engine takes its address off the bridge (`NO_HOST_ON_BRIDGE`, from
-    Docker's 28.0 or Kiri 0.3.0+, which speaks API 1.47 and is checked via its `Kiri` server component). An older
-    engine (Podman's, Kiri 0.2.x's, an older Docker's) would ignore or refuse the option: the network is made without
-    it and the preparation goes on, with a `gateway_open` gap that says the host's listeners on every address are
-    within the project's reach. The gaps to report: none, or that one."""
-    said = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30).stdout.decode("utf-8", "replace")
+def internal_network(engine: Engine, network: str) -> None:
+    """Create an isolated bridge, or report a gap before any project command can run on it."""
+    version = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30)
+    said = version.stdout.decode("utf-8", "replace").strip() if version.returncode == 0 else ""
     # The engine's API version is two whole numbers (`1.48`): no grammar, nothing a version library would add.
     parts = said.strip().split(".")
     api = tuple(map(int, parts)) if len(parts) == 2 and all(p.isascii() and p.isdigit() for p in parts) else ()
@@ -1481,15 +1560,13 @@ def internal_network(engine: Engine, network: str) -> list[dict]:
                 if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
                     isolated = True
                     break
+    if not isolated:
+        cause = f"{engine.name} (API {said or 'unknown'}) cannot isolate the host from the run's network"
+        remedy = "run the analysis with Docker Engine 28.0 or later, or Kiri 0.3.0 or later"
+        raise Gap(cause, remedy, [{"kind": "gateway_open", "engine": engine.name, "api": said or "unknown",
+                                   "detail": cause, "remedy": remedy}])
     hold("networks", network)
-    checked(cli(engine, "network", "create", *INTERNAL_NETWORK, *(NO_HOST_ON_BRIDGE if isolated else ()), network),
-            "network create")
-    return [] if isolated else [{
-        "kind": "gateway_open", "engine": engine.name, "api": said.strip() or "unknown",
-        "detail": f"{engine.name} (API {said.strip() or 'unknown'}) does not take the host's address off the "
-                  "run's network: the services of the host that listen on every address are reachable from "
-                  "the container through its gateway",
-        "remedy": "run the preparation with Docker Engine 28.0 or later, or Kiri 0.3.0 or later"}]
+    checked(cli(engine, "network", "create", *INTERNAL_NETWORK, *NO_HOST_ON_BRIDGE, network), "network create")
 
 
 def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, ...], project: str,
@@ -1906,13 +1983,12 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
     return [items[number]["row"] for number in range(len(services))]
 
 
-def start_pod(engine: Engine, services: list[dict], network: str, token: str, seconds: float,
-              cleanup: list) -> tuple[str | None, str | None]:
+def start_pod(engine: Engine, services: list[dict], network: str, token: str, seconds: float
+              ) -> tuple[str | None, str | None]:
     """The pod of `services`: a container that holds their network namespace on `network` (the run's internal one,
-    whose way out is its proxy), with a host per name they are reached by, started; its removal and theirs put first
-    in `cleanup`. `(pod, None)`, or `(None, cause)`."""
+    whose way out is its proxy), with a host per name they are reached by, started and held on the run registry.
+    `(pod, None)`, or `(None, cause)`."""
     pod = f"daodan-pod-{token}"
-    cleanup[:0] = [*(("rm", "-f", f"daodan-svc-{token}-{n}") for n in range(len(services))), ("rm", "-f", pod)]
     hosts = sorted({f"--add-host={name}:127.0.0.1" for s in services
                     for name in (s.get("host"), *s.get("aliases", ())) if name not in (None, "localhost")})
     try:
@@ -2085,7 +2161,6 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     except Gap as gap:
         return declared(record, image, command, gap)
     token = uuid.uuid4().hex[:12]
-    cleanup: list[tuple[str, ...]] = []
     walled: list[str] = []  # the run's network, once `firewall` made it with its proxy
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
     interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
@@ -2154,9 +2229,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if walled:
                     return
                 walled.append(network)
-                if opened := internal_network(found, network):  # a note, not a stop: the run goes on
-                    result["gaps"] = [*(result.get("gaps") or ()), *opened]
-                cleanup.extend([("rm", "-f", proxy), ("network", "rm", network)])
+                internal_network(found, network)
                 start_proxy(found, proxy, network, tuple(registries), egress.name(project), egress.answerable())
                 logged.append(proxy)
                 if egress.answerable():  # a person answers: each connection waits for the answer (`Asked`)
@@ -2201,6 +2274,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if steps and not prepare:  # they run at the end of a preparation, which this run has not
                 said_steps, steps = unrun("the run has no preparation, at whose end Daodan runs the CI's steps"), []
                 tell()
+            execute_flags = CAPLESS
             if prepare:
                 names = [f"daodan-work-{token}", f"daodan-state-{token}"]
                 kept_image = f"daodan-prepared-{token}" if keep_root else None
@@ -2238,14 +2312,17 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                         report()
                         return result
                 if steps and pinned:  # the services first, in a pod on the run's network, for the steps and the tests
-                    pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout, cleanup)
+                    pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout)
                     if pod:
                         joined = f"container:{pod}"
                         served += start_services(engine_cli, pinned, joined, limits, token, found.name != "podman",
                                                  copy)
                     else:
                         served, pinned = served + unstarted(failure), []
-                user = RESTORE if split and not (steps or kept_image) else ()
+                user = RESTORE if split and not (steps or kept_image) else ROOT_PREPARE
+                if user == RESTORE:
+                    # Preserve the image identity: observers need its /daodan/out and the restore's files.
+                    execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
                             command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if inside
@@ -2284,7 +2361,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 run_copy, based, image = None, image, kept_image or image
             firewall()  # a run without a preparation is behind the proxy all the same
             if pinned and joined is None:
-                pod, failure = start_pod(found, pinned, network, token, timeout, cleanup)
+                pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
                     joined = f"container:{pod}"
                     served += start_services(engine_cli, pinned, joined, limits, token, found.name != "podman", copy)
@@ -2293,7 +2370,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             report()
             row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
                         limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
-                        volumes=mounts, paused=paused(), entrypoint=entrypoint)
+                        volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
             append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
             result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
@@ -2317,17 +2394,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
-        for args in cleanup:
-            try:
-                cli(found, *args)
-            except (OSError, subprocess.TimeoutExpired):
-                pass
         HELD.reset(mark)
-        try:  # the containers and the network went above, each where it was made: the entry keeps the volumes and the
-            # image that did not go
-            remove_volumes(found, run[0], os.getpid(), run[1]["names"], run[1]["images"])
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+        clean_run(found, run)
         if not keep_engine:
             found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
@@ -2424,7 +2492,16 @@ def remove_image(engine: Engine, tag: str, entry: Path | str | None = None) -> N
     if not tag or not is_app_image(tag):
         return
     if entry:
-        remove_volumes(engine, Path(entry), os.getpid(), [], [tag])
+        entry = Path(entry)
+        try:
+            kept = json.loads(entry.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            kept = {}
+        if not isinstance(kept, dict):
+            kept = {}
+        remove_volumes(engine, entry, 0, [], [tag],
+                       [name for name in kept.get("containers", ()) if run_name(name, CONTAINERS)],
+                       [name for name in kept.get("networks", ()) if run_name(name, NETWORKS)])
     else:
         cli(engine, "image", "rm", "-f", tag)
 
@@ -2548,9 +2625,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     reg_entry = volume_registry() / f"{token}.json"
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     bk_box, bctl_box = f"daodan-bkd-{token}", f"daodan-bctl-{token}"
-    cleanup: list[tuple[str, ...]] = []
     asking: list[Asked] = []
-    logged: list[str] = []
+    proxies: list[str] = []
     interrupted = False
     loaded_ok = False
     run = running(found, token)  # `reg_entry`: the build's containers and network, then its image (`hold`)
@@ -2562,8 +2638,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     def read_refusals() -> None:
-        while logged:
-            log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
+        while proxies:
+            log = cli(found, "logs", proxies.pop()).stdout.decode("utf-8", "replace")
             if turned := egress.refused(log):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
@@ -2598,11 +2674,9 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
             resolved_args = {str(k): _put(v) for k, v in (spec.get("args") or {}).items() if v is not None}
 
-            if opened := internal_network(found, network):
-                result["gaps"] = [*result["gaps"], *opened]
-            cleanup.extend([("rm", "-f", proxy), ("network", "rm", network)])
+            internal_network(found, network)
             start_proxy(found, proxy, network, tuple(registries), egress.name(project), egress.answerable())
-            logged.append(proxy)
+            proxies.append(proxy)
             if egress.answerable():
                 asking.append(Asked(found, proxy, egress.name(project)))
                 asking[0].start()
@@ -2614,7 +2688,6 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             proxy_url = f"http://{proxy_host}:{PROXY_PORT}"
 
             bk_env = proxy_environment(proxy_url, ("localhost", "127.0.0.1"))
-            cleanup.insert(0, ("rm", "-f", bk_box))
             hold("containers", bk_box)
             checked(cli(found, "create", "--name", bk_box, *BUILDKIT_FLAGS, "--network", network,
                         "--memory", str(int(memory)), "--memory-swap", str(int(memory)), "--pids-limit", str(int(pids)),
@@ -2659,7 +2732,6 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             bctl_env = {"HOME": "/tmp", **proxy_environment(proxy_url, ("localhost", "127.0.0.1", bk_host))}
             run[1]["images"] = [tag]
             record_volumes(reg_entry, **run[1])
-            cleanup.insert(0, ("rm", "-f", bctl_box))
             hold("containers", bctl_box)
             checked(cli(found, "create", "--name", bctl_box, *UNPRIVILEGED, "--network", network,
                         "--entrypoint", "/usr/bin/buildctl",
@@ -2670,32 +2742,32 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
 
             bctl_proc = subprocess.Popen([*found.argv, "start", "-a", bctl_box], stdin=subprocess.DEVNULL,
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            load_proc = subprocess.Popen([*found.argv, "load"], stdin=bctl_proc.stdout,
-                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if bctl_proc.stdout is not None:
-                bctl_proc.stdout.close()
-            stderr_chunks: list[bytes] = []
-            load_err_chunks: list[bytes] = []
-            load_out_chunks: list[bytes] = []
-
-            def _drain(stream, sink: list[bytes]) -> None:
-                if stream is None:
-                    return
-                for chunk in iter(lambda: stream.read(65536), b""):
-                    sink.append(chunk)
-
+            try:
+                load_proc = subprocess.Popen([*found.argv, "load"], stdin=bctl_proc.stdout,
+                                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            except BaseException:
+                _stop_cli(bctl_proc)
+                if bctl_proc.stderr is not None:
+                    bctl_proc.stderr.close()
+                raise
+            finally:
+                if bctl_proc.stdout is not None:
+                    bctl_proc.stdout.close()
+            build_log, load_log = io.BytesIO(), io.BytesIO()
+            build_tail, load_tail = bytearray(), bytearray()
             threads = [
-                threading.Thread(target=_drain, args=(bctl_proc.stderr, stderr_chunks), daemon=True),
-                threading.Thread(target=_drain, args=(load_proc.stdout, load_out_chunks), daemon=True),
-                threading.Thread(target=_drain, args=(load_proc.stderr, load_err_chunks), daemon=True),
+                threading.Thread(target=logged, args=(bctl_proc.stderr, build_log, BUILD_LOG_CAP, build_tail),
+                                 daemon=True),
+                threading.Thread(target=logged, args=(load_proc.stderr, load_log, BUILD_LOG_CAP, load_tail),
+                                 daemon=True),
             ]
-            for th in threads:
-                th.start()
 
             paused = asking[0].waiting if asking else None
             timed_out = False
             spent, last = 0.0, time.monotonic()
             try:
+                for th in threads:
+                    th.start()
                 while True:
                     try:
                         build_code = bctl_proc.wait(timeout=egress.POLL)
@@ -2705,27 +2777,28 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                         spent, last = spent + (0.0 if (paused and paused()) else now - last), now
                         if spent >= timeout:
                             timed_out = True
-                            cli(found, "kill", bctl_box)
-                            bctl_proc.kill()
-                            load_proc.kill()
-                            build_code = bctl_proc.wait()
+                            _stop_cli(bctl_proc)
+                            _stop_cli(load_proc)
+                            build_code = bctl_proc.returncode
                             break
                 try:
                     load_code = load_proc.wait(timeout=120)
                 except subprocess.TimeoutExpired:
-                    load_proc.kill()
-                    load_code = load_proc.wait()
-            except BaseException:
+                    _stop_cli(load_proc)
+                    load_code = load_proc.returncode
+            finally:
                 for proc in (bctl_proc, load_proc):
-                    if proc.poll() is None:
-                        proc.kill()
-                        proc.wait()
-                raise
-            for th in threads:
-                th.join(timeout=10)
+                    _stop_cli(proc)
+                for th in threads:
+                    if th.ident is not None:
+                        th.join(timeout=10)
 
-            stderr_text = b"".join(stderr_chunks).decode("utf-8", "replace")
-            load_err_text = b"".join(load_err_chunks).decode("utf-8", "replace").strip()
+            stderr_text = build_log.getvalue().decode("utf-8", "replace")
+            load_err_text = load_log.getvalue().decode("utf-8", "replace").strip()
+            if build_log.tell() > BUILD_LOG_CAP:
+                stderr_text += build_tail.decode("utf-8", "replace")
+            if load_log.tell() > BUILD_LOG_CAP:
+                load_err_text += load_tail.decode("utf-8", "replace").strip()
             log_path = out_dir / log_name
             combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
             log_path.write_text(hide(combined_log) if hide else combined_log, encoding="utf-8", errors="replace")
@@ -2770,19 +2843,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
-        for args in cleanup:
-            try:
-                cli(found, *args)
-            except (OSError, subprocess.TimeoutExpired):
-                pass
         HELD.reset(mark)
-        try:  # the containers and the network went above: the entry keeps the image alone, or goes with it
-            if loaded_ok:
-                record_volumes(reg_entry, found.name, os.getpid(), [], [tag])
-            else:
-                remove_volumes(found, reg_entry, os.getpid(), [], run[1]["images"])
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+        clean_run(found, run, keep_images=[tag] if loaded_ok else ())
         if not keep_engine:
             found.stop()
         if asking and not interrupted:

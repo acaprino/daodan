@@ -696,16 +696,10 @@ def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> di
 
 
 def premap_digest(premap_record: dict) -> str | None:
-    """Which pre-map a module graph holds: its `inputs_digest` with the state of each source (without its `seconds`).
-    The commands a quick caller left `not_run` and a later run ran give the same inputs and other facts (a toolchain's
-    version), and the graph must take them; the binding to the store file stays out, so an inventory and its read
-    snapshot hold the same graph. None for a record with no `inputs_digest`, which binds to no snapshot."""
+    """Fingerprint the pre-map facts attached to the module graph."""
     if not premap_record.get("inputs_digest"):
         return None
-    sources = [{key: value for key, value in source.items() if key != "seconds"}
-               for source in premap_record.get("sources") or ()]
-    text = json.dumps([premap_record["inputs_digest"], sources], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return _digest({key: premap_record.get(key) for key in ("inputs_digest", "units", "excluded", "toolchains")})
 
 
 def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:

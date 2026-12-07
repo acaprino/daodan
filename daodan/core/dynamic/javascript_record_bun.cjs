@@ -128,6 +128,8 @@ async function inspect(path, functions, locate, remember) {
       remember(fn, details?.location ? await locate(client, details, fn) : null);
     }
     // Disconnecting discards this session's remote objects and its script IDs.
+  } catch (error) {
+    throw client.signal.reason || error;
   } finally {
     client.close();
   }
@@ -140,6 +142,7 @@ function run(socketPath, root, target) {
   const rootUrl = pathToFileURL(`${root}${sep}`);
   const inputs = new Map();
   const unobserved = new Set();
+  const inspectorGaps = new Set();
   const known = new WeakMap();
   const callees = new Map();
   const sites = new Map();
@@ -182,12 +185,17 @@ function run(socketPath, root, target) {
     for (const seen of calls.values()) for (const site of seen) unavailable(site.split('|', 1)[0]);
   }
 
-  function write() {
-    if (!dirty) return;
+  function incomplete(reason) {
+    inspectorGaps.add(reason);
+    dirty = true;
+  }
+
+  function write(final) {
+    if (!dirty && !final) return;
     try {
       const rows = shared.serializeSites(sites, key => callees.get(key));
-      writeFileSync(`${target}.tmp`, JSON.stringify({ exact: true, final: true, bun: Bun.version,
-        unobserved: [...unobserved].sort(), sites: rows }));
+      writeFileSync(`${target}.tmp`, JSON.stringify({ exact: true, final, bun: Bun.version,
+        inspectorGaps: [...inspectorGaps], unobserved: [...unobserved].sort(), sites: rows }));
       renameSync(`${target}.tmp`, target);
       dirty = false;
     } catch (error) {
@@ -224,13 +232,14 @@ function run(socketPath, root, target) {
     }
     try {
       if (active.size) await inspect(socketPath, holder.functions, locate, remember);
+      skip(active);
     } catch (error) {
+      incomplete(error.name === 'TimeoutError' ? 'timeout' : 'failed');
       console.error(`Daodan Bun recorder: ${error.message}`);
     } finally {
-      skip(active);
       active = null;
       holder.functions = [];
-      write();
+      write(false);
     }
   }
 
@@ -240,9 +249,8 @@ function run(socketPath, root, target) {
   watchProject(root, babel, shared, inputs, unavailable);
   afterAll(() => { flushing = flushing.then(flush); return flushing; }, LIMIT + 1000);
   process.once('exit', () => {
-    if (active) skip(active);
-    skip(pending);
-    write();
+    if (active?.size || pending.size) incomplete('interrupted');
+    write(true);
   });
 }
 

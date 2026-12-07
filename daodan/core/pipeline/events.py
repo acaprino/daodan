@@ -18,7 +18,7 @@ from pathlib import Path
 
 JOURNAL = "pipeline-events.jsonl"
 KINDS = frozenset({"step.started", "step.finished", "step.failed", "step.skipped", "analyzer.started",
-                   "analyzer.finished", "analyzer.unavailable", "progress", "gap", "log", "graph.ready"})
+                   "analyzer.finished", "analyzer.unavailable", "progress", "gap", "log", "graph.ready", "graph.failed"})
 LEVELS = ("debug", "info", "warning", "error")
 # The steps' old names, as a journal written before the eight ids keeps them: `read` gives the id. `parse` said the plan
 # on a store `read_code` had read.
@@ -89,27 +89,38 @@ def read(journal: Path, after: int = 0, limit: int | None = None) -> tuple[list[
     """The events after the cursor `after` (a count of lines), and the cursor to read from next, each with its step's id
     (`LEGACY`). A line that is no event (a writer stopped in its middle) counts and is skipped: one broken line never hides
     the ones after it."""
+    found, cursor, _ = page(journal, after, limit)
+    return found, cursor
+
+
+def page(journal: Path, after: int, limit: int | None) -> tuple[list[dict], int, bool]:
+    """Read at most `limit` physical lines and detect one further complete line without decoding it."""
     path = Path(journal)
     if not path.is_file():
-        return [], after
-    found, cursor = [], after
+        return [], 0, False
+    found, cursor = [], 0
     with path.open("rb") as stream:
         for number, line in enumerate(stream):
             # A last line without its newline is still being written: read it next time.
-            if not line.endswith(b"\n") or (limit is not None and cursor - after >= limit):
+            if not line.endswith(b"\n"):
                 break
+            if limit is not None and cursor - after >= limit:
+                return found, cursor, True
+            cursor = number + 1
             if number < after:
                 continue
-            cursor += 1
             try:
                 event = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(event, dict):
-                if event.get("step") in LEGACY:
-                    event["step"] = LEGACY[event["step"]]
-                found.append(event)
-    return found, cursor
+            if not isinstance(event, dict):
+                continue
+            step, kind = event.get("step"), event.get("kind")
+            if not isinstance(step, str) or not isinstance(kind, str) or not isinstance(event.get("data"), dict):
+                continue
+            event["step"] = LEGACY.get(step, step)
+            found.append(event)
+    return found, cursor, False
 
 
 def close_open(journal: Path, cause: str, remedy: str) -> list[str]:

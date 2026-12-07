@@ -84,13 +84,18 @@ class _Inventory:
 
     def text(self, rel: str) -> str:
         if rel not in self._text:
+            expected = self.hash(rel)
+            if not expected:
+                raise StaleSource(f"{rel} has no raw source hash in the inventory; refresh the manifest")
             path = self.root / rel
-            confinement.reject_link_chain(path)
             try:
-                data = path.read_bytes()
+                read = confinement.read_source(self.root, path, source_files.MAX_FILE_BYTES)
             except OSError as error:
                 raise ValueError(f"cannot read {rel}; refresh the manifest") from error
-            if hashlib.sha256(data).hexdigest() != self.hash(rel):
+            if read is None:
+                raise ValueError(f"source exceeds the inventory size limit: {rel}; refresh the manifest")
+            _, data = read
+            if hashlib.sha256(data).hexdigest() != expected:
                 raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
             self._text[rel] = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
         return self._text[rel]

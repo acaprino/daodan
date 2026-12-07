@@ -286,8 +286,11 @@ def _local_token() -> str:
 
 
 def person() -> str:
-    """Who runs Daodan on this machine: `<os-user>#<local-token>`, preventing username-collision spoofing on received
-    `.daodan` files while remaining compatible with the v1 schema."""
+    """Local authorship label, including a machine-specific suffix to distinguish equal usernames.
+
+    The label can travel in a project document. It identifies locally authorized rows only in the private file
+    of a checkout. An imported copy always starts with its approvals pending.
+    """
     try:
         user = getpass.getuser()
     except (OSError, KeyError):
@@ -542,6 +545,7 @@ def approval_gap(asked: list[dict], how: str = "failed") -> list[dict]:
     what = {"failed": "the step failed and asked for", "before": "the step did not start: it needs",
             "ran": "the step ran without"}[how]
     return [{"kind": "approval_required", "hosts": [row["host"] for row in asked],
+              "requests": [{key: row[key] for key in ("host", "port", "tool") if key in row} for row in asked],
              "detail": f"{what} hosts the user has not approved: {said}; answer in the app, then analyze again"}]
 
 

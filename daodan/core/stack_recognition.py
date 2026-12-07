@@ -34,6 +34,7 @@ from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION  # noqa: E402
 SCHEMA, FILE = "daodan/stack/v2", "stack.json"
 SOURCES = ("stack-analyser", "registry_hosts")  # the sources of the signs this step makes
 SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}  # the evidence kinds that are a package sign
+MAX_STACK_COPY_BYTES = 512 * 1024 * 1024
 _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by this process: not derived again here
 
 
@@ -209,6 +210,35 @@ def _failed(checker: str, reason: str, checkers: list[dict], gaps: list[dict]) -
     gaps.append({"kind": "checker_failed", "checker": checker, "detail": reason})
 
 
+def _scanner_input(root: Path, copy: Path, expected: dict[str, str | None], excluded: tuple[str, ...]) -> None:
+    """Stage only hash-verified files, including those from which the scanner makes no finding."""
+    from daodan.core.source_files import MAX_FILE_BYTES
+
+    remaining = MAX_STACK_COPY_BYTES
+    for rel, digest in expected.items():
+        if service_registry._is_excluded(rel, excluded) or secrets.should_ignore_by_name(rel):
+            continue
+        path = Path(rel)
+        if path.anchor or ".." in path.parts or not path.parts:
+            raise ValueError(f"{rel}: invalid inventory path")
+        if not digest:
+            raise container.Gap(f"{rel}: the inventory does not contain a raw source hash",
+                                "refresh the snapshot before recognizing technologies")
+        try:
+            read = confinement.read_source(root, root / path, min(MAX_FILE_BYTES, remaining))
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{rel}: source unavailable for stack recognition") from error
+        if read is None:
+            raise ValueError(f"{rel}: the stack scanner copy exceeds its source size budget")
+        _, data = read
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"{rel}: source changed since the snapshot")
+        destination = copy / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        remaining -= len(data)
+
+
 def run(manifest: Path, registry: dict | None = None) -> dict:
     """`{"found", "checkers", "gaps", "ran"}` for `manifest`, from the tool's evidence on the snapshot's files and the host
     mentions; the perimeter leaves out what the snapshot's header excludes (`file_inventory.excluded`). `ran` is the
@@ -220,37 +250,40 @@ def run(manifest: Path, registry: dict | None = None) -> dict:
     checkers, gaps, payload, mentions, ran = [], [], {}, [], set()
     with open_snapshot(manifest) as store:  # the files the inventory lists: `stack` runs before `scan` and `parse`
         root, left_out = Path(store["root"]), _left_out(store)
-        files, languages = [], {}
+        expected, languages = {}, {}
         for rel, header in store.iter_listed():
             if not service_registry._is_excluded(rel, left_out):
-                files.append(rel)
+                expected[rel] = header.get("raw_hash")
                 if "language" in header:
                     languages[rel] = header["language"]
-        files.sort()
+        files = sorted(expected)
     skip_dirs, ignore, more = perimeter(root, files, left_out)
     fork_excluded = ignore + tuple(gap["entry"] for gap in more)
     gaps += more
     try:
-        payload = stack_analyser.run(root, skip_dirs=skip_dirs, ignore=ignore)
+        with tempfile.TemporaryDirectory(prefix="daodan-stack-source-") as directory:
+            copy = Path(directory)
+            _scanner_input(root, copy, expected, fork_excluded)
+            payload = stack_analyser.run(copy, skip_dirs=skip_dirs, ignore=ignore)
         checkers.append({"checker": "stack-analyser", "state": "ran"})
         ran.add("stack-analyser")
     except container.Gap as gap:
         _failed("stack-analyser", f"{gap.cause} ({gap.remedy})", checkers, gaps)
     except Exception as error:  # nothing the tool meets ends the step
         _failed("stack-analyser", f"{type(error).__name__}: {error}", checkers, gaps)
-    try:
-        with open_snapshot(manifest) as store:
-            inventory = _Inventory(store)
+    with open_snapshot(manifest) as store:
+        inventory = _Inventory(store)
+        try:
             answer = check_hosts(registry["entries"], service_registry.Project(
                 [], files, lambda rel: service_registry._lines(inventory, rel)))
-        mentions = [(ident, {"sign": "host", "value": value, "path": path, "line": line, "strength": "mentioned",
-                             "source": "registry_hosts"}) for ident, value, path, line in answer["signs"]]
-        checkers.append({"checker": "host", "state": "ran"})
-        ran.add("registry_hosts")
-        gaps += [{**gap, "checker": "host"} for gap in answer.get("gaps") or ()]
-    except Exception as error:  # a checker's failure is its gap, never the end of the others
-        _failed("host", f"{type(error).__name__}: {error}", checkers, gaps)
-    entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages)
+            mentions = [(ident, {"sign": "host", "value": value, "path": path, "line": line, "strength": "mentioned",
+                                 "source": "registry_hosts"}) for ident, value, path, line in answer["signs"]]
+            checkers.append({"checker": "host", "state": "ran"})
+            ran.add("registry_hosts")
+            gaps += [{**gap, "checker": "host"} for gap in answer.get("gaps") or ()]
+        except Exception as error:  # a checker's failure is its gap, never the end of the others
+            _failed("host", f"{type(error).__name__}: {error}", checkers, gaps)
+        entries, more = found(payload, registry, set(files), fork_excluded, mentions, languages=languages)
     return {"found": entries, "checkers": checkers, "gaps": gaps + more, "ran": sorted(ran)}
 
 
@@ -281,7 +314,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], registry, SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256]
+                 stack_analyser.SHA256, "verified-inputs-v2"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest(), digest
 
 
@@ -309,7 +342,7 @@ def found_ids(manifest: Path, digest: str) -> list[str] | None:
     return ids(record) if record.get("inventory_digest") == digest else None
 
 
-def _read(manifest: Path, digest: str) -> dict | None:
+def _read(manifest: Path, digest: str, *, retry_failed: bool = False) -> dict | None:
     record = recorded(manifest)
     if record.get("inputs_digest") != digest or "found" not in record:
         return None
@@ -319,27 +352,28 @@ def _read(manifest: Path, digest: str) -> dict | None:
         return None
     # Node or the network may have come since the tool failed, unless this process remembers the failure or derived this
     # record itself: a timeout or an exit with an error is not remembered as an install is.
-    if (not stack_analyser._failed and (str(path(manifest)), digest) not in _derived
+    if (not stack_analyser._failed and (retry_failed or (str(path(manifest)), digest) not in _derived)
             and any(g.get("kind") == "checker_failed" and g.get("checker") == "stack-analyser"
                     for g in record.get("gaps", ()))):
         return None
     return record
 
 
-def state(manifest: Path, registry: dict | None = None) -> str:
+def state(manifest: Path, registry: dict | None = None, *, retry_failed: bool = False) -> str:
     """fresh, stale or missing; a read."""
     manifest = Path(manifest).resolve()
     if not path(manifest).is_file():
         return "missing"
-    return "fresh" if _read(manifest, _inputs(manifest, registry or service_registry.load())[0]) else "stale"
+    digest, _ = _inputs(manifest, registry or service_registry.load())
+    return "fresh" if _read(manifest, digest, retry_failed=retry_failed) else "stale"
 
 
-def ensure(manifest: Path, registry: dict | None = None) -> dict:
+def ensure(manifest: Path, registry: dict | None = None, *, retry_failed: bool = False) -> dict:
     """The record of `manifest` (`run`, with `tools`), derived and written again when it is not fresh."""
     manifest = Path(manifest).resolve()
     registry = registry or service_registry.load()
     digest, inventory = _inputs(manifest, registry)
-    record = _read(manifest, digest)
+    record = _read(manifest, digest, retry_failed=retry_failed)
     if record is None:
         target = path(manifest)
         confinement.reject_link_chain(target)

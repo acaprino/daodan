@@ -101,6 +101,30 @@ def test_fresh_until_the_snapshot_changes(tmp_path):
     assert premap.state(manifest)["state"] == "fresh"
 
 
+def test_a_lockfile_edit_invalidates_the_pre_map(tmp_path):
+    project, manifest, _ = build(tmp_path, "mixed", extra={"web/yarn.lock": "# first\n"})
+    assert premap.state(manifest)["state"] == "fresh"
+    (project / "web/yarn.lock").write_text("# second\n", encoding="utf-8")
+    snapshot.read_project(project, manifest)
+    assert premap.state(manifest)["state"] == "stale"
+
+
+def test_a_failed_source_is_retried_with_a_runner(tmp_path):
+    attempts = []
+
+    def read(_context):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise TimeoutError("temporary failure")
+        return {"facts": {}}
+
+    sources = [fake("reader", "reader", read)]
+    _, manifest, before = build(tmp_path, "mixed", sources=sources)
+    assert before["sources"][0]["state"] == "failed"
+    after = premap.ensure(manifest, sources=sources, runner=lambda _commands: [])
+    assert after["sources"][0]["state"] == "ran"
+
+
 def test_an_added_file_no_reader_reads_makes_the_premap_stale(tmp_path):
     """Unread files are no inventory rows, so the digest alone would keep a `no_analyzer` gap fresh and old."""
     project, manifest, _ = build(tmp_path, "mixed")
@@ -301,7 +325,8 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
         assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
 
 
-def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch):
+@pytest.mark.parametrize("port", [None, "80"])
+def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch, port):
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
     app show it until the user answers."""
@@ -309,6 +334,8 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
     gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
+    if port:
+        gap["requests"] = [{"host": "api.github.com", "port": port, "tool": "model-tool"}]
     sources = [fake("asker", "reader", lambda context: {"facts": {}, "gaps": [gap]})]
     project, manifest, record = build(tmp_path, "mixed", sources=sources)
     name = str(project.resolve())
@@ -316,7 +343,10 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     assert egress.pending(name) == []
     kept = premap.ensure(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
     assert kept == record
-    assert [row["host"] for row in egress.pending(name)] == ["api.github.com"]
+    [pending] = egress.pending(name)
+    assert (pending["host"], pending["port"]) == ("api.github.com", port or "443")
+    if port:
+        assert pending["tool"] == "model-tool"
     assert premap.ensure(manifest, sources=sources) == record  # without a runner nothing is asked
     assert len(egress.pending(name)) == 1
 

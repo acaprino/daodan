@@ -20,10 +20,10 @@ import hashlib
 import json
 import os
 import re
-import stat
 import tempfile
 from pathlib import Path
 
+from daodan.core import confinement
 from daodan.core.languages import detect_language
 from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import catalog as format_catalog, linguist_name, linguist_type
@@ -105,25 +105,17 @@ def _text(data: bytes) -> str:
     return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
 
-def _read_source(path: Path, supplied: dict, metrics: dict):
+def _read_source(root: Path, path: Path, supplied: dict, metrics: dict):
     """The stat, bytes and supplied parse of one walked file; None for a file above the size limit. Only a regular
     file is read: a FIFO never answers its reader, so anything else is an `OSError`, like a file that cannot be read."""
-    st = path.stat()
-    if not stat.S_ISREG(st.st_mode):
-        raise OSError("not a regular file")
-    observed = supplied.get(path.resolve())
-    if observed is None and st.st_size > MAX_FILE_BYTES:
+    content, parsed = supplied.get(path, (None, None))
+    read = confinement.read_source(root, path, MAX_FILE_BYTES, data=content.encode("utf-8") if content is not None else None)
+    if read is None:
         return None
-    if observed is not None:
-        content, parsed = observed
-        data = content.encode("utf-8")
-    else:
-        data = path.read_bytes()
-        parsed = None
+    st, data = read
+    if content is None:
         metrics["files_read"] += 1
         metrics["source_bytes_read"] += len(data)
-    if len(data) > MAX_FILE_BYTES:
-        return None
     return st, data, parsed
 
 
@@ -162,7 +154,7 @@ def _count(counts: dict[str, list], path: Path) -> None:
     counts.setdefault(key, [names, 0])[1] += 1
 
 
-def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None) -> dict:
+def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None, capture=None) -> dict:
     """Walk the perimeter of `target` once and publish its inventory at `out`; returns the header."""
     target = Path(target).resolve()
     out = Path(out)
@@ -194,8 +186,8 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                                  "detail": f"{_shown(rel)} is not named in UTF-8 and was not inventoried"})
                     continue
                 try:
-                    read = _read_source(path, supplied, metrics)
-                except OSError as error:
+                    read = _read_source(root, path, supplied, metrics)
+                except (OSError, ValueError) as error:
                     gaps.append({"kind": "file_unreadable", "path": rel,
                                  "detail": f"{rel} could not be read: {error}"})
                     continue
@@ -212,6 +204,8 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                     "size": len(data), "mtime": round(st.st_mtime, 3),
                     "raw_hash": hashlib.sha256(data).hexdigest(), "language": (
                         language := detect_language(path, _text(data)))})
+                if capture is not None:
+                    capture(rel, st, data, _parsed)
                 if language is None:
                     _count(counts, path)
                 del data

@@ -22,7 +22,7 @@ Identify every framework, library, build tool, toolchain, and external service e
 
 | File | Role | Status |
 |---|---|---|
-| [`daodan/core/stack_recognition.py`](../../daodan/core/stack_recognition.py) | Step owner: builds the tool perimeter (`perimeter`), runs the fork and host-mention scanner (`run`), normalizes evidence into signs (`found`), persists `stack.json` (`ensure`), exports `tools` and `found_ids` for Steps 4–5 | In `daodan/core/` |
+| [`daodan/core/stack_recognition.py`](../../daodan/core/stack_recognition.py) | Stages verified inventory files, runs the scanner and host-mention check, records evidence and gaps in `stack.json`, and exposes `tools` and `found_ids` to Steps 4–5 | In `daodan/core/` |
 | [`daodan/core/stack_analyser.py`](../../daodan/core/stack_analyser.py) | Manages the pinned `acaprino/stack-analyzer-daodan` release (`VERSION`, `URL`, `SHA256`), first-use download/verification into Daodan's shared folder, isolated invocation on Daodan's Node (`cli`, `node`, `run`, `catalogue`) | In `daodan/core/` |
 | [`daodan/core/registry_hosts.py`](../../daodan/core/registry_hosts.py) | Scans URLs inside parsed syntax trees against known service hosts (`check_hosts`) and emits `mentioned` signs | In `daodan/core/` |
 | [`daodan/core/service_registry.py`](../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
@@ -36,7 +36,7 @@ Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries
 
 - `stack_analyser.VERSION = "1.27.6-daodan.9"` is pinned and verified by `SHA256` on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
 - `package/dist/cli.mjs` runs on Daodan's pinned Node (`runtime.NODE_VERSION = "v22.23.4"`, verified via `SHASUMS256.txt` and requiring ≥ 1 GiB free disk) inside a temporary working directory outside every project, with all `NODE_*` environment variables stripped so caller `NODE_OPTIONS` or `NODE_PATH` cannot inject code.
-- Before invoking the fork, `stack_recognition.perimeter` writes a perimeter file listing `skipDirs` (folders containing no snapshot files) and `ignore` (symlinks, Step 1 `excluded` paths, and forbidden/secret files). The fork never opens ignored or secret paths.
+- The fork reads a private temporary copy of inventoried files whose bytes match the recorded hashes. The copy has a 512 MiB input budget. Missing hashes and changed or oversized inputs surface as gaps.
 
 ## Evidence model (signs)
 
@@ -57,7 +57,6 @@ Every recognized item carries structured provenance:
 - On a runtime failure (exit error, invalid JSON, or 300 s timeout), the step emits `checker_failed` without remembering it across scans, so changing inputs retries cleanly.
 - Malformed evidence items are dropped and counted (`evidence_malformed`) while valid items remain.
 - Unregistered technology IDs emit `not_in_registry` until `registry_build.py build` refreshes `service-registry.json`.
-- If an `ignore` entry contains a drive letter or `..`, it is omitted with `perimeter_entry_left_out`, and any out-of-snapshot evidence is filtered out afterward.
 
 ## Handoffs
 

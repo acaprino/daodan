@@ -22,7 +22,7 @@
  "documents": [".bat", ".cabal", ".cfg", ".cmake", ".cmd", ".config", ".containerfile", ".csproj", ".dockerfile", ".fsproj", ".gemspec", ".gql", ".gradle", ".graphql", ".hcl", ".ini", ".json", ".json5", ".jsonc", ".just", ".md", ".mk", ".plist", ".prisma", ".properties", ".props", ".proto", ".ps1", ".rst", ".sh", ".sln", ".slnx", ".targets", ".tf", ".tfvars", ".toml", ".txt", ".vbproj", ".vcproj", ".vcxproj", ".wsdl", ".xml", ".xsd", ".xsl", ".xslt", ".yaml", ".yml"],
  "presentation": [".jade", ".pug", ".styl", ".stylus"],
  "stack_sources": {"swift": [".swift"], "elixir": [".ex", ".exs"], "php": [".php"]},
- "manifests": [".justfile", "BUILD", "BUILD.bazel", "Containerfile", "Dockerfile", "Gemfile", "Justfile", "Kustomization", "MODULE.bazel", "Package.swift", "WORKSPACE", "WORKSPACE.bazel", "build.sbt", "build.xml", "build.zig", "build.zig.zon", "deps.edn", "dune-project", "go.mod", "go.work", "justfile", "meson.build", "meson.options", "mix.exs"],
+ "manifests": [".justfile", "BUILD", "BUILD.bazel", "Cargo.lock", "Containerfile", "Dockerfile", "Gemfile", "Justfile", "Kustomization", "MODULE.bazel", "Package.swift", "WORKSPACE", "WORKSPACE.bazel", "build.sbt", "build.xml", "build.zig", "build.zig.zon", "bun.lock", "deps.edn", "dune-project", "go.mod", "go.work", "justfile", "meson.build", "meson.options", "mix.exs", "pdm.lock", "poetry.lock", "uv.lock", "yarn.lock"],
  "makefiles": "(?i)^((gnu)?makefile(\\..+)?|.+\\.(mak|mms)|descrip\\.mms)$",
  "build_folders": ["profiles"],
  "dependency_directories": ["__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv"],

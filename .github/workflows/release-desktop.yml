@@ -26,8 +26,6 @@ jobs:
     runs-on: ${{ inputs.runner }}
     # A build that hangs stops here.
     timeout-minutes: 120
-    env:
-      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
     defaults:
       run:
         shell: pwsh
@@ -68,6 +66,8 @@ jobs:
       # The code the build takes from outside the repository (release.json sources), before the caches: a Cargo
       # workspace there is cached like one of the repository.
       - name: Sources
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           foreach ($command in @(node .github/scripts/release.mjs config sources)) {
             if (-not $command) { continue }
@@ -123,12 +123,12 @@ jobs:
           SECRETS: ${{ toJSON(secrets) }}
         run: |
           $all = $env:SECRETS | ConvertFrom-Json
+          $env:SECRETS = $null
           foreach ($name in @(node .github/scripts/release.mjs config secrets)) {
             if (-not $name) { continue }
             $value = $all.$name
             if ($value) { [Environment]::SetEnvironmentVariable($name, $value) } else { Write-Host "::warning::the secret $name is not set" }
           }
-          $env:SECRETS = $null
           node .github/scripts/build.mjs --ci
           if ($LASTEXITCODE) { exit 1 }
 

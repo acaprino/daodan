@@ -135,6 +135,9 @@ UNREACHED = {"turbo": "Turborepo gives its tasks only the variables its env mode
 BUN_UNOBSERVED = {"parallel": "the Bun test command enables parallel worker processes",
                   "debugger": "the Bun test command configures its own inspector",
                   "socket": "the Bun recorder could not create its private socket directory"}
+BUN_INSPECTOR_GAPS = {"timeout": "the Bun inspector reached its time limit",
+                      "failed": "the Bun inspector stopped with an error",
+                      "interrupted": "the Bun process exited before inspection finished"}
 ERROR = re.compile(r"^\s*(?:[\w.]*Error\b|npm (?:ERR!|error)\b)")  # the first line a thrown error or npm prints
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 
@@ -451,6 +454,13 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
                 if run["runner"] == "bun" else set())
     gaps = [gap("not_observed", f"{command}: {detail}; the Bun recorder was skipped")
             for reason, detail in BUN_UNOBSERVED.items() if reason in warnings]
+    inspector = {reason for data in observations if isinstance(data.get("inspectorGaps"), list)
+                 for reason in data["inspectorGaps"] if isinstance(reason, str)}
+    inspector &= BUN_INSPECTOR_GAPS.keys()
+    if inspector:
+        entry["inspector_gaps"] = sorted(inspector)
+        gaps.extend(gap("bun_inspection_incomplete", f"{command}: {detail}; some calls were not placed", reason=reason)
+                    for reason, detail in BUN_INSPECTOR_GAPS.items() if reason in inspector)
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
         entry["state"] = "timeout"
@@ -481,7 +491,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
         gaps.append(gap("processes_killed",
                         f"{command}: {killed} process{'es' if killed > 1 else ''} of the run ended with no exit "
                         "handler (a SIGKILL, as Playwright stops its webServer, or a crash): what each ran after "
-                        "its last write, which the recorder makes every second while it records, is not recorded",
+                        "its last write is not recorded",
                         processes=killed))
     unobserved = sorted({rel for data in observations for rel in data.get("unobserved") or ()})
     if unobserved:

@@ -33,14 +33,13 @@ jobs:
     uses: ./.github/workflows/release-plan.yml
 
   # Daodan's build is the wheel: release-desktop.yml runs the commands of release.json on its runner (Ubuntu), the
-  # package's test and then uv build, and hands over the files of release/.
+  # build and check the same wheel, then hand over the files of release/.
   wheel:
     needs: plan
     if: needs.plan.outputs.mode != 'pull-request'
     uses: ./.github/workflows/release-desktop.yml
     with:
       runner: ${{ needs.plan.outputs.runner }}
-    secrets: inherit
 
   publish:
     needs: [plan, wheel]

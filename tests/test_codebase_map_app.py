@@ -1047,6 +1047,7 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
     from daodan.core import mcp_service
     from daodan.core import semantic_store
     from daodan.core import snapshot_store
+    from daodan.core import store_graph
     asked = []
     for functions in (1, 8):
         project = tmp_path / f"functions-{functions}"
@@ -1061,7 +1062,8 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
         service.create_run(".", "levels", engine=False)
         calls = Counter()
         with monkeypatch.context() as patch:
-            for owner, name in ((visual.source_reader, "outline_manifest"), (visual.source_reader, "graph_packet"),
+            patch.setattr(visual, "LIMIT", 64)
+            for owner, name in ((visual.source_reader, "outline_manifest"), (store_graph, "project_relations"),
                                 (semantic_store, "query_meta_code"), (snapshot_store.SnapshotStore, "get_file")):
                 def counted(*args, _original=getattr(owner, name), _name=name, **kwargs):
                     calls[_name] += 1
@@ -1074,7 +1076,7 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
         assert len([node for node in inside["nodes"] if node["group"] == "directory:pkg0"]) == 20
         asked.append(calls)
     assert asked[0] == asked[1]
-    assert (asked[0]["outline_manifest"], asked[0]["query_meta_code"], asked[0]["graph_packet"]) == (0, 0, 1)
+    assert (asked[0]["outline_manifest"], asked[0]["query_meta_code"], asked[0]["project_relations"]) == (0, 0, 1)
 
 
 def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_answers_them(tmp_path):
@@ -1265,7 +1267,7 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
             asked.append(("index", run_id, *how.items()))
             return {"engine": {"state": "running", "action": "started"}}
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             return {}
 
     monkeypatch.setattr(launcher, "MapService", Service)
@@ -1302,7 +1304,7 @@ class Flows:
     def reserve_question(self, run_id, question, budget=None):
         self.model_requests.append(question)
 
-    def status(self, run_id):
+    def status(self, run_id, *, delivery=True):
         return {}
 
     def flows(self, run_id, rules=None, brief=False, map=None, next_question=False, shape_offset=None, limit=100):
@@ -1522,7 +1524,7 @@ class Passing(Flows):
             self.states = list(self.passes.pop(0))
         return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
 
-    def status(self, run_id):
+    def status(self, run_id, *, delivery=True):
         return {"engine": {"state": self.states.pop(0) if len(self.states) > 1 else self.states[0], "reason": None}}
 
 
@@ -1845,7 +1847,7 @@ def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tm
     class Service:
         root = tmp_path / "map"
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             return {"engine": {"state": "fresh", "reason": None}}
 
     journal = Service.root / "runs" / "r" / "snapshot" / "pipeline-events.jsonl"
@@ -1880,7 +1882,7 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
     class Service:
         asked, root = 0, tmp_path / "map"
 
-        def status(self, run_id):
+        def status(self, run_id, *, delivery=True):
             Service.asked += 1
             if Service.asked == 1:
                 raise busy()
@@ -2405,8 +2407,13 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
             assert project_file.head(db) == 3
             project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
                               author="bob", base_rev=3)
-        # a file received from someone takes the place of the repository's it names; its history comes with it
-        assert request(port, "/api/app/project/open", {"path": str(saved)})[0] == 200
+        # A received file opens as a separate document with its own history.
+        original = Path(app.context["project"])
+        before = original.read_bytes()
+        status, received = request(port, "/api/app/project/open", {"path": str(saved)})
+        assert status == 200 and received["state"]["run"] is None
+        assert Path(received["project"]) != original
+        assert original.read_bytes() == before
         assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
         assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
@@ -2527,6 +2534,10 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
     """A `.daodan` file opened from the GUI (uploaded or by path) is shown directly without starting an analysis."""
     sample = _sample_project_file(tmp_path / "shop.daodan")
     local_only = _sample_project_file(tmp_path / "local.daodan", repo_uri=None)
+    from daodan.core import egress
+    with closing(project_file.open_project(sample, write=True)) as db:
+        project_file.keep_answer(db, "example.com", "always", egress.person())
+        project_file.keep_choice(db, [], egress.person())
     app = launcher.App(tmp_path / "work")
     server = app.serve(token="t")
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -2541,6 +2552,11 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         status, opened = _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes())
         assert status == 200 and opened["state"]["context"]["opened_file"] == "shop.daodan"
         assert opened["state"]["run"] is None and opened["state"]["project"] == {"state": "done", "rev": 1, "cause": None}
+        assert [row["host"] for row in request(port, "/api/app/project/network")[1]["answers"]] == ["example.com"]
+        with closing(project_file.open_project(opened["project"])) as db:
+            assert project_file.answers(db, egress.person())[0] == []
+            assert project_file.choice_kept(db) is None
+        assert request(port, "/api/app/project/network", {"hosts": ["example.com"]}) == (200, {"answers": []})
 
         g_status, graph = request(port, "/api/app/graph")
         assert g_status == 200 and graph["grouping"] == "modules"

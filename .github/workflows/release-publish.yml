@@ -4,7 +4,7 @@ name: Release publish
 # over as an artifact named release-<what it built> (release-desktop, release-android ...); two builds never give a
 # file of the same name. Nothing is published when a build failed: release.yml does not start this job then. The
 # release is the one release-plan.yml described: a release of main is published once; a pre-release of develop
-# replaces the files of the one of the same commit, and the ten newest are kept, with their tags. This file is the same in every
+# keeps the assets already uploaded for its commit. The ten newest are kept with their tags. This file is the same in every
 # app of the suite.
 
 on:
@@ -39,27 +39,62 @@ jobs:
           $files | ForEach-Object { Write-Host "$($_.Name)  $($_.Length) bytes" }
           $release.notes | Set-Content -Path "$env:RUNNER_TEMP/notes.md"
           $options = @('--repo', $repo, '--target', $env:GITHUB_SHA, '--title', $release.title, '--notes-file', "$env:RUNNER_TEMP/notes.md")
+          $ref = gh api "repos/$repo/git/ref/tags/$($release.tag)" --jq .ref 2>&1
+          $tagCommit = $null
+          if ($LASTEXITCODE -eq 0) {
+            $tagCommit = gh api "repos/$repo/commits/$($release.tag)" --jq .sha
+            if ($LASTEXITCODE -or $tagCommit -ne $env:GITHUB_SHA) {
+              Write-Host '::error::the existing tag does not resolve to the build commit'
+              exit 1
+            }
+            $options += '--verify-tag'
+          } elseif ("$ref" -notmatch '\(HTTP 404\)') {
+            Write-Host "::error::could not resolve the release tag: $ref"
+            exit 1
+          }
 
           if (-not $release.prerelease) {
+            if ($tagCommit) {
+              Write-Host '::error::the stable release tag already exists'
+              exit 1
+            }
             gh release create $release.tag @($files.FullName) @options
             exit $LASTEXITCODE
           }
 
-          # A run again on the same commit replaces the files of its pre-release in place: the old ones stay until the
-          # new ones are there, and a file this run did not make goes.
-          $assets = gh release view $release.tag --repo $repo --json assets --jq '.assets[].name' 2>$null
+          # A retry fills in missing uploads. A complete asset for this commit stays available during every retry.
+          $existing = gh release view $release.tag --repo $repo --json isDraft,isPrerelease,targetCommitish,assets 2>&1
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $release.tag @($files.FullName) --repo $repo --clobber
-            if ($LASTEXITCODE) { exit 1 }
-            gh release edit $release.tag --repo $repo --title $release.title --notes-file "$env:RUNNER_TEMP/notes.md" --prerelease
-            if ($LASTEXITCODE) { exit 1 }
-            foreach ($name in @($assets | Where-Object { $_ -and $_ -notin $files.Name })) {
-              gh release delete-asset $release.tag $name --repo $repo --yes
+            $existing = $existing | ConvertFrom-Json
+            $commit = if ($tagCommit) { $tagCommit } elseif ($existing.isDraft) { $existing.targetCommitish }
+            if (-not $existing.isPrerelease -or $commit -ne $env:GITHUB_SHA) {
+              Write-Host '::error::the existing release belongs to another commit or is not a pre-release'
+              exit 1
+            }
+            $missing = @()
+            foreach ($file in $files) {
+              $asset = $existing.assets | Where-Object name -ceq $file.Name
+              if ($asset -and $asset.state -eq 'uploaded' -and $asset.size -gt 0) { continue }
+              if ($asset) {
+                gh release delete-asset $release.tag $file.Name --repo $repo --yes
+                if ($LASTEXITCODE) { exit 1 }
+              }
+              $missing += $file.FullName
+            }
+            if ($missing) {
+              gh release upload $release.tag @missing --repo $repo
               if ($LASTEXITCODE) { exit 1 }
             }
-          } else {
+            if ($existing.isDraft) {
+              gh release edit $release.tag --repo $repo --draft=false --prerelease
+              if ($LASTEXITCODE) { exit 1 }
+            }
+          } elseif ("$existing" -eq 'release not found') {
             gh release create $release.tag @($files.FullName) @options --prerelease
             if ($LASTEXITCODE) { exit 1 }
+          } else {
+            Write-Host "::error::could not read the pre-release: $existing"
+            exit 1
           }
 
           $old = gh release list --repo $repo --limit 200 --json tagName,createdAt | ConvertFrom-Json |

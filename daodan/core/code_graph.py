@@ -1136,7 +1136,8 @@ def _refined(index: Index, graph: dict, refine) -> None:
     graph["edges"] = [edge for edge in graph["edges"] if not edge.get("removed")]
 
 
-def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None) -> Path:
+def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None,
+                *, options_digest: str | None = None) -> Path:
     """Save `build`'s graphs, `{language: (graph, references)}`, as the snapshot's edge store, beside what it
     already holds for other languages (`resolve_edges.kept_languages`). `rows` holds the graphs that bring their own
     store rows, no index (`indexers.css.rows`): `{language: (edges, holes, coverage, indexer)}`, each row's `file`
@@ -1219,6 +1220,8 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
     for language, entry in entries.items():
         if language in ENGINE_LANGUAGES:
             entry["adapter_digest"] = adapter_fingerprint(ENGINE_LANGUAGES[language].indexer)
+            if options_digest is not None:
+                entry["options_digest"] = options_digest
     kept_entries, kept_edges, kept_holes, kept_reports = rx.kept_languages(out, snapshot.store, entries)
     binding = rx.store_binding(snapshot.store, snapshot.manifest, snapshot.store.metadata.get("parser_fingerprint"),
                                {**kept_entries, **entries}, kept_reports)

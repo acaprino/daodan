@@ -230,15 +230,14 @@ def commands(context):
 
 
 def _yarn_locks(context) -> list[str]:
-    """The `yarn.lock` beside each manifest of the snapshot, a file the snapshot does not hold: in the copy, no link."""
+    """The inventoried `yarn.lock` beside each package manifest."""
     locks = []
     for rel in sorted(context.inventory.files):
         if PurePosixPath(rel).name != "package.json":
             continue
         folder = posixpath.dirname(rel) or "."
         lock = posixpath.join(folder, "yarn.lock") if folder != "." else "yarn.lock"
-        path = context.root / lock
-        if folder in context.inventory.directories and path.is_file() and not path.is_symlink():
+        if lock in context.inventory.headers:
             locks.append(lock)
     return locks
 
