@@ -601,7 +601,7 @@ class App:
     def source(self, query: dict) -> dict:
         """The text of the run's `file` (a repository-relative path), as the service reads it for an engine
         (`MapService.read`, the whole file): verified against the snapshot, never a path outside the perimeter.
-        `{file, text, lines}`; a project file opened without its checkout has no source to read."""
+        `{file, text, lines}`; a project file opened without its checkout has no source to read. The text is the file as it is on disk, so `lines` counts the empty line after a last newline."""
         with self._lock:
             service, context = self.service, self.context
         if context is None:

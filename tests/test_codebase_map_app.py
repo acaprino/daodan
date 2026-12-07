@@ -767,8 +767,8 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
 def test_the_source_of_a_file_is_read_whole_and_only_inside_the_snapshot(levels, tmp_path):
     app = leveled(levels, tmp_path)
     found = app.source({"file": "web/lib/pay.js"})
-    assert found == {"file": "web/lib/pay.js", "lines": 1,
-                     "text": 'module.exports = "https://api.lemonsqueezy.com/v1/checkouts";'}
+    assert found == {"file": "web/lib/pay.js", "lines": 2,  # the text as it is on disk: its last line is the empty one after the newline
+                     "text": 'module.exports = "https://api.lemonsqueezy.com/v1/checkouts";\n'}
     for refused in ("../outside.txt", "/etc/passwd", "web/none.js", None):
         with pytest.raises(ValueError):
             app.source({"file": refused})
